@@ -7489,3 +7489,40 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
 - **rule for a work order**: when the pin raises the cap on a named declaration, say so in the order and
   expect a proof-shape adaptation there; treat the raised cap as a hint about *which* term to make opaque.
 - **seen**: 2026-11-28, SET-AF116 order C1.
+
+## FR-0352 [porting, mathlib-drift] — a pin helper that is *false* on the port's mathlib: adapt, and mark it `own:`
+
+- **where**: SET-AF117 order B, `AutomorphicForm.CuspDecayAux.lintegral_nnnorm_sq_rpow_half_eq_eLpNorm_restrict`
+  (pin `S_AutomorphicForm_exists_norm_rightConv_mul_le_mul_inv_archHeight_pow_of_lt_localHeight_of_isCuspAutomorphicFnAt_of_coversModCentre.lean:69`).
+- **symptom**: the pin's *unconditional* identity `(∫⁻ y in W, ‖φ y‖₊ ^ 2) ^ (1/2) = eLpNorm φ 2 (μ.restrict W)`
+  cannot be proved; on the port's mathlib a bounded but non-a.e.-strongly-measurable `φ` gives `0 = ∞`.
+- **cause**: mathlib v4.34 defines `eLpNorm` as `∞` unless `AEStronglyMeasurable`
+  (`Mathlib/MeasureTheory/Function/LpSeminorm/Defs.lean:88-93`). The pin's statement predates that.
+- **cure**: add the hypothesis the mathematics now needs — here `(hφ : Continuous φ)`, which is exactly
+  what the pin's *sibling* helper `setIntegral_norm_le_sqrt_mul_rpow_half_toReal` (pin `:78`) already
+  takes and what all three pin call sites discharge — keep the proof real, and record the row as
+  `own: <reason>` in `spec/decl_markers.tsv` (tier 2, not diffed). Do **not** revert to the pin's false
+  statement with a `sorry`: that trades a documented adaptation for `sorryAx` in the headline.
+- **the same drift, earlier**: `AutomorphicForm.CuspidalSpectrum.AvgLift.eLpNorm_two_pow_two`
+  (`AutomorphicForm/Adelic/Cusp/SpectrumIntegration.lean`, marker line 90) is the precedent row.
+- **rule for a work order**: when a pin private helper's statement is *unconditional* about `eLpNorm`,
+  `∫⁻`-vs-`∫` or `AEStronglyMeasurable`, expect this class and tell the worker to adapt + report rather
+  than grind; the manager writes the marker.
+- **seen**: 2026-11-29, SET-AF117 order B (manager wrote the marker after verifying the mathlib def).
+
+## FR-0353 [tooling, notation] — `∏' v : α, …` (a *type* ascription) does not bind `v`; `∏' v : {v // p}, …` does
+
+- **where**: SET-AF117's consumer zone `spec/SetAF117Consumer.lean`, zone 2 (the D row at the trivial
+  character read as a continuation of `ζ_K`).
+- **symptom**: `have h : (∏' v : HeightOneSpectrum (𝓞 K), f v) = …` fails with
+  `Unknown identifier 'v'` — while `∏' v : {v : HeightOneSpectrum (𝓞 K) // v ∉ S}, …` binds `v` fine,
+  and `(∏' (v : {v // …}), …)` (parenthesised) fails the same way as the type form.
+- **cause**: `∏'`'s notation has the *untyped* form `∏' i, f i` and the *set* form `∏' i in s, f i`; a
+  type ascription `∏' i : α, f i` is parsed as the latter's element type and does not bind `i` as a term.
+  The pin always writes the *subtype* form (`∏' v : {v // v ∉ S}, …`), which is why it never shows up
+  there.
+- **cure**: write `∏' v, f v` (type inferred) for a whole-type product, and
+  `∏' v : {v : α // p v}, f v` for a restricted one. And when a lemma about subtype products must fire on
+  such a goal (`tprod_subtype_eq_of_mulSupport_subset`), pass `f` **explicitly** (`(f := fun v => …)`):
+  the `rw` cannot synthesize the pattern's function from a lambda-bodied goal.
+- **seen**: 2026-11-29, SET-AF117 consumer zone.

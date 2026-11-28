@@ -2040,3 +2040,29 @@ rewrites explicitly instead.
 and `xHFunctionFieldC` one syntactic shape at the places they are compared. The worker measured that
 this brings the floor below 40 000. It is a hub edit (`XH/FunctionField.lean`'s dependents re-elaborate)
 and the module passes every gate as it stands, so it is a refactor-round item, not a defect.
+
+### The `r1_*` conjugation/integrality engine is now private in three modules, priced by SET-AF117
+
+The pin re-proves the same ~330-line `r1_*` block (and with it `h0_bound`, `cs_bound`,
+`compact_mass_bound`, the `slab`/`sq`/`shifts`/`transfer`/`unfold` unfolding dictionary) in **every** `S_`
+file of the right-convolution cluster. The port holds it privately in
+`AutomorphicForm/Adelic/FiniteIntegralConjugation.lean` (at subject names: `norm_conj_unipotentGL2_*`,
+`exists_absorbing_compact_image`, `unimodularBall`, `exists_haar_image2_le`) and in
+`AutomorphicForm/Adelic/LsXiBound.lean` / `RightTranslateAdjoint.lean` (at the pin's names), and
+SET-AF117's `AutomorphicForm/Adelic/RightConvSupBound.lean` carries a third copy (the pin's own, in its
+inner namespaces), because a **promotion is not available**: `AutomorphicForm.slab` (and two more public
+`slab`s) already exist, so promoting the pin's generic per-file names collides, and the subject-named
+copies are buried inside private proof blocks.
+
+**The work (a refactor round, not a defect).** Factor the block into one public module above
+`FiniteIntegralConjugation`, `LsXiBound` and `RightTranslateAdjoint`, at subject names, and delete the
+three private copies. Two of the modules are hubs, so the edit re-elaborates a cascade; there is no
+correctness debt and no gate fails today.
+
+**Measured** (`tools/deps/dedup.py --cross`, SET-AF117's landing): against
+`AutomorphicForm/Adelic/RightConvSupBound.lean` the duplication is **231 removable lines / 17 clusters**
+with `FiniteIntegralConjugation.lean`, **393 / 28** with `LsXiBound.lean`, **258 / 25** with
+`LsXiL2FundamentalDomain.lean` and **80 / 14** with `RightTranslateAdjoint.lean` — the factoring is worth
+≈960 lines when it is done. It is priced in `lean/tmp/af117/WO-A.md`; note that the "in-port" 37/19/19 of
+`port_advise` are a **stale-index** artefact, not importable copies (`rg 'r1_bound' lean/FLTForHuman`
+reads nothing — the port's copies are re-spelled at their subject names and `private`).
