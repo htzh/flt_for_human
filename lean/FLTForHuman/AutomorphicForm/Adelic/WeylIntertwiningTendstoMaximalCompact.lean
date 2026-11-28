@@ -24,6 +24,7 @@ Transcribed from the four pins below (pinned `aa2d8b3`, 480 + 168 + 123 + 85 `S_
 * `AutomorphicForm.tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_nhds_zero_of_flat_family_of_mem_maximalCompactAt_empty` — 168 pin `S_` lines.
 * `AutomorphicForm.tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_flat_family` — 123 pin `S_` lines.
 * `AutomorphicForm.tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_mem_maximalCompact` — 85 pin `S_` lines.
+* `AutomorphicForm.tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_isArchKFinite_family` — 253 pin `S_` lines (SET-AF116): the same difference for a merely `IsArchKFinite` family, with no flat-family hypothesis — the pin's `ConstFromConstK` block (`hasProd_of_hasProd_inv`) plus the family reduction. It is the general form of the four rows above, and its proof opens with the `of_flat_family` row.
 
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_nhds_zero_of_flat_family_of_mem_maximalCompactAt_singleton.lean>
@@ -39,6 +40,8 @@ spec-pin: Theorems/Thm_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwining
 spec-pin: P2M/Sol/S_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_flat_family.lean
 spec-pin: Theorems/Thm_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_mem_maximalCompact.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_mem_maximalCompact.lean
+spec-pin: Theorems/Thm_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_isArchKFinite_family.lean
+spec-pin: P2M/Sol/S_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_isArchKFinite_family.lean
 
 ## The surface, and what is imported
 
@@ -801,6 +804,222 @@ theorem tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zer
   beta_reduce
   rw [hM s hs k, hM s hs 1, ← Finset.sum_sub_distrib, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
+  ring
+/-! ### The general family row (SET-AF116)
+
+The four rows above assume a **flat** family. This one drops that: for a family that is only
+`IsArchKFinite` (with the smoothness and holomorphy hypotheses), the same vanishing holds for `k` in the
+maximal compact at an arbitrary finite set. The pin's `ConstFromConstK` block supplies the product
+identity, and the flat reduction is the `of_flat_family` row above. -/
+
+theorem tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_isArchKFinite_family
+    (F : Type) [Field F] [NumberField F] :
+    let α : (AdeleRing (𝓞 F) F)ˣ →* ℝˣ :=
+      ((NNReal.toRealHom : ℝ≥0 →+* ℝ).toMonoidHom.comp
+        (distribHaarChar (AdeleRing (𝓞 F) F))).toHomUnits
+    ∀ (hα : ∀ t, 0 < ((α t : ℝˣ) : ℝ))
+      (φ : ℂ → AdelicGL2 (𝓞 F) F → ℂ)
+      (_hφ : ∀ s, IsInducedSection (𝓞 F) F (etaFst 1 α hα s) (etaSnd 1 α hα s) (φ s))
+      (_hφK : ∀ s, IsArchKFinite F (φ s))
+      (_hφf : ∀ s, IsKfSmooth F (φ s))
+      (_hφjc : Continuous (fun p : ℂ × AdelicGL2 (𝓞 F) F => φ p.1 p.2))
+      (_hφhol : ∀ g, Differentiable ℂ (fun s => φ s g)),
+    letI := NumberField.AdelicHaar.adeleBorel (𝓞 F) F
+    ∀ g : AdelicGL2 (𝓞 F) F,
+      Tendsto (fun s : ℂ => (s - 1 / 2) *
+          (weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s) g
+            - weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s) 1))
+        (𝓝[{s : ℂ | 1 / 2 < s.re}] (1 / 2 : ℂ)) (𝓝 0) := by
+  intro α hα φ hφ hφK hφf hφjc hφhol
+  letI : MeasurableSpace (AdeleRing (𝓞 F) F) := NumberField.AdelicHaar.adeleBorel (𝓞 F) F
+  set U : Set ℂ := {s : ℂ | 1 / 2 < s.re} with hU
+
+  have hN : ∀ v : HeightOneSpectrum (𝓞 F), (1 : ℝ) < ((Ideal.absNorm v.asIdeal : ℕ) : ℝ) := by
+    intro v
+    have h1 : 1 < Ideal.absNorm v.asIdeal := by
+      rw [Nat.one_lt_iff_ne_zero_and_ne_one]
+      exact ⟨by rw [Ne, Ideal.absNorm_eq_zero_iff]; exact v.ne_bot,
+        by rw [Ne, Ideal.absNorm_eq_one_iff]; exact v.isPrime.ne_top⟩
+    exact_mod_cast h1
+  have hNC : ∀ v : HeightOneSpectrum (𝓞 F), (((Ideal.absNorm v.asIdeal : ℕ) : ℂ)) ≠ 0 := fun v => by
+    exact_mod_cast (lt_trans zero_lt_one (hN v)).ne'
+  have h1u : IsUnitaryChar (𝓞 F) F (1 : (AdeleRing (𝓞 F) F)ˣ →* ℂˣ) := fun x => by simp
+  have hO0 : IsOpen {s : ℂ | 0 < s.re} := isOpen_lt continuous_const Complex.continuous_re
+  have h2an : ∀ x : ℂ, AnalyticAt ℂ (fun s : ℂ => 2 * s) x := fun x => analyticAt_const.mul analyticAt_id
+  have h21an : ∀ x : ℂ, AnalyticAt ℂ (fun s : ℂ => 2 * s + 1) x := fun x =>
+    (h2an x).add analyticAt_const
+  let FS : Finset (HeightOneSpectrum (𝓞 F)) → ℂ → ℂ := fun S w =>
+    ∏ v ∈ S, (1 - ((Ideal.absNorm v.asIdeal : ℕ) : ℂ) ^ (-w))
+  have hFSdiff : ∀ S, Differentiable ℂ (FS S) := by
+    intro S w
+    show DifferentiableAt ℂ (fun w : ℂ => ∏ v ∈ S, (1 - ((Ideal.absNorm v.asIdeal : ℕ) : ℂ) ^ (-w))) w
+    refine DifferentiableAt.fun_finsetProd (fun v _ => ?_)
+    exact (differentiableAt_const _).sub (differentiableAt_id.neg.const_cpow (Or.inl (hNC v)))
+  have hFSan : ∀ S (x : ℂ), AnalyticAt ℂ (FS S) x := fun S x => (hFSdiff S).analyticAt x
+  have hFSne : ∀ S (w : ℂ), 0 < w.re → FS S w ≠ 0 := by
+    intro S w hw
+    show (∏ v ∈ S, (1 - ((Ideal.absNorm v.asIdeal : ℕ) : ℂ) ^ (-w))) ≠ 0
+    refine Finset.prod_ne_zero_iff.mpr (fun v _ => ?_)
+    have hpos : 0 < Ideal.absNorm v.asIdeal := by exact_mod_cast (lt_trans zero_lt_one (hN v))
+    have hlt : ‖((Ideal.absNorm v.asIdeal : ℕ) : ℂ) ^ (-w)‖ < 1 := by
+      rw [Complex.norm_natCast_cpow_of_pos hpos, Complex.neg_re]
+      exact Real.rpow_lt_one_of_one_lt_of_neg (hN v) (by linarith)
+    intro h
+    rw [sub_eq_zero] at h
+    rw [← h, norm_one] at hlt
+    exact lt_irrefl _ hlt
+  obtain ⟨Rζ, hRζd, hRζ1, hRζeq, -⟩ :=
+    NumberField.exists_differentiable_eq_sub_one_mul_dedekindZeta_and_apply_neg_two_mul_add_one_eq_zero F
+  have hRζan : ∀ x : ℂ, AnalyticAt ℂ Rζ x := fun x => hRζd.analyticAt x
+  let ζc : ℂ → ℂ := fun w => Rζ w / (w - 1)
+  have hζc_eq : ∀ w : ℂ, 1 < w.re → ζc w = NumberField.dedekindZeta F w := by
+    intro w hw
+    have hw1 : w - 1 ≠ 0 := by
+      intro h; rw [sub_eq_zero] at h; rw [h] at hw; norm_num at hw
+    simp only [ζc, hRζeq w hw]
+    field_simp
+  have hζcan : ∀ w : ℂ, w ≠ 1 → AnalyticAt ℂ ζc w := fun w hw =>
+    (hRζan w).div (analyticAt_id.sub analyticAt_const) (sub_ne_zero.mpr hw)
+  have hζcne : ∀ w : ℂ, 1 < w.re → ζc w ≠ 0 := fun w hw => by
+    rw [hζc_eq w hw]; exact NumberField.ZetaEuler.dedekindZeta_ne_zero_of_one_lt_re F hw
+  have hpartial : ∀ (S : Finset (HeightOneSpectrum (𝓞 F))) (w : ℂ), 1 < w.re →
+      NumberField.dedekindZeta F w * FS S w ≠ 0 ∧
+      (∏' v : {v : HeightOneSpectrum (𝓞 F) // v ∉ S},
+          (1 - ((Ideal.absNorm v.1.asIdeal : ℕ) : ℂ) ^ (-w))) = (NumberField.dedekindZeta F w * FS S w)⁻¹ := by
+    intro S w hw
+    have hFSw : FS S w ≠ 0 := hFSne S w (by linarith)
+    have hζ : NumberField.dedekindZeta F w ≠ 0 :=
+      NumberField.ZetaEuler.dedekindZeta_ne_zero_of_one_lt_re F hw
+    have hne : NumberField.dedekindZeta F w * FS S w ≠ 0 := mul_ne_zero hζ hFSw
+    refine ⟨hne, ?_⟩
+    have hall := NumberField.ZetaEuler.hasProd_inv_one_sub_absNorm_cpow_neg_dedekindZeta F w hw
+    set f : HeightOneSpectrum (𝓞 F) → ℂ := fun v => (1 - ((Ideal.absNorm v.asIdeal : ℕ) : ℂ) ^ (-w))⁻¹
+      with hf_def
+    obtain ⟨hmul1, -, -⟩ :=
+      NumberField.ZetaEuler.multipliable_differentiableOn_tprod_ne_zero_eulerProduct_of_norm_le_one
+      F S (fun _ => 1) (fun _ => by simp)
+    have hm : Multipliable (fun v : {v : HeightOneSpectrum (𝓞 F) // v ∉ S} => f v.1) := by
+      simpa only [hf_def, one_mul] using hmul1 w hw
+    have hb : HasProd (f ∘ (↑) : ((↑S : Set (HeightOneSpectrum (𝓞 F)))ᶜ : Set _) → ℂ)
+        (∏' v : {v : HeightOneSpectrum (𝓞 F) // v ∉ S}, f v.1) := hm.hasProd
+    have hS := Finset.hasProd S f
+    have hfull := hS.mul_compl hb
+    have hall' : HasProd f (NumberField.dedekindZeta F w) := hall
+    have huniq := hall'.unique hfull
+    have hprodS : ∏ b ∈ S, f b = (FS S w)⁻¹ := by
+      simp only [hf_def, Finset.prod_inv_distrib]
+      rfl
+    have hval : (∏' v : {v : HeightOneSpectrum (𝓞 F) // v ∉ S}, f v.1) =
+        NumberField.dedekindZeta F w * FS S w := by
+      rw [hprodS] at huniq
+      field_simp at huniq
+      exact huniq.symm
+    have hcompl : HasProd (fun v : {v : HeightOneSpectrum (𝓞 F) // v ∉ S} =>
+        (1 - ((Ideal.absNorm v.1.asIdeal : ℕ) : ℂ) ^ (-w))⁻¹)
+        (NumberField.dedekindZeta F w * FS S w) := by
+      rw [← hval]; exact hm.hasProd
+    exact (RankinSelberg.EulerUnfold.hasProd_of_hasProd_inv _ hne hcompl).tprod_eq
+  obtain ⟨T, ϖ₁, hϖ₁, R, hRmero, hRdiff, hRid⟩ :=
+    AutomorphicForm.exists_meromorphicOn_partialEulerProduct_mul_weylIntertwiningIntegral_eq_mul
+      F hα 1 1 h1u h1u φ hφ hφK hφf hφjc hφhol 1
+  have hloc : ∀ (v : HeightOneSpectrum (𝓞 F)) (u : (v.adicCompletion F)ˣ),
+      ((NumberField.TateGlobal.localChar (1 * 1⁻¹ : (AdeleRing (𝓞 F) F)ˣ →* ℂˣ) v u : ℂˣ) : ℂ) = 1 := by
+    intro v u
+    simp [NumberField.TateGlobal.localChar]
+  simp only [hloc, one_mul] at hRid
+  have hRan : ∀ x : ℂ, 0 < x.re → AnalyticAt ℂ R x := fun x hx => hRdiff.analyticAt (hO0.mem_nhds hx)
+  have hM1 : ∀ s : ℂ, 1 / 2 < s.re →
+      weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s) 1 =
+        (NumberField.dedekindZeta F (2 * s) * FS T (2 * s)) *
+          ((NumberField.dedekindZeta F (2 * s + 1) * FS T (2 * s + 1))⁻¹ * R s) := by
+    intro s hs
+    have h2s : 1 < (2 * s).re := by simp; linarith
+    have h2s1 : 1 < (2 * s + 1).re := by simp; linarith
+    obtain ⟨hA, hP2s⟩ := hpartial T (2 * s) h2s
+    obtain ⟨hB, hP2s1⟩ := hpartial T (2 * s + 1) h2s1
+    have hid := hRid s hs
+    rw [hP2s, hP2s1] at hid
+    rw [← hid, ← mul_assoc, mul_inv_cancel₀ hA, one_mul]
+  let J : ℂ → ℂ := fun s => Rζ (2 * s) / 2 * FS T (2 * s) / (ζc (2 * s + 1) * FS T (2 * s + 1)) * R s
+  have hJeq : ∀ s : ℂ, 1 / 2 < s.re →
+      J s = (s - 1 / 2) * weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s) 1 := by
+    intro s hs
+    have h2s : 1 < (2 * s).re := by simp; linarith
+    have h2s1 : 1 < (2 * s + 1).re := by simp; linarith
+    have hz : NumberField.dedekindZeta F (2 * s) ≠ 0 :=
+      NumberField.ZetaEuler.dedekindZeta_ne_zero_of_one_lt_re F h2s
+    have hz1 : NumberField.dedekindZeta F (2 * s + 1) ≠ 0 :=
+      NumberField.ZetaEuler.dedekindZeta_ne_zero_of_one_lt_re F h2s1
+    have hf1 : FS T (2 * s + 1) ≠ 0 := hFSne T _ (by linarith)
+    have hf2 : FS T (2 * s) ≠ 0 := hFSne T _ (by linarith)
+    have hR2s : Rζ (2 * s) = (2 * s - 1) * NumberField.dedekindZeta F (2 * s) := hRζeq _ h2s
+    rw [hM1 s hs]
+    simp only [J, hζc_eq _ h2s1, hR2s]
+    field_simp
+  have hx : (0 : ℝ) < (1 / 2 : ℂ).re := by norm_num
+  have hre2 : 1 < (2 * (1 / 2 : ℂ) + 1).re := by norm_num
+  have h2ne : (2 * (1 / 2 : ℂ) + 1) ≠ 1 := by norm_num
+  have hJan : AnalyticAt ℂ J (1 / 2) := by
+    have hRζ2 : AnalyticAt ℂ (fun s : ℂ => Rζ (2 * s)) (1 / 2) := (hRζan _).comp_of_eq (h2an _) rfl
+    have hFS2 : AnalyticAt ℂ (fun s : ℂ => FS T (2 * s)) (1 / 2) := (hFSan T _).comp_of_eq (h2an _) rfl
+    have hFS21 : AnalyticAt ℂ (fun s : ℂ => FS T (2 * s + 1)) (1 / 2) := (hFSan T _).comp_of_eq (h21an _) rfl
+    have hζ21 : AnalyticAt ℂ (fun s : ℂ => ζc (2 * s + 1)) (1 / 2) := (hζcan _ h2ne).comp_of_eq (h21an _) rfl
+    exact (((hRζ2.div analyticAt_const two_ne_zero).mul hFS2).div (hζ21.mul hFS21)
+      (mul_ne_zero (hζcne _ hre2) (hFSne T _ (by norm_num)))).mul (hRan _ hx)
+  set κ : ℂ := J (1 / 2) with hκ
+  have hT1lim : Tendsto (fun s : ℂ => (s - 1 / 2) *
+      weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s) 1)
+      (𝓝[U] (1 / 2 : ℂ)) (𝓝 κ) :=
+    (hJan.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr'
+      (eventually_nhdsWithin_of_forall (fun s hs => hJeq s hs))
+
+  have hK :=
+    AutomorphicForm.tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_mem_maximalCompact
+      F hα φ hφ hφK hφf hφjc hφhol
+  have hTR : ∀ s : ℂ, IsInducedSection (𝓞 F) F (etaFst 1 α hα (-s)) (etaSnd 1 α hα (-s))
+      (weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s)) := fun s =>
+    AutomorphicForm.isInducedSection_etaFst_etaSnd_neg_weylIntertwiningIntegral F hα 1 1 s (φ s) (hφ s)
+
+  intro g
+  obtain ⟨b, k, hb, hkf, hka, rfl⟩ := AutomorphicForm.exists_mem_adelicBorel_mul_eq F g
+
+  let f : ℂ → ℂ := fun s =>
+    ((etaFst 1 α hα (-s) (borelDiagFst (⟨b, hb⟩ : ↥(adelicBorel (𝓞 F) F))) : ℂˣ) : ℂ)
+      * ((etaSnd 1 α hα (-s) (borelDiagSnd (⟨b, hb⟩ : ↥(adelicBorel (𝓞 F) F))) : ℂˣ) : ℂ)
+  have hfb : ∀ s : ℂ, weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s) (b * k)
+      = f s * weylIntertwiningIntegral (𝓞 F) F (adelicAddHaar (𝓞 F) F) (φ s) k := by
+    intro s
+    exact hTR s b hb k
+  set A₁ : ℝ := ((α (borelDiagFst (⟨b, hb⟩ : ↥(adelicBorel (𝓞 F) F))) : ℝˣ) : ℝ) with hA₁
+  set A₂ : ℝ := ((α (borelDiagSnd (⟨b, hb⟩ : ↥(adelicBorel (𝓞 F) F))) : ℝˣ) : ℝ) with hA₂
+  have hA₁pos : 0 < A₁ := hα _
+  have hA₂pos : 0 < A₂ := hα _
+  have hfeq : ∀ s : ℂ, f s = ((A₁ : ℂ)) ^ (-s + 1 / 2) * ((A₂ : ℂ)) ^ (-(-s + 1 / 2)) := by
+    intro s
+    simp only [f, etaFst_apply, etaSnd_apply, MonoidHom.one_apply, one_mul,
+      cpowChar_apply_val, hA₁, hA₂]
+  have hfcont : Continuous f := by
+    have : f = fun s : ℂ => ((A₁ : ℂ)) ^ (-s + 1 / 2) * ((A₂ : ℂ)) ^ (-(-s + 1 / 2)) := funext hfeq
+    rw [this]
+    refine Continuous.mul ?_ ?_
+    · exact Continuous.const_cpow (by fun_prop) (Or.inl (Complex.ofReal_ne_zero.mpr hA₁pos.ne'))
+    · exact Continuous.const_cpow (by fun_prop) (Or.inl (Complex.ofReal_ne_zero.mpr hA₂pos.ne'))
+  have hf12 : f (1 / 2) = 1 := by
+    rw [hfeq]
+    have e : (-(1 / 2 : ℂ) + 1 / 2) = 0 := by ring
+    rw [e, neg_zero, Complex.cpow_zero, Complex.cpow_zero, one_mul]
+  have hTf : Tendsto f (𝓝[U] (1 / 2 : ℂ)) (𝓝 1) := by
+    have := (hfcont.tendsto (1 / 2 : ℂ)).mono_left (nhdsWithin_le_nhds (s := U))
+    rwa [hf12] at this
+
+  have hlim1 := hTf.mul (hK k hkf hka)
+  have hlim2 := (hTf.sub_const 1).mul hT1lim
+  rw [mul_zero] at hlim1
+  rw [sub_self, zero_mul] at hlim2
+  have hsum := hlim1.add hlim2
+  rw [add_zero] at hsum
+  refine hsum.congr (fun s => ?_)
+  rw [hfb s]
   ring
 
 end AutomorphicForm

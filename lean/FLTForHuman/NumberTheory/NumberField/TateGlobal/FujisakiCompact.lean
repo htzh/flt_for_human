@@ -52,7 +52,7 @@ namespace NumberField.TateGlobal
 variable {F : Type} [Field F] [NumberField F]
 
 -- pin: ordAt_one (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:334)
-private theorem ordAt_one (v : HeightOneSpectrum (𝓞 F)) : ordAt v (1 : (v.adicCompletion F)ˣ) = 0 := by
+theorem ordAt_one (v : HeightOneSpectrum (𝓞 F)) : ordAt v (1 : (v.adicCompletion F)ˣ) = 0 := by
   simp [ordAt]
 
 end NumberField.TateGlobal
@@ -65,35 +65,35 @@ namespace NumberField.TateGlobal
 variable {F : Type} [Field F] [NumberField F]
 
 -- pin: fracIdealAtUnit (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1059)
-private def fracIdealAtUnit (v : HeightOneSpectrum (𝓞 F)) : (FractionalIdeal (𝓞 F)⁰ F)ˣ :=
+def fracIdealAtUnit (v : HeightOneSpectrum (𝓞 F)) : (FractionalIdeal (𝓞 F)⁰ F)ˣ :=
   Units.mk0 (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) (coeIdeal_ne_zero.mpr v.ne_bot)
 
 -- pin: fracIdealAtUnit_val (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1062)
-private theorem fracIdealAtUnit_val (v : HeightOneSpectrum (𝓞 F)) :
+theorem fracIdealAtUnit_val (v : HeightOneSpectrum (𝓞 F)) :
     (fracIdealAtUnit (F := F) v : FractionalIdeal (𝓞 F)⁰ F) = v.asIdeal := rfl
 
 -- pin: fracIdealProd (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1065)
-private def fracIdealProd (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) : (FractionalIdeal (𝓞 F)⁰ F)ˣ :=
+def fracIdealProd (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) : (FractionalIdeal (𝓞 F)⁰ F)ˣ :=
   exps.prod fun v k => fracIdealAtUnit v ^ k
 
 -- pin: fracIdealProd_zero (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1068)
-private theorem fracIdealProd_zero : fracIdealProd (F := F) 0 = 1 := by
+theorem fracIdealProd_zero : fracIdealProd (F := F) 0 = 1 := by
   simp [fracIdealProd, Finsupp.prod_zero_index]
 
 -- pin: fracIdealProd_add (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1071)
-private theorem fracIdealProd_add (e₁ e₂ : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
+theorem fracIdealProd_add (e₁ e₂ : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
     fracIdealProd (F := F) (e₁ + e₂) = fracIdealProd e₁ * fracIdealProd e₂ := by
   simp only [fracIdealProd]
   exact Finsupp.prod_add_index' (fun v => zpow_zero _) (fun v k₁ k₂ => zpow_add _ k₁ k₂)
 
 -- pin: fracIdealProdHom (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1076)
-private def fracIdealProdHom : Multiplicative (HeightOneSpectrum (𝓞 F) →₀ ℤ) →* (FractionalIdeal (𝓞 F)⁰ F)ˣ where
+def fracIdealProdHom : Multiplicative (HeightOneSpectrum (𝓞 F) →₀ ℤ) →* (FractionalIdeal (𝓞 F)⁰ F)ˣ where
   toFun e := fracIdealProd e.toAdd
   map_one' := fracIdealProd_zero
   map_mul' e₁ e₂ := fracIdealProd_add e₁.toAdd e₂.toAdd
 
 -- pin: fracIdealProd_val (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1081)
-private theorem fracIdealProd_val (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
+theorem fracIdealProd_val (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
     (fracIdealProd (F := F) exps : FractionalIdeal (𝓞 F)⁰ F)
       = exps.prod fun v k => (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ k := by
   simp only [fracIdealProd, Finsupp.prod]
@@ -102,13 +102,13 @@ private theorem fracIdealProd_val (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ)
   rw [Units.val_zpow_eq_zpow_val, fracIdealAtUnit_val]
 
 -- pin: count_fracIdealProd (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1089)
-private theorem count_fracIdealProd (v : HeightOneSpectrum (𝓞 F)) (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
+theorem count_fracIdealProd (v : HeightOneSpectrum (𝓞 F)) (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
     count F v (fracIdealProd (F := F) exps : FractionalIdeal (𝓞 F)⁰ F) = exps v := by
   rw [fracIdealProd_val]
   exact count_finsuppProd F v exps
 
 -- pin: fracIdealProd_eq_one_iff (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1094)
-private theorem fracIdealProd_eq_one_iff (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
+theorem fracIdealProd_eq_one_iff (exps : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
     fracIdealProd (F := F) exps = 1 ↔ exps = 0 := by
   constructor
   · intro h
@@ -119,13 +119,13 @@ private theorem fracIdealProd_eq_one_iff (exps : HeightOneSpectrum (𝓞 F) →�
   · intro h; rw [h]; exact fracIdealProd_zero
 
 -- pin: expVec_one (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1104)
-private theorem expVec_one : expVec (F := F) ∅ 1 = 0 := by
+theorem expVec_one : expVec (F := F) ∅ 1 = 0 := by
   refine Finsupp.ext fun v => ?_
   rw [expVec_apply_of_not_mem 1 (Finset.notMem_empty v), map_one, ordAt_one]
   rfl
 
 -- pin: expVec_mul (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1109)
-private theorem expVec_mul (x y : (AdeleRing (𝓞 F) F)ˣ) :
+theorem expVec_mul (x y : (AdeleRing (𝓞 F) F)ˣ) :
     expVec (F := F) ∅ (x * y) = expVec ∅ x + expVec ∅ y := by
   refine Finsupp.ext fun v => ?_
   simp only [Finsupp.add_apply]
@@ -134,13 +134,13 @@ private theorem expVec_mul (x y : (AdeleRing (𝓞 F) F)ˣ) :
     expVec_apply_of_not_mem _ (Finset.notMem_empty v), map_mul, ordAt_mul]
 
 -- pin: expVecHom (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1117)
-private def expVecHom : (AdeleRing (𝓞 F) F)ˣ →* Multiplicative (HeightOneSpectrum (𝓞 F) →₀ ℤ) where
+def expVecHom : (AdeleRing (𝓞 F) F)ˣ →* Multiplicative (HeightOneSpectrum (𝓞 F) →₀ ℤ) where
   toFun x := Multiplicative.ofAdd (expVec ∅ x)
   map_one' := by rw [expVec_one]; rfl
   map_mul' x y := by rw [expVec_mul]; rfl
 
 -- pin: expVec_eq_zero_iff (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1122)
-private theorem expVec_eq_zero_iff (x : (AdeleRing (𝓞 F) F)ˣ) :
+theorem expVec_eq_zero_iff (x : (AdeleRing (𝓞 F) F)ˣ) :
     expVec (F := F) ∅ x = 0 ↔ x ∈ unitsOutside ∅ := by
   rw [mem_unitsOutside_iff]
   constructor
@@ -162,7 +162,7 @@ private theorem expVec_eq_zero_iff (x : (AdeleRing (𝓞 F) F)ˣ) :
     rwa [← map_inv]
 
 -- pin: ideleIdeal (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1143)
-private def ideleIdeal : (AdeleRing (𝓞 F) F)ˣ →* (FractionalIdeal (𝓞 F)⁰ F)ˣ :=
+def ideleIdeal : (AdeleRing (𝓞 F) F)ˣ →* (FractionalIdeal (𝓞 F)⁰ F)ˣ :=
   fracIdealProdHom.comp expVecHom
 
 -- pin: ideleIdeal_apply (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1146)
@@ -170,26 +170,26 @@ private theorem ideleIdeal_apply (x : (AdeleRing (𝓞 F) F)ˣ) :
     ideleIdeal x = fracIdealProd (expVec ∅ x) := rfl
 
 -- pin: count_ideleIdeal (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1149)
-private theorem count_ideleIdeal (v : HeightOneSpectrum (𝓞 F)) (x : (AdeleRing (𝓞 F) F)ˣ) :
+theorem count_ideleIdeal (v : HeightOneSpectrum (𝓞 F)) (x : (AdeleRing (𝓞 F) F)ˣ) :
     count F v (ideleIdeal x : FractionalIdeal (𝓞 F)⁰ F) = ordAt v (unitAtHom v x) := by
   rw [ideleIdeal_apply, count_fracIdealProd, expVec_apply_of_not_mem x (Finset.notMem_empty v)]
 
 -- pin: ideleIdeal_eq_one_iff (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1153)
-private theorem ideleIdeal_eq_one_iff (x : (AdeleRing (𝓞 F) F)ˣ) :
+theorem ideleIdeal_eq_one_iff (x : (AdeleRing (𝓞 F) F)ˣ) :
     ideleIdeal x = 1 ↔ x ∈ unitsOutside ∅ := by
   rw [ideleIdeal_apply, fracIdealProd_eq_one_iff, expVec_eq_zero_iff]
 
 -- pin: ker_ideleIdeal (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1157)
-private theorem ker_ideleIdeal : (ideleIdeal (F := F)).ker = unitsOutside ∅ := by
+theorem ker_ideleIdeal : (ideleIdeal (F := F)).ker = unitsOutside ∅ := by
   ext x
   exact ideleIdeal_eq_one_iff x
 
 -- pin: ideleClass (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1161)
-private def ideleClass : (AdeleRing (𝓞 F) F)ˣ →* ClassGroup (𝓞 F) :=
+def ideleClass : (AdeleRing (𝓞 F) F)ˣ →* ClassGroup (𝓞 F) :=
   (ClassGroup.mk F).comp ideleIdeal
 
 -- pin: ideleIdeal_unifPow (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1164)
-private theorem ideleIdeal_unifPow (ϖ : Uniformizers F) (k : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
+theorem ideleIdeal_unifPow (ϖ : Uniformizers F) (k : HeightOneSpectrum (𝓞 F) →₀ ℤ) :
     ideleIdeal (unifPow ϖ k) = fracIdealProd k := by
   rw [ideleIdeal_apply]
   congr 1
@@ -197,7 +197,7 @@ private theorem ideleIdeal_unifPow (ϖ : Uniformizers F) (k : HeightOneSpectrum 
   rw [expVec_apply_of_not_mem _ (Finset.notMem_empty v), ordAt_unitAtHom_unifPow]
 
 -- pin: countFinsupp (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1171)
-private def countFinsupp (I : (FractionalIdeal (𝓞 F)⁰ F)ˣ) : HeightOneSpectrum (𝓞 F) →₀ ℤ :=
+def countFinsupp (I : (FractionalIdeal (𝓞 F)⁰ F)ˣ) : HeightOneSpectrum (𝓞 F) →₀ ℤ :=
   Finsupp.ofSupportFinite (fun v => count F v (I : FractionalIdeal (𝓞 F)⁰ F))
     ((finite_factors (I : FractionalIdeal (𝓞 F)⁰ F)).subset fun v hv => by
       simp only [Function.mem_support, ne_eq] at hv ⊢
@@ -209,7 +209,7 @@ private theorem countFinsupp_apply (I : (FractionalIdeal (𝓞 F)⁰ F)ˣ) (v : 
   simp [countFinsupp, Finsupp.ofSupportFinite_coe]
 
 -- pin: fracIdealProd_countFinsupp (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1181)
-private theorem fracIdealProd_countFinsupp (I : (FractionalIdeal (𝓞 F)⁰ F)ˣ) :
+theorem fracIdealProd_countFinsupp (I : (FractionalIdeal (𝓞 F)⁰ F)ˣ) :
     fracIdealProd (countFinsupp I) = I := by
   refine Units.ext ?_
   rw [fracIdealProd_val]
@@ -232,14 +232,14 @@ private theorem ideleIdeal_surjective (ϖ : Uniformizers F) : Function.Surjectiv
   fun I => ⟨unifPow ϖ (countFinsupp I), (ideleIdeal_unifPow ϖ _).trans (fracIdealProd_countFinsupp I)⟩
 
 -- pin: ideleClass_surjective (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1202)
-private theorem ideleClass_surjective (ϖ : Uniformizers F) : Function.Surjective (ideleClass (F := F)) := by
+theorem ideleClass_surjective (ϖ : Uniformizers F) : Function.Surjective (ideleClass (F := F)) := by
   have h1 : Function.Surjective
       (Units.map (canonicalEquiv (𝓞 F)⁰ F (FractionRing (𝓞 F))).toMonoidHom) :=
     (Units.mapEquiv (canonicalEquiv (𝓞 F)⁰ F (FractionRing (𝓞 F))).toMulEquiv).surjective
   exact (QuotientGroup.mk'_surjective _).comp (h1.comp (ideleIdeal_surjective ϖ))
 
 -- pin: ideleClass_surjective' (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1225)
-private theorem ideleClass_surjective' : Function.Surjective (ideleClass (F := F)) :=
+theorem ideleClass_surjective' : Function.Surjective (ideleClass (F := F)) :=
   ideleClass_surjective someUniformizers
 
 end NumberField.TateGlobal
@@ -252,14 +252,14 @@ namespace NumberField.TateGlobal
 variable {F : Type} [Field F] [NumberField F]
 
 -- pin: unitAtHom_principal_val (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1256)
-private theorem unitAtHom_principal_val (v : HeightOneSpectrum (𝓞 F)) (α : Fˣ) :
+theorem unitAtHom_principal_val (v : HeightOneSpectrum (𝓞 F)) (α : Fˣ) :
     ((unitAtHom v (Units.map (algebraMap F (AdeleRing (𝓞 F) F)).toMonoidHom α) :
       (v.adicCompletion F)ˣ) : v.adicCompletion F) = ((α : F) : v.adicCompletion F) := by
   rw [unitAtHom_val]
   exact AdeleRing.algebraMap_snd_apply (𝓞 F) F (α : F) v
 
 -- pin: valuation_eq_exp_neg_count_spanSingleton (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1262)
-private theorem valuation_eq_exp_neg_count_spanSingleton (v : HeightOneSpectrum (𝓞 F)) (α : Fˣ) :
+theorem valuation_eq_exp_neg_count_spanSingleton (v : HeightOneSpectrum (𝓞 F)) (α : Fˣ) :
     v.valuation F (α : F) = WithZero.exp (-(count F v (spanSingleton (𝓞 F)⁰ (α : F)))) := by
   classical
   obtain ⟨n, d, hd, hmk⟩ := IsFractionRing.div_surjective (A := 𝓞 F) (α : F)
@@ -282,7 +282,7 @@ private theorem valuation_eq_exp_neg_count_spanSingleton (v : HeightOneSpectrum 
     v.intValuation_if_neg hd0, ← WithZero.exp_sub, WithZero.exp_inj, neg_sub, neg_sub_neg]
 
 -- pin: ordAt_unitAtHom_principal (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1284)
-private theorem ordAt_unitAtHom_principal (v : HeightOneSpectrum (𝓞 F)) (α : Fˣ) :
+theorem ordAt_unitAtHom_principal (v : HeightOneSpectrum (𝓞 F)) (α : Fˣ) :
     ordAt v (unitAtHom v (Units.map (algebraMap F (AdeleRing (𝓞 F) F)).toMonoidHom α))
       = count F v (spanSingleton (𝓞 F)⁰ (α : F)) := by
   rw [← neg_inj, ← WithZero.exp_inj]
@@ -295,7 +295,7 @@ private theorem ordAt_unitAtHom_principal (v : HeightOneSpectrum (𝓞 F)) (α :
   exact valuation_eq_exp_neg_count_spanSingleton v α
 
 -- pin: fracIdealUnits_ext_count (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1296)
-private theorem fracIdealUnits_ext_count {I J : (FractionalIdeal (𝓞 F)⁰ F)ˣ}
+theorem fracIdealUnits_ext_count {I J : (FractionalIdeal (𝓞 F)⁰ F)ˣ}
     (h : ∀ v : HeightOneSpectrum (𝓞 F), count F v (I : FractionalIdeal (𝓞 F)⁰ F)
       = count F v (J : FractionalIdeal (𝓞 F)⁰ F)) : I = J := by
   refine Units.ext ?_
@@ -304,7 +304,7 @@ private theorem fracIdealUnits_ext_count {I J : (FractionalIdeal (𝓞 F)⁰ F)�
   exact finprod_congr fun v => by rw [h v]
 
 -- pin: ideleIdeal_principal (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1304)
-private theorem ideleIdeal_principal (α : Fˣ) :
+theorem ideleIdeal_principal (α : Fˣ) :
     ideleIdeal (Units.map (algebraMap F (AdeleRing (𝓞 F) F)).toMonoidHom α)
       = toPrincipalIdeal (𝓞 F) F α := by
   refine fracIdealUnits_ext_count fun v => ?_
@@ -320,23 +320,23 @@ namespace NumberField.TateGlobal
 variable {F : Type} [Field F] [NumberField F]
 
 -- pin: integralUnitEmb (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1338)
-private def integralUnitEmb : (𝓞 F)ˣ →* (AdeleRing (𝓞 F) F)ˣ :=
+def integralUnitEmb : (𝓞 F)ˣ →* (AdeleRing (𝓞 F) F)ˣ :=
   (Units.map (algebraMap F (AdeleRing (𝓞 F) F)).toMonoidHom).comp
     (Units.map (algebraMap (𝓞 F) F).toMonoidHom)
 
 -- pin: integralUnitEmb_mem_principalIdeles (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1342)
-private theorem integralUnitEmb_mem_principalIdeles (u : (𝓞 F)ˣ) :
+theorem integralUnitEmb_mem_principalIdeles (u : (𝓞 F)ˣ) :
     integralUnitEmb u ∈ principalIdeles (𝓞 F) F :=
   ⟨Units.map (algebraMap (𝓞 F) F).toMonoidHom u, rfl⟩
 
 -- pin: principal_mem_unitsOutside_empty_iff (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1346)
-private theorem principal_mem_unitsOutside_empty_iff (α : Fˣ) :
+theorem principal_mem_unitsOutside_empty_iff (α : Fˣ) :
     (Units.map (algebraMap F (AdeleRing (𝓞 F) F)).toMonoidHom α) ∈ unitsOutside (F := F) ∅
       ↔ toPrincipalIdeal (𝓞 F) F α = 1 := by
   rw [← ker_ideleIdeal, MonoidHom.mem_ker, ideleIdeal_principal]
 
 -- pin: toPrincipalIdeal_eq_one_iff (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1351)
-private theorem toPrincipalIdeal_eq_one_iff (α : Fˣ) :
+theorem toPrincipalIdeal_eq_one_iff (α : Fˣ) :
     toPrincipalIdeal (𝓞 F) F α = 1
       ↔ α ∈ (Units.map (algebraMap (𝓞 F) F).toMonoidHom).range := by
   rw [← Units.val_eq_one, coe_toPrincipalIdeal, ← spanSingleton_one (S := (𝓞 F)⁰),
@@ -356,7 +356,7 @@ private theorem toPrincipalIdeal_eq_one_iff (α : Fˣ) :
     rw [← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one]
 
 -- pin: range_integralUnitEmb (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1370)
-private theorem range_integralUnitEmb :
+theorem range_integralUnitEmb :
     (integralUnitEmb (F := F)).range
       = principalIdeles (𝓞 F) F ⊓ unitsOutside (F := F) ∅ := by
   ext x
@@ -385,7 +385,7 @@ variable (F : Type) [Field F] [NumberField F]
     [MeasurableSpace (AdeleRing (𝓞 F) F)] [BorelSpace (AdeleRing (𝓞 F) F)]
 
 -- pin: principalIdeles_le_normOneIdeles (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:1409)
-private theorem principalIdeles_le_normOneIdeles :
+theorem principalIdeles_le_normOneIdeles :
     principalIdeles (𝓞 F) F ≤ normOneIdeles F := by
   rintro x ⟨a, rfl⟩
   exact NumberField.AdeleRing.distribHaarChar_algebraMap F a
@@ -411,7 +411,7 @@ namespace M4aLocalCFT.FujisakiC2a
 variable {F : Type} [Field F] [NumberField F]
 
 -- pin: fiberGroup (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3158)
-private abbrev fiberGroup (F : Type) [Field F] [NumberField F] : Subgroup (AdeleRing (𝓞 F) F)ˣ :=
+abbrev fiberGroup (F : Type) [Field F] [NumberField F] : Subgroup (AdeleRing (𝓞 F) F)ˣ :=
   normOneIdeles F ⊓ unitsOutside (F := F) ∅
 
 -- pin: fst_apply_mul (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3161)
@@ -422,25 +422,25 @@ private theorem fst_apply_mul (a b : AdeleRing (𝓞 F) F) (w : InfinitePlace F)
 private theorem fst_apply_one (w : InfinitePlace F) : (1 : AdeleRing (𝓞 F) F).1 w = 1 := rfl
 
 -- pin: archComp_ne_zero (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3166)
-private theorem archComp_ne_zero (x : (AdeleRing (𝓞 F) F)ˣ) (w : InfinitePlace F) :
+theorem archComp_ne_zero (x : (AdeleRing (𝓞 F) F)ˣ) (w : InfinitePlace F) :
     ((x : (AdeleRing (𝓞 F) F)ˣ) : AdeleRing (𝓞 F) F).1 w ≠ 0 := by
   have h1 : (x : AdeleRing (𝓞 F) F).1 w * ((x⁻¹ : (AdeleRing (𝓞 F) F)ˣ) : AdeleRing (𝓞 F) F).1 w = 1 :=
     congrArg (fun z : AdeleRing (𝓞 F) F => z.1 w) x.mul_inv
   exact left_ne_zero_of_mul_eq_one h1
 
 -- pin: norm_archComp_pos (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3172)
-private theorem norm_archComp_pos (x : (AdeleRing (𝓞 F) F)ˣ) (w : InfinitePlace F) :
+theorem norm_archComp_pos (x : (AdeleRing (𝓞 F) F)ˣ) (w : InfinitePlace F) :
     0 < ‖((x : (AdeleRing (𝓞 F) F)ˣ) : AdeleRing (𝓞 F) F).1 w‖ :=
   norm_pos_iff.mpr (archComp_ne_zero x w)
 
 -- pin: norm_algebraMap_fst_apply (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3176)
-private theorem norm_algebraMap_fst_apply (x : F) (w : InfinitePlace F) :
+theorem norm_algebraMap_fst_apply (x : F) (w : InfinitePlace F) :
     ‖(algebraMap F (AdeleRing (𝓞 F) F) x).1 w‖ = w x := by
   rw [AdeleRing.algebraMap_fst_apply, NumberField.InfinitePlace.Completion.norm_coe]
   rfl
 
 -- pin: ideleNorm_eq_prod_of_mem_unitsOutside_empty (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3181)
-private theorem ideleNorm_eq_prod_of_mem_unitsOutside_empty {x : (AdeleRing (𝓞 F) F)ˣ}
+theorem ideleNorm_eq_prod_of_mem_unitsOutside_empty {x : (AdeleRing (𝓞 F) F)ˣ}
     (hx : x ∈ unitsOutside (F := F) ∅) :
     ideleNorm F x
       = ∏ w : InfinitePlace F, ‖((x : (AdeleRing (𝓞 F) F)ˣ) : AdeleRing (𝓞 F) F).1 w‖ ^ w.mult := by
@@ -455,7 +455,7 @@ private theorem ideleNorm_eq_prod_of_mem_unitsOutside_empty {x : (AdeleRing (�
   rfl
 
 -- pin: archLog (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3195)
-private def archLog (x : (AdeleRing (𝓞 F) F)ˣ) (w : InfinitePlace F) : ℝ :=
+def archLog (x : (AdeleRing (𝓞 F) F)ˣ) (w : InfinitePlace F) : ℝ :=
   (w.mult : ℝ) * Real.log ‖((x : (AdeleRing (𝓞 F) F)ˣ) : AdeleRing (𝓞 F) F).1 w‖
 
 -- pin: archLog_apply (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3198)
@@ -463,23 +463,23 @@ private theorem archLog_apply (x : (AdeleRing (𝓞 F) F)ˣ) (w : InfinitePlace 
     archLog x w = (w.mult : ℝ) * Real.log ‖((x : (AdeleRing (𝓞 F) F)ˣ) : AdeleRing (𝓞 F) F).1 w‖ := rfl
 
 -- pin: archLog_mul (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3201)
-private theorem archLog_mul (x y : (AdeleRing (𝓞 F) F)ˣ) : archLog (x * y) = archLog x + archLog y := by
+theorem archLog_mul (x y : (AdeleRing (𝓞 F) F)ˣ) : archLog (x * y) = archLog x + archLog y := by
   funext w
   rw [Pi.add_apply, archLog_apply, archLog_apply, archLog_apply, Units.val_mul, fst_apply_mul, norm_mul,
     Real.log_mul (norm_archComp_pos x w).ne' (norm_archComp_pos y w).ne', mul_add]
 
 -- pin: archLog_one (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3206)
-private theorem archLog_one : archLog (1 : (AdeleRing (𝓞 F) F)ˣ) = 0 := by
+theorem archLog_one : archLog (1 : (AdeleRing (𝓞 F) F)ˣ) = 0 := by
   funext w
   rw [archLog_apply, Units.val_one, fst_apply_one, norm_one, Real.log_one, mul_zero, Pi.zero_apply]
 
 -- pin: archLog_inv (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3210)
-private theorem archLog_inv (x : (AdeleRing (𝓞 F) F)ˣ) : archLog x⁻¹ = -archLog x := by
+theorem archLog_inv (x : (AdeleRing (𝓞 F) F)ˣ) : archLog x⁻¹ = -archLog x := by
   have h : archLog x⁻¹ + archLog x = 0 := by rw [← archLog_mul, inv_mul_cancel, archLog_one]
   exact eq_neg_of_add_eq_zero_left h
 
 -- pin: sum_archLog_eq_log_ideleNorm (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3214)
-private theorem sum_archLog_eq_log_ideleNorm {x : (AdeleRing (𝓞 F) F)ˣ} (hx : x ∈ unitsOutside (F := F) ∅) :
+theorem sum_archLog_eq_log_ideleNorm {x : (AdeleRing (𝓞 F) F)ˣ} (hx : x ∈ unitsOutside (F := F) ∅) :
     ∑ w, archLog x w = Real.log (ideleNorm F x) := by
   rw [ideleNorm_eq_prod_of_mem_unitsOutside_empty hx, Real.log_prod]
   · simp only [archLog, Real.log_pow]
@@ -492,32 +492,32 @@ private theorem sum_archLog_coe_eq_zero (g : ↥(fiberGroup F)) : ∑ w, archLog
     (mem_normOneIdeles_iff _).mp (Subgroup.mem_inf.mp g.2).1, Real.log_one]
 
 -- pin: archLog_integralUnitEmb (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3225)
-private theorem archLog_integralUnitEmb (u : (𝓞 F)ˣ) (w : InfinitePlace F) :
+theorem archLog_integralUnitEmb (u : (𝓞 F)ˣ) (w : InfinitePlace F) :
     archLog (integralUnitEmb u) w = (w.mult : ℝ) * Real.log (w (algebraMap (𝓞 F) F u)) := by
   rw [archLog_apply]
   congr 2
   exact norm_algebraMap_fst_apply (algebraMap (𝓞 F) F u) w
 
 -- pin: archLog_integralUnitEmb_eq_logEmbedding (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3231)
-private theorem archLog_integralUnitEmb_eq_logEmbedding (u : (𝓞 F)ˣ) (w : {w : InfinitePlace F // w ≠ w₀}) :
+theorem archLog_integralUnitEmb_eq_logEmbedding (u : (𝓞 F)ˣ) (w : {w : InfinitePlace F // w ≠ w₀}) :
     archLog (integralUnitEmb u) w.1 = logEmbedding F (Additive.ofMul u) w := by
   rw [archLog_integralUnitEmb, logEmbedding_component]
 
 -- pin: logBasis (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3235)
-private def logBasis (F : Type) [Field F] [NumberField F] :
+def logBasis (F : Type) [Field F] [NumberField F] :
     Module.Basis (Fin (NumberField.Units.rank F)) ℝ (logSpace F) :=
   Module.Basis.ofZLatticeBasis ℝ (unitLattice F) (basisUnitLattice F)
 
 -- pin: boundR (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3239)
-private abbrev boundR (F : Type) [Field F] [NumberField F] : ℝ :=
+abbrev boundR (F : Type) [Field F] [NumberField F] : ℝ :=
   (Fintype.card (InfinitePlace F)) * ∑ i, ‖logBasis F i‖
 
 -- pin: sum_norm_logBasis_nonneg (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3242)
-private theorem sum_norm_logBasis_nonneg : 0 ≤ ∑ i, ‖logBasis F i‖ :=
+theorem sum_norm_logBasis_nonneg : 0 ≤ ∑ i, ‖logBasis F i‖ :=
   Finset.sum_nonneg fun _ _ => norm_nonneg _
 
 -- pin: exists_unit_norm_sub_logEmbedding_le (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3245)
-private theorem exists_unit_norm_sub_logEmbedding_le (v : logSpace F) :
+theorem exists_unit_norm_sub_logEmbedding_le (v : logSpace F) :
     ∃ u : (𝓞 F)ˣ, ‖v - logEmbedding F (Additive.ofMul u)‖ ≤ ∑ i, ‖logBasis F i‖ := by
   have hfloor : ((ZSpan.floor (logBasis F) v : Submodule.span ℤ (Set.range ⇑(logBasis F))) : logSpace F)
       ∈ unitLattice F :=
@@ -531,7 +531,7 @@ private theorem exists_unit_norm_sub_logEmbedding_le (v : logSpace F) :
   exact hfr
 
 -- pin: abs_le_card_mul_of_sum_eq_zero (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3258)
-private theorem abs_le_card_mul_of_sum_eq_zero (c : InfinitePlace F → ℝ) (hsum : ∑ w, c w = 0)
+theorem abs_le_card_mul_of_sum_eq_zero (c : InfinitePlace F → ℝ) (hsum : ∑ w, c w = 0)
     {r : ℝ} (hr : 0 ≤ r) (hc : ∀ w : InfinitePlace F, w ≠ w₀ → |c w| ≤ r) (w : InfinitePlace F) :
     |c w| ≤ (Fintype.card (InfinitePlace F)) * r := by
   have hcard : r ≤ (Fintype.card (InfinitePlace F)) * r := by
@@ -553,17 +553,17 @@ private theorem abs_le_card_mul_of_sum_eq_zero (c : InfinitePlace F → ℝ) (hs
 
 -- pin: exp_neg_le_and_le_exp_of_abs_log_le (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3279)
 omit [NumberField F] in
-private theorem exp_neg_le_and_le_exp_of_abs_log_le {t R : ℝ} (ht : 0 < t) (h : |Real.log t| ≤ R) :
+theorem exp_neg_le_and_le_exp_of_abs_log_le {t R : ℝ} (ht : 0 < t) (h : |Real.log t| ≤ R) :
     Real.exp (-R) ≤ t ∧ t ≤ Real.exp R := by
   obtain ⟨h1, h2⟩ := abs_le.mp h
   exact ⟨(Real.exp_le_exp.mpr h1).trans_eq (Real.exp_log ht), (Real.log_le_iff_le_exp ht).mp h2⟩
 
 -- pin: annulus (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3284)
-private def annulus (w : InfinitePlace F) (R : ℝ) : Set (w.Completion)ˣ :=
+def annulus (w : InfinitePlace F) (R : ℝ) : Set (w.Completion)ˣ :=
   {t | Real.exp (-R) ≤ ‖(t : w.Completion)‖ ∧ ‖(t : w.Completion)‖ ≤ Real.exp R}
 
 -- pin: isCompact_annulus_complex (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3287)
-private theorem isCompact_annulus_complex (R : ℝ) :
+theorem isCompact_annulus_complex (R : ℝ) :
     IsCompact {z : ℂ | Real.exp (-R) ≤ ‖z‖ ∧ ‖z‖ ≤ Real.exp R} := by
   refine Metric.isCompact_of_isClosed_isBounded ?_ ?_
   · exact (isClosed_le continuous_const continuous_norm).inter (isClosed_le continuous_norm continuous_const)
@@ -573,7 +573,7 @@ private theorem isCompact_annulus_complex (R : ℝ) :
 
 -- pin: isCompact_annulus_val (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3296)
 omit [NumberField F] in
-private theorem isCompact_annulus_val (w : InfinitePlace F) (R : ℝ) :
+theorem isCompact_annulus_val (w : InfinitePlace F) (R : ℝ) :
     IsCompact {y : w.Completion | Real.exp (-R) ≤ ‖y‖ ∧ ‖y‖ ≤ Real.exp R} := by
   have hiso := NumberField.InfinitePlace.Completion.isometry_extensionEmbedding w
   have h := hiso.isClosedEmbedding.isCompact_preimage (isCompact_annulus_complex R)
@@ -583,7 +583,7 @@ private theorem isCompact_annulus_val (w : InfinitePlace F) (R : ℝ) :
 
 -- pin: isCompact_annulus (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3305)
 omit [NumberField F] in
-private theorem isCompact_annulus (w : InfinitePlace F) (R : ℝ) : IsCompact (annulus w R) := by
+theorem isCompact_annulus (w : InfinitePlace F) (R : ℝ) : IsCompact (annulus w R) := by
   refine Units.isEmbedding_val₀.isCompact_iff.mpr ?_
   refine (congrArg IsCompact ?_).mp (isCompact_annulus_val w R)
   ext y
@@ -595,38 +595,38 @@ private theorem isCompact_annulus (w : InfinitePlace F) (R : ℝ) : IsCompact (a
     exact ht
 
 -- pin: archBall (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3316)
-private def archBall (R : ℝ) : Set (InfiniteAdeleRing F)ˣ :=
+def archBall (R : ℝ) : Set (InfiniteAdeleRing F)ˣ :=
   {a | ∀ w : InfinitePlace F, Real.exp (-R) ≤ ‖(a : InfiniteAdeleRing F) w‖ ∧
     ‖(a : InfiniteAdeleRing F) w‖ ≤ Real.exp R}
 
 -- pin: archBall_eq_preimage (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3321)
 omit [NumberField F] in
-private theorem archBall_eq_preimage (R : ℝ) :
+theorem archBall_eq_preimage (R : ℝ) :
     archBall (F := F) R = archPiUnits ⁻¹' Set.pi Set.univ (fun w => annulus w R) := by
   ext a
   simp only [archBall, annulus, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_univ_pi, archPiUnits_apply]
 
 -- pin: isCompact_archBall (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3327)
 omit [NumberField F] in
-private theorem isCompact_archBall (R : ℝ) : IsCompact (archBall (F := F) R) := by
+theorem isCompact_archBall (R : ℝ) : IsCompact (archBall (F := F) R) := by
   rw [archBall_eq_preimage]
   exact (archPiUnits (F := F)).toHomeomorph.isCompact_preimage.mpr
     (isCompact_univ_pi fun w => isCompact_annulus w R)
 
 -- pin: paramSet (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3332)
-private def paramSet (R : ℝ) : Set (Q (F := F) ∅) :=
+def paramSet (R : ℝ) : Set (Q (F := F) ∅) :=
   {q | (∏ w : InfinitePlace F, ‖((q.1 : (InfiniteAdeleRing F)ˣ) : InfiniteAdeleRing F) w‖ ^ w.mult) = 1}
     ∩ archBall R ×ˢ Set.univ
 
 -- pin: isCompact_paramSet (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3336)
-private theorem isCompact_paramSet (R : ℝ) : IsCompact (paramSet (F := F) R) := by
+theorem isCompact_paramSet (R : ℝ) : IsCompact (paramSet (F := F) R) := by
   refine IsCompact.inter_left ((isCompact_archBall R).prod isCompact_univ) ?_
   refine isClosed_eq ?_ continuous_const
   refine continuous_finsetProd _ fun w _ => ?_
   exact (((continuous_apply w).comp (Units.continuous_val (M := InfiniteAdeleRing F) |>.comp continuous_fst)).norm).pow _
 
 -- pin: asm_mem_of_mem_paramSet (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3342)
-private theorem asm_mem_of_mem_paramSet {R : ℝ} {q : Q (F := F) ∅} (hq : q ∈ paramSet R) :
+theorem asm_mem_of_mem_paramSet {R : ℝ} {q : Q (F := F) ∅} (hq : q ∈ paramSet R) :
     asm ∅ q ∈ fiberGroup F := by
   refine Subgroup.mem_inf.mpr ⟨?_, asm_mem_unitsOutside ∅ q⟩
   rw [mem_normOneIdeles_iff, ideleNorm_eq_prod_of_mem_unitsOutside_empty (asm_mem_unitsOutside ∅ q)]
@@ -636,11 +636,11 @@ private theorem asm_mem_of_mem_paramSet {R : ℝ} {q : Q (F := F) ∅} (hq : q �
   exact hq.1
 
 -- pin: fiberCompact (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3351)
-private def fiberCompact (F : Type) [Field F] [NumberField F] : Set ↥(fiberGroup F) :=
+def fiberCompact (F : Type) [Field F] [NumberField F] : Set ↥(fiberGroup F) :=
   Subtype.val ⁻¹' (asm ∅ '' paramSet (boundR F))
 
 -- pin: val_image_fiberCompact (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3354)
-private theorem val_image_fiberCompact :
+theorem val_image_fiberCompact :
     Subtype.val '' fiberCompact F = asm ∅ '' paramSet (boundR F) := by
   ext x
   constructor
@@ -650,12 +650,12 @@ private theorem val_image_fiberCompact :
     exact ⟨⟨asm ∅ q, asm_mem_of_mem_paramSet hq⟩, ⟨q, hq, rfl⟩, rfl⟩
 
 -- pin: isCompact_fiberCompact (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3363)
-private theorem isCompact_fiberCompact : IsCompact (fiberCompact F) := by
+theorem isCompact_fiberCompact : IsCompact (fiberCompact F) := by
   rw [IsEmbedding.subtypeVal.isCompact_iff, val_image_fiberCompact]
   exact (isCompact_paramSet (boundR F)).image (continuous_asm ∅)
 
 -- pin: integralUnitEmb_mem (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3367)
-private theorem integralUnitEmb_mem (u : (𝓞 F)ˣ) : integralUnitEmb u ∈ fiberGroup F := by
+theorem integralUnitEmb_mem (u : (𝓞 F)ˣ) : integralUnitEmb u ∈ fiberGroup F := by
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · borelize (AdeleRing (𝓞 F) F)
     exact M4aLocalCFT.FujisakiC1.principalIdeles_le_normOneIdeles F (integralUnitEmb_mem_principalIdeles u)
@@ -664,16 +664,16 @@ private theorem integralUnitEmb_mem (u : (𝓞 F)ˣ) : integralUnitEmb u ∈ fib
     exact (Subgroup.mem_inf.mp h).2
 
 -- pin: unitElem (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3375)
-private def unitElem (u : (𝓞 F)ˣ) : ↥(fiberGroup F) := ⟨integralUnitEmb u, integralUnitEmb_mem u⟩
+def unitElem (u : (𝓞 F)ˣ) : ↥(fiberGroup F) := ⟨integralUnitEmb u, integralUnitEmb_mem u⟩
 
 -- pin: unitElem_mem_subgroupOf (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3377)
-private theorem unitElem_mem_subgroupOf (u : (𝓞 F)ˣ) :
+theorem unitElem_mem_subgroupOf (u : (𝓞 F)ˣ) :
     unitElem u ∈ (principalIdeles (𝓞 F) F).subgroupOf (fiberGroup F) := by
   rw [Subgroup.mem_subgroupOf]
   exact integralUnitEmb_mem_principalIdeles u
 
 -- pin: archLog_mul_unitElem_inv (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3382)
-private theorem archLog_mul_unitElem_inv (g₀ : ↥(fiberGroup F)) (u : (𝓞 F)ˣ) (w : {w : InfinitePlace F // w ≠ w₀}) :
+theorem archLog_mul_unitElem_inv (g₀ : ↥(fiberGroup F)) (u : (𝓞 F)ˣ) (w : {w : InfinitePlace F // w ≠ w₀}) :
     archLog ((g₀ * (unitElem u)⁻¹ : ↥(fiberGroup F)) : (AdeleRing (𝓞 F) F)ˣ) w.1
       = archLog (g₀ : (AdeleRing (𝓞 F) F)ˣ) w.1 - logEmbedding F (Additive.ofMul u) w := by
   rw [Subgroup.coe_mul, Subgroup.coe_inv, archLog_mul, archLog_inv, Pi.add_apply, Pi.neg_apply,
@@ -682,7 +682,7 @@ private theorem archLog_mul_unitElem_inv (g₀ : ↥(fiberGroup F)) (u : (𝓞 F
   exact archLog_integralUnitEmb_eq_logEmbedding u w
 
 -- pin: exists_unit_mul_inv_mem_fiberCompact (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3390)
-private theorem exists_unit_mul_inv_mem_fiberCompact (g₀ : ↥(fiberGroup F)) :
+theorem exists_unit_mul_inv_mem_fiberCompact (g₀ : ↥(fiberGroup F)) :
     ∃ u : (𝓞 F)ˣ, g₀ * (unitElem u)⁻¹ ∈ fiberCompact F := by
   obtain ⟨u, hu⟩ := exists_unit_norm_sub_logEmbedding_le (F := F)
     (fun w => archLog (g₀ : (AdeleRing (𝓞 F) F)ˣ) w.1)
@@ -716,7 +716,7 @@ private theorem exists_unit_mul_inv_mem_fiberCompact (g₀ : ↥(fiberGroup F)) 
   · exact fun w => hann w
 
 -- pin: image_mk_fiberCompact (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3423)
-private theorem image_mk_fiberCompact :
+theorem image_mk_fiberCompact :
     (QuotientGroup.mk : ↥(fiberGroup F) → ↥(fiberGroup F) ⧸ (principalIdeles (𝓞 F) F).subgroupOf (fiberGroup F))
       '' fiberCompact F = Set.univ := by
   refine Set.eq_univ_of_forall fun y => ?_
@@ -725,7 +725,7 @@ private theorem image_mk_fiberCompact :
   exact ⟨_, hu, QuotientGroup.mk_mul_of_mem g₀ (Subgroup.inv_mem _ (unitElem_mem_subgroupOf u))⟩
 
 -- pin: compactSpace_fiberGroup_quot (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3431)
-private theorem compactSpace_fiberGroup_quot :
+theorem compactSpace_fiberGroup_quot :
     CompactSpace (↥(fiberGroup F) ⧸ (principalIdeles (𝓞 F) F).subgroupOf (fiberGroup F)) := by
   refine ⟨?_⟩
   rw [← image_mk_fiberCompact]
@@ -742,7 +742,7 @@ namespace M4aLocalCFT.FujisakiC2c
 variable {F : Type} [Field F] [NumberField F]
 
 -- pin: exists_mul_principal_inv_mem_unitsOutside (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3464)
-private theorem exists_mul_principal_inv_mem_unitsOutside {x : (AdeleRing (𝓞 F) F)ˣ} (hx : ideleClass x = 1) :
+theorem exists_mul_principal_inv_mem_unitsOutside {x : (AdeleRing (𝓞 F) F)ˣ} (hx : ideleClass x = 1) :
     ∃ α : Fˣ, x * (Units.map (algebraMap F (AdeleRing (𝓞 F) F)).toMonoidHom α)⁻¹
       ∈ unitsOutside (F := F) ∅ := by
   have hP : (((ideleIdeal x : (FractionalIdeal (𝓞 F)⁰ F)ˣ) : FractionalIdeal (𝓞 F)⁰ F) :
@@ -761,12 +761,12 @@ private theorem exists_mul_principal_inv_mem_unitsOutside {x : (AdeleRing (𝓞 
   rw [ha, coe_toPrincipalIdeal, Units.val_mk0]
 
 -- pin: ideleClass_eq_one_of_mem_unitsOutside (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3482)
-private theorem ideleClass_eq_one_of_mem_unitsOutside {u : (AdeleRing (𝓞 F) F)ˣ} (hu : u ∈ unitsOutside (F := F) ∅) :
+theorem ideleClass_eq_one_of_mem_unitsOutside {u : (AdeleRing (𝓞 F) F)ˣ} (hu : u ∈ unitsOutside (F := F) ∅) :
     ideleClass u = 1 := by
   rw [ideleClass, MonoidHom.comp_apply, (ideleIdeal_eq_one_iff u).mpr hu, map_one]
 
 -- pin: exists_mem_unitsOutside_ideleNorm_eq (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3512)
-private theorem exists_mem_unitsOutside_ideleNorm_eq (r : ℝ) (hr : 0 < r) :
+theorem exists_mem_unitsOutside_ideleNorm_eq (r : ℝ) (hr : 0 < r) :
     ∃ y : (AdeleRing (𝓞 F) F)ˣ, y ∈ unitsOutside (F := F) ∅ ∧ ideleNorm F y = r := by
   obtain ⟨w⟩ : Nonempty (InfinitePlace F) := inferInstance
   obtain ⟨t, ht0, ht⟩ := exists_norm_pow_mult_eq w r hr
@@ -776,7 +776,7 @@ private theorem exists_mem_unitsOutside_ideleNorm_eq (r : ℝ) (hr : 0 < r) :
     rw [NumberField.TateGlobal.ideleNorm_archUnitHom, Units.val_mk0, ht]
 
 -- pin: exists_normOne_ideleClass_eq (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3521)
-private theorem exists_normOne_ideleClass_eq (c : ClassGroup (𝓞 F)) :
+theorem exists_normOne_ideleClass_eq (c : ClassGroup (𝓞 F)) :
     ∃ n : (AdeleRing (𝓞 F) F)ˣ, n ∈ normOneIdeles F ∧ ideleClass n = c := by
   obtain ⟨x, rfl⟩ := ideleClass_surjective' c
   obtain ⟨y, hyU, hy⟩ :=
@@ -786,20 +786,20 @@ private theorem exists_normOne_ideleClass_eq (c : ClassGroup (𝓞 F)) :
   · rw [map_mul, ideleClass_eq_one_of_mem_unitsOutside hyU, mul_one]
 
 -- pin: fiberGroup_le_normOneIdeles (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3530)
-private theorem fiberGroup_le_normOneIdeles : FujisakiC2a.fiberGroup F ≤ normOneIdeles F := inf_le_left
+theorem fiberGroup_le_normOneIdeles : FujisakiC2a.fiberGroup F ≤ normOneIdeles F := inf_le_left
 
 -- pin: inclHom (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3532)
-private def inclHom : ↥(FujisakiC2a.fiberGroup F) →* ↥(normOneIdeles F) :=
+def inclHom : ↥(FujisakiC2a.fiberGroup F) →* ↥(normOneIdeles F) :=
   Subgroup.inclusion fiberGroup_le_normOneIdeles
 
 -- pin: continuous_inclHom (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3535)
-private theorem continuous_inclHom : Continuous (inclHom (F := F)) := by
+theorem continuous_inclHom : Continuous (inclHom (F := F)) := by
   show Continuous fun x : ↥(FujisakiC2a.fiberGroup F) =>
     (⟨(x : (AdeleRing (𝓞 F) F)ˣ), fiberGroup_le_normOneIdeles x.2⟩ : ↥(normOneIdeles F))
   exact continuous_subtype_val.subtype_mk _
 
 -- pin: fiberMap (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3540)
-private def fiberMap :
+def fiberMap :
     ↥(FujisakiC2a.fiberGroup F) ⧸ (principalIdeles (𝓞 F) F).subgroupOf (FujisakiC2a.fiberGroup F) →*
       ↥(normOneIdeles F) ⧸ (principalIdeles (𝓞 F) F).subgroupOf (normOneIdeles F) :=
   QuotientGroup.map _ _ inclHom fun g hg => by
@@ -807,7 +807,7 @@ private def fiberMap :
     exact Subgroup.mem_subgroupOf.mp hg
 
 -- pin: continuous_fiberMap (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3547)
-private theorem continuous_fiberMap : Continuous (fiberMap (F := F)) := by
+theorem continuous_fiberMap : Continuous (fiberMap (F := F)) := by
   rw [← QuotientGroup.isOpenQuotientMap_mk.continuous_comp_iff]
   have h : (⇑(fiberMap (F := F)) ∘ QuotientGroup.mk) = QuotientGroup.mk ∘ ⇑(inclHom (F := F)) := by
     funext x
@@ -816,7 +816,7 @@ private theorem continuous_fiberMap : Continuous (fiberMap (F := F)) := by
   exact QuotientGroup.continuous_mk.comp continuous_inclHom
 
 -- pin: isCompact_range_fiberMap (S_NumberField_TateGlobal_exists_isCompact_subset_normOneIdeles_forall_mem_exists_eq_map_algebraMap_mul.lean:3555)
-private theorem isCompact_range_fiberMap : IsCompact (Set.range (fiberMap (F := F))) :=
+theorem isCompact_range_fiberMap : IsCompact (Set.range (fiberMap (F := F))) :=
   @isCompact_range _ _ _ _ (FujisakiC2a.compactSpace_fiberGroup_quot (F := F))
     (fiberMap (F := F)) continuous_fiberMap
 

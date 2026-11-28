@@ -46,6 +46,7 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_finset_central_slab_covering_of_coversModCentre_centreCutSiegelSetAmple.lean   -- comparable copy
   spec-pin: Theorems/Thm_AutomorphicForm_exists_finset_slab_covering_of_coversModCentre.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_finset_slab_covering_of_coversModCentre.lean   -- comparable copy
+spec-pin: P2M/Sol/S_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 -/
 import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
 import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
@@ -342,7 +343,7 @@ variable (F) in
 private theorem ideleNorm_one : ideleNorm F (1 : (AdeleRing (𝓞 F) F)ˣ) = 1 := by
   simp [ideleNorm]
 
-private theorem ideleNorm_inv (x : (AdeleRing (𝓞 F) F)ˣ) : ideleNorm F x⁻¹ = (ideleNorm F x)⁻¹ := by
+theorem ideleNorm_inv (x : (AdeleRing (𝓞 F) F)ˣ) : ideleNorm F x⁻¹ = (ideleNorm F x)⁻¹ := by
   have h := ideleNorm_mul x x⁻¹
   rw [mul_inv_cancel, ideleNorm_one] at h
   exact eq_inv_of_mul_eq_one_right h.symm

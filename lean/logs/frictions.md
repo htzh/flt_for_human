@@ -7387,3 +7387,105 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   checks the *pin surface* coverage by inspection (every pin-public name is either declared in the
   module or public elsewhere), which is the surface gate of the scoping note §5.
 - **seen**: 2026-11-28, SET-AF115 orders A, B and C (all three workers measured the corrected numbers).
+
+## FR-0347 [checker] — a `_of_<label>` sibling can make a **wrong** statement read `ok`
+
+- **where**: SET-AF116's order-B scaffold. The row is
+  `AutomorphicForm.tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_apply_one_nhds_zero_of_isArchKFinite_family`
+  (`∀ g, Tendsto …`), and its module (`WeylIntertwiningTendstoMaximalCompact.lean`) also wires the
+  previous set's sibling `…_of_mem_maximalCompact` (`∀ k, glFin k ∈ finiteIntegralGL2 → …`).
+- **symptom**: the scaffold was first written by hand at the **sibling's** statement shape (the `k` and
+  its two hypotheses), and `check_port --force` read `13 ok, 0 mismatch` — the row was matched to the
+  *sibling's* `Theorems/` wrapper through the checker's part-label tier (`strip_part_label` drops the
+  `_of_…` suffix of both names, leaving the same base), and `same_stmt` then compared the two identical
+  statements. So a statement that is another row's statement reads `ok` against the wrong source, with
+  the "pin name …" note on the line as the only trace.
+- **cause**: the name tiers exist to let a port drop a pin's *part* label (`…_of_flat_family` vs
+  `…`), and they are tried before the content hash; a *sibling* whose names differ only inside an
+  `_of_<label>` tail therefore reaches `same_stmt` before the row's own source is consulted.
+- **cure**: a scaffold's statement comes from the row's own `Theorems/` wrapper — use the generator's
+  text (`gen.py` slices it between the theorem name and `:= by p2m_exact_reverting`) and never hand-write
+  a statement from a sibling's shape; and read the checker's `-> <source>` column, not just the verdict.
+  The note `[pin name …]` on an `ok` line is the signal that the match came from a *different* pin
+  declaration. Registered as a checker caveat, not a defect to fix under a porting order.
+- **seen**: 2026-11-28, SET-AF116 ground prep (the scaffold was replaced with the wrapper's text and
+  then matched its own wrapper).
+
+## FR-0348 [tool, parallel] — two concurrent `check_port.py --force` runs race on `tmp/check-port/state.json`
+
+- **where**: SET-AF116 wave 1. Three orders were in flight and each runs `check_port --force` on its own
+  module; the manager ran one on the same file at the same time.
+- **symptom**: one invocation printed its verdict line and then died with
+  `FileNotFoundError: …/tmp/check-port/state.json.tmp -> …/state.json`: the checker writes its cache by
+  `os.replace` from a fixed temporary name, and a second process's `os.replace` consumed the first's
+  temporary file. The declaration verdicts were already printed and correct; only the cache write failed.
+- **cause**: a fixed `.tmp` path plus `--force` (which always writes) — safe for one agent, not for two.
+- **cure (for the manager and the orders)**: treat a `state.json` `FileNotFoundError` after a printed
+  verdict as a *cache-write race*, not a checker failure; re-run the same command alone to confirm the
+  counts (the second run reads `13 ok / 0 mismatch` identically). If the race ever produces wrong
+  *verdicts* rather than a failed write, the fix is a pid-suffixed temporary name in the checker's save
+  path. Parallel orders do not need to serialise `check_port` on the shared `flock` — only its cache
+  write is shared.
+- **seen**: 2026-11-28, SET-AF116 (order B's module, manager's verification run).
+
+## FR-0349 [checker, statement] — a statement written with **qualified** port names reads MISMATCH
+
+- **where**: SET-AF116 order C1's first milestone (19 rows, pin `:4222`–`:4448`). Six of the rows were
+  first written with the port's fully-qualified names inside the statement — e.g. the pin's
+  `ideleNormU` written as `NumberField.TateGlobal.FujisakiC3.ideleNormU` — because the declaration lives
+  in a different namespace from where the name was being resolved.
+- **symptom**: `check_port` read MISMATCH on all six, although the propositions are identical: the
+  checker's `same_stmt` compares the statement **text** after alpha-renaming, and a qualified name is a
+  different text from the pin's bare one.
+- **cause**: the statement-text tier is exact (that is its virtue: it is what makes the check mechanical);
+  a qualified spelling is a re-spelling, and the port's convention is that the pin's *text* is the
+  contract — the environment, not the statement, supplies the resolution.
+- **cure**: `open` the pin's namespace(s) above the declaration and write the pin's bare names; the same
+  statement then reads `ok`. This is FR-0344's sibling: FR-0344 is about a binder *shape* difference
+  (a section variable written out), this one about a *name* difference. Both are cured by copying the
+  pin's text, and neither is cured by adding a `pin:` marker unless the re-spelling is deliberate.
+- **seen**: 2026-11-28, SET-AF116 order C1 (six rows, fixed by one `open`).
+
+## FR-0350 [checker, parser] — the checker's namespace tracking and anonymous `section`/`end`
+
+- **where**: two occurrences, one set apart. SET-AF115 order D's module printed its `RS27` declarations
+  as `…RS12T.RS27.W1` although the real names are `…SmoothCuspRealizationAt.RS27.W1` (a bare `end`
+  closing a `section` was read as closing the namespace). SET-AF116 order A's module had a
+  `noncomputable section` left open *inside* `namespace UnipotentKernelDecay`, and the row's name was
+  parsed as `AutomorphicForm.UnipotentKernelDecay.…` instead of `AutomorphicForm.…`.
+- **symptom**: both are *display/parse* artifacts: `#print`-verified names were right and every verdict
+  was `ok` on the statement, but the checked declaration's `name` (used for the name tiers and for the
+  printed `-> source` line) came out wrong, which can silently defeat the name tiers or make a reviewer
+  doubt the gate.
+- **cause**: `check_port`'s lightweight parse of `namespace`/`section`/`end` does not track section
+  kinds (`section`, `noncomputable section`, named sections) or match them to their `end`s; the
+  convention that keeps it right is the one the port's modules already follow — *named* namespaces,
+  `section`/`end` pairs closed in order, and `noncomputable section` at the file's outer level.
+- **cure**: place `noncomputable section` *above* the namespace (never open it inside one), and close a
+  `section` with a named/ordered `end` before any `end <Namespace>`. Verify a checked module's real
+  names with `#print`/`#check` when the printed name looks doubled.
+- **seen**: 2026-11-28, SET-AF116 order A (fixed by hoisting `noncomputable section`); earlier the same
+  class in SET-AF115 order D's printed name.
+
+## FR-0351 [porting, heartbeat] — a pin `set_option maxHeartbeats` on a *row* is a diagnosis, not a cap to copy
+
+- **where**: SET-AF116 order C1, `M4aD2GlueC.thetaSum_eq_tsum_neZero` (pin `:5812`). The pin's own file
+  carries `set_option maxHeartbeats 3200000 in` on that exact theorem.
+- **symptom**: with the pin's proof at the port's 200 k edit-loop cap, the declaration times out at
+  `whnf`; `set_option diagnostics true` (one run, cap unchanged) attributes it to `⇑` of the composed
+  `Equiv`: `EquivLike.coe` ≈ 415 k reductions, `DFunLike.coe` ≈ 415 k, `AdeleRing` ≈ 33 k. The pin
+  reindexes through `(unitsEquivNeZero.symm).trans (principalMulEquiv F).toEquiv`, and reducing `⇑` of an
+  `Equiv` built from the opaque `principalMulEquiv` (`MonoidHom.ofInjective` =
+  `MulEquiv.ofBijective`) drags `algebraMap F (AdeleRing (𝓞 F) F)` through `AdeleRing`'s product
+  unfolding hundreds of thousands of times.
+- **cause**: the *statement* is fine; the *term* is reducible at default transparency when it should be
+  opaque. The pin bought silence with a 16× cap, which is exactly what the port's discipline forbids.
+- **cure**: name the reindexing map once as an opaque `private noncomputable def` with `_coe` /
+  `_injective` / `_surjective` lemmas, and move the `Equiv.tsum_eq` step into a `private theorem` — the
+  headline then reads `unfold ThetaSum; rw […]; tsum_congr; rw [Units.val_mul, coe_…]` and is silent at
+  200 k. No `set_option`, no ladder. (This is FR-0130's `abbrev`-vs-`def` transparency finding in its
+  *opposite* direction: there an `abbrev` was too eager, here a `def` is too late — the remedy in both is
+  one syntactic shape at the comparison site.)
+- **rule for a work order**: when the pin raises the cap on a named declaration, say so in the order and
+  expect a proof-shape adaptation there; treat the raised cap as a hint about *which* term to make opaque.
+- **seen**: 2026-11-28, SET-AF116 order C1.

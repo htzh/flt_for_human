@@ -110,6 +110,7 @@ Reference (public mirror, pinned):
 
 spec-pin: Theorems/Thm_AutomorphicForm_norm_integral_weyl_unipotent_mul_addChar_le_polyDecay_of_unitary.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_norm_integral_weyl_unipotent_mul_addChar_le_polyDecay_of_unitary.lean
+spec-pin: P2M/Sol/S_MeasureTheory_Measure_exists_eq_prod_of_forall_map_add_left.lean
 -/
 import FLTForHuman.Analysis.MatrixGroup.OrthogonalRightFinite
 import FLTForHuman.Analysis.MatrixGroup.UnitaryRightFinite
@@ -245,7 +246,7 @@ private theorem rect_of_admissible (μ : Measure G) [μ.IsAddHaarMeasure] (ρ : 
   rw [slice_apply ρ B hE] at h
   rw [h, mul_comm]
 
-private theorem exists_eq_prod_of_forall_map_add_left (μ : Measure G) [μ.IsAddHaarMeasure]
+theorem exists_eq_prod_of_forall_map_add_left (μ : Measure G) [μ.IsAddHaarMeasure]
     (ρ : Measure (G × Y))
     (hinv : ∀ a : G, ρ.map (fun p : G × Y => (a + p.1, p.2)) = ρ)
     (hfin : ∃ B : ℕ → Set Y, (∀ n, MeasurableSet (B n)) ∧ (⋃ n, B n) = univ ∧

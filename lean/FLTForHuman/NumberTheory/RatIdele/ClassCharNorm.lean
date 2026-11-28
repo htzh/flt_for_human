@@ -71,6 +71,7 @@
 
   spec-pin: P2M/Sol/S_RatIdele_exists_norm_apply_eq_ideleNorm_rpow.lean
   spec-pin: Theorems/Thm_RatIdele_exists_norm_apply_eq_ideleNorm_rpow.lean
+spec-pin: P2M/Sol/S_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 -/
 import FLTForHuman.AutomorphicForm.Adelic.LsXi
 import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
@@ -207,9 +208,9 @@ private def expUnit (s : ℝ) : ℝˣ := Units.mk0 (Real.exp s) (Real.exp_ne_zer
 
 private theorem coe_expUnit (s : ℝ) : ((expUnit s : ℝˣ) : ℝ) = Real.exp s := rfl
 
-private theorem expUnit_zero : expUnit 0 = 1 := Units.ext (by rw [coe_expUnit, Real.exp_zero, Units.val_one])
+theorem expUnit_zero : expUnit 0 = 1 := Units.ext (by rw [coe_expUnit, Real.exp_zero, Units.val_one])
 
-private theorem expUnit_add (s s' : ℝ) : expUnit (s + s') = expUnit s * expUnit s' :=
+theorem expUnit_add (s s' : ℝ) : expUnit (s + s') = expUnit s * expUnit s' :=
   Units.ext (by rw [Units.val_mul, coe_expUnit, coe_expUnit, coe_expUnit, Real.exp_add])
 
 private theorem continuous_expUnit : Continuous expUnit := by

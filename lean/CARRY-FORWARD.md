@@ -184,6 +184,29 @@ in this set needs it publicly yet.
 
 ## Deferred API
 
+### `TateGlobal/FujisakiCompact.lean` — a tier-3 module that SET-AF116 promoted 82 declarations in
+
+SET-AF116's ground prep promoted 82 declarations of `NumberTheory/NumberField/TateGlobal/FujisakiCompact.lean`
+to public (the Fujisaki C2/C3 prelude the big D2 zeta-integral node consumes: `archLog`, `archBall`,
+`annulus`, `paramSet`, `fiberGroup`, `fiberCompact`, `inclHom`, `fiberMap`, `fracIdealAtUnit`,
+`fracIdealProd`, `fracIdealProdHom`, `ideleIdeal`, `ideleClass`, `integralUnitEmb`, `logBasis`,
+`boundR`, `unitElem`, …). They are byte-identical to the pin's public statements
+(`port_advise`: `byte-identical`), so the promotion is safe — but the module is **tier 3**: it carries no
+`spec-pin:` wire, so not one of those statements is checker-diffed.
+
+**Why it was left unwired.** Wiring it (the big `S_` file plus the Fujisaki source its `-- pin:`
+markers name) reads `0 ok / 85 missing`: its public surface carries `-- pin:` markers naming
+declarations that source does not state — `exists_isCompact_impl` and
+`compactSpace_normOneIdeleClass_impl` are port-side `_impl` renames of `M4aLocalCFT.FujisakiR1.exists_isCompact`
+and `M4aLocalCFT.FujisakiC2c.compactSpace_normOneIdeleClass_quad`. So the migration is a **marker repair
+over 85 declarations plus the wire**, not a one-line touch, and half-doing it here would have turned a
+tier-3 module into a module with a failing gate.
+
+**The work:** map each of the 85 `-- pin:` markers to the declaration the source actually states
+(renames and adapter spellings), then add the wire (one `spec-pin:` per source) and read
+`check_port` at `0 mismatch / 0 missing`. That also retires the three `_impl`-suffixed public names,
+which are port-side spellings (an `own:` marker is the alternative if a rename is not wanted).
+
 ### SET-AF114A's `diagOne` value dictionary — one home, and it is `private` in the sibling module
 
 The pin declares the twelve-declaration `T1Helpers` block (`adelicWeyl_val`, `diagOne_val`,
