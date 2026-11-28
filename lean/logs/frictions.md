@@ -7364,3 +7364,26 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   the two texts, not by trusting either block.
 - **seen**: 2026-11-28, SET-AF114 order B (the worker made the substitution work; the order had told
   it to expect the difference).
+
+## FR-0346 [instrument, work-order] — a `check_port` gate number is the module's declaration count, not the pin's public surface
+
+- **where**: SET-AF115's three work orders, written from the pin `S_` files' public declaration counts
+  (14 / 21 / 7 for the three modules' pin surfaces).
+- **symptom**: the gates as first written were unachievable-and-vacuous at the same time. Nine of order
+  B's 21 pin-public declarations are already public in the port (`atPlace`, `atPlace_entry`,
+  `glArch_atPlace`, `finComponent_atPlace_self/of_ne`, `localEmbed_entries_integral` and the two
+  promotions) and are *imported*, so B declares 12, not 21; order A imports `isUnitaryChar_one` and
+  declares 12, not 14; order C imports `integrable_fourierIntegrand` and the module's two existing rows
+  are part of its count, so `PoissonNormalized` reads 8, not 7. The checker's `missing` column does
+  **not** flag a pin-public declaration that no module declares — it flags a *module* declaration the
+  pin does not have — so a gate copied from the pin surface passes with a "wrong" number and fails with
+  a "right" one.
+- **cause**: the pin's public surface and the module's declaration count coincide only when the module
+  is a transcription of the whole pin file. In a consumer set they diverge by exactly the number of
+  already-public substitutes, which is the number the advise's *substitute* block measures.
+- **cure**: write the gate as **0 mismatch / 0 missing with every public declaration `ok`, expected ≈
+  (pin surface − imported substitutes + imported-back names)**, and name which declarations are
+  imported; then the worker's measured number is a reading, not a contradiction. The set-end review
+  checks the *pin surface* coverage by inspection (every pin-public name is either declared in the
+  module or public elsewhere), which is the surface gate of the scoping note §5.
+- **seen**: 2026-11-28, SET-AF115 orders A, B and C (all three workers measured the corrected numbers).

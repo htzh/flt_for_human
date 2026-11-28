@@ -54,6 +54,8 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_mem_maximalCompactAt_erase_mul_eq_of_mem_maximalCompactAt.lean   -- comparable copy
   spec-pin: Theorems/Thm_AutomorphicForm_exists_eq_mul_archSupportedAt_of_mem_maximalCompactAt_empty.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_eq_mul_archSupportedAt_of_mem_maximalCompactAt_empty.lean   -- comparable copy
+  spec-pin: P2M/Sol/S_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_nhds_zero_of_flat_family_of_mem_maximalCompactAt_singleton.lean   -- comparable copy
+  spec-pin: P2M/Sol/S_AutomorphicForm_tendsto_sub_one_half_mul_weylIntertwiningIntegral_sub_nhds_zero_of_flat_family_of_mem_maximalCompactAt_empty.lean   -- comparable copy
   spec-pin: Theorems/Thm_AutomorphicForm_exists_maximalCompactAway_subset_of_mem_nhds_one.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_maximalCompactAway_subset_of_mem_nhds_one.lean   -- comparable copy
   spec-pin: Theorems/Thm_AutomorphicForm_isCompact_rowIsometrySubgroup_detOne.lean
@@ -83,7 +85,7 @@ variable {F : Type} [Field F] [NumberField F]
 
 /-- Two adelic matrices with the same finite components at every place are equal in their finite
 part. -/
-private theorem finEntry_eq {g h : AdelicGL2 (𝓞 F) F}
+theorem finEntry_eq {g h : AdelicGL2 (𝓞 F) F}
     (h₂ : ∀ w : HeightOneSpectrum (𝓞 F),
       finComponent (𝓞 F) F w (glFin (𝓞 F) F g) = finComponent (𝓞 F) F w (glFin (𝓞 F) F h))
     (i j : Fin 2) :
@@ -97,7 +99,7 @@ private theorem finEntry_eq {g h : AdelicGL2 (𝓞 F) F}
   exact this
 
 /-- Adelic matrices are determined by their archimedean part and their finite components. -/
-private theorem adelicGL2_ext {g h : AdelicGL2 (𝓞 F) F}
+theorem adelicGL2_ext {g h : AdelicGL2 (𝓞 F) F}
     (h₁ : glArch (𝓞 F) F g = glArch (𝓞 F) F h)
     (h₂ : ∀ w : HeightOneSpectrum (𝓞 F),
       finComponent (𝓞 F) F w (glFin (𝓞 F) F g) = finComponent (𝓞 F) F w (glFin (𝓞 F) F h)) :

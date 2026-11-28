@@ -20,6 +20,12 @@ spec-pin: Theorems/Thm_NumberField_AdelicFourier_tsum_eq_tsum_fourierIntegral_of
 spec-pin: P2M/Sol/S_NumberField_AdelicFourier_tsum_eq_tsum_fourierIntegral_of_mem_pureTensorSet_of_measure_adelicBox_eq_one.lean
 spec-pin: Theorems/Thm_NumberField_AdelicFourier_tsum_eq_inv_measure_mul_tsum_fourierIntegral_of_mem_pureTensorSet.lean
 spec-pin: P2M/Sol/S_NumberField_AdelicFourier_tsum_eq_inv_measure_mul_tsum_fourierIntegral_of_mem_pureTensorSet.lean
+spec-pin: Theorems/Thm_NumberField_AdelicFourier_tsum_translate_eq_inv_measure_mul_tsum_fourierIntegral.lean
+spec-pin: P2M/Sol/S_NumberField_AdelicFourier_tsum_translate_eq_inv_measure_mul_tsum_fourierIntegral.lean
+spec-pin: Theorems/Thm_NumberField_AdelicFourier_tsum_eq_inv_measure_mul_tsum_fourierIntegral.lean
+spec-pin: P2M/Sol/S_NumberField_AdelicFourier_tsum_eq_inv_measure_mul_tsum_fourierIntegral.lean
+spec-pin: Theorems/Thm_NumberField_AdelicFourier_tsum_sub_inv_measure_mul_integral_eq_inv_measure_mul_tsum_fourierIntegral_ne_zero.lean
+spec-pin: P2M/Sol/S_NumberField_AdelicFourier_tsum_sub_inv_measure_mul_integral_eq_inv_measure_mul_tsum_fourierIntegral_ne_zero.lean
 
 ## Landing (SET-AF111, pin `aa2d8b3` against the port's mathlib `v4.34.0`)
 
@@ -45,10 +51,49 @@ spec-pin: P2M/Sol/S_NumberField_AdelicFourier_tsum_eq_inv_measure_mul_tsum_fouri
   at `:51`, inside the `IsGlobalAddChar F ψ'` construction). Module floor (the headline's proof
   `sorry`, statement verbatim): **passes at 1000**, so at the 1000 cap the cost is in the proof, not in
   the types.
+
+## SET-AF115 insertion: Poisson summation on the Schwartz–Bruhat space
+
+Three rows on top of the two above, 202 pin `S_` lines: the translate form of the identity (145), the
+untranslated form at `x = 0` (21), and the form that separates the `ξ = 0` integral from the nonzero
+Fourier coefficients (36). The pure-tensor row above is the tensor case of the induction; the
+Schwartz–Bruhat space is the closure of the pure tensors and the Fourier transform preserves it (the
+unrestricted closure row), so the identity holds for every `f ∈ schwartzBruhat F`. The pin's `Ws25T`
+stage is written flat — `isAddRightInvariant`, `summable_fourier_side`, `tsum_translate_impl` — and its
+fourth declaration, `integrable_fourierIntegrand`, is imported from `SchwartzClosure.lean`.
+
+## Landing of the insertion (SET-AF115C, pin `aa2d8b3` against the port's mathlib `v4.34.0`)
+
+* **Surface.** Six public declarations, +119 lines of code (plus this record): a 12-line doc block, a
+  6-line `section`/`variable` header, the three engine rows (6 + 16 + 54 lines with their
+  `omit`/`include`) and the three headlines' bodies (1 + 3 + 15); **8** public declarations in the
+  module. `check_port --force`: **`8 ok, 0 mismatch, 0 missing, 0 own, 0 kw`** (5 at the scaffold).
+* **Substitutions**: none. The premises are the module's own pure-tensor row,
+  `SchwartzClosure.lean`'s `integrable_fourierIntegrand` and `fourierIntegral_mem_schwartzBruhat`, and
+  `Space.lean`'s two generalisations (`summable_translate_of_mem_schwartzBruhat`,
+  `integrable_of_mem_schwartzBruhat`), all imported and applied at `AdeleRing (𝓞 F) F`.
+* **Port deltas (proof-level only, none a statement change).**
+  - `MeasureTheory.Measure.IsAddLeftInvariant.map_add_left_eq_self (μ := μ) y`: in `v4.34.0` the
+    class parameter is an implicit argument of the projection (and the name is not exported as
+    `MeasureTheory.Measure.map_add_left_eq_self`), so the pin's `map_add_left_eq_self μ y` reads `μ`
+    as the translation and fails.
+  - `AutomorphicForm.norm_apply_eq_one_of_isGlobalAddChar F hψ`: the pin's
+    `NumberField.AdelicFourier.norm_apply_eq_one_of_isGlobalAddChar` is the port's
+    `AutomorphicForm.…` (`NumberTheory/NumberField/GlobalAddChar/Circle.lean`); written qualified.
+  - the pin's `haveI : μ.IsAddRightInvariant` is a `have`: a local hypothesis of class type is already
+    an instance (FR-0323), and `haveI` on a proposition trips `linter.style.haveILetI` in this port.
+  - the pin's `have hIf := integrable_fourierIntegrand …` / `hIg` bindings are inlined at their two
+    uses in the add case; nothing else in the 145 engine changed.
+* **Edit loop** silent at `-DmaxHeartbeats=200000`; **`lake build`** under `flock` **exit 0**
+  (`tmp/af115/logs/C-build.log`, no warning); **axioms** `[propext, Classical.choice, Quot.sound]` on
+  the three headlines, no `sorryAx`; **`dedup --within --min-cost 0`** 0 clusters / 0 removable
+  lines; **`move_dead --dry-run`** 0 declarations / 0 lines.
 -/
 import FLTForHuman.NumberTheory.AdelicBox.Measure
 import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
 import FLTForHuman.NumberTheory.AdelicFourier.PureTensorPoisson
+import FLTForHuman.NumberTheory.AdelicFourier.Space
+import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
 import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
 import Mathlib.Tactic
 
@@ -188,3 +233,158 @@ theorem NumberField.AdelicFourier.tsum_eq_inv_measure_mul_tsum_fourierIntegral_o
   rw [tsum_mul_left, ← mul_assoc, inv_mul_cancel₀ hcR_ne, one_mul]
   exact NumberField.AdelicFourier.tsum_eq_tsum_fourierIntegral_of_mem_pureTensorSet_of_measure_adelicBox_eq_one
     F μ' hμ'B hψ hf
+
+/-! ### The translate engine
+
+The pin's `Ws25T` stage, on which the unrestricted Poisson summation below runs. The additive Haar
+measure is right-invariant (`isAddRightInvariant`); the Fourier side of the translated identity is
+summable (`summable_fourier_side` — the transform stays Schwartz–Bruhat, so its translates along the
+principal adèles are summable, and the character factor has modulus one); and the translated identity
+itself (`tsum_translate_impl`) holds: the translate `x` moves into the character `ψ (ξ x)` by the
+Fourier translate law `fourierIntegral_comp_add_right`, and the pure-tensor row above is the tensor
+case of the induction over the Schwartz–Bruhat span. The pin's `Ws25T` stage label is dropped to flat
+names, this module's convention.
+
+The three declarations sit in one section carrying the pin's variable block, so their statements are
+the pin's verbatim. The pin's fourth `Ws25T` declaration, `integrable_fourierIntegrand`, is not
+restated here: it is imported from `SchwartzClosure.lean` (the previous set's row). -/
+
+section
+
+variable (F : Type) [Field F] [NumberField F]
+  [MeasurableSpace (AdeleRing (𝓞 F) F)] [BorelSpace (AdeleRing (𝓞 F) F)]
+  (μ : MeasureTheory.Measure (AdeleRing (𝓞 F) F)) [μ.IsAddHaarMeasure]
+  {ψ : AddChar (AdeleRing (𝓞 F) F) ℂ} (hψ : IsGlobalAddChar F ψ)
+
+omit [BorelSpace (AdeleRing (𝓞 F) F)] in
+theorem NumberField.AdelicFourier.isAddRightInvariant : μ.IsAddRightInvariant := by
+  refine ⟨fun y => ?_⟩
+  have : (fun v : AdeleRing (𝓞 F) F => v + y) = fun v => y + v := funext fun v => add_comm v y
+  rw [this]
+  exact MeasureTheory.Measure.IsAddLeftInvariant.map_add_left_eq_self (μ := μ) y
+
+include hψ in
+theorem NumberField.AdelicFourier.summable_fourier_side {f : AdeleRing (𝓞 F) F → ℂ}
+    (hf : f ∈ schwartzBruhat F) (x : AdeleRing (𝓞 F) F) :
+    Summable fun ξ : F =>
+      fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ)
+        * ψ (algebraMap F (AdeleRing (𝓞 F) F) ξ * x) := by
+  have hF : fourierIntegral ψ μ f ∈ schwartzBruhat F := fourierIntegral_mem_schwartzBruhat F μ hψ hf
+  have hS : Summable fun ξ : F => fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ) := by
+    simpa only [zero_add] using summable_translate_of_mem_schwartzBruhat F hF 0
+  refine Summable.of_norm ?_
+  have hn : ∀ ξ : F, ‖fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ)
+        * ψ (algebraMap F (AdeleRing (𝓞 F) F) ξ * x)‖
+      = ‖fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ)‖ := fun ξ => by
+    rw [norm_mul, AutomorphicForm.norm_apply_eq_one_of_isGlobalAddChar F hψ, mul_one]
+  simp_rw [hn]
+  exact hS.norm
+
+include hψ in
+theorem NumberField.AdelicFourier.tsum_translate_impl {f : AdeleRing (𝓞 F) F → ℂ}
+    (hf : f ∈ schwartzBruhat F) (x : AdeleRing (𝓞 F) F) :
+    ∑' ξ : F, f (x + algebraMap F (AdeleRing (𝓞 F) F) ξ)
+      = ((μ (AdelicBox.adelicBox F)).toReal : ℂ)⁻¹ *
+          ∑' ξ : F, fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ)
+            * ψ (algebraMap F (AdeleRing (𝓞 F) F) ξ * x) := by
+  have : μ.IsAddRightInvariant := NumberField.AdelicFourier.isAddRightInvariant F μ
+  set ι := algebraMap F (AdeleRing (𝓞 F) F) with hι
+  set C : ℂ := ((μ (AdelicBox.adelicBox F)).toReal : ℂ)⁻¹ with hC
+  revert x
+  refine schwartzBruhat_induction
+    (p := fun f _ => ∀ x : AdeleRing (𝓞 F) F,
+      ∑' ξ : F, f (x + ι ξ) = C * ∑' ξ : F, fourierIntegral ψ μ f (ι ξ) * ψ (ι ξ * x))
+    ?_ ?_ ?_ ?_ hf
+  · intro f hf x
+    have hg : (fun v => f (v + x)) ∈ pureTensorSet F := comp_add_right_mem_pureTensorSet x hf
+    have key := tsum_eq_inv_measure_mul_tsum_fourierIntegral_of_mem_pureTensorSet F μ hψ hg
+    have hFg : fourierIntegral ψ μ (fun v => f (v + x))
+        = fun w => ψ (x * w) * fourierIntegral ψ μ f w :=
+      fourierIntegral_comp_add_right ψ μ f x
+    rw [hFg] at key
+    calc ∑' ξ : F, f (x + ι ξ)
+        = ∑' ξ : F, f (ι ξ + x) := by simp_rw [add_comm x]
+      _ = C * ∑' ξ : F, ψ (x * ι ξ) * fourierIntegral ψ μ f (ι ξ) := key
+      _ = C * ∑' ξ : F, fourierIntegral ψ μ f (ι ξ) * ψ (ι ξ * x) := by
+          congr 1; refine tsum_congr fun ξ => ?_; rw [mul_comm, mul_comm x]
+  · intro x
+    simp [fourierIntegral_zero]
+  · intro f g hf hg ihf ihg x
+    have hL : ∑' ξ : F, (f + g) (x + ι ξ)
+        = ∑' ξ : F, f (x + ι ξ) + ∑' ξ : F, g (x + ι ξ) := by
+      simp only [Pi.add_apply]
+      exact (summable_translate_of_mem_schwartzBruhat F hf x).tsum_add
+        (summable_translate_of_mem_schwartzBruhat F hg x)
+    have hR : ∑' ξ : F, fourierIntegral ψ μ (f + g) (ι ξ) * ψ (ι ξ * x)
+        = ∑' ξ : F, fourierIntegral ψ μ f (ι ξ) * ψ (ι ξ * x)
+          + ∑' ξ : F, fourierIntegral ψ μ g (ι ξ) * ψ (ι ξ * x) := by
+      have hpt : ∀ ξ : F, fourierIntegral ψ μ (f + g) (ι ξ) * ψ (ι ξ * x)
+          = fourierIntegral ψ μ f (ι ξ) * ψ (ι ξ * x)
+            + fourierIntegral ψ μ g (ι ξ) * ψ (ι ξ * x) := fun ξ => by
+        rw [fourierIntegral_add ψ μ (ι ξ) (integrable_fourierIntegrand F μ hψ hf (ι ξ))
+          (integrable_fourierIntegrand F μ hψ hg (ι ξ)), add_mul]
+      simp_rw [hpt]
+      exact (summable_fourier_side F μ hψ hf x).tsum_add (summable_fourier_side F μ hψ hg x)
+    rw [hL, hR, ihf x, ihg x, mul_add]
+  · intro c f hf ih x
+    have hpt : ∀ ξ : F, fourierIntegral ψ μ (c • f) (ι ξ) * ψ (ι ξ * x)
+        = c * (fourierIntegral ψ μ f (ι ξ) * ψ (ι ξ * x)) := fun ξ => by
+      rw [fourierIntegral_smul, Pi.smul_apply, smul_eq_mul, mul_assoc]
+    simp only [Pi.smul_apply, smul_eq_mul]
+    simp_rw [hpt]
+    rw [tsum_mul_left, tsum_mul_left, ih x]
+    ring
+
+end
+
+/-! ### The unrestricted Poisson summation
+
+The pure-tensor row above holds for `f ∈ pureTensorSet F`. The Schwartz–Bruhat space is the closure of
+the pure tensors, and the Fourier transform preserves it (the unrestricted closure row), so the same
+identity holds for every `f ∈ schwartzBruhat F` — with the translate parameter `x`, without it, and in
+the form that separates the integral (`ξ = 0`) from the nonzero Fourier coefficients. -/
+
+theorem NumberField.AdelicFourier.tsum_translate_eq_inv_measure_mul_tsum_fourierIntegral (F : Type) [Field F] [NumberField F]
+    [MeasurableSpace (AdeleRing (𝓞 F) F)] [BorelSpace (AdeleRing (𝓞 F) F)]
+    (μ : MeasureTheory.Measure (AdeleRing (𝓞 F) F)) [μ.IsAddHaarMeasure] {ψ : AddChar (AdeleRing (𝓞 F) F) ℂ} (hψ : IsGlobalAddChar F ψ)
+    {f : AdeleRing (𝓞 F) F → ℂ} (hf : f ∈ schwartzBruhat F) (x : AdeleRing (𝓞 F) F) :
+    ∑' ξ : F, f (x + algebraMap F (AdeleRing (𝓞 F) F) ξ)
+      = ((μ (AdelicBox.adelicBox F)).toReal : ℂ)⁻¹ *
+          ∑' ξ : F, fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ) * ψ (algebraMap F (AdeleRing (𝓞 F) F) ξ * x) :=
+  NumberField.AdelicFourier.tsum_translate_impl F μ hψ hf x
+
+theorem NumberField.AdelicFourier.tsum_eq_inv_measure_mul_tsum_fourierIntegral (F : Type) [Field F] [NumberField F]
+    [MeasurableSpace (AdeleRing (𝓞 F) F)] [BorelSpace (AdeleRing (𝓞 F) F)]
+    (μ : MeasureTheory.Measure (AdeleRing (𝓞 F) F)) [μ.IsAddHaarMeasure] {ψ : AddChar (AdeleRing (𝓞 F) F) ℂ} (hψ : IsGlobalAddChar F ψ)
+    {f : AdeleRing (𝓞 F) F → ℂ} (hf : f ∈ schwartzBruhat F) :
+    ∑' ξ : F, f (algebraMap F (AdeleRing (𝓞 F) F) ξ)
+      = ((μ (AdelicBox.adelicBox F)).toReal : ℂ)⁻¹ * ∑' ξ : F, fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ) := by
+  have h := NumberField.AdelicFourier.tsum_translate_eq_inv_measure_mul_tsum_fourierIntegral
+    F μ hψ hf 0
+  simpa only [zero_add, mul_zero, AddChar.map_zero_eq_one, mul_one] using h
+
+theorem NumberField.AdelicFourier.tsum_sub_inv_measure_mul_integral_eq_inv_measure_mul_tsum_fourierIntegral_ne_zero
+    (F : Type) [Field F] [NumberField F]
+    [MeasurableSpace (AdeleRing (𝓞 F) F)] [BorelSpace (AdeleRing (𝓞 F) F)]
+    (μ : MeasureTheory.Measure (AdeleRing (𝓞 F) F)) [μ.IsAddHaarMeasure]
+    {ψ : AddChar (AdeleRing (𝓞 F) F) ℂ} (hψ : IsGlobalAddChar F ψ)
+    {f : AdeleRing (𝓞 F) F → ℂ} (hf : f ∈ schwartzBruhat F) :
+    ∑' ξ : F, f (algebraMap F (AdeleRing (𝓞 F) F) ξ)
+        - ((μ (AdelicBox.adelicBox F)).toReal : ℂ)⁻¹ * ∫ v, f v ∂μ
+      = ((μ (AdelicBox.adelicBox F)).toReal : ℂ)⁻¹ *
+          ∑' ξ : {ξ : F // ξ ≠ 0}, fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ) := by
+  have hsum : Summable fun ξ : F ↦ fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ) := by
+    have := summable_translate_of_mem_schwartzBruhat F
+      (fourierIntegral_mem_schwartzBruhat F μ hψ hf) 0
+    simpa only [zero_add] using this
+  have key : ∑' ξ : F, fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ)
+      = fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) 0)
+        + ∑' ξ : {ξ : F // ξ ≠ 0}, fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ) := by
+    rw [← hsum.sum_add_tsum_subtype_compl {0}, Finset.sum_singleton]
+    congr 1
+    exact tsum_congr_subtype
+      (fun ξ : F ↦ fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) ξ)) fun x ↦ by simp
+  have h0 : fourierIntegral ψ μ f (algebraMap F (AdeleRing (𝓞 F) F) 0) = ∫ v, f v ∂μ := by
+    simp [fourierIntegral_def]
+  rw [NumberField.AdelicFourier.tsum_eq_inv_measure_mul_tsum_fourierIntegral F μ hψ hf, key, h0]
+  ring
