@@ -206,7 +206,7 @@ theorem multipliable_one_sub_of_summable_norm {ι : Type} (u : ι → ℂ) (hu :
     _root_.multipliable_one_add_of_summable (by simpa only [norm_neg] using hu)
   exact h.congr fun i => (sub_eq_add_neg (1 : ℂ) (u i)).symm
 
-private theorem exists_fractionalIdeal_ne_zero_mem_of_forall_valued_le (F : Type) [Field F] [NumberField F]
+theorem exists_fractionalIdeal_ne_zero_mem_of_forall_valued_le (F : Type) [Field F] [NumberField F]
     (N : HeightOneSpectrum (𝓞 F) → ℤ) (hN : (Function.support N).Finite) :
     ∃ I : FractionalIdeal (nonZeroDivisors (𝓞 F)) F, I ≠ 0 ∧ ∀ ξ : F,
       (∀ v : HeightOneSpectrum (𝓞 F), v.valuation F ξ ≤ WithZero.exp (N v)) → ξ ∈ I := by
@@ -242,7 +242,7 @@ private theorem exists_fractionalIdeal_ne_zero_mem_of_forall_valued_le (F : Type
   refine (FractionalIdeal.mem_spanSingleton _).mpr ⟨z, ?_⟩
   rw [Algebra.smul_def, hz, mul_comm (algebraMap (𝓞 F) F d) ξ, mul_inv_cancel_right₀ hdF]
 
-private theorem exists_pos_finprod_absNorm_pow_toNat_neg_le_mul_abs_norm (F : Type) [Field F] [NumberField F]
+theorem exists_pos_finprod_absNorm_pow_toNat_neg_le_mul_abs_norm (F : Type) [Field F] [NumberField F]
     (I : FractionalIdeal (nonZeroDivisors (𝓞 F)) F) :
     ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ ξ : F, ξ ∈ I → ξ ≠ 0 → ∀ e : HeightOneSpectrum (𝓞 F) → ℤ,
       (∀ v : HeightOneSpectrum (𝓞 F), v.valuation F ξ = WithZero.exp (e v)) →

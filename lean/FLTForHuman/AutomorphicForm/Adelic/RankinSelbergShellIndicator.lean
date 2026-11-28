@@ -1674,7 +1674,7 @@ private theorem units_expansion_finset (S : Finset (HeightOneSpectrum (𝓞 K)))
       · rw [ite_eq_right h1, zero_mul, ite_eq_right (fun h => h1 fun w hw => h w (Finset.mem_insert_of_mem hw))]
       · rw [ite_eq_right h1, zero_mul, ite_eq_right (fun h => h1 fun w hw => h w (Finset.mem_insert_of_mem hw))]
 
-private theorem gl_ext {g h : AdelicGL2 (𝓞 K) K} (h₁ : glArch (𝓞 K) K g = glArch (𝓞 K) K h)
+theorem gl_ext {g h : AdelicGL2 (𝓞 K) K} (h₁ : glArch (𝓞 K) K g = glArch (𝓞 K) K h)
     (h₂ : ∀ u, finComponent (𝓞 K) K u (glFin (𝓞 K) K g) = finComponent (𝓞 K) K u (glFin (𝓞 K) K h)) :
     g = h := by
   apply Units.ext

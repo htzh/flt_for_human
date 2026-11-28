@@ -184,6 +184,25 @@ in this set needs it publicly yet.
 
 ## Deferred API
 
+### SET-AF114A's `diagOne` value dictionary — one home, and it is `private` in the sibling module
+
+The pin declares the twelve-declaration `T1Helpers` block (`adelicWeyl_val`, `diagOne_val`,
+`diagOne_inv_val`, `centralScalar_val`, `diagOne_mem_adelicBorel`,
+`centralScalar_mul_diagOne_inv_mem_adelicBorel`, `centralScalar_mul_diagOne_inv_val`,
+`borelDiagFst/Snd_centralScalar_mul_diagOne_inv`, `adelicWeyl_mul_unipotentGL2_mul_diagOne`,
+`exists_borel_adelicWeyl_mul_unipotentGL2_mul_diagOne`,
+`apply_adelicWeyl_mul_unipotentGL2_mul_diagOne_of_isInducedSection`) in every `S_` file of the
+`diagOne` family. The port wrote it once, `private`, in
+`AutomorphicForm/Adelic/WhittakerDiagOneEulerProduct.lean` (SET-AF113A, where its own proof consumes
+it); SET-AF114A transcribed it a second time and **deleted it**, because in that module the block is
+dead (`move_dead`: 12 of 19 declarations, 152 lines with the 7 helpers they consumed).
+
+Nothing is owed for correctness — `check_port` checks the public headline only, and the deletion left
+A at `0 declarations / 0 lines` dead. What is owed is the **promotion** when a future `diagOne` row
+needs one of these names without the hypotheses of the AF113A wrapper: promote in
+`WhittakerDiagOneEulerProduct.lean` (its `spec-pin:` already names the pin file that states them), do
+not re-transcribe.
+
 ### The duplicated pin prelude of SET-AF90 — one home per lemma when the two sides next meet
 
 The four declarations below are the pin's own duplicated prelude, public in the `S_` file that states

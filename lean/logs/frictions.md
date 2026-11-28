@@ -7322,3 +7322,45 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   apart ("import these" vs "these are the same lemma, re-spelled — read both texts"). `port_advise`'s
   own output already separates them; the loss happens in the hand-written synthesis.
 - **seen**: 2026-11-27, SET-AF113 orders B and C (both workers found their way in one edit-loop round).
+
+## FR-0344 [checker, metadata] — promoting a pin-private declaration: `check_port` is sensitive to *section-variable provenance* on a direct-name match
+
+- **where**: SET-AF114 ground prep, promoting `AutomorphicForm.cpowChar_neg_add_half_mul_self` in
+  `AutomorphicForm/Adelic/WhittakerDiagOneEulerProduct.lean` (the declaration the pin states `private`
+  in `S_AutomorphicForm_whittakerCoefficient_bruhatEisenstein_diagOne_eq_cpowChar_mul_sum_eulerProduct_of_flat_family.lean:318`).
+- **symptom**: after dropping `private`, `check_port` read `5 ok, 1 mismatch` — the promoted row
+  **MISMATCH** while the other four promotions of the same file read `ok`. The printed texts are the
+  same terms; the difference is that the port wrote `(F : Type) [Field F] [NumberField F]` as explicit
+  binders and the pin writes them as a section `variable`.
+- **cause**: the checker's telescope comparison matches the declaration's written binder block, and a
+  section `variable` that the statement uses is *not* re-printed as a binder in the declaration text, so
+  a port copy with `F` written explicitly is a different telescope even though it is the same statement
+  (the same class as the binder-spelling tier, but the direct-name path reports it as a mismatch rather
+  than as a variant).
+- **cure**: keep the pin's shape — put the declaration in a `section` with `variable (F : Type) [Field F]
+  [NumberField F]` and drop `F` from the binder line; the row then reads `ok` (the module went to
+  `6 ok, 0 mismatch`). A worker promoting a pin-private name should first copy the pin's binder *shape*,
+  not only its terms; the `pin:` marker row is the fallback, not the first resort.
+- **seen**: 2026-11-28, SET-AF114 ground prep.
+
+## FR-0345 [tool] — `port_advise`'s *port once* block can list a name whose two copies are **different statements**
+
+- **where**: SET-AF114's order-B cut. The *port once* block reported `tendsto_zero_of_parts` as
+  "2 copies / 2 files, 18 target-removable" — the pin's two files
+  (`S_…_of_archSupportedAt.lean:528`, `S_…_localWeyl_….lean:522`) are listed as the same helper — while
+  the *generalise* block, further down the same report, names the same pair as "same name, different
+  statement (ratio 0.904)".
+- **symptom**: a work order written from the *port once* block alone would have told the worker to
+  write one helper and deleted ~18 lines from the count; the second copy takes an extra
+  `Af : ι → ℝ → ℂ` and an extra `hAf` hypothesis.
+- **cause**: the two blocks answer different questions on different normalisations — *port once*
+  groups by last name over the whole target set, *generalise* compares statements — and the same pair
+  can appear in both. A reader who takes the first block as a size estimate loses the fact that the
+  pair is not byte-identical.
+- **cure**: read both blocks before pricing an engine; when they disagree, the *generalise* entry is
+  the statement difference and the *port once* entry is only the line count. In this instance the
+  general form subsumes the special one (the special call site passes `Af := fun _ _ => 1` and closes
+  with `simpa only [one_mul]`), so the pair collapses honestly — but that had to be found by reading
+  the two texts, not by trusting either block.
+- **seen**: 2026-11-28, SET-AF114 order B (the worker made the substitution work; the order had told
+  it to expect the difference).

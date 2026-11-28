@@ -233,14 +233,14 @@ section ShellTwist
 
 variable (F : Type) [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
 
-private theorem addChar_neg_mul_eq_of_valued_le (ψ : AddChar (v.adicCompletion F) ℂ) (n : ℤ)
+theorem addChar_neg_mul_eq_of_valued_le (ψ : AddChar (v.adicCompletion F) ℂ) (n : ℤ)
     (hψn : ∀ x : v.adicCompletion F, Valued.v x ≤ WithZero.exp n → ψ x = 1)
     (w w₀ x : v.adicCompletion F) (h : Valued.v ((w - w₀) * x) ≤ WithZero.exp n) :
     ψ (-(w * x)) = ψ (-(w₀ * x)) := by
   have hsplit : -(w * x) = -(w₀ * x) + -((w - w₀) * x) := by ring
   rw [hsplit, AddChar.map_add_eq_mul, hψn (-((w - w₀) * x)) (by rwa [Valuation.map_neg]), mul_one]
 
-private theorem setIntegral_integers_twist_eq_of_valued_sub_le
+theorem setIntegral_integers_twist_eq_of_valued_sub_le
     [MeasurableSpace (v.adicCompletion F)] [BorelSpace (v.adicCompletion F)] (μ : Measure (v.adicCompletion F))
     (ψ : AddChar (v.adicCompletion F) ℂ) (n : ℤ)
     (hψn : ∀ x : v.adicCompletion F, Valued.v x ≤ WithZero.exp n → ψ x = 1)
@@ -258,7 +258,7 @@ private theorem setIntegral_integers_twist_eq_of_valued_sub_le
       _ = WithZero.exp n := mul_one _
   simp only [addChar_neg_mul_eq_of_valued_le F v ψ n hψn w w₀ x h]
 
-private theorem setIntegral_shell_twist_eq_of_valued_sub_le
+theorem setIntegral_shell_twist_eq_of_valued_sub_le
     [MeasurableSpace (v.adicCompletion F)] [BorelSpace (v.adicCompletion F)] (μ : Measure (v.adicCompletion F))
     (ψ : AddChar (v.adicCompletion F) ℂ) (n : ℤ)
     (hψn : ∀ x : v.adicCompletion F, Valued.v x ≤ WithZero.exp n → ψ x = 1)
@@ -276,14 +276,18 @@ private theorem setIntegral_shell_twist_eq_of_valued_sub_le
       _ = WithZero.exp n := by rw [← WithZero.exp_add, sub_add_cancel]
   simp only [addChar_neg_mul_eq_of_valued_le F v ψ n hψn w w₀ x h]
 
-private theorem valued_eq_of_valued_sub_lt (w w₀ : v.adicCompletion F) (h : Valued.v (w - w₀) < Valued.v w₀) :
+theorem valued_eq_of_valued_sub_lt (w w₀ : v.adicCompletion F) (h : Valued.v (w - w₀) < Valued.v w₀) :
     Valued.v w = Valued.v w₀ := by
   have := Valuation.map_add_eq_of_lt_left (v := (Valued.v : Valuation (v.adicCompletion F) _)) h
   rwa [add_sub_cancel] at this
 
 end ShellTwist
 
-private theorem cpowChar_neg_add_half_mul_self (F : Type) [Field F] [NumberField F]
+section CpowCharNeg
+
+variable (F : Type) [Field F] [NumberField F]
+
+theorem cpowChar_neg_add_half_mul_self
     (α : (AdeleRing (𝓞 F) F)ˣ →* ℝˣ)
     (hα : ∀ t, 0 < ((α t : ℝˣ) : ℝ)) (s : ℂ) (y : (AdeleRing (𝓞 F) F)ˣ) :
     ((cpowChar α hα (-(s + 1 / 2)) y : ℂˣ) : ℂ) * ((((α y : ℝˣ) : ℝ) : ℂ))
@@ -297,6 +301,8 @@ private theorem cpowChar_neg_add_half_mul_self (F : Type) [Field F] [NumberField
     _ = (((α y : ℝˣ) : ℝ) : ℂ) ^ (1 / 2 - s) := by
         congr 1
         ring
+
+end CpowCharNeg
 
 set_option linter.style.haveILetI false in
 open EisensteinGeneral EisensteinGeneral.Piece in

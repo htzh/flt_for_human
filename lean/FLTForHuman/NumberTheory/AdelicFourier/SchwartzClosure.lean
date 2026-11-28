@@ -27,6 +27,13 @@ Transcribed from the pin below (pinned `aa2d8b3`, 141 `S_` lines).
 * `NumberField.AdelicFourier.fstab0_impl` — the pin's `S_…:68` helper (the induction over
   `pureTensorSet`); the pin's `Ws25FStab0` stage namespace is dropped, so all four declarations are
   flat in `NumberField.AdelicFourier`.
+* `NumberField.AdelicFourier.fourierIntegral_mem_schwartzBruhat` (101) — the **unrestricted**
+  closure, for an arbitrary global additive character: translate it by the rational `a` that its
+  archimedean component determines (`exists_ne_zero_apply_eq_fourierChar_trace_of_isGlobalAddChar`),
+  apply the theorem above to the translated character, and translate back. Its two helpers are the
+  pinned `comp_mul_algebraMap_mem_schwartzBruhat` (rational translation preserves the space, by
+  induction from the pure-tensor row) and `fourierIntegral_mem_schwartzBruhat_impl` (the translate
+  argument).
 
 ## Port deltas
 
@@ -50,16 +57,29 @@ Proof-level only; every statement is the pin's text.
   scaffold's chain: `NumberTheory/AdelicFourier/FourierInversion` (the finite-place
   local-constancy/compact-support row, `:697`) and `Analysis/Fourier/VectorIntegralFlip`
   (`SchwartzMap.exists_coe_eq_vectorFourierIntegral`, `:324`).
+* The unrestricted row (AF114C) adds a third import, `NumberTheory/AdelicFourier/NonzeroTrace`
+  (`exists_ne_zero_apply_eq_fourierChar_trace_of_isGlobalAddChar`, `:205`), which is likewise not on
+  the scaffold's chain.
+* The unrestricted row's `hψ'_inf` (the pin's `:65`) cannot be proved by the pin's
+  `rw [hψ'_apply, ← ha y]` block: `AdeleRing` is Mathlib's `def AdeleRing R K := ∞-adeles ×
+  finite-adeles`, so the tuple `(y, 0)` elaborates at the *product* type and `ψ' (y, 0)` is not
+  keyed-matchable at instance transparency (`rw` reports "did not find an occurrence of `ψ' ?y`").
+  The port pins the type with a local `mkInf : InfiniteAdeleRing F → AdeleRing (𝓞 F) F` coercion and
+  runs the pin's `Prod.ext rfl (mul_zero _)` argument against it. Proof-level only; the statement is
+  the pin's.
 
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat_of_apply_eq_fourierChar_trace.lean>
 
 spec-pin: Theorems/Thm_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat_of_apply_eq_fourierChar_trace.lean
 spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat_of_apply_eq_fourierChar_trace.lean
+spec-pin: Theorems/Thm_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat.lean
+spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat.lean
 -/
 import FLTForHuman.NumberTheory.AdelicFourier
 import FLTForHuman.NumberTheory.AdelicFourier.Transform
 import FLTForHuman.NumberTheory.AdelicFourier.Space
+import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
 import FLTForHuman.NumberTheory.AdelicBox
 import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
 import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
@@ -190,6 +210,99 @@ theorem fourierIntegral_mem_schwartzBruhat_of_apply_eq_fourierChar_trace
     {f : AdeleRing (𝓞 F) F → ℂ} (hf : f ∈ schwartzBruhat F) :
     fourierIntegral ψ μ f ∈ schwartzBruhat F :=
   fstab0_impl F μ hψ hψ_inf hf
+
+/-! ### The unrestricted closure
+
+The `of_apply_eq_fourierChar_trace` row needs the archimedean component of `ψ` to be the standard
+character. An arbitrary global additive character differs from it by a rational translation, and the
+Schwartz–Bruhat space is invariant under a rational dilation, so the closure holds in general. -/
+
+section
+
+variable (F : Type) [Field F] [NumberField F]
+
+/-- A rational translation preserves the Schwartz–Bruhat space: the pure-tensor row plus induction. -/
+theorem comp_mul_algebraMap_mem_schwartzBruhat {a : F} (ha : a ≠ 0)
+    {f : AdeleRing (𝓞 F) F → ℂ} (hf : f ∈ schwartzBruhat F) :
+    (fun x ↦ f (algebraMap F (AdeleRing (𝓞 F) F) a * x)) ∈ schwartzBruhat F := by
+  refine schwartzBruhat_induction (F := F)
+    (p := fun f _ => (fun x ↦ f (algebraMap F (AdeleRing (𝓞 F) F) a * x)) ∈ schwartzBruhat F)
+    ?_ ?_ ?_ ?_ hf
+  · intro f hf
+    exact mem_schwartzBruhat_of_mem_pureTensorSet (comp_mul_algebraMap_mem_pureTensorSet F ha hf)
+  · exact zero_mem_schwartzBruhat
+  · intro f g _ _ hf hg
+    exact Submodule.add_mem _ hf hg
+  · intro c f _ hf
+    exact Submodule.smul_mem _ c hf
+
+/-- The Fourier transform preserves the Schwartz–Bruhat space, the character normalised by a
+rational translation. -/
+theorem fourierIntegral_mem_schwartzBruhat_impl
+    [MeasurableSpace (AdeleRing (𝓞 F) F)] [BorelSpace (AdeleRing (𝓞 F) F)]
+    (μ : MeasureTheory.Measure (AdeleRing (𝓞 F) F)) [μ.IsAddHaarMeasure]
+    {ψ : AddChar (AdeleRing (𝓞 F) F) ℂ} (hψ : IsGlobalAddChar F ψ)
+    {f : AdeleRing (𝓞 F) F → ℂ} (hf : f ∈ schwartzBruhat F) :
+    fourierIntegral ψ μ f ∈ schwartzBruhat F := by
+  obtain ⟨a, ha0, ha⟩ := exists_ne_zero_apply_eq_fourierChar_trace_of_isGlobalAddChar F hψ
+  let ψ' : AddChar (AdeleRing (𝓞 F) F) ℂ :=
+    ψ.compAddMonoidHom (AddMonoidHom.mulLeft (algebraMap F (AdeleRing (𝓞 F) F) a))
+  have hψ'_apply : ∀ y, ψ' y = ψ (algebraMap F (AdeleRing (𝓞 F) F) a * y) := fun y => rfl
+  have hψ' : IsGlobalAddChar F ψ' := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro ξ
+      show ψ (algebraMap F (AdeleRing (𝓞 F) F) a * algebraMap F (AdeleRing (𝓞 F) F) ξ) = 1
+      rw [← map_mul]
+      exact hψ.principalInvariant (a * ξ)
+    · show Continuous fun y => ψ (algebraMap F (AdeleRing (𝓞 F) F) a * y)
+      exact hψ.continuous.comp (continuous_const.mul continuous_id)
+    · intro h1
+      apply hψ.nontrivial
+      ext z
+      have hz := DFunLike.congr_fun h1 (algebraMap F (AdeleRing (𝓞 F) F) a⁻¹ * z)
+      rw [hψ'_apply, ← mul_assoc, ← map_mul, mul_inv_cancel₀ ha0, map_one, one_mul] at hz
+      rw [hz, AddChar.one_apply, AddChar.one_apply]
+  have hψ'_inf : ∀ y : InfiniteAdeleRing F,
+      ψ' (y, 0) = (Real.fourierChar (Algebra.trace ℝ (mixedEmbedding.mixedSpace F)
+        (InfiniteAdeleRing.ringEquiv_mixedSpace F y)) : ℂ) := by
+    intro y
+    -- `AdeleRing` is a `def` to a product, so a bare tuple is *not* adele-typed under
+    -- instance-transparency; `mkInf` pins the type.
+    let mkInf : InfiniteAdeleRing F → AdeleRing (𝓞 F) F := fun z => (z, 0)
+    have harg : (algebraMap F (AdeleRing (𝓞 F) F) a) * mkInf y
+        = mkInf (algebraMap F (InfiniteAdeleRing F) a * y) := Prod.ext rfl (mul_zero _)
+    calc ψ' (y, 0)
+        = ψ ((algebraMap F (AdeleRing (𝓞 F) F) a) * mkInf y) := rfl
+      _ = ψ (mkInf (algebraMap F (InfiniteAdeleRing F) a * y)) := by rw [harg]
+      _ = _ := ha y
+
+  have hS : fourierIntegral ψ' μ f ∈ schwartzBruhat F :=
+    fourierIntegral_mem_schwartzBruhat_of_apply_eq_fourierChar_trace F μ hψ' hψ'_inf hf
+
+  have hFI : fourierIntegral ψ μ f
+      = fun w => fourierIntegral ψ' μ f (algebraMap F (AdeleRing (𝓞 F) F) a⁻¹ * w) := by
+    funext w
+    simp only [fourierIntegral_def, hψ'_apply]
+    congr 1 with v
+    congr 2
+    rw [mul_neg, ← mul_assoc (algebraMap F (AdeleRing (𝓞 F) F) a) v,
+      mul_comm (algebraMap F (AdeleRing (𝓞 F) F) a) v, mul_assoc v,
+      ← mul_assoc (algebraMap F (AdeleRing (𝓞 F) F) a), ← map_mul, mul_inv_cancel₀ ha0,
+      map_one, one_mul]
+
+  rw [hFI]
+  exact comp_mul_algebraMap_mem_schwartzBruhat F (inv_ne_zero ha0) hS
+
+end
+
+theorem fourierIntegral_mem_schwartzBruhat
+    (F : Type) [Field F] [NumberField F]
+    [MeasurableSpace (AdeleRing (𝓞 F) F)] [BorelSpace (AdeleRing (𝓞 F) F)]
+    (μ : MeasureTheory.Measure (AdeleRing (𝓞 F) F)) [μ.IsAddHaarMeasure]
+    {ψ : AddChar (AdeleRing (𝓞 F) F) ℂ} (hψ : IsGlobalAddChar F ψ)
+    {f : AdeleRing (𝓞 F) F → ℂ} (hf : f ∈ schwartzBruhat F) :
+    fourierIntegral ψ μ f ∈ schwartzBruhat F :=
+  fourierIntegral_mem_schwartzBruhat_impl F μ hψ hf
 
 end
 
