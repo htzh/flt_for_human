@@ -2085,3 +2085,28 @@ and have order B's module import them. Measured duplication today: `dedup --cros
 signatures differ in binder order there, so the shape tier does not fire) — so the *line* saving is small;
 the reason to do it is the same as the `r1_*` entry above: three modules should not each own a private copy
 of a pin-public statement. Two of them are hubs, so it is a refactor-round edit.
+
+### The `RightConvRegularity` block is now owned twice (SET-AF120, a refactor round)
+
+The ample-window row's `Siegel/AmpleWindowData.lean` carries eleven `private` copies of the pin's
+`RightConvRegularity` block (pin 2322–2538) in `namespace RightConvRegularity`, because the pin's own
+statements and later blocks refer to them by that qualified name and the port's hub
+(`AutomorphicForm/Adelic/RightConvRegularity.lean`) holds them `private`. Three of them are public in the
+row (`instNG`, `instNS`, `continuous_symm_ringEquiv_mixedSpace`) — the three a later order imports. The
+deferral was made while SET-AF119 was in flight on that hub's import closure; it has since landed.
+
+**The work.** Promote the remaining eight in the hub (or move the block to a home above both) and have
+`Siegel/AmpleWindowData.lean` import them, deleting its eleven copies. The saving is small in lines (the
+copies are ~150); the reason is that a hub and a row module should not each own a private copy of the same
+pin-private block. `dedup --within` does not fire on it today (the copies sit in one module and the hub's
+are private and unimported), so check by hand.
+
+### `AutomorphicForm.archTorusSmooth_rightConv` has `K` explicit where the pin has it implicit
+
+A cosmetic seam drift with a real cause: the pin writes `attribute […] in` immediately followed by
+`variable {K}`, and this module's generator stripped the `in`, which makes the `variable` the scoped
+command, so the pin's `{K}` never takes effect and `K` stays explicit. `check_port` compares statement
+*text*, which is identical either way, so the checker cannot see it; the two call sites in the pin
+(8883, 10877) call it with `K` implicit and the port's two callers pass it explicitly (one by a named
+argument, which works under either status). Fix: re-state the row with the pin's section context and
+adjust the two call sites — or leave it, since nothing outside the row calls it.

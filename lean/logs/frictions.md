@@ -7578,3 +7578,19 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   the `def` rows that need the body read.
 - **measured cost**: two private restatements (5 lines + 4 declarations) and one wasted import search.
 - **seen**: 2026-11-29, SET-AF118 order A.
+
+## FR-0357 [tooling, notation] — `Ideal 𝓞 K` is `(Ideal 𝓞) K`: the ring-of-integers binder needs parentheses
+
+- **where**: SET-AF119's consumer zone `spec/SetAF119Consumer.lean` (zone 1, which restates A's binders).
+- **symptom**: `(NK : Ideal 𝓞 K)` fails with
+  `Application type mismatch: The argument 𝓞 has type (K : Type) → [Field K] → Type … but is expected to
+  have type Type …` — three times in a row (`Ideal`, `HeightOneSpectrum`, `algebraMap`), each time one
+  application too few.
+- **cause**: `𝓞` is a *function* (`𝓞 : Type → Type`), so `Ideal 𝓞 K` parses as `(Ideal 𝓞) K` and `𝓞` is
+  elaborated at a type that is not its argument. The port's modules always write `(𝓞 K)` in a position of
+  application — `AdeleRing (𝓞 F) F` — which is why the trap only appears when a declaration's *binders* are
+  copied out of a wrapper.
+- **cure**: parenthesise every `𝓞 K`/`𝓞 L` that is an argument to another function: `Ideal (𝓞 K)`,
+  `HeightOneSpectrum (𝓞 K)`, `algebraMap (𝓞 K) (𝓞 L)`. Note `𝓞[K]` is *not* this notation at all (it parses
+  as a scalar-tower `GetElem`), so a search-and-replace from `𝓞[K]` to `𝓞 K` must add the parentheses too.
+- **seen**: 2026-11-29, SET-AF119 consumer zone.

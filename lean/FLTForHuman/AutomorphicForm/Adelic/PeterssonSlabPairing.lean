@@ -31,7 +31,11 @@
   `smulInvariantMeasure_slab`, `CoveredBy`, `coveredBy_of_forall`,
   `memLp_of_coveredBy`). The marker names a pin file `SOURCES` does not read, so the
   checker exempts them and `spec/UNWIRED-PUBLIC.md` registers them; the three façades are
-  the only wired declarations. The rest of the prelude stays `private`.
+  the only wired declarations. The rest of the prelude stays `private`, except the five
+  generic measure-theory rows a later consumer imports (`isFundamentalDomain_image_mul_right`,
+  `memLp_comp_mul_right`, `integrable_mul_conj_mul`, `integrable_norm_sq_mul`,
+  `integral_mul_conj_mul_self`): they are public, so the centre-cut row does not re-prove
+  them.
 
   Reuse, do not re-prove: `NumberField.TateGlobal.exists_norm_pow_mult_eq`
   (`FLTForHuman/NumberTheory/NumberField/TateGlobal/ArchNorm.lean`). The pin's private copy
@@ -220,7 +224,7 @@ theorem smulInvariantMeasure_restrict (Γ : Subgroup G) [MeasurableConstSMul ↥
 
 variable [MeasurableMul G]
 
-private theorem isFundamentalDomain_image_mul_right (Γ : Subgroup G) (μ : Measure G)
+theorem isFundamentalDomain_image_mul_right (Γ : Subgroup G) (μ : Measure G)
     [μ.IsMulRightInvariant] {S T T' : Set G} (hS : IsFundamentalDomain ↥Γ S (μ.restrict T))
     (g : G) (hTT' : (fun w : G => w * g⁻¹) ⁻¹' T = T') :
     IsFundamentalDomain ↥Γ ((fun w : G => w * g) '' S) (μ.restrict T') := by
@@ -322,7 +326,7 @@ theorem setLIntegral_biUnion_translates_le (μ : Measure G) [μ.IsMulLeftInvaria
         rw [tsum_fintype, Finset.sum_coe_sort I fun i => ∫⁻ w in (fun w => b i * w) '' D, F w ∂μ]
     _ = ∑ i ∈ I, k i * ∫⁻ w in D, F w ∂μ := Finset.sum_congr rfl fun i _ => hpiece i
 
-private theorem memLp_comp_mul_right (μ : Measure G) [μ.IsMulRightInvariant] {S : Set G}
+theorem memLp_comp_mul_right (μ : Measure G) [μ.IsMulRightInvariant] {S : Set G}
     {f : G → ℂ} (h : G) (hf : MemLp f 2 (μ.restrict ((fun w => w * h) '' S))) :
     MemLp (fun z => f (z * h)) 2 (μ.restrict S) :=
   hf.comp_measurePreserving
@@ -360,7 +364,7 @@ section Pairing
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-private theorem integrable_mul_conj_mul {x y : α → ℂ} {wt : α → ℝ} (hx : MemLp x 2 μ)
+theorem integrable_mul_conj_mul {x y : α → ℂ} {wt : α → ℝ} (hx : MemLp x 2 μ)
     (hy : MemLp y 2 μ) (hwt : AEStronglyMeasurable wt μ) {C : ℝ} (hC : ∀ᵐ a ∂μ, ‖wt a‖ ≤ C) :
     Integrable (fun a => x a * (starRingEnd ℂ) (y a) * ((wt a : ℝ) : ℂ)) μ := by
   have hxa := hx.aestronglyMeasurable
@@ -380,7 +384,7 @@ private theorem integrable_mul_conj_mul {x y : α → ℂ} {wt : α → ℝ} (hx
         mul_le_mul h2 (ha.trans (le_max_left _ _)) (norm_nonneg _) (by positivity)
     _ = max C 0 * (‖x a‖ ^ 2 + ‖y a‖ ^ 2) := mul_comm _ _
 
-private theorem integrable_norm_sq_mul {f : α → ℂ} {wt : α → ℝ} (hf : MemLp f 2 μ)
+theorem integrable_norm_sq_mul {f : α → ℂ} {wt : α → ℝ} (hf : MemLp f 2 μ)
     (hwt : AEStronglyMeasurable wt μ) {C : ℝ} (hC : ∀ᵐ a ∂μ, ‖wt a‖ ≤ C) :
     Integrable (fun a => ‖f a‖ ^ 2 * wt a) μ := by
   have hf2 : Integrable (fun a => ‖f a‖ ^ 2) μ := (memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).mp hf
@@ -391,7 +395,7 @@ private theorem integrable_norm_sq_mul {f : α → ℂ} {wt : α → ℝ} (hf : 
         mul_le_mul_of_nonneg_left (ha.trans (le_max_left _ _)) (sq_nonneg _)
     _ = max C 0 * ‖f a‖ ^ 2 := mul_comm _ _
 
-private theorem integral_mul_conj_mul_self (f : α → ℂ) (wt : α → ℝ) :
+theorem integral_mul_conj_mul_self (f : α → ℂ) (wt : α → ℝ) :
     ∫ a, f a * (starRingEnd ℂ) (f a) * ((wt a : ℝ) : ℂ) ∂μ = ((∫ a, ‖f a‖ ^ 2 * wt a ∂μ : ℝ) : ℂ) := by
   have h : ∀ a, f a * (starRingEnd ℂ) (f a) * ((wt a : ℝ) : ℂ) = ((‖f a‖ ^ 2 * wt a : ℝ) : ℂ) := fun a => by
     rw [Complex.mul_conj, Complex.ofReal_mul, Complex.normSq_eq_norm_sq, Complex.ofReal_pow]
