@@ -7526,3 +7526,55 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   such a goal (`tprod_subtype_eq_of_mulSupport_subset`), pass `f` **explicitly** (`(f := fun v => …)`):
   the `rw` cannot synthesize the pattern's function from a lambda-bodied goal.
 - **seen**: 2026-11-29, SET-AF117 consumer zone.
+
+## FR-0354 [tool, scope] — `port_advise`'s drags undercount the pin: unicode names and section-local `def`s
+
+- **where**: SET-AF117 orders D1/D2, SET-AF118's big row.
+- **symptom**: D1's range (pin `:3357`–`:4992`) has 88 declaration commands but `--drags` lists 78; D2's has
+  57 against 45. The missing ones are (a) names with unicode (`gamma_ne_zero_of_re_pos`,
+  `Gammaℝ_mul_invGR`, `piGammaℂ_mul_invGC`), (b) `def`s whose `_apply` lemma sits on the same line
+  (`cxDil_apply`, `realCoordCLM_apply`), and (c) `def`s introduced inside a `section` whose variable
+  context the parser does not fold in (`mellin_gaussian₂`, `integral_comp_abs_cx`).
+- **cause**: `port_advise`'s pin parser is name-anchored (and its regex class does not cover unicode
+  identifiers); the corpus it reads (`statement_db`) is complete, the *drags* view is not.
+- **cure**: treat the per-file TSV inventories as an index and the pin file as the authority; a work order
+  states the range in pin **lines** and tells the worker the table may undercount (both AF117 orders found
+  rows this way, 9 and 4).
+- **seen**: 2026-11-29, SET-AF117 D1/D2; also AF118's `A-inventory.tsv`.
+
+## FR-0355 [tool, discipline] — `port_advise` counts your own `sorry`-scaffolds as "already in the port"
+
+- **where**: SET-AF118's scoping: the pricing run made *after* the four scaffolds were written reads the
+  ten rows at **182 net new lines** ("already in the port: 1,320, tier 1") because its `substitutions`
+  match each pin `solution` to the scaffold's headline — the same declaration, one day old, `sorry`-bodied.
+- **symptom**: the budget's *net new* collapses to ~5 % of the silo and every pin row reads as a
+  substitution, which would have argued for cutting nothing.
+- **cause**: the "ported" test is a name/shape lookup in the live port tree, and a scaffolded headline is a
+  live declaration (the scoping note's own `--unport` paragraph names the same effect for `frontier.py`).
+- **cure**: **price before scaffolding** (the pre-scaffold run over the same eleven rows reads 13,272 net
+  new, 0.88 of the silo), or `--unport` every scaffolded headline on a re-price. Quote in the brief which
+  run produced a figure.
+- **seen**: 2026-11-29, SET-AF118 §0/§6 trap 7.
+
+## FR-0356 [tool, substitution] — a tier-1 `def` substitution can be a *different function of the same type*
+
+- **where**: SET-AF118 order A, the two wrong rows of `lean/tmp/af118/A-substitutions.tsv` (kept, with
+  the reasons, in `A-substitutions-WRONG.tsv`).
+- **symptom**: `port_advise` reported tier 1 ("listed, diffed") for
+  (a) pin `contDiff_q` (`S_:1039`) → port `AutomorphicForm.TestFnArchProfile.contDiff_q` and
+  (b) pin `θlow` (`S_:1240`) → port `AutomorphicForm.BumpAux.cut`.
+  Both are wrong. In (a) the port's `TestFnArchProfile.q : E F → ℝ` is the **pin's `N`** (`S_:1059`),
+  while the pin's `q : mixedSpace F → ℝ` is the port's `sqSize`, whose continuity lemma is stated for
+  `(x.1 v) ^ 2` rather than `‖m.1 v‖ ^ 2` — no port copy at the pin's statement exists. In (b)
+  `BumpAux.cut ε t = smoothTransition (2 - 2 t / ε)` is a **downward** step and the pin's
+  `θlow ε t = smoothTransition (2 t / ε - 1)` is **upward**; the pin's `plateau` needs the upward one.
+- **cause**: the substitution's *function* tier compares a `def`'s **type** when a body is not parsed (the
+  documented FR-0266 caveat), and for a `Prop`-valued or `Set`-valued `def` whose type is
+  indistinguishable (`mixedSpace F → ℝ` vs `E F → ℝ` differ, so (a) is a name/shape coincidence rather
+  than a type match; (b) is a genuine type match on `ℝ → ℝ → ℝ` with the opposite *body*).
+- **cure**: an order must never hand a `def` row of the substitution table to a worker as "import, do not
+  restate" without the pin's body next to the port's body; the work orders now say so, and the table is
+  annotated (`A-substitutions-WRONG.tsv`). Theorem rows are safe at tier 1 (statements are diffed); it is
+  the `def` rows that need the body read.
+- **measured cost**: two private restatements (5 lines + 4 declarations) and one wasted import search.
+- **seen**: 2026-11-29, SET-AF118 order A.

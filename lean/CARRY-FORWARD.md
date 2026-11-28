@@ -2066,3 +2066,22 @@ with `FiniteIntegralConjugation.lean`, **393 / 28** with `LsXiBound.lean`, **258
 ≈960 lines when it is done. It is priced in `lean/tmp/af117/WO-A.md`; note that the "in-port" 37/19/19 of
 `port_advise` are a **stale-index** artefact, not importable copies (`rg 'r1_bound' lean/FLTForHuman`
 reads nothing — the port's copies are re-spelled at their subject names and `private`).
+
+### The pin's `appendFam`/`archCut` membership helpers now exist twice, priced by SET-AF118
+
+The pin's 274-line `S_AutomorphicForm_CuspidalConstituent_le_cuspKFiniteSubmodule_of_…` file states five
+helpers **publicly** (`appendFam`, the two `isContainedIn_appendFam_*`, the `archCutSubmodule` membership
+and the `commute_rowIsometryInclAt₀_…` bridge, plus a `rightTranslate`/`rightConv` membership pair). The
+port holds private copies of three of them under subject names in **three different modules** —
+`AutomorphicForm.archTypeFamilyJoin` in `IsotypicCuspSpace.lean`,
+`exists_archTypeFamily_mem_archCutSubmodule_of_mem_cuspKFiniteSubmodule` in
+`Cusp/ConstituentIntersection.lean`, `SphericalCutScalar.commute_rowIsometryInclAt₀` in
+`Cusp/ArchTypeProjector.lean` — so SET-AF118's order B wrote the pin's public copies at the pin's names in
+`Cusp/RightConvSubmoduleStability.lean` (they are checker-`ok` there, which the private copies are not).
+
+**The work (a refactor round).** Move the three private copies out of their modules to the public names,
+and have order B's module import them. Measured duplication today: `dedup --cross` reads **1 cluster /
+15 removable lines** against `Cusp/ConstituentIntersection.lean` and **0** against the other two (the
+signatures differ in binder order there, so the shape tier does not fire) — so the *line* saving is small;
+the reason to do it is the same as the `r1_*` entry above: three modules should not each own a private copy
+of a pin-public statement. Two of them are hubs, so it is a refactor-round edit.
