@@ -295,7 +295,7 @@ theorem cutDM_le_CAD (tys : ArchTypeFamily F) :
 
 /-! ### The private right-convolution plumbing -/
 
-private theorem integrable_mul_rightConv {ψ f : AdelicGL2 (𝓞 F) F → ℂ} (hψ : Continuous ψ)
+theorem integrable_mul_rightConv {ψ f : AdelicGL2 (𝓞 F) F → ℂ} (hψ : Continuous ψ)
     (hf : Continuous f) (hfs : HasCompactSupport f) (x : AdelicGL2 (𝓞 F) F) :
     MeasureTheory.Integrable (fun y => ψ (x * y) * f y) (AdelicHaar.adelicGLHaar (Fin 2) (𝓞 F) F) := by
   letI : MeasurableSpace (AdelicGL2 (𝓞 F) F) := AdelicHaar.glBorel (Fin 2) (𝓞 F) F
@@ -303,7 +303,7 @@ private theorem integrable_mul_rightConv {ψ f : AdelicGL2 (𝓞 F) F → ℂ} (
   haveI := AdelicHaar.isHaarMeasure_adelicGLHaar (Fin 2) (𝓞 F) F
   exact ((hψ.comp (continuous_const.mul continuous_id)).mul hf).integrable_of_hasCompactSupport hfs.mul_left
 
-private theorem rightConv_add_right {ψ f g : AdelicGL2 (𝓞 F) F → ℂ} (hψ : Continuous ψ)
+theorem rightConv_add_right {ψ f g : AdelicGL2 (𝓞 F) F → ℂ} (hψ : Continuous ψ)
     (hf : Continuous f) (hfs : HasCompactSupport f) (hg : Continuous g) (hgs : HasCompactSupport g) :
     rightConv F ψ (f + g) = rightConv F ψ f + rightConv F ψ g := by
   letI : MeasurableSpace (AdelicGL2 (𝓞 F) F) := AdelicHaar.glBorel (Fin 2) (𝓞 F) F
@@ -316,7 +316,7 @@ private theorem rightConv_add_right {ψ f g : AdelicGL2 (𝓞 F) F → ℂ} (hψ
   show ψ (x * y) * (f y + g y) = ψ (x * y) * f y + ψ (x * y) * g y
   ring
 
-private theorem rightConv_smul_right (c : ℂ) (ψ f : AdelicGL2 (𝓞 F) F → ℂ) :
+theorem rightConv_smul_right (c : ℂ) (ψ f : AdelicGL2 (𝓞 F) F → ℂ) :
     rightConv F ψ (c • f) = c • rightConv F ψ f := by
   letI : MeasurableSpace (AdelicGL2 (𝓞 F) F) := AdelicHaar.glBorel (Fin 2) (𝓞 F) F
   haveI : BorelSpace (AdelicGL2 (𝓞 F) F) := AdelicHaar.borelSpace_glBorel (Fin 2) (𝓞 F) F
@@ -327,7 +327,7 @@ private theorem rightConv_smul_right (c : ℂ) (ψ f : AdelicGL2 (𝓞 F) F → 
   show ψ (x * y) * (c * f y) = c * (ψ (x * y) * f y)
   ring
 
-private theorem rightConv_smul_left (c : ℂ) (ψ f : AdelicGL2 (𝓞 F) F → ℂ) :
+theorem rightConv_smul_left (c : ℂ) (ψ f : AdelicGL2 (𝓞 F) F → ℂ) :
     rightConv F (c • ψ) f = c • rightConv F ψ f := by
   letI : MeasurableSpace (AdelicGL2 (𝓞 F) F) := AdelicHaar.glBorel (Fin 2) (𝓞 F) F
   haveI : BorelSpace (AdelicGL2 (𝓞 F) F) := AdelicHaar.borelSpace_glBorel (Fin 2) (𝓞 F) F

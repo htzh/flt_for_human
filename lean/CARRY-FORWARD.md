@@ -2192,3 +2192,27 @@ differently in different files. Neither blocks anything; both are one-line edits
   port copy cannot serve both. The clean merge is to hoist a single abbreviation above the `variable {F}`
   scope with an explicit binder and re-point both call sites — a hub edit, worth doing only when that
   module is opened for another reason.
+
+### SET-AF123 — three promotions, one taken and two recorded
+
+Taken during the set:
+
+* **The four `rightConv` laws of `Adelic/ArchDualCut.lean`** — `integrable_mul_rightConv`,
+  `rightConv_add_right`, `rightConv_smul_right`, `rightConv_smul_left` — are now public (they were the
+  private block this register already flagged as "will be re-proved by any other right-convolution
+  consumer"). SET-AF123's order I was that consumer: it re-proved `rightConv_smul_left` locally. The
+  local copy stays for now (importing `ArchDualCut` into that module for one lemma costs more than the
+  five lines); delete it the next time the module is opened. `check_port` on `ArchDualCut` reads
+  26 ok / 0 / 0 before and after (the four are pin-*private* declarations, so they add no checker row).
+
+Recorded, not taken:
+
+* **`Fintype`/`Nonempty ArchDirComplex` instances** — `private` in
+  `Cusp/CasimirBounds.lean` (SET-AF123's H), where the pin supplies them as an anonymous
+  `D_…_DecidableEq` block. No other module in the tree has them (`ArchDirComplex` is the six-constructor
+  inductive of `Adelic/ArchDerivCasimirComplex.lean`, declared without `deriving`). When a second
+  consumer needs them, add `deriving DecidableEq, Fintype` to that inductive (or the two instances
+  publicly beside it) rather than a second private copy.
+* **`det_unipotentGL2`** — `private` in `Cusp/CutDerivBounds.lean` (SET-AF123's J), the pin's one-liner;
+  the only public port copy (`PeterssonUnfolding`) is outside J's import closure. Same treatment as
+  `det_centralScalar` in the entry above: retire by import when the module is next opened.

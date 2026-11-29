@@ -7755,3 +7755,58 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   it; the probe never triggers the rebuild. This is worth saying in a work order because the symptom
   looks exactly like a real `sorry`.
 - **seen**: 2026-11-30, SET-AF122 order F.
+
+## FR-0369 [tool, review] — `move_dead.py` silently reports "0 declarations" for a module it cannot index, so "0 dead" is not evidence
+
+- **where**: SET-AF123 orders H and J; H also ran the tool on a control module (`Cusp/CutArchDerivatives.lean`).
+- **symptom**: `move_dead.py --dry-run` printed `0 declarations` for both the target and the control, i.e.
+  the tool saw no declarations at all rather than "no dead ones" — so the gate the work orders name has
+  no signal on these modules. (On earlier sets the same command printed the dead set with line counts.)
+- **cause**: not diagnosed; the module's declarations are all public headlines + a `private`/public
+  engine, which the tool should see. The likely cause is its module index being keyed by the tree's
+  built-module list rather than by the source file it is handed.
+- **cure**: an order must *record the declaration count the tool read*, not just the dead count: a "0
+  declarations" line means the gate did not run. Until the tool is fixed, a wave's dead-code pass on a
+  new module is by hand (`grep -c` of each private name) plus `dedup.py`.
+- **measured cost**: half a turn per order (two orders checked it, one against a control).
+- **seen**: 2026-11-30, SET-AF123 orders H and J.
+
+## FR-0370 [tool, inventory] — a port rename that *adds a namespace prefix* is invisible to the substitution tier
+
+- **where**: SET-AF123 order J; `inventory-J.md` marked `Lo`, `Ra`, `archDerivAt_sub'` "new".
+- **symptom**: the port holds them as `AutomorphicForm.OsAlg.lower` / `.raise` / `.archDerivAt_sub'`
+  (`Adelic/ArchCasimir.lean:927/930/944`) — same statements, renamed with an `OsAlg` prefix and a
+  spelled-out name. `port_advise` reported nothing, so the inventory priced three rows as new that the
+  worker correctly did not write.
+- **cause**: the substitution tier keys on the *pin* name and the port's *last name* (or a statement
+  hash for the shape tier); `Lo` → `lower` is a rename with no last-name overlap, and the statement-hash
+  tier missed it (both are `def`s whose bodies the parser does not compare).
+- **cure**: when a pin declaration is a short `def` with a one-letter or abbreviated name, `rg` the
+  port for its *body* (here `archDerivAt hw .H x -` / `+`) before writing it. Recorded in J's report;
+  the three rows came out of the budget for free.
+- **seen**: 2026-11-30, SET-AF123 order J.
+
+## FR-0371 [tool, inventory] — the substitution tier reports two rows of the same family as one when only the binder *order* differs
+
+- **where**: SET-AF123 order I; `inventory-I.md` marked `archDelAt_smul'` / `archDelBarAt_smul'` "new".
+- **symptom**: both are in the port (`AutomorphicForm.LeftCasimirTestFn` :753/:759) with the same
+  statement up to the order of two explicit binders; `port_advise` counted 9 substitutions where the
+  module's real figure is 11.
+- **cause**: the shape tier normalises binder *names* and section variables, not the positional order of
+  explicit arguments; a pair that differs only by swapping two arguments reads as a different statement.
+- **cure**: for a pin declaration whose arguments are all the same type (`(c : ℂ) (ψ f : G → ℂ)`), `rg`
+  the port for the conclusion before writing it. Cost here: zero (the worker found both).
+- **seen**: 2026-11-30, SET-AF123 order I.
+
+## FR-0372 [pin] — a pin prelude declaration marked `p2m_open`/`open` and never used
+
+- **where**: SET-AF123 order I, `CasAux.continuous_rightTranslate` (declared and opened in the pin's `S_`
+  file, never cited).
+- **symptom**: the name appears in the pin's prelude and its `open` line, but no declaration of the file
+  uses it; transcribed, it would be a self-consumed lemma — which the port's own policy forbids
+  ("no self-consumed lemmas": the node boundary is not a licence to carry dead scaffolding the port
+  itself invents).
+- **cure**: do not port a pin prelude row whose only occurrences are its own declaration and an `open`.
+  Verify mechanically (`grep -c` over the pin file), not by inspection. The same rule caught
+  `Bdd.of_le₃` in order J (dead in both of its `S_` files).
+- **seen**: 2026-11-30, SET-AF123 orders I and J.
