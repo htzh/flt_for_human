@@ -387,6 +387,21 @@ sum, at 500–2,500 lines by the artifact's two precedents (444, 527) — the lo
 end the pin's own hard core. Order R-B with that scope and a R-C fallback; R-A (≥ 8k, not 0.74 × 12k)
 stays the last resort.
 
+**Correction, 2026-11-29: R-B as scoped does not deliver the obligation.** The coset `1 + 𝔣` constrains
+no sign, and two coset elements generate the same ideal iff they differ by a unit `≡ 1 (mod 𝔣)` with no
+positivity, so the image of the coset theta is the **wide** fiber of the ray class, of order
+`{±1}^{r₁}/sign U_𝔣` (`RayClass/NarrowRayClassGroup.lean:131` requires the generator to be
+totally positive), while `rayZeta 𝔣 C` is a narrow per-class zeta. Expanding the coset
+indicator over `O_K/𝔣` therefore lands on the wide class sum, not on `HasCommonPole` — the
+`ψ`-twisted `heckeKernel_one_div_eq` is not wrong, it is the wrong sum. The live route is the χ-side
+theta (`IsParity` puts the sign on `χ`, leaving only the polynomial `∏_{v∈S} x_v` on the Gaussian), with
+the row split at `S = ∅` (wide, reachable from the landed per-class theory) and `S ≠ ∅` (the pin's
+`OddCoset`/`GaussBuild`/`RayBridge`). Prices and gates are in
+[../../CARRY-FORWARD.md](../../CARRY-FORWARD.md). Separately, `HasCommonPole` was restated over
+`1 < s.re` on 2026-11-29: the punctured-plane form is false, because `rayZeta` is an `LSeries` (`tsum`),
+hence `0` off summability, which forces all per-class series to coincide (see
+[../../logs/ray-class-obligations.md](../../logs/ray-class-obligations.md)).
+
 ### 4.2 Chebotarev (`GaloisRep.sub_mul_log_le_tsum_rpow_neg_…` 945 + `NumberField.sub_mul_log_le_tsum_ncard_isArithFrobAt` 1,295 + two cyclotomic specialisations 923/429) — the artifact's form is strictly weaker
 
 Our rows state Chebotarev **with its density value**, in Dirichlet form:

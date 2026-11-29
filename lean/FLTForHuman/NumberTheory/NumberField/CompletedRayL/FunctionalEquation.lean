@@ -11,9 +11,18 @@
   The module also carries the obligation the consumer reduces to, and the proof of that reduction.
 
   * `HasCommonPole 𝔣` — every per-class Dirichlet series `rayZeta 𝔣 C` is an entire function plus one
-    and the same pole function. This is exactly the shape of the Dedekind zeta's per-class theory: a
-    completed partial zeta has no poles beyond those given by the two constant terms of its functional
-    equation, and the two are independent of the class, so they assemble into a single `pole`.
+    and the same pole function, **on the half-plane `1 < s.re`**. This is the shape of the Dedekind
+    zeta's per-class theory: a completed partial zeta has no poles beyond those given by the two
+    constant terms of its functional equation, and the two are independent of the class, so they
+    assemble into a single `pole`.
+
+    The half-plane restriction is not cosmetic. `rayZeta` is an `LSeries`, i.e. a `tsum`, and a `tsum`
+    is `0` where the coefficient family is not summable — in particular on `s.re < 0`, since the
+    coefficients are not eventually zero. An identity required on all of `s ≠ 0, 1` would therefore
+    put `g C + pole` and `g C' + pole` both equal to `0` on the open set `s.re < 0`, force `g C = g C'`
+    for every pair of classes by the identity theorem, and hence force `rayZeta C = rayZeta C'` off
+    `{0, 1}`, which is false. Stated over the convergence half-plane it is the true obligation, and it
+    is the only range the consumer and the reduction use.
   * `exists_differentiable_of_commonPole` — the reduction, with no `sorry`: given the decomposition
     and `χ ≠ 1`, the class sum is entire, because the pole term factors out and the character sums to
     zero over the ray class group. This is where the whole analytic content of entireness sits.
@@ -45,12 +54,18 @@ noncomputable section
 namespace NumberField
 
 /-- The obligation behind entireness of a narrow ray class L-series: every per-class Dirichlet series
-`rayZeta 𝔣 C` is an entire function `g C` plus **one and the same** pole function, off `s = 0, 1`.
-The two exceptional points are those of the completed functional equation, `s ↦ 1 - s`. -/
+`rayZeta 𝔣 C` is an entire function `g C` plus **one and the same** pole function, on the half-plane
+`1 < s.re` where the Dirichlet series converges absolutely.
+
+The half-plane is forced by the definition of `rayZeta` as an `LSeries` (`tsum`): where the family is
+not summable the series is `0`, so a decomposition demanded on the whole punctured plane would make
+all per-class series coincide off `{0, 1}` (see the module docstring). The two exceptional points
+`s = 0`, `s = 1` of the completed functional equation `s ↦ 1 - s` are outside this half-plane, so no
+separate exclusion is needed. -/
 def HasCommonPole (K : Type) [Field K] [NumberField K] (𝔣 : Ideal (𝓞 K)) : Prop :=
   ∃ (g : NarrowRayClassGroup K 𝔣 → ℂ → ℂ) (pole : ℂ → ℂ),
     (∀ C, Differentiable ℂ (g C)) ∧
-      ∀ (C : NarrowRayClassGroup K 𝔣) (s : ℂ), s ≠ 0 → s ≠ 1 → rayZeta K 𝔣 C s = g C s + pole s
+      ∀ (C : NarrowRayClassGroup K 𝔣) (s : ℂ), 1 < s.re → rayZeta K 𝔣 C s = g C s + pole s
 
 /-- The reduction: from `HasCommonPole` and `χ ≠ 1`, the L-series is entire. The pole term is
 `(∑_C χ C) · pole`, and `∑_C χ C = 0` over a finite group for a nontrivial character.
@@ -62,7 +77,7 @@ theorem exists_differentiable_of_commonPole (K : Type) [Field K] [NumberField K]
     (χ : NarrowRayClassGroup K 𝔣 →* ℂ) (hχ : χ ≠ 1)
     (g : NarrowRayClassGroup K 𝔣 → ℂ → ℂ) (hg : ∀ C, Differentiable ℂ (g C))
     (pole : ℂ → ℂ)
-    (hdec : ∀ (C : NarrowRayClassGroup K 𝔣) (s : ℂ), s ≠ 0 → s ≠ 1 →
+    (hdec : ∀ (C : NarrowRayClassGroup K 𝔣) (s : ℂ), 1 < s.re →
       rayZeta K 𝔣 C s = g C s + pole s) :
     ∃ G : ℂ → ℂ, Differentiable ℂ G ∧
       ∀ s : ℂ, 1 < s.re → G s = rayClassLSeries K 𝔣 χ s := by
@@ -85,13 +100,11 @@ theorem exists_differentiable_of_commonPole (K : Type) [Field K] [NumberField K]
   · simpa using Differentiable.fun_sum (u := (Finset.univ : Finset (NarrowRayClassGroup K 𝔣)))
       (fun C _ => (hg C).const_mul (χ C))
   · intro s hs
-    have hs0 : s ≠ 0 := by rintro rfl; norm_num at hs
-    have hs1 : s ≠ 1 := by rintro rfl; norm_num at hs
     have hstep : rayClassLSeries K 𝔣 χ s = ∑ C, χ C * g C s := by
       rw [rayClassLSeries, tsum_fintype]
       calc ∑ C, χ C * rayZeta K 𝔣 C s
           = ∑ C, χ C * (g C s + pole s) :=
-              Finset.sum_congr rfl fun C _ => by rw [hdec C s hs0 hs1]
+              Finset.sum_congr rfl fun C _ => by rw [hdec C s hs]
         _ = ∑ C, (χ C * g C s + χ C * pole s) :=
               Finset.sum_congr rfl fun C _ => by rw [mul_add]
         _ = ∑ C, χ C * g C s + ∑ C, χ C * pole s := by rw [Finset.sum_add_distrib]
@@ -100,8 +113,8 @@ theorem exists_differentiable_of_commonPole (K : Type) [Field K] [NumberField K]
     exact hstep.symm
 
 /-- Entireness of the non-trivial narrow ray class L-series. The proof is the reduction above; the
-one missing input is `HasCommonPole`, which is the per-class functional equation in the normalisation
-that makes the two constant terms class-independent. -/
+one missing input is `HasCommonPole` — the per-class functional equation, on the convergence
+half-plane `1 < s.re`, in the normalisation that makes the two constant terms class-independent. -/
 theorem exists_differentiable_eq_rayClassLSeries_of_ne_one (K : Type) [Field K] [NumberField K]
     (𝔣 : Ideal (𝓞 K)) (h𝔣 : 𝔣 ≠ ⊥)
     (χ : NarrowRayClassGroup K 𝔣 →* ℂ) (hχ : χ ≠ 1)

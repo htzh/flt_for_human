@@ -42,7 +42,8 @@ The definition layer (1,105 pin lines) is transcribed whole and renamed out of t
 Plus two declarations of the port's own (both `own:` rows in `spec/decl_markers.tsv`):
 
 * `NumberField.HasCommonPole` — the obligation, as a `Prop`. Every per-class Dirichlet series
-  `rayZeta 𝔣 C` is an entire function plus **one and the same** pole function, off `s = 0, 1`.
+  `rayZeta 𝔣 C` is an entire function plus **one and the same** pole function, on the convergence
+  half-plane `1 < s.re` (the punctured-plane form was false; see the repair note in §6).
 * `NumberField.exists_differentiable_of_commonPole` — the reduction, **proved, no `sorry`**, axioms
   `[propext, Classical.choice, Quot.sound]`: given the decomposition and `χ ≠ 1`, the class sum is
   entire, because the pole term factors out and the character sums to zero over the ray class group.
@@ -102,15 +103,15 @@ mismatches.
 ## 6. Residual obligation
 
 `NumberField.HasCommonPole K 𝔣` for every `𝔣 ≠ ⊥`: the per-class analytic continuation with a
-class-independent pole. Its price, and the two candidate routes (the per-class theta delta on the
-landed completed-Dedekind-zeta layer, or the adelic/Tate route), are in
-[../CARRY-FORWARD.md](../CARRY-FORWARD.md). The second consumer additionally needs the Gauss-sum
+class-independent pole. Its price and the live route (the χ-side theta; the per-class coset theta
+does not deliver the narrow statement) are in [../CARRY-FORWARD.md](../CARRY-FORWARD.md). The second consumer additionally needs the Gauss-sum
 non-vanishing and the archimedean bookkeeping between `rayClassLSeries` and `completedRayL`.
 
-**Statement repair, in progress (2026-11-29).** The `HasCommonPole` quantifier is being cut from
-`s ≠ 0 → s ≠ 1 →` to `1 < s.re →`. The whole-plane form cannot hold: `rayZeta` is `LSeries`, i.e. a
-`tsum`, whose value is `0` where the family is not summable, so a `∀ s` identity would force all
-per-class series to agree on the convergence half-plane. The consumer and the reduction only use a
-point with `1 < s.re`, so the repaired form delivers the row unchanged; both the repaired `Prop` and
-its reduction have been verified in scratch, and the module keeps the old statement until the
-obligation's proof lands (the two `own:` rows move together).
+**Statement repair, landed 2026-11-29.** The `HasCommonPole` quantifier was cut from
+`s ≠ 0 → s ≠ 1 →` to `1 < s.re →`, in the `def` and in the reduction's hypothesis at once. The
+whole-plane form cannot hold: `rayZeta` is `LSeries`, i.e. a `tsum`, whose value is `0` where the
+family is not summable, so a `∀ s` identity forces `g C + pole` and `g C' + pole` to vanish on the open
+set `s.re < 0`, hence (identity theorem) `g C = g C'` for all classes, hence `rayZeta C = rayZeta C'`
+off `{0, 1}` — false. The module docstring now records this; the consumer and the reduction only use
+a point with `1 < s.re`, so the repaired form delivers the row unchanged. What remains open is the
+obligation itself, not its statement.

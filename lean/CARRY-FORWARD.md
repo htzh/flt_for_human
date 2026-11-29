@@ -12,11 +12,19 @@ Deferred API that has been ported and verified is in `Reserve/`, not here.
 
 `NumberField.HasCommonPole K 𝔣` (see `NumberTheory/NumberField/CompletedRayL/FunctionalEquation.lean`)
 is stated, not proved: every per-class Dirichlet series `rayZeta 𝔣 C` is an entire function plus **one
-and the same** pole function, off `s = 0, 1`. Its reduction to the delivered consumer
+and the same** pole function, **on the half-plane `1 < s.re`**. Its reduction to the delivered consumer
 `NumberField.exists_differentiable_eq_rayClassLSeries_of_ne_one` is proved
 (`NumberField.exists_differentiable_of_commonPole`, axioms clean), so this entry is the *only* open
 input of that row, and it is invisible to `frontier.py`: it is not a pin node, so the shelf cannot
 price it. Landing record: [logs/ray-class-obligations.md](logs/ray-class-obligations.md).
+
+The half-plane is not cosmetic and the statement was repaired on 2026-11-29 (see the log). The
+punctured-plane form "for all `s ≠ 0, 1`" is **false**, so it could never have been proved: `rayZeta`
+is `LSeries`, i.e. a `tsum`, whose value is `0` where the coefficients are not summable — in particular
+on `s.re < 0`, the coefficients being not eventually zero. A whole-plane identity therefore forces
+`g C + pole` to vanish on the open set `s.re < 0` for every class, the identity theorem gives
+`g C = g C'`, and `rayZeta C = rayZeta C'` off `{0, 1}`, which fails already at the identity class.
+Stating the obligation over `1 < s.re` keeps everything the consumer and the reduction use.
 
 What it needs, in the landed normalisation: the per-class completed zeta is
 `constK⁻¹ · covol_C^s · Λ_C(nK·s/2)` with `Λ_C` the `Λ` of `WeakFEPair ℂ`, whose two constant terms
@@ -25,13 +33,39 @@ independent because `covol^s · ε = covol^{s-1}` is `1` at `s = 1` and `covol^s
 the congruence layer preserves that: the coset indicator `1_{α ≡ 1 mod 𝔣}` is a sum over the additive
 characters of `O_K/𝔣`, and only the trivial character contributes a constant term.
 
-Two routes, priced in [topics/deligneSerre/TOPIC-grh-lean-overlap.md](topics/deligneSerre/TOPIC-grh-lean-overlap.md)
-§4.1:
+Two routes were priced in
+[topics/deligneSerre/TOPIC-grh-lean-overlap.md](topics/deligneSerre/TOPIC-grh-lean-overlap.md) §4.1.
+**The first is not a route to this statement and its price below is superseded** (2026-11-29):
 
 | route | new mathematics | price |
 |---|---|---|
-| per-class theta delta on `CompletedDedekindZeta` | the `ψ`-twisted `heckeKernel_one_div_eq` (theta of `I` at `1/x` = `covol⁻¹·x^{n/2}`·theta of the trace dual at `x`) plus the Gauss sum on `O_K/𝔣` | 1.5–2.5k |
+| per-class theta delta on `CompletedDedekindZeta` | the `ψ`-twisted `heckeKernel_one_div_eq` (theta of `I` at `1/x` = `covol⁻¹·x^{n/2}`·theta of the trace dual at `x`) plus the Gauss sum on `O_K/𝔣` | ~~1.5–2.5k~~ **not viable** |
 | adelic/Tate on the landed `TateGlobal` zeta integral | the identification `zetaIntegral ν f χ = (archimedean factor) · rayClassLSeries`, i.e. Tate's unfolding | not preferred: the landed Euler-product theorem locates no poles |
+
+Why the first is not viable: `narrowRaySet` requires the generator to be totally positive
+(`RayClass/NarrowRayClassGroup.lean:131`), so `rayZeta 𝔣 C` is a **narrow** partial zeta, whereas the
+coset theta `1 + 𝔣` sweeps **all** sign patterns at the real places: two coset elements generate the
+same ideal iff they differ by a unit `≡ 1 (mod 𝔣)` with no positivity, so the theta's image is the
+*wide* fiber of `C`, of order `{±1}^{r₁}/sign U_𝔣` (2 for `K = ℚ(√3)`, `𝔣 = ⊤`). Closing the narrow/wide
+gap needs the sign character on the real places, whose Fourier transform is not a Gaussian; on the
+χ-side the sign is carried by `χ` itself (`IsParity`), which is why the χ-side theta is the live route.
+
+The live route, priced on measured line counts of the pin's ray-class block
+(`P2M/Sol/S_M4aTorus_completedRayL_fe.lean:2309–12126`, ≈9.9k lines, of which the port's Gaussian layer
+covers the inversion kernel and the pole bookkeeping): **1.5–3k** if the χ-weight and the finite
+Fourier/Gauss sum go directly on the landed `PoissonLaw` with a complex shift, **3–5k** if the unit
+fold has to be rebuilt in the port's `ℝ × logSpace` coordinates. The two halves are worth separating:
+`IsParity` determines `χ` on the narrow/wide kernel, and `χ` factors through the *wide* ray class group
+**iff** `S = ∅` — the `S = ∅` half can be built on the landed per-class theory, the `S ≠ ∅` half is the
+χ-side theta. The first order's gate is the finite Fourier/Gauss step. Half of it is already at our
+pin: the expansion of the χ-weight in additive characters of the finite abelian group `𝓞 K / 𝔣𝔞` is
+`AddChar.complexBasis` (`Mathlib/Analysis/Fourier/FiniteAbelian/PontryaginDuality.lean`). The other
+half — the Gauss-sum nonvanishing over a *composite* modulus — is not landed (`Mathlib`'s
+`gaussSum_mul_gaussSum_eq_card` assumes a field), and is the pin's obligation `C`
+(`gaussSumAt_ne_zero`, 100–300 lines). If the analytic fold cannot be made to go through on the
+landed `PoissonLaw`, the fallback is the pin's `OddCoset`/`GaussBuild`/`RayBridge` block (≈2.1k pin
+lines); a second fallback is the adelic/Tate architecture, for which the identification now has a
+general-`K` reference form (real `s > 1`) plus the port's landed complex FE of the zeta integral.
 
 The second consumer, `NumberField.exists_completedRayL_functionalEquation_of_primitive`, additionally
 needs `M4aP2.gaussSumAt … ≠ 0` (the classical `|τ|² = N𝔣`) and the archimedean bookkeeping between

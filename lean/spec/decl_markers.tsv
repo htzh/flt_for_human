@@ -125,3 +125,27 @@ FLTForHuman/AutomorphicForm/Adelic/RightConvCuspDecay.lean	AutomorphicForm.CuspD
 FLTForHuman/NumberTheory/NumberField/CompletedRayL/FunctionalEquation.lean	NumberField.HasCommonPole	own: the obligation entireness reduces to (per-class analytic continuation with a class-independent pole); stated here so the reduction can be proved, delivered separately
 FLTForHuman/NumberTheory/NumberField/CompletedRayL/FunctionalEquation.lean	NumberField.exists_differentiable_of_commonPole	own: the reduction of the L-series entireness row to `HasCommonPole` plus character orthogonality; proved, not in the pin
 FLTForHuman/NumberTheory/NumberField/TateGlobal/IdeleNormValues.lean	NumberField.TateGlobal.exists_arch_norm_eq	own: the pin's `exists_arch_norm_eq` (P2M/Sol/S_NumberField_TateGlobal_exists_ideleNorm_eq_and_snd_eq_one.lean:42) with `K` as an explicit binder rather than a section variable; same statement, promoted public for SET-AF121
+
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.rayFoldSummand	own: θ-series restated over the port vocabulary (`rayFoldSummand`/`heckeForm`), not the pin torus form
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.raySummand_summable	own: θ-series restated over the port vocabulary (`rayFoldSummand`/`heckeForm`), not the pin torus form
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.rayMellinWeight	own: θ-series restated over the port vocabulary (`rayFoldSummand`/`heckeForm`), not the pin torus form
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.uWeight_mul_prod_embedding_unit_smul	own: θ-series restated over the port vocabulary (`rayFoldSummand`/`heckeForm`), not the pin torus form
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.uWeight_add_mem	own: θ-series restated over the port vocabulary (`rayFoldSummand`/`heckeForm`), not the pin torus form
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.signAt_mul	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.signAt_mul_self	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.signAt_eq_one_of_totallyPositive	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.norm_signAt	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.chiFin_congr	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.chiFin_zero	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.chiFin_eq_zero_of_not_mem	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.chiFin_mul	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.rayScale_pos	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.datumFI	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.datumFI_mem_coprime	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.gaussSumAt_indep	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.spanSingleton_unit	own: statement form differs only in where the section variables are bound
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.gaussSummand	own: renamed from the pin `gaussCore`/`sum_chiFin_out_eq_zero` family (proof-step label removed)
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.gaussSumAt_eq_prefactor_mul_gaussSummand	own: renamed from the pin `gaussCore`/`sum_chiFin_out_eq_zero` family (proof-step label removed)
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.gaussSummand_congr	own: renamed from the pin `gaussCore`/`sum_chiFin_out_eq_zero` family (proof-step label removed)
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.sum_chiFin_eq_zero	own: renamed from the pin `gaussCore`/`sum_chiFin_out_eq_zero` family (proof-step label removed)
+FLTForHuman/NumberTheory/NumberField/CompletedRayL/RayTheta.lean	NumberField.RayClassLSeries.indicator_coset	own: finite Fourier expansion on `𝓞 K ⧸ 𝔣`; new, not in the pin
