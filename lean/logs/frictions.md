@@ -7594,3 +7594,137 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   `HeightOneSpectrum (𝓞 K)`, `algebraMap (𝓞 K) (𝓞 L)`. Note `𝓞[K]` is *not* this notation at all (it parses
   as a scalar-tower `GetElem`), so a search-and-replace from `𝓞[K]` to `𝓞 K` must add the parentheses too.
 - **seen**: 2026-11-29, SET-AF119 consumer zone.
+
+## FR-0358 [tooling, build] — `lake build <path-derived module>` needs the library prefix, and a killed foreground build keeps the `flock`
+
+- **where**: SET-AF121's scaffold builds; the first attempt, run in the foreground.
+- **symptom**: (a) `lake build AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness` →
+  `error: unknown target`, although the module file is there and globbed by the library; (b)
+  after the foreground run was killed by the tool's shell cap mid-build, every later build of the
+  same script blocked silently on `flock` for minutes with no process visible to `ps` (the sandbox
+  hides process listings), and the build log showed only its first header line, because
+  `timeout … lake build | tail -5` buffers until the pipeline ends.
+- **cause**: (a) the lake library is `FLTForHuman` (`lean_lib FLTForHuman`), so the *target* name is
+  `FLTForHuman.AutomorphicForm.…`, not the path-derived tail. The port's orders always build by the
+  full name; a script written from a path list gets it wrong. (b) A build killed at the shell cap
+  leaves a live child (or a `nohup`'d sibling) holding the lock; `ps` is not available to see it, so
+  the only symptom is the silent `flock`. `tail` in the pipeline then hides all progress.
+- **cure**: derive the target with `FLTForHuman.$(path | tr / . | sed 's/\.lean$//')`, run every build
+  as a background job that redirects its *own* output to a log file (no `tail` in the pipeline), and
+  before believing a silent `flock`, test it (`flock -n <lock> true`) — a free lock plus no olean
+  means the build never started.
+- **measured cost**: two wasted build attempts (~10 min of wall time) on the set's scaffolds.
+- **seen**: 2026-11-30, SET-AF121 scaffold build.
+
+## FR-0359 [tooling, porting] — a pin wrapper's statement can *share a line* with its `p2m_exact_reverting` proof
+
+- **where**: SET-AF121's scaffold generator (the manager's own extraction of the 12 headline statements
+  from `Theorems/Thm_*.lean`).
+- **symptom**: three of the twelve statements came out truncated at their last type line (the `:= by`
+  disappeared with the tail of the type — e.g. A2's `… ⊓ archCutSubmodule F tys)` and A3's closing
+  `x = rightConv K x' α`).
+- **cause**: the wrapper writes `… := by p2m_exact_reverting @…solution` on the line that *ends the
+  statement*, so an extractor that drops the line containing `p2m_exact_reverting` drops the last type
+  fragment too. Only a *type* that fits on the same line is affected, which is why it hits short
+  conclusions and misses the long ones.
+- **cure**: split that line at `:= by` and keep the prefix; and check every extracted statement with
+  the checker before writing the scaffold (`check_port` reports a mismatch immediately, which is what
+  caught these).
+- **measured cost**: one scaffold round (three statements restated, three `0 mismatch` confirmations).
+- **seen**: 2026-11-30, SET-AF121 ground pass.
+
+## FR-0360 [tool, substitution] — a tier-1 substitution is only usable if the port copy is in the *module's* import closure
+
+- **where**: SET-AF121 order D, `Siegel/RightConvHeightIntegral.lean`; the row's `dn_pos` and
+  `continuous_dn` rows of `port_advise`/inventory-D.
+- **symptom**: `dn_pos` was handed over as tier 1 at `PeterssonSelfPairing.dn_pos`
+  (`AutomorphicForm/Adelic/PeterssonSelfPairing.lean`), which the module cannot reach: nothing in its
+  import closure imports `PeterssonSelfPairing`, and the one copy that *is* reachable
+  (`PeterssonSlabPairing.dn_pos`) is `private`. The worker used the pin's own one-line proof term
+  `NumberField.TaleGlobal.ideleNorm_pos (det g)` instead — correct, but the order's substitution table
+  was wrong on that row.
+- **cause**: `port_advise` is a global statement/name index; it does not know the *home's* import
+  closure. `premise_imports.py` computes the closure of the pin's own premises, not of the
+  substitutions, and the two sets are not nested (a substitution can point at a module the row's
+  premises never reach).
+- **cure**: when writing an order's substitution list, filter each row through the module's actual
+  import closure (`grep` the module's imports transitively, or run `premise_imports.py --missing-from
+  <module>`); a row that lands outside it is "write the pin's local one-liner", not "import".
+  Recorded for order D; the other three orders of the set did not hit it.
+- **measured cost**: one substitution row of a 10-row inventory; the worker recognised it and the fix
+  was a proof term, so no round was lost.
+- **seen**: 2026-11-30, SET-AF121 order D.
+
+## FR-0361 [mathlib drift] — `LinearEquiv.finiteDimensional` no longer accepts the pin's instance path; use `FiniteDimensional.of_injective` on a named `LinearMap`
+
+- **where**: SET-AF121 order B, `Cusp/SpectrumEigenspaceDecomposition.lean` (the `finiteDimensional_single`
+  engine of the irreducibility row).
+- **symptom**: the pin's `LinearEquiv.finiteDimensional (LinearEquiv.ofInjective φ _).symm` fails at
+  `v4.34.0` because the instance path recorded on the linear equivalence (`Complex.instSemiring`) is not
+  the one the lemma wants (`instField.toDivisionRing.toSemiring`); the error reads as a missing
+  `Module.Finite`/`FiniteDimensional` instance rather than as a defeq failure.
+- **cure**: `FiniteDimensional.of_injective (LinearMap.rangeRestrict φ) _`, with the arguments named
+  (`(K := ℂ) (V₂ := ↥(LinearMap.range φ))`) because two of them cannot be inferred from the goal. Zero
+  statement change.
+- **seen**: 2026-11-30, SET-AF121 order B.
+
+## FR-0362 [mathlib drift, batch] — `orthogonalProjection`→`orthogonalProjectionOnto`, `push_neg`→`push Not`, and a now-`unusedSimpArgs` simp set
+
+- **where**: SET-AF121 order B (same module), on the slice row's proof.
+- **symptom**: three renames in one proof: `Submodule.orthogonalProjection` is
+  `orthogonalProjectionOnto`; `push_neg` is `push Not` (the tactic name is gone); and the pin's
+  `simp [toCuspSubcarrier_apply_coe]` now warns `unusedSimpArgs` on that lemma because the projection
+  lemma is consumed by an earlier `rw`.
+- **cure**: rename the first two; for the third drop the unused argument (the `rw` already discharged it)
+  rather than silencing the linter. The warning was a real over-simplification in the pin's text.
+- **seen**: 2026-11-30, SET-AF121 order B.
+
+## FR-0363 [process, build] — concurrent sibling builds make `lake env lean` probes fail on *shared* dependencies
+
+- **where**: SET-AF121, all four orders (each reported it independently).
+- **symptom**: `lake env lean -DautoImplicit=false <module>` in a worker whose module is fine dies with
+  `object file '…/Cusp/LevelSphericalTestFn.olean' of module … does not exist` — an olean of a *shared
+  dependency* that another order's `lake build` is rewriting at that instant (lake removes an out-of-date
+  output before re-emitting it). The worker's own `lake build` is green throughout, so the probe and the
+  build disagree.
+- **cause**: the tree was mid-cascade for a large part of the set (the previous wave left the
+  `AutomorphicForm/Adelic` modules edited but unbuilt), so one order's build rebuilt 50-second modules
+  while the others probed.
+- **cure**: a set-wide instruction to take import-dependent measurements when the tree is quiet, and — for
+  the manager — to run one serialized catch-up build after dispatching, rather than letting four orders
+  discover the cascade separately. A missing dependency olean is never a missing declaration (FR-0033).
+- **seen**: 2026-11-30, SET-AF121 (A, B, C all hit it).
+
+## FR-0364 [mathlib drift] — `Finset.prod_le_prod` needs `[MulLeftMono]`, which `ℝ` under multiplication is not; `prod_le_prod₀` is the v4.34 form
+
+- **where**: SET-AF121 orders C and D (`archHeight_le_of_forall_localHeight_le` in both the Whittaker
+  module's `ArchLarge` and `Siegel/RightConvHeightIntegral.lean`).
+- **symptom**: the pin's `Finset.prod_le_prod (fun _ _ => …) (fun _ _ => …)` fails to synthesize
+  `MulLeftMono ℝ` (it holds for `ℝ≥0`, not for `ℝ` under multiplication).
+- **cure**: `Finset.prod_le_prod₀`, the `[MulPosMono]`-flavoured form. Already documented in
+  `MixedEmbedding.lean:62`; two orders of this set met it independently, which is why it is worth the
+  entry.
+- **seen**: 2026-11-30, SET-AF121 orders C and D.
+
+## FR-0365 [mathlib drift] — the port's `AdeleRing` is a `def`, so a pin `rw` that relies on `rfl` at `implicit` transparency can fail
+
+- **where**: SET-AF121 order C, `ArchLarge.orbit_identity`.
+- **symptom**: the pin's bare `rw [unipotentGL2_comm]` does not fire: after the port's `AdeleRing`
+  became a `def` (a `def`-wrapped product, where the pin's was reducible), the term the rewrite needs to
+  see is only equal at `instances`/`reducible` transparency, and `rw` checks at `implicit`.
+- **cure**: ascribe the term once — `unipotentGL2_comm (X := (show AdeleRing (𝓞 K) K from (…, 0)))` — so
+  the rewrite sees the `def`-headed term. Zero statement change.
+- **seen**: 2026-11-30, SET-AF121 order C.
+
+## FR-0366 [pin, section variables] — the pin's `include` before `perplace` is load-bearing, and its blanket `unusedSectionVars false` becomes per-declaration `omit`
+
+- **where**: SET-AF121 order C, `ArchLarge.perplace` and the block around it.
+- **symptom**: the pin writes `include hd hcov hφ hcont hχ` before `perplace`; without it, section
+  variables used only inside the proof are not in the declaration's context and the call site does not
+  elaborate. The pin then disables `unusedSectionVars` for the whole block to hide the variables its
+  own statements do not mention.
+- **cure**: keep the `include` (it is the pin's, and it is what puts the variables in scope), and replace
+  the block-wide `set_option linter.unusedSectionVars false` with three declaration-scoped
+  `omit [NumberField K] in`. That is the port's policy (no block-wide linter silencing), and it keeps
+  the pin's statements.
+- **seen**: 2026-11-30, SET-AF121 order C.

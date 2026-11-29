@@ -173,7 +173,9 @@ private theorem archIdele_snd (K : Type) [Field K] [NumberField K]
     (t : ∀ w : InfinitePlace K, (w.Completion)ˣ) :
     ((archIdele K t : (AdeleRing (𝓞 K) K))).2 = 1 := rfl
 
-private theorem exists_arch_norm_eq (K : Type) [Field K] [NumberField K]
+/-- Every positive real is the archimedean norm of an idèle that is trivial at the finite places
+(the archimedean part alone realises any prescribed norm). -/
+theorem exists_arch_norm_eq (K : Type) [Field K] [NumberField K]
     (r : ℝ) (hr : 0 < r) :
     ∃ t : ∀ w : InfinitePlace K, (w.Completion)ˣ,
       ∀ w, ‖((t w : (w.Completion)ˣ) : w.Completion)‖ = r := by

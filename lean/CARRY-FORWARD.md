@@ -2140,3 +2140,32 @@ command, so the pin's `{K}` never takes effect and `K` stays explicit. `check_po
 (8883, 10877) call it with `K` implicit and the port's two callers pass it explicitly (one by a named
 argument, which works under either status). Fix: re-state the row with the pin's section context and
 adjust the two call sites — or leave it, since nothing outside the row calls it.
+
+### SET-AF121's two private preludes — one promoted, one deferred to a pass over its own module
+
+Both are pin declarations that the set's rows use, held `private` in the port by the module that first
+needed them. `exists_arch_norm_eq` was promoted during the wave (it is cheap: one module, one docstring);
+`prodPins` was not, because `Cusp/ConstituentSpine.lean` is a hub of the automorphic cut and opening it
+for a four-line abbreviation re-elaborates a cascade the wave did not need to pay.
+
+* `AutomorphicForm.CuspidalConstituent.Spine.prodPins` — `private abbrev`, 4 lines, in
+  `AutomorphicForm/Adelic/Cusp/ConstituentSpine.lean`. It is the pin's `stdPins` (the pin copies it into
+  every `CuspidalConstituent` `S_` file that states a `CarrierPins` by hand). Promotion is one `private`
+  removed plus its own wire; take it the next time that module is opened. The row that wanted it:
+  `AutomorphicForm.finiteDimensional_inf_levelInvariantSubmodule_inf_archCutSubmodule_of_isCuspConstituent`
+  (`Cusp/ConstituentCutFiniteness.lean`), which writes the four-line abbreviation locally.
+* `NumberField.TateGlobal.exists_arch_norm_eq` — **promoted 2026-11-30** (was `private`, 23 lines, in
+  `NumberTheory/NumberField/TateGlobal/IdeleNormValues.lean`; the pin's `exists_archIdele_norm_eq`, the
+  archimedean part of an idèle of prescribed norm, and the `ubnd` engine's step in
+  `AutomorphicForm/Adelic/WhittakerRightConvBound.lean`). The statement is the pin's up to the `K`
+  binder spelling, recorded as an `own:` row in `spec/decl_markers.tsv`; the module reads
+  `6 ok / 0 mismatch / 0 missing / 1 own`.
+
+### SET-AF121's Whittaker row — the `trSpan` name
+
+The row `AutomorphicForm.exists_norm_whittakerCoefficient_rightConv_diagOne_mul_le_…`
+(`AutomorphicForm/Adelic/WhittakerRightConvBound.lean`) declares the pin's `trSpan`
+`x ↦ span (rightTranslate h x | h ∈ Harch)`. The port already holds `AutomorphicForm.ArchBiFinite.trSpan`
+(`Adelic/RightTranslateSpan.lean`) — a *different* function (span over a subgroup `H` mapped by `ι`)
+under a namespace, so no full-name collision; the two must not be merged. If a later promotion of
+either one is attempted, they stay separate names.
