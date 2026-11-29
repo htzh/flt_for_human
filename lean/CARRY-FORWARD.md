@@ -8,6 +8,36 @@ pin file's surface is deferred; delete it when the work lands. The general scopi
 
 Deferred API that has been ported and verified is in `Reserve/`, not here.
 
+### The narrow ray class L-function's common-pole obligation, deferred by the 2026-11-28 delivery
+
+`NumberField.HasCommonPole K 𝔣` (see `NumberTheory/NumberField/CompletedRayL/FunctionalEquation.lean`)
+is stated, not proved: every per-class Dirichlet series `rayZeta 𝔣 C` is an entire function plus **one
+and the same** pole function, off `s = 0, 1`. Its reduction to the delivered consumer
+`NumberField.exists_differentiable_eq_rayClassLSeries_of_ne_one` is proved
+(`NumberField.exists_differentiable_of_commonPole`, axioms clean), so this entry is the *only* open
+input of that row, and it is invisible to `frontier.py`: it is not a pin node, so the shelf cannot
+price it. Landing record: [logs/ray-class-obligations.md](logs/ray-class-obligations.md).
+
+What it needs, in the landed normalisation: the per-class completed zeta is
+`constK⁻¹ · covol_C^s · Λ_C(nK·s/2)` with `Λ_C` the `Λ` of `WeakFEPair ℂ`, whose two constant terms
+are both `1` for the *unmodulated* Hecke kernel and whose `ε` is `covol⁻¹`. The pole is class-
+independent because `covol^s · ε = covol^{s-1}` is `1` at `s = 1` and `covol^s` is `1` at `s = 0`, and
+the congruence layer preserves that: the coset indicator `1_{α ≡ 1 mod 𝔣}` is a sum over the additive
+characters of `O_K/𝔣`, and only the trivial character contributes a constant term.
+
+Two routes, priced in [topics/deligneSerre/TOPIC-grh-lean-overlap.md](topics/deligneSerre/TOPIC-grh-lean-overlap.md)
+§4.1:
+
+| route | new mathematics | price |
+|---|---|---|
+| per-class theta delta on `CompletedDedekindZeta` | the `ψ`-twisted `heckeKernel_one_div_eq` (theta of `I` at `1/x` = `covol⁻¹·x^{n/2}`·theta of the trace dual at `x`) plus the Gauss sum on `O_K/𝔣` | 1.5–2.5k |
+| adelic/Tate on the landed `TateGlobal` zeta integral | the identification `zetaIntegral ν f χ = (archimedean factor) · rayClassLSeries`, i.e. Tate's unfolding | not preferred: the landed Euler-product theorem locates no poles |
+
+The second consumer, `NumberField.exists_completedRayL_functionalEquation_of_primitive`, additionally
+needs `M4aP2.gaussSumAt … ≠ 0` (the classical `|τ|² = N𝔣`) and the archimedean bookkeeping between
+`rayClassLSeries` and `completedRayL`, including the `s (s - 1)` removal of the pole for `χ = 1`. It is
+delivered as a statement with a `sorry` body; nothing about it is blocked by the first consumer.
+
 ### The modular-polynomial root row's missing premise, deferred by SET-AF112
 
 `WeierstrassCurve.bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j` (1,133 silo, 20

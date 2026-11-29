@@ -239,17 +239,151 @@ finite-order character, no Gauss datum, no primitivity, no root number, and no e
 continuation is at `s = 1` on the real line only, because that is all GRH's proof needs. Nothing in it
 is a statement we can use; it is a design and a price.
 
-**What still has to be verified before an order is written** (three checks, all cheap):
+### 4.1b The eight public statements, and one obligation behind them
 
-1. does `CompletedDedekindZeta`'s `heckeWeakFEPair`/`perClass_functionalEquation_step` parameterise the
-   ideal `I` freely enough that a congruence sublattice `𝔣·I` and a twist are data, not a re-proof;
-2. is the ray-class theta's constant term computable from the landed `Unfolding`/`Mellin` layer, or does
-   it need the pin's `rayInvPolarCoeff` block after all;
-3. does `rayClassLSeries`'s `∑' C` over `NarrowRayClassGroup` reduce to the landed `ClassGroup` class sum
-   by the same `classRepr` device, or does the finer group force a new finite-sum layer.
+The row serves **two consumers** and the clean delivery is to state the obligations once, in the pin's
+vocabulary, and attach each consumer to the part it needs. Eight statements; all eight were
+type-checked as `sorry`-bodied scaffolding in a scratch file at our pin (exit 0, 8 `sorry` declarations,
+both consumers verbatim):
 
-If all three read well, R-B is the order; if (1) or (2) fails, fall back to R-C at 3–5k; R-A is the
-last resort and should be priced honestly at ≥ 8k rather than at 0.74 × 12k.
+| # | statement | who needs it | status of the mathematics |
+|---|---|---|---|
+| A | `∃ P : WeakFEPair ℂ, P.k = [K:ℚ]/2 ∧ P.Λ = completedRayL (𝔣,χ,S)` on `re s > 1` | the whole row | **the one real obligation** (§4.1a's twisted theta, or route T below) |
+| B | A with `IsStrongFEPair` (`f₀ = g₀ = 0`), for `χ ≠ 1` | C1 | A + constant-term vanishing |
+| C | `gaussSumAt K 𝔣 χ h𝔣 S y₀ ≠ 0` | C2 | `|τ|² = N𝔣`, ~100–300 lines |
+| C1 | `exists_differentiable_eq_rayClassLSeries_of_ne_one` (D–S cone, 102 pin lines) | **us** | B + divide by the Γ-factor |
+| C2 | `exists_completedRayL_functionalEquation_of_primitive` (Artin-L column, 283 pin lines) | **them** | A + C + the `s(s−1)` bookkeeping; `W = P.ε` |
+| S1 | `exists_completedRayL_functionalEquation_of_modulus_top` | C2's pin proof | the `𝔣 = ⊤` case of A |
+| S2 | `exists_isGaussDatum` | C2 | CRT/approximation over `O_K`, ~100 lines |
+| S3 | `exists_continuousOn_exp_eq_rayClassLSeries` (684 pin lines) | us | **a different subject**: Euler product + growth, not an FE |
+
+**So one obligation (A) delivers both consumers**, C1 by a hundred lines and C2 by a few hundred — the
+pin's own split, and the reason the 12,126 lines look monolithic is that the pin writes A, C, C1, C2 and
+S3 as one file.
+
+**The route for A (superseded: the experiment's verdict is Route 2, and Route T cannot locate
+poles — see `ROUTE.md` §4 in the scratch tree):**
+
+- **Route 2 (per-class theta delta) — the order.** The landed `heckeWeakFEPair`/`heckeKernel` is the
+  required object in shape, for an arbitrary ideal, with the covolume normalisation; the delta is local
+  (additive characters of `O_K/𝔣`, the `ψ`-twisted inversion, the Gauss sum) and preserves the common
+  pole. See the bullet below on the adelic route for why it is *not* preferred.
+- **Route T (adelic/Tate) — considered and rejected.** The port already landed the Tate zeta integral with its
+  continuation and functional equation for an arbitrary continuous unitary idèle-class character
+  (`NumberField/TateGlobal/ZetaIntegralContinuation`, 1,910 port lines from a 7,689-line pin row). A
+  finite-order narrow ray class character *is* such a character, so A reduces to identifying
+  `zetaIntegral ν f χ s` with the archimedean factor times `rayClassLSeries` for a suitable test
+  function — the Euler-factor computation, which is exactly what the artifact's
+  `IsHeckeOfType.integral_mul_finIdeleAbs_rpow_eq_eulerProd_mul` (the general-`K` form of "the finite-idèle
+  integral is the partial L-function times a volume", `HeckeL/IdelicThetaSum` 447 +
+  `ContinuationAtOne` 957) does. Landed inputs: `TateGlobal/PartialEulerProduct` (3,111),
+  `TateGlobal/IdeleNormValues`, `EisensteinGeneral`'s local twisted integrals.
+- **Route 2 (per-class theta delta)** — the fallback, and self-contained: the `ψ`-twisted
+  `heckeKernel_one_div_eq` plus the finite Fourier expansion of the coset `1 + 𝔣` over `O_K/𝔣`.
+- **Route 1 (transcribe)** — 8–12k, rejected.
+
+**The obligation is stated **bare**, and that is what makes C1 free.** The landed
+`partialDedekindZeta = constK⁻¹·covol^s·Λ(nK s/2)` is the L-series *without* Γ — `gammaFactor` is
+adjoined only at the class-sum level — so the ray-class obligation is a **class-independent pole** per
+class, and C1 follows from it *and nothing else*: `Σ_C χ(C)(g_C + pole) = Σ_C χ(C) g_C` because
+`Σ_C χ(C) = 0`. That reduction is machine-checked at our pin (40 lines, axioms
+`[propext, Classical.choice, Quot.sound]`, no `sorry`), and the congruence layer *preserves* the common
+pole: the coset indicator `1_{α≡1 mod 𝔣}` is a sum `Σ_ψ` over additive characters, and only the trivial
+`ψ` contributes a constant term, so `f₀ = g₀ = 1` survives the modulus.
+
+**So: one order, two corollaries, one satellite, one independent row.** Order O is the ray-class
+per-class theta (coset Fourier expansion + the `ψ`-twisted `heckeKernel_one_div_eq` + the Gauss sum),
+1.5–2.5k; C1 is O alone; C2 is O + `gaussSumAt_ne_zero` + `Gammaℝ` reflection + root number, 300–500;
+`exists_isGaussDatum` is a ~100-line satellite; S3 is a different subject and runs in parallel. Route T
+is *not* the recommendation: what is landed there gives the Euler product's continuation, which locates
+no poles, so it cannot deliver either consumer, and it would additionally need the ideal–idèle
+reciprocity lift.
+
+**Landed 2026-11-28.** The definition layer (1,105 pin lines) and the consumer statements are in the
+tree: `NumberField/RayClass/{NarrowRayClassGroup,CharacterData}.lean` and
+`NumberField/CompletedRayL/{Defs,FunctionalEquation}.lean`, 80 statement-checked declarations + 2
+`own:`, 0 mismatch / 0 missing, silent builds but for three `sorry`s in the delivery module. The first
+consumer's proof is the reduction of §4.1a applied to `NumberField.HasCommonPole` — the single `sorry`
+*is* that obligation, and the reduction itself is proved with axioms
+`[propext, Classical.choice, Quot.sound]`. `needed [F terminal]` moved **152 / 81,338 → 150 / 69,110**
+(−12,228 lines) and the `M4aTorus.` row left the shelf. The pin's block tokens were renamed out of the
+names — `Deep.NTSupply` → `RayClass`, `M4aP2` → `RayClassCharacter`, `M4aTorus` → `RayClassLSeries` —
+and the checker's normaliser now erases those pin qualifiers, as it already did for `ModularCurve.`
+and `AlgebraicCurve.`; the statement corpus must be rebuilt after that change. Record:
+[../../logs/ray-class-obligations.md](../../logs/ray-class-obligations.md); residual obligation:
+[../../CARRY-FORWARD.md](../../CARRY-FORWARD.md).
+
+**The experiment (§4.1a) settles pre-checks (1) and (3) and sharpens (2).**
+
+### 4.1a The experiment: every joint of R-B compiles at our pin
+
+A scratch probe (untracked, `lean/tmp/`; single-file `lake env lean`, no tree build) tests R-B joint by
+joint. Reproduction: concatenate the pin's `Definitions/Def_NarrowRayClassGroup.lean` (986 lines) and
+`Definitions/Def_NumberField_CompletedRayL.lean` (34) with their imports hoisted — **they compile
+verbatim at `v4.34.0`/`5ed296525`, 8.1 s, warnings only** — then add the lemmas below; whole file
+7.13 s, `#print axioms` = `[propext, Classical.choice, Quot.sound]` on each.
+
+1. **The definition layer is free**: `NarrowRayClassGroup`, `coprimeToModulus`, `rayZetaCoeff`,
+   `rayZeta = LSeries …`, `rayClassLSeries`, `completedRayL`, and the finiteness
+   `Deep.NTSupply.finite (h𝔣 : 𝔣 ≠ ⊥) : Finite (NarrowRayClassGroup K 𝔣)`. (The pin's own idiom is
+   needed for the instance: `@Fintype.ofFinite _ (finite K h𝔣)`, since `Finite → Fintype` is not an
+   instance here and `Fintype.ofFinite` is `noncomputable`.)
+2. **The orthogonality is 12 lines**: `∑ g, χ g = 0` for `χ ≠ 1` on a finite group.
+3. **The class sum is a finite sum**: `(∑' C, f C) = ∑ C, f C`, from the definition layer's `finite`.
+4. **The pole cancellation is pole-shape-independent**: for *any* function `pole : ℂ → ℂ`,
+   `Differentiable ℂ (fun s => ∑ i, χ i * (g i s + pole s))` as soon as the `g i` are differentiable
+   and `∑ i, χ i = 0`. Nothing is assumed about `pole` — not continuity, not the pole location.
+5. **The bypass as an implication**: per-class decomposition `g_C + pole` off `{0,1}` plus `χ ≠ 1`
+   gives an entire function agreeing with `rayClassLSeries` there.
+
+And `#check`s on the landed tree (exit 0, 4.69 s) confirm the other side has exactly this shape:
+
+- `perClass_functionalEquation_step` is stated for an **arbitrary fractional ideal `I`**, and its only
+  arithmetic input is `covol (idealLattice K I)`: the per-class completed zeta is
+  `(heckeWeakFEPair K I).Λ (nK·s/2)`. A congruence sublattice `𝔣·I` is therefore *data* (covolume
+  scales by `N𝔣`), not a re-proof — pre-check (1) **yes**.
+- `completedDedekindZeta_classSum_eq_sum` gives the class decomposition with `partialDedekindZeta K C`
+  and `gammaFactor`, plus the FE off `{0,1}` — that is `hdecomp`'s input, already landed.
+- `heckeWeakFEPair : … → WeakFEPair ℂ`, i.e. the per-class object *is* Mathlib's `WeakFEPair` at our
+  pin; `WeakFEPair.differentiableAt_Λ` says the poles are exactly the constant terms (`Λ = Λ₀ - f₀/s -
+  ε g₀/(k-s)`), and **`IsStrongFEPair.differentiable_Λ` turns `f₀ = g₀ = 0` into entireness in one
+  step**. So pre-check (2) becomes a *single named obligation*: compute the twisted theta's constant
+  term and show it is `∑_C χ(C)·(class constant)`, which the orthogonality above kills.
+
+So every joint exists; the 1.5–3k of R-B buys one object: **the twisted ray-class theta and its
+inversion** (a `WeakFEPair ℂ` whose `Λ` is `rayClassLSeries` times the Γ-factor, with `f₀ = g₀ = 0` for
+`χ ≠ 1`). Explicitly *not* settled by the experiment: that `rayZetaCoeff`'s counts of ideals of norm
+`n` are the theta's Mellin coefficients without new bookkeeping; that the parity set `S` splits the
+Γ-factor the way `completedRayL` writes it; and that the narrow class sum equals the landed ordinary
+class sum (the finiteness is free, the identity is not).
+
+**The residue computation is exact, and it splits the row in two.** Reading the landed definitions
+(`heckeWeakFEPair` has `f₀ = g₀ = 1`, `ε = covolume⁻¹`, `k = nK/2`; `completedDedekindZeta_classSum`
+carries `covol^s`) shows the class *dependence* cancels: `covol^s·ε = covol^{s-1}` equals `1` at
+`s = 1`, and `covol^s` equals `1` at `s = 0`, so every class contributes the *same* pole function and
+the class-dependent remainder is a pair of divided differences `(covol^z − 1)/z` — entire. Two more
+lemmas were proved to close that (`differentiable_dslope_zero` from Mathlib's removable-singularity
+API, and `a^s/s = dslope (a^·) 0 s + 1/s`). Consequences, both verified in the probe:
+
+- **for `𝔣` with no modulus** (ideal class characters), the bypass is *complete*: the landed per-class
+  FE, the class sum, Mathlib's `Λ`-poles and the orthogonality give entireness with **no new theta at
+  all**. The reason is the `covol^s` normalisation paired with `ε = covol⁻¹`, and it is the design that
+  makes `differentiable_twisted_sum` (arbitrary pole) the whole engine;
+- **for the pinned arbitrary `𝔣`** the obstruction is one object, not five thousand lines: the
+  ray-class theta sums over the coset `1 + 𝔣`, which no `heckeWeakFEPair K J` can be; expanding the
+  coset indicator over the additive characters of `O_K/𝔣` turns it into a finite sum of **additively
+  twisted** thetas, whose whole theory is the `ψ`-twisted analogue of the landed
+  `heckeKernel_one_div_eq` (theta of `I` at `1/x` = `covol⁻¹·x^{n/2}`·theta of the trace dual at `x`)
+  with a Gauss sum on `O_K/𝔣`, and for `ψ ≠ 1` the constant terms vanish so
+  `IsStrongFEPair.differentiable_Λ` applies directly.
+
+So **R-B is right in shape but must be ordered as the twisted-theta identity, not as assembly**: the
+12,126 lines cannot be dropped by assembling what is landed. What is settled is that the expensive-
+looking half (continuation, pole cancellation, class decomposition, Γ-factor) is *already in the tree*
+and the analytic glue is a handful of lemmas; what remains is the congruence transform and its Gauss
+sum, at 500–2,500 lines by the artifact's two precedents (444, 527) — the low end plausible, the high
+end the pin's own hard core. Order R-B with that scope and a R-C fallback; R-A (≥ 8k, not 0.74 × 12k)
+stays the last resort.
 
 ### 4.2 Chebotarev (`GaloisRep.sub_mul_log_le_tsum_rpow_neg_…` 945 + `NumberField.sub_mul_log_le_tsum_ncard_isArithFrobAt` 1,295 + two cyclotomic specialisations 923/429) — the artifact's form is strictly weaker
 

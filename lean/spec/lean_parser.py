@@ -326,6 +326,16 @@ def norm(text: str) -> str:
     # before comparing.
     text = re.sub(r"\bModularCurve\.", "", strip_comments(text))
     text = re.sub(r"\bAlgebraicCurve\.", "", text)
+    # The pin names its supply blocks by module letter rather than by subject
+    # (`M4aTorus`, `M4aP2`, `Deep.NTSupply`).  The port homes those declarations under
+    # subject namespaces — `NumberField.RayClassLSeries`, `NumberField.RayClassCharacter`,
+    # `NumberField.RayClass` — and `open`s them, so a port statement that mentions one of
+    # the moved declarations writes it bare while the pin writes it qualified.  Erase the
+    # pin's qualifier, exactly as the two namespace prefixes above are erased.  Only the
+    # pin side is normalised: the port's spelling carries no prefix to remove, and erasing
+    # a port namespace such as `RayClass.` wholesale would also eat the `NumberField.`
+    # that precedes it when a statement is written fully qualified.
+    text = re.sub(r"\b(?:M4aTorus|M4aP2|Deep\.NTSupply)\.", "", text)
     # A `kw*` name is a collision token, not mathematics.  The `kw_` form is the
     # promotion convention (`kw_g₂_ofTau` -> `g₂_ofTau`); the `kwF4R1V384a_*`,
     # `kwTateRR*_*`, `kwTISDα_*` forms are generated prefixes kept from the pin.
