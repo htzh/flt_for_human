@@ -67,7 +67,7 @@ ENCLOSE_RE = re.compile(
     r"^(?P<indent>\s*)(?:(?P<ns>namespace)\s+(?P<nsname>[\w.']+)"
     r"|(?P<sec>(?:(?:noncomputable|private|protected)\s+)*section)\b"
     r"|(?P<mut>mutual)\b"
-    r"|(?P<end>end)\b(?:\s+(?P<endname>[\w.\x27]+))?)",
+    r"|(?P<end>end)\b(?:[ \t]+(?P<endname>[\w.\x27]+))?)",
     re.MULTILINE,
 )
 

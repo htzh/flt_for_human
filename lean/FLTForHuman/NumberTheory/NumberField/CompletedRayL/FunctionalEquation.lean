@@ -1,17 +1,14 @@
 /-
-  The L-function obligations of a narrow ray class character, for the two consumers.
+  The L-function obligation of a narrow ray class character, for the **D–S consumer**.
 
   `χ` is a character of `NarrowRayClassGroup K 𝔣` with parity set `S`, and `rayClassLSeries 𝔣 χ` its
-  Dirichlet series (`CompletedRayL/Defs.lean`). Two statements are owed, and they are the only ones
-  consumers use.
+  Dirichlet series (`CompletedRayL/Defs.lean`). One statement is owed here, and it is the only one
+  the D–S cone consumes:
 
   * `exists_differentiable_eq_rayClassLSeries_of_ne_one` — entireness of the Dirichlet series for
     `χ ≠ 1`. This is the analytic input to the prime-sum estimates over ideals of a cyclotomic field.
-  * `exists_completedRayL_functionalEquation_of_primitive` — Hecke's functional equation for the
-    completed L-function of a primitive `χ`, with a nonzero root number `W`. This is the input to the
-    functional equation of the abelian Artin L-functions.
 
-  The module also carries the obligation the first one reduces to, and the proof of that reduction.
+  The module also carries the obligation the consumer reduces to, and the proof of that reduction.
 
   * `HasCommonPole 𝔣` — every per-class Dirichlet series `rayZeta 𝔣 C` is an entire function plus one
     and the same pole function. This is exactly the shape of the Dedekind zeta's per-class theory: a
@@ -21,21 +18,17 @@
     and `χ ≠ 1`, the class sum is entire, because the pole term factors out and the character sums to
     zero over the ray class group. This is where the whole analytic content of entireness sits.
 
-  So the first consumer needs `HasCommonPole` and nothing else; the second needs, in addition, the
-  Gauss-sum non-vanishing `exists_isGaussDatum`-adjacent arithmetic and the archimedean bookkeeping
-  that passes from `rayClassLSeries` to `completedRayL`.
+  So the D–S consumer needs `HasCommonPole` and nothing else.
+
+  **Not this module.** The second consumer of the ray class L-function — Hecke's functional equation
+  for a primitive `χ` with a nonzero root number, and the Gauss-datum statement it consumes — is out
+  of the D–S cone and is not deliverable at this time. It is not carried here.
 
   Source (pinned `aa2d8b3`):
-  <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean>,
-  <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_NumberField_exists_completedRayL_functionalEquation_of_primitive.lean>,
-  <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_NumberField_exists_isGaussDatum.lean>.
+  <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean>.
 
   spec-pin: Theorems/Thm_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean
   spec-pin: P2M/Sol/S_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean
-  spec-pin: Theorems/Thm_NumberField_exists_completedRayL_functionalEquation_of_primitive.lean
-  spec-pin: P2M/Sol/S_NumberField_exists_completedRayL_functionalEquation_of_primitive.lean
-  spec-pin: Theorems/Thm_NumberField_exists_isGaussDatum.lean
-  spec-pin: P2M/Sol/S_NumberField_exists_isGaussDatum.lean
 -/
 import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
 import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
@@ -118,42 +111,6 @@ theorem exists_differentiable_eq_rayClassLSeries_of_ne_one (K : Type) [Field K] 
   obtain ⟨g, pole, hg, hdec⟩ := (show HasCommonPole K 𝔣 from sorry)
   exact exists_differentiable_of_commonPole K 𝔣 h𝔣 χ hχ g hg pole hdec
 
-universe u
-
-/-- Hecke's functional equation for primitive narrow ray class characters, with root number `W`.
-Its content beyond `HasCommonPole` is the Gauss sum (`gaussSumAt`, nonvanishing) and the archimedean
-bookkeeping between `rayClassLSeries` and `completedRayL`, including the `s (s - 1)` removal of the
-pole in the trivial-character case. -/
-theorem exists_completedRayL_functionalEquation_of_primitive (K : Type u) [Field K]
-    [NumberField K] (𝔣 : Ideal (𝓞 K)) (h𝔣 : 𝔣 ≠ ⊥)
-    (χ : NarrowRayClassGroup K 𝔣 →* ℂ) (S : Finset {w : InfinitePlace K // w.IsReal})
-    (hpar : ∀ (α : 𝓞 K) (hα : α ≠ 0) (hc : principalUnit K α hα ∈ coprimeToModulus K 𝔣),
-      α - 1 ∈ 𝔣 →
-        χ (NarrowRayClassGroup.mk K 𝔣 ⟨principalUnit K α hα, hc⟩) =
-          ∏ w ∈ S, ((SignType.sign (embedding_of_isReal w.2 (α : K)) : ℤ) : ℂ))
-    (hprim : ∀ 𝔣' : Ideal (𝓞 K), 𝔣 ≤ 𝔣' → 𝔣' ≠ 𝔣 →
-      ∃ (α : 𝓞 K) (hα : α ≠ 0) (hc : principalUnit K α hα ∈ coprimeToModulus K 𝔣),
-        α - 1 ∈ 𝔣' ∧ (∀ τ : K →+* ℝ, 0 < τ (α : K)) ∧
-          χ (NarrowRayClassGroup.mk K 𝔣 ⟨principalUnit K α hα, hc⟩) ≠ 1) :
-    ∃ (W : ℂ) (Λ Λ' : ℂ → ℂ), W ≠ 0 ∧ Differentiable ℂ Λ ∧ Differentiable ℂ Λ' ∧
-      (∀ s : ℂ, 1 < s.re →
-        Λ s = (if χ = 1 then s * (s - 1) else 1) * completedRayL K 𝔣 χ S s ∧
-        Λ' s = (if χ = 1 then s * (s - 1) else 1) *
-          completedRayL K 𝔣 ((starRingEnd ℂ).toMonoidHom.comp χ) S s) ∧
-      (∀ s : ℂ, Λ (1 - s) = W * Λ' s) := by
-  sorry
-
-/-- A Gauss datum exists for every character and modulus. -/
-theorem exists_isGaussDatum (K : Type) [Field K] [NumberField K] (𝔣 : Ideal (𝓞 K))
-    (h𝔣 : 𝔣 ≠ ⊥) (χ : NarrowRayClassGroup K 𝔣 →* ℂ) :
-    ∃ y : K, IsGaussDatum K 𝔣 χ y := by
-  sorry
-
 end NumberField
 
 end
-
-#print axioms NumberField.exists_differentiable_of_commonPole
-#print axioms NumberField.exists_differentiable_eq_rayClassLSeries_of_ne_one
-#print axioms NumberField.exists_completedRayL_functionalEquation_of_primitive
-#print axioms NumberField.exists_isGaussDatum

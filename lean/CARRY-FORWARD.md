@@ -36,7 +36,10 @@ Two routes, priced in [topics/deligneSerre/TOPIC-grh-lean-overlap.md](topics/del
 The second consumer, `NumberField.exists_completedRayL_functionalEquation_of_primitive`, additionally
 needs `M4aP2.gaussSumAt … ≠ 0` (the classical `|τ|² = N𝔣`) and the archimedean bookkeeping between
 `rayClassLSeries` and `completedRayL`, including the `s (s - 1)` removal of the pole for `χ = 1`. It is
-delivered as a statement with a `sorry` body; nothing about it is blocked by the first consumer.
+**not delivered and not deliverable at this time**: on 2026-11-29 it and its premise
+`NumberField.exists_isGaussDatum` were moved out of the library, with their `sorry` bodies and without
+a `spec-pin` wire, to `spec/RayClassArtinLConsumer.lean`. It is out of the D–S cone. Nothing about it
+is blocked by the first consumer, and nothing here prices off it.
 
 ### The modular-polynomial root row's missing premise, deferred by SET-AF112
 
@@ -2169,3 +2172,23 @@ The row `AutomorphicForm.exists_norm_whittakerCoefficient_rightConv_diagOne_mul_
 (`Adelic/RightTranslateSpan.lean`) — a *different* function (span over a subgroup `H` mapped by `ι`)
 under a namespace, so no full-name collision; the two must not be merged. If a later promotion of
 either one is attempted, they stay separate names.
+
+### SET-AF122's two engine duplicates — where they should be retired
+
+Both are the pin's own per-file prelude, carried per file by the port because the pin spells them
+differently in different files. Neither blocks anything; both are one-line edits on a later pass.
+
+* `det_centralScalar` — `private` in `AutomorphicForm/Adelic/Cusp/CutArchDerivatives.lean` (the seven-row
+  archimedean set, 4 lines) because both public port copies
+  (`AutomorphicForm.RightConvGrowth.Invariance.det_centralScalar` in `Adelic/WhittakerRightConvBound.lean`
+  and `AutomorphicForm.RankinSelberg.SPart.det_centralScalar` in `Adelic/RankinSelbergTorusIntegral.lean`)
+  are outside that module's import closure and importing a `RankinSelberg`-sized module for four lines is
+  the wrong trade. Retire by adding the import when a wave next opens the central-scalar subject, or by
+  promoting one shared copy to a module above both.
+* `stdPins` — `AutomorphicForm.stdPins` in `AutomorphicForm/Adelic/Cusp/ConstituentDetermination.lean`
+  (`F` explicit, at pin `S_…eq_of_isCuspConstituent…:37`) duplicates
+  `AutomorphicForm.CuspidalConstituent.SmoothCuspEngine.stdPins` (`F` implicit, promoted by SET-AF121).
+  The pin spells the binder differently in the two files and `check_port` compares statement text, so one
+  port copy cannot serve both. The clean merge is to hoist a single abbreviation above the `variable {F}`
+  scope with an explicit binder and re-point both call sites — a hub edit, worth doing only when that
+  module is opened for another reason.

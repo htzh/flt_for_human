@@ -301,10 +301,12 @@ reciprocity lift.
 
 **Landed 2026-11-28.** The definition layer (1,105 pin lines) and the consumer statements are in the
 tree: `NumberField/RayClass/{NarrowRayClassGroup,CharacterData}.lean` and
-`NumberField/CompletedRayL/{Defs,FunctionalEquation}.lean`, 80 statement-checked declarations + 2
-`own:`, 0 mismatch / 0 missing, silent builds but for three `sorry`s in the delivery module. The first
-consumer's proof is the reduction of §4.1a applied to `NumberField.HasCommonPole` — the single `sorry`
-*is* that obligation, and the reduction itself is proved with axioms
+`NumberField/CompletedRayL/{Defs,FunctionalEquation}.lean`, **78** statement-checked declarations + 2
+`own:`, 0 mismatch / 0 missing, silent builds but for one `sorry` in the delivery module (2026-11-29:
+the out-of-cone C2 row and its Gauss-datum premise were moved, `sorry` and all and without a wire, to
+`spec/RayClassArtinLConsumer.lean`). The first consumer's proof is the reduction of §4.1a applied to
+`NumberField.HasCommonPole` — the single `sorry` *is* that obligation, and the reduction itself is
+proved with axioms
 `[propext, Classical.choice, Quot.sound]`. `needed [F terminal]` moved **152 / 81,338 → 150 / 69,110**
 (−12,228 lines) and the `M4aTorus.` row left the shelf. The pin's block tokens were renamed out of the
 names — `Deep.NTSupply` → `RayClass`, `M4aP2` → `RayClassCharacter`, `M4aTorus` → `RayClassLSeries` —

@@ -1,10 +1,12 @@
 # The narrow ray class L-function — the consumer statements, port record
 
-**Status: landed 2026-11-28.** Four modules, **80 statement-checked declarations** (63 + 10 + 4 + 3)
-and 2 `own:` rows, pinned `aa2d8b3`, port at mathlib `v4.34.0`. The delivery is *statement-level*: the
-two consumer statements are in the tree and wired, and the one statement whose proof is still open is
-carried as a named `Prop` (`NumberField.HasCommonPole`) with its reduction to the consumer **proved**.
-The record below says what that means for the frontier figure.
+**Status: landed 2026-11-28, reduced 2026-11-29.** Four modules, **78 statement-checked declarations**
+(63 + 10 + 4 + 1) and 2 `own:` rows, pinned `aa2d8b3`, port at mathlib `v4.34.0`. The delivery is
+*statement-level*: the **D–S** consumer is in the tree and wired, and the one statement whose proof is
+still open is carried as a named `Prop` (`NumberField.HasCommonPole`) with its reduction to the
+consumer **proved**. The second (Out-of-cone) consumer was moved out of the library with its `sorry`
+on 2026-11-29 and is no longer counted anywhere (§5). The record below says what that means for the
+frontier figure.
 
 Pricing and the route: [../topics/deligneSerre/TOPIC-grh-lean-overlap.md](../topics/deligneSerre/TOPIC-grh-lean-overlap.md)
 §4.1–§4.2. The mathematical obligation that remains is in
@@ -17,23 +19,25 @@ Pricing and the route: [../topics/deligneSerre/TOPIC-grh-lean-overlap.md](../top
 | `NumberField/RayClass/NarrowRayClassGroup.lean` | `Definitions/Def_NarrowRayClassGroup` | 986 | 1,024 | 63 | 63 | silent | **63 ok**, 0 / 0 / 0 |
 | `NumberField/RayClass/CharacterData.lean` | `Definitions/Def_NumberField_RayCharacterData` | 85 | 114 | 10 | 10 | silent | **10 ok**, 0 / 0 / 0 |
 | `NumberField/CompletedRayL/Defs.lean` | `Definitions/Def_NumberField_CompletedRayL` | 34 | 52 | 4 | 4 | silent | **4 ok**, 0 / 0 / 0 |
-| `NumberField/CompletedRayL/FunctionalEquation.lean` | three `Theorems/` + their `S_` copies | — | 159 | 5 | 3 | 3 `sorry` | **3 ok, 0 mismatch, 0 missing, 2 own** |
-| **total** | | **1,105** | **1,349** | **82** | **80** | | **80 ok, 0 mismatch, 0 missing, 2 own, 0 kw** |
+| `NumberField/CompletedRayL/FunctionalEquation.lean` | the D–S row's `Theorems/` + `S_` copy | — | 116 | 3 | 1 | 1 `sorry` | **1 ok, 0 mismatch, 0 missing, 2 own** |
+| **total** | | **1,105** | **1,306** | **80** | **78** | | **78 ok, 0 mismatch, 0 missing, 2 own, 0 kw** |
 
-`lake build` on the last module: 2.4 s replayed / 3,525 jobs; no warnings but the three `sorry`s.
+`lake build` on the last module: 5.3 s replayed / 3,525 jobs; no warnings but the one `sorry` of the
+D–S row. The two out-of-cone statements are no longer counted here: they were moved, with their
+`sorry` bodies and without a `spec-pin` wire, to `spec/RayClassArtinLConsumer.lean` (§5).
 
 ## 2. What was delivered
 
 The definition layer (1,105 pin lines) is transcribed whole and renamed out of the pin's block tokens:
 `Deep.NTSupply` → `NumberField.RayClass`, `M4aP2` → `NumberField.RayClassCharacter`, `M4aTorus` →
-`NumberField.RayClassLSeries`. The four consumer/satellite statements are verbatim:
+`NumberField.RayClassLSeries`. The statements are verbatim (the last two are no longer in this module; see §5):
 
 | statement | role |
 |---|---|
 | `NumberField.exists_differentiable_eq_rayClassLSeries_of_ne_one` | the D–S cone's row (102 silo) |
-| `NumberField.exists_completedRayL_functionalEquation_of_primitive` | the Artin-L column's row (283 silo) |
-| `NumberField.exists_isGaussDatum` | a premise of the second |
-| `NumberField.exists_completedRayL_functionalEquation_of_modulus_top` | **not** delivered (see §5) |
+| `NumberField.exists_completedRayL_functionalEquation_of_primitive` | the Artin-L column's row (283 silo) — **stated only, out of cone, parked in `spec/RayClassArtinLConsumer.lean`** (see §5) |
+| `NumberField.exists_isGaussDatum` | a premise of the second — **stated only, parked with it** |
+| `NumberField.exists_completedRayL_functionalEquation_of_modulus_top` | **not** stated at all (see §5) |
 
 Plus two declarations of the port's own (both `own:` rows in `spec/decl_markers.tsv`):
 
@@ -78,6 +82,12 @@ mismatches.
 
 ## 5. What was not delivered, and why
 
+* `NumberField.exists_completedRayL_functionalEquation_of_primitive` (the abelian Artin-L column's
+  283-line row) and its premise `NumberField.exists_isGaussDatum` — **out of the D–S cone and not
+  deliverable at this time.** Both are parked as `sorry`-bodied statements in
+  `spec/RayClassArtinLConsumer.lean`, outside the `FLTForHuman` library, with no `spec-pin` wire: a
+  statement that is not proved claims no verification. They were moved out of the delivery module on
+  2026-11-29 so that the module's only `sorry` is the in-cone obligation.
 * `NumberField.exists_completedRayL_functionalEquation_of_modulus_top` (the `𝔣 = ⊤` sibling) — it is a
   premise of the second consumer in the pin's proof, not a consumer of this column. It stays on the
   shelf; wiring it would take the same treatment (statement verbatim, `sorry` body) if a column needs it.
@@ -96,3 +106,11 @@ class-independent pole. Its price, and the two candidate routes (the per-class t
 landed completed-Dedekind-zeta layer, or the adelic/Tate route), are in
 [../CARRY-FORWARD.md](../CARRY-FORWARD.md). The second consumer additionally needs the Gauss-sum
 non-vanishing and the archimedean bookkeeping between `rayClassLSeries` and `completedRayL`.
+
+**Statement repair, in progress (2026-11-29).** The `HasCommonPole` quantifier is being cut from
+`s ≠ 0 → s ≠ 1 →` to `1 < s.re →`. The whole-plane form cannot hold: `rayZeta` is `LSeries`, i.e. a
+`tsum`, whose value is `0` where the family is not summable, so a `∀ s` identity would force all
+per-class series to agree on the convergence half-plane. The consumer and the reduction only use a
+point with `1 < s.re`, so the repaired form delivers the row unchanged; both the repaired `Prop` and
+its reduction have been verified in scratch, and the module keeps the old statement until the
+obligation's proof lands (the two `own:` rows move together).

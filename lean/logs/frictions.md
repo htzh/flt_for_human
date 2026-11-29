@@ -7728,3 +7728,30 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   `omit [NumberField K] in`. That is the port's policy (no block-wide linter silencing), and it keeps
   the pin's statements.
 - **seen**: 2026-11-30, SET-AF121 order C.
+
+## FR-0367 [tool, checker] — `ENCLOSE_RE` let `end`'s optional name cross a newline, so `end` + `end Foo` lost the second `end`
+
+- **where**: `spec/lean_parser.py`, the namespace/enclosure scanner used by `check_port.py`,
+  `statement_db.py` and `scaffold_audit.py`; found by SET-AF122 order F, whose module had to drop a
+  file-wide `noncomputable section` to avoid it.
+- **symptom**: the regex read `end …`'s name with `(?:\s+(?P<endname>…))?`, and `\s` matches `\n`. On the
+  text `end\nend Foo` the first `end` consumed the *word* `end` of the next line as its name, the scan
+  resumed at ` Foo`, and `end Foo` was never seen — so `Foo` stayed open and every later declaration was
+  attributed to a namespace Lean had already closed. The failure is silent and it moves statement text,
+  which is exactly what the checker compares.
+- **cure**: `[ \t]+` instead of `\s+` in that group (names of `namespace`/`section` may still wrap; only
+  `end`'s name cannot). `python3 spec/statement_db.py selftest` passes, and the seven AF121/AF122 modules
+  plus the one wired module that carries the pattern (`Velu/OrderTwoMap.lean`) re-check to identical
+  counts. Four modules in the tree have the `end`+`end Foo` pattern (three unwired).
+- **seen**: 2026-11-30, SET-AF122 order F.
+
+## FR-0368 [tool, build] — a `lake env lean` probe reads the *stale* `.olean`, so an axiom probe outside the module can report `sorryAx` for a clean module
+
+- **where**: SET-AF122 order F (and the same trap as FR-0033, now with an axiom-probe face).
+- **symptom**: after filling a module's bodies, `#print axioms` from a separate probe file still printed
+  `sorryAx` — the probe imported the `.olean` lake had built from the *scaffold* (which carried the
+  `sorry`s), not the current source.
+- **cure**: `lake build` the module (or `lake env lean` the module itself) before any probe that imports
+  it; the probe never triggers the rebuild. This is worth saying in a work order because the symptom
+  looks exactly like a real `sorry`.
+- **seen**: 2026-11-30, SET-AF122 order F.

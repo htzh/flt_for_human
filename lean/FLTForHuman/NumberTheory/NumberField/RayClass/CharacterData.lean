@@ -101,14 +101,3 @@ theorem isPrimitiveMod_top (χ' : NarrowRayClassGroup K ⊤ →* ℂ) : IsPrimit
 end NumberField.RayClassCharacter
 
 end
-
-#print axioms NumberField.RayClassCharacter.signAt
-#print axioms NumberField.RayClassCharacter.chiIdeal
-#print axioms NumberField.RayClassCharacter.IsParity
-#print axioms NumberField.RayClassCharacter.chiFin
-#print axioms NumberField.RayClassCharacter.IsPrimitiveMod
-#print axioms NumberField.RayClassCharacter.addChar
-#print axioms NumberField.RayClassCharacter.gaussSumAt
-#print axioms NumberField.RayClassCharacter.IsGaussDatum
-#print axioms NumberField.RayClassCharacter.isParity_one_empty
-#print axioms NumberField.RayClassCharacter.isPrimitiveMod_top

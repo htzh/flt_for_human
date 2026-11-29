@@ -998,27 +998,4 @@ theorem coprimeToModulus_top : coprimeToModulus K (⊤ : Ideal (𝓞 K)) = ⊤ :
 
 end Degenerate
 
-#print axioms NumberField.RayClass.coprimeToModulus
-#print axioms NumberField.RayClass.mem_coprimeToModulus_iff
-#print axioms NumberField.RayClass.narrowRaySet
-#print axioms NumberField.RayClass.narrowRaySubgroup
-#print axioms NumberField.RayClass.narrowRaySubgroup_le_coprimeToModulus
-#print axioms NumberField.RayClass.NarrowRayClassGroup
-#print axioms NumberField.RayClass.NarrowRayClassGroup.mk
-#print axioms NumberField.RayClass.one_mem_narrowRaySet
-#print axioms NumberField.RayClass.raySymbol
-#print axioms NumberField.RayClass.raySymbol_mul
-#print axioms NumberField.RayClass.raySymbolHom
-#print axioms NumberField.RayClass.raySymbolHom_prime
-#print axioms NumberField.RayClass.raySymbolDescend
-#print axioms NumberField.RayClass.raySymbolDescend_mk
-#print axioms NumberField.RayClass.raySymbolDescend_primeClass
-#print axioms NumberField.RayClass.raySymbolIdealHom
-#print axioms NumberField.RayClass.primeUnit
-#print axioms NumberField.RayClass.primeClass
-#print axioms NumberField.RayClass.movingLemma
-#print axioms NumberField.RayClass.finite
-#print axioms NumberField.RayClass.coprimeToModulus_top
-#print axioms NumberField.RayClass.finite_closure_of_involutions
-
 end NumberField.RayClass
