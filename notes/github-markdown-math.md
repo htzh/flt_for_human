@@ -88,6 +88,18 @@ against both engines locally; single observations are flagged as such.
   italics in `base/004` and `math/008` were de-emphasised for the same reason.
   `tools/check_github_math.py` now flags the pattern.
 
+- **Never write `\tag{…}`.** MathJax accepts the macro, but a tagged equation is
+  laid out to span the display width, and in the SVG output that means a
+  `viewBox` of width `1` plus `width="100%"`; the browser then scales the whole
+  equation into a one-glyph-wide column, so the display renders *vertically*
+  and is unreadable — with no error box and a served payload byte-identical to
+  an untagged display. Put the label inside the math instead, as
+  `\qquad\text{(13.1)}` (`\tag*{A}` becomes `\qquad\text{A}`). Measured
+  2026-11-30 on `math/031` at `7e9aade`: all 14 `\tag` blocks were affected,
+  none of the 21 untagged displays. Reproduce without a browser by rendering
+  the payload through `mathjax-full` and reading the emitted `<svg viewBox>`.
+  `tools/check_github_math.py` now flags and rewrites it.
+
 ### 1.3 Evidence ledger
 
 - The revision that showed the errors is `500f7c6` ("Explain the modular
@@ -286,7 +298,8 @@ flags a bare `<`/`>` or `&` in the backtick-inline form, an inline
 `\begin{pmatrix}…&…\\…\end{pmatrix}` (rewritten as `[[a,b],[c,d]]`), a
 display-matrix row separator written `\\` instead of `\\\\`, a punctuation macro
 single in display math or doubled in the inline form, and an `\operatorname`
-GitHub refuses. This note is in its `EXEMPT` set, since it quotes the offending
+GitHub refuses. It also rewrites a display `\tag{…}` into the label-in-the-math
+spelling above. This note is in its `EXEMPT` set, since it quotes the offending
 forms deliberately.
 
 **One command for both.** That script imports the delimiter checker and runs it

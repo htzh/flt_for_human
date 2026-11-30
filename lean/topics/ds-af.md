@@ -8,3 +8,4 @@ No tokens in names.
 Have agents report problems early but no busy work. Don't interfere with agents work. Wait on agents output.
 As there is no tree build occasionally builds will take time and even run into minor problems.
 This is to be expected and you should just fix what is broken.
+Avoid the pair of TateCurve point_mul silos for now as they require a large unported theory behind the Defs.

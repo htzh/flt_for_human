@@ -7834,3 +7834,50 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   was not on the port's route at all (`toAdjoin_eq_minpoly_all` replaces `minpoly_jqN_eq ∘
   phiIrreducible_all`).
 - **seen**: 2026-11-30.
+
+## FR-0374 [lean] — a docstring `/-- … -/` immediately before `namespace` is a parse error
+
+- **where**: SET-AF126, `Cusp/CutWhittakerComplex.lean` (the shared translate engine written by the
+  manager).
+- **symptom**: `error: unexpected token 'namespace'; expected 'lemma'` at the docstring's line, and the
+  declarations after it elaborate against the wrong context (a cascade of `eq_of_glArch_eq_of_glFin_eq`
+  type errors).
+- **cause**: a docstring attaches to the *next declaration*; a namespace/`section`/`end` is not one, so
+  the parser reports the failure at the `namespace` token, not at the docstring.
+- **cure**: for a namespace-level explanation use a plain `/- … -/` block; keep `/-- … -/` for
+  declarations. The error message points at the wrong line by design — read it as "the block above
+  `namespace` must not be a docstring".
+- **seen**: 2026-11-30, SET-AF126 (manager's ground work).
+
+## FR-0375 [lean, gate] — `#print axioms` on a stale `.olean` reports `sorryAx` on a proved row
+
+- **where**: SET-AF126 order D (`Cusp/IsotypicConstituentDetermination.lean`): both proofs were written
+  and the file's edit loop was silent, then `lake env lean tmp/af126/D-axioms.lean` (which imports the
+  module) printed `[propext, sorryAx, Classical.choice, Quot.sound]` for both rows.
+- **symptom**: looks exactly like an unproved helper somewhere in the import closure; the real cause was
+  that the module's `.olean` was the scaffold's (built while both bodies were `sorry`), and the probe
+  reads the olean, not the source. `grep -n sorry` on the file and `#print axioms` on all seven premises
+  were clean — which is what pointed at the olean.
+- **cause**: the same trap the playbook records for a *missing* declaration ("a stale `.olean` reads as a
+  missing declaration"), in the opposite direction: a stale olean reports the old `sorryAx`. `lake env
+  lean <file>` never writes an olean, so a file can be silent at the edit loop and still have the old
+  one.
+- **cure**: `flock … lake build <module>` before any `#print axioms` probe of an importing file, and
+  re-run the probe after that build (order D's two rows read clean on the rebuilt olean). A probe file
+  should import the module, never be the module.
+- **seen**: 2026-11-30, SET-AF126 order D.
+
+## FR-0376 [process] — a sibling order's rebuild deletes its `.olean`, and every dependent module's edit loop dies with "object file … does not exist"
+
+- **where**: SET-AF127, a chain dispatched as three concurrent orders (A → B's product module → C →
+  B's growth module) over scaffolds whose `.olean`s existed at dispatch.
+- **symptom**: `lake env lean` on a dependent module failed with
+  `object file '…/RankinSelbergTestData.olean' of module … does not exist`, repeatedly, while the
+  sibling was mid-edit. Both orders B and C lost time to it; the message reads like a broken tree.
+- **cause**: `lake` removes a module's olean when its source is newer, and a sibling's edit loop
+  (`lake env lean`) plus its per-file `flock`ed build transiently leaves the olean absent; the
+  dependent's edit loop then cannot import it. Nothing is wrong with the tree or with the proof.
+- **cure**: retry the edit loop after the sibling's build lands (it self-heals), and say so in a
+  chained set's preamble. Do not "fix" it by adding a copy of the sibling's declarations or by
+  reordering one's own proof — the dependency is real and will be there once the sibling lands.
+- **seen**: 2026-11-30, SET-AF127 orders B and C.
