@@ -11,7 +11,9 @@ Three layers, in the pin's own order:
 * the **full coefficient sequences** `xCoeffFull`/`yCoeffFull` (the `0`-th term is the `q`-free part) and
   the **Weierstrass coefficients** `a₄Coeff`/`a₆Coeff` as divisor sums, with their growth bounds against
   `growthBound`/`seriesBound`;
-* the **defect coefficients** `defectCoeff`, the `q`-series of the Weierstrass-defect of a point.
+* the **defect coefficients** `defectCoeff`, the `q`-series of the Weierstrass-defect of a point,
+  with `defectCoeff_zero` and `defectCoeff_one` as its two lowest vanishing cases (the latter from
+  `Theorems/Thm_TateCurve_defectCoeff_one.lean`).
 
 It is the definition layer the two defect rows are stated in: `defect_qExpansion` writes the defect of
 `(pointX q u, pointY q u)` as `∑' N, defectCoeff u N * q ^ N`, and `defectCoeff_zero` is its `0`-th term.
@@ -22,6 +24,7 @@ The pin's bare `import Mathlib` is replaced by the specific mathlib module the f
 placement is adjusted so the module builds with 0 warnings; no declaration statement is changed.
 
 spec-pin: Definitions/Def_TateCurve_Defect.lean
+spec-pin: Theorems/Thm_TateCurve_defectCoeff_one.lean
 -/
 import FLTForHuman.TateCurve.PointSeries
 import FLTForHuman.TateCurve.Tails
@@ -212,5 +215,32 @@ noncomputable def defectCoeff (u : K) (N : ℕ) : K :=
         + cauchyMul a₄Coeff (xCoeffFull u) N + a₆Coeff N)
 
 end Defect
+
+section DefectOne
+
+-- The pin's `Thm_` wrapper states this row with its binders written out (the port's copy of the
+-- `Def_` module writes them as section variables), so they are written out here too: the checker
+-- hashes the statement text, not the elaborated type (FR-0321).
+theorem defectCoeff_one {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
+    [CompleteSpace K] {u : K} (hu0 : u ≠ 0) (hu1 : u ≠ 1) : defectCoeff u 1 = 0 := by
+  have h1u : (1 : K) - u ≠ 0 := sub_ne_zero.mpr (Ne.symm hu1)
+  have hP1 : xCoeffFull u 1 = u + u⁻¹ - 2 := by
+    rw [xCoeffFull_succ, xCoeff, Nat.divisors_one, Finset.sum_singleton, xDivTerm]
+    push_cast; ring
+  have hQ1 : yCoeffFull u 1 = 1 - u⁻¹ := by
+    rw [yCoeffFull_succ, yCoeff, Nat.divisors_one, Finset.sum_singleton, yDivTerm]
+    norm_num [show Nat.choose 1 2 = 0 from rfl]; ring
+  have hA41 : a₄Coeff (K := K) 1 = -5 := by
+    rw [show (1 : ℕ) = 0 + 1 from rfl, a₄Coeff_succ]
+    norm_num [Nat.divisors_one]
+  have hA61 : a₆Coeff (K := K) 1 = -1 := by
+    rw [show (1 : ℕ) = 0 + 1 from rfl, a₆Coeff_succ]
+    norm_num [Nat.divisors_one, b_one]
+  simp only [defectCoeff, cauchyMul_one, cauchyMul_zero, hP1, hQ1, hA41, hA61, xCoeffFull_zero,
+    yCoeffFull_zero, a₄Coeff_zero, xfun, yfun]
+  field_simp
+  ring
+
+end DefectOne
 
 end TateCurve

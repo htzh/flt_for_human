@@ -29,12 +29,14 @@ Hosted here, statements verbatim with the pin:
   Its `coeffMap_qExpand_comm` is the already-public `coeffMap_qExpand` of
   `ModularCurve/Defs/Laurent.lean` and is not restated.
 
-Deferred, not transcribed: the pin's `Integral` (`tateHeckeRepOne`), `Rational`
-(`rationalHeckeRepOne`, `rationalHeckeAlgebraOne`, `rationalDiamondOne`,
-`rationalHeckeOne`) and `Predicate` (`RationalRankTwoNebentypusOf`,
-`RationalRankTwoNebentypus`) sections. They rest on `TateModule`,
-`RationalTateModule` and `rationalGaloisRep`, which are not in the port: the `p`-adic
-Tate module definition layer is a separate deferred topic.
+The pin's `Integral` (`tateHeckeRepOne`), `Rational` (`rationalHeckeRepOne`,
+`rationalHeckeAlgebraOne`, `rationalDiamondOne`, `rationalHeckeOne`) and `Predicate`
+(`RationalRankTwoNebentypusOf`, `RationalRankTwoNebentypus`) sections are transcribed at the end of
+this module (SET-AF124, the pin's `:172`–`:264`). They rest on `TateModule` and the rational Tate
+module, which are `Elliptic/TateModule.lean` and `ModularCurve/X1/JZeroTateModule.lean` — both ported
+by the same set, so nothing of that layer is deferred any longer. The set's other row,
+`rep_tateModule_jOne_comm` (this module's `GaloisHeckeComm` section), is the pin's
+`Theorems/Thm_ModularCurve_rep_tateModule_jOne_comm.lean`.
 
 `heckeOperatorOneBar` is the `Module.End ℤ (JOne M)` wrapper of the ported
 `heckeOperatorOneAlong`, which is total: it is `0` when `HeckeInputsOneAlong` fails.
@@ -44,10 +46,14 @@ The same wrapper shape is already used for the abstract `Bar` family in
   spec-pin: Definitions/Def_ModularCurve_X1HeckeModule.lean
   spec-pin: Theorems/Thm_ModularCurve_JOne_galois_smul_heckeAlgOne_smul.lean
   spec-pin: P2M/Sol/S_ModularCurve_JOne_galois_smul_heckeAlgOne_smul.lean
+  spec-pin: Theorems/Thm_ModularCurve_rep_tateModule_jOne_comm.lean
+  spec-pin: P2M/Sol/S_ModularCurve_rep_tateModule_jOne_comm.lean
 
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_X1HeckeModule.lean
 -/
+import FLTForHuman.Elliptic.TateModule
+import FLTForHuman.ModularCurve.X1.JZeroTateModule
 import FLTForHuman.ModularCurve.X1.HeckeOperator
 import FLTForHuman.ModularCurve.X1.Diamond
 import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
@@ -493,6 +499,123 @@ theorem galois_smul_heckeAlgOne_smul (M : ℕ) [NeZero M]
   galois_smul_hecke_smul M σ t x
 
 end JOne
+
+-- The `HeckeAlgOne` action on the `p`-adic Tate module `TateModule p (J₁ M)`, its rational form,
+-- and the rank-two Nebentypus predicate stated on that rational Tate module (pin `:172`–`:264`).
+-- The section labels differ from the pin's (`TateIntegral` for the pin's `Integral`, …) because
+-- this module already has a `section Rational`; no declaration name or statement moves.
+
+section TateIntegral
+
+variable (p : ℕ) [Fact p.Prime] (J : Type) [AddCommGroup J] [Module HeckeAlgOne J]
+
+def tateHeckeRepOne : HeckeAlgOne →+* Module.End ℤ_[p] (TateModule p J) where
+  toMonoidHom := TateModule.rep p J HeckeAlgOne
+  map_zero' := by
+    refine LinearMap.ext fun x => Subtype.ext (funext fun n => ?_)
+    show (0 : HeckeAlgOne) • (x : ℕ → J) n = 0
+    exact zero_smul HeckeAlgOne ((x : ℕ → J) n)
+  map_add' s t := by
+    refine LinearMap.ext fun x => Subtype.ext (funext fun n => ?_)
+    show (s + t) • (x : ℕ → J) n = s • (x : ℕ → J) n + t • (x : ℕ → J) n
+    exact add_smul s t ((x : ℕ → J) n)
+
+theorem tateHeckeRepOne_apply (t : HeckeAlgOne) :
+    tateHeckeRepOne p J t = TateModule.rep p J HeckeAlgOne t :=
+  rfl
+
+theorem coe_tateHeckeRepOne_apply_apply (t : HeckeAlgOne) (x : TateModule p J) (n : ℕ) :
+    ((tateHeckeRepOne p J t x : TateModule p J) : ℕ → J) n = t • (x : ℕ → J) n :=
+  rfl
+
+end TateIntegral
+
+section TateRational
+
+variable (p : ℕ) [Fact p.Prime] (J : Type) [AddCommGroup J] [Module HeckeAlgOne J]
+
+def rationalHeckeRepOne : HeckeAlgOne →+* Module.End ℚ_[p] (RationalTateModule p J) :=
+  (Module.End.baseChangeHom ℤ_[p] ℚ_[p] (TateModule p J)).toRingHom.comp (tateHeckeRepOne p J)
+
+theorem rationalHeckeRepOne_apply (t : HeckeAlgOne) :
+    rationalHeckeRepOne p J t = (tateHeckeRepOne p J t).baseChange ℚ_[p] :=
+  rfl
+
+theorem rationalHeckeRepOne_tmul (t : HeckeAlgOne) (a : ℚ_[p]) (x : TateModule p J) :
+    rationalHeckeRepOne p J t (a ⊗ₜ x) = a ⊗ₜ tateHeckeRepOne p J t x :=
+  rfl
+
+def rationalHeckeAlgebraOne : Subalgebra ℚ_[p] (Module.End ℚ_[p] (RationalTateModule p J)) :=
+  Algebra.adjoin ℚ_[p] (Set.range (rationalHeckeRepOne p J))
+
+theorem rationalHeckeRepOne_mem_rationalHeckeAlgebraOne (t : HeckeAlgOne) :
+    rationalHeckeRepOne p J t ∈ rationalHeckeAlgebraOne p J :=
+  Algebra.subset_adjoin (Set.mem_range_self t)
+
+def rationalDiamondOne (d : ℕ) : rationalHeckeAlgebraOne p J :=
+  ⟨rationalHeckeRepOne p J (diamondGen d), rationalHeckeRepOne_mem_rationalHeckeAlgebraOne p J _⟩
+
+@[simp] theorem coe_rationalDiamondOne (d : ℕ) :
+    (rationalDiamondOne p J d : Module.End ℚ_[p] (RationalTateModule p J))
+      = rationalHeckeRepOne p J (diamondGen d) := rfl
+
+def rationalHeckeOne (ℓ : Nat.Primes) : rationalHeckeAlgebraOne p J :=
+  ⟨rationalHeckeRepOne p J (heckeGenOne ℓ), rationalHeckeRepOne_mem_rationalHeckeAlgebraOne p J _⟩
+
+@[simp] theorem coe_rationalHeckeOne (ℓ : Nat.Primes) :
+    (rationalHeckeOne p J ℓ : Module.End ℚ_[p] (RationalTateModule p J))
+      = rationalHeckeRepOne p J (heckeGenOne ℓ) := rfl
+
+end TateRational
+
+section TatePredicate
+
+variable {K L : Type} [Field K] [Field L] [Algebra K L]
+variable (N p : ℕ) [Fact p.Prime] (J : Type) [AddCommGroup J] [Module HeckeAlgOne J]
+  [DistribMulAction (L ≃ₐ[K] L) J]
+
+def RationalRankTwoNebentypusOf : Prop :=
+  ∃ b : Module.Basis (Fin 2) (rationalHeckeAlgebraOne p J) (RationalTateModule p J),
+    ∀ ℓ : ℕ, ℓ.Prime → ¬ ℓ ∣ N * p →
+      ∀ A' : ValuationSubring L, A'.LiesOverPrime ℓ →
+        ∀ σ : L ≃ₐ[K] L, A'.IsFrobeniusAt σ ℓ →
+          rationalDiamondOne p J ℓ *
+              ((b.repr (rationalGaloisRep p J (L ≃ₐ[K] L) σ (b 0))) 0
+                  * (b.repr (rationalGaloisRep p J (L ≃ₐ[K] L) σ (b 1))) 1
+                - (b.repr (rationalGaloisRep p J (L ≃ₐ[K] L) σ (b 1))) 0
+                  * (b.repr (rationalGaloisRep p J (L ≃ₐ[K] L) σ (b 0))) 1)
+            = (ℓ : rationalHeckeAlgebraOne p J)
+
+end TatePredicate
+
+section TateModularInstance
+
+def RationalRankTwoNebentypus (M p : ℕ) [Fact p.Prime] [Module HeckeAlgOne (JOne M)] : Prop :=
+  RationalRankTwoNebentypusOf (K := ℚ) (L := AlgebraicClosure ℚ) M p (JOne M)
+
+end TateModularInstance
+-- The row of `Theorems/Thm_ModularCurve_rep_tateModule_jOne_comm.lean`: the Galois action on
+-- `J₁(M)` commutes with the `HeckeAlgOne` action *on the `p`-adic Tate module*, i.e. `rep` is a
+-- map of `HeckeAlgOne`-modules.  Its proof is `JOne.galois_smul_heckeAlgOne_smul` level by level.
+-- ``hcomm`` is the pin's own hypothesis (it is not used by the pin's proof either), and the proof
+-- needs ``heckeModuleOneBar`` as a local instance while the goal is a proposition; both linters are
+-- silenced at this declaration only, for those two reasons.
+set_option linter.unusedVariables false in
+set_option linter.style.haveILetI false in
+theorem rep_tateModule_jOne_comm (M p : ℕ) [NeZero M] [Fact p.Prime]
+    (hcomm : ModularCurve.HeckeDiamondCommuteBar M)
+    (σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (T : ModularCurve.HeckeAlgOne)
+    (x : TateModule p (ModularCurve.JOne M)) :
+    letI := ModularCurve.heckeModuleOneBar M
+    TateModule.rep p (ModularCurve.JOne M) (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ
+        (TateModule.rep p (ModularCurve.JOne M) ModularCurve.HeckeAlgOne T x)
+      = TateModule.rep p (ModularCurve.JOne M) ModularCurve.HeckeAlgOne T
+        (TateModule.rep p (ModularCurve.JOne M) (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ x) := by
+  letI := ModularCurve.heckeModuleOneBar M
+  refine Subtype.ext (funext fun n => ?_)
+  rw [TateModule.rep_apply, TateModule.rep_apply, TateModule.rep_apply, TateModule.rep_apply]
+  exact ModularCurve.JOne.galois_smul_heckeAlgOne_smul M σ T ((x : ℕ → ModularCurve.JOne M) n)
+
 
 end ModularCurve
 

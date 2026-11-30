@@ -15,6 +15,8 @@
 
   spec-pin: Theorems/Thm_WeierstrassCurve_bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j.lean
+  spec-pin: Theorems/Thm_WeierstrassCurve_exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j.lean
+  spec-pin: P2M/Sol/S_WeierstrassCurve_exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j.lean
 -/
 import FLTForHuman.ModularCurve.ModularPolynomialResultant
 import FLTForHuman.ModularCurve.ModularPolynomialCoset
@@ -1153,6 +1155,229 @@ theorem bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j
       {H | IsAddCyclic H ∧ Nat.card H = N}
       {y | (data.Φ.map (Polynomial.eval₂RingHom (Int.castRingHom L) E.j)).IsRoot y} :=
   main K N data L hN E hE
+
+-- The `∃`-form of the row above: the cyclic subgroups of order `N` are in a Galois-equivariant
+-- bijection with the roots of the fibre at `j(E)`, under the full-`N²`-torsion hypothesis.
+--
+-- ## Port deltas (pin `P2M/Sol/S_WeierstrassCurve_exists_equiv_addSubgroup_isAddCyclic_isRoot_
+-- modularPolynomial_of_transcendental_j.lean`)
+--
+-- * The pin carries its engine as six private declarations; five of them are already in this
+--   file and are used from there: `separable_fibre` (`:25`) is `separable_fibrePoly` (`:458`),
+--   `exists_eq_of_nsmul_eq_zero` (`:103`) is `:823`, `natCard_torsion_of_isAlgClosed` (`:116`)
+--   is `:836`, and `nsmul_eq_zero_of_mem` (`:129`) is `nsmul_eq_zero_of_mem_cycSub` (`:848`)
+--   (the pin's `Nat.card H = N` is this file's `H ∈ CycSub _ N`). The sixth, `mem_range_of_fixed`
+--   (`:48`), is inlined in the proof below: the statement fixes both `Ω` and `M`, so the pin's
+--   universe-polymorphic signature adds nothing, and this row is its only user in this file.
+-- * `Normal Ω M` is an `IsAlgClosure` instance in v4.34 (`IsAlgClosure.normal`), so the pin's
+--   `haveI : Normal Ω M := ⟨fun x => IsAlgClosed.splits _⟩` (`:54`) is dropped; `Normal` now
+--   *extends* `Algebra.IsAlgebraic`, which the pin also installs separately.
+theorem exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j
+    (K : Type u) [Field K] (N : ℕ) [NeZero N] (data : ModularPolynomialData N)
+    (k Ω : Type v) [Field k] [Field Ω] [DecidableEq Ω] [Algebra K k] [Algebra k Ω]
+    (hN : (N : k) ≠ 0) (E : WeierstrassCurve k) [E.IsElliptic] (hE : Transcendental K E.j)
+    (hfull : Nat.card {P : (E.baseChange Ω).toAffine.Point // N • P = 0} = N ^ 2) :
+    ∃ Θ : {H : AddSubgroup (E.baseChange Ω).toAffine.Point // IsAddCyclic H ∧ Nat.card H = N} ≃
+        {y : Ω // (data.Φ.map (Polynomial.eval₂RingHom (Int.castRingHom Ω)
+          (algebraMap k Ω E.j))).IsRoot y},
+      ∀ (σ : Ω ≃ₐ[k] Ω) (H H' : {H : AddSubgroup (E.baseChange Ω).toAffine.Point //
+          IsAddCyclic H ∧ Nat.card H = N}),
+        H'.1 = H.1.map (WeierstrassCurve.Affine.Point.map (σ : Ω →ₐ[k] Ω)) →
+          ((Θ H').1 : Ω) = σ (Θ H).1 := by
+  classical
+  let M := AlgebraicClosure Ω
+  let ι : Ω →ₐ[k] M := IsScalarTower.toAlgHom k Ω M
+  have hιalg : ∀ x : Ω, ι x = algebraMap Ω M x := fun x => rfl
+  have hιinj : Function.Injective ι := (algebraMap Ω M).injective
+  let ιp : (E.baseChange Ω).toAffine.Point →+ (E.baseChange M).toAffine.Point :=
+    WeierstrassCurve.Affine.Point.map ι
+  have hιp : Function.Injective ιp := WeierstrassCurve.Affine.Point.map_injective ι
+
+  letI : Algebra K Ω := ((algebraMap k Ω).comp (algebraMap K k)).toAlgebra
+  haveI : IsScalarTower K k Ω := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  haveI : IsScalarTower K Ω M := inferInstance
+  haveI : IsScalarTower K k M := IsScalarTower.of_algebraMap_eq fun c => by
+    rw [IsScalarTower.algebraMap_apply K Ω M, IsScalarTower.algebraMap_apply k Ω M]
+    rfl
+  have hNK : (N : K) ≠ 0 := fun h => hN (by simpa using congrArg (algebraMap K k) h)
+  have hNΩ : (N : Ω) ≠ 0 := fun h => hN ((algebraMap k Ω).injective (by simpa using h))
+  have hNM : (N : M) ≠ 0 := fun h => hNΩ ((algebraMap Ω M).injective (by simpa using h))
+  haveI : IsAlgClosed M := IsAlgClosure.isAlgClosed Ω
+
+  set x : Ω := algebraMap k Ω E.j with hx
+  set pΩ : Polynomial Ω := data.Φ.map (Polynomial.eval₂RingHom (Int.castRingHom Ω) x) with hpΩ
+  have hxT : Transcendental K x := (transcendental_algebraMap_iff (algebraMap k Ω).injective).2 hE
+  have hsep : pΩ.Separable := separable_fibrePoly K data hNK x hxT
+
+  -- A fixed point of a separable polynomial over an algebraic closure is a base point.
+  have mem_range_of_fixed : ∀ (α : M) (p : Polynomial Ω), p.Separable →
+      (p.map (algebraMap Ω M)).IsRoot α → (∀ τ : M ≃ₐ[Ω] M, τ α = α) →
+      α ∈ Set.range (algebraMap Ω M) := by
+    intro α p hsep hroot hfix
+    haveI : Algebra.IsAlgebraic Ω M := IsAlgClosure.isAlgebraic
+    have hint : IsIntegral Ω α := Algebra.IsIntegral.isIntegral α
+    have hmin_dvd : minpoly Ω α ∣ p := minpoly.dvd Ω α (by
+      rwa [Polynomial.IsRoot.def, Polynomial.eval_map, ← Polynomial.aeval_def] at hroot)
+    have hmin_sep : (minpoly Ω α).Separable := hsep.of_dvd hmin_dvd
+    have hroots : ∀ β : M, (minpoly Ω α).map (algebraMap Ω M) |>.IsRoot β → β = α := by
+      intro β hβ
+      have hβ' : β ∈ ((minpoly Ω α).map (algebraMap Ω M)).roots :=
+        (Polynomial.mem_roots (Polynomial.map_ne_zero (minpoly.ne_zero hint))).2 hβ
+      let f₀ : ↥(IntermediateField.adjoin Ω {α}) →ₐ[Ω] M :=
+        (IntermediateField.algHomAdjoinIntegralEquiv Ω hint).symm ⟨β, hβ'⟩
+      have hf₀ : f₀ (IntermediateField.AdjoinSimple.gen Ω α) = β :=
+        IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen Ω hint _
+      let f₁ : M →ₐ[Ω] M := f₀.liftNormal M
+      let τ : M ≃ₐ[Ω] M := AlgEquiv.ofBijective f₁ (Algebra.IsAlgebraic.algHom_bijective f₁)
+      have hτ : τ α = β := by
+        change f₁ α = β
+        have := AlgHom.liftNormal_commutes f₀ M (IntermediateField.AdjoinSimple.gen Ω α)
+        rw [IntermediateField.AdjoinSimple.algebraMap_gen] at this
+        change f₁ α = algebraMap M M (f₀ _) at this
+        rw [this, hf₀]; rfl
+      rw [← hτ, hfix τ]
+    have hsplit : ((minpoly Ω α).map (algebraMap Ω M)).Splits := IsAlgClosed.splits _
+    have hcard : ((minpoly Ω α).map (algebraMap Ω M)).roots.card = (minpoly Ω α).natDegree := by
+      rw [← Polynomial.natDegree_map (algebraMap Ω M)]
+      exact (Polynomial.splits_iff_card_roots.1 hsplit)
+    have hnodup : ((minpoly Ω α).map (algebraMap Ω M)).roots.Nodup :=
+      Polynomial.nodup_roots hmin_sep.map
+    have hall : ∀ b ∈ ((minpoly Ω α).map (algebraMap Ω M)).roots, b = α := fun β hβ =>
+      hroots β ((Polynomial.mem_roots (Polynomial.map_ne_zero (minpoly.ne_zero hint))).1 hβ)
+    have hrep := Multiset.eq_replicate_card.2 hall
+    have hle : ((minpoly Ω α).map (algebraMap Ω M)).roots.card ≤ 1 := by
+      have hc := (Multiset.nodup_iff_count_le_one.1 hnodup) α
+      rw [hrep, Multiset.count_replicate_self] at hc
+      exact hc
+    have hdeg : (minpoly Ω α).natDegree = 1 := by
+      have h1 : 0 < (minpoly Ω α).natDegree := minpoly.natDegree_pos hint
+      omega
+    exact minpoly.mem_range_of_degree_eq_one Ω α (by
+      rw [Polynomial.degree_eq_natDegree (minpoly.ne_zero hint), hdeg]; rfl)
+
+  haveI instEM : (E.baseChange M).IsElliptic :=
+    show (E.map (algebraMap k M)).IsElliptic from inferInstance
+  have hjM : (E.baseChange M).j = algebraMap Ω M x := by
+    change (E.map (algebraMap k M)).j = _
+    rw [WeierstrassCurve.map_j, hx, ← IsScalarTower.algebraMap_apply]
+  have hEM : Transcendental K (E.baseChange M).j := by
+    rw [hjM]
+    exact (transcendental_algebraMap_iff (algebraMap Ω M).injective).2 hxT
+  have hpM : pΩ.map (algebraMap Ω M) =
+      data.Φ.map (Polynomial.eval₂RingHom (Int.castRingHom M) (E.baseChange M).j) := by
+    rw [hpΩ, Polynomial.map_map, hjM]
+    congr 1
+    refine Polynomial.ringHom_ext (fun n => by simp) ?_
+    simp
+
+  let F : AddSubgroup (E.baseChange M).toAffine.Point → M :=
+    fun H => (E.baseChange M).cyclicQuotientJ H N
+  have hbij := bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j
+    K N data M hNM (E.baseChange M) hEM
+  rw [← hpM] at hbij
+
+  have htorM := natCard_torsion_of_isAlgClosed (Ω := M) E N hNM
+  have hhit : ∀ Q : (E.baseChange M).toAffine.Point, N • Q = 0 → ∃ P, N • P = 0 ∧ ιp P = Q :=
+    exists_eq_of_nsmul_eq_zero ιp hιp N hfull htorM
+
+  have hmapS : ∀ H : AddSubgroup (E.baseChange Ω).toAffine.Point,
+      IsAddCyclic H ∧ Nat.card H = N → IsAddCyclic (H.map ιp) ∧ Nat.card (H.map ιp) = N := by
+    intro H hH
+    haveI := hH.1
+    let e := H.equivMapOfInjective ιp hιp
+    exact ⟨isAddCyclic_of_surjective e e.surjective,
+      by rw [← hH.2]; exact (Nat.card_congr e.toEquiv).symm⟩
+  have hcomapS : ∀ H' : AddSubgroup (E.baseChange M).toAffine.Point,
+      IsAddCyclic H' ∧ Nat.card H' = N →
+        (H'.comap ιp).map ιp = H' ∧ IsAddCyclic (H'.comap ιp) ∧ Nat.card (H'.comap ιp) = N := by
+    intro H' hH'
+    haveI := hH'.1
+    have hle : H' ≤ ιp.range := fun Q hQ => by
+      obtain ⟨P, -, hP⟩ := hhit Q (nsmul_eq_zero_of_mem_cycSub (A := (E.baseChange M).toAffine.Point)
+        (H := H') (n := N) hH' hQ)
+      exact ⟨P, hP⟩
+    have hmap : (H'.comap ιp).map ιp = H' := by
+      rw [AddSubgroup.map_comap_eq, inf_eq_right.2 hle]
+    let e := (H'.comap ιp).equivMapOfInjective ιp hιp
+    have e' : (H'.comap ιp) ≃+ H' := e.trans (AddEquiv.addSubgroupCongr hmap)
+    exact ⟨hmap, isAddCyclic_of_surjective e'.symm e'.symm.surjective,
+      by rw [← hH'.2]; exact Nat.card_congr e'.toEquiv⟩
+
+  have hfixed : ∀ (H : AddSubgroup (E.baseChange Ω).toAffine.Point) (τ : M ≃ₐ[Ω] M),
+      τ (F (H.map ιp)) = F (H.map ιp) := by
+    intro H τ
+    let τk : M →ₐ[k] M := (τ : M →ₐ[Ω] M).restrictScalars k
+    have hnat := cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed E τk (H.map ιp) N
+    have hcomp : τk.comp ι = ι := by
+      ext y
+      change τ (ι y) = ι y
+      rw [hιalg]; exact τ.commutes y
+    have hHH : (H.map ιp).map (WeierstrassCurve.Affine.Point.map τk) = H.map ιp := by
+      rw [AddSubgroup.map_map]
+      congr 1
+      ext P
+      change WeierstrassCurve.Affine.Point.map τk (WeierstrassCurve.Affine.Point.map ι P) = _
+      rw [WeierstrassCurve.Affine.Point.map_map, hcomp]
+    rw [hHH] at hnat
+    exact hnat.symm
+
+  have hdesc : ∀ H : AddSubgroup (E.baseChange Ω).toAffine.Point, IsAddCyclic H ∧ Nat.card H = N →
+      ∃ y : Ω, pΩ.IsRoot y ∧ algebraMap Ω M y = F (H.map ιp) := by
+    intro H hH
+    have hroot : (pΩ.map (algebraMap Ω M)).IsRoot (F (H.map ιp)) := hbij.mapsTo (hmapS H hH)
+    obtain ⟨y, hy⟩ := mem_range_of_fixed (F (H.map ιp)) pΩ hsep hroot (hfixed H)
+    refine ⟨y, ?_, hy⟩
+    rw [← hy, Polynomial.IsRoot.def, Polynomial.eval_map, Polynomial.eval₂_hom,
+      map_eq_zero_iff _ (algebraMap Ω M).injective] at hroot
+    exact hroot
+
+  let Θ₀ : {H : AddSubgroup (E.baseChange Ω).toAffine.Point // IsAddCyclic H ∧ Nat.card H = N} →
+      {y : Ω // pΩ.IsRoot y} := fun H => ⟨(hdesc H.1 H.2).choose, (hdesc H.1 H.2).choose_spec.1⟩
+  have hΘ₀ : ∀ H, algebraMap Ω M (Θ₀ H).1 = F (H.1.map ιp) := fun H => (hdesc H.1 H.2).choose_spec.2
+  have hinj : Function.Injective Θ₀ := by
+    intro H₁ H₂ h
+    have h' := congrArg (fun y : {y : Ω // pΩ.IsRoot y} => algebraMap Ω M y.1) h
+    simp only [hΘ₀] at h'
+    have := hbij.injOn (hmapS _ H₁.2) (hmapS _ H₂.2) h'
+    exact Subtype.ext (AddSubgroup.map_injective hιp this)
+  have hsurj : Function.Surjective Θ₀ := by
+    rintro ⟨y, hy⟩
+    have hyM : (pΩ.map (algebraMap Ω M)).IsRoot (algebraMap Ω M y) := by
+      rw [Polynomial.IsRoot.def, Polynomial.eval_map, Polynomial.eval₂_hom, hy.eq_zero, map_zero]
+    obtain ⟨H', hH', hFy⟩ := hbij.surjOn hyM
+    obtain ⟨hmap, hc, hcard⟩ := hcomapS H' hH'
+    refine ⟨⟨H'.comap ιp, hc, hcard⟩, Subtype.ext ((algebraMap Ω M).injective ?_)⟩
+    rw [hΘ₀]
+    change F ((H'.comap ιp).map ιp) = _
+    rw [hmap]
+    exact hFy
+  refine ⟨Equiv.ofBijective Θ₀ ⟨hinj, hsurj⟩, ?_⟩
+
+  intro σ H H' hH'
+  change (Θ₀ H').1 = σ (Θ₀ H).1
+  apply (algebraMap Ω M).injective
+
+  let σM : M ≃+* M := IsAlgClosure.equivOfEquiv M M (σ : Ω ≃+* Ω)
+  have hσM : ∀ y : Ω, σM (algebraMap Ω M y) = algebraMap Ω M (σ y) := fun y =>
+    IsAlgClosure.equivOfEquiv_algebraMap M M (σ : Ω ≃+* Ω) y
+  let σk : M ≃ₐ[k] M := AlgEquiv.ofRingEquiv (f := σM) fun c => by
+    rw [IsScalarTower.algebraMap_apply k Ω M, hσM, AlgEquiv.commutes]
+  have hnat := cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed E
+    (σk : M →ₐ[k] M) (H.1.map ιp) N
+  have hcomp : (σk : M →ₐ[k] M).comp ι = ι.comp (σ : Ω →ₐ[k] Ω) := by
+    ext y
+    exact hσM y
+  have hHH : (H.1.map ιp).map (WeierstrassCurve.Affine.Point.map (σk : M →ₐ[k] M)) =
+      H'.1.map ιp := by
+    rw [hH', AddSubgroup.map_map, AddSubgroup.map_map]
+    congr 1
+    ext P
+    change WeierstrassCurve.Affine.Point.map (σk : M →ₐ[k] M) (WeierstrassCurve.Affine.Point.map ι P)
+      = WeierstrassCurve.Affine.Point.map ι (WeierstrassCurve.Affine.Point.map (σ : Ω →ₐ[k] Ω) P)
+    rw [WeierstrassCurve.Affine.Point.map_map, WeierstrassCurve.Affine.Point.map_map, hcomp]
+  have e1 : F (H'.1.map ιp) = σk (F (H.1.map ιp)) := by rw [← hHH]; exact hnat
+  rw [hΘ₀ H', e1, ← hΘ₀ H]
+  exact hσM _
 
 end WeierstrassCurve
 

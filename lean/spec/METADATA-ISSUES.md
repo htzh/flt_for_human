@@ -254,6 +254,12 @@ for the next edit of their module.
   `ModularCurve.exists_phiIrreducible`, `ModularCurve.exists_phiIrreducible_of_finrank_eq` and
   `ModularCurve.phiIrreducible_all` (the `phiIrreducible` block's pin files, whose ported declarations
   the refactor renamed). They are the same class: a `Thm_` row for a node no port declaration carries.
+  **The five are an interface change, not porting debt** — their mathematics is in the port under the
+  refactored shapes (`PhiGen.phiIrreducible_of_splits`, `PhiGen.exists_phiIrreducible_evalSymm`,
+  `ModularPolynomialData.subsingleton`); the pin shape, the port shape and the porting recipe are
+  [../topics/TOPIC-interface-changes.md](../topics/TOPIC-interface-changes.md) **Entry 10**, with the
+  shelf consequence in [../CARRY-FORWARD.md](../CARRY-FORWARD.md) § *The `phiIrreducible` block*. A
+  planning read must treat these five as **ported**, not as a column to price.
 - **symptom**: `frontier.py --selfcheck` fails its "source tier covered by name tier" line with these
   ten, and `frontier.py`'s source tier — which is a **ported** tier — therefore counts ten unported
   nodes as ported.

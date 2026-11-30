@@ -29,6 +29,8 @@ spec-pin: Theorems/Thm_AutomorphicForm_eq_of_isCuspConstituent_of_cuspConstituen
 spec-pin: P2M/Sol/S_AutomorphicForm_eq_of_isCuspConstituent_of_cuspConstituentMeets_of_coversModCentre.lean
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_exists_isCuspConstituent_forall_mem_iff_toCuspSubcarrier_mem_of_isIrreducibleCuspSubrep.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_isCuspConstituent_forall_mem_iff_toCuspSubcarrier_mem_of_isIrreducibleCuspSubrep.lean
+  spec-pin: Theorems/Thm_AutomorphicForm_exists_finset_isCuspConstituent_le_iSup_of_cuspConstituentMeets.lean
+  spec-pin: P2M/Sol/S_AutomorphicForm_exists_finset_isCuspConstituent_le_iSup_of_cuspConstituentMeets.lean
 -/
 
 import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
@@ -485,6 +487,7 @@ theorem cuspKFiniteSubmodule_le_cuspKFiniteSubmodule_fdPins
   exact ⟨⟨isAutomorphicFnAt_of_isFundamentalDomain_of_isAutomorphicFnAt_of_coversModCentre F c u d₁ d₂ T
       hd hcov α β hΦ₀.pos Φ₀ hΦ₀.subset hΦ₀.isFundamentalDomain ξ _ h.1.1, h.1.2⟩, h.2⟩
 
+
 end SubrepRealization
 
 -- AutomorphicForm.CuspidalSpectrum.exists_isCuspConstituent_forall_mem_iff_toCuspSubcarrier_mem_of_isIrreducibleCuspSubrep
@@ -647,3 +650,40 @@ theorem AutomorphicForm.CuspidalSpectrum.exists_isCuspConstituent_forall_mem_iff
     rw [hψy]
     exact hyY.1.1
   exact ⟨V, ⟨hsub, hne, hmin⟩, hmem⟩
+
+-- A cusp constituent is bounded by the `iSup` of the finite set of constituents that meet it.
+-- `hN : N ≠ ⊥` is the pin's own binder and its proof does not reference it; the statement is the
+-- pin's, so the linter is silenced at this declaration only.
+set_option linter.unusedVariables false in
+theorem AutomorphicForm.exists_finset_isCuspConstituent_le_iSup_of_cuspConstituentMeets
+    (F : Type) [Field F] [NumberField F] (c u d₁ d₂ : ℝ) (T : Finset (AdelicGL2 (𝓞 F) F))
+    (hd : d₁ < d₂) (hcov : CoversModCentre F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂))
+    (ξ : (productionPinsOf F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂)
+        (fun N => levelOne (𝓞 F) F N ⊓ finiteAdelicGL2Subgroup F) (fun v => heckeGen (𝓞 F) F v)
+        (adelicBox F)).Z →* ℂˣ)
+    (N : Ideal (𝓞 F)) (hN : N ≠ ⊥) (S : Finset (HeightOneSpectrum (𝓞 F)))
+    (Ψ : HeckeEigensystem F ℂ) :
+    ∃ 𝒱 : Finset (Submodule ℂ (AdelicGL2 (𝓞 F) F → ℂ)),
+      (∀ W ∈ 𝒱, IsCuspConstituent F (productionPinsOf F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂)
+            (fun N => levelOne (𝓞 F) F N ⊓ finiteAdelicGL2Subgroup F) (fun v => heckeGen (𝓞 F) F v)
+            (adelicBox F)) ξ W) ∧
+      ∀ V : Submodule ℂ (AdelicGL2 (𝓞 F) F → ℂ),
+        IsCuspConstituent F (productionPinsOf F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂)
+            (fun N => levelOne (𝓞 F) F N ⊓ finiteAdelicGL2Subgroup F) (fun v => heckeGen (𝓞 F) F v)
+            (adelicBox F)) ξ V →
+        CuspConstituentMeets F (productionPinsOf F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂)
+            (fun N => levelOne (𝓞 F) F N ⊓ finiteAdelicGL2Subgroup F) (fun v => heckeGen (𝓞 F) F v)
+            (adelicBox F)) ξ N S Ψ V →
+          V ≤ ⨆ W ∈ 𝒱, W := by
+  classical
+  have hsub : Set.Subsingleton {V : Submodule ℂ (AdelicGL2 (𝓞 F) F → ℂ) |
+      IsCuspConstituent F (productionPinsOf F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂)
+        (fun N => levelOne (𝓞 F) F N ⊓ finiteAdelicGL2Subgroup F) (fun v => heckeGen (𝓞 F) F v)
+        (adelicBox F)) ξ V ∧ CuspConstituentMeets F (productionPinsOf F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂)
+        (fun N => levelOne (𝓞 F) F N ⊓ finiteAdelicGL2Subgroup F) (fun v => heckeGen (𝓞 F) F v)
+        (adelicBox F)) ξ N S Ψ V} :=
+    fun _ h₁ _ h₂ => AutomorphicForm.eq_of_isCuspConstituent_of_cuspConstituentMeets_of_coversModCentre
+      F c u d₁ d₂ T hd hcov ξ N S Ψ _ _ h₁.1 h₂.1 h₁.2 h₂.2
+  refine ⟨hsub.finite.toFinset, fun W hW => ((Set.Finite.mem_toFinset hsub.finite).mp hW).1, fun V hV hM => ?_⟩
+  have hVmem : V ∈ hsub.finite.toFinset := (Set.Finite.mem_toFinset hsub.finite).mpr ⟨hV, hM⟩
+  exact le_iSup₂_of_le V hVmem le_rfl

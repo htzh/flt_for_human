@@ -112,6 +112,18 @@
     same proof without the message).  Three `omit [… ] in` lines drop section variables the pin's
     `variable` block auto-includes and the new helpers do not use.
 
+  **Promotion (SET-AF124).**  Five of the pin's `Def_TateCurve_QShift` head declarations —
+  `norm_mul_growthBound_lt_one`, `summable_norm_a₄Series`, `summable_norm_a₆Series`,
+  `summable_norm_xSeries`, `summable_norm_ySeries` — were `private` here (AF106 proved them as
+  helpers of the `q`-series rows) and are now **public at the pin's names**, so that
+  `TateCurve/QShift.lean` imports them instead of restating them: the pin states the same five in
+  `Definitions/Def_TateCurve_QShift.lean`, which is now a `spec-pin:` source of this module, and the
+  checker reports each of them `ok` against one of the `S_` files the pin repeats them in
+  (**23 ok / 0 mismatch / 0 missing** after the promotion).  No statement moved; only the `private`
+  flag and the wire.  The pin's two other head rows, `nodal_xfun_yfun'` and `defectCoeff_zero'`, are
+  this module's `nodal_xfun_yfun` and `defectCoeff_zero` at stronger hypotheses and stay single-homed
+  there — `QShift.lean` uses those, and its header records the drop.
+
   spec-pin: P2M/Sol/S_TateCurve_tsum_succ_prod_eq_tsum_divisors.lean
   spec-pin: P2M/Sol/S_TateCurve_exists_zpow_mul_mem_annulus.lean
   spec-pin: P2M/Sol/S_TateCurve_nodal_xfun_yfun.lean
@@ -144,6 +156,7 @@ spec-pin: Theorems/Thm_TateCurve_pointY_qExpansion.lean
 spec-pin: P2M/Sol/S_TateCurve_pointY_qExpansion.lean
 spec-pin: Theorems/Thm_TateCurve_defect_qExpansion.lean
 spec-pin: P2M/Sol/S_TateCurve_defect_qExpansion.lean
+spec-pin: Definitions/Def_TateCurve_QShift.lean
 spec-pin: Theorems/Thm_TateCurve_defectCoeff_zero.lean
 spec-pin: P2M/Sol/S_TateCurve_defectCoeff_zero.lean
 spec-pin: Theorems/Thm_TateCurve_equation_of_defectCoeff_eq_zero.lean
@@ -1012,7 +1025,7 @@ variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [Complete
 variable {q u : K}
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
-private theorem norm_mul_growthBound_lt_one (hq : ‖q‖₊ < 1) (hqu : ‖q * u‖₊ < 1)
+theorem norm_mul_growthBound_lt_one (hq : ‖q‖₊ < 1) (hqu : ‖q * u‖₊ < 1)
     (hqu' : ‖q * u⁻¹‖₊ < 1) : ‖q‖ * growthBound u < 1 := by
   have h1 : ‖q‖ * ‖u‖ < 1 := by
     have h : ‖q * u‖ < 1 := hqu
@@ -1232,7 +1245,7 @@ private theorem coeffSum_qExpansion (c : ℕ → ℕ) (hq : ‖q‖₊ < 1) :
   exact hengine
 
 omit [CompleteSpace K] in
-private theorem summable_norm_a₄Series (hq : ‖q‖₊ < 1) :
+theorem summable_norm_a₄Series (hq : ‖q‖₊ < 1) :
     Summable fun N => ‖a₄Coeff (K := K) N * q ^ N‖ := by
   refine summable_norm_qSeries (B := 1) (C := 1) zero_le_one (fun N => ?_)
     (by rw [mul_one]; exact_mod_cast hq)
@@ -1240,7 +1253,7 @@ private theorem summable_norm_a₄Series (hq : ‖q‖₊ < 1) :
   exact norm_a₄Coeff_le N
 
 omit [CompleteSpace K] in
-private theorem summable_norm_a₆Series (hq : ‖q‖₊ < 1) :
+theorem summable_norm_a₆Series (hq : ‖q‖₊ < 1) :
     Summable fun N => ‖a₆Coeff (K := K) N * q ^ N‖ := by
   refine summable_norm_qSeries (B := 1) (C := 1) zero_le_one (fun N => ?_)
     (by rw [mul_one]; exact_mod_cast hq)
@@ -1250,13 +1263,13 @@ private theorem summable_norm_a₆Series (hq : ‖q‖₊ < 1) :
 variable {u : K}
 
 omit [CompleteSpace K] in
-private theorem summable_norm_xSeries (hq : ‖q‖₊ < 1) (hqu : ‖q * u‖₊ < 1) (hqu' : ‖q * u⁻¹‖₊ < 1) :
+theorem summable_norm_xSeries (hq : ‖q‖₊ < 1) (hqu : ‖q * u‖₊ < 1) (hqu' : ‖q * u⁻¹‖₊ < 1) :
     Summable fun N => ‖xCoeffFull u N * q ^ N‖ :=
   summable_norm_qSeries (growthBound_nonneg u) (norm_xCoeffFull_le u)
     (norm_mul_growthBound_lt_one hq hqu hqu')
 
 omit [CompleteSpace K] in
-private theorem summable_norm_ySeries (hq : ‖q‖₊ < 1) (hqu : ‖q * u‖₊ < 1) (hqu' : ‖q * u⁻¹‖₊ < 1) :
+theorem summable_norm_ySeries (hq : ‖q‖₊ < 1) (hqu : ‖q * u‖₊ < 1) (hqu' : ‖q * u⁻¹‖₊ < 1) :
     Summable fun N => ‖yCoeffFull u N * q ^ N‖ :=
   summable_norm_qSeries (growthBound_nonneg u) (norm_yCoeffFull_le u)
     (norm_mul_growthBound_lt_one hq hqu hqu')

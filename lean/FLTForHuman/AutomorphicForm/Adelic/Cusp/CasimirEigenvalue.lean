@@ -46,6 +46,8 @@ spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_forall_isArchS
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent_of_forall_isReal.lean
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent_of_exists_isComplex.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent_of_exists_isComplex.lean
+  spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent.lean
+  spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent.lean
 -/
 
 import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
@@ -351,6 +353,7 @@ private noncomputable def archCutComplex (K : Type) [Field K] [NumberField K] (w
   translate_arch := translate_arch
   conv_arch := conv_arch
 
+
 end AutomorphicForm.CasimirCut
 
 -- AutomorphicForm.CuspidalConstituent.exists_forall_isArchSmoothAtComplex_and_archCasimirAtComplex_eq_smul_of_isCuspConstituent
@@ -559,3 +562,34 @@ theorem AutomorphicForm.CuspidalConstituent.exists_forall_isArchSmoothAt_and_arc
   refine ⟨lam, fun x hx => ?_⟩
   have hxc : x ∈ AutomorphicForm.CasimirCut.ArchCut.cut A V lam := by rw [hcut]; exact hx
   exact hxc.2
+
+-- The general form of this module's two `exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_…`
+-- rows: the two variants (`_of_forall_isReal`, `_of_exists_isComplex`) are its two cases.
+theorem AutomorphicForm.CuspidalConstituent.exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent
+    (K : Type) [Field K] [NumberField K]
+    (c u d₁ d₂ : ℝ) (T : Finset (AdelicGL2 (𝓞 K) K))
+    (hc : 0 < c) (hd₁ : 0 < d₁) (hd : d₁ < d₂)
+    (hcov : CoversModCentre K (⋃ x ∈ T, (· * x) '' centreCutSiegelSet K c u d₁ d₂))
+    (ξ : (productionPinsOf K (⋃ x ∈ T, (· * x) '' centreCutSiegelSet K c u d₁ d₂)
+        (fun N => levelOne (𝓞 K) K N ⊓ finiteAdelicGL2Subgroup K) (fun v => heckeGen (𝓞 K) K v)
+        (adelicBox K)).Z →* ℂˣ)
+    (V : Submodule ℂ (AdelicGL2 (𝓞 K) K → ℂ))
+    (hV : IsCuspConstituent K (productionPinsOf K (⋃ x ∈ T, (· * x) '' centreCutSiegelSet K c u d₁ d₂)
+        (fun N => levelOne (𝓞 K) K N ⊓ finiteAdelicGL2Subgroup K) (fun v => heckeGen (𝓞 K) K v)
+        (adelicBox K)) ξ V)
+    (N : Ideal (𝓞 K)) (hN : N ≠ ⊥) (tys : AutomorphicForm.ArchTypeFamily K)
+    (hX : V ⊓ levelInvariantSubmodule K (productionPinsOf K (⋃ x ∈ T, (· * x) '' centreCutSiegelSet K c u d₁ d₂)
+        (fun N => levelOne (𝓞 K) K N ⊓ finiteAdelicGL2Subgroup K) (fun v => heckeGen (𝓞 K) K v)
+        (adelicBox K)) N ⊓ archCutSubmodule K tys ≠ ⊥)
+    (w : InfinitePlace K) (hw : w.IsReal) :
+    ∃ lam : ℂ, ∀ x ∈ V, IsArchSmoothAt hw x ∧ (∀ d : ArchDir, Continuous (archDerivAt hw d x)) ∧
+      (∀ d d' : ArchDir, Continuous (archDerivAt hw d (archDerivAt hw d' x))) ∧ archCasimirAt hw x = lam • x := by
+  by_cases hreal : ∀ v : InfinitePlace K, v.IsReal
+  · exact AutomorphicForm.CuspidalConstituent.exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent_of_forall_isReal
+      K c u d₁ d₂ T hc hd₁ hd hcov ξ V hV N hN tys hX hreal w hw
+  · have hcx : ∃ v : InfinitePlace K, v.IsComplex := by
+      push Not at hreal
+      obtain ⟨v, hv⟩ := hreal
+      exact ⟨v, InfinitePlace.not_isReal_iff_isComplex.1 hv⟩
+    exact AutomorphicForm.CuspidalConstituent.exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent_of_exists_isComplex
+      K c u d₁ d₂ T hc hd₁ hd hcov ξ V hV N hN tys hX hcx w hw
