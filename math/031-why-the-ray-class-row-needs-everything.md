@@ -799,7 +799,7 @@ Three corrections to §1–§12 follow from this proof and are part of its conte
    under which the *clipped* dual satisfies the functional equation, i.e. under which the *strong pair*
    exists. The pair is a valid route to entireness; it is not the only one, and the split (D)–(E) is the
    pin's and needs no case split.
-2. **The `S = \emptyset` case is not a branch**, it is the third case of 13.6: the polar residue is
+2. **The $`S = \emptyset`$ case is not a branch**, it is the third case of 13.6: the polar residue is
    a class-character sum, so it vanishes. The port's `ClassGroupBranch` proves this same cancellation
    from the other side, which is why the two routes agree.
 3. **The unit modulus is one instance**, not a third development: (13.4) makes the primal θ
