@@ -7881,3 +7881,41 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   chained set's preamble. Do not "fix" it by adding a copy of the sibling's declarations or by
   reordering one's own proof — the dependency is real and will be there once the sibling lands.
 - **seen**: 2026-11-30, SET-AF127 orders B and C.
+
+## FR-0377 [tool, graph] — a same-last-name twin in another namespace reads as *ported*, and the column it hides is 3,778 lines
+
+- **where**: SET-AF128 order B, row `ModularForm.exists_basis_gamma1_qCoeff_mem_range_ratCast`
+  (`ModularForms/WeightOne/ModularFormIntegralBasis.lean`).
+- **symptom**: `frontier.py` and the shelf priced the six `Γ`-rows as "small rows, no gate"; the
+  first proof attempt found that the row's two premises exist in the port **only as `CuspForm` twins**
+  (`CuspForm.exists_basis_gamma1_qCoeff_mem_adjoin_exp`, `…_algEquiv_apply`), and the cuspidal
+  statement is *strictly narrower*, so it does not discharge the modular one. Behind that single
+  premise sits the pin's parallel `ModularForm` column: 6 nodes / 3,778 pin lines, all absent.
+- **cause**: `frontier.py` resolves a premise by **last name** with namespaces stripped, so
+  `CuspForm.X` satisfies `ModularForm.X`. Nothing in `--ready`, `needed`, `--port` or the silo can see
+  a node whose *only* path is a twin. `premcheck.py`'s statement comparison is the only instrument that
+  separates them, and only if it is run on the cluster's premises, not on one row's.
+- **cure**: run `tmp/af11*/premcheck.py` over a cluster's premises before pricing it, and read a
+  `SHADOW` line as "a twin exists; the twin is not the theorem". Recorded in the column's map
+  (`topics/deligneSerre/TOPIC-remainder-top-down.md` §8.8) and in the set's record.
+- **measured cost**: the set was re-scoped mid-flight from 3 rows to 5 column nodes (6,000 → 7,200 pin
+  lines); the six rows themselves are the cheap part once the column exists (the two columns are one
+  text modulo the namespace and the `IsZeroAtImInfty ↔ IsBoundedAtImInfty` boundary).
+- **seen**: 2026-11-30, SET-AF128 order B → D1.
+
+## FR-0378 [structure] — a public re-host of the port's own `private` prelude has no pin wire, so it is tier-3 by construction
+
+- **where**: SET-AF128, `ModularForms/WeightOne/WeightLoweringPrelude.lean`.
+- **symptom**: five `ModularForm` nodes each need ≈260 lines of the port's `WLightS11` prelude, which
+  the port keeps `private` in `Gamma1Basis.lean` (and a `private` declaration is not importable). The
+  natural fix is one public home — but that home is not a transcription of any pin file, and giving it
+  its predecessors' wires produced `28 ok / 22 mismatch / 1 missing`, every mismatch a section-variable
+  spelling difference.
+- **cause**: `check_port` diffs a module's declarations against the files its header names; a module
+  whose content is *lifted from the port itself* has no such file. The marker table is not the answer
+  either (`own:` rows would have to be invented for 22 declarations to make a diff disappear).
+- **cure**: register it tier-3 — no `spec-pin:` lines, the reason in the header, its declarations
+  checked where they *are* pin rows (inside the module that uses them), and the cuspidal `private`
+  copies left untouched. This is the playbook's registered shape (§4 tier 3) applied to a shared
+  *prelude* rather than to a legacy module; it needed no tool change.
+- **seen**: 2026-11-30, SET-AF128 D1.

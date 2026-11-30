@@ -2,7 +2,8 @@
 
 **Status: a map, read from the root down (2026-11-30).** The column has been cut bottom-up off the
 ready shelf for eight sets; the shelf is now nearly empty (4 ready rows, 4 in the leaf block, 6
-withheld) and the *demand* is 89 rows. This note turns the view around: it starts at
+withheld) and the *demand* is 89 rows — which, once the definition layer and the keystone body behind
+it are counted, is **106 theorem nodes + 719 declarations / 73,449 pin lines** (§0a). This note turns the view around: it starts at
 `DeligneSerre.exists_galoisRep_of_weightOne_qCoeff_hecke_eigen` and asks, at each step down, which
 premises are missing — so that the answer is a short list of mathematical *gaps*, not a ranked
 shelf. Companions: [../PORTING-DeligneSerre.md](../PORTING-DeligneSerre.md) §2/§7 (the frontier and
@@ -54,6 +55,44 @@ By namespace (`needed_by_namespace`):
 `ModularCurve` alone is 78 % of it; with `NumberField` and `DeligneSerre` it is 90 %. The interesting
 question is not *that* but *why*, and the answer is a proof, not a bookkeeping fact: §3.
 
+## 0a. The bottom line
+
+`needed` prices theorem nodes only, and (§4a) three layers sit outside it. Adding them up:
+
+| layer | how it is read | nodes / declarations | pin lines |
+|---|---|---:|---:|
+| theorem nodes in the pruned cone — "the 89" | `frontier.py --ds` | 89 | 49,487 |
+| theorem nodes **outside** the cone, reachable only through a `Definitions` import | the rows' `Definitions` closure, walked through the `Thm_` files it imports | 17 | 22,049 |
+| theorem nodes outside the cone, reachable only through a **same-last-name twin** in another namespace (§8.8) | `premcheck.py` on the row's premises, then the twin's own premises | 6 | 3,778 |
+| declarations the port does not have, over the whole 146-file `Definitions` closure (41,176 pin lines) | absent by last name, span from `statement_db` | 719 | 1,913 |
+| **total** | | **112 nodes + 719 decls** | **77,227** |
+
+Read the columns: 1,913 is the *code* size of the missing definitions (of the 719, 337 are theorems
+and 240 lemmas — mostly one-to-five-line lemmas inside `Def_*.lean`, so the definition layer is wide
+and thin; 23 of the 719 are the `Def_Compat_Mathlib430` shims, which are drift work rather than port
+work, §8.4, and renames across the mathlib line inflate the count a little); 22,049
+is proof mass, 49,487 is the ladder of §2, and the third block is the `ModularForm` twin column (§2,
+G8): 3,778 lines of theorem proofs that the port reads as *ported* because it holds the `CuspForm`
+twins under the same last names. So **the frontier's figure is 64 % of the real one**, and the missing
+third is two clusters — the four `XMult`-gated rows (22,049 lines, 442 of the 719 declarations) and the
+twin column (3,778 lines, six nodes).
+
+Two contingencies, not included above:
+
+| branch | delta | what it is |
+|---|---:|---|
+| the prune honoured along the *modular* supply | +9 nodes / +3,228 | the `ComplexPlaceDictionary` half (§5), which the rewired proofs would need |
+| the prune retired | +170 nodes / +85,441 | the whole `R_DS` subject; total 276 nodes / 156,977 lines |
+
+At the playbook's 1,300–1,600 silo per order, 73,449 raw lines is **≈49 orders**; the net line count is
+lower (the raw → net gap measured on earlier sets is 18 % and larger where a set reuses a promoted
+engine), so a realistic dispatch budget is **35–45 orders**, not the 33 the bare 49,487 suggests.
+
+One residual is not priced anywhere in the table: the pin's `P2M.Util` hub, which every `S_` file
+imports and which imports the whole keystone development. Every closure in this note refuses to enter
+it (§8.7), because counting it would attribute all 22,049 lines to every row; whether a given proof
+*uses* it is a per-row reading, not a graph measurement.
+
 ## 1. The head, and the spine under it
 
 The target is a **291-line wrapper over seven premises**, two of them ported:
@@ -102,7 +141,7 @@ row's `Definitions` closure** (§8.2: an over-count).
 | **G5** reduction mod `ℓ` | 7 | 3,133 | 7/0/0 | `FrobeniusModL` 33/39, `ValuationSubring_ReduceAt` 23/23, `FreyPackage_GaloisRep` 3/3 |
 | **G6** `X_H` `q`-expansion function field | 30 | 20,973 | 30/0/0 | `XH` 5/25, `QAdicPlaceMod` 33/33, `DivisorPushPull` 2/71 |
 | **G7** Tate slots / canonical model | 8 | 6,305 | 6/2/0 | `TateSlots`, `PhiGen` … all ported; **`TateCurve_XMult*` 269** on 2 of the 8 |
-| **G8** integrality / Fricke (`X1`) | 6 | 1,761 | 5/1/0 | none of its own (`AbelJacobiCard` by import only, §8.2) |
+| **G8** integrality / Fricke (`X1`) | 6 | 1,761 | 5/1/0 | none of its own (`AbelJacobiCard` by import only, §8.2) — but **six theorem nodes / 3,778 lines** of the `ModularForm` twin column (§8.8) |
 | **G9** Tate curve | 3 | 734 | 1/0/2 | **`TateCurve_XMult*` 269** on 2 of the 3 |
 | **G10** Weierstrass canonical model | 2 | 1,035 | 2/0/0 | `Compat_Mathlib430` 23/44 (a vendored mathlib shim, §8.4) |
 | **G11** prunable contact | 5 | 940 | 4/1/0 | none |
@@ -152,7 +191,20 @@ What each gap *is*, in one line of mathematics and one of bookkeeping:
   `toricPoint_add_nonToricPoint_of_charZero`, 1,623 silo together — carry the 269-declaration gate
   (§4).
 - **G8 — integrality / Fricke.** `Γ₀`-level `q`-expansion integrality and Fricke slashes; six small
-  rows on ported engines, no definition gap.
+  rows, no definition gap — and **the heaviest theorem-node gate outside `XMult`**: the chain's bottom
+  row stands on `ModularForm.exists_basis_gamma1_qCoeff_mem_range_ratCast`, whose two premises the port
+  holds only as `CuspForm` twins, so the six nodes of the pin's parallel **`ModularForm` column**
+  (3,778 pin lines: `mul_E4_pow_mul_E6_pow_eq_iff` 424, `span_frickeRational_E4_pow_E6_pow_eq_top`
+  1,524, `exists_basis_gamma1_qCoeff_mem_adjoin_exp{,_of_even}` 448 + 128,
+  `exists_gamma1_qCoeff_eq_algEquiv_apply{,_of_even}` 341 + 913) must be ported before any of the six
+  rows can be transcribed. They are mechanical twins of the ported cuspidal files (≈2,850 port lines
+  whose deltas are `IsZeroAtImInfty ↔ IsBoundedAtImInfty` and the `CuspForm.→ModularForm.` renames) —
+  transcription, not mathematics, but six nodes of it, and invisible to every instrument the shelf is
+  read with (§8.8). Measured order (each node is the next one's premise):
+  `mul_E4_pow_mul_E6_pow_eq_iff` → `span_frickeRational_E4_pow_E6_pow_eq_top` →
+  `exists_basis_gamma1_qCoeff_mem_adjoin_exp_of_even` → `…_adjoin_exp` →
+  `exists_gamma1_qCoeff_eq_algEquiv_apply_of_even` → `…_algEquiv_apply`; the G8 chain's bottom row then
+  consumes the last two.
 - **G9 — the Tate curve.** Three rows, 734 silo, and the heaviest gate in the whole remainder (§4).
 - **G10 — the Weierstrass canonical model.** Two 500-line rows stating that an elliptic curve with
   the `j`-invariant of a transcendental `j(q)` is isomorphic (up to twist / `n`-division) to the
@@ -313,7 +365,8 @@ by graph geometry.
 - **19 rows (10,385 silo) have no absent `Definitions` declaration anywhere in their closure** — all
   of G2 (7), G7's gap-free five, four of G1's six, one row each of G8 (628), G10 (590) and G9
   (`equation_pointX_pointY`, 16) — they can be written against the tree as it stands, statement and
-  proof.
+  proof. **Except G8**: "no definition gap" is not "no gate", and G8's six rows sit on the twin column
+  of §8.8. The other eighteen are as priced.
 - **The four `AlgebraicCurve`/`Pic0` rows of G11 cost 940 silo together** and are the cheapest gap
   in the note after G2 — but three of the six withheld rows live there (§5).
 - Nothing in the remainder is *unstatable*: measured over the pin's `Definitions` closure, every one
@@ -328,8 +381,9 @@ DAG (not the shelf) puts them in this order:
 |---|---|---:|---:|---|
 | **A — the automorphic spine** | G6 → G5 → G4 → G3 → G2's other five → the head | 56 | 32,786 | G6 first: it is the base of every other gap in the branch |
 | **B — the analytic tail** | G1 → the two G2 consumers (`isIrreducible…` 478, `natCard_range…` 283) | 8 | 5,270 | nothing: independent of branch A, and it is what makes the head *unconditional* rather than merely residual |
-| **C — the satellites** | G8, G10, G12, G11, G7's low half, `equation_pointX_pointY` | 21 | 9,090 | nothing; G11 is the prune's (§5) |
+| **C — the satellites** | G8, G10, G12, G11, G7's low half, `equation_pointX_pointY` | 21 | 9,090 | nothing on the *Definitions* side; G8 additionally needs the `ModularForm` twin column (6 nodes / 3,778, §8.8); G11 is the prune's (§5) |
 | — | G7+G9 behind `XMult` | 4 | 2,341 | **decision**: the 269-declaration column, or defer — and it is **not** priced by the silo: §4a adds 16,642 definition lines and 17 out-of-cone nodes / 22,049 lines |
+| — | G8 behind the `ModularForm` twin column | 6 | 1,761 | **not a decision**: port the column (6 nodes / 3,778 lines, §8.8) — mechanical twins, and the six G8 rows are then small |
 | | **total** | **89** | **49,487** | |
 
 The two decisions of §4 and §5 are the only items here that are not work: the `XMult` column (4 rows,
@@ -338,8 +392,9 @@ which 1,427 sit in branch A: `moduleFinite_padicInt_tateModule_jOne` 283,
 `moduleFinite_and_free_padicInt_tateModule_jH` 327 and the 817-line period-lattice quotient row).
 Everything else is transcription and proof.
 
-At the playbook's 1,300–1,600 silo per order (§5 of the scoping note) the remainder is **≈33 orders**,
-of which ~14 are G6 and ~4 are G7. Two manager-level moves are worth taking before any of them is cut:
+At the playbook's 1,300–1,600 silo per order (§5 of the scoping note) the remainder is **≈33 orders**
+plus the two columns that the silo does not price — the `XMult` one (§4a) and the `ModularForm` twin
+column (§8.8), each a set of its own — of which ~14 are G6 and ~4 are G7. Two manager-level moves are worth taking before any of them is cut:
 
 1. **Home the definition layer as one definition-wave order.** Outside the `XMult` block and the
    `Compat` shim the whole remainder's definition layer is **277 absent declarations over 19 pin
@@ -383,7 +438,33 @@ of which ~14 are G6 and ~4 are G7. Two manager-level moves are worth taking befo
    engine is cheap; the row that is 283 silo *citing a pruned premise* is not, whatever its size
    (§5). `--ready` now withholds such rows (`ready_rank.withheld`, 6 here) — quote that block next to
    the shelf.
-7. **The graph is definition-blind.** A theorem node reached only through a `Definitions` import has
+7. **The name tier is namespace-blind, so a twin in another namespace reads as ported.** `frontier.py`
+   resolves a premise by *last name*; `CuspForm.exists_basis_gamma1_qCoeff_mem_range_ratCast` (ported,
+   `ModularForms/WeightOne/Gamma1IntegralBasis.lean`) therefore satisfies
+   `ModularForm.exists_basis_gamma1_qCoeff_mem_range_ratCast` (unported) — and the cuspidal statement is
+   *strictly narrower*, so it does not discharge it. The pin keeps a **parallel `ModularForm` column**
+   of six nodes / 3,778 lines behind that one premise, and it is invisible in `--ready`, in `needed`, in
+   `--port` and in the shelf's silo: G8 read as "six small rows, no gate" for three sets. The only
+   instrument that sees it is `tmp/af11*/premcheck.py`'s statement comparison, and only if it is run.
+   So: **run `premcheck` on a cluster's premises before pricing it, not only on a single row's**, and
+   read a `SHADOW` line as "a twin exists; the twin is not the theorem".
+
+   **What "twin" means here, precisely**: the two columns are the *same proof scheme over two different
+   carriers*, not one theorem twice. `CuspForm (Γ₁ N) k` is a submodule of
+   `ModularForm (Γ₁ N) k`, and the two rows are `∃ b : Basis (Fin n) ℂ (CuspForm …), …` versus
+   `∃ b : Basis (Fin n) ℂ (ModularForm …), …`: a basis of the subspace versus a basis of the space.
+   Neither follows from the other without `M_k = S_k ⊕ E_k`, which mathlib does not have and the pin
+   does not use — it proves the scheme twice instead (the port's `mem_span_ratForms` pair differs by
+   the carrier and nothing else). So porting both is porting **two theorems**, and the rule "math is
+   ported once" bites on the **engine**: the shared `WLightS11` prelude (`Idx`, `vm`, `cw`, `gen`,
+   `Tw`, `𝕄`, `fricke_eq`, `sigmaTransport`) is written once, publicly, and both columns import it.
+   The duplicate *proof text* of the two columns is the pin's design, not a port choice; a generic
+   `Submodule`-parameterized version of the `mem_span_ratForms`/`main` blocks is possible in principle
+   and is not worth it now (different consumers, and a large interface to invent). The same check is what
+   found `FrobeniusDensity.tailSum_le` (branch B) — there the port's twin is `private` and its
+   statement differs only in binders, so the row is a `private` re-derivation, not a node.
+
+8. **The graph is definition-blind.** A theorem node reached only through a `Definitions` import has
    no citation edge from the target, so it is not in the cone at all — `needed` cannot count it, the
    avoided set does not carry it, and `--port` on its consumer cannot forecast it. Measured
    consequence: the 17 nodes / 22,049 lines behind G7/G9's `XMult` rows (§4a), and the fact that two
@@ -404,7 +485,13 @@ python3 ds_prunable.py                       # R_DS and its payout
 python3 frontier.py --target <row> --one-hop --top 0
 # 4. the definition gate: for one row, the pin Definitions modules its statement/proof name
 python3 explore.py <row> --full              # statement, premises, and the Def_ modules it uses
+# 5. the node gate the graph cannot see (§8.8): premise by *statement*, not by last name
+cd ../lean && python3 tmp/af11*/premcheck.py <row> [<row> …]   # ported / SHADOW / PRIVATE-ONLY / MISSING
 ```
+
+`premcheck` is the only instrument that separates a ported premise from a *twin in another namespace*
+(§8.8) and from a `private` copy that cannot be imported; its `SHADOW`/`PRIVATE-ONLY` lines are the
+gates this note's §2 table now carries. Run it per **cluster**, not per row.
 
 The grouping of §2 is a reading of `sd`/`pd` (the docs shard's statement/proof definition modules)
 plus the row's name; it is a first cut, and a reviewer who disagrees with it is the authority. What
