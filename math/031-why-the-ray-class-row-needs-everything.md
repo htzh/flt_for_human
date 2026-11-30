@@ -535,7 +535,7 @@ $`P_S(x) = \prod_{v\in S} (v x)`$; $`w_S(x) = \chi_{\mathrm{id}}((x)\mathfrak a^
 
 **The scale.** $`c = c(\mathfrak a)`$, fixed by
 
-$$ c^{-n} \\;=\\; |d|\\,N\\mathfrak f\\,N\\mathfrak a^{2}\\,2^{-2r_2}; \\tag{13.1} $$
+$$ c^{-n} \\;=\\; |d|\\,N\\mathfrak f\\,N\\mathfrak a^{2}\\,2^{-2r_2}; \\qquad\\text{(13.1)} $$
 
 **The primal θ and kernel.**
 
@@ -554,7 +554,7 @@ $$ \\Theta^{\ast}(t,u) = \\sum_{z\\in(\\mathfrak f\\mathfrak a)^{\ast}} g_{\\mat
 **The inversion's constant.**
 
 $$ \\varepsilon \\;=\\; w_S(x_0)\\,(-i)^{|S|}\\,c^{-n/2-|S|}\\,\\mathrm{covol}(\\mathfrak f\\mathfrak a)^{-1}
-     \\;\\ne\\; 0, \\tag{13.2} $$
+     \\;\\ne\\; 0, \\qquad\\text{(13.2)} $$
 
 That is, $`c^{-(n+2|S|)/2}`$, not $`c^{-(n+|S|)/2}`$: the transform of the polynomial weight contributes
 one $`c^{-1}`$ per place of $`S`$. The atom's $`c^{-(ns+|S|)/2}`$ later cancels the $`|S|/2`$ of it
@@ -564,14 +564,14 @@ Two identities of the coordinate system are used throughout, both elementary fro
 $`\tau_w(1/t,u) = \tau_w(t,-u)^{-1}`$ and $`\prod_w\tau_w^{\mathrm{mult}\,w} = t^n`$:
 
 $$ \\omega_S(\\tau(1/t,u)) = \\omega_S(\\tau(t,-u))^{-1},\\qquad
-   \\omega_S(\\tau(t,-u))^{2} = \\prod_{v\\in S}\\tau_v(t,-u) . \\tag{13.3} $$
+   \\omega_S(\\tau(t,-u))^{2} = \\prod_{v\\in S}\\tau_v(t,-u) . \\qquad\\text{(13.3)} $$
 
 ### 13.2 Lemma A (pointwise inversion)
 
 For every $`t \gt 0`$ and every shape $`u`$,
 
 $$ \\Theta(1/t,-u) \\;=\\; \\varepsilon\\, t^{n/2}\\,
-   \\Big(\\prod_{v\\in S}\\tau_v(t,u)\\Big)\\, \\Theta^{\ast}(t,u). \\tag{A} $$
+   \\Big(\\prod_{v\\in S}\\tau_v(t,u)\\Big)\\, \\Theta^{\ast}(t,u). \\qquad\\text{(A)} $$
 
 *Proof.* For $`\mathfrak f \ne \top`$ this is the tree's `rayTheta_poisson`: an instance of the
 translated polynomial-weighted Poisson law (`multiIdealTheta_translate_poly`, itself
@@ -587,7 +587,7 @@ $`\alpha \ne 0 \in \mathcal O_K`$ (the congruence is vacuous), hence, using the 
 $`\chi_{\mathrm{id}}`$ at $`\top`$ (every ideal is coprime) and $`\mathrm{sign}_S^2 = 1`$,
 
 $$ w_S(x) \\;=\\; \\chi_{\\mathrm{id}}((x)\\mathfrak a^{-1})\\,\\mathrm{sign}_S(x)
-   \\;=\\; \\chi_{\\mathrm{id}}(\\mathfrak a^{-1})\\quad\\text{for every } x \\ne 0 . \\tag{13.4} $$
+   \\;=\\; \\chi_{\\mathrm{id}}(\\mathfrak a^{-1})\\quad\\text{for every } x \\ne 0 . \\qquad\\text{(13.4)} $$
 
 So at $`\top`$ the primal θ is the constant $`\chi_{\mathrm{id}}(\mathfrak a^{-1})`$ times the
 character-free weighted θ, and the *unshifted* Poisson law (the same
@@ -612,12 +612,12 @@ Note that nothing in (A) uses $`\mathrm{Re}\,s`$: it is an identity of θ-series
 Integrating (A) over the box and using (13.3) and the reflection
 $`\int_{\mathrm{box}} f(u)du = \int_{\mathrm{box}} f(-u)du`$ (the port's `setIntegral_rayFoldIntegrand_neg`):
 
-$$ K(1/t) \\;=\\; \\varepsilon\\, t^{n/2}\\, K^{\ast}(t) \\qquad (t \\gt 0). \\tag{B} $$
+$$ K(1/t) \\;=\\; \\varepsilon\\, t^{n/2}\\, K^{\ast}(t) \\qquad (t \\gt 0). \\qquad\\text{(B)} $$
 
 Decompose the dual θ by its $`z = 0`$ term:
 
 $$ \\Theta^{\ast}(t,u) \\;=\\; c_0 + \\Theta^{\ast}_0(t,u), \\qquad
-   c_0 := g_{\\mathfrak f}(0)\\,P_S(0), \\tag{13.5} $$
+   c_0 := g_{\\mathfrak f}(0)\\,P_S(0), \\qquad\\text{(13.5)} $$
 
 with $`\Theta^*_0`$ the $`z \ne 0`$ part, which decays exponentially in $`t`$ at $`+\infty`$ (Gaussian
 along the lattice, and $`g_{\mathfrak f}`$ bounded). Since $`c_0`$ is constant in $`(t,u)`$, its
@@ -636,7 +636,7 @@ $`\chi_{\mathrm{fin}}`$). So in either case $`c_0`$ is a constant independent of
 
 $$ c_0 \\ne 0 \\quad\\Longrightarrow\\quad S=\\emptyset,\\ \\ \\chi \\text{ trivial on } (\\mathcal O_K/\\mathfrak
 f)^\\times
-   \\quad\\Longrightarrow\\quad \\chi = \\chi_0\\circ\\mathrm{ClassGroup.mk} . \\tag{13.6} $$
+   \\quad\\Longrightarrow\\quad \\chi = \\chi_0\\circ\\mathrm{ClassGroup.mk} . \\qquad\\text{(13.6)} $$
 
 **Correction to §5 and §12.** $`c_0 \ne 0`$ does *not* make the Mellin integral diverge on
 $`1 \lt \mathrm{Re}\,s`$. What the lattice bound gives (the tree's `masterBound`, obtained by absorbing
@@ -657,7 +657,7 @@ $$ \\alpha_C\\,\\mathrm{mellin}\\big(K_{\\mathfrak a_C}\\big)\\big(\\tfrac{n s}{
    \\;=\\; \\Gamma(s)\\sum_{J:\\,\\mathrm{mk}_0 J = C} \\chi_{\\mathrm{id}}(J)\\,|NJ|^{-s},
    \\qquad
    \\alpha_C := \\frac{2^{r_2}}{|\\mu_K|}\\,\\big(\\sqrt{c(\\mathfrak a_C)}\\big)^{|S|}\\,
-              \\big(2^{r_1-1} n_K \\mathrm{reg}_K\\big). \\tag{C} $$
+              \\big(2^{r_1-1} n_K \\mathrm{reg}_K\\big). \\qquad\\text{(C)} $$
 
 *Proof.* On $`\mathrm{Re}\,s \gt 1`$ the Mellin integral is absolutely convergent by 13.3's remark, so
 the tree's unfold `rayMellin_unfold_eq` applies unconditionally and gives
@@ -667,7 +667,7 @@ $`\mathfrak a`$. Each orbit integral is the closed form of `rayOrbitIntegral_eq`
 $$ \\int_{\\omega} \\;=\\; \\chi_{\\mathrm{id}}\\big((x)\\mathfrak a^{-1}\\big)\\,
    \\big(2^{r_1-1}n_K\\mathrm{reg}_K\\big)^{-1}
    \\,c^{-(ns+|S|)/2}\\,\\Gamma_{\\mathbb R}(s+1)^{|S|}\\Gamma_{\\mathbb R}(s)^{r_1-|S|}
-   \\big(\\Gamma_{\\mathbb C}(s)2^{s-1}\\big)^{r_2}\\,|Nx|^{-s}. \\tag{13.7} $$
+   \\big(\\Gamma_{\\mathbb C}(s)2^{s-1}\\big)^{r_2}\\,|Nx|^{-s}. \\qquad\\text{(13.7)} $$
 
 Substituting into $`\alpha_{C}\cdot|\mu_K|\sum_\omega`$, the `rayArchBlock_const` identity
 $`2^{r_2}(\sqrt c)^{|S|}c^{-(ns+|S|)/2}\,\Gamma_{\mathbb R}(s+1)^{|S|}\Gamma_{\mathbb R}(s)^{r_1-|S|}
@@ -685,7 +685,7 @@ $`L(s,\chi) = \sum_J\chi_{\mathrm{id}}(J)|NJ|^{-s}`$ (the coefficient dictionary
 
 $$ \\mathrm{completed}(s) \\;=\\; \\sum_{C} \\alpha_C\\,
    \\mathrm{mellin}\\big(K_{\\mathfrak a_C}\\big)\\big(\\tfrac{ns}{2}\\big)
-   \\qquad (\\mathrm{Re}\\,s \\gt 1), \\tag{13.8} $$
+   \\qquad (\\mathrm{Re}\\,s \\gt 1), \\qquad\\text{(13.8)} $$
 
 where $`\mathrm{completed}(s) = \Gamma(s)L(s,\chi)`$ is the port's `completedRayL`. Note (13.8) is the
 old statement **without** `hpol`; the hypothesis was never needed.
@@ -698,14 +698,14 @@ on the lower half (both halves absolutely convergent by 13.3's remark), then app
 $$ \\mathrm{mellin}\\big(K\\big)\\big(\\tfrac{ns}{2}\\big) \\;=\\; H(s) \\;+\\; \\varepsilon\\,H^{\ast}(1-s),
    \\qquad
    H(s) := \\int_1^\\infty t^{ns/2-1}K(t)\\,dt,\\quad
-   H^{\ast}(w) := \\int_1^\\infty t^{nw/2-1}K^{\ast}(t)\\,dt. \\tag{D} $$
+   H^{\ast}(w) := \\int_1^\\infty t^{nw/2-1}K^{\ast}(t)\\,dt. \\qquad\\text{(D)} $$
 
 Indeed $`t^{ns/2-1}dt`$ on $`(0,1)`$ becomes $`\sigma^{-ns/2-1}d\sigma`$, and (B) contributes
 $`\sigma^{n/2}`$; the exponents add to $`n(1-s)/2 - 1`$. Separating $`c_0`$ with (13.5),
 
 $$ H^{\ast}(1-s) \\;=\\; H^{\ast}_0(1-s) \\;+\\; c_0\\,\\rho_S\\cdot\\frac{2}{n(s-1)-|S|/n},
    \\qquad
-   H^{\ast}_0(w) := \\int_1^\\infty t^{nw/2-1}\\big(K^{\ast}-c_0\\,\\Omega_S\\big)(t)\\,dt, \\tag{13.9} $$
+   H^{\ast}_0(w) := \\int_1^\\infty t^{nw/2-1}\\big(K^{\ast}-c_0\\,\\Omega_S\\big)(t)\\,dt, \\qquad\\text{(13.9)} $$
 
 the second term being the integral of $`t^{n(1-s)/2-1}\Omega_S(t)`$, which *is* that value on
 $`\mathrm{Re}\,s \gt 1`$ — this is the polar term, and it is the analytic continuation of that
@@ -728,7 +728,7 @@ where $`c_{0,C}\ne 0 \Rightarrow S = \emptyset`$, so the third term is (13.9)'s 
 $`\rho_S = 1`$. Thus $`\Phi_C`$ is the sum of two entire functions and one explicit term, so it is
 meromorphic on $`\mathbb C`$ with at most a simple pole at $`s=1`$, of residue
 
-$$ \\mathrm{Res}_{s=1}\\Phi_C \\;=\\; \\frac{2}{n}\\,\\alpha_C\\,\\varepsilon_C\\,c_{0,C}. \\tag{13.10} $$
+$$ \\mathrm{Res}_{s=1}\\Phi_C \\;=\\; \\frac{2}{n}\\,\\alpha_C\\,\\varepsilon_C\\,c_{0,C}. \\qquad\\text{(13.10)} $$
 
 By (D) and (C), $`\Phi_C = \Gamma\cdot\sum_{\mathrm{mk}_0 J=C}\chi_{\mathrm{id}}(J)|NJ|^{-s}`$ on
 $`\mathrm{Re}\,s \gt 1`$; hence $`\Phi := \sum_C \Phi_C`$ extends $`\mathrm{completed}`$ from
