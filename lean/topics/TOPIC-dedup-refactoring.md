@@ -527,3 +527,119 @@ pin-public promotions, C6 by strongest pair), is kept with the dedup tooling its
 — a fourth tier for specialisation / definition identity — is recorded there too, because closing it
 is what would make C1 and C3 measurable instead of found by accident.
 
+
+## 11. Non-exact parallels found by the AF126–AF128 sets — a refactor candidate list
+
+This section is a **candidate list, not a plan**: each entry is measured, and each names the shape a
+refactor would take and the gate that would accept it. What it is *not*: a licence to touch the
+mathematics a set has just landed (§6). The one entry big enough to matter (R1) is deliberately
+*declined for now*, with the reason and the price recorded so the next reader does not re-litigate it.
+
+**The instrument that finds these is a normalised diff, not `dedup`.** `dedup.py`'s shape tier keys on
+statement text, so a proof scheme re-parameterised over another carrier (`CuspForm` → `ModularForm`) is
+not a cluster: the statements differ (`S_k` vs `M_k`), only the proofs are the same. These pairs are
+found by aligning two *proofs* after normalising the object, and the measurement below is a line diff
+plus a line-identity check against a corpus, which bracketed the answer (aligned diff ~5–10 % divergent,
+identity ~20 %).
+
+### R1 — the pin's `ModularForm` and `CuspForm` columns are one proof scheme over two carriers (AF128)
+
+The pin proves the same `q`-expansion/weight-lowering scheme twice: once for `CuspForm (Γ₁ N) k` and
+once for `ModularForm (Γ₁ N) k`. The port holds both (it took the cuspidal column years earlier and the
+modular one in SET-AF128), 5 + 2 modules and 3,778 pin lines of gate.
+
+| measurement | value |
+|---|---|
+| pin files | 8 files, 4,811 pin lines |
+| pin↔pin token similarity, namespace + object normalised | 95.0 – 99.9 % |
+| pin changed lines, six column nodes | ~719 of 3,642 (≈20 %) |
+| port column content lines (5 modules) | 3,751 |
+| … of which line-identical to existing cuspidal text | **3,020 (80.5 %)**, unique 731 |
+| … aligned-diff unique, four cleanly aligned modules | 5.1 / 8.6 / 9.7 / 10.0 % (≈300 lines) |
+| shared engine, already deduped | 234 lines once (`WeightLoweringPrelude`) vs 5 × 234 |
+| the two rows *as statements* | different theorems: a basis of `S_k` vs a basis of `M_k` |
+
+So the residue a refactor could remove is **the second copy of the proof text** — at most ~2,900 lines,
+of which ~2,200 would have been written once — and what it could *not* remove is either statement.
+
+**Candidate shape.** One generic development over a `Submodule`-parameterised carrier: a family of
+ℂ-subspaces of `ModularForm (Γ₁ N) k` closed under the Fricke/Galois twists and containing the
+Eisenstein anchors, with `mem_span_ratForms` and the `main` blocks stated once; `S_k` and `M_k` are the
+two instantiations. Two narrower variants are cheaper but do not close it: (i) derive the cuspidal rows
+from the modular ones — **impossible**, a basis of `M_k` need not lie in `S_k`; (ii) derive the modular
+one from `M_k = S_k ⊕ E_k` — **not available**: mathlib has no such decomposition for general level and
+weight, and the pin proves the scheme twice rather than use one.
+
+**Why it is declined now.** The interface would be larger than the copies it saves (the scheme's
+hypotheses are used *syntactically* — `IsBoundedAtImInfty` vs `IsZeroAtImInfty` appears in ~20 lemma
+statements, not in one predicate); the two columns have disjoint consumer sets (the cuspidal rows feed
+`Gamma1IntegralBasis` and `RegularDifferentialsCuspForm`, the modular rows feed the `Γ`-integrality
+chain); and a generic version is a *new* statement to prove, not an edit. **Trigger to reopen**: a third
+carrier of the same scheme (e.g. a nebentypus-twisted column, which the pin's `X_H` layer would need), at
+which point the copy count justifies the interface.
+
+### R2 — a narrow instance proved independently of its more general twin (AF128)
+
+`ModularCurve.nonToricPoint_equation` (`[Field K] [CharZero K]`) and
+`ModularCurve.equation_tateBase_nonToricPoint` (`[CommRing K]`) have the **same conclusion**
+(`(tateBase K p).toAffine.Equation (nonToricPoint K p c j).1 (nonToricPoint K p c j).2`) and the pin
+proves them in two files. `eq`-level, the general one subsumes the narrow one.
+
+**Candidate shape.** Keep both names (each is a wire row) and prove the `Field` one by `exact` at the
+`CommRing` one when the instance arguments permit — a one-line body instead of the current 11-line
+`slotHom` rewrite; if the instances do not line up, record why (that is the useful half of the
+measurement). **Gate**: build green, `check_port` 0/0 on the module, `dedup` on the area still 0
+clusters.
+
+### R3 — `whittakerCoefficient_mul_right` has four homes (AF126/AF127)
+
+| home | visibility | shape |
+|---|---|---|
+| `Adelic/WhittakerCoefficient.lean:567` | `private` | `(F : Type) [Field F] [NumberField F]` explicit |
+| `Adelic/BruhatEisensteinContinuation.lean:191` | `private` | `(pins : CarrierPins F)` explicit |
+| `Adelic/WhittakerDiagOne.lean:230` | public | section variables |
+| `Cusp/UnramifiedPackage.lean:181` | public | section variables |
+
+Two of the four are public and the private ones cannot be imported; the three `Adelic/` copies are the
+same theorem up to binder spelling.
+
+**Candidate shape.** One public home (the `WhittakerDiagOne` copy is the natural one — it is already
+public and its statement matches the pin's), the other three replaced by local aliases or deleted; the
+`pins`-explicit variant needs a one-line bridge (`whittakerCoefficient K pins … = …`). **Gate**:
+`check_port` 0/0 on every touched module, the port's `dedup --cross` cluster count *falls*, and the two
+`private` call sites compile with the imported name.
+
+### R4 — a pin-public row re-proved instead of derived from the port's more general private copy (AF126)
+
+`isLsXi_of_mem_cuspKFiniteSubmodule` exists twice: `private`, `CarrierPins`-general, in
+`Cusp/CutSu2StringDecomposition.lean:78`, and public at the pin's `D`-indexed statement in
+`Cusp/CutCoreHypotheses.lean:119`. The private one is **more general** (any `CarrierPins`, no `D`), so the
+pin's public row should be a corollary of it.
+
+**Candidate shape.** Promote the general statement (public, at its own name), then re-prove the pin's
+`D`-indexed row by `exact` at it with `pins := productionPinsOf K D …` — ~3 lines instead of the current
+40-line re-proof. **Gate**: `check_port` 0/0 on both modules, `scaffold_audit` still `complete` on
+`CutCoreHypotheses` (the public row must keep its pin name), and the private copy's module rebuilt first
+(the stale-olean trap).
+
+### R5 — promotions the sets needed, recorded so they are not re-derived
+
+Not duplicates, but the same shelf and the same one-line fix:
+
+* **`FrobeniusDensity.tailSum_le`** (`NumberTheory/FrobeniusDensity/DegOneSumAsymptotic.lean:137`) is
+  `private`, while the pin's row of that name is a premise of the whole branch-B chain (AF127). The port
+  copy's statement differs only in binder spelling (`K` explicit vs section). Promote once, derive the
+  pin row.
+* **`WLight.isBoundedAtImInfty_iff_qExpansion_coeff_lt`** (pin 325) is the *fourth* absent
+  `ModularForm` twin (AF128 D2b); it is carried as a 60-line `private` assembly and wants a shared home
+  beside `LevelOneHauptmodul.lean` so the next column node does not assemble it again.
+
+### What is *not* a candidate, and should not be re-opened
+
+* **`private abbrev` type aliases** — `pinsOf` (5 lines, three modules), `coverSet` (6 lines): the
+  documented per-module build tool; merging would export an alias for a build trick (AF126 §5).
+* **A pin statement-identical alias required by its own wire** — `pole0_of_rsrep_gen` ↔ its row in
+  `RankinSelbergMeromorphic` (AF127): the pin carries both, `check_port` needs both; the `dedup` cluster
+  is the accepted price of the audit reading `complete`.
+* **A name declared twice by the pin** — `one_mem_strictPeriods` in two `S_` files, `anchor`/`anchor_galois`
+  (AF128): the port mirrors the pin; `dedup` reports it and the report records it.

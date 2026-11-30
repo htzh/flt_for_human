@@ -170,7 +170,11 @@ each diffed against its own pin file (`check_port` 1 ok each), and the rule "mat
 applied to what *is* the same mathematics: the `WLightS11` engine (the `Idx`/`vm`/`cw`/`gen`/`Tw`/`𝕄`/
 `fricke_eq`/`sigmaTransport` prelude) is written **once**, publicly, in `WeightLoweringPrelude.lean`, and
 both columns import it; `dedup` confirms the two rows are not a cluster (the carrier differs), while it
-does cluster the pin's genuine aliases. The duplicate *proof text* of the two columns is the pin's
+does cluster the pin's genuine aliases. **The parallel share is measured**: 3,020 of the column's 3,751
+content lines are line-identical to existing cuspidal text (80.5 %; 5–10 % divergent by aligned diff on
+the four cleanly-aligned modules), so the refactor candidate is the *second copy of the proof text*
+(≈2,900 lines) and it is recorded, with its trigger and its price, as **R1 of
+[../TOPIC-dedup-refactoring.md](../TOPIC-dedup-refactoring.md) §11**. The duplicate *proof text* of the two columns is the pin's
 design; a generic `Submodule`-parameterized `mem_span_ratForms`/`main` is possible and not worth it now
 (two different consumer sets, and the interface would be larger than the copies).
 

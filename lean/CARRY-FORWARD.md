@@ -2199,3 +2199,14 @@ Recorded, not taken:
 * **`det_unipotentGL2`** — `private` in `Cusp/CutDerivBounds.lean` (SET-AF123's J), the pin's one-liner;
   the only public port copy (`PeterssonUnfolding`) is outside J's import closure. Same treatment as
   `det_centralScalar` in the entry above: retire by import when the module is next opened.
+* **The parallel proof text of the pin's `ModularForm`/`CuspForm` columns** — both columns are ported
+  now (the cuspidal one earlier, the modular one in SET-AF128), and they are *one proof scheme over two
+  carriers*: 3,020 of the modular column's 3,751 content lines are line-identical to the cuspidal text
+  modulo `ModularForm↔CuspForm` / `IsBoundedAtImInfty↔IsZeroAtImInfty`, and the pin's own two files are
+  95–99.9 % identical token-for-token. The statements are genuinely two (a basis of `S_k` vs of `M_k`),
+  so this is not a duplicate theorem; the *proof text* is the duplicate. Not refactored, with a
+  measured price and a trigger: **R1 of [topics/TOPIC-dedup-refactoring.md](topics/TOPIC-dedup-refactoring.md)
+  §11** — reopen when a third carrier of the same scheme appears (the pin's nebentypus/`X_H` layer would
+  supply one). The same section carries R2–R5 (a narrow instance proved beside its general twin, the
+  four homes of `whittakerCoefficient_mul_right`, the general private `isLsXi` copied into a pin-public
+  row, and two promotions the sets needed) and the three exclusions that must not be re-opened.

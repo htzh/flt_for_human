@@ -460,7 +460,9 @@ column (§8.8), each a set of its own — of which ~14 are G6 and ~4 are G7. Two
    `Tw`, `𝕄`, `fricke_eq`, `sigmaTransport`) is written once, publicly, and both columns import it.
    The duplicate *proof text* of the two columns is the pin's design, not a port choice; a generic
    `Submodule`-parameterized version of the `mem_span_ratForms`/`main` blocks is possible in principle
-   and is not worth it now (different consumers, and a large interface to invent). The same check is what
+   and is not worth it now (different consumers, and a large interface to invent); it is measured and
+   recorded as **R1 of [../TOPIC-dedup-refactoring.md](../TOPIC-dedup-refactoring.md) §11**, whose
+   trigger is a third carrier of the same scheme. The same check is what
    found `FrobeniusDensity.tailSum_le` (branch B) — there the port's twin is `private` and its
    statement differs only in binders, so the row is a `private` re-derivation, not a node.
 
