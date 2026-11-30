@@ -1,11 +1,12 @@
 /-
-  The resultant divisibility at a composite level, shelved out of the live theory.
+  The resultant divisibility at a composite level.
 
-  `ModularPolynomialData.dvd_resultant_of_mul` — the datum at `ℓ * M` divides the
-  resultant of the data at `ℓ` and at `M` — has no live consumer in the port. Its proof
-  is substantial independent mathematics (the resultant identity read over the algebraic
-  closure), so it is kept here rather than deleted. The live module no longer carries it;
-  the pins below record that the content is ported.
+  `ModularPolynomialData.dvd_resultant_of_mul`: the datum at `ℓ * M` divides the
+  resultant of the datum at `ℓ` and the datum at `M`, both read over `ℤ[X]`. The
+  proof evaluates the resultant over the algebraic closure of the Laurent series,
+  where the two factors share the root `j(q ^ ℓ)`, so the resultant vanishes; the
+  vanishing transfers along `evalAtJ`, and `minpoly.dvd` closes it against
+  `toAdjoin_eq_minpoly_all`.
 
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_dvd_resultant_of_mul.lean
   spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_dvd_resultant_of_mul.lean
@@ -20,6 +21,11 @@ open Polynomial IntermediateField
 
 namespace ModularCurve.ModularPolynomialData
 
+/-- The datum at `ℓ * M` divides the resultant of the data at `ℓ` and at `M`. Over the
+`ℚ`-Laurent series both factors of the resultant are killed by the common value
+`j(q ^ ℓ)`, so the resultant is `0` there; the same vanishing read through `evalAtJ`
+makes `j(q ^ (ℓ * M))` a root of the resultant, which is the minimal polynomial of that
+value. -/
 theorem dvd_resultant_of_mul
     (ℓ M : ℕ) [NeZero ℓ] [NeZero M]
     (dℓ : ModularPolynomialData ℓ) (dM : ModularPolynomialData M)
