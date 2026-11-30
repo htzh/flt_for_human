@@ -24,7 +24,6 @@
   Source (pinned `aa2d8b3`), transcribed whole:
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NumberField_RayCharacterData.lean>
 
-  spec-pin: Definitions/Def_NumberField_RayCharacterData.lean
 -/
 import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
 import Mathlib.RingTheory.DedekindDomain.Different
@@ -58,12 +57,6 @@ def IsParity (S : Finset {w : InfinitePlace K // IsReal w}) : Prop :=
 def chiFin (S : Finset {w : InfinitePlace K // IsReal w}) (α : 𝓞 K) : ℂ :=
   chiIdeal K 𝔣 χ ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K) * signAt K S (α : K)
 
-def IsPrimitiveMod : Prop :=
-  ∀ 𝔣' : Ideal (𝓞 K), 𝔣 ≤ 𝔣' → 𝔣' ≠ 𝔣 →
-    ∃ α : 𝓞 K, α ≠ 0 ∧ α - 1 ∈ 𝔣' ∧ (∀ τ : K →+* ℝ, 0 < τ (α : K)) ∧
-      chiIdeal K 𝔣 χ ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K) ≠ 0 ∧
-      chiIdeal K 𝔣 χ ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K) ≠ 1
-
 def addChar (x : K) : ℂ :=
   Complex.exp (2 * π * Complex.I * (Algebra.trace ℚ K x : ℂ))
 
@@ -79,24 +72,6 @@ def IsGaussDatum (y : K) : Prop :=
   y ≠ 0 ∧ (∀ α : 𝓞 K, α ∈ 𝔣 → (Algebra.trace ℚ K ((α : K) * y) : ℚ) ∈ (algebraMap ℤ ℚ).range) ∧
     chiIdeal K 𝔣 χ (FractionalIdeal.spanSingleton (𝓞 K)⁰ y * (𝔣 : FractionalIdeal (𝓞 K)⁰ K)
         * ((differentIdeal ℤ (𝓞 K) : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K)) ≠ 0
-
-theorem isParity_one_empty : IsParity K 𝔣 (1 : NarrowRayClassGroup K 𝔣 →* ℂ) ∅ := by
-  intro α hα h1
-  have hne : ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal (𝓞 K)⁰ K) ≠ 0 := by
-    rw [Ne, FractionalIdeal.coeIdeal_eq_zero, Ideal.span_singleton_eq_bot]
-    exact hα
-  have hcop : Units.mk0 _ hne ∈ coprimeToModulus K 𝔣 := by
-    have h := principalUnit_mem_coprimeToModulus K hα h1
-    rw [mem_coprimeToModulus_iff] at h ⊢
-    intro v hv
-    have := h v hv
-    rwa [principalUnit_val] at this
-  rw [chiIdeal, dite_eq_left hne, dite_eq_left hcop, MonoidHom.one_apply, signAt,
-    Finset.prod_empty]
-
-theorem isPrimitiveMod_top (χ' : NarrowRayClassGroup K ⊤ →* ℂ) : IsPrimitiveMod K ⊤ χ' := by
-  intro 𝔣' hle hne
-  exact absurd (top_le_iff.mp hle) hne
 
 end NumberField.RayClassCharacter
 

@@ -312,8 +312,56 @@ variable {n : ℕ}
 -- pin: zcastR (S_NumberField_exists_completedDedekindZeta_package.lean:517)
 abbrev intCastVec (v : Fin n → ℤ) : Fin n → ℝ := fun i => (v i : ℝ)
 
+/-- The dot product of an integer vector with itself is the sum of the squares of its entries. -/
+lemma intCastVec_dot (v : Fin n → ℤ) : intCastVec v ⬝ᵥ intCastVec v = ∑ i, (v i : ℝ) ^ 2 := by
+  simp only [dotProduct, intCastVec]
+  exact Finset.sum_congr rfl fun i _ => (sq _).symm
+
 -- pin: rQuad (S_NumberField_exists_completedDedekindZeta_package.lean:519)
 abbrev realQuadForm (A : Matrix (Fin n) (Fin n) ℝ) (v : Fin n → ℝ) : ℝ := v ⬝ᵥ (A *ᵥ v)
+
+/-- The quadratic form of a positive definite matrix is nonnegative. -/
+lemma realQuadForm_nonneg {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (x : Fin n → ℝ) :
+    0 ≤ realQuadForm A x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp [realQuadForm]
+  · exact le_of_lt (by simpa [realQuadForm] using (posDef_iff_dotProduct_mulVec.mp hA).2 hx)
+
+/-- The parallelogram identity for the quadratic form of a symmetric matrix. -/
+lemma realQuadForm_add_add_sub {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (x y : Fin n → ℝ) :
+    realQuadForm A (x + y) + realQuadForm A (x - y)
+      = 2 * realQuadForm A x + 2 * realQuadForm A y := by
+  have hAs : Aᵀ = A := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hA.1
+  have hsym : ∀ u v : Fin n → ℝ, u ⬝ᵥ (A *ᵥ v) = v ⬝ᵥ (A *ᵥ u) := fun u v => by
+    rw [dotProduct_mulVec, ← Matrix.mulVec_transpose, hAs, dotProduct_comm]
+  simp only [realQuadForm, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add,
+    dotProduct_sub, add_dotProduct, sub_dotProduct]
+  rw [hsym y x]
+  ring
+
+/-- The quadratic form of a positive definite matrix is subadditive up to the factor `2`. -/
+lemma realQuadForm_add_le {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (x y : Fin n → ℝ) :
+    realQuadForm A (x + y) ≤ 2 * realQuadForm A x + 2 * realQuadForm A y := by
+  have h := realQuadForm_add_add_sub hA x y
+  have h0 := realQuadForm_nonneg hA (x - y)
+  linarith
+
+/-- The quadratic form of a matrix is homogeneous of degree two. -/
+lemma realQuadForm_smul (A : Matrix (Fin n) (Fin n) ℝ) (c : ℝ) (x : Fin n → ℝ) :
+    realQuadForm A (c • x) = c ^ 2 * realQuadForm A x := by
+  simp only [realQuadForm, Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul]
+  ring
+
+/-- Shifting a point by `s • γ` lowers the quadratic form by at most `s ^ 2 * Q γ`. -/
+lemma realQuadForm_sub_smul_lower {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
+    (w γ : Fin n → ℝ) (s : ℝ) :
+    realQuadForm A w / 2 - s ^ 2 * realQuadForm A γ ≤ realQuadForm A (w - s • γ) := by
+  have h := realQuadForm_add_le hA (w - s • γ) (s • γ)
+  have h1 : w - s • γ + s • γ = w := by abel
+  have h2 : realQuadForm A (s • γ) = s ^ 2 * realQuadForm A γ := realQuadForm_smul A s γ
+  rw [h1, h2] at h
+  linarith
 
 -- pin: cQuad (S_NumberField_exists_completedDedekindZeta_package.lean:521)
 abbrev complexQuadForm (A : Matrix (Fin n) (Fin n) ℂ) (v : Fin n → ℂ) : ℂ := v ⬝ᵥ (A *ᵥ v)

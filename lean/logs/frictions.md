@@ -7810,3 +7810,27 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   Verify mechanically (`grep -c` over the pin file), not by inspection. The same rule caught
   `Bdd.of_le₃` in order J (dead in both of its `S_` files).
 - **seen**: 2026-11-30, SET-AF123 orders I and J.
+
+## FR-0373 [tool, inventory] — a `Reserve` declaration reads `MISSING` to `premcheck`/`twin_scan` while `frontier.py` counts it ported, so a transcribable row was written off as not
+
+- **where**: the `CARRY-FORWARD` entry "The modular-polynomial root row's missing premise"; the tool
+  pair `tmp/af11*/premcheck.py` (its index is over `lean/FLTForHuman` only) and `tools/deps/frontier.py`
+  (port roots `lean/FLTForHuman` **and** `lean/Reserve`, `frontier.py:220`).
+- **symptom**: `premcheck` printed `[MISSING] dvd_resultant_of_mul` for the 1,133-line row and
+  `rg resultant lean/FLTForHuman` found nothing, so SET-AF112 registered the row as a false ready and
+  left it on the shelf. The declaration is ported, proved and statement-checked at
+  `Reserve/ModularCurve/ModularPolynomialResultant.lean` (`check_port`: 1 ok / 0 mismatch / 0 missing
+  against both its `Them_` and `S_` wires), and `frontier.py`'s name tier — which walks both roots —
+  read it as declared throughout.
+- **cause**: `twin_scan.build_index(checker, root)` takes a single `Path` and `premcheck` passes only
+  `FLTForHuman`, so the shelf is invisible to it. The two tools disagree about what "ported" means for
+  exactly the content `Reserve` exists to hold.
+- **cure**: index over the same roots `frontier.py` uses, and when a premise reads `MISSING` look on the
+  shelf before pricing anything (`grep -rn '<name>' lean/FLTForHuman lean/Reserve`). A `Reserve` home
+  means the row is transcribable once the module is promoted (`git mv`, its wires travel) — not that its
+  mathematics is absent. Same reading applies to a prose scope like `rg <name> lean/FLTForHuman`.
+- **measured cost**: the row was priced as "two nodes before it" (a phi-irreducibility node plus a
+  134-line resultant row) when it was one 116-line `git mv` plus the row; and the pin's second premise
+  was not on the port's route at all (`toAdjoin_eq_minpoly_all` replaces `minpoly_jqN_eq ∘
+  phiIrreducible_all`).
+- **seen**: 2026-11-30.

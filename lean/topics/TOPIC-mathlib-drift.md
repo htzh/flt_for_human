@@ -131,3 +131,40 @@ needs.
   `coe_dual (A K : Type*) (hI : …)` — the pin's `coe_dual ℤ ℚ hI` is right and the shortened
   `coe_dual hI` is a type mismatch. The same drift class as the `Ideal`/`FractionalIdeal` renames: read the
   argument list at the *local* mathlib, not in the pin.
+
+### One v4.34 higher-order-unification regression measured by SET-AF124 (2026-12-01)
+
+- **`(summable_nat_add_iff k).mpr h` costs a `whnf` timeout at a 200 k cap; the explicit `f` is
+  instant.** The pin (v4.33.1) writes `(summable_nat_add_iff N₀).mpr hsum` with the `Summable` type
+  expected at the site; at v4.34.0 inferring the implicit `f` from the expected type instead of from
+  `hsum` sends `whnf` into a long unfold and the declaration dies at 200,000 heartbeats. Writing
+  `(summable_nat_add_iff N₀ (f := fun i => c i * q ^ i)).mpr hsum` closes in the same step
+  (`TateCurve/QShift.lean`, `coeff_eq_zero_step`; the isolated pair is the order's report at
+  `tmp/af124/C-REPORT.md`). Expect it in any `mpr`-on-a-sum-shift argument transcribed from the pin;
+  the cure is the explicit argument, never a raised cap.
+- **`linter.style.haveILetI` is on by default in v4.34 only.** A pin proof that opens an instance block
+  with `haveI` (or an instance-valued `letI`) where the goal is a proposition now warns
+  ("`have` is preferred"), so a transcribed proof is not silent. Rephrase as `have`/`let`, or silence
+  that linter at that one declaration with the reason in a comment; seven sites in
+  `Elliptic/TateModule.lean`, one in `TateCurve/QShift.lean`, one in `TateCurve/DefectLines.lean`.
+- **`linter.unusedSectionVars`** likewise fires on transcriptions whose statements carry instances the
+  proof text does not use: `omit [IsUltrametricDist K]` / `omit [CompleteSpace K]` at those
+  declarations (15 sites in `TateCurve/QShift.lean`, 3 in `TateCurve/DefectLines.lean`), or a scoped
+  `set_option linter.unusedSectionVars false in`. No binder changes either way.
+
+### Two v4.34 `Normal`/`IsAlgClosure` shifts measured by SET-AF125 order P (2026-12-01)
+
+- **`IsAlgClosure.normal` is an instance at v4.34** (`Mathlib/FieldTheory/IsAlgClosed/Basic.lean`,
+  `instance (priority := 100)`): a pin proof that opens with
+  `haveI : Normal Ω M := ⟨fun x => IsAlgClosed.splits _⟩` drops that line outright, because
+  `[IsAlgClosure Ω M]` now synthesizes `Normal Ω M`. It is a *search* instance, not a rename: the
+  pin's spelling still elaborates, so nothing fails — the declaration just carries a dead local
+  instance and a `linter.unusedVariables`-class warning at best.
+- **`Normal` now extends `Algebra.IsAlgebraic`** (`Mathlib/FieldTheory/Normal/Defs.lean:34`,
+  `class Normal : Prop extends Algebra.IsAlgebraic F K`), so a pin that installs `Normal` and
+  `Algebra.IsAlgebraic` separately installs the second one redundantly. Same shape as the
+  `prod_le_prod`/`MulLeftMono` split in the table above: read the *class's parents* at the local
+  mathlib, not at the pin.
+- `WeierstrassCurve.baseChange` is a plain **`def`**, so a pin step `rw [E.map_j]` on `(E⁄M).j` needs
+  the pin's own `change (E.map (algebraMap k M)).j = _` first; that is the pin's step (FR-0312's
+  `def`-vs-`abbrev` family), not drift, and transcribing the `change` is the cure.

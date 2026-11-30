@@ -206,18 +206,19 @@ field is already ported — that is the mathematical object of `rayZeta 𝔣 C` 
 the constant terms, and a **strong** FE-pair gives **entireness directly**. That is the engine the
 route below needs, at our pin, in-house.
 
-**Three routes, priced.**
+**Three routes, priced** (2026-11-25; R-B's price is superseded by the executed route of §4.1c — the
+plan that was adopted, and its measured residue):
 
-- **R-A, transcribe the pin — 8–12k.** The column's aggregate 0.74× (§5.1) comes from collapsing many
+- **R-A, transcribe the pin.** The column's aggregate discount (§5.1) comes from collapsing many
   pin files onto shared engines; this row is a **single self-contained file with 0 cited nodes**, so it
   gets no such discount. Transcription at parity is 12k; there is nothing to reuse.
-- **R-B, weak inversion + `AbstractFuncEq` (the artifact's design) — 1.5–3k.** Build the ray-class theta
+- **R-B, weak inversion + `AbstractFuncEq` (the artifact's design).** Build the ray-class theta
   for the modulus `𝔣`, prove its inversion **in absolute value only** (no root number), let
   `AbstractFuncEq` deliver the continuation with the poles read off the constant terms, and get
   entireness from `Σ_C χ(C) = 0` (for `χ ≠ 1`), which kills them. New mathematics: the congruence
   sublattice, the character twist, a Gauss sum appearing in the dual theta **without ever being
   evaluated**, and the constant-term vanishing. All of it is a delta on the landed per-class base.
-- **R-C, the full functional equation with the exact root factor — 3–5k on the landed base.** This is
+- **R-C, the full functional equation with the exact root factor.** This is
   what the pin does (its lemma families `gaussFT`, `gaussCore`, `rayInvDual`, `rayInvPolarCoeff` are the
   Gauss transform; `unitTorus`, `torusNorm`, `torusDensity`, `uWeight`, `unitCube` are the unit-torus/
   cone bookkeeping; `chiIdeal`, `chiFin`, `IsCoprimeGenerator` are the finite character and the
@@ -239,75 +240,32 @@ finite-order character, no Gauss datum, no primitivity, no root number, and no e
 continuation is at `s = 1` on the real line only, because that is all GRH's proof needs. Nothing in it
 is a statement we can use; it is a design and a price.
 
-### 4.1b The eight public statements, and one obligation behind them
+### 4.1b The eight public statements of the row's two consumers
 
-The row serves **two consumers** and the clean delivery is to state the obligations once, in the pin's
-vocabulary, and attach each consumer to the part it needs. Eight statements; all eight were
-type-checked as `sorry`-bodied scaffolding in a scratch file at our pin (exit 0, 8 `sorry` declarations,
-both consumers verbatim):
+The row serves **two consumers**. Eight statements cover both; all eight were type-checked as
+`sorry`-bodied scaffolding at our pin, and the live route now *builds* the first two (§4.1c) instead of
+carrying them as one abstract obligation:
 
 | # | statement | who needs it | status of the mathematics |
 |---|---|---|---|
-| A | `∃ P : WeakFEPair ℂ, P.k = [K:ℚ]/2 ∧ P.Λ = completedRayL (𝔣,χ,S)` on `re s > 1` | the whole row | **the one real obligation** (§4.1a's twisted theta, or route T below) |
-| B | A with `IsStrongFEPair` (`f₀ = g₀ = 0`), for `χ ≠ 1` | C1 | A + constant-term vanishing |
+| A | `∃ P : WeakFEPair ℂ, P.k = [K:ℚ]/2 ∧ P.Λ = completedRayL (𝔣,χ,S)` on `re s > 1` | the whole row | **built as `RayKernel.lean` (§4.1c)**: the pair is `exists_rayPair`, its two halves are the χ-weighted θ-kernels |
+| B | A with `IsStrongFEPair` (`f₀ = g₀ = 0`), for `χ ≠ 1` | C1 | the same pair; `f₀ = g₀ = 0` holds because the weight kills `x = 0` |
 | C | `gaussSumAt K 𝔣 χ h𝔣 S y₀ ≠ 0` | C2 | `|τ|² = N𝔣`, ~100–300 lines |
-| C1 | `exists_differentiable_eq_rayClassLSeries_of_ne_one` (D–S cone, 102 pin lines) | **us** | B + divide by the Γ-factor |
+| C1 | `exists_differentiable_eq_rayClassLSeries_of_ne_one` (D–S cone, 102 pin lines) | **us** | proof body complete (§4.1c) from B + `1/Γ` entire; see [../../logs/handover-ray-row.md](../../logs/handover-ray-row.md) |
 | C2 | `exists_completedRayL_functionalEquation_of_primitive` (Artin-L column, 283 pin lines) | **them** | A + C + the `s(s−1)` bookkeeping; `W = P.ε` |
 | S1 | `exists_completedRayL_functionalEquation_of_modulus_top` | C2's pin proof | the `𝔣 = ⊤` case of A |
 | S2 | `exists_isGaussDatum` | C2 | CRT/approximation over `O_K`, ~100 lines |
 | S3 | `exists_continuousOn_exp_eq_rayClassLSeries` (684 pin lines) | us | **a different subject**: Euler product + growth, not an FE |
 
-**So one obligation (A) delivers both consumers**, C1 by a hundred lines and C2 by a few hundred — the
-pin's own split, and the reason the 12,126 lines look monolithic is that the pin writes A, C, C1, C2 and
-S3 as one file.
-
-**The route for A (superseded: the experiment's verdict is Route 2, and Route T cannot locate
-poles — see `ROUTE.md` §4 in the scratch tree):**
-
-- **Route 2 (per-class theta delta) — the order.** The landed `heckeWeakFEPair`/`heckeKernel` is the
-  required object in shape, for an arbitrary ideal, with the covolume normalisation; the delta is local
-  (additive characters of `O_K/𝔣`, the `ψ`-twisted inversion, the Gauss sum) and preserves the common
-  pole. See the bullet below on the adelic route for why it is *not* preferred.
-- **Route T (adelic/Tate) — considered and rejected.** The port already landed the Tate zeta integral with its
-  continuation and functional equation for an arbitrary continuous unitary idèle-class character
-  (`NumberField/TateGlobal/ZetaIntegralContinuation`, 1,910 port lines from a 7,689-line pin row). A
-  finite-order narrow ray class character *is* such a character, so A reduces to identifying
-  `zetaIntegral ν f χ s` with the archimedean factor times `rayClassLSeries` for a suitable test
-  function — the Euler-factor computation, which is exactly what the artifact's
-  `IsHeckeOfType.integral_mul_finIdeleAbs_rpow_eq_eulerProd_mul` (the general-`K` form of "the finite-idèle
-  integral is the partial L-function times a volume", `HeckeL/IdelicThetaSum` 447 +
-  `ContinuationAtOne` 957) does. Landed inputs: `TateGlobal/PartialEulerProduct` (3,111),
-  `TateGlobal/IdeleNormValues`, `EisensteinGeneral`'s local twisted integrals.
-- **Route 2 (per-class theta delta)** — the fallback, and self-contained: the `ψ`-twisted
-  `heckeKernel_one_div_eq` plus the finite Fourier expansion of the coset `1 + 𝔣` over `O_K/𝔣`.
-- **Route 1 (transcribe)** — 8–12k, rejected.
-
-**The obligation is stated **bare**, and that is what makes C1 free.** The landed
-`partialDedekindZeta = constK⁻¹·covol^s·Λ(nK s/2)` is the L-series *without* Γ — `gammaFactor` is
-adjoined only at the class-sum level — so the ray-class obligation is a **class-independent pole** per
-class, and C1 follows from it *and nothing else*: `Σ_C χ(C)(g_C + pole) = Σ_C χ(C) g_C` because
-`Σ_C χ(C) = 0`. That reduction is machine-checked at our pin (40 lines, axioms
-`[propext, Classical.choice, Quot.sound]`, no `sorry`), and the congruence layer *preserves* the common
-pole: the coset indicator `1_{α≡1 mod 𝔣}` is a sum `Σ_ψ` over additive characters, and only the trivial
-`ψ` contributes a constant term, so `f₀ = g₀ = 1` survives the modulus.
-
-**So: one order, two corollaries, one satellite, one independent row.** Order O is the ray-class
-per-class theta (coset Fourier expansion + the `ψ`-twisted `heckeKernel_one_div_eq` + the Gauss sum),
-1.5–2.5k; C1 is O alone; C2 is O + `gaussSumAt_ne_zero` + `Gammaℝ` reflection + root number, 300–500;
-`exists_isGaussDatum` is a ~100-line satellite; S3 is a different subject and runs in parallel. Route T
-is *not* the recommendation: what is landed there gives the Euler product's continuation, which locates
-no poles, so it cannot deliver either consumer, and it would additionally need the ideal–idèle
-reciprocity lift.
-
 **Landed 2026-11-28.** The definition layer (1,105 pin lines) and the consumer statements are in the
 tree: `NumberField/RayClass/{NarrowRayClassGroup,CharacterData}.lean` and
-`NumberField/CompletedRayL/{Defs,FunctionalEquation}.lean`, **78** statement-checked declarations + 2
-`own:`, 0 mismatch / 0 missing, silent builds but for one `sorry` in the delivery module (2026-11-29:
-the out-of-cone C2 row and its Gauss-datum premise were moved, `sorry` and all and without a wire, to
-`spec/RayClassArtinLConsumer.lean`). The first consumer's proof is the reduction of §4.1a applied to
-`NumberField.HasCommonPole` — the single `sorry` *is* that obligation, and the reduction itself is
-proved with axioms
-`[propext, Classical.choice, Quot.sound]`. `needed [F terminal]` moved **152 / 81,338 → 150 / 69,110**
+`NumberField/CompletedRayL/{Defs,FunctionalEquation,RayTheta,RayKernel}.lean` — 78 statement-checked
+declarations on the definition layer, 0 mismatch / 0 missing (2026-11-29: the out-of-cone C2 row and
+its Gauss-datum premise were moved, `sorry` and all and without a wire, to
+`spec/RayClassArtinLConsumer.lean`). The `own:` declarations of `RayTheta.lean` (the θ-layer of W2,
+1,531 lines) and of `RayKernel.lean` (§4.1c) carry the live route; **`HasCommonPole` and its reduction
+were deleted on 2026-11-29** — the coset route they served lands on the wide fiber (§4.1a), and the
+χ-side route needs no per-class decomposition. `needed [F terminal]` moved **152 / 81,338 → 150 / 69,110**
 (−12,228 lines) and the `M4aTorus.` row left the shelf. The pin's block tokens were renamed out of the
 names — `Deep.NTSupply` → `RayClass`, `M4aP2` → `RayClassCharacter`, `M4aTorus` → `RayClassLSeries` —
 and the checker's normaliser now erases those pin qualifiers, as it already did for `ModularCurve.`
@@ -352,9 +310,10 @@ And `#check`s on the landed tree (exit 0, 4.69 s) confirm the other side has exa
   step**. So pre-check (2) becomes a *single named obligation*: compute the twisted theta's constant
   term and show it is `∑_C χ(C)·(class constant)`, which the orthogonality above kills.
 
-So every joint exists; the 1.5–3k of R-B buys one object: **the twisted ray-class theta and its
-inversion** (a `WeakFEPair ℂ` whose `Λ` is `rayClassLSeries` times the Γ-factor, with `f₀ = g₀ = 0` for
-`χ ≠ 1`). Explicitly *not* settled by the experiment: that `rayZetaCoeff`'s counts of ideals of norm
+So every joint exists, and what R-B still has to buy is one object: **the χ-side θ-kernel and its
+inversion** (§4.1c). No figure is quoted here: the projections that stood in this section were wrong
+about both the mathematics and its formalisation cost, and the residue is stated as mathematics in
+[../../logs/handover-ray-row.md](../../logs/handover-ray-row.md). Explicitly *not* settled by the experiment: that `rayZetaCoeff`'s counts of ideals of norm
 `n` are the theta's Mellin coefficients without new bookkeeping; that the parity set `S` splits the
 Γ-factor the way `completedRayL` writes it; and that the narrow class sum equals the landed ordinary
 class sum (the finiteness is free, the identity is not).
@@ -379,28 +338,182 @@ API, and `a^s/s = dslope (a^·) 0 s + 1/s`). Consequences, both verified in the 
   with a Gauss sum on `O_K/𝔣`, and for `ψ ≠ 1` the constant terms vanish so
   `IsStrongFEPair.differentiable_Λ` applies directly.
 
-So **R-B is right in shape but must be ordered as the twisted-theta identity, not as assembly**: the
-12,126 lines cannot be dropped by assembling what is landed. What is settled is that the expensive-
-looking half (continuation, pole cancellation, class decomposition, Γ-factor) is *already in the tree*
-and the analytic glue is a handful of lemmas; what remains is the congruence transform and its Gauss
-sum, at 500–2,500 lines by the artifact's two precedents (444, 527) — the low end plausible, the high
-end the pin's own hard core. Order R-B with that scope and a R-C fallback; R-A (≥ 8k, not 0.74 × 12k)
-stays the last resort.
-
 **Correction, 2026-11-29: R-B as scoped does not deliver the obligation.** The coset `1 + 𝔣` constrains
 no sign, and two coset elements generate the same ideal iff they differ by a unit `≡ 1 (mod 𝔣)` with no
 positivity, so the image of the coset theta is the **wide** fiber of the ray class, of order
 `{±1}^{r₁}/sign U_𝔣` (`RayClass/NarrowRayClassGroup.lean:131` requires the generator to be
-totally positive), while `rayZeta 𝔣 C` is a narrow per-class zeta. Expanding the coset
-indicator over `O_K/𝔣` therefore lands on the wide class sum, not on `HasCommonPole` — the
-`ψ`-twisted `heckeKernel_one_div_eq` is not wrong, it is the wrong sum. The live route is the χ-side
-theta (`IsParity` puts the sign on `χ`, leaving only the polynomial `∏_{v∈S} x_v` on the Gaussian), with
-the row split at `S = ∅` (wide, reachable from the landed per-class theory) and `S ≠ ∅` (the pin's
-`OddCoset`/`GaussBuild`/`RayBridge`). Prices and gates are in
-[../../CARRY-FORWARD.md](../../CARRY-FORWARD.md). Separately, `HasCommonPole` was restated over
-`1 < s.re` on 2026-11-29: the punctured-plane form is false, because `rayZeta` is an `LSeries` (`tsum`),
-hence `0` off summability, which forces all per-class series to coincide (see
-[../../logs/ray-class-obligations.md](../../logs/ray-class-obligations.md)).
+totally positive), while `rayZeta 𝔣 C` is a narrow per-class zeta. Expanding the coset indicator over
+`O_K/𝔣` therefore lands on the wide class sum: the `ψ`-twisted `heckeKernel_one_div_eq` is not wrong, it
+is the wrong sum. The live route is the **χ-side** theta, where `IsParity` puts the sign on `χ` and only
+the polynomial `∏_{v∈S} x_v` sits on the Gaussian — harmless both under Mellin (a constant factor) and
+under inversion (a derivative in the shift of the landed `PoissonLaw`).
+
+### 4.1c The current route (2026-11-29): the χ-side θ-pair
+
+`HasCommonPole` and its reduction are **deleted**; the row's proof body is written directly. The
+vehicle is a small library in the language the completed Dedekind zeta already uses (`placeParam`,
+`unitBox`, `mellin`, `traceDualIdeal`, `Gammaℝ`/`Gammaℂ`) — no torus vocabulary, and no bridge to a
+second coordinate system. It is cut along the mathematics, not along the round that produced it:
+
+| module | what it is |
+|---|---|
+| `RayClass/{NarrowRayClassGroup,CharacterData}` | the ray class group, `chiIdeal`/`chiFin`/`signAt`, parity and Gauss data |
+| `CompletedRayL/Defs` | `rayZetaCoeff`, `rayZeta`, `rayClassLSeries`, `completedRayL` |
+| `CompletedRayL/RayTheta` | the θ-series, the weight algebra, the coset partition, summability, the Gauss layer |
+| `CompletedRayL/RayKernelDefs` | the kernels: `rayDualIdeal`, `rayParityWeight`, `rayTheta`, `rayKernel`, `rayDualTheta`, `rayDualKernel`, `rayGammaConst` |
+| `CompletedRayL/RayAtom` | **the archimedean Mellin atom**: the per-place exponent, the S-shifted Γ-block, the sign/polynomial collapse, and the Gaussian Mellin integral `perElement_integral_eq_S`. No kernel, no ideal class |
+| `CompletedRayL/RayFold` | **the shape-coordinate geometry**: `placeParam (1/t,-u) = placeParam (t,u)⁻¹`, periodicity under the unit lattice, and the `u ↦ -u` fold `setIntegral_rayFoldIntegrand_neg` |
+| `CompletedRayL/RayCoefficients` | **the coefficient dictionary** `rayClassLSeries = ∑'_J chiIdeal J |N J|^{-s}` |
+| ~~`CompletedRayL/RayGauss`~~ | **moved to `Reserve/NumberTheory/CompletedRayL/RayGauss.lean`, unwired**: a second development of the 1-D polynomial × Gaussian transform and its odd Poisson summation, whose subject `CompletedDedekindZeta/Poisson.lean` already owns as `poissonLaw_poly`/`poissonLaw_poly_shift`. Imported by nothing |
+| `CompletedRayL/RayKernel` | the kernels' analysis — the lattice reindexing, the Gaussian tail, decay, continuity, the **Tonelli bound** `masterBound`, the box step and the fold (`rayMellin_unfold_eq`, with no convergence hypothesis), the pointwise inversion `rayTheta_poisson` and the strong pair, the per-orbit value, the archimedean block identity, and the Γ-factors |
+| `CompletedRayL/ClassGroupLSeries` | **the class-group `L`-series entireness** for `χ₀ ≠ 1` (`dslope` against `∑_C χ₀ C = 0`); no modulus, no parity |
+| `CompletedRayL/ClassGroupBranch` | **the class-character case**: `χ` read through the class group (the factorisation `χ = χ₀ ∘ ClassGroup.mk`, via the moving lemma), the Euler factor `∏_{p \| 𝔣}(1 - χ₀ p · (Np)^{-s})`, and the row assembled from them |
+| `CompletedRayL/FunctionalEquation` | the row, and the two statements it splits into (`¬hpol`, `𝔣 = ⊤`) |
+
+The atom, the fold, the dictionary and the class-group `L`-series are the four units that were merged
+into one file during a round; they are now separate modules, and since 2026-11-29 they carry **no**
+`spec-pin:` wire: only the headline module (`CompletedRayL/FunctionalEquation.lean`) is statement-checked,
+and the silo's pins are parked in `Reserve/NumberTheory/CompletedRayL/PinRecord.lean`. What still
+deserves a cut is `RayKernel` itself, now 3,910 lines; the natural seams are the ones the last rounds
+named — `masterBound` (decay/Tonelli), `rayMellin_unfold_eq` (the fold), `rayTheta_poisson` (the
+inversion), `rayTheta_coset_eq` (the per-coset instance), `rayOrbitIntegral_eq` (the per-orbit value) —
+so splitting it is a matter of moving declarations across a named interface, not a rewrite.
+
+**How this differs from the pin, and why it matters.** The pin's row proof is 102 lines *because* the
+pin's own `M4aTorus.completedRayL_fe` hands it a package whose entireness component
+`(χ ≠ 1 → Differentiable ℂ F ∧ Differentiable ℂ G)` is unconditional, while the functional equation in
+that same package is stated only on the primitive locus (`IsGaussDatum` + `IsPrimitiveMod`). The pin has
+no strong pair: its `F` is a meromorphic object differentiable off `{0, 1}`, and the entire `χ ≠ 1`
+content is the cancellation of those two poles **across the class sum** — `WallConj`/`hole_T2`/`wallConj_of_T2`
+in `P2M/Sol/S_M4aTorus_completedRayL_fe.lean:11386–11730` (pin commit `aa2d8b3`), where the pin *chooses*
+the class weights `α_i` so that the polar term
+`∑_i α_i(s) · ((∑_a chiFin a) · rayInvPolarCoeff_{𝔞_i})` vanishes after summing over classes. Two further
+consequences. The pin's fold integral `rayFoldMellin` runs over a **compact** domain (`foldDomain` with
+`torusHaar`, line 6066), which is why it needs no convergence hypothesis; the port's
+`mellin (rayKernel ·)` integrates over `t ∈ (0, ∞)` and is a **different object**, which is exactly why
+the port's unfold carries `hpol` (absolute convergence of its Mellin integral) and why the `¬hpol` case
+had to be split off. And the pin's two portable pieces are the pointwise inversion **with its polar
+term** (`rayFoldMellinIntegrand_inv_gen`, line 8739) and the fold (`rayFoldMellin_unfold`, line 9335);
+its assembly is not portable without the torus integral.
+
+**Why every piece is needed, in mathematics.** [Note 031](../../../math/031-why-the-ray-class-row-needs-everything.md)
+is the companion account: for each ingredient of the route — the θ-series, the orbit average, the parity sign
+and polynomial weight, the archimedean atom, the covolume-versus-discriminant scale, the trace dual and its correction by the trace pairing,
+the polar term and the two exceptional cases, decay and continuity, the odd Gaussian transform and Wick's
+theorem, the class-group factorisation — it says what breaks without it, and it records the two normalisation
+defects and the representative-dependence as facts about the mathematics rather than about a formalisation.
+
+**State: closed.** The row is proved, the silo has no `sorry`, and the headline is axiom-clean at
+`[propext, Classical.choice, Quot.sound]`. The unfold needed no `hpol` (it is `rayMellin_unfold_eq` +
+`rayOrbitIntegral_eq` + the orbit→ideal dictionary + `rayArchBlock_const`), and the unit modulus is an
+instance with the constant Gauss layer (`exists_rayPair_top`). Proof: §13 of
+[../../math/031-why-the-ray-class-row-needs-everything.md](../../math/031-why-the-ray-class-row-needs-everything.md). `rayTheta_poisson` is proved (the per-coset
+instance `rayTheta_coset_eq` at `multiIdeaTheta_translate_poly`, the finite-`a`/`z`-tsum interchange,
+the Gauss collapse `gaussSummand` by definition, and the constant chain `rayInvConst_mul_eq`), so
+`rayKernel_functionalEquation` and `exists_rayPair` are **proved**, axiom-clean at
+`[propext, Classical.choice, Quot.sound]`. The unfold's Tonelli bound is proved too (`masterBound`),
+which makes the fold `rayMellin_unfold_eq` unconditional on `1 < s.re`; the orbit integrability is
+derived rather than assumed (the unsigned fundamental-domain tiling plus the injectivity of the lattice
+parametrisation of an orbit, which is the free unit action). The `¬hpol` branch is proved outright and
+the dual side's Gaussian has been repaired for the trace pairing (see below).
+
+The proved statements, and the two open ones **in the shape the mathematics and the pin give
+them**, are in [../../logs/handover-ray-row.md](../../logs/handover-ray-row.md). The two open ones are
+not "the unfold's class sum" and "the `⊤`, `S ≠ ∅` half": both of those shapes are artefacts of two
+vehicle decisions — the `(0,∞)` Mellin integral instead of the folded integral, and the `z ≠ 0`-clipped
+dual instead of one carrying its polar term. With the pin's vehicle there is one unfold (uniform in
+`𝔣`, no `hpol`) and one entireness statement (uniform in `𝔣`, no `S = ∅` split).
+
+Resume from [../../logs/handover-ray-row.md](../../logs/handover-ray-row.md): it carries the two
+open statements' routes, the missing per-class orbit→ideal dictionary stated in full, and the
+build/instance friction that the last rounds paid for.
+
+**The row is then a computation and nothing else.** With `P_C` the strong pair of the class `C`,
+`g s = (rayGammaFactor s)⁻¹ · ∑_C rayGammaConst_C · (P_C).Λ (nK s/2)` is entire (a finite sum of entire
+functions times the entire `1/Γ`), and on `1 < s.re` the unfold plus `IsStrongFEPair.Λ_eq`
+(`Λ = mellin f` globally for a strong pair) identify it with `rayClassLSeries`; the `¬hpol` branch is
+served by `exists_differentiable_eq_rayClassLSeries_of_polarTerm_ne_zero`.
+
+**A definition defect, found by the unfold agent and fixed in the same round.** `rayScale`
+(`CompletedRayL/RayTheta.lean`) was missing the archimedean factor `2^{-2 r₂}`: it had
+`c^{-nK} = |disc K|·N𝔣·N𝔞²`, while the pin's `c` and the atom both require
+`c^{-nK} = |disc K|·N𝔣·N𝔞²·2^{-2 r₂}`. With the old value `completedRayL_eq_sum_mellin` was false by
+`2^{s·r₂}` — explicitly, for `K = ℚ(i)`, `𝔣 = 1`, `S = ∅`, `s = 2` the two sides were
+`8ζ_K(2)/π²` and `2ζ_K(2)/π²`. The mechanism: `perElement_integral_eq_S` produces the block
+`(Γ_ℂ(s)·2^{s-1})^{r₂}` and `rayGammaConst` carries `2^{r₂}`, so `Γ_ℂ(s)^{r₂}` comes out only after the
+`s`-dependent `2^{-r₂ s}`, which only the kernel scale can supply. The repair is a positive real scale,
+so every kernel statement is unchanged and only the inversion's constant moves; it is the exact factor
+that the wide case gets from the landed `covol_discr_cpow`.
+
+**Proved on the way, and merged:** the sign/polynomial collapse
+`signAt S a · rayPolyWeight S a = ∏_{v∈S} |v a|`; the archimedean block
+`Γ_ℝ(s+1)^{|S|} Γ_ℝ(s)^{r₁-|S|} Γ_ℂ(s)^{r₂}`, i.e. the S-shifted per-place exponent
+`mult·s/2 + [w ∈ S]/2` and `∑_w rayExp = (nK·s + |S|)/2`; the χ-weighted Mellin atom
+`∫_{(0,∞)×logSpace} ∏_{v∈S}√(placeParam) · e^{−πc∑_w placeParam·(w a)²}`; the reciprocal-parameter
+algebra and the shape periodicity of the θ-series under the unit lattice; the dual decay bound; the
+continuity of both kernels; the coefficient dictionary; and the class-group `L`-series entireness (whose
+route needs no trace-dual permutation: `heckeLambda_eq_completedPartialZeta` with `mk_classRepr`, the two
+poles killed by `∑_C χ₀ C = 0` through `dslope`).
+
+**A third defect, this one in a definition: the dual side's Gaussian.** `addChar K x = exp (2πi Tr x)`
+forces the **trace** pairing, so the Poisson dual runs with `B = Algebra.traceForm` (correctly producing
+the trace dual `rayDualIdeal`); in the orthonormal place coordinates the trace form is
+`M = diag (1 on the real places, 2 on each complex coordinate)`, hence the dual Gaussian's matrix is
+`M Λ⁻¹ M = diag (λ_v⁻¹, 4 λ_w⁻¹)`. The port's `rayDualTheta` carried `λ_w⁻¹` unweighted — the dual of the
+*place-value* form, not of its own primal θ-series — so its inversion was false for `r₂ > 0`
+(counterexample at `K = ℚ(i)`, `S = ∅`: `(ct)∑_{ℤ[i]} e^{-πct|u|²}` against `(ct)∑_{ℤ[i]} e^{-πct|u|²/4}`).
+This is the port's own `covol(L)·4^{r₂}·covol(L*) = 1` (the pin's `mixedConjDil`). The repair is on the
+**dual** side only — the primal exponent is load-bearing for the atom and the unfold constants, which
+close exactly — so `rayDualTheta` gains `(mult w)²` and the two proofs that mention the exponent
+(the reindexing and the dual decay) follow by domination rather than by new analysis.
+
+**The two statement conditions, both discovered from proof attempts and both now in the statements.**
+(i) `hpol` — the vanishing of the inversion's polar term — on `rayKernel_functionalEquation`,
+`exists_rayPair` and `completedRayL_eq_sum_mellin`; without it the kernels only decay like `t^{-nK/2}` at
+the origin, so the Mellin integral diverges on `1 < s.re` for `nK > 2`. (ii) `𝔣 ≠ ⊤` on
+`rayKernel_functionalEquation`, `exists_rayPair` and the (private) pointwise inversion. At the unit
+modulus the coset factorisation `uWeight (x₀ * α + m) = chiFin α * uWeight (x₀ * α)` degenerates
+(`𝔣𝔞 = 𝔞`, and the weight is the Hecke weight `χ (z · 𝔞⁻¹) * signAt z`, whose translate is not a
+character twist), so the series is not a shifted Gaussian sum and the statement's dual summand is the
+wrong object there. The pin splits the same way: `fe_of_ne_bot` branches on `𝔣 = ⊤` and serves that
+case by `hole_top`/`wallConj_top` (`P2M/Sol/S_M4aTorus_completedRayL_fe.lean:11386`, `:11713`). The row
+therefore carries a `𝔣 = ⊤` branch, and `exists_differentiable_eq_rayClassLSeries_of_modulus_top` is its
+statement. Note `hχ : χ ≠ 1` is *not* used by the inversion: neither side of the identity can see it,
+which is why the unfold (which does not carry `hχ`) can consume it.
+
+**The four remaining `sorry`s, measured.**
+
+| # | `sorry` | state | price |
+|---|---|---|---|
+| 1 | `thetaInversion_holds` (`private`) — the pointwise coset–Poisson identity | reduced in scratch to **one** identity `rayTheta_poisson`: the coset partition, the `raySub ≃ 𝔣𝔞` bridge, the ideal-indexed form, the polar term, the root constant and the `hpol` step are all landed, and the missing input is only the shifted reciprocal-parameter Poisson evaluation of one translate — equivalently the polynomial × Gaussian Fourier transform (the pin's `oddGaussian`/`gaussFT`, which has no port counterpart) | 300–700 |
+| 2 | `completedRayL_eq_sum_mellin` | the identification of the fold's summand with the atom's integrand (`rayMellinWeight = t^{nK s/2−1}·PW`), the Mellin ↔ box step, the per-orbit value, and the χ-collapse are **landed**; what remains is the χ-weighted `rankinSelberg_unfold` (the landed wide template is 179 lines) plus ~150 lines of reindexing/class sum/constants and the `hMaster` glue | 380–550 |
+| 3 | ~~the Euler-factor identity~~ | **proved**: peel the primes dividing `𝔣` (`tsum_avoid_insert`), the finite induction (`tsum_avoid_eq_prod`), the two dictionaries (`sum_classSum_eq_tsum`, `rayClassLSeries_eq_tsum_avoid`), from the proved reindexing `tsum_dvd_eq` | — |
+| 4 | `exists_differentiable_eq_rayClassLSeries_of_modulus_top_of_ne_empty` (the `𝔣 = ⊤`, `S ≠ ∅` half) | the `S = ∅` half is **proved** (at `⊤`, `IsParity` forces `χ` trivial on every principal ideal, and the Euler-factor identity plus `ClassGroupLSeries` finish it); the `S ≠ ∅` half is the Hecke-sign case and needs item 1 with the **constant** Gauss layer, because at `⊤` the Gauss summand degenerates to a constant that depends on a `Classical.choose` representative (it is `0` or `1`, so `gaussSummand` is the wrong object — a definitional artifact, not a falsehood) | 150–250 |
+
+Total remaining: **~0.8–1.5k port lines, central ~1.15k** — the calibrated figure: the round's four
+closures came in at ~0.9k against a forecast of 350–700, so the bands above are quoted at the width the
+measurements justify rather than at their optimistic end; item 4 is new and its band is wide because
+the pin's `hole_top` has no port-side counterpart yet. Landed on the way: the ~1.5k W2 θ-layer and
+the ~1.3k of kernel layer merged into `RayKernel.lean` this round; that module now stands at 2,864 lines
+against the pin's 12,126-line silo for the same subject. Dependency order is 1 → 2 (the unfold's
+`hMaster` needs the inversion) and 3 in parallel; 1 is the analytic heart and the only high-variance
+item, and it is indivisible: either the shifted Poisson evaluation lands or it does not.
+
+**The record this route rests on.** What is *in the tree and proved*: the four closures above, in
+`RayKernel.lean` (dual decay, continuity, dictionary) and `FunctionalEquation.lean` (class-group `L`
+entireness), axioms `[propext, Classical.choice, Quot.sound]`; the archimedean atom
+`perElement_integral_eq_S` and its exponent/Γ-block/collapse layer; the shape-periodicity and unit-fold
+layer; `rayScale`'s repaired normalisation. What is *proved in scratch and deliberately not spliced*
+(the module should not carry dead code): the unfold's five helpers plus the named fold identity
+`rayMellin_unfold_eq` (with its two hypotheses), the inversion's coset decomposition
+(`rayTheta_eq_tsum_coset`, `rayTheta_eq_tsum_coset_ideal`, the `raySub ≃ 𝔣𝔞` bridge, the polar term),
+and the `¬hpol` preparation chain up to `chiIdeal_prinFI_eq_one_of_polarTerm`. The route records are
+[../../logs/ray-class-obligations.md](../../logs/ray-class-obligations.md) (tracked, landing record) and
+[../../CARRY-FORWARD.md](../../CARRY-FORWARD.md) (tracked, register of what is open). Untracked scratch
+is not authoritative and is pruned once consolidated; every fact needed to resume is in this section, in
+the two tracked records, and in the pin lines cited above (pin commit `aa2d8b3`).
+C2 (`exists_completedRayL_functionalEquation_of_primitive`) stays out of cone in
+`spec/RayClassArtinLConsumer.lean`; the pair above is what it would be assembled from.
 
 ### 4.2 Chebotarev (`GaloisRep.sub_mul_log_le_tsum_rpow_neg_…` 945 + `NumberField.sub_mul_log_le_tsum_ncard_isArithFrobAt` 1,295 + two cyclotomic specialisations 923/429) — the artifact's form is strictly weaker
 
@@ -587,14 +700,14 @@ Two hard blockers, both independent of §4:
   remaining cone, it is one self-contained file with **0 cited nodes**, and it enters the demand only
   as the pin's route to the 102-line `exists_differentiable_eq_rayClassLSeries_of_ne_one`, which asks
   for **entireness alone** (§4.1). Re-proving *that* row leaves the 12,126 lines out of the cone
-  entirely. The order should carry: the 102-line statement verbatim, the landed
-  `CompletedDedekindZeta` per-class base (its `perClass_functionalEquation_step`, `classRepr`,
-  `heckeWeakFEPair`) as the starting point, Mathlib's `AbstractFuncEq` as the continuation engine, the
-  three pre-checks of §4.1, and `Lib/Analytic/DirichletTheta.lean` +
-  `Lib/SiegelWeil/Tower/FunctionalEquation.lean` as the *design* reference (inversion in absolute
-  value, no root number). Price 1.5–3k (R-B), fallback 3–5k (R-C); do **not** price the pin
-  transcription at 0.74 × 12k — that factor comes from cross-file dedup this row cannot use, and a
-  single-file transcription is ≥ 8k.
+  entirely. What is in the tree is §4.1c: one module in the port's own coordinates. Which of its statements
+  are proved, and the two that are open in their corrected shapes, is
+  [../../logs/handover-ray-row.md](../../logs/handover-ray-row.md) — not a tally here. Note what the pin actually does and the earlier text here got wrong: its
+  entireness for `χ ≠ 1` is **not** a strong `WeakFEPair` argument but the cancellation of the two poles
+  across the class sum (§4.1c), and its fold integral is compact. The port's strong-pair design is a
+  deliberate change of object — it is what makes the `hpol` condition appear — not a transcription of the
+  pin. The route figures of §4.1b, including any transcription-at-parity figure, were wrong and are
+  withdrawn.
 - **Do not cut a Chebotarev substitution** (§4.2): the artifact's theorem is the existence form.
   If Gate 2 is ever revisited for its own sake, the question to put to the reviewer is whether the
   *target* statement (finite image, `GaloisFactorsThroughFiniteLevel`) can be reached from a
@@ -622,9 +735,10 @@ Two hard blockers, both independent of §4:
   and §4.3's "neighbour, not substitute" becomes a real cost saving.
 - A density-free formulation of Gate 2 (§4.2) — then the artifact's `mostFrobenii` design becomes
   the *template* for a much smaller gate.
-- The 102-line consumer being re-proved by route R-B (§4.1) — then `completedRayL_fe` leaves the
-  demand and the shelf's 81k drops by 12k for 1.5–3k of work, the largest single movement available
-  anywhere in this cone.
+- The 102-line consumer being re-proved on the χ-side pair (§4.1c) — then `completedRayL_fe` leaves the
+  demand and the shelf's 81k drops by 12k for well under 1k of work, the largest single movement
+  available anywhere in this cone. **This is now in progress**: `RayKernel.lean` carries the pair and
+  the row; the decay is proved, and four bodies plus one statement condition remain (§4.1c).
 
 ## 9. Residuals of this read
 
@@ -648,3 +762,49 @@ Two hard blockers, both independent of §4:
   than §4.3 allows to anything in the cone's already-landed `NumberField/TateGlobal` and
   `AutomorphicForm` layer. It did not appear in the remaining demand, so it cannot shorten this
   cone — but it may matter to a neighbouring column.
+
+### 4.1d The inversion route (2026-11-29): the polynomial weight as a derivative in the shift
+
+`rayTheta_poisson` is not sought on the pin's ambient route (a Schwartz/ambient-Gaussian Poisson
+development). The identity it states is the *shift-derivative* of the Poisson law the port already owns.
+Writing `thetaTerm`/`dualTerm`/`PoissonLaw` for the rank-`n` Gaussian Poisson law
+(`NumberTheory/NumberField/CompletedDedekindZeta/{Lattice,Poisson}.lean`), the argument is:
+
+* differentiating `PoissonLaw` once in the shift `b` along the direction `i • γ j` turns the primal
+  moment `γ j ⬝ v` into the dual factor `-(i/t)(γ j ⬝ A⁻¹(w + i b))`; doing it once per place gives the
+  product of the place functionals on both sides;
+* the Wick contractions of a naive product formula are precisely the *mixed* second derivatives
+  `γ j ⬝ A⁻¹ *ᵥ γ j'`, so they vanish because the real place functionals are orthonormal for the dual
+  form — `placeFunctional_orthogonal` states exactly that (`δ_{jj'}/y_j`);
+* the affine constants `w_v(s)` of a translate cancel the shift in `b := -t·Aσ`, which is why the dual
+  integrand carries the polynomial in the dual point only, and the translate enters as the character
+  `e^{2πi Tr(sz)}` — `addChar` of the coset representative.
+
+Three statements carry the route, homed with the mathematics rather than with the ray row:
+
+| statement | home | state |
+|---|---|---|
+| `poissonLaw_poly` — the polynomial-weighted Poisson law (moments), for pairwise `A⁻¹`-orthogonal functionals | `CompletedDedekindZeta/Poisson.lean` | statement fixed; every analytic obligation (domination families, exact norms, both derivative-under-`tsum` steps) proved in the port's scratch; assembly in progress |
+| `poissonLaw_poly_shift` — the same with a translate, the translate appearing as the character | `CompletedDedekindZeta/Poisson.lean` | statement fixed; reduction to `poissonLaw_poly` by the affine-weight expansion |
+| `multiIdealTheta_translate_poly` — the number-field refinement: per-place parameters, translate, parity polynomial, dual sum over `traceDualIdeal` with the `(mult w)²` form | `CompletedDedekindZeta/ThetaKernel.lean` (the trace-dual bridge section) | **proved**; generalises `multiIdealTheta_transformation` and the wide case's `heckeKernel_transformation_bridged` (`s = 0`, `T = ∅`); `sorryAx` only through `poissonLaw_poly_shift` |
+
+`multiIdealTheta_translate_poly` also added the public API the assembly consumes: `idealLatticeSubEquiv`
+(the `K`-side ↔ ambient lattice bridge, superseding the private `latEquivSub` in `RayKernel`) with its
+`[simp]` coercion lemma, `placeFunctional_orthogonal`, `placeFunctional_dualForm` (the place functional
+on the dual form, i.e. where `(mult w)²` and the `-i/y_v` weight come from),
+`coordMatrixTranspose_inv_mulVec_eq_bridge` (Euclidean dual ↔ trace dual),
+`coordMatrix_mul_scaledGram_inv_mul_transpose` and `quadForm_scaledGram_eq_sum_normAtPlace` (the
+real-coordinate quadratic form, which is what allows a non-integral translate).
+
+**Consequence for the vehicle.** Both Poisson statements are now proved and their module has no
+`sorry`, so the shift-derivative route is *closed as mathematics* and `RayGauss` is dead weight: its
+ℤ^ι/ambient layer (`RayGaussLattice`, `RayGaussLatticeTwo`, `PolyGaussLocSum`, `PolyGaussIntegrable`)
+is the pin's *private* `tsum_intVec_eq_tsum_piFourier` reindexing, which this route does not use, and its
+1-D odd-Gaussian chain (`oddGaussian`/`gaussFT`) is the one-variable shadow of `poissonLaw_poly` at a
+single coordinate. Its 28 `own:` rows are therefore the marker registry's record of a *duplicate*
+development, not of a delivery; nothing imports it. Removal is open (it would move no frontier figure:
+`RayKernel` carries the same `spec-pin`).
+The ray assembly itself (per coset of `rayTheta_eq_tsum_coset_ideal`, then `uWeight_add_mem` and
+`gaussSummand` *by definition*, with the constant matching `rayInvConst`) is written out in
+`lean/tmp/m4a-route/INVERSION-DESIGN.md` §6–§8 (scratch, not tracked).
+

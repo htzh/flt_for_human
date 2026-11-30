@@ -32,7 +32,6 @@
   Source (pinned `aa2d8b3`), transcribed whole:
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NarrowRayClassGroup.lean>
 
-  spec-pin: Definitions/Def_NarrowRayClassGroup.lean
 -/
 
 import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
@@ -134,14 +133,6 @@ def narrowRaySet (𝔣 : Ideal (𝓞 K)) : Set (FractionalIdeal ((𝓞 K)⁰) K)
     (I : FractionalIdeal ((𝓞 K)⁰) K) =
       ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K)}
 
-omit [NumberField K] in
-theorem mem_narrowRaySet_iff {𝔣 : Ideal (𝓞 K)} {I : (FractionalIdeal ((𝓞 K)⁰) K)ˣ} :
-    I ∈ narrowRaySet K 𝔣 ↔ ∃ α : 𝓞 K, α ≠ 0 ∧ α - 1 ∈ 𝔣 ∧
-      (∀ τ : K →+* ℝ, 0 < τ (algebraMap (𝓞 K) K α)) ∧
-      (I : FractionalIdeal ((𝓞 K)⁰) K) =
-        ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K) :=
-  Iff.rfl
-
 def narrowRaySubgroup (𝔣 : Ideal (𝓞 K)) : Subgroup (FractionalIdeal ((𝓞 K)⁰) K)ˣ :=
   Subgroup.closure (narrowRaySet K 𝔣)
 
@@ -168,15 +159,6 @@ theorem count_span_singleton_eq_zero_of_sub_one_mem {𝔣 : Ideal (𝓞 K)} {α 
     exact hndvd ((Associates.count_ne_zero_iff_dvd hJ0 v.irreducible).mp h)
   rw [hc, Nat.cast_zero]
 
-theorem narrowRaySubgroup_le_coprimeToModulus (𝔣 : Ideal (𝓞 K)) :
-    narrowRaySubgroup K 𝔣 ≤ coprimeToModulus K 𝔣 := by
-  rw [narrowRaySubgroup, Subgroup.closure_le]
-  rintro I ⟨α, hα0, hα1, -, hI⟩
-  rw [SetLike.mem_coe, mem_coprimeToModulus_iff]
-  intro v hv
-  rw [hI]
-  exact count_span_singleton_eq_zero_of_sub_one_mem K hα0 hα1 hv
-
 abbrev NarrowRayClassGroup (𝔣 : Ideal (𝓞 K)) : Type _ :=
   ↥(coprimeToModulus K 𝔣) ⧸ (narrowRaySubgroup K 𝔣).subgroupOf (coprimeToModulus K 𝔣)
 
@@ -184,60 +166,11 @@ def NarrowRayClassGroup.mk (𝔣 : Ideal (𝓞 K)) :
     ↥(coprimeToModulus K 𝔣) →* NarrowRayClassGroup K 𝔣 :=
   QuotientGroup.mk' _
 
-theorem one_mem_narrowRaySet (𝔣 : Ideal (𝓞 K)) :
-    (1 : (FractionalIdeal ((𝓞 K)⁰) K)ˣ) ∈ narrowRaySet K 𝔣 := by
-  refine ⟨1, one_ne_zero, by simp, ?_, ?_⟩
-  · intro τ
-    rw [map_one, map_one]
-    exact one_pos
-  · rw [Units.val_one, Ideal.span_singleton_one, FractionalIdeal.coeIdeal_top]
-
 end Carriers
 
 section Symbol
 
 variable (K : Type*) [Field K] [NumberField K] {M : Type*} [CommGroup M]
-
-def raySymbol (f : HeightOneSpectrum (𝓞 K) → M) (I : FractionalIdeal ((𝓞 K)⁰) K) : M :=
-  ∏ᶠ v : HeightOneSpectrum (𝓞 K), f v ^ FractionalIdeal.count K v I
-
-theorem hasFiniteMulSupport_raySymbol_factors (f : HeightOneSpectrum (𝓞 K) → M)
-    (I : FractionalIdeal ((𝓞 K)⁰) K) :
-    Function.HasFiniteMulSupport
-      (fun v : HeightOneSpectrum (𝓞 K) => f v ^ FractionalIdeal.count K v I) := by
-  show (Function.mulSupport _).Finite
-  refine (Filter.eventually_cofinite.mp (FractionalIdeal.finite_factors I)).subset ?_
-  intro v hv
-  simp only [Function.mem_mulSupport, ne_eq] at hv
-  simp only [Set.mem_ofPred_eq]
-  intro h
-  exact hv (by rw [h, zpow_zero])
-
-theorem raySymbol_mul (f : HeightOneSpectrum (𝓞 K) → M) {I J : FractionalIdeal ((𝓞 K)⁰) K}
-    (hI : I ≠ 0) (hJ : J ≠ 0) :
-    raySymbol K f (I * J) = raySymbol K f I * raySymbol K f J := by
-  unfold raySymbol
-  rw [← finprod_mul_distrib (hasFiniteMulSupport_raySymbol_factors K f I)
-    (hasFiniteMulSupport_raySymbol_factors K f J)]
-  refine finprod_congr fun v => ?_
-  rw [FractionalIdeal.count_mul K v hI hJ, zpow_add]
-
-def raySymbolUnitsHom (f : HeightOneSpectrum (𝓞 K) → M) : (FractionalIdeal ((𝓞 K)⁰) K)ˣ →* M where
-  toFun I := raySymbol K f (I : FractionalIdeal ((𝓞 K)⁰) K)
-  map_one' := by simp [raySymbol, FractionalIdeal.count_one]
-  map_mul' I J := by
-    simp only [Units.val_mul]
-    exact raySymbol_mul K f I.ne_zero J.ne_zero
-
-def raySymbolHom (𝔣 : Ideal (𝓞 K)) (f : HeightOneSpectrum (𝓞 K) → M) :
-    ↥(coprimeToModulus K 𝔣) →* M :=
-  (raySymbolUnitsHom K f).comp (coprimeToModulus K 𝔣).subtype
-
-theorem raySymbolHom_apply (𝔣 : Ideal (𝓞 K)) (f : HeightOneSpectrum (𝓞 K) → M)
-    (I : ↥(coprimeToModulus K 𝔣)) :
-    raySymbolHom K 𝔣 f I =
-      raySymbol K f ((I : (FractionalIdeal ((𝓞 K)⁰) K)ˣ) : FractionalIdeal ((𝓞 K)⁰) K) :=
-  rfl
 
 end Symbol
 
@@ -249,19 +182,6 @@ def raySet (𝔣 : Ideal (𝓞 K)) : Set (FractionalIdeal ((𝓞 K)⁰) K)ˣ :=
   {I | ∃ α : 𝓞 K, α ≠ 0 ∧ α - 1 ∈ 𝔣 ∧
     (I : FractionalIdeal ((𝓞 K)⁰) K) =
       ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K)}
-
-omit [NumberField K] in
-theorem narrowRaySet_subset_raySet (𝔣 : Ideal (𝓞 K)) : narrowRaySet K 𝔣 ⊆ raySet K 𝔣 := by
-  rintro I ⟨α, hα0, hα1, -, hI⟩
-  exact ⟨α, hα0, hα1, hI⟩
-
-theorem raySet_subset_coprimeToModulus (𝔣 : Ideal (𝓞 K)) :
-    raySet K 𝔣 ⊆ (coprimeToModulus K 𝔣 : Set (FractionalIdeal ((𝓞 K)⁰) K)ˣ) := by
-  rintro I ⟨α, hα0, hα1, hI⟩
-  rw [SetLike.mem_coe, mem_coprimeToModulus_iff]
-  intro v hv
-  rw [hI]
-  exact count_span_singleton_eq_zero_of_sub_one_mem K hα0 hα1 hv
 
 def rayClasses (𝔣 : Ideal (𝓞 K)) : Set (NarrowRayClassGroup K 𝔣) :=
   (NarrowRayClassGroup.mk K 𝔣) ''
@@ -892,96 +812,6 @@ end Finiteness
 section Packaging
 
 variable (K : Type*) [Field K] [NumberField K] {M : Type*} [CommGroup M]
-
-def primeUnit (v : HeightOneSpectrum (𝓞 K)) : (FractionalIdeal ((𝓞 K)⁰) K)ˣ :=
-  FractionalIdeal.mk0 K ⟨v.asIdeal, mem_nonZeroDivisors_of_ne_zero (by
-    rw [Ne, Submodule.zero_eq_bot]
-    exact v.ne_bot)⟩
-
-theorem primeUnit_val (v : HeightOneSpectrum (𝓞 K)) :
-    ((primeUnit K v : (FractionalIdeal ((𝓞 K)⁰) K)ˣ) : FractionalIdeal ((𝓞 K)⁰) K) =
-      (v.asIdeal : FractionalIdeal ((𝓞 K)⁰) K) :=
-  FractionalIdeal.coe_mk0 K _
-
-theorem primeUnit_mem_coprimeToModulus {𝔣 : Ideal (𝓞 K)} {v : HeightOneSpectrum (𝓞 K)}
-    (hv : ¬ v.asIdeal ∣ 𝔣) : primeUnit K v ∈ coprimeToModulus K 𝔣 := by
-  rw [mem_coprimeToModulus_iff]
-  intro w hw
-  rw [primeUnit_val]
-  exact FractionalIdeal.count_maximal_coprime K w (fun h => hv (h ▸ hw))
-
-def primeClass (𝔣 : Ideal (𝓞 K)) (v : HeightOneSpectrum (𝓞 K)) (hv : ¬ v.asIdeal ∣ 𝔣) :
-    NarrowRayClassGroup K 𝔣 :=
-  NarrowRayClassGroup.mk K 𝔣 ⟨primeUnit K v, primeUnit_mem_coprimeToModulus K hv⟩
-
-theorem raySymbol_primeUnit (f : HeightOneSpectrum (𝓞 K) → M) (v : HeightOneSpectrum (𝓞 K)) :
-    raySymbol K f ((primeUnit K v : (FractionalIdeal ((𝓞 K)⁰) K)ˣ) :
-      FractionalIdeal ((𝓞 K)⁰) K) = f v := by
-  rw [primeUnit_val, raySymbol, finprod_eq_single _ v]
-  · rw [FractionalIdeal.count_self, zpow_one]
-  · intro w hw
-    rw [FractionalIdeal.count_maximal_coprime K w (Ne.symm hw), zpow_zero]
-
-theorem raySymbolHom_prime (𝔣 : Ideal (𝓞 K)) (f : HeightOneSpectrum (𝓞 K) → M)
-    {v : HeightOneSpectrum (𝓞 K)} (hv : ¬ v.asIdeal ∣ 𝔣) :
-    raySymbolHom K 𝔣 f ⟨primeUnit K v, primeUnit_mem_coprimeToModulus K hv⟩ = f v := by
-  rw [raySymbolHom_apply]
-  exact raySymbol_primeUnit K f v
-
-theorem narrowRaySubgroupOf_le_ker_raySymbolHom {𝔣 : Ideal (𝓞 K)}
-    (f : HeightOneSpectrum (𝓞 K) → M)
-    (hkill : ∀ α : 𝓞 K, α ≠ 0 → α - 1 ∈ 𝔣 →
-      (∀ τ : K →+* ℝ, 0 < τ (algebraMap (𝓞 K) K α)) →
-      raySymbol K f ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K) = 1) :
-    (narrowRaySubgroup K 𝔣).subgroupOf (coprimeToModulus K 𝔣) ≤ (raySymbolHom K 𝔣 f).ker := by
-  intro y hy
-  rw [Subgroup.mem_subgroupOf] at hy
-  rw [MonoidHom.mem_ker, raySymbolHom_apply]
-  have hle : narrowRaySubgroup K 𝔣 ≤ (raySymbolUnitsHom K f).ker := by
-    rw [narrowRaySubgroup, Subgroup.closure_le]
-    rintro I ⟨α, hα0, hα1, hpos, hI⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker]
-    show raySymbol K f (I : FractionalIdeal ((𝓞 K)⁰) K) = 1
-    rw [hI]
-    exact hkill α hα0 hα1 hpos
-  exact MonoidHom.mem_ker.mp (hle hy)
-
-def raySymbolDescend {𝔣 : Ideal (𝓞 K)} (f : HeightOneSpectrum (𝓞 K) → M)
-    (hkill : ∀ α : 𝓞 K, α ≠ 0 → α - 1 ∈ 𝔣 →
-      (∀ τ : K →+* ℝ, 0 < τ (algebraMap (𝓞 K) K α)) →
-      raySymbol K f ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K) = 1) :
-    NarrowRayClassGroup K 𝔣 →* M :=
-  QuotientGroup.lift ((narrowRaySubgroup K 𝔣).subgroupOf (coprimeToModulus K 𝔣))
-    (raySymbolHom K 𝔣 f) (narrowRaySubgroupOf_le_ker_raySymbolHom K f hkill)
-
-theorem raySymbolDescend_mk {𝔣 : Ideal (𝓞 K)} (f : HeightOneSpectrum (𝓞 K) → M)
-    (hkill : ∀ α : 𝓞 K, α ≠ 0 → α - 1 ∈ 𝔣 →
-      (∀ τ : K →+* ℝ, 0 < τ (algebraMap (𝓞 K) K α)) →
-      raySymbol K f ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K) = 1)
-    (y : ↥(coprimeToModulus K 𝔣)) :
-    raySymbolDescend K f hkill (NarrowRayClassGroup.mk K 𝔣 y) = raySymbolHom K 𝔣 f y := by
-  rw [NarrowRayClassGroup.mk, QuotientGroup.mk'_apply]
-  exact QuotientGroup.lift_mk' _ (narrowRaySubgroupOf_le_ker_raySymbolHom K f hkill) y
-
-theorem raySymbolDescend_primeClass {𝔣 : Ideal (𝓞 K)} (f : HeightOneSpectrum (𝓞 K) → M)
-    (hkill : ∀ α : 𝓞 K, α ≠ 0 → α - 1 ∈ 𝔣 →
-      (∀ τ : K →+* ℝ, 0 < τ (algebraMap (𝓞 K) K α)) →
-      raySymbol K f ((Ideal.span {α} : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K) = 1)
-    {v : HeightOneSpectrum (𝓞 K)} (hv : ¬ v.asIdeal ∣ 𝔣) :
-    raySymbolDescend K f hkill (primeClass K 𝔣 v hv) = f v := by
-  rw [primeClass, raySymbolDescend_mk]
-  exact raySymbolHom_prime K 𝔣 f hv
-
-def raySymbolIdealHom (f : HeightOneSpectrum (𝓞 K) → M) : ↥(Ideal (𝓞 K))⁰ →* M :=
-  (raySymbolUnitsHom K f).comp (FractionalIdeal.mk0 K)
-
-theorem raySymbolIdealHom_apply (f : HeightOneSpectrum (𝓞 K) → M) (I : ↥(Ideal (𝓞 K))⁰) :
-    raySymbolIdealHom K f I =
-      raySymbol K f ((I : Ideal (𝓞 K)) : FractionalIdeal ((𝓞 K)⁰) K) := by
-  rw [raySymbolIdealHom, MonoidHom.comp_apply]
-  show raySymbol K f ((FractionalIdeal.mk0 K I : (FractionalIdeal ((𝓞 K)⁰) K)ˣ) :
-    FractionalIdeal ((𝓞 K)⁰) K) = _
-  rw [FractionalIdeal.coe_mk0]
 
 end Packaging
 

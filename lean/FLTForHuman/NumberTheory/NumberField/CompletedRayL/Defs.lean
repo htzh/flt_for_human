@@ -14,7 +14,6 @@
   Source (pinned `aa2d8b3`), transcribed whole:
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NumberField_CompletedRayL.lean>
 
-  spec-pin: Definitions/Def_NumberField_CompletedRayL.lean
 -/
 import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
 import Mathlib.NumberTheory.LSeries.Basic

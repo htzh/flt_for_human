@@ -8,124 +8,38 @@ pin file's surface is deferred; delete it when the work lands. The general scopi
 
 Deferred API that has been ported and verified is in `Reserve/`, not here.
 
-### The narrow ray class L-function's common-pole obligation, deferred by the 2026-11-28 delivery
+### The Tate curve's torsion-parametrisation leaves — a column, not a row (SET-AF112's third gate)
 
-`NumberField.HasCommonPole K 𝔣` (see `NumberTheory/NumberField/CompletedRayL/FunctionalEquation.lean`)
-is stated, not proved: every per-class Dirichlet series `rayZeta 𝔣 C` is an entire function plus **one
-and the same** pole function, **on the half-plane `1 < s.re`**. Its reduction to the delivered consumer
-`NumberField.exists_differentiable_eq_rayClassLSeries_of_ne_one` is proved
-(`NumberField.exists_differentiable_of_commonPole`, axioms clean), so this entry is the *only* open
-input of that row, and it is invisible to `frontier.py`: it is not a pin node, so the shelf cannot
-price it. Landing record: [logs/ray-class-obligations.md](logs/ray-class-obligations.md).
+`TateCurve.point_mul_eq_add_of_norm_le_one` (471) and `TateCurve.point_mul_eq_add_of_norm_eq_one` (247)
+are the parametrisation of the Tate curve's `p`-torsion by `u`. SET-AF112 priced them at 471 + 247 silo
+with `Def_TateCurve_TorsionParametrization` (1,088 lines, 34 declarations) as the gate. **That price was
+the two rows' own `S_` files.** `frontier.py` reads the docs-site *theorem* graph, in which `Def_*`
+modules are `defmod`/`defdecl` kinds and not nodes at all (they enter only through
+`port_advise --with-defs`/`gate_scan`, whose ported test is a last-name index over the port tree), so a
+row that stands on a definition layer prices at itself. Measured by the pin's import closure instead:
 
-The half-plane is not cosmetic and the statement was repaired on 2026-11-29 (see the log). The
-punctured-plane form "for all `s ≠ 0, 1`" is **false**, so it could never have been proved: `rayZeta`
-is `LSeries`, i.e. a `tsum`, whose value is `0` where the coefficients are not summable — in particular
-on `s.re < 0`, the coefficients being not eventually zero. A whole-plane identity therefore forces
-`g C + pole` to vanish on the open set `s.re < 0` for every class, the identity theorem gives
-`g C = g C'`, and `rayZeta C = rayZeta C'` off `{0, 1}`, which fails already at the identity class.
-Stating the obligation over `1 < s.re` keeps everything the consumer and the reduction use.
+| figure | value |
+|---|---:|
+| modules behind the two rows | 108 in the closure, **53** with absent declarations |
+| pin lines in those 53 | **37,929** |
+| absent public declarations | **1,469** of 1,943 |
 
-What it needs, in the landed normalisation: the per-class completed zeta is
-`constK⁻¹ · covol_C^s · Λ_C(nK·s/2)` with `Λ_C` the `Λ` of `WeakFEPair ℂ`, whose two constant terms
-are both `1` for the *unmodulated* Hecke kernel and whose `ε` is `covol⁻¹`. The pole is class-
-independent because `covol^s · ε = covol^{s-1}` is `1` at `s = 1` and `covol^s` is `1` at `s = 0`, and
-the congruence layer preserves that: the coset indicator `1_{α ≡ 1 mod 𝔣}` is a sum over the additive
-characters of `O_K/𝔣`, and only the trivial character contributes a constant term.
+The rows are **not statable in the port today**: their statements name `SymAddHyps`
+(`Definitions/Def_TateCurve_XMultAlignment.lean`) and `DiffHyp`/`OffLattice`
+(`Definitions/Def_TateCurve_KeystoneVocab.lean`), none of which has a port declaration, and that
+vocabulary is only the top of the tower — `Def_TateCurve_XMultDistinctRouteB` (1,452 lines),
+`XMultStructure` (697), `XMultSeparation` (505), `XMultIdentities` (286), `TateFiltrationPrep` (94),
+then `TorsionParametrization` (1,088) — and behind those the pin's keystone-17 export packs
+(`S_TateCurve_ks17_{A,B,C1,C2,C3,D2,D3}_exports`, 7 files, ~16,500 lines, ~570 public declarations),
+`S_TateCurve_symAdd_sum_regional` (3,093 / 196), `S_TateCurve_diffHyp_unconditional` (1,814 / 138),
+`Def_WeierstrassCurve_EDSEngine` (64 of 280 absent) and `…_DivPolyMulFormula` (66 of 71).
 
-Two routes were priced in
-[topics/deligneSerre/TOPIC-grh-lean-overlap.md](topics/deligneSerre/TOPIC-grh-lean-overlap.md) §4.1.
-**The first is not a route to this statement and its price below is superseded** (2026-11-29):
-
-| route | new mathematics | price |
-|---|---|---|
-| per-class theta delta on `CompletedDedekindZeta` | the `ψ`-twisted `heckeKernel_one_div_eq` (theta of `I` at `1/x` = `covol⁻¹·x^{n/2}`·theta of the trace dual at `x`) plus the Gauss sum on `O_K/𝔣` | ~~1.5–2.5k~~ **not viable** |
-| adelic/Tate on the landed `TateGlobal` zeta integral | the identification `zetaIntegral ν f χ = (archimedean factor) · rayClassLSeries`, i.e. Tate's unfolding | not preferred: the landed Euler-product theorem locates no poles |
-
-Why the first is not viable: `narrowRaySet` requires the generator to be totally positive
-(`RayClass/NarrowRayClassGroup.lean:131`), so `rayZeta 𝔣 C` is a **narrow** partial zeta, whereas the
-coset theta `1 + 𝔣` sweeps **all** sign patterns at the real places: two coset elements generate the
-same ideal iff they differ by a unit `≡ 1 (mod 𝔣)` with no positivity, so the theta's image is the
-*wide* fiber of `C`, of order `{±1}^{r₁}/sign U_𝔣` (2 for `K = ℚ(√3)`, `𝔣 = ⊤`). Closing the narrow/wide
-gap needs the sign character on the real places, whose Fourier transform is not a Gaussian; on the
-χ-side the sign is carried by `χ` itself (`IsParity`), which is why the χ-side theta is the live route.
-
-The live route, priced on measured line counts of the pin's ray-class block
-(`P2M/Sol/S_M4aTorus_completedRayL_fe.lean:2309–12126`, ≈9.9k lines, of which the port's Gaussian layer
-covers the inversion kernel and the pole bookkeeping): **1.5–3k** if the χ-weight and the finite
-Fourier/Gauss sum go directly on the landed `PoissonLaw` with a complex shift, **3–5k** if the unit
-fold has to be rebuilt in the port's `ℝ × logSpace` coordinates. The two halves are worth separating:
-`IsParity` determines `χ` on the narrow/wide kernel, and `χ` factors through the *wide* ray class group
-**iff** `S = ∅` — the `S = ∅` half can be built on the landed per-class theory, the `S ≠ ∅` half is the
-χ-side theta. The first order's gate is the finite Fourier/Gauss step. Half of it is already at our
-pin: the expansion of the χ-weight in additive characters of the finite abelian group `𝓞 K / 𝔣𝔞` is
-`AddChar.complexBasis` (`Mathlib/Analysis/Fourier/FiniteAbelian/PontryaginDuality.lean`). The other
-half — the Gauss-sum nonvanishing over a *composite* modulus — is not landed (`Mathlib`'s
-`gaussSum_mul_gaussSum_eq_card` assumes a field), and is the pin's obligation `C`
-(`gaussSumAt_ne_zero`, 100–300 lines). If the analytic fold cannot be made to go through on the
-landed `PoissonLaw`, the fallback is the pin's `OddCoset`/`GaussBuild`/`RayBridge` block (≈2.1k pin
-lines); a second fallback is the adelic/Tate architecture, for which the identification now has a
-general-`K` reference form (real `s > 1`) plus the port's landed complex FE of the zeta integral.
-
-The second consumer, `NumberField.exists_completedRayL_functionalEquation_of_primitive`, additionally
-needs `M4aP2.gaussSumAt … ≠ 0` (the classical `|τ|² = N𝔣`) and the archimedean bookkeeping between
-`rayClassLSeries` and `completedRayL`, including the `s (s - 1)` removal of the pole for `χ = 1`. It is
-**not delivered and not deliverable at this time**: on 2026-11-29 it and its premise
-`NumberField.exists_isGaussDatum` were moved out of the library, with their `sorry` bodies and without
-a `spec-pin` wire, to `spec/RayClassArtinLConsumer.lean`. It is out of the D–S cone. Nothing about it
-is blocked by the first consumer, and nothing here prices off it.
-
-### The modular-polynomial root row's missing premise, deferred by SET-AF112
-
-`WeierstrassCurve.bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j` (1,133 silo, 20
-premises) is on the AF ready shelf and is **not transcribable**: its premise
-`ModularCurve.ModularPolynomialData.dvd_resultant_of_mul` has **no port declaration** — `premcheck` on
-SET-AF112's scoping read reports `MISSING`, and `rg resultant lean/FLTForHuman` is empty, so the port
-does not hold the mathematics under another name either. That premise's own premise,
-`ModularCurve.phiIrreducible_all`, is one of the MD-005 false ported markers (a live `SOURCES` claim
-with no declaration). The deferred surface is therefore two nodes before the row:
-
-| pin node | S_ lines | its premises |
-|---|---:|---|
-| `ModularCurve.phiIrreducible_all` | (MD-005) | the phi construction block |
-| `ModularCurve.ModularPolynomialData.dvd_resultant_of_mul` | 134 | `phiIrreducible_all`, `ModularPolynomialData.minpoly_jqN_eq`, `transcendental_jq` |
-| `WeierstrassCurve.bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j` | 1,133 | the two above plus 18 ported rows |
-
-`minpoly_jqN_eq` and `transcendental_jq` are ported (`ModularCurve/ModularEquation/Existence.lean`,
-`ModularCurve/Defs/Jq.lean`), so the wave is the phi-irreducibility node plus the 134-line resultant
-row. Do not price the 1,133 row without them.
-
-### The Tate curve's defect-line rows, deferred by SET-AF112 (definition layer)
-
-Three rows of the Tate-curve point-arithmetic layer are definition-layer gates, not proof work:
-
-| row | silo | gate |
-|---|---:|---|
-| `TateCurve.lineCoeff_eq_zero` | 142 | `Def_TateCurve_QShift` (43 of 48 declarations absent) **and** `Def_TateCurve_DefectLines` (128 of 128 absent); its own private helper `four_mul_defectCoeff_eq_qshift'` is 119 lines and needs both |
-| `TateCurve.point_mul_eq_add_of_norm_le_one` (leaf) | 471 | `Def_TateCurve_TorsionParametrization` (42 of 43 absent) |
-| `TateCurve.point_mul_eq_add_of_norm_eq_one` (leaf) | 247 | same |
-
-The two `point_mul` rows are the parametrisation of the Tate curve's torsion by `u`, and
-`lineCoeff_eq_zero` is the defect-line vanishing that the parametrisation consumes; the shared
-definition module `TorsionParametrization` is the wave that unblocks all three.
-
-### The padic Tate-module rows, deferred by SET-AF112 (definition layer)
-
-`ModularCurve.rep_tateModule_jOne_comm` (24 silo) is on the AF ready shelf and has a definition gate
-bigger than itself: `Def_EllipticCurve_TateModule` is **89 declarations absent of 100** and
-`Def_ModularCurve_X1HeckeModule` 14 of 42. Its premise
-`ModularCurve.JOne.galois_smul_heckeAlgOne_smul` is ported, so the row is pure consumer work once the
-padic Tate-module definition layer lands.
-
-### The ray-class L-series leaves, deferred by SET-AF112 (definition layer)
-
-`M4aTorus.completedRayL_fe` (12,126 silo — the largest leaf of the D–S cone) and
-`NumberField.exists_continuousOn_exp_eq_rayClassLSeries` (684) need
-`Def_NumberField_CompletedRayL` (4 absent), `Def_NumberField_RayCharacterData` (10),
-`Def_NumberField_EuclideanIdealLattice` (2), `Def_FrobeniusDensity_ClassGroupLSeries` (5) and
-`Def_NarrowRayClassGroup` (63 of 67). `NumberField.ncard_primesOver_eq_finrank_of_isCyclotomicExtension_
-of_absNorm_modEq_one` (233) needs `Def_LanglandsTunnell_NormClass` (9 absent). Both are definition
-waves, not rows, and neither is on the D–S critical path this column is walking.
+**Price: a dedicated column** over the Tate-curve point arithmetic, ~1,470 public declarations — take it
+as its own set with its own shelf read, not as the tail of a definition wave. The layer *below* it is
+landed: `TateCurve/{Defect,DefectLines,QShift,SeriesIdentities}.lean` and
+`NumberTheory/DivisorConvolution.lean`, including `TateCurve.lineCoeff_eq_zero` and the interior normal
+form (SET-AF124, [topics/tateCurve/SET-AF124.md](topics/tateCurve/SET-AF124.md)), so the column starts
+from a green defect-line layer rather than an unported one.
 
 ### The cuspidality pin's unreachable delta-lift block, deferred by SET-AF93B
 
@@ -1019,6 +933,41 @@ The **29 `twin`** hits are *not* on this list: a public declaration elsewhere al
 theorem under another name (the pin's `solution`/`impl` wiring, e.g. `Saturation.main`). Leave them.
 
 ## Open follow-ups
+
+### The `phiIrreducible` block: an **interface change**, not unported mathematics (the MD-005 five)
+
+Two columns read the five `phiIrreducible` rows of `spec/METADATA-ISSUES.md` §MD-005
+(`ModularPolynomialData.eq_all`, `phiIrreducible_of_prime`, `exists_phiIrreducible`,
+`exists_phiIrreducible_of_finrank_eq`, `phiIrreducible_all`) as porting debt, and SET-AF125 priced a
+"~1,900-line column" behind them. **That reading is wrong**: the `jq refactor` (`656567c`, 2026-11-13)
+refactored the block. Its mathematics is in the port in the refactored shapes, and the pin's bundled —
+and, for `phiIrreducible_all`, universal — statements were **removed because of their shape**, not
+deferred. There is no phi column to port.
+The registry entry with the pin shape, the port shape, the bridges and the porting recipe is
+[topics/TOPIC-interface-changes.md](topics/TOPIC-interface-changes.md) **Entry 10**; the short version:
+
+| pin row | port shape (home) | state |
+|---|---|---|
+| `phiIrreducible_all`, `phiIrreducible_of_prime` | `PhiGen.phiIrreducible_of_splits` — irreducibility given the split at a prime level, over an arbitrary field (`ModularEquation/Existence.lean:580`) | **ported** |
+| `exists_phiIrreducible`, `exists_phiIrreducible_of_finrank_eq` | `PhiGen.exists_phiIrreducible_evalSymm` — existence at a prime level, `EvalSymm` included (`ModularEquation/Existence.lean:747`) | **ported** |
+| `ModularPolynomialData.eq_all` | `eq_all` verbatim (`:447`) **and** `ModularPolynomialData.subsingleton` (`:457`) in `ModularPolynomialHasseDescent.lean` | **ported** |
+
+The follow-up is the *wire*, not the mathematics: MD-005 lists these five as `SOURCES`/`Thm_` rows whose
+pin node no port declaration carries, so `frontier.py`'s source tier counts them as ported (correctly,
+by accident) and `twin_scan --node` reports each `new` (name/statement-anchored, so it cannot see the
+refactor). The phi workstream's cure is its own: promote, or close the wire by deleting the five
+`Theorems/Thm_…` rows (the `S_` rows stay). Until then, a set's shelf read should treat them as ported
+and **not** as a column — `--selfcheck` will keep listing them, and that listing is the marker set, not
+a work backlog.
+
+**What the same audit corrected.** The `bijOn`-side row SET-AF112 recorded as a false ready,
+`WeierstrassCurve.bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j` (1,133 silo), is
+**ported and `check_port`-green** (`ModularCurve/ModularPolynomialCyclicQuotient.lean`, 1 ok / 0
+mismatch), as are its three premise rows (`twin_scan`: TWIN-public). Its consumer,
+`WeierstrassCurve.exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j`
+(292 silo, 6 `private` helpers), was therefore never gated — SET-AF125 took it as its order P
+([topics/automorphicForm/SET-AF125.md](topics/automorphicForm/SET-AF125.md) §4).
+
 
 ### `lean_parser.ENCLOSE_RE` swallows a bare `end` followed by `end Name` — full names key one frame too deep
 

@@ -409,3 +409,66 @@ takes the canonical fiber instead, so a transversal is carried only where one is
 `PeterssonHecke.sum_rr_eq_sum_quot` takes `rr` to the fiber through `exists_rr_mul_mem` and
 `rr_mul_rr_inv_mem`. `cosum_eq_relIndex_mul` is the canonical instance. Re-wiring gives
 `unfold_sum` an `own:` row; the other 26 declarations diff as they stand.
+
+## Entry 10 — the `phiIrreducible` block is refactored, not ported statement-for-statement
+
+**Status: applied (the `jq refactor`, commit `656567c`, 2026-11-13); recorded 2026-12-01 because two
+columns read the consequences as *unported mathematics*.** The phi construction's mathematics is in the
+port in the shapes below. The pin's *bundled* statements — and, for `phiIrreducible_all`, its universal
+`∀ N` form — were **removed because of their shape** (they are not statements the port wants to carry
+and not statements its route re-proves), so the five `MD-005` `SOURCES` rows
+(`spec/METADATA-ISSUES.md` §MD-005) are that refactor's leftovers: a wire question, not porting debt.
+
+The pin states irreducibility as a predicate on the datum and then quantifies:
+
+```
+def PhiIrreducible (data : ModularPolynomialData N) : Prop := Irreducible data.toAdjoin
+theorem ModularCurve.phiIrreducible_all (N) [NeZero N] (data : ModularPolynomialData N) : PhiIrreducible data
+theorem ModularCurve.phiIrreducible_of_prime (p) [Fact p.Prime] (data : ModularPolynomialData p) : PhiIrreducible data
+theorem ModularCurve.exists_phiIrreducible (N) [NeZero N] : ∃ data : ModularPolynomialData N, PhiIrreducible data
+theorem ModularCurve.exists_phiIrreducible_of_finrank_eq (N) [NeZero N] (h : … = dedekindPsi N) : ∃ data, PhiIrreducible data
+theorem ModularCurve.ModularPolynomialData.eq_all (N) [NeZero N] (d d' : ModularPolynomialData N) : d = d'
+```
+
+The port keeps the predicate (`PhiIrreducible`, `ModularCurve/ModularEquation/Existence.lean`) but
+states the results where they are *provable* and in the form its consumers use:
+
+| pin row | port shape | home |
+|---|---|---|
+| `phiIrreducible_all`, `phiIrreducible_of_prime` | `PhiGen.phiIrreducible_of_splits (ℓ) [Fact ℓ.Prime] (ζ) (hζ) (data) (hsplit : data.Φ.map (evalAtJK K ℓ) = phiProd ℓ (conj ℓ ζ)) : PhiIrreducible data` — irreducibility **given the split at a prime level**, over an arbitrary field `K` | `ModularEquation/Existence.lean:580` |
+| `exists_phiIrreducible`, `exists_phiIrreducible_of_finrank_eq` | `PhiGen.exists_phiIrreducible_evalSymm (ℓ) [Fact ℓ.Prime] : ∃ data : ModularPolynomialData ℓ, PhiIrreducible data ∧ EvalSymm data.Φ` — existence **at a prime level, with the symmetry the dictionary needs**, by running the descent at the cyclotomic level `cycUnit ℓ` | `ModularEquation/Existence.lean:747` |
+| `ModularPolynomialData.eq_all` | `ModularPolynomialData.subsingleton (N) [NeZero N] : Subsingleton (ModularPolynomialData N)` (packaging `eq_all`; the `d = d'` form is `eq_all` itself, `ModularPolynomialHasseDescent.lean:457`) | `ModularPolynomialHasseDescent.lean` |
+
+Why the shapes differ — this is the refactor's content, not a convenience:
+
+* **`PhiIrreducible data` unfolds to `Irreducible data.toAdjoin`, and `toAdjoin` is only the minimal
+  polynomial where the splits hypothesis holds.** The port's route proves `toAdjoin = Φ.map evalAtJGen`
+  from `monic` + `natDegree` + the annihilation (`exists_phiIrreducible_evalSymm`), so irreducibility is
+  obtained *with* `EvalSymm`, at the level the dictionary is stated at. The pin's `∀ N, PhiIrreducible`
+  asserts it without the splits input, which is why the port's `phiIrreducible_of_splits` takes `K`,
+  `ζ`, `hζ` and `hsplit`: those are what makes the proof go through at v4.34's mathlib, and they are
+  available at every use site (the descent produces them).
+* **The datum's uniqueness is a `Subsingleton`, not an equation.** `PhiGen`'s consumers build
+  `ModularPolynomialData` structures and need "any two agree"; the `Subsingleton` instance is what
+  `Subsingleton.elim` consumes, so the port packages `eq_all` that way and keeps the equation beside it.
+
+**Recipe for a file that arrives holding the pin's shape.** Do not re-derive
+`phiIrreducible_all`/`exists_phiIrreducible`: state the row against `phiIrreducible_of_splits`
+(you have to produce `hsplit`, which the pin's proof gets from `exists_modularPolynomialData_splits`)
+or against `exists_phiIrreducible_evalSymm` (prime level, `EvalSymm` included), and use
+`Subsingleton.elim` where the pin writes `eq_all`. `twin_scan --node` will keep reporting the five pin
+rows as `new` — it is name- and statement-anchored, and these statements do not exist in the port by
+design; the marker set is MD-005.
+
+**What this entry corrects.** SET-AF112 (§5) and SET-AF125 (§3) both read the phi rows as
+unported mathematics and priced a "~1,900-line column" behind
+`WeierstrassCurve.bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j`. That row is
+**ported and `check_port`-green** (`ModularCurve/ModularPolynomialCyclicQuotient.lean:1148`, 1 ok / 0
+mismatch), and so are its three premise rows (`twin_scan`: TWIN-public for
+`WeierstrassCurve.cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed`,
+`WeierstrassCurve.nonempty_torsionBy_addEquiv_zmod_prod_of_isAlgClosed`,
+`ModularCurve.ModularPolynomialData.separable_map_ratFunc_of_natCast_ne_zero`). The only row of that
+family that was really unported is its consumer
+`WeierstrassCurve.exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j`
+(292 silo, 6 `private` helpers) — a transcription of the pin's `S_` file against ported statements,
+taken by SET-AF125 as its fifth order.

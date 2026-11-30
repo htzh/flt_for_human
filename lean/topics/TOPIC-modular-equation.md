@@ -119,19 +119,39 @@ degree from the capstone. `nonempty_modularPolynomialData N` is `⟨dataMinpoly 
 
 The live composite-level API is the canonical datum and its characterization: `dataMinpoly`,
 `nonempty_modularPolynomialData`, `toAdjoin_eq_minpoly_all`, and the leading-coefficient consumer
-`ModularPolynomialLeadingCoeff`.
+`ModularPolynomialLeadingCoeff`. Beside it sits `ModularCurve/ModularPolynomialResultant`
+(`ModularPolynomialData.dvd_resultant_of_mul`, 116 lines): the datum at `ℓ * M` divides the resultant of
+the data at `ℓ` and at `M`. That compatibility is what the cyclic-quotient row below consumes, and it is
+stated for arbitrary data at the three levels rather than for the canonical datum, so it carries the
+general form.
+
+`ModularCurve/ModularPolynomialCyclicQuotient` is the isogeny half: for a datum at `N` and a curve whose
+`j`-invariant is transcendental over the base,
+`WeierstrassCurve.bijOn_cyclicQuotientJ_isRoot_modularPolynomial_of_transcendental_j` says that the map
+sending a cyclic subgroup of order `N` to the `j`-invariant of its quotient is a bijection onto the roots
+of the fibre. The proof is the strong induction on `N`: factor out the least prime `ℓ`, realise the
+`ℓ + 1` cyclic `ℓ`-quotients as a package, and count subgroups against roots using the resultant
+divisibility and the transitivity of the Galois action on the roots. It is the one row that reads the
+composite-level theory outside the level tower.
 
 The alternate constructions and the retired statements are on the Reserve shelf; nothing in
 `FLTForHuman` imports it.
 
 | shelved module | lines | content |
 |---|---|---|
-| `Reserve/ModularCurve/ModularPolynomialResultant` | 116 | `ModularPolynomialData.dvd_resultant_of_mul` |
 | `Reserve/ModularCurve/ModularPolynomialSquarefree` | 425 | the squarefree/biresultant existence |
-| `Reserve/ModularCurve/ModularPolynomialComposite` | 21 | header-only: the pins of the retired composite statements (`eq_all`, `phiIrreducible_all`, `phiIrreducible_of_prime`, `exists_phiIrreducible`, and the live-elsewhere `natDegree_coeff_le`/`evalSymm_of_prime`) |
+| `Reserve/ModularCurve/ModularPolynomialIrreducible` | 86 | its prime-data route |
+| `Reserve/ModularCurve/ModularPolynomialLevelTwo` | 74 | the level-two construction |
+| `Reserve/ModularCurve/ModularPolynomialProperties` | 54 | the datum's elementary properties |
+| `Reserve/ModularCurve/ModularPolynomialAssembly` | 46 | the assembled datum |
+| `Reserve/ModularCurve/ModularPolynomialUniqueness` | 39 | the prime-level uniqueness instance |
+| `Reserve/ModularCurve/ModularPolynomialComposite` | 21 | header-only: the pins of the retired composite statements (`phiIrreducible_all`, `phiIrreducible_of_prime`, `exists_phiIrreducible`) and of the two that live elsewhere (`eq_all`, `natDegree_coeff_le`/`evalSymm_of_prime`) |
 
-The composite-level irreducibility and uniqueness statements (`eq_all`, `phiIrreducible_all`,
-`phiIrreducible_of_prime`, `exists_phiIrreducible`) have no live consumer; the prime-level
+`ModularPolynomialData.eq_all` is live (`ModularPolynomialHasseDescent`), and `evalSymm_of_prime` and
+`natDegree_coeff_le` are live in A (`ModularEquation/Split`). The genuinely retired composite-level
+statements are the irreducibility block — `phiIrreducible_all` is the corollary
+`data.toAdjoin = minpoly ℚ⟮jq⟯ (jqN N)` followed by `minpoly.irreducible`, so the pin's hypothesis is
+redundant — and `exists_phiIrreducible`, superseded by the canonical datum. The prime-level
 irreducibility and symmetry remain in A.
 
 ## 5. Numbers
@@ -141,8 +161,9 @@ irreducibility and symmetry remain in A.
 | A | 9 | 3332 |
 | B, `FunctionFieldGeneration/` | 23 | 7018 |
 | B, composite-level tail | 3 | 320 |
-| Reserve shelf | 3 | 562 |
+| composite-level live (`ModularPolynomialResultant`, `ModularPolynomialCyclicQuotient`) | 2 | 1268 |
+| Reserve shelf | 7 | 745 |
 
-The largest modules are `CharP/PrimePowerStep` (1479), `Generic/SlotProduct` (1005), `Existence` (779),
-`Split` (701), `Nonmembership` (686), `DegreeStep` (551), `LevelTwo` (440), and `Support/PoleBounds`
-(250).
+The largest modules are `CharP/PrimePowerStep` (1479), `Generic/SlotProduct` (1005),
+`ModularPolynomialCyclicQuotient` (1152), `Existence` (779), `Split` (701), `Nonmembership` (686),
+`DegreeStep` (551), `LevelTwo` (440), and `Support/PoleBounds` (250).

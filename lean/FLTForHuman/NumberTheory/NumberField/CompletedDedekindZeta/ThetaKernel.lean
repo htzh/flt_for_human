@@ -538,6 +538,484 @@ theorem heckeKernel_transformation_bridged
   rw [← dualGramSum_eq_multiIdealTheta_codiff]
 
 
+/-! ### The lattice reindexing, the real-coordinate quadratic form, and the
+dual-form orthogonality of the real-place functionals -/
+
+/-- Left association of a dot product with `mulVec` through the transpose. -/
+private theorem dotProduct_transpose_mulVec {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (a b : Fin n → ℝ) :
+    (Mᵀ *ᵥ a) ⬝ᵥ b = a ⬝ᵥ (M *ᵥ b) := by
+  calc (Mᵀ *ᵥ a) ⬝ᵥ b = b ⬝ᵥ (Mᵀ *ᵥ a) := dotProduct_comm _ _
+    _ = b ᵥ* Mᵀ ⬝ᵥ a := Matrix.dotProduct_mulVec b Mᵀ a
+    _ = (M *ᵥ b) ⬝ᵥ a := by rw [Matrix.vecMul_transpose]
+    _ = a ⬝ᵥ (M *ᵥ b) := dotProduct_comm _ _
+
+/-- `coordMatrix * (scaledGram)⁻¹` is the inverse diagonal followed by `(coordMatrixᵀ)⁻¹`. -/
+private theorem coordMatrix_mul_scaledGram_inv {y : InfinitePlace K → ℝ} (hy : ∀ w, 0 < y w) :
+    (coordMatrix K I) * (scaledGram K I y)⁻¹
+      = Dscale K (fun w => (y w)⁻¹) * ((coordMatrix K I)ᵀ)⁻¹ := by
+  have hunit : IsUnit (coordMatrix K I).det :=
+    isUnit_iff_ne_zero.mpr (det_coordMatrix_ne_zero K I)
+  have h : (coordMatrix K I) * (coordMatrix K I)⁻¹ = 1 := Matrix.mul_nonsing_inv _ hunit
+  rw [scaledGram_inv_eq K I hy]
+  calc (coordMatrix K I)
+        * ((coordMatrix K I)⁻¹ * Dscale K (fun w => (y w)⁻¹) * ((coordMatrix K I)ᵀ)⁻¹)
+      = ((coordMatrix K I) * (coordMatrix K I)⁻¹) * Dscale K (fun w => (y w)⁻¹)
+          * ((coordMatrix K I)ᵀ)⁻¹ := by noncomm_ring
+    _ = Dscale K (fun w => (y w)⁻¹) * ((coordMatrix K I)ᵀ)⁻¹ := by rw [h, one_mul]
+
+/-- `γ_j ⬝ (scaledGram)⁻¹ γ_{j'} = δ_{jj'} / y_j`: the real-place functionals are
+`(scaledGram)⁻¹`-orthogonal with reciprocal weights, i.e. `C (scaledGram)⁻¹ Cᵀ = diag (1/y)`. -/
+theorem coordMatrix_mul_scaledGram_inv_mul_transpose {y : InfinitePlace K → ℝ}
+    (hy : ∀ w, 0 < y w) :
+    (coordMatrix K I) * (scaledGram K I y)⁻¹ * (coordMatrix K I)ᵀ
+      = Dscale K (fun w => (y w)⁻¹) := by
+  have hunit : IsUnit ((coordMatrix K I)ᵀ).det := by
+    rw [Matrix.det_transpose]
+    exact isUnit_iff_ne_zero.mpr (det_coordMatrix_ne_zero K I)
+  rw [coordMatrix_mul_scaledGram_inv K I hy, Matrix.mul_assoc,
+    Matrix.nonsing_inv_mul _ hunit, Matrix.mul_one]
+
+/-- The diagonal action of `Dscale` on a standard basis vector. -/
+private theorem Dscale_mulVec_single (g : InfinitePlace K → ℝ) (j : Fin (nK K)) :
+    Dscale K g *ᵥ (Pi.single j (1 : ℝ) : Fin (nK K) → ℝ)
+      = Pi.single j (g (placeOf K ((indexEquivFin K).symm j))) := by
+  ext i
+  rw [Dscale, Matrix.mulVec_diagonal, Pi.single_apply, Pi.single_apply]
+  by_cases h : i = j
+  · subst h; simp
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
+
+/-- The row of `coordMatrix` is the transpose acting on the standard basis vector. -/
+private theorem coordMatrix_transpose_mulVec_single (j : Fin (nK K)) :
+    (coordMatrix K I)ᵀ *ᵥ (Pi.single j (1 : ℝ) : Fin (nK K) → ℝ) = (coordMatrix K I) j := by
+  ext i
+  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Pi.single_apply, mul_ite,
+    mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
+/-- `γ_j ⬝ (scaledGram)⁻¹ γ_{j'} = δ_{jj'} / y_j`, where `γ_j` is the `j`-th row of
+`coordMatrix`, read as a functional on the mixed space. This is exactly the `horth` hypothesis of
+`poissonLaw_poly_shift`. -/
+theorem placeFunctional_orthogonal {y : InfinitePlace K → ℝ} (hy : ∀ w, 0 < y w)
+    (j j' : Fin (nK K)) :
+    (coordMatrix K I) j ⬝ᵥ ((scaledGram K I y)⁻¹ *ᵥ (coordMatrix K I) j')
+      = if j = j' then (1 / y (placeOf K ((indexEquivFin K).symm j')) : ℝ) else 0 := by
+  have hγ : (coordMatrix K I) j'
+      = (coordMatrix K I)ᵀ *ᵥ (Pi.single j' (1 : ℝ) : Fin (nK K) → ℝ) :=
+    (coordMatrix_transpose_mulVec_single K I j').symm
+  have h1 : (coordMatrix K I) j ⬝ᵥ ((scaledGram K I y)⁻¹ *ᵥ (coordMatrix K I) j')
+      = (((coordMatrix K I) * (scaledGram K I y)⁻¹ * (coordMatrix K I)ᵀ)
+          *ᵥ (Pi.single j' (1 : ℝ) : Fin (nK K) → ℝ)) j := by
+    rw [hγ]
+    show ((coordMatrix K I) *ᵥ ((scaledGram K I y)⁻¹
+        *ᵥ ((coordMatrix K I)ᵀ *ᵥ (Pi.single j' (1 : ℝ) : Fin (nK K) → ℝ)))) j = _
+    simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+  rw [h1, coordMatrix_mul_scaledGram_inv_mul_transpose K I hy, Dscale_mulVec_single,
+    Pi.single_apply]
+  simp only [one_div]
+
+/-- `(Cᵀ)⁻¹ v = Φ · C_{I^*} · (bridgeEquiv v)`: the Euclidean dual coordinate of `v` is the
+`Φ`-twisted trace-dual coordinate of the unimodular reindexing `bridgeEquiv v`. -/
+theorem coordMatrixTranspose_inv_mulVec_eq_bridge (v : Fin (nK K) → ℤ) :
+    ((coordMatrix K I)ᵀ)⁻¹ *ᵥ intCastVec v
+      = (Phi K * coordMatrix K (traceDualIdeal K I)) *ᵥ intCastVec (bridgeEquiv K I v) := by
+  rw [intCastVec_bridgeEquiv_apply, Matrix.mulVec_mulVec, Phi_mul_coordMatrix_mul_cast_inv]
+
+/-- **The real-place functional against the dual form, in trace-dual coordinates.** The row
+`coordMatrix I j` of the coordinate matrix pairs with `(scaledGram)⁻¹ γ j'` to `δ / y`; against a
+general vector `v` it is `1 / y_j` times the `j`-th coordinate of `bridgeEquiv v`, which is the
+trace-dual coordinate. This is the factor `-i / y_v` of the polynomial weight. -/
+theorem placeFunctional_dualForm {y : InfinitePlace K → ℝ} (hy : ∀ w, 0 < y w)
+    (v : Fin (nK K) → ℤ) (j : Fin (nK K))
+    (hj : multSign K ((indexEquivFin K).symm j) = 1) :
+    (coordMatrix K I) j ⬝ᵥ ((scaledGram K I y)⁻¹ *ᵥ intCastVec v)
+      = (1 / y (placeOf K ((indexEquivFin K).symm j))) *
+          (((coordMatrix K (traceDualIdeal K I)) *ᵥ intCastVec (bridgeEquiv K I v)) j) := by
+  calc (coordMatrix K I) j ⬝ᵥ ((scaledGram K I y)⁻¹ *ᵥ intCastVec v)
+      = ((coordMatrix K I) *ᵥ ((scaledGram K I y)⁻¹ *ᵥ intCastVec v)) j := rfl
+    _ = (((coordMatrix K I) * (scaledGram K I y)⁻¹) *ᵥ intCastVec v) j := by
+        rw [Matrix.mulVec_mulVec]
+    _ = ((Dscale K (fun w => (y w)⁻¹) * ((coordMatrix K I)ᵀ)⁻¹) *ᵥ intCastVec v) j := by
+        rw [coordMatrix_mul_scaledGram_inv K I hy]
+    _ = (Dscale K (fun w => (y w)⁻¹) *ᵥ (((coordMatrix K I)ᵀ)⁻¹ *ᵥ intCastVec v)) j := by
+        rw [Matrix.mulVec_mulVec]
+    _ = (Dscale K (fun w => (y w)⁻¹) *ᵥ ((Phi K * coordMatrix K (traceDualIdeal K I))
+          *ᵥ intCastVec (bridgeEquiv K I v))) j := by
+        rw [coordMatrixTranspose_inv_mulVec_eq_bridge]
+    _ = (y (placeOf K ((indexEquivFin K).symm j)))⁻¹ *
+          ((Phi K * coordMatrix K (traceDualIdeal K I)) *ᵥ intCastVec (bridgeEquiv K I v)) j := by
+        rw [Dscale, Matrix.mulVec_diagonal]
+    _ = (y (placeOf K ((indexEquivFin K).symm j)))⁻¹ *
+          (((coordMatrix K (traceDualIdeal K I)) *ᵥ intCastVec (bridgeEquiv K I v)) j) := by
+        rw [← Matrix.mulVec_mulVec, Phi, Matrix.mulVec_diagonal, hj, one_mul]
+    _ = (1 / y (placeOf K ((indexEquivFin K).symm j))) *
+          (((coordMatrix K (traceDualIdeal K I)) *ᵥ intCastVec (bridgeEquiv K I v)) j) := by
+        rw [one_div]
+
+/-- The subtype of `K` cut out by a fractional ideal is its ideal lattice in the mixed space. -/
+def idealLatticeSubEquiv (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
+    ↥((I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K)
+      ≃ ↥(mixedEmbedding.idealLattice K I) :=
+  Equiv.ofBijective
+    (fun x : ↥((I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K) =>
+      (⟨mixedEmbedding K (x : K), (mem_idealLattice K I).mpr ⟨(x : K), x.2, rfl⟩⟩ :
+        ↥(mixedEmbedding.idealLattice K I)))
+    ⟨fun a b hab => Subtype.ext (mixedEmbedding_injective K (congrArg Subtype.val hab)),
+     fun z => by
+      obtain ⟨y, hy, hz⟩ := (mem_idealLattice K I).mp z.2
+      exact ⟨⟨y, hy⟩, Subtype.ext hz⟩⟩
+
+/-- On the underlying mixed space, `idealLatticeSubEquiv` is `mixedEmbedding`. -/
+@[simp] theorem idealLatticeSubEquiv_apply_coe (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
+    (x : ↥((I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K)) :
+    ((idealLatticeSubEquiv K I x : ↥(mixedEmbedding.idealLattice K I)) : mixedSpace K)
+      = mixedEmbedding K (x : K) := rfl
+
+/-- The inverse of `idealLatticeSubEquiv` is `mixedEmbedding`, on the underlying `K`-element. -/
+theorem mixedEmbedding_idealLatticeSubEquiv_symm (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
+    (z : ↥(mixedEmbedding.idealLattice K I)) :
+    mixedEmbedding K (((idealLatticeSubEquiv K I).symm z : ↥((I : FractionalIdeal (𝓞 K)⁰ K)
+      : Submodule (𝓞 K) K)) : K) = (z : mixedSpace K) :=
+  congrArg Subtype.val ((idealLatticeSubEquiv K I).apply_symm_apply z)
+
+/-- The indexing of the `K`-side of a fractional ideal by `Fin (nK K) → ℤ`. -/
+private def idealLatticeEquivSub (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ) :
+    ↥((I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K) ≃ (Fin (nK K) → ℤ) :=
+  (idealLatticeSubEquiv K I).trans (idealLatticeEquiv K I).toEquiv.symm
+
+private theorem mixedEmbedding_idealLatticeEquivSub_symm (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
+    (v : Fin (nK K) → ℤ) :
+    mixedEmbedding K ((((idealLatticeEquivSub K I).symm v : ↥((I : FractionalIdeal (𝓞 K)⁰ K)
+      : Submodule (𝓞 K) K)) : K)) = (idealLatticeEquiv K I v : mixedSpace K) := by
+  rw [idealLatticeEquivSub, Equiv.symm_trans_apply, Equiv.symm_symm]
+  exact congrArg Subtype.val ((idealLatticeSubEquiv K I).right_inv (idealLatticeEquiv K I v))
+
+private theorem coordMatrix_mulVec_eq_stdBasisFin_repr (v : Fin (nK K) → ℤ) (i : Fin (nK K)) :
+    ((coordMatrix K I) *ᵥ intCastVec v) i
+      = (stdBasisFin K).repr (idealLatticeEquiv K I v : mixedSpace K) i := by
+  rw [coordMatrix_mulVec_eq_repr K I v i]
+  simp only [stdBasisFin, Basis.repr_reindex_apply]
+
+/-- **The quadratic form of the scaled Gram matrix in real coordinates.** If `x` has
+`coordMatrix *ᵥ u` as its orthonormal coordinates, the weighted norm sum is `uᵀ A u`. The
+integral-vector form is `quadForm_scaledGram`; this is the form the translated theta sum needs. -/
+theorem quadForm_scaledGram_eq_sum_normAtPlace (y : InfinitePlace K → ℝ)
+    {u : Fin (nK K) → ℝ} {x : mixedSpace K}
+    (hx : ∀ i, (stdBasisFin K).repr x i = ((coordMatrix K I) *ᵥ u) i) :
+    u ⬝ᵥ (scaledGram K I y) *ᵥ u
+      = ∑ w : InfinitePlace K, y w * normAtPlace w x ^ 2 := by
+  have hstep1 : u ⬝ᵥ (scaledGram K I y) *ᵥ u
+      = ((coordMatrix K I) *ᵥ u) ⬝ᵥ (Dscale K y) *ᵥ ((coordMatrix K I) *ᵥ u) := by
+    rw [scaledGram, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+      Matrix.dotProduct_mulVec u, Matrix.vecMul_transpose]
+  rw [hstep1]
+  have hstep2 : ∀ v : Fin (nK K) → ℝ, v ⬝ᵥ (Dscale K y) *ᵥ v
+      = ∑ i, y (placeOf K ((indexEquivFin K).symm i)) * v i ^ 2 := fun v => by
+    simp only [dotProduct, Dscale, Matrix.mulVec_diagonal]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [hstep2,
+    Fintype.sum_equiv (indexEquivFin K).symm _
+      (fun j => y (placeOf K j) * ((mixedEmbedding.stdBasis K).repr x j) ^ 2)
+      (fun i => by
+        rw [show (mixedEmbedding.stdBasis K).repr x ((indexEquivFin K).symm i)
+              = (stdBasisFin K).repr x i from by
+            simp only [stdBasisFin, Basis.repr_reindex_apply],
+          hx i]),
+    ← Finset.sum_fiberwise Finset.univ (fun j => placeOf K j)
+      (fun j => y (placeOf K j) * ((mixedEmbedding.stdBasis K).repr x j) ^ 2)]
+  refine Finset.sum_congr rfl fun w _ => ?_
+  rw [← sum_sq_repr_fiber_eq_normAtPlace_sq K x w, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun j hj => by
+    rw [Finset.mem_filter] at hj; rw [hj.2]
+
+/-- **The translated, polynomial-weighted θ-inversion of an ideal lattice.** This is
+`multiIdealTheta_transformation` (the `s = 0`, `T = ∅` case, and the wide case's
+`heckeKernel_transformation_bridged`) with a translate `s ∈ I`-side `K` and the parity polynomial
+`∏_{v∈T} w_v` attached:
+
+    ∑_{x ∈ I} ∏_{v∈T} w_v(x+s) · e^{-π ∑_w y_w (w(x+s))²}
+      = (∏_w y_w^{mult w} covol(I)²)^{-1/2} · ∏_{v∈T} (-i / y_v)
+        · ∑_{z ∈ I^*} ∏_{v∈T} w_v(z) · e^{-π ∑_w (mult w)² y_w^{-1} (w z)²} · e^{2πi Tr(sz)} .
+
+The three structural points (see the math note, §4 and §9): the dual form `Φ (scaledGram)⁻¹ Φ` is
+`(mult w)² y_w⁻¹` by `Phi_Dscale_Phi`; the translate appears on the dual side only through the
+character `e^{2πi Tr(sz)}`, because the affine constants `w_v(s)` cancel the shift; and the factor
+`∏_{v∈T}(-i/y_v)` is the transformation of the polynomial weight. The lattice is presented on the
+`K`-side of `I` (the subtype of `K` cut out by `I`) so that both the translate and the character are
+elements of `K`.
+
+The identity is `poissonLaw_poly_shift` (`CompletedDedekindZeta/Poisson.lean`) read through
+`quadForm_scaledGram`, `det_scaledGram`, `Phi_Dscale_Phi` and the trace-dual bridge, with `y` playing
+the role of the per-place scale. -/
+theorem multiIdealTheta_translate_poly (I : (FractionalIdeal (𝓞 K)⁰ K)ˣ)
+    {y : InfinitePlace K → ℝ} (hy : ∀ w, 0 < y w) (s : K)
+    (T : Finset {w : InfinitePlace K // w.IsReal}) :
+    (∑' x : ↥((I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K),
+        (∏ v ∈ T, (((embedding_of_isReal v.2 ((x : K) + s) : ℝ)) : ℂ))
+          * cexp ((-(π * ∑ w : InfinitePlace K, y w
+              * normAtPlace w (mixedEmbedding K ((x : K) + s)) ^ 2) : ℝ) : ℂ))
+      = ((((∏ w : InfinitePlace K, y w ^ mult w)
+            * (ZLattice.covolume (mixedEmbedding.idealLattice K I)) ^ 2)
+              ^ (-(1 / 2) : ℝ) : ℝ) : ℂ)
+        * (∏ v ∈ T, (-(Complex.I) / ((y v.1 : ℝ) : ℂ)))
+        * ∑' z : ↥((traceDualIdeal K I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K),
+            (∏ v ∈ T, (((embedding_of_isReal v.2 (z : K) : ℝ)) : ℂ))
+              * cexp ((-(π * ∑ w : InfinitePlace K, (mult w : ℝ) ^ 2 * (y w)⁻¹
+                  * normAtPlace w (mixedEmbedding K (z : K)) ^ 2) : ℝ) : ℂ)
+              * Complex.exp (2 * π * Complex.I * (Algebra.trace ℚ K (s * (z : K)) : ℂ)) := by
+  classical
+  -- ## Setup: the shift, the index map, the dual-side vocabulary
+  set rs : Fin (nK K) → ℝ := fun i => (stdBasisFin K).repr (mixedEmbedding K s) i with hrs_def
+  set σ : Fin (nK K) → ℝ := (coordMatrix K I)⁻¹ *ᵥ rs with hσ_def
+  have hunitC : IsUnit (coordMatrix K I).det :=
+    isUnit_iff_ne_zero.mpr (det_coordMatrix_ne_zero K I)
+  have hCσ : (coordMatrix K I) *ᵥ σ = rs := by
+    rw [hσ_def, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunitC, Matrix.one_mulVec]
+  set idx : {w : InfinitePlace K // w.IsReal} → Fin (nK K) :=
+    fun v => indexEquivFin K (Sum.inl v) with hidx_def
+  have hidx_inj : Function.Injective idx := by
+    intro v1 v2 h
+    have h' : (Sum.inl v1 : index K) = Sum.inl v2 := (indexEquivFin K).injective h
+    exact Subtype.ext (congrArg Subtype.val (Sum.inl.inj h'))
+  have hidx_symm : ∀ v : {w : InfinitePlace K // w.IsReal},
+      (indexEquivFin K).symm (idx v) = Sum.inl v := by
+    intro v; rw [hidx_def, Equiv.symm_apply_apply]
+  have hidx_place : ∀ v : {w : InfinitePlace K // w.IsReal},
+      placeOf K ((indexEquivFin K).symm (idx v)) = v.1 := by
+    intro v; rw [hidx_symm, placeOf_inl]
+  have hidx_ms : ∀ v : {w : InfinitePlace K // w.IsReal},
+      multSign K ((indexEquivFin K).symm (idx v)) = 1 := by
+    intro v; rw [hidx_symm]; exact multSign_inl K v
+  set Tw : Finset (Fin (nK K)) := T.image idx with hTw_def
+  set γ : Fin (nK K) → Fin (nK K) → ℝ := fun j => (coordMatrix K I) j with hγ_def
+  set y' : InfinitePlace K → ℝ := fun w => (mult w : ℝ) ^ 2 * (y w)⁻¹ with hy'_def
+  set ctd : Matrix (Fin (nK K)) (Fin (nK K)) ℝ := coordMatrix K (traceDualIdeal K I)
+    with hctd_def
+  set wv : (Fin (nK K) → ℤ) → Fin (nK K) → ℝ := fun u j => (ctd *ᵥ intCastVec u) j
+    with hwv_def
+  set Ev : (Fin (nK K) → ℤ) → ℝ := fun u =>
+    intCastVec u ⬝ᵥ (scaledGram K (traceDualIdeal K I) y') *ᵥ intCastVec u with hEv_def
+  set trv : (Fin (nK K) → ℤ) → ℝ := fun u =>
+    ∑ i, wv u i * multSign K ((indexEquivFin K).symm i) * rs i with htrv_def
+  set Z : (Fin (nK K) → ℤ) → ℂ := fun u =>
+    (∏ j ∈ Tw, ((wv u j : ℝ) : ℂ)) * cexp ((-(π * Ev u) : ℝ) : ℂ)
+      * Complex.exp (2 * π * Complex.I * ((trv u : ℝ) : ℂ)) with hZ_def
+  set K0 : ℂ := ((((∏ w : InfinitePlace K, y w ^ mult w)
+    * (ZLattice.covolume (mixedEmbedding.idealLattice K I)) ^ 2) ^ (-(1 / 2) : ℝ) : ℝ) : ℂ)
+    with hK0_def
+  set cst : ℂ := ∏ v ∈ T, (-(Complex.I) / ((y v.1 : ℝ) : ℂ)) with hcst_def
+
+  -- ## Step 1: the primal side in lattice coordinates
+  have hLHS : (∑' x : ↥((I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K),
+        (∏ v ∈ T, (((embedding_of_isReal v.2 ((x : K) + s) : ℝ)) : ℂ))
+          * cexp ((-(π * ∑ w : InfinitePlace K, y w
+              * normAtPlace w (mixedEmbedding K ((x : K) + s)) ^ 2) : ℝ) : ℂ))
+      = ∑' v : Fin (nK K) → ℤ,
+          (∏ j ∈ Tw, (((∑ i, γ j i * ((v i : ℝ) + σ i)) : ℝ) : ℂ))
+            * cexp ((-(π * (1 : ℝ) * realQuadForm (scaledGram K I y)
+                (fun i => (v i : ℝ) + σ i)) : ℝ) : ℂ) := by
+    rw [← (idealLatticeEquivSub K I).symm.tsum_eq]
+    refine tsum_congr fun v => ?_
+    set xv : ↥((I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K) :=
+      (idealLatticeEquivSub K I).symm v with hxv_def
+    have hme : mixedEmbedding K ((xv : K) + s)
+        = (idealLatticeEquiv K I v : mixedSpace K) + mixedEmbedding K s := by
+      rw [map_add, mixedEmbedding_idealLatticeEquivSub_symm]
+    have hx : ∀ i, (stdBasisFin K).repr (mixedEmbedding K ((xv : K) + s)) i
+        = ((coordMatrix K I) *ᵥ (intCastVec v + σ)) i := by
+      intro i
+      rw [hme, map_add, Finsupp.add_apply, ← coordMatrix_mulVec_eq_stdBasisFin_repr K I v i]
+      rw [show (stdBasisFin K).repr (mixedEmbedding K s) i = rs i from rfl, ← hCσ,
+        Matrix.mulVec_add, Pi.add_apply]
+    have hrepr : ∀ v' : {w : InfinitePlace K // w.IsReal},
+        embedding_of_isReal v'.2 ((xv : K) + s)
+          = (stdBasisFin K).repr (mixedEmbedding K ((xv : K) + s)) (idx v') := by
+      intro v'
+      rw [hidx_def, stdBasisFin, Basis.repr_reindex_apply, Equiv.symm_apply_apply,
+        mixedEmbedding.stdBasis_apply_isReal, mixedEmbedding_apply_isReal]
+    have hprod : (∏ v' ∈ T, (((embedding_of_isReal v'.2 ((xv : K) + s) : ℝ)) : ℂ))
+        = ∏ j ∈ Tw, (((∑ i, γ j i * ((v i : ℝ) + σ i)) : ℝ) : ℂ) := by
+      rw [hTw_def, Finset.prod_image (g := idx) fun x _ y _ h => hidx_inj h]
+      refine Finset.prod_congr rfl fun v' _ => ?_
+      have hfac : ((embedding_of_isReal v'.2 ((xv : K) + s) : ℝ))
+          = ∑ i, γ (idx v') i * ((v i : ℝ) + σ i) := by
+        rw [hrepr v', hx (idx v')]
+        rfl
+      exact congrArg (fun r : ℝ => ((r : ℝ) : ℂ)) hfac
+    have hexp : (∑ w : InfinitePlace K, y w * normAtPlace w (mixedEmbedding K ((xv : K) + s)) ^ 2)
+        = realQuadForm (scaledGram K I y) (fun i => (v i : ℝ) + σ i) :=
+      (quadForm_scaledGram_eq_sum_normAtPlace K I y hx).symm
+    change (∏ v' ∈ T, (((embedding_of_isReal v'.2 ((xv : K) + s) : ℝ)) : ℂ))
+          * cexp ((-(π * ∑ w : InfinitePlace K, y w
+              * normAtPlace w (mixedEmbedding K ((xv : K) + s)) ^ 2) : ℝ) : ℂ)
+      = (∏ j ∈ Tw, (((∑ i, γ j i * ((v i : ℝ) + σ i)) : ℝ) : ℂ))
+          * cexp ((-(π * (1 : ℝ) * realQuadForm (scaledGram K I y)
+              (fun i => (v i : ℝ) + σ i)) : ℝ) : ℂ)
+    rw [hprod, hexp]
+    simp only [mul_one]
+
+  -- ## Step 2: the orthogonality hypothesis and the Poisson law
+  have horth : ∀ j ∈ Tw, ∀ j' ∈ Tw, j ≠ j' →
+      γ j ⬝ᵥ (((scaledGram K I y)⁻¹) *ᵥ γ j') = 0 := by
+    intro j _ j' _ hne
+    rw [hγ_def, placeFunctional_orthogonal K I hy j j', ite_eq_right hne]
+  have hPoisson := poissonLaw_poly_shift (scaledGram K I y) (scaledGram_posDef K I hy)
+    (t := 1) one_pos σ Tw γ horth
+
+  -- ## Step 3: the trace-dual side in lattice coordinates
+  have hexp_dual : ∀ u : Fin (nK K) → ℤ,
+      (∑ w : InfinitePlace K, (mult w : ℝ) ^ 2 * (y w)⁻¹
+          * normAtPlace w (idealLatticeEquiv K (traceDualIdeal K I) u) ^ 2) = Ev u := by
+    intro u
+    exact (quadForm_scaledGram K (traceDualIdeal K I) y' u).symm
+
+  have hZsum : (∑' z : ↥((traceDualIdeal K I : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K),
+        (∏ v ∈ T, (((embedding_of_isReal v.2 (z : K) : ℝ)) : ℂ))
+          * cexp ((-(π * ∑ w : InfinitePlace K, (mult w : ℝ) ^ 2 * (y w)⁻¹
+              * normAtPlace w (mixedEmbedding K (z : K)) ^ 2) : ℝ) : ℂ)
+          * Complex.exp (2 * π * Complex.I * (Algebra.trace ℚ K (s * (z : K)) : ℂ)))
+      = ∑' u : Fin (nK K) → ℤ, Z u := by
+    rw [← (idealLatticeEquivSub K (traceDualIdeal K I)).symm.tsum_eq]
+    refine tsum_congr fun u => ?_
+    set zu : K := ((idealLatticeEquivSub K (traceDualIdeal K I)).symm u : K) with hzu_def
+    have hme : mixedEmbedding K zu
+        = (idealLatticeEquiv K (traceDualIdeal K I) u : mixedSpace K) := by
+      rw [hzu_def]
+      exact mixedEmbedding_idealLatticeEquivSub_symm K (traceDualIdeal K I) u
+    have hw : ∀ j, wv u j
+        = (stdBasisFin K).repr (idealLatticeEquiv K (traceDualIdeal K I) u : mixedSpace K) j := by
+      intro j
+      rw [hwv_def, hctd_def]
+      exact coordMatrix_mulVec_eq_stdBasisFin_repr K (traceDualIdeal K I) u j
+    have hrepr : ∀ v' : {w : InfinitePlace K // w.IsReal},
+        embedding_of_isReal v'.2 zu
+          = (stdBasisFin K).repr (mixedEmbedding K zu) (idx v') := by
+      intro v'
+      rw [hidx_def, stdBasisFin, Basis.repr_reindex_apply, Equiv.symm_apply_apply,
+        mixedEmbedding.stdBasis_apply_isReal, mixedEmbedding_apply_isReal]
+    have hp : (∏ v ∈ T, (((embedding_of_isReal v.2 zu : ℝ)) : ℂ))
+        = ∏ j ∈ Tw, ((wv u j : ℝ) : ℂ) := by
+      rw [hTw_def, Finset.prod_image (g := idx) fun x _ y _ h => hidx_inj h]
+      refine Finset.prod_congr rfl fun v' _ => ?_
+      have hfac : ((embedding_of_isReal v'.2 zu : ℝ)) = wv u (idx v') := by
+        rw [hrepr v', hme, ← hw (idx v')]
+      exact congrArg (fun r : ℝ => ((r : ℝ) : ℂ)) hfac
+    have he : (∑ w : InfinitePlace K, (mult w : ℝ) ^ 2 * (y w)⁻¹
+          * normAtPlace w (mixedEmbedding K zu) ^ 2) = Ev u := by
+      rw [hme, hexp_dual u]
+    have htr : trv u = ((Algebra.trace ℚ K (zu * s) : ℚ) : ℝ) := by
+      rw [htrv_def, ← stdBasis_Phi_bilinear_eq_trace K zu s]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [hw i, show rs i = (stdBasisFin K).repr (mixedEmbedding K s) i from rfl, ← hme]
+    have htrc : ((Algebra.trace ℚ K (s * zu) : ℚ) : ℂ) = ((trv u : ℝ) : ℂ) := by
+      rw [mul_comm s, htr]
+      push_cast
+      rfl
+    change (∏ v ∈ T, (((embedding_of_isReal v.2 zu : ℝ)) : ℂ))
+          * cexp ((-(π * ∑ w : InfinitePlace K, (mult w : ℝ) ^ 2 * (y w)⁻¹
+              * normAtPlace w (mixedEmbedding K zu) ^ 2) : ℝ) : ℂ)
+          * Complex.exp (2 * π * Complex.I * (Algebra.trace ℚ K (s * zu) : ℂ)) = Z u
+    rw [hp, he, htrc, hZ_def]
+
+  -- ## Step 4: the Poisson dual sum reindexed to the trace dual
+  have hAinv : ∀ u : Fin (nK K) → ℤ,
+      realQuadForm ((scaledGram K I y)⁻¹) (intCastVec ((bridgeEquiv K I).symm u)) = Ev u := by
+    intro u
+    have h := dualQuadForm_eq K I (fun w => (y w)⁻¹) ((bridgeEquiv K I).symm u)
+    rw [Equiv.apply_symm_apply] at h
+    show intCastVec ((bridgeEquiv K I).symm u) ⬝ᵥ (scaledGram K I y)⁻¹
+        *ᵥ intCastVec ((bridgeEquiv K I).symm u) = Ev u
+    rw [scaledGram_inv_eq K I hy, hEv_def]
+    exact h
+
+  have hphase : ∀ u : Fin (nK K) → ℤ,
+      (∑ i, (((bridgeEquiv K I).symm u : Fin (nK K) → ℤ) i : ℂ) * (σ i : ℂ))
+        = ((trv u : ℝ) : ℂ) := by
+    intro u
+    have hunitT : IsUnit ((coordMatrix K I)ᵀ).det := by
+      rw [Matrix.det_transpose]; exact hunitC
+    have hCt : (coordMatrix K I)ᵀ *ᵥ (((coordMatrix K I)ᵀ)⁻¹
+          *ᵥ intCastVec ((bridgeEquiv K I).symm u)) = intCastVec ((bridgeEquiv K I).symm u) := by
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunitT, Matrix.one_mulVec]
+    have hσ : (coordMatrix K I) *ᵥ ((coordMatrix K I)⁻¹ *ᵥ rs) = rs := by
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hunitC, Matrix.one_mulVec]
+    have hreal : intCastVec ((bridgeEquiv K I).symm u) ⬝ᵥ ((coordMatrix K I)⁻¹ *ᵥ rs)
+        = ∑ i, (ctd *ᵥ intCastVec u) i * multSign K ((indexEquivFin K).symm i) * rs i := by
+      have h1 : intCastVec ((bridgeEquiv K I).symm u) ⬝ᵥ ((coordMatrix K I)⁻¹ *ᵥ rs)
+          = (Phi K *ᵥ (ctd *ᵥ intCastVec u)) ⬝ᵥ rs := by
+        rw [← hCt, dotProduct_transpose_mulVec, hσ, hctd_def,
+          coordMatrixTranspose_inv_mulVec_eq_bridge, Matrix.mulVec_mulVec,
+          Equiv.apply_symm_apply]
+      rw [h1, dotProduct, Phi]
+      simp only [Matrix.mulVec_diagonal]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    have hcast : (∑ i, (((bridgeEquiv K I).symm u : Fin (nK K) → ℤ) i : ℂ) * (σ i : ℂ))
+        = ((intCastVec ((bridgeEquiv K I).symm u) ⬝ᵥ ((coordMatrix K I)⁻¹ *ᵥ rs) : ℝ) : ℂ) := by
+      rw [hσ_def, dotProduct, Complex.ofReal_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Complex.ofReal_mul]
+      push_cast
+      rfl
+    rw [hcast, hreal, htrv_def, hwv_def, hctd_def]
+
+  have hFsum : (∑' v : Fin (nK K) → ℤ,
+        (∏ j ∈ Tw, (-(Complex.I) / ((1 : ℝ) : ℂ))
+            * (((∑ i, γ j i * ((((scaledGram K I y)⁻¹)) *ᵥ intCastVec v) i) : ℝ) : ℂ))
+          * cexp (-((π : ℂ) / ((1 : ℝ) : ℂ)) * (realQuadForm ((scaledGram K I y)⁻¹) (intCastVec v) : ℂ)
+              + 2 * (π : ℂ) * Complex.I * (∑ i, (v i : ℂ) * (σ i : ℂ))))
+      = cst * ∑' u : Fin (nK K) → ℤ, Z u := by
+    rw [← (bridgeEquiv K I).symm.tsum_eq, ← tsum_mul_left]
+    refine tsum_congr fun u => ?_
+    have hwt : ∀ j ∈ Tw, (-(Complex.I) / ((1 : ℝ) : ℂ))
+          * (((∑ i, γ j i * ((((scaledGram K I y)⁻¹)
+              *ᵥ intCastVec ((bridgeEquiv K I).symm u)) i) : ℝ) : ℂ))
+        = (-(Complex.I) / ((y (placeOf K ((indexEquivFin K).symm j)) : ℝ) : ℂ))
+          * ((wv u j : ℝ) : ℂ) := by
+      intro j hj
+      obtain ⟨v', _, rfl⟩ := Finset.mem_image.mp hj
+      have hwj : (∑ i, γ (idx v') i * ((((scaledGram K I y)⁻¹)
+            *ᵥ intCastVec ((bridgeEquiv K I).symm u)) i))
+          = (1 / y (placeOf K ((indexEquivFin K).symm (idx v')))) * (wv u (idx v')) := by
+        show (coordMatrix K I) (idx v') ⬝ᵥ (((scaledGram K I y)⁻¹)
+            *ᵥ intCastVec ((bridgeEquiv K I).symm u)) = _
+        rw [placeFunctional_dualForm K I hy ((bridgeEquiv K I).symm u) (idx v') (hidx_ms v'),
+          hwv_def, Equiv.apply_symm_apply]
+      rw [hwj, Complex.ofReal_one, div_one]
+      push_cast
+      ring
+    have hprodw : (∏ j ∈ Tw, (-(Complex.I) / ((y (placeOf K ((indexEquivFin K).symm j)) : ℝ) : ℂ))
+          * ((wv u j : ℝ) : ℂ))
+        = cst * (∏ j ∈ Tw, ((wv u j : ℝ) : ℂ)) := by
+      rw [Finset.prod_mul_distrib, hcst_def, hTw_def,
+        Finset.prod_image (g := idx) fun x _ y _ h => hidx_inj h]
+      congr 1
+      refine Finset.prod_congr rfl fun v' _ => ?_
+      rw [hidx_place]
+    have hcexp : cexp (-((π : ℂ) / ((1 : ℝ) : ℂ)) * ((Ev u : ℝ) : ℂ)
+          + 2 * (π : ℂ) * Complex.I * ((trv u : ℝ) : ℂ))
+        = cexp ((-(π * Ev u) : ℝ) : ℂ)
+            * Complex.exp (2 * (π : ℂ) * Complex.I * ((trv u : ℝ) : ℂ)) := by
+      rw [Complex.exp_add]
+      congr 1
+      push_cast
+      ring_nf
+    rw [Finset.prod_congr rfl hwt, hprodw, hAinv u, hphase u, hcexp, hZ_def]
+    ring
+
+  -- ## Step 5: the transformation constant
+  have hpos : (0 : ℝ) < (∏ w : InfinitePlace K, y w ^ mult w)
+      * (ZLattice.covolume (mixedEmbedding.idealLattice K I)) ^ 2 := by
+    rw [← det_scaledGram K I y]
+    exact (scaledGram_posDef K I hy).det_pos
+  have hconst : ((((1 : ℝ) ^ nK K * (scaledGram K I y).det : ℝ)) : ℂ) ^ (-(1 / 2) : ℂ) = K0 := by
+    have h2 : ((-(1 / 2) : ℝ) : ℂ) = (-(1 / 2) : ℂ) := by push_cast; ring
+    rw [one_pow, one_mul, det_scaledGram, ← h2, hK0_def]
+    exact (Complex.ofReal_cpow hpos.le (-(1 / 2))).symm
+
+  -- ## Step 6: assembly
+  rw [hLHS, hPoisson, hconst, hFsum, hZsum, hcst_def]
+  ring
+
+
 end TraceDualBridge
 
 /-! ### The closed functional equation and the weak FE pair -/

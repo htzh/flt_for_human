@@ -1,51 +1,39 @@
 /-
-  The L-function obligation of a narrow ray class character, for the **D–S consumer**.
+  The L-series of a narrow ray class character: entireness for `χ ≠ 1`.
 
   `χ` is a character of `NarrowRayClassGroup K 𝔣` with parity set `S`, and `rayClassLSeries 𝔣 χ` its
-  Dirichlet series (`CompletedRayL/Defs.lean`). One statement is owed here, and it is the only one
-  the D–S cone consumes:
+  Dirichlet series (`CompletedRayL/Defs.lean`). The statement owed here is
+  `exists_differentiable_eq_rayClassLSeries_of_ne_one`: an entire function agreeing with the series on
+  its convergence half-plane. It is the analytic input to the prime-sum estimates over ideals of a
+  cyclotomic field.
 
-  * `exists_differentiable_eq_rayClassLSeries_of_ne_one` — entireness of the Dirichlet series for
-    `χ ≠ 1`. This is the analytic input to the prime-sum estimates over ideals of a cyclotomic field.
+  The proof is the θ-pair of `CompletedRayL/RayKernel.lean` and nothing else. The completed series is a
+  finite sum, over the ideal classes, of the Mellin transforms of the χ-weighted θ-kernels
+  (`completedRayL_eq_sum_mellin`); each kernel is half of a strong pair of the functional equation
+  (`exists_rayPair`), so each Mellin transform is entire; and the archimedean factor relating the two
+  is invertible everywhere (`differentiable_inv_rayGammaFactor`). No per-class decomposition, no common
+  pole and no root number enter.
 
-  The module also carries the obligation the consumer reduces to, and the proof of that reduction.
-
-  * `HasCommonPole 𝔣` — every per-class Dirichlet series `rayZeta 𝔣 C` is an entire function plus one
-    and the same pole function, **on the half-plane `1 < s.re`**. This is the shape of the Dedekind
-    zeta's per-class theory: a completed partial zeta has no poles beyond those given by the two
-    constant terms of its functional equation, and the two are independent of the class, so they
-    assemble into a single `pole`.
-
-    The half-plane restriction is not cosmetic. `rayZeta` is an `LSeries`, i.e. a `tsum`, and a `tsum`
-    is `0` where the coefficient family is not summable — in particular on `s.re < 0`, since the
-    coefficients are not eventually zero. An identity required on all of `s ≠ 0, 1` would therefore
-    put `g C + pole` and `g C' + pole` both equal to `0` on the open set `s.re < 0`, force `g C = g C'`
-    for every pair of classes by the identity theorem, and hence force `rayZeta C = rayZeta C'` off
-    `{0, 1}`, which is false. Stated over the convergence half-plane it is the true obligation, and it
-    is the only range the consumer and the reduction use.
-  * `exists_differentiable_of_commonPole` — the reduction, with no `sorry`: given the decomposition
-    and `χ ≠ 1`, the class sum is entire, because the pole term factors out and the character sums to
-    zero over the ray class group. This is where the whole analytic content of entireness sits.
-
-  So the D–S consumer needs `HasCommonPole` and nothing else.
-
-  **Not this module.** The second consumer of the ray class L-function — Hecke's functional equation
-  for a primitive `χ` with a nonzero root number, and the Gauss-datum statement it consumes — is out
-  of the D–S cone and is not deliverable at this time. It is not carried here.
-
-  Source (pinned `aa2d8b3`):
-  <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean>.
+  Not here: Hecke's functional equation for a primitive `χ` with a nonzero root number, and the
+  Gauss-datum statement it consumes. That is out of the D–S cone; the pair below is what it would be
+  assembled from, but its statements are not carried.
 
   spec-pin: Theorems/Thm_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean
   spec-pin: P2M/Sol/S_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean
 -/
 import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
 import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
+import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernel
+import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupLSeries
+import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupBranch
+import Mathlib.Analysis.Complex.RemovableSingularity
 
 set_option autoImplicit false
+set_option linter.style.haveILetI false
 
 open NumberField NumberField.InfinitePlace NumberField.RayClass
   NumberField.RayClassCharacter NumberField.RayClassLSeries
+  NumberField.CompletedDedekindZeta Complex NumberField.Units NumberField.Units.dirichletUnitTheorem
 
 open scoped Classical
 
@@ -53,77 +41,172 @@ noncomputable section
 
 namespace NumberField
 
-/-- The obligation behind entireness of a narrow ray class L-series: every per-class Dirichlet series
-`rayZeta 𝔣 C` is an entire function `g C` plus **one and the same** pole function, on the half-plane
-`1 < s.re` where the Dirichlet series converges absolutely.
 
-The half-plane is forced by the definition of `rayZeta` as an `LSeries` (`tsum`): where the family is
-not summable the series is `0`, so a decomposition demanded on the whole punctured plane would make
-all per-class series coincide off `{0, 1}` (see the module docstring). The two exceptional points
-`s = 0`, `s = 1` of the completed functional equation `s ↦ 1 - s` are outside this half-plane, so no
-separate exclusion is needed. -/
-def HasCommonPole (K : Type) [Field K] [NumberField K] (𝔣 : Ideal (𝓞 K)) : Prop :=
-  ∃ (g : NarrowRayClassGroup K 𝔣 → ℂ → ℂ) (pole : ℂ → ℂ),
-    (∀ C, Differentiable ℂ (g C)) ∧
-      ∀ (C : NarrowRayClassGroup K 𝔣) (s : ℂ), 1 < s.re → rayZeta K 𝔣 C s = g C s + pole s
+/-- The wide case of the row, stated without the kernel pair: it is the case in which the inversion's
+polar term does not vanish, so `S = ∅` and `χ` is trivial on the finite quotient `(𝓞 K ⧸ 𝔣)ˣ`, hence
+`χ` is trivial on every principal ideal coprime to `𝔣` and reads through the ideal class group. Its
+`L`-series is then a finite Euler factor times a class-group `L`-series, which is entire by
+`exists_differentiable_eq_sum_partialDedekindZeta`. -/
+theorem exists_differentiable_eq_rayClassLSeries_of_polarTerm_ne_zero (K : Type) [Field K] [NumberField K]
+    (𝔣 : Ideal (𝓞 K)) (h𝔣 : 𝔣 ≠ ⊥) (χ : NarrowRayClassGroup K 𝔣 →* ℂ) (hχ : χ ≠ 1)
+    (S : Finset {w : InfinitePlace K // w.IsReal}) (hpar : IsParity K 𝔣 χ S)
+    (hpol : rayPolyWeight K S (0 : K) * gaussSummand K 𝔣 χ S h𝔣 (0 : K) ≠ 0) :
+    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
+      ∀ s : ℂ, 1 < s.re → g s = rayClassLSeries K 𝔣 χ s := by
+  refine exists_differentiable_eq_rayClassLSeries_of_polarTerm_ne_zero_of_euler K 𝔣 h𝔣 χ hχ S hpar
+    hpol (fun s hs => ?_)
+  exact rayClassLSeries_eq_eulerFactor_mul_classSum χ
+    (classChar χ h𝔣 (chiIdeal_prinFI_eq_one_of_polarTerm hpol hpar))
+    (fun y hy => chiIdeal_eq_classChar h𝔣 (chiIdeal_prinFI_eq_one_of_polarTerm hpol hpar) hy) h𝔣 hs
 
-/-- The reduction: from `HasCommonPole` and `χ ≠ 1`, the L-series is entire. The pole term is
-`(∑_C χ C) · pole`, and `∑_C χ C = 0` over a finite group for a nontrivial character.
+/-- The unit-modulus branch with a nonempty parity set: this is the Hecke-sign case, where the
+inversion's coset factorisation is unavailable at `𝔣 = ⊤` and the dual series must be taken with the
+constant Gauss layer `1` instead of `gaussSummand` (whose value at `𝔣 = ⊤` depends on a
+`Classical.choose` representative).
 
-`rayClassLSeries` is a finite sum over the ray class group — finiteness is the definition layer's
-`finite` — so the sum is a `Finset.sum` and the argument is termwise. -/
-theorem exists_differentiable_of_commonPole (K : Type) [Field K] [NumberField K]
-    (𝔣 : Ideal (𝓞 K)) (h𝔣 : 𝔣 ≠ ⊥)
-    (χ : NarrowRayClassGroup K 𝔣 →* ℂ) (hχ : χ ≠ 1)
-    (g : NarrowRayClassGroup K 𝔣 → ℂ → ℂ) (hg : ∀ C, Differentiable ℂ (g C))
-    (pole : ℂ → ℂ)
-    (hdec : ∀ (C : NarrowRayClassGroup K 𝔣) (s : ℂ), 1 < s.re →
-      rayZeta K 𝔣 C s = g C s + pole s) :
-    ∃ G : ℂ → ℂ, Differentiable ℂ G ∧
-      ∀ s : ℂ, 1 < s.re → G s = rayClassLSeries K 𝔣 χ s := by
+The proof is the `hpol` branch's shape with the layer-`1` pair of `RayKernel`: `IsParity` at `⊤` makes
+the weight `uWeight` constant (`rayTheta_top_eq`), the unshifted Poisson law with the constant layer
+inverts the primal θ (`rayTopPointwise`), and because `S ≠ ∅` the `z = 0` term of the layer-`1` dual
+vanishes (`rayPolyWeight S 0 = 0`), so the two kernels form a **strong** pair (`exists_rayPair_top`). -/
+theorem exists_differentiable_eq_rayClassLSeries_of_modulus_top_of_ne_empty (K : Type) [Field K]
+    [NumberField K] (χ : NarrowRayClassGroup K ⊤ →* ℂ) (hχ : χ ≠ 1)
+    (S : Finset {w : InfinitePlace K // w.IsReal}) (hpar : IsParity K ⊤ χ S) (hS : S ≠ ∅) :
+    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
+      ∀ s : ℂ, 1 < s.re → g s = rayClassLSeries K ⊤ χ s := by
   classical
-  have : Fintype (NarrowRayClassGroup K 𝔣) :=
-    @Fintype.ofFinite _ (RayClass.finite K h𝔣)
-  have hsum : ∑ C, χ C = 0 := by
-    have hex : ∃ g₀, χ g₀ ≠ 1 := by
-      by_contra h
-      push Not at h
-      exact hχ (MonoidHom.ext h)
-    obtain ⟨g₀, hg₀⟩ := hex
-    have hbij : ∑ C, χ (g₀ * C) = ∑ C, χ C :=
-      Fintype.sum_equiv (Equiv.mulLeft g₀) _ _ (fun _ => rfl)
-    simp only [map_mul] at hbij
-    rw [← Finset.mul_sum] at hbij
-    exact (mul_eq_zero.mp (by rw [sub_mul, one_mul, hbij, sub_self] :
-      (χ g₀ - 1) * ∑ C, χ C = 0)).resolve_left (sub_ne_zero.mpr hg₀)
-  refine ⟨fun s => ∑ C, χ C * g C s, ?_, ?_⟩
-  · simpa using Differentiable.fun_sum (u := (Finset.univ : Finset (NarrowRayClassGroup K 𝔣)))
-      (fun C _ => (hg C).const_mul (χ C))
+  have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hS
+  have hT : (⊤ : Ideal (𝓞 K)) ≠ ⊥ := by simp
+  choose P hstrong hk hf hg using fun C : ClassGroup (𝓞 K) =>
+    exists_rayPair_top (K := K) (χ := χ) (S := S) (𝔞 := classRepr K C) hpar hSne
+  refine ⟨fun s => (rayGammaFactor K (⊤ : Ideal (𝓞 K)) S s)⁻¹ *
+      ∑ C : ClassGroup (𝓞 K),
+        rayGammaConst K (⊤ : Ideal (𝓞 K)) S (classRepr K C) hT
+          * (P C).Λ ((nK K : ℂ) * s / 2), ?_, ?_⟩
+  · refine Differentiable.mul (differentiable_inv_rayGammaFactor K ⊤ S hT) ?_
+    exact Differentiable.fun_sum (u := Finset.univ) fun C _ =>
+      Differentiable.const_mul ((hstrong C).differentiable_Λ.comp
+        (by fun_prop : Differentiable ℂ fun s : ℂ => (nK K : ℂ) * s / 2))
+        (rayGammaConst K (⊤ : Ideal (𝓞 K)) S (classRepr K C) hT)
   · intro s hs
-    have hstep : rayClassLSeries K 𝔣 χ s = ∑ C, χ C * g C s := by
-      rw [rayClassLSeries, tsum_fintype]
-      calc ∑ C, χ C * rayZeta K 𝔣 C s
-          = ∑ C, χ C * (g C s + pole s) :=
-              Finset.sum_congr rfl fun C _ => by rw [hdec C s hs]
-        _ = ∑ C, (χ C * g C s + χ C * pole s) :=
-              Finset.sum_congr rfl fun C _ => by rw [mul_add]
-        _ = ∑ C, χ C * g C s + ∑ C, χ C * pole s := by rw [Finset.sum_add_distrib]
-        _ = ∑ C, χ C * g C s + (∑ C, χ C) * pole s := by rw [← Finset.sum_mul]
-        _ = ∑ C, χ C * g C s := by rw [hsum, zero_mul, add_zero]
-    exact hstep.symm
+    have hne : rayGammaFactor K (⊤ : Ideal (𝓞 K)) S s ≠ 0 := by
+      have h1 : Gammaℝ s ^ (nrRealPlaces K - S.card) ≠ 0 :=
+        pow_ne_zero _ (Gammaℝ_ne_zero_of_re_pos (lt_trans one_pos hs))
+      have h2 : Gammaℝ (s + 1) ^ S.card ≠ 0 :=
+        pow_ne_zero _ (Gammaℝ_ne_zero_of_re_pos (by simp only [Complex.add_re, Complex.one_re]; linarith))
+      have h3 : Gammaℂ s ^ nrComplexPlaces K ≠ 0 := by
+        refine pow_ne_zero _ ?_
+        rw [← Gammaℝ_mul_Gammaℝ_add_one s]
+        exact mul_ne_zero (Gammaℝ_ne_zero_of_re_pos (lt_trans one_pos hs))
+          (Gammaℝ_ne_zero_of_re_pos (by simp only [Complex.add_re, Complex.one_re]; linarith))
+      have h4 : (((|(discr K : ℝ)| * (Ideal.absNorm (⊤ : Ideal (𝓞 K)) : ℝ)) : ℂ)) ^ (s / 2) ≠ 0 := by
+        refine Complex.cpow_ne_zero_iff.mpr (Or.inl ?_)
+        have h1 : (0:ℝ) < |(discr K : ℝ)| :=
+          abs_pos.mpr (by exact_mod_cast NumberField.discr_ne_zero K)
+        have h2 : (0:ℝ) < (Ideal.absNorm (⊤ : Ideal (𝓞 K)) : ℝ) :=
+          Nat.cast_pos.mpr (Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.mpr hT))
+        simpa using (mul_pos h1 h2).ne'
+      simpa only [rayGammaFactor] using mul_ne_zero (mul_ne_zero (mul_ne_zero h4 h1) h2) h3
+    have hcompl : completedRayL K (⊤ : Ideal (𝓞 K)) χ S s
+        = rayGammaFactor K (⊤ : Ideal (𝓞 K)) S s * rayClassLSeries K (⊤ : Ideal (𝓞 K)) χ s := by
+      rw [completedRayL, rayGammaFactor, Complex.ofReal_mul]
+    rw [show rayClassLSeries K (⊤ : Ideal (𝓞 K)) χ s
+        = (rayGammaFactor K (⊤ : Ideal (𝓞 K)) S s)⁻¹
+            * completedRayL K (⊤ : Ideal (𝓞 K)) χ S s from by
+      rw [hcompl, inv_mul_cancel_left₀ hne]]
+    rw [completedRayL_eq_sum_mellin K (⊤ : Ideal (𝓞 K)) χ S hT hs]
+    refine congr_arg₂ (· * ·) rfl (Finset.sum_congr rfl fun C _ => ?_)
+    rw [(hstrong C).Λ_eq, hf C]
 
-/-- Entireness of the non-trivial narrow ray class L-series. The proof is the reduction above; the
-one missing input is `HasCommonPole` — the per-class functional equation, on the convergence
-half-plane `1 < s.re`, in the normalisation that makes the two constant terms class-independent. -/
+/-- The unit-modulus branch of the row: at `𝔣 = ⊤` the inversion's coset factorisation degenerates
+(the weight is the Hecke weight, not a character twist), so the kernel pair does not apply; this is the
+pin's `hole_top`/`wallConj_top` case. `IsParity` is then vacuous at `𝔣 = ⊤` (`α - 1 ∈ ⊤` always), so the
+statement is the entireness of a narrow class character's `L`-series. -/
+theorem exists_differentiable_eq_rayClassLSeries_of_modulus_top (K : Type) [Field K] [NumberField K]
+    (χ : NarrowRayClassGroup K ⊤ →* ℂ) (hχ : χ ≠ 1)
+    (S : Finset {w : InfinitePlace K // w.IsReal}) (hpar : IsParity K ⊤ χ S) :
+    ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
+      ∀ s : ℂ, 1 < s.re → g s = rayClassLSeries K ⊤ χ s := by
+  by_cases hS : S = ∅
+  · subst hS
+    have htriv : ∀ (α : 𝓞 K) (hα : α ≠ 0),
+        Units.mk0 (prinFI K α) (prinFI_ne_zero K hα) ∈ coprimeToModulus K (⊤ : Ideal (𝓞 K)) →
+          chiIdeal K (⊤ : Ideal (𝓞 K)) χ (prinFI K α) = 1 := by
+      intro α hα _
+      have h := hpar α hα (by simp)
+      rw [h, signAt_empty]
+    obtain ⟨χ₀, hχ₀, hfac⟩ :=
+      exists_classCharacter_of_trivial_on_principal (𝔣 := (⊤ : Ideal (𝓞 K))) (by simp) hχ htriv
+    refine exists_differentiable_eq_rayClassLSeries_of_mul_classSum
+      (wideEulerFactor χ₀ (K := K) (𝔣 := (⊤ : Ideal (𝓞 K))) (by simp))
+      (differentiable_wideEulerFactor χ₀ (by simp)) χ₀ hχ₀ (fun s hs => ?_)
+    exact rayClassLSeries_eq_eulerFactor_mul_classSum χ χ₀ hfac (by simp) hs
+  · exact exists_differentiable_eq_rayClassLSeries_of_modulus_top_of_ne_empty K χ hχ S hpar hS
+
+/-- Entireness of the non-trivial narrow ray class L-series.
+`completedRayL` is a finite sum of the Mellin transforms of the θ-kernels of the ideal classes
+(`completedRayL_eq_sum_mellin`), and each kernel is half of a strong pair of the functional equation
+(`exists_rayPair`), so each Mellin transform is entire. Dividing by the archimedean factor, which is
+invertible everywhere (`differentiable_inv_rayGammaFactor`), gives an entire function agreeing with
+the Dirichlet series on its convergence half-plane. -/
 theorem exists_differentiable_eq_rayClassLSeries_of_ne_one (K : Type) [Field K] [NumberField K]
     (𝔣 : Ideal (𝓞 K)) (h𝔣 : 𝔣 ≠ ⊥)
     (χ : NarrowRayClassGroup K 𝔣 →* ℂ) (hχ : χ ≠ 1)
     (S : Finset {w : InfinitePlace K // w.IsReal}) (hpar : IsParity K 𝔣 χ S) :
     ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
       ∀ s : ℂ, 1 < s.re → g s = rayClassLSeries K 𝔣 χ s := by
-  obtain ⟨g, pole, hg, hdec⟩ := (show HasCommonPole K 𝔣 from sorry)
-  exact exists_differentiable_of_commonPole K 𝔣 h𝔣 χ hχ g hg pole hdec
-
+  classical
+  by_cases htop : 𝔣 = ⊤
+  · subst htop
+    exact exists_differentiable_eq_rayClassLSeries_of_modulus_top K χ hχ S hpar
+  have hfin : Fintype (𝓞 K ⧸ 𝔣) := by
+    haveI := Ideal.finiteQuotientOfFreeOfNeBot 𝔣 h𝔣
+    exact Fintype.ofFinite _
+  letI := hfin
+  by_cases hpol : rayPolyWeight K S (0 : K) * gaussSummand K 𝔣 χ S h𝔣 (0 : K) = 0
+  swap
+  · exact exists_differentiable_eq_rayClassLSeries_of_polarTerm_ne_zero K 𝔣 h𝔣 χ hχ S hpar hpol
+  let x₀ : ClassGroup (𝓞 K) → K := fun C =>
+    Classical.choose (exists_isCoprimeGenerator K 𝔣 χ (classRepr K C) h𝔣)
+  have hx₀ : ∀ C, IsCoprimeGenerator K 𝔣 χ (classRepr K C) (x₀ C) := fun C =>
+    Classical.choose_spec (exists_isCoprimeGenerator K 𝔣 χ (classRepr K C) h𝔣)
+  choose P hstrong hk hf hg using fun C : ClassGroup (𝓞 K) =>
+    exists_rayPair K 𝔣 χ S (classRepr K C) h𝔣 htop hpar hχ (hx₀ C) hpol
+  have hz : (((|(discr K : ℝ)| * (Ideal.absNorm 𝔣 : ℝ)) : ℂ)) ≠ 0 := by
+    have h1 : (0:ℝ) < |(discr K : ℝ)| := abs_pos.mpr (by exact_mod_cast NumberField.discr_ne_zero K)
+    have h2 : (0:ℝ) < (Ideal.absNorm 𝔣 : ℝ) := by
+      exact_mod_cast Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.mpr h𝔣)
+    simpa using (mul_pos h1 h2).ne'
+  refine ⟨fun s => (rayGammaFactor K 𝔣 S s)⁻¹ *
+      ∑ C : ClassGroup (𝓞 K),
+        rayGammaConst K 𝔣 S (classRepr K C) h𝔣 * (P C).Λ ((nK K : ℂ) * s / 2), ?_, ?_⟩
+  · refine Differentiable.mul (differentiable_inv_rayGammaFactor K 𝔣 S h𝔣) ?_
+    exact Differentiable.fun_sum (u := Finset.univ) fun C _ =>
+      Differentiable.const_mul ((hstrong C).differentiable_Λ.comp
+        (by fun_prop : Differentiable ℂ fun s : ℂ => (nK K : ℂ) * s / 2))
+        (rayGammaConst K 𝔣 S (classRepr K C) h𝔣)
+  · intro s hs
+    have hne : rayGammaFactor K 𝔣 S s ≠ 0 := by
+      have h1 : Gammaℝ s ^ (nrRealPlaces K - S.card) ≠ 0 :=
+        pow_ne_zero _ (Gammaℝ_ne_zero_of_re_pos (lt_trans one_pos hs))
+      have h2 : Gammaℝ (s + 1) ^ S.card ≠ 0 :=
+        pow_ne_zero _ (Gammaℝ_ne_zero_of_re_pos (by simp only [Complex.add_re, Complex.one_re]; linarith))
+      have h3 : Gammaℂ s ^ nrComplexPlaces K ≠ 0 := by
+        refine pow_ne_zero _ ?_
+        rw [← Gammaℝ_mul_Gammaℝ_add_one s]
+        exact mul_ne_zero (Gammaℝ_ne_zero_of_re_pos (lt_trans one_pos hs))
+          (Gammaℝ_ne_zero_of_re_pos (by simp only [Complex.add_re, Complex.one_re]; linarith))
+      have h4 : (((|(discr K : ℝ)| * (Ideal.absNorm 𝔣 : ℝ)) : ℂ)) ^ (s / 2) ≠ 0 :=
+        Complex.cpow_ne_zero_iff.mpr (Or.inl hz)
+      simpa only [rayGammaFactor] using mul_ne_zero (mul_ne_zero (mul_ne_zero h4 h1) h2) h3
+    have hcompl : completedRayL K 𝔣 χ S s
+        = rayGammaFactor K 𝔣 S s * rayClassLSeries K 𝔣 χ s := by
+      rw [completedRayL, rayGammaFactor, Complex.ofReal_mul]
+    rw [show rayClassLSeries K 𝔣 χ s
+        = (rayGammaFactor K 𝔣 S s)⁻¹ * completedRayL K 𝔣 χ S s from by
+      rw [hcompl, inv_mul_cancel_left₀ hne]]
+    rw [completedRayL_eq_sum_mellin K 𝔣 χ S h𝔣 hs]
+    refine congr_arg₂ (· * ·) rfl (Finset.sum_congr rfl fun C _ => ?_)
+    rw [(hstrong C).Λ_eq, hf C]
 end NumberField
 
 end
