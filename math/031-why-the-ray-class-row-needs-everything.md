@@ -523,31 +523,42 @@ a step is wrong the row does not close.
 $`K`$ is a number field, $`n = n_K = [K:\mathbb{Q}]`$, $`r_1, r_2`$ its place counts,
 $`\mathrm{mult}\,w \in \{1,2\}`$ the local degree; $`d = \mathrm{disc}\,K`$; $`\mathfrak f \ne 0`$ a
 modulus, $`\chi`$ a character of the narrow ray class group mod $`\mathfrak f`$ with $`\chi \ne 1`$,
-$`S`$ its parity set (real places), $`\mathfrak a`$ a fractional ideal. Write
+$`S`$ its parity set (real places), $`\mathfrak a`$ a fractional ideal. Write:
 
-* $`\tau_w(t,u) = t\,\mathrm{unitPart}_w(u)`$, so $`\prod_w \tau_w^{\mathrm{mult}\,w} = t^{n}`$;
-  $`\tau(t,u) := (\tau_w(t,u))_w`$; $`\mathrm{box}`$ for the fundamental box of the unit lattice in
-  shape space, of measure $`1`$;
-* $`\omega_S(\tau) = \prod_{v\in S}\tau_v^{1/2}`$, $`P_S(x) = \prod_{v\in S} (v x)`$;
-* $`w_S(x) = \chi_{\mathrm{id}}((x)\mathfrak a^{-1})\,\mathrm{sign}_S(x)`$ (the port's `uWeight`);
-* the scale $`c = c(\mathfrak a)`$, fixed by
-  $$ c^{-n} \\;=\\; |d|\\,N\\mathfrak f\\,N\\mathfrak a^{2}\\,2^{-2r_2}; \\tag{13.1} $$
-* the primal θ and kernel
-  $$ \\Theta(t,u) = \\sum_{x\\in\\mathfrak a} w_S(x)P_S(x)\\,e^{-\\pi c\\sum_w \\tau_w(t,u)(w x)^2},
-     \\qquad K(t) = \\int_{\\mathrm{box}} \\omega_S(\\tau(t,u))\\,\\Theta(t,u)\\,du ; $$
-* the dual θ and kernel **on the trace dual of $`\mathfrak f\mathfrak a`$** (the port's
-  `rayDualIdeal`), with $`x_0`$ a generator coprime to $`\mathfrak f`$ and
-  $`g_{\mathfrak f}(y) = \sum_{a\in\mathcal O_K/\mathfrak f}\chi_{\mathrm{fin}}(a)e^{2\pi i
-  \mathrm{Tr}(ay)}`$,
-  $$ \\Theta^*(t,u) = \\sum_{z\\in(\\mathfrak f\\mathfrak a)^*} g_{\\mathfrak f}(x_0 z)P_S(z)\\,
+**Coordinates.** $`\tau_w(t,u) = t\,\mathrm{unitPart}_w(u)`$, so
+$`\prod_w \tau_w^{\mathrm{mult}\,w} = t^{n}`$; $`\tau(t,u) := (\tau_w(t,u))_w`$; and
+$`\mathrm{box}`$ for the fundamental box of the unit lattice in shape space, of measure $`1`$.
+
+**Weights.** $`\omega_S(\tau) = \prod_{v\in S}\tau_v^{1/2}`$ and
+$`P_S(x) = \prod_{v\in S} (v x)`$; $`w_S(x) = \chi_{\mathrm{id}}((x)\mathfrak a^{-1})\,\mathrm{sign}_S(x)`$
+(the port's `uWeight`).
+
+**The scale.** $`c = c(\mathfrak a)`$, fixed by
+
+$$ c^{-n} \\;=\\; |d|\\,N\\mathfrak f\\,N\\mathfrak a^{2}\\,2^{-2r_2}; \\tag{13.1} $$
+
+**The primal θ and kernel.**
+
+$$ \\Theta(t,u) = \\sum_{x\\in\\mathfrak a} w_S(x)P_S(x)\\,e^{-\\pi c\\sum_w \\tau_w(t,u)(w x)^2},
+     \\qquad K(t) = \\int_{\\mathrm{box}} \\omega_S(\\tau(t,u))\\,\\Theta(t,u)\\,du . $$
+
+**The dual θ and kernel** on the **trace dual of $`\mathfrak f\mathfrak a`$** (the port's
+`rayDualIdeal`), with $`x_0`$ a generator coprime to $`\mathfrak f`$ and
+$`g_{\mathfrak f}(y) = \sum_{a\in\mathcal O_K/\mathfrak f}\chi_{\mathrm{fin}}(a)e^{2\pi i
+\mathrm{Tr}(ay)}`$:
+
+$$ \\Theta^{\ast}(t,u) = \\sum_{z\\in(\\mathfrak f\\mathfrak a)^{\ast}} g_{\\mathfrak f}(x_0 z)P_S(z)\\,
        e^{-\\pi c^{-1}\\sum_w(\\mathrm{mult}\\,w)^2\\tau_w(t,u)(w z)^2},\\qquad
-     K^*(t) = \\int_{\\mathrm{box}} \\omega_S(\\tau(t,u))\\Theta^*(t,u)\\,du . $$
-* the inversion's constant
-  $$ \\varepsilon \\;=\\; w_S(x_0)\\,(-i)^{|S|}\\,c^{-n/2-|S|}\\,\\mathrm{covol}(\\mathfrak f\\mathfrak a)^{-1}
+     K^{\ast}(t) = \\int_{\\mathrm{box}} \\omega_S(\\tau(t,u))\\Theta^{\ast}(t,u)\\,du . $$
+
+**The inversion's constant.**
+
+$$ \\varepsilon \\;=\\; w_S(x_0)\\,(-i)^{|S|}\\,c^{-n/2-|S|}\\,\\mathrm{covol}(\\mathfrak f\\mathfrak a)^{-1}
      \\;\\ne\\; 0, \\tag{13.2} $$
-  i.e. $`c^{-(n+2|S|)/2}`$, not $`c^{-(n+|S|)/2}`$: the transform of the polynomial weight contributes
-  one $`c^{-1}`$ per place of $`S`$. The atom's $`c^{-(ns+|S|)/2}`$ later cancels the $`|S|/2`$ of it
-  against the $`(\sqrt c)^{|S|}`$ of $`\alpha_C`$.
+
+That is, $`c^{-(n+2|S|)/2}`$, not $`c^{-(n+|S|)/2}`$: the transform of the polynomial weight contributes
+one $`c^{-1}`$ per place of $`S`$. The atom's $`c^{-(ns+|S|)/2}`$ later cancels the $`|S|/2`$ of it
+against the $`(\sqrt c)^{|S|}`$ of $`\alpha_C`$.
 
 Two identities of the coordinate system are used throughout, both elementary from
 $`\tau_w(1/t,u) = \tau_w(t,-u)^{-1}`$ and $`\prod_w\tau_w^{\mathrm{mult}\,w} = t^n`$:
@@ -560,7 +571,7 @@ $$ \\omega_S(\\tau(1/t,u)) = \\omega_S(\\tau(t,-u))^{-1},\\qquad
 For every $`t \gt 0`$ and every shape $`u`$,
 
 $$ \\Theta(1/t,-u) \\;=\\; \\varepsilon\\, t^{n/2}\\,
-   \\Big(\\prod_{v\\in S}\\tau_v(t,u)\\Big)\\, \\Theta^*(t,u). \\tag{A} $$
+   \\Big(\\prod_{v\\in S}\\tau_v(t,u)\\Big)\\, \\Theta^{\ast}(t,u). \\tag{A} $$
 
 *Proof.* For $`\mathfrak f \ne \top`$ this is the tree's `rayTheta_poisson`: an instance of the
 translated polynomial-weighted Poisson law (`multiIdealTheta_translate_poly`, itself
@@ -601,11 +612,11 @@ Note that nothing in (A) uses $`\mathrm{Re}\,s`$: it is an identity of θ-series
 Integrating (A) over the box and using (13.3) and the reflection
 $`\int_{\mathrm{box}} f(u)du = \int_{\mathrm{box}} f(-u)du`$ (the port's `setIntegral_rayFoldIntegrand_neg`):
 
-$$ K(1/t) \\;=\\; \\varepsilon\\, t^{n/2}\\, K^*(t) \\qquad (t \\gt 0). \\tag{B} $$
+$$ K(1/t) \\;=\\; \\varepsilon\\, t^{n/2}\\, K^{\ast}(t) \\qquad (t \\gt 0). \\tag{B} $$
 
 Decompose the dual θ by its $`z = 0`$ term:
 
-$$ \\Theta^*(t,u) \\;=\\; c_0 + \\Theta^*_0(t,u), \\qquad
+$$ \\Theta^{\ast}(t,u) \\;=\\; c_0 + \\Theta^{\ast}_0(t,u), \\qquad
    c_0 := g_{\\mathfrak f}(0)\\,P_S(0), \\tag{13.5} $$
 
 with $`\Theta^*_0`$ the $`z \ne 0`$ part, which decays exponentially in $`t`$ at $`+\infty`$ (Gaussian
@@ -629,7 +640,7 @@ f)^\\times
 
 **Correction to §5 and §12.** $`c_0 \ne 0`$ does *not* make the Mellin integral diverge on
 $`1 \lt \mathrm{Re}\,s`$. What the lattice bound gives (the tree's `masterBound`, obtained by absorbing
-$`P_S` into half the Gaussian and summing $`|Nx|^{-s}`$) is absolute summability of
+$`P_S`$ into half the Gaussian and summing $`|Nx|^{-s}`$) is absolute summability of
 $`\sum_x \int |\text{summand}_x|`$ for $`\mathrm{Re}\,s \gt 1`$; Tonelli then makes the kernel's Mellin
 integral absolutely convergent there, in every case. What $`c_0 \ne 0`$ breaks is the *clipped* dual's
 functional equation — the statement that drops the $`z = 0`$ term — and hence the *strong pair*, which
@@ -684,17 +695,17 @@ old statement **without** `hpol`; the hypothesis was never needed.
 For $`\mathrm{Re}\,s \gt 1`$, splitting the Mellin integral at $`t=1`$ and substituting $`t = 1/\sigma`$
 on the lower half (both halves absolutely convergent by 13.3's remark), then applying (B):
 
-$$ \\mathrm{mellin}\\big(K\\big)\\big(\\tfrac{ns}{2}\\big) \\;=\\; H(s) \\;+\\; \\varepsilon\\,H^*(1-s),
+$$ \\mathrm{mellin}\\big(K\\big)\\big(\\tfrac{ns}{2}\\big) \\;=\\; H(s) \\;+\\; \\varepsilon\\,H^{\ast}(1-s),
    \\qquad
    H(s) := \\int_1^\\infty t^{ns/2-1}K(t)\\,dt,\\quad
-   H^*(w) := \\int_1^\\infty t^{nw/2-1}K^*(t)\\,dt. \\tag{D} $$
+   H^{\ast}(w) := \\int_1^\\infty t^{nw/2-1}K^{\ast}(t)\\,dt. \\tag{D} $$
 
 Indeed $`t^{ns/2-1}dt`$ on $`(0,1)`$ becomes $`\sigma^{-ns/2-1}d\sigma`$, and (B) contributes
 $`\sigma^{n/2}`$; the exponents add to $`n(1-s)/2 - 1`$. Separating $`c_0`$ with (13.5),
 
-$$ H^*(1-s) \\;=\\; H^*_0(1-s) \\;+\\; c_0\\,\\rho_S\\cdot\\frac{2}{n(s-1)-|S|/n},
+$$ H^{\ast}(1-s) \\;=\\; H^{\ast}_0(1-s) \\;+\\; c_0\\,\\rho_S\\cdot\\frac{2}{n(s-1)-|S|/n},
    \\qquad
-   H^*_0(w) := \\int_1^\\infty t^{nw/2-1}\\big(K^*-c_0\\,\\Omega_S\\big)(t)\\,dt, \\tag{13.9} $$
+   H^{\ast}_0(w) := \\int_1^\\infty t^{nw/2-1}\\big(K^{\ast}-c_0\\,\\Omega_S\\big)(t)\\,dt, \\tag{13.9} $$
 
 the second term being the integral of $`t^{n(1-s)/2-1}\Omega_S(t)`$, which *is* that value on
 $`\mathrm{Re}\,s \gt 1`$ — this is the polar term, and it is the analytic continuation of that
@@ -710,43 +721,46 @@ $`K^*-c_0\Omega_S`$ decays exponentially (Gaussian); dominated convergence (meas
 
 Hence, for each class,
 
-$$ \\Phi_C(s) \\;:=\\; \\alpha_C\\Big(H_{\\mathfrak a_C}(s) + \\varepsilon_C\\,H^*_{0,\\mathfrak a_C}(1-s)\\Big)
+$$ \\Phi_C(s) \\;:=\\; \\alpha_C\\Big(H_{\\mathfrak a_C}(s) + \\varepsilon_C\\,H^{\ast}_{0,\\mathfrak a_C}(1-s)\\Big)
    \\;+\\; \\alpha_C\\,\\varepsilon_C\\,c_{0,C}\\,\\frac{2}{n(s-1)} $$
-(using $`c_{0,C}\ne 0 \Rightarrow S = \emptyset`$, so the third term is (13.9)'s polar term with
-$`\rho_S = 1`$).
 
-is the sum of two entire functions and one explicit term, so it is meromorphic on $`\mathbb C`$ with at
-most a simple pole at $`s=1`$, of residue
+where $`c_{0,C}\ne 0 \Rightarrow S = \emptyset`$, so the third term is (13.9)'s polar term with
+$`\rho_S = 1`$. Thus $`\Phi_C`$ is the sum of two entire functions and one explicit term, so it is
+meromorphic on $`\mathbb C`$ with at most a simple pole at $`s=1`$, of residue
 
 $$ \\mathrm{Res}_{s=1}\\Phi_C \\;=\\; \\frac{2}{n}\\,\\alpha_C\\,\\varepsilon_C\\,c_{0,C}. \\tag{13.10} $$
 
 By (D) and (C), $`\Phi_C = \Gamma\cdot\sum_{\mathrm{mk}_0 J=C}\chi_{\mathrm{id}}(J)|NJ|^{-s}`$ on
 $`\mathrm{Re}\,s \gt 1`$; hence $`\Phi := \sum_C \Phi_C`$ extends $`\mathrm{completed}`$ from
 $`\mathrm{Re}\,s \gt 1`$, and $`\Phi`$ is entire **iff** $`\sum_C \alpha_C\varepsilon_C c_{0,C} = 0`$.
-That is the only remaining obligation, and it holds:
+That is the only remaining obligation, and it holds in each of the three cases:
 
-* if $`S \ne \emptyset`$, then $`c_{0,C} = 0`$ by (13.5);
-* if $`S = \emptyset`$ and $`\chi`$ is non-trivial on the finite quotient, $`c_{0,C} = g_{\mathfrak
-  f}(0) = 0`$ by orthogonality;
-* if $`S = \emptyset`$ and $`\chi`$ is trivial on every principal ideal — equivalently
-  $`\chi = \chi_0\circ\mathrm{mk}`$; at $`\mathfrak f \ne \top`$ this is triviality on the finite
-  quotient by (13.6), at $`\mathfrak f = \top`$ it is $`\mathrm{IsParity}`$ for $`S = \emptyset`$ — then
-  $`\chi = \chi_0\circ\mathrm{mk}`$ with $`\chi_0 \ne 1`$ (else $`\chi = 1`$), and $`c_{0,C}`$
-  and the class-dependent part of $`\varepsilon_C`$ are computed as follows. With $`S=\emptyset`$,
-  $`\alpha_C = 2^{r_2}(2^{r_1-1}n_K\mathrm{reg}_K)/|\mu_K|`$ is independent of $`C`$; and by (13.1),
-  $$ \\varepsilon_C \\;=\\; w_S(x_0)\\,(c_C)^{-n/2}\\,\\mathrm{covol}(\\mathfrak f\\mathfrak a_C)^{-1}
-     \\;=\\; \\chi_0(C)\\cdot\\big(\\text{a constant independent of } C\\big), $$
-  because $`\mathrm{covol}(\mathfrak f\mathfrak a_C) = \sqrt{|d|}\,N\mathfrak f\,N\mathfrak
-  a_C\,2^{-r_2}`$ and (13.1) gives $`c_C^{-n/2} = \sqrt{|d|}\sqrt{N\mathfrak f}\,N\mathfrak
-  a_C\,2^{-r_2}`$; their product is $`(N\mathfrak f)^{-1/2}`$, the $`N\mathfrak a_C`$ of the covolume
-  cancelling the $`N\mathfrak a_C`$ of the scale. So $`\alpha_C\varepsilon_C c_{0,C} = \mathrm{const}\cdot
-  \chi_0(C)`$ with the constant independent of $`C`$, and
-  $`\sum_C\chi_0(C) = 0`$ because $`\chi_0 \ne 1`$ — the same orthogonality used in
-  `exists_differentiable_eq_sum_partialDedekindZeta`. $`\blacksquare`$
+**Case (i).** If $`S \ne \emptyset`$, then $`c_{0,C} = 0`$ by (13.5).
+
+**Case (ii).** If $`S = \emptyset`$ and $`\chi`$ is non-trivial on the finite quotient, then
+$`c_{0,C} = g_{\mathfrak f}(0) = 0`$ by orthogonality.
+
+**Case (iii).** If $`S = \emptyset`$ and $`\chi`$ is trivial on every principal ideal — equivalently
+$`\chi = \chi_0\circ\mathrm{mk}`$; at $`\mathfrak f \ne \top`$ this is triviality on the finite
+quotient by (13.6), at $`\mathfrak f = \top`$ it is $`\mathrm{IsParity}`$ for $`S = \emptyset`$ — then
+$`\chi = \chi_0\circ\mathrm{mk}`$ with $`\chi_0 \ne 1`$ (else $`\chi = 1`$), and $`c_{0,C}`$
+and the class-dependent part of $`\varepsilon_C`$ are computed as follows. With $`S=\emptyset`$,
+$`\alpha_C = 2^{r_2}(2^{r_1-1}n_K\mathrm{reg}_K)/|\mu_K|`$ is independent of $`C`$; and by (13.1),
+
+$$ \\varepsilon_C \\;=\\; w_S(x_0)\\,(c_C)^{-n/2}\\,\\mathrm{covol}(\\mathfrak f\\mathfrak a_C)^{-1}
+   \\;=\\; \\chi_0(C)\\cdot\\big(\\text{a constant independent of } C\\big), $$
+
+because $`\mathrm{covol}(\mathfrak f\mathfrak a_C) = \sqrt{|d|}\,N\mathfrak f\,N\mathfrak
+a_C\,2^{-r_2}`$ and (13.1) gives $`c_C^{-n/2} = \sqrt{|d|}\sqrt{N\mathfrak f}\,N\mathfrak
+a_C\,2^{-r_2}`$; their product is $`(N\mathfrak f)^{-1/2}`$, the $`N\mathfrak a_C`$ of the covolume
+cancelling the $`N\mathfrak a_C`$ of the scale. So $`\alpha_C\varepsilon_C c_{0,C} = \mathrm{const}\cdot
+\chi_0(C)`$ with the constant independent of $`C`$, and
+$`\sum_C\chi_0(C) = 0`$ because $`\chi_0 \ne 1`$ — the same orthogonality used in
+`exists_differentiable_eq_sum_partialDedekindZeta`. $`\blacksquare`$
 
 ### 13.7 The row
 
-**Coverage.** The three bullets cover *every* case, $`\mathfrak f = \top`$ included: there
+**Coverage.** The three cases cover *every* modulus and parity set, $`\mathfrak f = \top`$ included: there
 $`\mathrm{IsParity}`$ makes $`w_S`$ constant (13.4), so every nonzero $`x`$ has the same weight and the
 class-character reading $`w_S(x_0) = \chi_0(C)`$ applies. At $`\mathfrak f = \top`$, $`S = \emptyset`$
 the constant term is $`c_0 = P_\emptyset(0)\cdot 1 = 1 \ne 0`$, and this is the only case in which
@@ -785,7 +799,7 @@ Three corrections to §1–§12 follow from this proof and are part of its conte
    under which the *clipped* dual satisfies the functional equation, i.e. under which the *strong pair*
    exists. The pair is a valid route to entireness; it is not the only one, and the split (D)–(E) is the
    pin's and needs no case split.
-2. **The `S = \emptyset` case is not a branch**, it is the third bullet of 13.6: the polar residue is
+2. **The `S = \emptyset` case is not a branch**, it is the third case of 13.6: the polar residue is
    a class-character sum, so it vanishes. The port's `ClassGroupBranch` proves this same cancellation
    from the other side, which is why the two routes agree.
 3. **The unit modulus is one instance**, not a third development: (13.4) makes the primal θ
