@@ -29,17 +29,31 @@ on the places, in which the reading of a nonzero function has order `ord_v`; it 
 explicitly by the definitions of §1 (so every statement about the period lattice has it)
 and produced wholesale by the ported `exists_chartedSpace_meromorphicOrderAt_evalAt_eq_ord_complex`.
 
-**Scope: what is here and what is deferred.** The Abel–Jacobi obligation is the criterion
-in both directions, the lattice, the functoriality of `abelJacobi` under correspondences,
-and the arithmetic clauses `(T)`, `(D)`, `(F)`, `(C)`; all of it is stated, and every
-operator clause of the modular mouth is an instance of the functoriality identity
-`abelJacobi_correspondence`. Deferred, because it belongs to the modular curve's own
-arithmetic and not to this segment: the existence of the diamond automorphism (the port
-carries `diamondAutHBar` as a choice with a fallback), the facts that the Hecke, diamond
-and conjugation correspondences act on cusp forms as `heckeTLinH`, `heckeULinH`,
-`diamondLinH` and by the `J`-conjugation, the descent from `ℂ` to `ℚ̄` and the
-constant-field invariance of the torsion. Those are premises of the consumers' proofs and
-can be deferred without weakening any statement here.
+**Scope: what is here and what is not.** The Abel–Jacobi obligation is the criterion in
+both directions, the lattice, the functoriality of `abelJacobi` under correspondences, and
+the arithmetic clauses `(T)`, `(D)`, `(F)`, `(C)`; all of it is stated, and every operator
+clause of the modular mouth is an instance of the functoriality identity
+`abelJacobi_correspondence`. Outside the segment, and matching `math/032` §1.5 item for
+item, are three things: the existence of the diamond automorphism (ported —
+`ModularCurve/XH/Inputs.lean` proves the whole input bundle, so nothing is owed), the
+descent from `ℂ` to an arbitrary algebraically closed field of characteristic zero together
+with the constant-field invariance of the torsion (also ported, and what carries
+`(T) (D) (F) (C)` to the pin's generality), and what the reduction of the curve mod `ℓ` does
+to the operators — the congruence identifying the arithmetic Frobenius with the Hecke
+operator, and the inertia action on the torsion (not ported, owed, and a theory of
+reduction rather than of Abel–Jacobi).
+
+That "the Hecke, diamond and conjugation correspondences act on `V` as `heckeTLinH`,
+`heckeULinH`, `diamondLinH` and by the `J`-conjugation" is *not* on that list: it is this
+module's own `abelJacobi_correspondence` read at those correspondences, i.e. the segment's
+work, and it is the one identity the modular side still owes. What the port does have is
+that those correspondences exist with their finiteness and norm data.
+
+Not stated below, and deliberately: Riemann's bilinear relation, and with it the symplectic
+basis of `H₁` that it needs. `math/032` §3.9 calls a symplectic basis a *presentation* of the
+one lattice, and the vocabulary here carries no intersection pairing to present it with; its
+one use, the normalization of a third-kind form by the lattice, is stated as
+`exists_regular_sub_period_mem_two_pi_I_mul`.
 
 Mathematics: `math/032-abel-jacobi-interface.md`, which states and traces every
 statement below. Where a statement here is already in the tree the docstring names the
@@ -438,8 +452,14 @@ def correspondenceActionPic0 (C : ∀ i, Correspondence 𝕂 F (F' i))
 
 /-- **(C) Cotangent faithfulness.** A word in correspondences that kills every first-kind
 differential kills `Pic⁰`: on a torus an endomorphism is determined by its action on the
-cotangent space, and the two actions above are transposes. -/
+cotangent space, and the two actions above are transposes. The hypotheses are the pin's: an
+algebraically closed field of characteristic zero, `F` a curve over it of the transcendental
+type, and the correspondences' finiteness and norm data. Without them `Pic⁰` is not a torus and
+the statement has no content. -/
 theorem freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero
+    [IsAlgClosed 𝕂] [CharZero 𝕂] [IsCurveOver 𝕂 F]
+    (hfg : ∃ x : F, Transcendental 𝕂 x ∧
+      FiniteDimensional (IntermediateField.adjoin 𝕂 ({x} : Set F)) F)
     (C : ∀ i, Correspondence 𝕂 F (F' i)) (p : FreeAlgebra ℤ ι)
     (h : correspondenceActionFirstKind C p = 0) :
     correspondenceActionPic0 C p = 0 := sorry
@@ -472,32 +492,55 @@ abbrev ΛH : Submodule ℤ (Module.Dual ℂ (SH M H)) :=
 
 variable {M H}
 
-/-- The weight-two factor `(cτ + d)²`. -/
-def slashFactor (γ : SL(2, ℤ)) (τ : UpperHalfPlane) : ℂ :=
-  (((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ)) ^ 2
-
-open Classical in
-/-- **The `ℍ` engine.** A weight-two form on `ℍ`, invariant up to a character of `Γ_H(M)`,
-meromorphic with the prescribed orders and nonzero finite limits at every cusp — the
-third-kind form for the divisor upstairs, exponentiated. -/
-theorem exists_slashInvariant_order_eq
+/-- **The `ℍ` engine, step 1: a third-kind form for the divisor upstairs.** A weight-two form on
+`ℍ`, `Γ_H(M)`-invariant, with exponential decay at every cusp, and at each `τ` a simple pole whose
+residue is the pushed-forward coefficient `e_τ · c̃(pt τ)` — a pole only where that coefficient is
+nonzero. This is the pin's
+`ComplexPlaceDictionaryOf.exists_slashInvariant_residue_eq_of_degree_eq_zero_gammaH`, unported. -/
+theorem exists_slashInvariant_residue_eq
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
       (ModularCurve.xHFunctionField M H))
     (c : UpperHalfPlane →₀ ℤ)
     (hdeg : Divisor.degree (Finsupp.mapDomain D.pt c) = 0) :
-    ∃ (u : UpperHalfPlane → ℂ) (χ : CohCarrier.GammaH M H →* ℂˣ),
-      (∀ τ : UpperHalfPlane, MeromorphicAt (fun z : ℂ => u (UpperHalfPlane.ofComplex z)) (τ : ℂ)) ∧
-      (∀ (γ : CohCarrier.GammaH M H) (τ : UpperHalfPlane),
-        u ((γ : SL(2, ℤ)) • τ) = (χ γ : ℂ) * slashFactor (γ : SL(2, ℤ)) τ * u τ) ∧
-      (∀ σ : SL(2, ℤ), ∃ L : ℂ, L ≠ 0 ∧
-        Filter.Tendsto (fun w : UpperHalfPlane => u (σ • w)) UpperHalfPlane.atImInfty (𝓝 L)) ∧
-      ∀ τ : UpperHalfPlane,
-        meromorphicOrderAt (fun z : ℂ => u (UpperHalfPlane.ofComplex z)) (τ : ℂ) =
-          ((c τ : ℤ) : WithTop ℤ) := sorry
+    ∃ u : UpperHalfPlane → ℂ,
+      (∀ γ ∈ CohCarrier.GammaH M H, u ∣[(2 : ℤ)] γ = u) ∧
+      (∀ σ : SL(2, ℤ), ∃ δ : ℝ, 0 < δ ∧
+        Asymptotics.IsBigO UpperHalfPlane.atImInfty
+          (u ∣[(2 : ℤ)] σ) fun τ : UpperHalfPlane => Real.exp (-δ * τ.im)) ∧
+      ∀ τ : UpperHalfPlane, ∃ g : ℂ → ℂ, AnalyticAt ℂ g (τ : ℂ) ∧
+        (∀ᶠ z in 𝓝[≠] (τ : ℂ), u (UpperHalfPlane.ofComplex z) =
+          (((D.ramification τ : ℤ) * Finsupp.mapDomain D.pt c (D.pt τ) : ℤ) : ℂ) / (z - τ) + g z) ∧
+        ((D.ramification τ : ℤ) * Finsupp.mapDomain D.pt c (D.pt τ) = 0 → u τ = g τ) := sorry
 
-/-- **The multiplier is a period exponential.** If the period functional of the divisor
-upstairs is a lattice element, the character of the engine is realized by a cusp form:
-`χ(γ) · exp(period_γ f) = 1`. -/
+/-- **The `ℍ` engine, step 2: exponentiation.** A weight-two invariant form with integral
+residues and cusp decay exponentiates to a meromorphic function with the prescribed orders, nonzero
+finite limits at every cusp, and a multiplier `χ : Γ_H(M) → ℂ`. This is where the character of the
+engine comes from — the form itself is invariant. The pin's
+`ComplexPlaceDictionaryOf.exists_meromorphic_smul_eq_mul_of_slashInvariant_residue`, unported. -/
+theorem exists_meromorphic_smul_eq_mul_of_slashInvariant_residue
+    (m : UpperHalfPlane → ℤ) (u : UpperHalfPlane → ℂ)
+    (hΓ : ∀ γ ∈ CohCarrier.GammaH M H, u ∣[(2 : ℤ)] γ = u)
+    (hcusp : ∀ σ : SL(2, ℤ), ∃ δ : ℝ, 0 < δ ∧
+      Asymptotics.IsBigO UpperHalfPlane.atImInfty
+        (u ∣[(2 : ℤ)] σ) fun τ : UpperHalfPlane => Real.exp (-δ * τ.im))
+    (hres : ∀ τ : UpperHalfPlane, ∃ g : ℂ → ℂ, AnalyticAt ℂ g (τ : ℂ) ∧
+      (∀ᶠ z in 𝓝[≠] (τ : ℂ), u (UpperHalfPlane.ofComplex z) = (m τ : ℂ) / (z - τ) + g z) ∧
+      (m τ = 0 → u τ = g τ)) :
+    ∃ (F : UpperHalfPlane → ℂ) (χ : CohCarrier.GammaH M H → ℂ),
+      (∀ τ : UpperHalfPlane, MeromorphicAt (fun z : ℂ => F (UpperHalfPlane.ofComplex z)) (τ : ℂ)) ∧
+      (∀ (γ : CohCarrier.GammaH M H) (τ : UpperHalfPlane),
+        F ((γ : SL(2, ℤ)) • τ) = χ γ * F τ) ∧
+      (∀ σ : SL(2, ℤ), ∃ L : ℂ, L ≠ 0 ∧
+        Filter.Tendsto (fun w : UpperHalfPlane => F (σ • w)) UpperHalfPlane.atImInfty (𝓝 L)) ∧
+      ∀ τ : UpperHalfPlane,
+        meromorphicOrderAt (fun z : ℂ => F (UpperHalfPlane.ofComplex z)) (τ : ℂ) =
+          (m τ : WithTop ℤ) := sorry
+
+/-- **The `ℍ` engine, step 3: the multiplier is a period exponential.** If the period functional
+of the divisor upstairs is a lattice element, the multiplier of step 2 is killed by a cusp form:
+`χ(γ) · exp(period_γ f) = 1`. The hypothesis is the form of step 2 (`F`, `χ`, its orders), so the
+statement is about the multiplier that actually arises, not about an arbitrary character. The pin's
+`…exists_cuspForm_mul_exp_periodOf_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH`, unported. -/
 theorem exists_cuspForm_mul_exp_periodOf_eq_one
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
       (ModularCurve.xHFunctionField M H))
@@ -505,9 +548,17 @@ theorem exists_cuspForm_mul_exp_periodOf_eq_one
     (hdeg : Divisor.degree (Finsupp.mapDomain D.pt c) = 0)
     (hΛ : (c.sum fun τ n => n • ModularCurve.periodAlongOf (CohCarrier.GammaH M H)
       UpperHalfPlane.I τ) ∈ ΛH M H)
-    (χ : CohCarrier.GammaH M H →* ℂˣ) :
+    (F : UpperHalfPlane → ℂ) (χ : CohCarrier.GammaH M H → ℂ)
+    (hF : ∀ τ : UpperHalfPlane, MeromorphicAt (fun z : ℂ => F (UpperHalfPlane.ofComplex z)) (τ : ℂ))
+    (hχ : ∀ (γ : CohCarrier.GammaH M H) (τ : UpperHalfPlane),
+      F ((γ : SL(2, ℤ)) • τ) = χ γ * F τ)
+    (hcusp : ∀ σ : SL(2, ℤ), ∃ L : ℂ, L ≠ 0 ∧
+      Filter.Tendsto (fun w : UpperHalfPlane => F (σ • w)) UpperHalfPlane.atImInfty (𝓝 L))
+    (hord : ∀ τ : UpperHalfPlane,
+      meromorphicOrderAt (fun z : ℂ => F (UpperHalfPlane.ofComplex z)) (τ : ℂ) =
+        (((D.ramification τ : ℤ) * Finsupp.mapDomain D.pt c (D.pt τ) : ℤ) : WithTop ℤ)) :
     ∃ f : SH M H, ∀ γ : CohCarrier.GammaH M H,
-      (χ γ : ℂ) * Complex.exp (ModularCurve.periodOf (CohCarrier.GammaH M H) γ f) = 1 := sorry
+      χ γ * Complex.exp (ModularCurve.periodOf (CohCarrier.GammaH M H) γ f) = 1 := sorry
 
 /-- **GAGA for `X_H(M)`.** A `Γ_H(M)`-invariant meromorphic function on `ℍ` with finite
 nonzero limits at the cusps is the realization of an element of the `q`-expansion field. -/
@@ -557,7 +608,10 @@ theorem exists_periodAlongOf_sub_mem_periodLatticeOf
 theorem nonempty_pic0_equiv_quotient_periodLatticeOf :
     Nonempty (Pic0 ℂ (XH M H) ≃+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H)) := sorry
 
-/-- **(M), Hecke equivariance for `T_ℓ`.** -/
+/-- **(M), Hecke equivariance for `T_ℓ`.** Stated for an arbitrary additive bijection `v` — the
+refactor's one-statement-per-theorem split of the pin's `∃ v, bijective ∧ (four clauses)`, and
+therefore *stronger* than the pin's mouth: the `v` intended is the Abel–Jacobi map of §1
+transported along the bridge of §7, and uniqueness of a bijection is not claimed here. -/
 theorem heckeEquivariant_periodLatticeOf (v : Pic0 ℂ (XH M H) ≃+
       (Module.Dual ℂ (SH M H) ⧸ ΛH M H))
     (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
@@ -662,14 +716,14 @@ theorem complexConjEquivariant_JH (u : ModularCurve.JH M H →+ (Module.Dual ℂ
 
 /-- **The Tate identification at `ℚ̄`**: `T_p J_H(M) ≅ Λ_Γ ⊗ ℤ_[p]`. -/
 theorem nonempty_tateModule_equiv_tensor_periodLattice_JH (p : ℕ) [Fact p.Prime] :
-    Nonempty (TateModule p (ModularCurve.JH M H) ≃+ (ΛH M H ⊗[ℤ] ℤ_[p])) := sorry
+    Nonempty (TateModule p (ModularCurve.JH M H) ≃ₗ[ℤ_[p]] (ℤ_[p] ⊗[ℤ] ΛH M H)) := sorry
 
 end ArithmeticModel
 
 /-- **The Tate identification.** The `p`-adic Tate module is the period lattice tensored
 with `ℤ_[p]`. -/
 theorem nonempty_tateModule_equiv_tensor_periodLattice (p : ℕ) [Fact p.Prime] :
-    Nonempty (TateModule p (Pic0 ℂ (XH M H)) ≃+ (ΛH M H ⊗[ℤ] ℤ_[p])) := sorry
+    Nonempty (TateModule p (Pic0 ℂ (XH M H)) ≃ₗ[ℤ_[p]] (ℤ_[p] ⊗[ℤ] ΛH M H)) := sorry
 
 /-- **Torsion finiteness at `X_H(M)`** — the pin's `finite_torsion_*` node. -/
 theorem finite_torsion_xH (n : ℕ) (hn : n ≠ 0) :
@@ -705,6 +759,20 @@ theorem exists_linearEquiv_dual_map_periodLattice_eq :
     ∃ Φ : SH M H ≃ₗ[ℂ] FirstKind ℂ (XH M H),
       Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ) (periodLattice (XH M H)) =
         ΛH M H := sorry
+
+/-- **The bridge, at the level of the maps.** Under the identification `Φ` of the cusp forms with the
+first-kind differentials, the curve's Abel–Jacobi value of the divisor `Σ τ ↦ c τ` upstairs *is* the
+segment functional `Σ c τ • per(I, τ)`, up to a period. This is what makes the two Abel–Jacobi maps one
+map, rather than a curve-side map and a modular-side functional that happen to have the same lattice. -/
+theorem abelJacobi_mapDomain_eq
+    (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
+      (ModularCurve.xHFunctionField M H))
+    (Φ : SH M H ≃ₗ[ℂ] FirstKind ℂ (XH M H)) (c : UpperHalfPlane →₀ ℤ) :
+    ∃ l ∈ ΛH M H, ∀ f : SH M H,
+      (abelJacobi (D.pt UpperHalfPlane.I)
+          (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) (Φ f) =
+        (c.sum fun τ n => n • ModularCurve.periodAlongOf (CohCarrier.GammaH M H)
+          UpperHalfPlane.I τ) f + l f := sorry
 
 end Bridge
 
@@ -750,10 +818,14 @@ theorem moduleFinite_and_free_padicInt_tateModule (p : ℕ) [Fact p.Prime] :
     Module.Finite ℤ_[p] (TateModule p (Pic0 K F)) ∧ Module.Free ℤ_[p] (TateModule p (Pic0 K F)) :=
   sorry
 
-/-- **The divisorial Weil pairing.** Divisibility is what makes it non-degenerate; Weil
-reciprocity is what makes it well defined. -/
+/-- **The divisorial Weil pairing.** `μ_n`-valued, biadditive, antisymmetric and non-degenerate
+on both sides. Divisibility is what makes it non-degenerate; Weil reciprocity is what makes it
+well defined. The pin's `Pic0.exists_antisymmWeilPairing` also carries the compatibility with
+`m ↦ m n`, the semilinearity for `Aut`, and the adjunction for correspondences; those are the
+pairing's functoriality, not its existence, and are not stated here. -/
 theorem exists_weilPairing (n : ℕ) (hn : n ≠ 0) :
     ∃ e : Pic0.torsion K F n →+ AddChar (Pic0.torsion K F n) K,
+      (∀ x y : Pic0.torsion K F n, (e x y) ^ n = 1) ∧
       (∀ x : Pic0.torsion K F n, e x x = 1) ∧
       (∀ x y : Pic0.torsion K F n, e x y * e y x = 1) ∧
       (∀ x : Pic0.torsion K F n, (∀ y, e x y = 1) → x = 0) ∧
