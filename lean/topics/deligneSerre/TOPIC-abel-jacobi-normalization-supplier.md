@@ -209,17 +209,17 @@ prove its adapter here rather than embedding it in the analytic supplier.
 
 ### Step 3: build the B1 supplier
 
-Use the pin's cell-dissection route as the committed construction:
-
-1. the cut/cell family and its path-connectedness and avoidance consequences;
-2. polygon words, tree–cotree decomposition and cycle generation;
-3. primitive jumps and the residue/Stokes calculations;
-4. the raw alternating-unimodular reciprocity statement;
-5. symplectic normalization to the fixed-basepoint frame data.
+Use the pin's cell-dissection route as the committed construction, in five layers: the integral's
+calculus and the lattice's real nondegeneracy; the cell family; the dissection identities (polygon
+words, tree–cotree decomposition, primitive jumps, residue/Stokes); the raw and the symplectically
+normalised reciprocity; then the conversion of the pinned existential into `RiemannFrameData`.
 
 This is the point at which the implementation is genuinely B-dependent. Record that fact in the module,
 but do not export it into the route-neutral normalization API. Do not pause B1 to search for a
 non-dissection supplier: such a supplier is an optional later replacement with the same interface.
+
+The pin inventory, the dependency order, the module targets, the sizing and the gates are in
+[WORKORDER-abel-jacobi-normalization-supplier.md](WORKORDER-abel-jacobi-normalization-supplier.md).
 
 ### Step 4: derive the strong convenience package
 
@@ -238,6 +238,43 @@ Finish the normalization theorem, then exponentiation and converse Abel, and onl
 consumer rows. The ledger should continue to classify the dissection/reciprocity statements as `route`
 where their exact statements are not reproduced, while recording that their mathematical content is owed
 at proof level. The six-consumer and demand figures change only when those consumers are actually proved.
+
+
+### Status: steps 1 and 2 are landed
+
+**Step 1 — the deficit is stated.** `Reserve/AbelJacobi/Normalization.lean` carries
+`RiemannFrameData P₀ S` in the weak fixed-basepoint form of §5: loops avoiding `S` and `P₀`, first-kind
+generation, third-kind generation with the `2πi` residue correction, isotropy, and the bilinear relation
+at `P₀` up to a period. It carries neither `mem_periodLattice` nor `span_dual`, and its only `sorry` is
+the supplier `exists_riemannFrameData`. The shared consumer interface is unchanged, and the ledger
+records the content while keeping the reciprocity row `route`.
+
+**Step 2 — the prerequisites are proved.** The frame's vocabulary is homed with the port, and the
+following are `sorry`-free:
+
+* `FLTForHuman/AlgebraicCurve/Place/PathConnected.lean` — path connectedness of the places
+  (`pathConnectedSpace`, `nonempty_path`) and of the punctured surface (`isPathConnected_compl_finset`,
+  with `joinedIn_compl_finset` and `exists_path_avoiding`); the proof derives `Infinite (Place ℂ F)` and
+  follows the pin's own topology route.
+* `FLTForHuman/AlgebraicCurve/AbelJacobi/Periods.lean` — `Loop`, `loopPeriod`, `residue`,
+  `IsThirdKindOff`, `symplecticPair`, and the reversal identity `pathIntegral_symm`.
+* `Reserve/AbelJacobi/Normalization.lean` — `RiemannFrameData.mem_periodLattice` (span induction from
+  first-kind generation, with no use of the circular finite-generation row), `int_coordinates`,
+  `span_dual` (from generation plus `periodLattice_realSpan`), `periodMap_injective`, and the basepoint
+  adapter `abelJacobi_sub_basepoint`.
+
+Both port modules are `sorry`-free, warning-free, and `#print axioms` clean
+(`[propext, Classical.choice, Quot.sound]`). The reserve's five proved facts inherit `sorryAx` only
+through the reserve's stated calculus (`pathIntegral_add`, `pathIntegral_smul`, `pathIntegral_trans`,
+`ordDifferential_nonneg_of_mem_regularDifferentials`, `periodLattice_realSpan`), which is the plan's own
+obligation and the first layer of Step 3.
+
+Two implementation notes: the punctured statement as literally written needs `Infinite (Place ℂ F)`
+(derived from the charts, not assumed), and the three public topology theorems use `omit [IsManifold …]`
+— the linter's suggestion for an unused instance implicit, hence slightly stronger statements with the
+mathematics unchanged.
+
+**Open item.** Step 3 is the only unproved part; its work order is linked above.
 
 ## 7. Verification expected from an implementation
 
