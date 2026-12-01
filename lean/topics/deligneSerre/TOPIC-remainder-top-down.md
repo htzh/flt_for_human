@@ -206,44 +206,64 @@ honouring the prune for the D–S column means porting **A's in-cone slice**, an
 The decision is therefore not port-or-not. It is **which road is built, in which order, and whether
 the cone's 3,308 lines are a first instalment of the long road or a parallel development.**
 
-### 3.2 The compatibility claim on record — and why it is not settled
+### 3.2 One vocabulary, not two parallel developments
 
-The claim, from the 2026-10-26 audit ([../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md)
-§9): the roads do not compose — the long road cannot be built incrementally on the shortcut, and if the
-long road is built the shortcut becomes wasted work. Its stated basis:
+**The standard.** A and B are not two subjects to be carried side by side. They prove the *same*
+mathematics — that `Pic⁰` of a curve is a complex torus, that the Abel–Jacobi map is an isomorphism onto
+it, that its torsion has cardinality `p^{2g}` — for different classes of curves, and the port must carry
+that mathematics **once**. Where the pin states it as two different objects to suit two different
+proofs, the port's job is to recover the single object and derive the cases, not to transcribe both
+spellings. So the yardstick here is neither cost nor wasted effort: it is whether the tree ends with
+**one vocabulary for one subject**, or with two vocabularies that happen to prove the same theorems.
 
-* **The interfaces are disjoint.** The halves' closures intersect in 113 nodes but only **19 unported /
-  1,118 lines**, and none of that intersection is either half's subject: it is the shared
-  `Place`/`Divisor` prelude plus two `Complex` residue lemmas. Porting either half first donates
-  ≈1.1k lines to the other, and that is the *entire* supply.
-* **A's needs against B's supply mostly read "no transfer".** B has discreteness for *its own* lattice
-  in *its own* ambient space, no Hecke action on any lattice, no Tate-module identification, and no
-  H/Γ dictionary. A's torsion-containment clause needs the **equality** `L_A = L_B` of two lattices
-  defined differently, which B's existential statement cannot supply.
-* **One real opening, and it stops short of the mouth.** B's *parametric* form — stated for an
-  arbitrary `b` and base point instead of being packaged existentially at a genus basis — would give A
-  the *injectivity* half of its mouth. It gives neither the torsion clause, nor Hecke stability, nor
-  the Tate module.
-* **The 563 lines do not come out cleanly.** Statement for statement A's Abel lemmas *are* the modular
-  instances of B's (three pairs are listed in the audit), but they live inside a 45-node / 16,867-line
-  dictionary whose remaining content — the ramification `two_mul_ramification_eq_card_stabilizer`
-  pair, the Hecke divisor correspondence, the Galois/`ofAlgAut` point actions, the residue lemmas — has
-  no analogue in B. Hence the audit's "net: the bridge costs about what it saves".
+**Where the duplication is** (the pairs are the audit's,
+[../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §9.3, and
+[PRUNABLE-complex-analytic.md](PRUNABLE-complex-analytic.md) §7):
 
-**The doubt is legitimate, and it is a mathematical doubt.** Every point above is a statement about the
-pin's *development and port structure*: which lemmas sit in which closure, how a definition is spelled
-(`periodAlongOf` is an explicit interval integral, `pathIntegral` a choice-form definition), how the
-interfaces happen to fall. The audit's own finding is that the mathematics *does* correspond. Whether
-the 16,867-line dictionary splits into a B-derivable part and a genuinely A-only part is a question
-about the mathematics, not about the citation graph, and it has not been examined. Read the claim as
-"under the pin's structure there is no net simplification", **not** as "no such structure exists".
+| mathematics | A's spelling | B's spelling |
+|---|---|---|
+| the period lattice | `periodLatticeOf`, from `periodAlongOf` (an explicit interval integral) | `pathPeriodLattice`, from `pathIntegral` (a choice-form definition) |
+| the Abel–Jacobi map | `abelFibreSumOf` | `abelJacobiDiv` / `abelJacobiVec` |
+| the principal-divisor criterion | the three `ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_*` lemmas | the three `…_of_abelJacobiDiv_mem_pathPeriodLattice` lemmas |
+| the uniformization | the Hecke-equivariant quotient `Pic⁰ ≃ (Fin g → ℂ) ⧸ periodLatticeOf` | `Pic⁰ ≃ (Fin g → ℂ) ⧸ pathPeriodLattice` |
+| the torsion cardinality | `natCard_torsion_jZero_eq_pow_finrank_periodLattice` | `natCard_torsion_prime_eq_pow_genus_complex` |
 
-**What would actually be wasted, under each ordering.** Nothing on the A side: 817's branch cites the
-H/Γ dictionary content, which B cannot supply, so A's 3,228 keeps its value under any ordering. The
-exposure is **tier B's rewiring** — the 80-line `finite_torsion_jOne` and the three proofs rewritten
-against it. They exist because the prune assumes A, and `abelJacobiCard_genus` is the pin's own route
-to the same three facts, so a later B would make them redundant. That is 80 lines plus three proofs,
-but it is load-bearing for the cone's open rows, and it is the whole of the "waste" question.
+Each row is one statement in two carriers. The audit says it in the plainest terms: statement for
+statement *A's Abel lemmas are the modular instances of B's.* The two developments' interfaces are
+disjoint only because each defines its own object first.
+
+**The carrier is where the work is.** The shared object is a lattice in `Fin n → ℂ` and the map to its
+quotient; the carriers differ in *how the lattice is defined* — an interval integral along the geodesic
+from `I` to `γ·I` versus a path integral with a primitive-along hypothesis — and in *which curves* the
+construction is made for (the modular `Γ_H`-quotient versus an arbitrary curve with a charted space).
+The audit's one real opening has exactly the shape of a shared object: B's *parametric* statement
+`ajPic0 b P₀ : Pic⁰ ℂ F →+ (Fin n → ℂ) ⧸ pathPeriodLattice b`, for an arbitrary `b` and base point, is
+the general object, and A's `periodLatticeOf` would be a second *instance* of the same quotient rather
+than a second development — if the port states it parametrically instead of packaging it existentially
+at a genus basis. That is a statement about vocabulary, not about the pin's file structure.
+
+**The claim on record, read against this standard.** The 2026-10-26 audit concludes "no supplanting and
+no net simplification": B cannot carry A, and the 563 lines B would replace do not come out of A's
+45-node / 16,867-line dictionary cleanly, because the rest of that dictionary — the ramification
+`two_mul_ramification_eq_card_stabilizer` pair, the Hecke divisor correspondence, the
+Galois/`ofAlgAut` point actions, the residue lemmas — has no analogue in B. Under the standard above,
+that splits into two answers:
+
+* the parts with **no B analogue are genuinely different mathematics** (the modular curve's
+  ramification, its Hecke action, its Galois action); they are not duplication, they are A's own
+  content, and they are stated once, in A's vocabulary;
+* the parts that **are B's mathematics in another spelling are duplication**, and "no net
+  simplification" prices that duplication as a cost — which is the wrong yardstick. The question is not
+  whether the bridge is cheap, it is whether the dictionary splits into "the same object as B,
+  differently spelled" and "an object of its own"; if it does, the first part is stated as instances of
+  the shared object **even if that writes more lines**.
+
+**The doubt stands, and it is a mathematical doubt.** The audit's verdict rests on the pin's development
+and port structure — which lemmas sit in which closure, how a definition is spelled, how the interfaces
+happen to fall — and its own finding is that the mathematics corresponds. What has never been done is
+to walk the 16,867 lines and ask, declaration by declaration, "the same object as B, or an object of its
+own?". That is the first study of §3.4. Until it is done the claim reads as "under the pin's structure
+there is no net simplification", not as "no single vocabulary exists".
 
 ### 3.3 What the figures do not settle
 
@@ -265,22 +285,23 @@ but it is load-bearing for the cone's open rows, and it is the whole of the "was
 No porting on this decision until these are answered. They are where the *real* mathematics — what is
 essential, and what is merely the pin's form — can be learned, and they are the bottleneck.
 
-1. **A/B compatibility.** Read A's H/Γ dictionary (45 nodes / 16,867 lines) against B's two mouths and
-   split the dictionary by what B's development can reach: for each A declaration, is it a modular
-   instance of a B statement (the three recorded pairs say the pattern is real) or A-only content
-   (ramification pair, Hecke correspondence, Galois actions)? Then price the two answers — an
-   *extension*, in which A's content survives under B and the cone may port A's slice first, or a
-   *replacement*, in which A's slice is a corollary of B. The audit's four points are the starting
+1. **A/B vocabulary.** Walk A's H/Γ dictionary (45 nodes / 16,867 lines) against B's two mouths,
+   declaration by declaration, and put each A declaration in one of two classes: **the same object as a
+   B declaration, differently spelled** (the three recorded Abel pairs say the pattern is real, and the
+   lattice, Abel–Jacobi and uniformization rows of §3.2's table are where to test it), or **an object of
+   its own** (ramification pair, Hecke divisor correspondence, Galois point actions, residue lemmas).
+   The first class is duplication and is stated once, as instances of the shared statement; the second
+   is A's mathematics and is stated in A's vocabulary. The audit's four points are the starting
    evidence, not the conclusion.
 2. **Tier C.** For 126, 322 and 95, read what each takes from the cell/path-integral core and whether a
    modular route to the same statement exists in the mathematics (not in the pin). This is the
    sufficiency question of §3.3.
 3. **The `TateCurve` column** (§4): read what the two `point_mul_eq_add_of_norm_*` rows actually
    consume — the whole column or a core.
-4. **Deliverable.** One short note per side (A/B, `TateCurve`) that states, at the level of statements
-   and not of modules, what each route proves and which route's statements imply which, plus a priced
-   answer to "extension or replacement" and "column or core". The decision comes after that, and a set
-   after the decision.
+4. **Deliverable.** One short note per side (A/B, `TateCurve`) that *names the shared objects* — the
+   lattice, the Abel–Jacobi map, the uniformization — says which declarations are instances of each, and
+   answers "one vocabulary or two" and "column or core" at the level of statements, not modules. These
+   are not line-count questions. The decision comes after that, and a set after the decision.
 
 ### 3.5 The routes, priced against each other
 
@@ -291,6 +312,10 @@ essential, and what is merely the pin's form — can be learned, and they are th
 | **+ retire the cell/path-integral column** | +24,565 (31 of the subject's 44 in-cone nodes) | the column opens 17 rows / 7,321 of its own; with the modular supply the pair is the 22 / 10,358 the prune alone can open |
 | **retire the in-cone subject wholesale** | 30,570 (44 nodes) | the same 31 rows reached, for 2,697 more than the piecemeal pair (9 %) |
 | **retire the whole subject** | 74,620 (140 nodes) | the same for D–S, plus the Fermat cone's 96 nodes / 44,050 that D–S does not need |
+
+The table prices lines and rows, not vocabulary. §3.2's question is not in it: a route is preferable when
+it lets one object be stated once, and a route that writes *more* lines to avoid a second statement of the
+uniformization is the one the standard asks for.
 
 **Decision: open**, and gated on the study of §3.4. Until it is taken, the prune-citing 31 rows are the
 subject's work, not this column's.
@@ -381,7 +406,7 @@ Each of these is recorded with its price and trigger in [../../CARRY-FORWARD.md]
 they are listed here because each one makes a figure above an under-statement until it is closed.
 
 1. **The prune decision** (§3). Holds 31 rows / 13,818 and the whole upper spine; gated on the A/B
-   compatibility and tier-C studies of §3.4.
+   vocabulary and tier-C studies of §3.4.
 2. **The `XMult` decision** (§4). Holds 36 rows / 22,537, nine of them shared with the prune; gated on
    the "column or core" study of §4.1.
 3. **The `ModularForm` twin column** (six nodes / 3,778): six theorem nodes the port holds only as narrower
@@ -445,7 +470,7 @@ The two walls are therefore **not symmetric and not independent**: `XMult` alone
 
 The next move is therefore neither a port nor yet a decision, but the two studies of §3.4 and §4.1. Every
 figure above prices the pin's *packaging* — closures, spellings, module boundaries — and the packaging is
-precisely what a port is free to change. Until those notes exist, "extension or replacement" and "column or
+precisely what a port is free to change. Until those notes exist, "one vocabulary or two" and "column or
 core" are open questions, and the bottleneck is the mathematics, not the plan.
 
 ## 9. Reproducing this note
