@@ -196,7 +196,7 @@ honouring the prune for the D–S column means porting **A's in-cone slice**, an
   `finite_torsion_jOne` needs, plus that 80-line node, plus tier B's three rewritten proofs: 3,308
   lines. It opens 8 rows / 5,162 outright and reaches 5 more / 2,063 that are also `XMult`-held.
 * **long road (project-wide).** The subject in its own right, in one of four structures
-  ([../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §3): **P1** A-only
+  ([../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §7): **P1** A-only
   (≈40k content, ≈28 dispatches), **P2** A+B (≈74k, ≈50), **P3** B-first (≈31k, ≈21), **P4** the
   conditional spine (the two mouths as structures, ≈400 lines, one dispatch — it buys the arithmetic
   layer now and is deliberately off the subject's own path). The Fermat cone needs 96 nodes / 44,050
@@ -216,8 +216,8 @@ proofs, the port's job is to recover the single object and derive the cases, not
 spellings. So the yardstick here is neither cost nor wasted effort: it is whether the tree ends with
 **one vocabulary for one subject**, or with two vocabularies that happen to prove the same theorems.
 
-**Where the duplication is** (the pairs are the audit's,
-[../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §9.3, and
+**Where the duplication is** (the pairs are
+[../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §4, and
 [PRUNABLE-complex-analytic.md](PRUNABLE-complex-analytic.md) §7):
 
 | mathematics | A's spelling | B's spelling |
@@ -228,7 +228,7 @@ spellings. So the yardstick here is neither cost nor wasted effort: it is whethe
 | the uniformization | the Hecke-equivariant quotient `Pic⁰ ≃ (Fin g → ℂ) ⧸ periodLatticeOf` | `Pic⁰ ≃ (Fin g → ℂ) ⧸ pathPeriodLattice` |
 | the torsion cardinality | `natCard_torsion_jZero_eq_pow_finrank_periodLattice` | `natCard_torsion_prime_eq_pow_genus_complex` |
 
-Each row is one statement in two carriers. The audit says it in the plainest terms: statement for
+Each row is one statement in two carriers. That note says it in the plainest terms: statement for
 statement *A's Abel lemmas are the modular instances of B's.* The two developments' interfaces are
 disjoint only because each defines its own object first.
 
@@ -236,14 +236,15 @@ disjoint only because each defines its own object first.
 quotient; the carriers differ in *how the lattice is defined* — an interval integral along the geodesic
 from `I` to `γ·I` versus a path integral with a primitive-along hypothesis — and in *which curves* the
 construction is made for (the modular `Γ_H`-quotient versus an arbitrary curve with a charted space).
-The audit's one real opening has exactly the shape of a shared object: B's *parametric* statement
+Its one real opening has exactly the shape of a shared object: B's *parametric* statement
 `ajPic0 b P₀ : Pic⁰ ℂ F →+ (Fin n → ℂ) ⧸ pathPeriodLattice b`, for an arbitrary `b` and base point, is
 the general object, and A's `periodLatticeOf` would be a second *instance* of the same quotient rather
 than a second development — if the port states it parametrically instead of packaging it existentially
 at a genus basis. That is a statement about vocabulary, not about the pin's file structure.
 
-**The claim on record, read against this standard.** The 2026-10-26 audit concludes "no supplanting and
-no net simplification": B cannot carry A, and the 563 lines B would replace do not come out of A's
+**The claim on record, read against this standard.** The read recorded in
+[../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §4–§5 concludes "no
+supplanting and no net simplification": B cannot carry A, and the 563 lines B would replace do not come out of A's
 45-node / 16,867-line dictionary cleanly, because the rest of that dictionary — the ramification
 `two_mul_ramification_eq_card_stabilizer` pair, the Hecke divisor correspondence, the
 Galois/`ofAlgAut` point actions, the residue lemmas — has no analogue in B. Under the standard above,
@@ -258,7 +259,7 @@ that splits into two answers:
   differently spelled" and "an object of its own"; if it does, the first part is stated as instances of
   the shared object **even if that writes more lines**.
 
-**The doubt stands, and it is a mathematical doubt.** The audit's verdict rests on the pin's development
+**The doubt stands, and it is a mathematical doubt.** That verdict rests on the pin's development
 and port structure — which lemmas sit in which closure, how a definition is spelled, how the interfaces
 happen to fall — and its own finding is that the mathematics corresponds. What has never been done is
 to walk the 16,867 lines and ask, declaration by declaration, "the same object as B, or an object of its
