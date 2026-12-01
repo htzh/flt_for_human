@@ -20,13 +20,18 @@ The only per-carrier input the construction needs is that `qExpand K ℓ` maps t
 generating set into the field (`frobeniusModL_map_le`), and for the `qExp`
 carrier that is `qExpFrobeniusModL_map_le`, proved from
 `qExpand_intSeriesC_eq_pow`.  Neither the target nor its proof names anything
-from the generic module, so the port writes **only** the `qExp` copy; the generic
-`modularFunctionFieldFullC` module is deliberately left unported (saving
-≈342 + 156 lines plus its two wrappers).  The three generic Frobenius-identity
-lemmas whose *proofs* the `qExp` copy genuinely consumes
-(`intCast_pow_char_eq`, the `pow_char_eq_coeffMap_frobenius_qExpand` chain and
-`charP_laurentSeriesC`) plus `coeffMap_ofPowerSeries` are ported here from
-`Def_ModularCurve_FrobeniusModL.lean` / `Def_ModularCurve_X0ModL.lean`.
+from the generic module, so no declaration of this module mentions the generic
+carrier, and the `qExp` copy is self-contained; the generic module's own 33
+declarations were later needed for the pin's third wire and live in the sibling
+`ModularCurve/Frobenius/ModL.lean` (SET-AF129 order D), which imports this file
+for the generic lemmas below — **do not re-port them there**.  The six generic
+Frobenius-identity lemmas whose *proofs* the `qExp` copy genuinely consumes
+(`qExpand_ofPowerSeries_eq_expand`, `pow_char_single_one_eq`,
+`pow_char_ofPowerSeries_eq`, `pow_char_eq_coeffMap_frobenius_qExpand`,
+`intCast_pow_char_eq`, `charP_laurentSeriesC`) plus `coeffMap_ofPowerSeries` are
+ported here from `Def_ModularCurve_FrobeniusModL.lean` /
+`Def_ModularCurve_X0ModL.lean`, at the pin's names, and are the home of their
+statements.
 
 The general `K`-algebra form of `qExpand` that `qExpFrobeniusModL_map_le` acts
 with is **not** declared here: it is ported once, beside `qExpand` itself, as

@@ -673,6 +673,9 @@ private theorem norm_addChar_eq_one (x : K) : ‖addChar K x‖ = 1 := by
     simp [Complex.mul_re, Complex.mul_im]
   rw [hre, Real.exp_zero]
 
+-- The pin's `letI`s register the `Fintype`/`Finite` instances that the sum over `𝓞 K ⧸ 𝔣` and
+-- `Nat.card` need; `let` would drop them from instance search, so the style linter is suppressed.
+set_option linter.style.haveILetI false in
 /-- A uniform bound on the Gauss summand. -/
 private theorem exists_gaussSummand_bound (h𝔣 : 𝔣 ≠ ⊥) :
     ∃ b : ℝ, 0 ≤ b ∧ ∀ y : K, ‖gaussSummand K 𝔣 χ S h𝔣 y‖ ≤ b := by
@@ -999,6 +1002,7 @@ private theorem rayKernel_functionalEquation_of_thetaInversion [Fintype (𝓞 K 
     ∃ ε : ℂ, ε ≠ 0 ∧ ∀ t ∈ Set.Ioi (0:ℝ),
       rayKernel K 𝔣 χ S 𝔞 (1 / t)
         = ε * ((t : ℂ) ^ ((nK K : ℂ) / 2)) * rayDualKernel K 𝔣 χ S 𝔞 h𝔣 x₀ t := by
+  have _ := hx₀
   refine ⟨ε₀, hε₀, fun t ht => ?_⟩
   have ht' : (0 : ℝ) < t := ht
   have h1t : (0 : ℝ) < 1 / t := by positivity
@@ -1695,7 +1699,7 @@ theorem tsum_rayDualSummand_eq (h𝔣 : 𝔣 ≠ ⊥) (x₀ : K) {t : ℝ} (ht :
     have hz0 : z = 0 := Subtype.ext (by simpa using h0)
     refine hz ?_
     show (if z = 0 then (0:ℂ) else rayDualSummand K 𝔣 χ S 𝔞 h𝔣 x₀ t u z) = 0
-    rw [if_pos hz0]
+    rw [ite_eq_left hz0]
   have hzero : rayDualSummand K 𝔣 χ S 𝔞 h𝔣 x₀ t u (0 : rayLat K (rayDualIdeal K 𝔣 𝔞 h𝔣))
       = rayPolyWeight K S (0 : K) * gaussSummand K 𝔣 χ S h𝔣 (0 : K) := by
     rw [rayDualSummand, Submodule.coe_zero, mul_zero]
@@ -1722,7 +1726,7 @@ theorem tsum_rayDualSummand_eq (h𝔣 : 𝔣 ≠ ⊥) (x₀ : K) {t : ℝ} (ht :
         congr 1
         refine tsum_congr fun z => ?_
         have hz0 : ¬ (z.1 = 0) := fun h => z.2 (by rw [h]; exact Submodule.coe_zero)
-        exact if_neg hz0
+        exact ite_eq_right hz0
     _ = rayDualTheta K 𝔣 χ S 𝔞 h𝔣 x₀ t u
           + rayPolyWeight K S (0 : K) * gaussSummand K 𝔣 χ S h𝔣 (0 : K) := by
         rw [hdual, add_comm]
@@ -1752,8 +1756,9 @@ the coset weight `uWeight (x₀α + m)` factors through `chiFin α` only when `�
 private theorem thetaInversion_holds [Fintype (𝓞 K ⧸ 𝔣)] (h𝔣 : 𝔣 ≠ ⊥) (h𝔣' : 𝔣 ≠ ⊤)
     (hS : IsParity K 𝔣 χ S) (hχ : χ ≠ 1) {x₀ : K} (hx₀ : IsCoprimeGenerator K 𝔣 χ 𝔞 x₀)
     (hpol : rayPolyWeight K S (0 : K) * gaussSummand K 𝔣 χ S h𝔣 (0 : K) = 0) :
-    ∃ ε₀ : ℂ, ε₀ ≠ 0 ∧ ThetaInversion K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀ :=
-  exists_thetaInversion_of_gen K 𝔣 χ S 𝔞 h𝔣 hpol
+    ∃ ε₀ : ℂ, ε₀ ≠ 0 ∧ ThetaInversion K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀ := by
+  have _ := hχ
+  exact exists_thetaInversion_of_gen K 𝔣 χ S 𝔞 h𝔣 hpol
     (thetaInversionGen_holds K 𝔣 χ S 𝔞 h𝔣 h𝔣' hS hx₀)
 
 section Continuity
@@ -2531,9 +2536,9 @@ private theorem summable_one_add_sq_rpow_neg {r : ℝ} (hr : 1 / 2 < r) :
       have h0 : |((0 : ℤ) : ℝ)| = 0 := by simp
       rw [h0]
       exact Real.zero_rpow (by linarith)
-    rw [hz, zero_add, if_pos rfl]
+    rw [hz, zero_add, ite_eq_left rfl]
     norm_num
-  · rw [if_neg hk, add_zero]
+  · rw [ite_eq_right hk, add_zero]
     have hkle : |(k : ℝ)| ^ 2 ≤ 1 + (k : ℝ) ^ 2 := by
       rw [sq_abs]
       linarith [sq_nonneg (k : ℝ)]
@@ -2542,7 +2547,7 @@ private theorem summable_one_add_sq_rpow_neg {r : ℝ} (hr : 1 / 2 < r) :
       _ = |(k : ℝ)| ^ (-(2 * r)) := by
           rw [← Real.rpow_two, ← Real.rpow_mul (abs_nonneg (k : ℝ))]
           congr 1
-          ring
+          ring_nf
 
 /-- `∑_{v : Fin n → ℤ} (∑_i v_i²)^{-a}` converges for `a > nK/2`. -/
 private theorem summable_pow_neg_sum_sq {a : ℝ} (ha : (nK K : ℝ) / 2 < a) :
@@ -3943,6 +3948,7 @@ theorem rayKernel_isBigO_decay (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K}
     (hx₀ : IsCoprimeGenerator K 𝔣 χ 𝔞 x₀) :
     (∀ r : ℝ, rayKernel K 𝔣 χ S 𝔞 =O[atTop] (· ^ r))
       ∧ (∀ r : ℝ, rayDualKernel K 𝔣 χ S 𝔞 h𝔣 x₀ =O[atTop] (· ^ r)) := by
+  have _ := hx₀
   constructor
   · intro r
     obtain ⟨C, p, hp, h⟩ := exists_rayKernel_bound (S := S) (𝔞 := 𝔞) h𝔣
@@ -3986,6 +3992,7 @@ theorem rayKernel_continuousOn (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K}
     (hx₀ : IsCoprimeGenerator K 𝔣 χ 𝔞 x₀) :
     ContinuousOn (rayKernel K 𝔣 χ S 𝔞) (Set.Ioi 0)
       ∧ ContinuousOn (rayDualKernel K 𝔣 χ S 𝔞 h𝔣 x₀) (Set.Ioi 0) := by
+  have _ := hx₀
   have hprimal : ContinuousOn (fun t : ℝ => ∫ u in unitBox K,
       rayParityWeight K S (t, u) * rayTheta K 𝔣 χ S 𝔞 t u) (Set.Ioi 0) :=
     continuousOn_kernel (S := S) (Θ := fun t u => rayTheta K 𝔣 χ S 𝔞 t u)

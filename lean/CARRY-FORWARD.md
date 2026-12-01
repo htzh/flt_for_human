@@ -88,14 +88,18 @@ same-named imported declaration.
 Price to revive: the block is ~470 pin lines; the port's `DeltaLift.lean` already proves the
 corresponding statements, so a consumer should import it rather than transcribe.
 
-### `P2.Artin.absNorm_coprime_of_not_dvd` — inlined, not ported
+### `P2.Artin.absNorm_coprime_of_not_dvd` — **RESOLVED 2026-11-30**: the second consumer appeared
 
 `P2M/Sol/S_LanglandsTunnell_isHeckeCosetEigenfunctionAt_weightOneLift.lean:1100` uses a private
-helper `P2.Artin.absNorm_coprime_of_not_dvd` that the port does not have. SET-AF93C inlined its
-proof as a `have` inside `exists_twist_data` rather than adding a lemma with one consumer.
+helper `P2.Artin.absNorm_coprime_of_not_dvd` that the port did not have. SET-AF93C inlined its proof as
+a `have` inside `exists_twist_data` rather than adding a lemma with one consumer.
 
-Price to promote: ~5 lines; it is only worth doing if a second consumer appears (then the lemma's
-name should be the pin's, with its own wire). No statement of the module changes either way.
+The second consumer is G1: `NumberField.ncard_primesOver_eq_finrank_of_isCyclotomicExtension_…` and
+`NumberField.exists_forall_abs_tsum_absNorm_rpow_neg_…` both take it, so the lemma is now ported whole
+with its pin module as `NumberField.RayClass.absNorm_coprime_of_not_dvd`
+(`NumberTheory/NumberField/RayClass/NormClassCharacter.lean`, nine declarations, `check_port` 9 ok).
+The inlined copy inside `exists_twist_data` is now a duplicate of it; retiring it is a five-line edit
+for the next time that module is opened.
 
 
 ### The `AdelicSpan` carrier — the second definition gate of the weight-one lift's rows
@@ -2210,3 +2214,30 @@ Recorded, not taken:
   supply one). The same section carries R2–R5 (a narrow instance proved beside its general twin, the
   four homes of `whittakerCoefficient_mul_right`, the general private `isLsXi` copied into a pin-public
   row, and two promotions the sets needed) and the three exclusions that must not be re-opened.
+
+### G1's def layer — one pin module landed whole, one tail still deferred (2026-11-30)
+
+G1's definition gate was three modules, all three now declared and statement-checked
+(`topics/numberTheory/TOPIC-g1-analytic-tail.md` §2):
+
+| pin module | port | wire |
+|---|---|---|
+| `Def_NarrowRayClassGroup`, the `Symbol`/`Packaging` sections (22) | `NumberTheory/NumberField/RayClass/RaySymbol.lean` | 22 ok, 0 / 0 |
+| `Def_LanglandsTunnell_NormClass` (9) | `NumberTheory/NumberField/RayClass/NormClassCharacter.lean` | 9 ok, 0 / 0 |
+| `Def_NumberField_NormResidueCharacter` (33) | `NumberTheory/NumberField/RayClass/NormResidueCharacter.lean` | 33 ok, 0 / 0 |
+
+Two things are carried forward rather than done:
+
+* **`Def_NumberField_RayCharacterData`'s tail** — `isParity_one_empty` and `isPrimitiveMod_top` are the
+  only two declarations of that module the port does not have (`IsPrimitiveMod` itself reads as ported
+  by a *namesake* in `AlgebraicCurve/Canonical/AffineChart.lean` with an unrelated statement; the
+  last-name tier credits it, `check_port` on a module that wanted it would not). **No G1 row uses
+  either**, so they stay deferred. Price: ~6 lines each, both immediate from the definitions
+  (`IsParity` on the empty set, `IsPrimitiveMod` at `⊤`). Add them the first time a row's `S_` file
+  cites them, in `NumberField/RayClass/CharacterData.lean`.
+* **`Def_NarrowRayClassGroup` is now split over two port modules** — the carrier
+  (`RayClass/NarrowRayClassGroup.lean`) and the symbol (`RayClass/RaySymbol.lean`), because the symbol
+  is a different mathematical role and `Def_LanglandsTunnell_NormClass` builds on it. The carrier
+  module's *header* still says it carries the symbol section (it was written when the section was
+  empty); the header is one line of prose and the correction is deferred only because editing that file
+  rebuilds the whole `CompletedRayL` cone — do it when the cone is next rebuilt for another reason.

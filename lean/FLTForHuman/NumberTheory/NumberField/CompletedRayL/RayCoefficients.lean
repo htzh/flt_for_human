@@ -53,6 +53,9 @@ private abbrev rayCoeffAvg (n : ℕ) : ℂ :=
 private lemma rayZetaCoeff_eq_natCard_rayCoeffFiber (C : NarrowRayClassGroup K 𝔣) (n : ℕ) :
     rayZetaCoeff K 𝔣 C n = Nat.card (rayCoeffFiber K 𝔣 C n) := rfl
 
+-- The pin's `haveI` registers the `Finite` instance that `Finite.of_injective` needs; `have` would
+-- drop it from instance search, so the style linter is suppressed.
+set_option linter.style.haveILetI false in
 /-- The norm fibers of the nonzero integral ideals are finite. -/
 private lemma finite_absNormFiber (n : ℕ) : Finite (absNormFiber K n) := by
   haveI : Finite {I : Ideal (𝓞 K) // Ideal.absNorm I = n} :=
@@ -64,6 +67,9 @@ private lemma finite_absNormFiber (n : ℕ) : Finite (absNormFiber K n) := by
     congrArg (fun x : {I : Ideal (𝓞 K) // Ideal.absNorm I = n} => x.1) hab
   exact Subtype.ext (Subtype.ext h)
 
+-- The pin's `haveI` registers the `Finite` instance that `Finite.of_injective` needs; `have` would
+-- drop it from instance search, so the style linter is suppressed.
+set_option linter.style.haveILetI false in
 /-- The coefficient fibers of a fixed norm are finite. -/
 private lemma finite_rayCoeffFiber (C : NarrowRayClassGroup K 𝔣) (n : ℕ) :
     Finite (rayCoeffFiber K 𝔣 C n) := by
@@ -74,6 +80,9 @@ private lemma finite_rayCoeffFiber (C : NarrowRayClassGroup K 𝔣) (n : ℕ) :
   have h : a.1 = b.1 := congrArg (fun x : absNormFiber K n => x.1) hab
   exact Subtype.ext h
 
+-- The pin's `haveI` registers the `Finite` instance that `isOfFinOrder_of_finite` needs; `have` would
+-- drop it from instance search, so the style linter is suppressed.
+set_option linter.style.haveILetI false in
 /-- The values of a monoid homomorphism from a finite group to `ℂ` have norm `1`. -/
 private lemma norm_monoidHom_apply_eq_one (h𝔣 : 𝔣 ≠ ⊥) (y : NarrowRayClassGroup K 𝔣) :
     ‖χ y‖ = 1 := by
@@ -114,6 +123,9 @@ private lemma chiIdeal_apply_of_not_coprime (J : (Ideal (𝓞 K))⁰)
     Units.ext (by rw [Units.val_mk0, FractionalIdeal.coe_mk0])
   rw [chiIdeal, dite_eq_left hne, hunit, dite_eq_right hc]
 
+-- The pin's `haveI` registers the `Finite` instance that `Nat.card_le_card_of_injective` needs;
+-- `have` would drop it from instance search, so the style linter is suppressed.
+set_option linter.style.haveILetI false in
 /-- A per-class coefficient is bounded by the number of all nonzero integral ideals of that norm. -/
 private lemma rayZetaCoeff_le_card_absNormFiber (C : NarrowRayClassGroup K 𝔣) (n : ℕ) :
     rayZetaCoeff K 𝔣 C n ≤ Nat.card (absNormFiber K n) := by
@@ -149,6 +161,9 @@ private lemma LSeriesSummable_rayZetaCoeff {s : ℂ} (hs : 1 < s.re)
     rw [Complex.norm_natCast, Complex.norm_natCast]
     exact_mod_cast rayZetaCoeff_le_card_absNormFiber K 𝔣 C n)
 
+-- The pin's `haveI`s register the `Finite`/`Fintype` instances that `tsum_fintype` needs; `have` would
+-- drop them from instance search, so the style linter is suppressed.
+set_option linter.style.haveILetI false in
 /-- The class average of the `n`-th L-series terms is the `n`-th term of the class-averaged
 coefficient function. -/
 private lemma tsum_chi_term_eq_term_rayCoeffAvg (h𝔣 : 𝔣 ≠ ⊥) (s : ℂ) (n : ℕ) :
@@ -170,6 +185,9 @@ private lemma tsum_chi_term_eq_term_rayCoeffAvg (h𝔣 : 𝔣 ≠ ⊥) (s : ℂ)
     rw [Finset.sum_div]
     exact Finset.sum_congr rfl (fun C _ => by rw [mul_div_assoc])
 
+-- The pin's `haveI`s register the `Finite`/`Fintype` instances that `tsum_fintype` needs; `have` would
+-- drop them from instance search, so the style linter is suppressed.
+set_option linter.style.haveILetI false in
 /-- The ray class L-series is the Dirichlet series of the class-averaged coefficient function. -/
 private lemma rayClassLSeries_eq_LSeries_rayCoeffAvg (h𝔣 : 𝔣 ≠ ⊥) {s : ℂ} (hs : 1 < s.re) :
     rayClassLSeries K 𝔣 χ s = LSeries (fun n => rayCoeffAvg K 𝔣 χ n) s := by
@@ -213,6 +231,9 @@ private def classFiberEquiv (n : ℕ) :
     obtain ⟨⟨J, hJ⟩, hc⟩ := y
     rfl
 
+-- The pin's `haveI` wall registers the `Finite`/`Fintype` instances that `tsum_fintype`,
+-- `Fintype.sum_sigma` and `Fintype.sum_equiv` need; `have` would drop them from instance search.
+set_option linter.style.haveILetI false in
 /-- The class sum of the per-class coefficient functions is the sum of the `chiIdeal` values over
 the integral ideals of norm `n`. -/
 private lemma sum_rayClassCoeff_eq_sum_chiIdeal (h𝔣 : 𝔣 ≠ ⊥) (n : ℕ) :
@@ -260,6 +281,9 @@ private lemma sum_rayClassCoeff_eq_sum_chiIdeal (h𝔣 : 𝔣 ≠ ⊥) (n : ℕ)
     exact hsub.trans hfilter
   rw [h1, h2, h3]
 
+-- The pin's `haveI`s register the `Finite`/`Fintype` instances that the fiberwise sums and
+-- `tsum_fintype` need; `have` would drop them from instance search.
+set_option linter.style.haveILetI false in
 /-- The Dirichlet series of the class-averaged coefficient function is the Dirichlet series of
 `chiIdeal` over the nonzero integral ideals. -/
 private lemma LSeries_rayCoeffAvg_eq_tsum_chiIdeal (h𝔣 : 𝔣 ≠ ⊥) {s : ℂ} (hs : 1 < s.re) :

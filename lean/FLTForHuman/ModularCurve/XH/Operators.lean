@@ -173,6 +173,17 @@ theorem genOpH_U (q : ℕ) (hq : q.Prime) (hqM : q ∣ M) :
 
 theorem genOpH_dia (d : (ZMod M)ˣ) : genOpH M H S (.dia d) = diamondHBar M H d := rfl
 
+variable (p : ℕ) [Fact p.Prime]
+
+/-- The `p`-adic Tate-module endomorphism attached to a Hecke generator. -/
+def tateGenOpH (g : CohCarrier.Gen M S) : Module.End ℤ_[p] (TateModule p (JH M H)) :=
+  JH.tateEnd M H p (genOpH M H S g)
+
+theorem tateGenOpH_apply_coe (g : CohCarrier.Gen M S) (x : TateModule p (JH M H)) (n : ℕ) :
+    ((tateGenOpH M H S p g x : TateModule p (JH M H)) : ℕ → JH M H) n =
+      genOpH M H S g ((x : ℕ → JH M H) n) :=
+  rfl
+
 end GenOp
 
 section GenOpGalois

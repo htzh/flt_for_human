@@ -49,6 +49,13 @@ namespace DeligneSerre
 
 variable {N : ℕ}
 
+/-- `1` is a strict period of `Γ₁(N)`; the `strictPeriods` form of the cusp-form periodicity witness,
+which is the argument `eq_of_forall_qCoeff_eq` takes at this mathlib pin (the sibling modules of this
+column carry the same private copy). -/
+private theorem one_mem_strictPeriods (N : ℕ) :
+    (1 : ℝ) ∈ (Γ₁ℝ N).strictPeriods := by
+  simp
+
 /-! ## The bundled `q`-coefficient functional -/
 
 private theorem cusp_analytic (F : CuspForm (Γ₁ℝ N) 1) :
@@ -85,12 +92,9 @@ private theorem qCoeff_zero_fun (n : ℕ) : qCoeff (0 : ℍ → ℂ) n = 0 := by
 
 private theorem eq_zero_of_forall_qCoeff (F : CuspForm (Γ₁ℝ N) 1)
     (h : ∀ n, qCoeff (⇑F) n = 0) : F = 0 := by
-  have h0 : (⇑F : ℍ → ℂ) = ⇑(0 : CuspForm (Γ₁ℝ N) 1) :=
-    eq_of_forall_qCoeff_eq (CuspForm.cusp_periodic F) (CuspForm.cusp_holo F)
-      (CuspForm.cusp_bdd F) (CuspForm.cusp_periodic 0) (CuspForm.cusp_holo 0)
-      (CuspForm.cusp_bdd 0) (fun n => by
-        rw [h n, FunLike.coe_zero, qCoeff_zero_fun])
-  exact DFunLike.coe_injective h0
+  refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods N) ?_
+  intro n
+  rw [h n, FunLike.coe_zero, qCoeff_zero_fun]
 
 private theorem eq_of_forall_qCoeff (F G : CuspForm (Γ₁ℝ N) 1)
     (h : ∀ n, qCoeff (⇑F) n = qCoeff (⇑G) n) : F = G := by
@@ -292,8 +296,8 @@ private theorem diamond_apply_eq {d : ℕ} (hd : d.Coprime N) :
   show ⇑(CuspForm.diamondLinOne N 1 d f) = ⇑(ε (d : ZMod N) • f)
   rw [ModularForm.Level.coe_diamondLinOne_apply hγ, FunLike.coe_smul]
   have h := slash_eq_smul ε f hT hγ.1
-  rw [hγ.2] at h
-  exact h
+  have hdd : ((γ 1 1 : ℤ) : ZMod N) = (d : ZMod N) := hγ.2
+  rwa [hdd] at h
 
 private theorem hecke_apply_eq {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ N) :
     CuspForm.heckeTLinOne 1 hp hpN f = qCoeff (⇑f) p • f := by

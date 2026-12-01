@@ -518,7 +518,7 @@ theorem exists_classCharacter_of_trivial_on_principal (h𝔣 : 𝔣 ≠ ⊥) (h�
       ∀ (y : (FractionalIdeal (𝓞 K)⁰ K)ˣ), y ∈ coprimeToModulus K 𝔣 →
         chiIdeal K 𝔣 χ (y : FractionalIdeal (𝓞 K)⁰ K) = χ₀ (ClassGroup.mk K y) :=
   ⟨classChar χ h𝔣 htriv, classChar_ne_one h𝔣 htriv hχ,
-    fun y hy => chiIdeal_eq_classChar h𝔣 htriv hy⟩
+    fun _ hy => chiIdeal_eq_classChar h𝔣 htriv hy⟩
 
 /-! ### The Euler factor at the primes over the modulus, and the row up to it -/
 
@@ -611,6 +611,7 @@ theorem norm_apply_eq_one (h𝔣 : 𝔣 ≠ ⊥) (g : NarrowRayClassGroup K 𝔣
     rw [h2] at hlt
     exact absurd hlt (lt_irrefl 1)
 
+omit [NumberField K] in
 /-- Any pointwise-truncated weight is summable. -/
 theorem summable_indicator {A : (Ideal (𝓞 K))⁰ → ℂ} (hA : Summable A)
     (p : (Ideal (𝓞 K))⁰ → Prop) [DecidablePred p] :

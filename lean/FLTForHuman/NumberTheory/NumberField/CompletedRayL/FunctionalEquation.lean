@@ -73,6 +73,7 @@ theorem exists_differentiable_eq_rayClassLSeries_of_modulus_top_of_ne_empty (K :
     (S : Finset {w : InfinitePlace K // w.IsReal}) (hpar : IsParity K ⊤ χ S) (hS : S ≠ ∅) :
     ∃ g : ℂ → ℂ, Differentiable ℂ g ∧
       ∀ s : ℂ, 1 < s.re → g s = rayClassLSeries K ⊤ χ s := by
+  have _ := hχ
   classical
   have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hS
   have hT : (⊤ : Ideal (𝓞 K)) ≠ ⊥ := by simp

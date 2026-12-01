@@ -84,6 +84,7 @@ leaves over. It carries **no** discriminant power — that factor `(|disc K| · 
 archimedean half of `completedRayL` itself (`rayGammaFactor`), and the Mellin transform of the kernel
 already produces it through `rayScale`. -/
 noncomputable def rayGammaConst (h𝔣 : 𝔣 ≠ ⊥) : ℂ :=
+  have _ := h𝔣
   ((2:ℂ) ^ nrComplexPlaces K / (torsionOrder K : ℂ))
     * (((Real.sqrt (rayScale K 𝔣 𝔞) : ℝ) : ℂ)) ^ S.card
     * (((2:ℝ) ^ ((nrRealPlaces K : ℤ) - 1) * nK K * regulator K : ℝ) : ℂ)

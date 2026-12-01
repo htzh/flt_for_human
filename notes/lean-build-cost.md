@@ -3,8 +3,13 @@
 Why the 2026-09 porting sessions spent most of their wall time on `lake build`
 even though a full build almost never failed, what the cost actually is, and the
 build ladder that replaces "rebuild the world after every edit". The reusable
-policy is [../lean/porting-playbook.md](../lean/porting-playbook.md) §3.5; this
-note is the measurement behind it.
+policy is [../lean/porting-playbook.md](../lean/porting-playbook.md) §3.5.
+
+**What this note is not.** It is the *cascade* cost model — which build to run, how a wave is priced,
+why `lake env lean` is cheap and a bare `lake build` is not. It is **not** the procedure for a
+build-time blow-up, and nothing in it is a recipe for measuring one: a blow-up is a defect, the
+edit-loop cap aborts it, two `sorry`-stubs attribute it, and the fix is in the inference (§3.5). A
+number attached to a blow-up is never used for anything.
 
 All numbers are from this machine, mathlib `v4.34.0` prebuilt, on the
 `lean/FLTForHuman` + `Reserve` trees (~189 modules, ~82k lines). Tools named in
@@ -114,12 +119,12 @@ carriers (fixed once by a generic `ifRE (S T) : ↥S ≃+* ↥T` coercion, 3 m 0
 and the WeightOne modules deliberately omit the pin's local bumps, relying on it.
 Consequences:
 
-- the playbook's claim that a blow-up "errors in ~15–20 s" does **not** hold in
-  this project; a non-terminating elaboration may run ~20× longer before erroring.
-  The wall-clock `timeout` is the only real protection;
-- long successful elaborations are not made longer by a high cap (heartbeats are
-  a limit, not a budget), but the declarations that *need* >200k are exactly the
-  slow ones, and the cap makes them succeed rather than fail loudly.
+- a non-terminating elaboration under a raised package cap may run far longer before
+  erroring, so the wall-clock `timeout` is the only real protection — which is why every command
+  carries a hard bound;
+- long *successful* elaborations are not made longer by a high cap (heartbeats are a limit, not a
+  budget), but the declarations that need more than the project cap are exactly the slow ones. That
+  is the defect the low edit-loop cap exists to expose, not a budget to raise.
 
 The durable fix for build time is therefore the proof-engineering program, not a
 wider budget: localize the cap to the declarations that need it (transcribe the
@@ -198,9 +203,8 @@ python3 build_ladder.py --waves wave1.txt wave2.txt
 The lakefile sets `maxHeartbeats := 4_000_000` and `autoImplicit := false`, so a
 raw `lake env lean <file>` runs at the default 200,000 cap. On a module that needs
 the raised cap this is not a slow check — it is a *wrong* one: `WeightOne.Basic`
-fails at 30.7 s with a heartbeat timeout and a cascading `unknown constant`,
-while with the options it compiles in 56.1 s. Pass the options explicitly (the
-build-cost tool's `--tier check` and `--profile` now do):
+fails with a heartbeat timeout and a cascading `unknown constant`, while with the
+options it compiles. Pass the options explicitly:
 
 ```bash
 cd lean
@@ -223,12 +227,10 @@ Method: per-declaration elaboration times, then the dependency graph.
 
 ```bash
 cd tools/deps
-python3 build_ladder.py --profile FLTForHuman.ModularForms.WeightOne.LevelFraction --top 20
-python3 build_ladder.py --audit --scope WeightOne --refresh     # rank anomalies and cascades
+python3 build_ladder.py --audit --scope WeightOne --refresh     # rank cascades, scan for scoped instances
 ```
 
-`--profile` runs `-Dtrace.profiler` and ranks the `[Elab.command]` lines.
-`LevelFraction`'s ~80 s is not spread over its 250 declarations; it is
+`LevelFraction`'s cost is not spread over its 250 declarations; it is
 concentrated in about thirty **typeclass instances**, and the top of the list is
 the same in `LevelField` (which duplicates the block). The accumulating register of
 individual instance-search/timeout cases — each with a re-runnable guard — is

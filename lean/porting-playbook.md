@@ -69,8 +69,8 @@ faithfulness from the first declaration (§4); friction logged as it is hit (§3
 dropped by inspection — `grep -c` or `diff` (§2.4). At the end: checker `0 mismatched / 0
 missing` (during the port — a refactor is measured by its consumers, §4), consumer exit 0,
 `#print axioms` clean, no `sorry`, coverage `0 / 0 / 0` where a report exists. A whole-tree build
-is *not* a wave gate: it is the session's last act and must be agreed with the user, never started
-unilaterally (§3.5).
+is *not* a wave gate and not a session ritual: an agent never runs one, because it does not fit the
+two-minute cap every command carries (§3.5).
 
 ### 0.2 Working with subagents
 
@@ -124,10 +124,9 @@ add it here when it generalizes.
 
 ### 0.4 Build discipline, and the note behind it
 
-Follow the block in §3.5. When a build misbehaves beyond those rules, do not investigate
-inline: dispatch a subagent briefed on
-[../notes/lean-build-cost.md](../notes/lean-build-cost.md) (`build_ladder.py --audit` /
-`--profile`).
+Follow the block in §3.5. When a build misbehaves, the rules there are the whole procedure: the cap
+aborts it, the two `sorry`-stubs attribute it, the levers fix the inference. There is nothing to
+investigate and nothing to measure, so there is nothing to hand off.
 
 ## 1. The cost model
 
@@ -410,9 +409,10 @@ on build time says one sentence: **what blew up, what was changed, and that the 
 Build time is the one unbounded cost. What a build costs is the **dependent cascade**, not the
 command's breadth: `lake env lean <file>` writes no `.olean` and recompiles nothing; `lake build
 <module>` builds dependencies but never dependents; only building a dependent (or `lake build`)
-re-elaborates the cascade. The whole-tree build is therefore a **once-per-session** action,
-taken at the end and only with the user's explicit agreement (rule 5); measurements and
-profiling are in [../notes/lean-build-cost.md](../notes/lean-build-cost.md).
+re-elaborates the cascade. The whole-tree build is therefore **not an agent action at all**: it
+outlives the two-minute cap that binds every command an agent runs, so it is the user's to make,
+under the user's own control. What an agent does instead is price and bound its own cascade
+(rule 3); the cascade model is [../notes/lean-build-cost.md](../notes/lean-build-cost.md).
 
 **The edit loop runs on a deliberately low cap.** `lake env lean` does **not** inherit the
 lakefile's `leanOptions`; `lake build` does. Run the edit loop with `-DautoImplicit=false
@@ -426,22 +426,20 @@ exempted. `lake build`'s higher cap is not a target, and **no module carries a
 
 **A cap override inside a file is a defect marker, not a budget.** It is there because something in
 that file does not fit, and it hides that thing from every later reader. Remove it and re-bound the
-file at the project cap: if the file stops fitting, you have found the bug you were looking for. The
-cautionary case is `WeierstrassCurve/Isogeny/TwoCurveDescent.lean`: a 12× override
-(`maxHeartbeats 48000000`, `synthInstance.maxHeartbeats 8000000`, transcribed from the pin) sat in
-`section GateDescent`, the record attributed the module's multi-minute elaboration to the declaration
-that carried the bump, and the real cost was a zeta-blind `isDefEq` in a *different* declaration
-([../notes/instance-friction-case-study.md](../notes/instance-friction-case-study.md)). Isolate before
-trusting any attribution, including an old one (the two probes below; never a cap ladder).
+file at the project cap: if the file stops fitting, you have found the bug you were looking for.
+Isolate before trusting any attribution, including an old one — the two probes below, never a cap
+ladder.
 
 **Bound, do not measure.** The only question a build command ever answers is *"does it finish inside
-`timeout N`?"*. Never `time`, never chase a duration, never compare 33 s with 40 s: a number you do not
-need costs a turn, and one threshold decides pass or fail. Profile **once** per module when the
-attribution is unknown, keep the trace file, and work from it afterwards — a second profiling run
-buys nothing. Any compile that can plausibly run a minute is a **background job with its own
-`timeout` and its full output redirected to a log file**; read the log, never a `tail`/`grep` of the
-live stream, because a foreground turn is killed at its shell cap mid-elaboration — which loses the
-turn and can leave an orphan holding the build lock.
+`timeout N`?"*. Never `time` a build, never record how long one ran, never compare two runs: a number you
+do not need costs a turn, and one threshold decides pass or fail. Attribute **once** per module when the
+attribution is unknown — the `diagnostics` / `isDefEq` probe below, one run, read the name — and act
+on it; a second run buys nothing. Any compile that can plausibly take long is a **background job
+carrying `timeout 110`, with its full output redirected to a log file**; read the log, never a
+`tail`/`grep` of the live stream, because a foreground turn is killed at its shell cap
+mid-elaboration — which loses the turn and can leave an orphan holding the build lock. Backgrounding
+buys a responsive turn, never a longer run: a background job builds **one** module and is bounded like
+any other command.
 
 **Isolating a blow-up: two probes, no measurements.** The low cap is the *detector*: it turns a
 minute-long elaboration into a one-second abort, which is the whole reason the edit loop runs at 200 000.
@@ -454,8 +452,8 @@ From the abort there are exactly two probes, each a `lake env lean` turn of seco
   proof-side edit can reach it and the levers are §6's (delete unused section variables, name the type).
 
 Neither is a ladder: you do not run either at a series of caps, and you do not report the caps you tried.
-Worked example: the `ZLattice` pair's three `PeriodizeLift` statements, 429 s → 5.5 s at the same
-declarations ([logs/poisson-summation-statements.md](../logs/poisson-summation-statements.md)).
+The low cap is the whole apparatus: it aborts the bad declaration almost at once, and that abort is the
+finding.
 
 **Then fix it.** With the offending declaration in hand, the levers, in the order that usually works:
 
@@ -480,15 +478,19 @@ declarations ([logs/poisson-summation-statements.md](../logs/poisson-summation-s
    is itself large, is the same class: state the element form once (`SetLike.le_def.mp`) and apply that at
    the site. Arithmetic defeq → the pin's bump rule (§6). A genuine proof cost → restructure.
 
-A probe that cannot finish inside a minute is the *probe's* fault, not the file's: it is still
-elaborating what it should have stubbed.
+A probe that does not finish inside the edit loop's bound is the *probe's* fault, not the file's: it is
+still elaborating what it should have stubbed.
 
-| tier | when | command | cost |
-|---|---|---|---|
-| 0 edit loop | every edit | `timeout 120 lake env lean -DautoImplicit=false -DmaxHeartbeats=200000 <file>` | no cascade; the low cap is the instance-inference detector |
-| 1 module done | file compiles | `timeout 90 lake build <module>` + checker | 6–10 s |
-| 2 wave done | all wave edits in | the wave's affected targets, not a bare `lake build` | 2–7 min |
-| 3 session end | session closing, **agreed with the user** | full build + consumers + axioms | the tier-2 cost |
+| tier | when | command |
+|---|---|---|
+| 0 edit loop | every edit | `timeout 110 lake env lean -DautoImplicit=false -DmaxHeartbeats=200000 <file>` — no cascade; the low cap is the instance-inference detector |
+| 1 module done | file compiles | `timeout 110 flock <lock> lake build <module>` + checker |
+| 2 wave done | all wave edits in | the wave's affected targets, one module at a time, each under the same cap |
+
+There is no third tier. A whole-tree build does not fit the cap, so an agent never runs one; if the
+project needs one, the user runs it. Every command in the table carries `timeout 110` — ten seconds of
+margin under the two-minute rule — and a command that reaches its bound is a defect (§3.5), not a
+reason to raise it.
 
 Five rules:
 
@@ -496,28 +498,32 @@ Five rules:
 2. **A wave edits each module once** — the cascade is the union of the edited modules'
    dependents, so splitting a wave over one module pays it twice.
 3. **Price the cascade before triggering it** (`build_ladder.py --edit`).
-4. **Serialize every `lake build`** with `flock`, timed with wall **and** user/sys; two agents
-   on one tree contend rather than parallelize.
-5. **The whole-tree build is the session's last act and must be coordinated with the user —
-   never start one on your own initiative.** It is the most expensive action in the project and
-   it grows with the port, because every new module joins some build cone: what used to be
-   minutes is now **over 20 minutes** and keeps climbing. Coordination means agreeing *when* it
-   runs. Each wave is covered by its own affected-target build (tier 2); a bare `lake build`
-   between waves pays the full cascade for a tree the next wave is about to change, then makes
-   you read a stale result. Run it once, when nothing further will be edited, and only with the
-   user's explicit agreement — a "just to verify" run counts.
+4. **Serialize every `lake build`** with `flock` and bound it with `timeout 110`; two agents on one
+   tree contend rather than parallelize, so the lock is held for **one module** and released — a loop
+   of builds inside one command starves every other agent for as long as it runs. Never time a build
+   (§3.5).
+5. **An agent never runs a whole-tree build.** It outlives the cap that binds every command, so it is
+   the user's action, not yours — and a "just to verify" run counts. Each wave is covered by its own
+   affected-target build (tier 2); a bare `lake build` between waves pays the full cascade for a tree
+   the next wave is about to change, then makes you read a stale result.
 
-If a build still misbehaves, hand it to a subagent briefed on the build-cost note (§0.2, §0.4).
+If a build still misbehaves after the fix, that is a §3.5 attribution problem: take it back to the two
+probes. It is not a cost question and it is not a hand-off.
 
 > **Build discipline (copy into each work order).** Edit loop
-> `timeout 120 lake env lean -DautoImplicit=false -DmaxHeartbeats=200000 <file>` —
+> `timeout 110 lake env lean -DautoImplicit=false -DmaxHeartbeats=200000 <file>` —
 > the cap is **low on purpose**: a declaration that exceeds it has an
 > instance-inference defect, and the low cap is what finds it. Never raise
-> `maxHeartbeats`, never add a module `set_option maxHeartbeats`. `lake build
-> <module>` per finished file, serialized with `flock` and bounded with `timeout`.
-> Per wave, build only the wave's affected targets — **never a bare whole-tree
-> `lake build`**. A whole-tree build happens once, at the session's end, only after
-> the user agrees to it, and never on the agent's own initiative.
+> `maxHeartbeats`, never add a module `set_option maxHeartbeats`, and never measure a
+> blow-up: the cap aborts it, the two `sorry`-stubs attribute it, and the fix is in the
+> inference. **No command outlives two minutes, under any condition** — every `lake`
+> and Lean invocation carries `timeout 110`, including the per-file `lake build`, which
+> is serialized with `flock`. **One module per command**: several modules are several
+> invocations, one after another — never a loop of builds in one shell command, never
+> several folded into one background job, and never a larger bound for one module than
+> another. The cap is absolute because agents work in parallel: every second a command
+> holds `flock` is a second the others cannot build. **Never a whole-tree
+> `lake build`**: it does not fit the cap, so it is the user's action, not the agent's.
 
 Three traps: **a stale `.olean` reads as a missing declaration** (after a `private` → public
 promotion, `lake build <defining module>` before the consumer); **importing a huge `.olean` is an
@@ -550,8 +556,8 @@ Then execute as sets (§3.4). Two rules make the hand-off real: a frozen file is
 (resolve locally, log the friction, let a final **refactor round** promote), and a worker
 reaching an unported prerequisite **stops at the boundary and reports** rather than editing a
 closed file or weakening a statement. **The order is a build-cost decision**: with a
-forward-import DAG a worker's module is usually already built, so sets close on per-module
-builds of seconds and the only whole-tree build is the session's last (§3.5).
+forward-import DAG a worker's module is usually already built, so a set closes on per-module
+builds, each inside the cap, and no tree build is ever part of closing one (§3.5).
 
 ### 3.8 Dead code: port the mathematics, shelve it later, bin the plumbing
 
@@ -863,20 +869,17 @@ longer write-ups are in the records, and the instance-shaped ones, with re-runna
   once at abstract carriers.
 - **A slow module is usually cumulative, but not always** — bisect by milestone, and run §3.5's two
   isolation probes (never a cap ladder: §3.5 bans measuring a blow-up) before accepting *any*
-  attribution, including one in an old record: `TwoCurveDescent`'s cost was a single declaration, and
-  the record named another one.
+  attribution, including one in an old record.
 - **A `show`/`exact` that differs from its goal only by zeta** (a local `let ψ := …` in the working
   context) — `isDefEq` abandons the syntactic path and unfolds the tower (`FunctionField =
   FractionRing (CoordinateRing ·)`; the reduction table shows `CoordinateRing ↦ 592`,
   `inferInstance ↦ 120`). The cure removes names rather than adding them: drop the `let`s, state the
   intermediates at the explicit terms, and `rw` with the `rfl`-level projection lemmas
   (`AlgHom.comp_apply`, `AlgHom.restrictScalars_apply`, `IsScalarTower.toAlgHom_apply`,
-  `Algebra.TensorProduct.includeLeft_apply`). Worked twice — `KernelBaseChange`'s `bcIota₁_compat` and
-  `TwoCurveDescent`'s `descentBCIota_compat`
-  ([../notes/instance-friction-case-study.md](../notes/instance-friction-case-study.md)).
+  `Algebra.TensorProduct.includeLeft_apply`).
 - **A `≤`-shaped lemma applied to a membership inside a large statement** — `f : F`, `h : F ≤ G`,
-  `h f` unfolds `SetLike.le`, and inside a four-conjunct statement that can cost the whole edit-loop
-  budget in one `isDefEq` while the statement itself elaborates in a second. Prove the element form
+  `h f` unfolds `SetLike.le`, and inside a four-conjunct statement that is enough to exhaust the
+  edit-loop budget in one `isDefEq`. Prove the element form
   once (`SetLike.le_def.mp`) and apply that at the site
   ([logs/qexp-regular-prolongation.md](../logs/qexp-regular-prolongation.md) §3).
 - **A statement that will not elaborate at any proof budget** — a hypothesis whose instance *terms*
@@ -903,13 +906,20 @@ longer write-ups are in the records, and the instance-shaped ones, with re-runna
   `FractionRing` tower, an `AlgHom` between function fields) are paid once per command. Cheapest cure
   first: a variable that no *statement* mentions belongs inside the proof that needs it (`haveI`), not
   in the section — that is statement-neutral and it removes the cost from every command; then
-  `private abbrev` type aliases for the private declarations; then accept the floor. `TwoCurveDescent`
-  is the worked case: with all 48 theorem proofs stubbed it still failed a 20 s bound and passed 40 s,
-  so the floor was the statements, not the proofs.
+  `private abbrev` type aliases for the private declarations; then accept the floor. The floor probe
+  tells you which of the two you are looking at: if the fully stubbed module still will not fit, the
+  cost is in the statements, not the proofs, and no proof-side edit can reach it.
 - **Two `Algebra`-like instances in one context** — a hard type error, not a cost; keep exactly one.
 - **An instance keyed on a semireducible `def`** (mathlib's `(W.map f).IsElliptic` against a goal
   written `E⁄R`) — invisible to search, and no budget helps: state it in the goal's spelling and
   prove it at the unfolded one, the pin's `scoped instance … := inferInstanceAs (…)` bridge.
+- **Its dual, and the expensive one: the carrier in the goal is itself a `def`** (a
+  `Subfield.copy`-built `FixedPoints.subfield`, say, so that `↥(Fix ρ) → F` is never keyed on a
+  reducible head). Then *every* use of an element of that type re-enters instance search, one
+  declaration can want the pin's whole budget, and the search surfaces in places that look
+  unrelated (`CharP ?m ?m` while looking for `Algebra ↥(Fix ρ) F`). The cure is one word, and it is
+  statement-neutral: make the carrier an `abbrev`, so it reduces at `.instances` transparency. Reach
+  for a brick only if that fails — a `def` carrier is a defect marker exactly like a `set_option`.
 - **Brick recipe** — `#synth` the term, then `haveI : <goal, verbatim> := inferInstanceAs (…)` at
   the narrowest scope that hits it; `letI` when the instance carries instance arguments; guard a
   data-valued class with `example : (<brick> : <class> <args>) = <captured term> := rfl`.
@@ -949,7 +959,7 @@ unpublished `tools/deps/` tree.
 | `frontier.py` | how far a target still is from the ported frontier, in new **source-file** nodes — so a half-ported file still reads as unported (§2.3) |
 | `port_graph.py` | our port's graph: blobs, duplicated private proofs grouped into blocks, promotion candidates, closures |
 | `port_advise.py` | before a port: what the port already has (substitute, by *shape* — byte-identical text and "same conclusion, same hypotheses, binder-only spelling" are two tiers, and the shape tier is the reuse answer), what the set re-proves (port once), what differs only by binders (generalise), what each public declaration drags |
-| `build_ladder.py` | the dependent cascade of an edit, the cheapest sufficient build under `flock`/`timeout`, a wave plan, and (`--audit` / `--profile`) which modules and declarations cost the time |
+| `build_ladder.py` | the dependent cascade of an edit, the cheapest sufficient build under `flock`/`timeout`, and (`--audit`) the cascade of an edit to plan a wave |
 | `dedup.py`, `move_dead.py` | whether a declaration duplicates another (by identity, within or across modules), and — for the sweep of §3.8 — which declarations a module's public API cannot reach, moved to a `Reserve/` shelf and cut from the source in one run (`--copy`) |
 
 **Instrument vs tool, when it comes to caching.** `spec/check_port.py` is the instrument: it

@@ -10,8 +10,22 @@
   (`PrimeSumAsymptotic.lean`), and `degOneSum_ne_top` (`PrimeSumSplit.lean`,
   the H1-deferred block ported once).
 
-  Transcribed from the pinned FLT solution file (`aa2d8b3`,
-  `P2M/Sol/S_FrobeniusDensity_degOneSum_add_log_isBigO.lean`).
+  Also home to the tail bound `FrobeniusDensity.tailSum_le`, which the pin keeps in its own node file
+  and which this chain re-derived privately (it is the bound on the contribution of the primes of
+  residue degree `≥ 2` that `degOneSum_add_log_isBigO` subtracts). It is public here because the
+  Chebotarev rows of the analytic tail consume it as the pin does; the statement is the pin's.
+
+  Transcribed from the pinned FLT solution files (`aa2d8b3`,
+  `P2M/Sol/S_FrobeniusDensity_degOneSum_add_log_isBigO.lean`,
+  `P2M/Sol/S_FrobeniusDensity_summable_degOne_term.lean` and
+  `P2M/Sol/S_FrobeniusDensity_tailSum_le.lean`).
+
+  spec-pin: Theorems/Thm_FrobeniusDensity_degOneSum_add_log_isBigO.lean
+  spec-pin: P2M/Sol/S_FrobeniusDensity_degOneSum_add_log_isBigO.lean
+  spec-pin: Theorems/Thm_FrobeniusDensity_summable_degOne_term.lean
+  spec-pin: P2M/Sol/S_FrobeniusDensity_summable_degOne_term.lean
+  spec-pin: Theorems/Thm_FrobeniusDensity_tailSum_le.lean
+  spec-pin: P2M/Sol/S_FrobeniusDensity_tailSum_le.lean
 -/
 import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
 import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumSplit
@@ -134,7 +148,12 @@ private lemma tsum_reindex' {α β : Type*} (e : α ≃ β) (f : β → ℝ≥0�
   refine le_antisymm (ENNReal.tsum_comp_le_tsum_of_injective e.injective f) ?_
   simpa using ENNReal.tsum_comp_le_tsum_of_injective e.symm.injective fun a => f (e a)
 
-private theorem tailSum_le {s : ℝ} (hs : 1 ≤ s) :
+/-- **The tail of the prime sum.** Primes of residue degree `≥ 2` over `ℚ` contribute at most
+`[K : ℚ] · tailConst` to `primeSum K s`, uniformly in `s ≥ 1` — the pin's
+`FrobeniusDensity.tailSum_le`. The pointwise bound is `(N v)⁻¹ ≤ (ratBelow v)⁻²` off the degree-one
+primes, and the fibres of `ratBelow` are the primes over a rational prime, of which there are at most
+`[K : ℚ]`. -/
+theorem tailSum_le {s : ℝ} (hs : 1 ≤ s) :
     tailSum K s ≤ (Module.finrank ℚ K : ℝ≥0∞) * tailConst := by
   have hpt : ∀ v : HeightOneSpectrum (𝓞 K),
       (if (Ideal.absNorm v.asIdeal).Prime then 0 else normRpow K s v.asIdeal)

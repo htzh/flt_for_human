@@ -145,8 +145,7 @@ private def unitMulEquiv (η : (𝓞 K)ˣ) :
     apply Subtype.ext
     show ((↑η⁻¹ : 𝓞 K) : K) * (((η : 𝓞 K) : K) * (x : K)) = (x : K)
     have h1 : (↑η⁻¹ : 𝓞 K) * (↑η : 𝓞 K) = 1 := by
-      have := inv_mul_cancel η
-      simpa using congrArg (fun u : (𝓞 K)ˣ => (u : 𝓞 K)) this
+      rw [← Units.val_mul, inv_mul_cancel η, Units.val_one]
     calc ((↑η⁻¹ : 𝓞 K) : K) * (((η : 𝓞 K) : K) * (x : K))
         = (((↑η⁻¹ : 𝓞 K) * (↑η : 𝓞 K) : 𝓞 K) : K) * (x : K) := by push_cast; ring
       _ = (x : K) := by rw [h1]; simp
@@ -154,8 +153,7 @@ private def unitMulEquiv (η : (𝓞 K)ˣ) :
     apply Subtype.ext
     show ((η : 𝓞 K) : K) * (((↑η⁻¹ : 𝓞 K) : K) * (x : K)) = (x : K)
     have h1 : (↑η : 𝓞 K) * (↑η⁻¹ : 𝓞 K) = 1 := by
-      have := mul_inv_cancel η
-      simpa using congrArg (fun u : (𝓞 K)ˣ => (u : 𝓞 K)) this
+      rw [← Units.val_mul, mul_inv_cancel η, Units.val_one]
     calc ((η : 𝓞 K) : K) * (((↑η⁻¹ : 𝓞 K) : K) * (x : K))
         = (((↑η : 𝓞 K) * (↑η⁻¹ : 𝓞 K) : 𝓞 K) : K) * (x : K) := by push_cast; ring
       _ = (x : K) := by rw [h1]; simp

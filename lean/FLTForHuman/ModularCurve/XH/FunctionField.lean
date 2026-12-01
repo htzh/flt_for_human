@@ -11,11 +11,13 @@ plus the `xHFunctionFieldBar` abbreviation (123–126), the Jacobian abbreviatio
 `JH` (127) that the `X_H` Hecke-row statements quantify over, and the torsion trio
 `JH.torsionGaloisRep` / `JH.torsionGaloisRep_apply` /
 `JH.coe_torsionGaloisRep_apply` (pin 135–150) that the M9 successors quantify over.
-Of the rest of the pin's `Jacobian` block only the Tate pair — `tateGaloisRep`,
-`tateEnd` and their two `_apply_coe` (152–167) — and `JHC` (169–174) stay deferred:
-they are typed through the pin's `TateModule` (`Def_EllipticCurve_TateModule`, 883
-lines), which the port does not carry. That is the padic-Tate-module topic
-(SET-LEAVESDEF §0/§3), not a leaf gate. The trio itself is thin over ported
+The rest of the pin's `Jacobian` block — the Tate pair `JH.tateGaloisRep`,
+`JH.tateEnd` with their two `_apply_coe` (152–167), and `JHC` (169–174) — also
+lands here. They are typed through `TateModule p (JH M H)`
+(`Definitions/Def_EllipticCurve_TateModule.lean`, 883 lines), which the port now
+carries transcribed whole in `Elliptic/TateModule.lean`; the four `rfl` laws read
+`TateModule.rep`'s pointwise definition, and `JHC` is `Pic0 K (xHFunctionFieldC K M H)`.
+The trio itself is thin over ported
 vocabulary: `JH.torsionGaloisRep n` is
 `(SemilinearAut.torsionRep _ _ n).comp (arithmeticGalois (xHFunctionField M H))`,
 i.e. `AlgebraicCurve.SemilinearAut.torsionRep`
@@ -43,6 +45,7 @@ import FLTForHuman.ModularCurve.Defs.Laurent
 import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
 import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
 import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Elliptic.TateModule
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 set_option autoImplicit false
@@ -138,6 +141,31 @@ theorem JH.coe_torsionGaloisRep_apply {n : ℕ} (σ : AlgebraicClosure ℚ ≃�
     ((JH.torsionGaloisRep M H n σ x : Pic0.torsion (AlgebraicClosure ℚ) (xHFunctionFieldBar M H) n) :
         JH M H) = σ • (x : JH M H) :=
   rfl
+
+variable (p : ℕ) [Fact p.Prime]
+
+/-- The `p`-adic Tate module of `J_H(M)` as a representation of the absolute Galois
+group of `ℚ`. -/
+abbrev JH.tateGaloisRep :
+    (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* Module.End ℤ_[p] (TateModule p (JH M H)) :=
+  TateModule.rep p (JH M H) (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
+/-- The action of `AddMonoid.End (JH M H)` on the Tate module. -/
+abbrev JH.tateEnd : AddMonoid.End (JH M H) →* Module.End ℤ_[p] (TateModule p (JH M H)) :=
+  TateModule.rep p (JH M H) (AddMonoid.End (JH M H))
+
+theorem JH.tateGaloisRep_apply_coe (σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+    (x : TateModule p (JH M H)) (n : ℕ) :
+    ((JH.tateGaloisRep M H p σ x : TateModule p (JH M H)) : ℕ → JH M H) n = σ • (x : ℕ → JH M H) n :=
+  rfl
+
+theorem JH.tateEnd_apply_coe (f : AddMonoid.End (JH M H)) (x : TateModule p (JH M H)) (n : ℕ) :
+    ((JH.tateEnd M H p f x : TateModule p (JH M H)) : ℕ → JH M H) n = f ((x : ℕ → JH M H) n) :=
+  rfl
+
+/-- The Jacobian `J_H(M)` over an arbitrary base field `K`. -/
+abbrev JHC (K : Type*) [Field K] : Type _ :=
+  Pic0 K (xHFunctionFieldC K M H)
 
 end Bar
 

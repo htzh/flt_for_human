@@ -1237,6 +1237,7 @@ private lemma summable_weighted_thetaTerm {A : Matrix (Fin n) (Fin n) ℝ} (hA :
     (b : Fin n → ℂ) (T' : Finset (Fin n)) (γ : Fin n → Fin n → ℝ) :
     Summable fun v : Fin n → ℤ =>
       (∏ j ∈ T', ‖∑ i, γ j i * (v i : ℝ)‖) * ‖thetaTerm A t b v‖ := by
+  have _ := hA
   obtain ⟨C, hC, hbound⟩ :=
     one_add_pow_le_mul_exp (M := T'.card) (δ := π * t * c / 2) (by positivity)
   set r : Fin n → ℝ := fun i => 2 * π * (b i).re
@@ -1285,6 +1286,7 @@ private lemma summable_weighted_dualTerm (_hA : A.PosDef) {t : ℝ}
       (∏ j ∈ T', ‖∑ i, (γ j i : ℂ) * ((liftToComplex A⁻¹) *ᵥ
           fun k => (w k : ℂ) + Complex.I * b k) i‖)
         * rexp (-(π * c / (4 * t) * ∑ i, (w i : ℝ) ^ 2)) := by
+  have _ := hQ
   obtain ⟨C, hC, hbound⟩ :=
     one_add_pow_le_mul_exp (M := T'.card) (δ := π * c / (8 * t)) (by positivity)
   set r : Fin n → ℝ := fun _ => 0
@@ -1340,11 +1342,15 @@ private lemma hasDerivAt_tsum_theta (hA : A.PosDef) {t : ℝ} (ht : 0 < t)
         F v * thetaTerm A t (fun i => b i + (s : ℂ) * (Complex.I * (γ i : ℂ))) v)
       (2 * π * Complex.I * ∑' v : Fin n → ℤ,
         F v * (((∑ i, γ i * (v i : ℝ)) : ℝ) : ℂ) * thetaTerm A t b v) 0 := by
+  have _ := hA
+  have _ := ht
+  have _ := hc
+  have _ := hQ
   set L : (Fin n → ℤ) → ℂ := fun v => Complex.I * (((2 * π * ∑ i, γ i * (v i : ℝ)) : ℝ) : ℂ)
   have hLre : ∀ v : Fin n → ℤ, (L v).re = 0 := by
     intro v
     simp only [L, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-      Complex.I_im, mul_zero, sub_zero, zero_mul, add_zero]
+      Complex.I_im, mul_zero, sub_zero, zero_mul]
   have hLnorm : ∀ v : Fin n → ℤ,
       ‖L v‖ = 2 * π * ‖(((∑ i, γ i * (v i : ℝ)) : ℝ) : ℂ)‖ := by
     intro v
@@ -1438,6 +1444,7 @@ private lemma norm_dualTerm_bshift {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosD
       ≤ rexp ((π / t) * (realQuadForm A⁻¹ (fun i => (b i).re)
           + realQuadForm A⁻¹ (fun i => (b i).im) / 2 + 4 * realQuadForm A⁻¹ γ))
         * rexp (-(π * c / (4 * t) * ∑ i, (w i : ℝ) ^ 2)) := by
+  have _ := hc
   set bs : Fin n → ℂ := fun i => b i + (s : ℂ) * (Complex.I * (γ i : ℂ))
   have hbsre : ∀ i, (bs i).re = (b i).re := by
     intro i
@@ -1689,7 +1696,6 @@ private lemma hasDerivAt_tsum_dual {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosD
         field_simp
         ring
       rw [h0, h1, Complex.exp_zero]
-      push_cast
       ring
     rw [tsum_congr e1, tsum_mul_left]
   rw [← hval]
