@@ -18,8 +18,8 @@ this order.
 |---|---|---:|---|---|
 | `ModularCurve.ModularPolynomialData.fibrePoly_j_eq_prod_veluQuotient_j_of_transcendental_of_isAlgClosed` | `P2M/Sol/S_ModularCurve_ModularPolynomialData_fibrePoly_j_eq_prod_veluQuotient_j_of_transcendental_of_isAlgClosed.lean` | 510 | 30 | needed 1, cone 1 / project 1 |
 
-Read [SET-MC1.md](SET-MC1.md) first (§1, §3, §4, §5). **Pin**: `/home/haitao/proj/fermats-last-theorem` at
-`aa2d8b3`.  **Port**: `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+Read [SET-MC1.md](SET-MC1.md) first (§1, §3, §4, §5). **Pin**: `~/proj/fermats-last-theorem` at
+`aa2d8b3`.  **Port**: `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 ## 1. What to write
 

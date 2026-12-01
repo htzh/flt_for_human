@@ -9,7 +9,7 @@ one import the plan listed is on the wrong side of a cycle).
 **Audience.** A fresh coding session. Wire: the target module carries its own `spec-pin:` header
 and `spec/check_port.py` owns its statements. **No per-declaration markers** (policy 2026-11-02):
 the header is the tracking, and nothing goes in source. Pin clone
-`/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
+`~/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
 
 **The row count.** 9 rows, 1,595 silo, 1,413 declaration lines in the pin's `S_` files, of which
 **146 are imported** and **1,267 stand in 49 declarations** by Appendix B. After the dedup the

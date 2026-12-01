@@ -69,6 +69,7 @@ import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 import FLTForHuman.AlgebraicCurve.Differential.PushPull
 import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
 import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
 import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
 import FLTForHuman.AlgebraicCurve.Pic0.Torsion
 import FLTForHuman.AlgebraicCurve.WeilExchange.WeilReciprocity
@@ -94,7 +95,6 @@ import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Basic
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -238,9 +238,6 @@ def IsThirdKind [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Plac
   ∀ v : Place ℂ F, -1 ≤ v.ordDifferential u ∧
     Place.evalAt v (v.dCoordFn * v.differentialCoeff u) = (D v : ℂ)
 
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
-
 /-- The divisor of a nonzero function, as a divisor of degree zero. The values are
 determined (`v.ord f`), so the choice is immaterial. -/
 def divisorOf (f : F) (hf : f ≠ 0) : Divisor ℂ F :=
@@ -248,6 +245,9 @@ def divisorOf (f : F) (hf : f ≠ 0) : Divisor ℂ F :=
 
 theorem divisorOf_apply (f : F) (hf : f ≠ 0) (v : Place ℂ F) : divisorOf f hf v = v.ord f :=
   (HasPrincipalDivisors.exists_divisor f hf).choose_spec.1 v
+
+variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
+  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
 
 /-! ## 2. The interface
 
@@ -429,10 +429,14 @@ theorem divisor_mem_degZero (C : Correspondence K F F') {D : Divisor K F}
 theorem isPrincipal_divisor (C : Correspondence K F F') {D : Divisor K F}
     (hD : D.IsPrincipal) : (C.divisor D).IsPrincipal := sorry
 
-theorem mem_firstKind [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
+theorem mem_firstKind [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
     (C : Correspondence K F F') (hfg : IsFunctionField K F) {u : Ω[F⁄K]}
     (hu : u ∈ regularDifferentials K F) :
-    C.onDifferential u ∈ regularDifferentials K F := sorry
+    C.onDifferential u ∈ regularDifferentials K F := by
+  have : IsCurveOver K F' := isCurveOver_along hfg C.push C.finite
+  simpa only [onDifferential, LinearMap.comp_apply, Differential.correspondence_apply]
+    using Differential.correspondence_mem_regularDifferentials K F F' hfg
+      C.pull C.push C.pull_integral C.push_integral C.finite hu
 
 /-- The divisor action restricted to degree-zero divisors. -/
 def divisorDegZero (C : Correspondence K F F') :
@@ -449,7 +453,7 @@ def onPic0 (C : Correspondence K F F') : Pic0 K F →ₗ[ℤ] Pic0 K F :=
 
 /-- The action on the first-kind differentials, `K`-linearly so that its dual acts on the
 period functionals. -/
-def onFirstKind [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
+def onFirstKind [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
     (C : Correspondence K F F') (hfg : IsFunctionField K F) : FirstKind K F →ₗ[K] FirstKind K F where
   toFun u := ⟨C.onDifferential (u : Ω[F⁄K]), C.mem_firstKind hfg u.2⟩
   map_add' u w := by
@@ -467,7 +471,7 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [CurveData F]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
   [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
-variable {F' : Type*} [Field F'] [Algebra ℂ F'] [IsCurveOver ℂ F']
+variable {F' : Type*} [Field F'] [Algebra ℂ F'] [HasPrincipalDivisors ℂ F']
 
 /-- **The change-of-variables identity for correspondences.** The Abel–Jacobi map
 intertwines the divisor action of a correspondence with the transpose of its action on
@@ -488,7 +492,7 @@ section FreeAlgebra
 
 variable {𝕂 : Type*} [Field 𝕂] {F : Type*} [Field F] [Algebra 𝕂 F]
 variable {ι : Type*} {F' : ι → Type*} [∀ i, Field (F' i)] [∀ i, Algebra 𝕂 (F' i)]
-  [∀ i, IsCurveOver 𝕂 (F' i)]
+  [∀ i, HasPrincipalDivisors 𝕂 (F' i)]
 
 /-- A word in correspondences acting on the first-kind differentials. The word order is
 reversed, because taking transposes is an anti-homomorphism. -/
@@ -958,28 +962,31 @@ def AbelJacobiCard (p g : ℕ) : Prop :=
 
 section CharacteristicZero
 variable [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
-variable (hfg : IsFunctionField K F)
 
 /-- **The torsion-order hub.** `#Pic⁰[pⁿ] = p ^ (2 g n)` at an arbitrary curve. -/
-theorem abelJacobiCard_of_uniformization [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ) [Fact p.Prime] :
+theorem abelJacobiCard_of_uniformization (hfg : IsFunctionField K F)
+    [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ) [Fact p.Prime] :
     AbelJacobiCard K F p (genus K F) := sorry
 
 /-- **Divisibility, in the pin's `ord` form.** The class of `P - Q` is `n`-times a class. -/
-theorem exists_natCast_dvd_ord_of_uniformization (n : ℕ) (hn : n ≠ 0) (P Q : Place K F) :
+theorem exists_natCast_dvd_ord_of_uniformization (hfg : IsFunctionField K F)
+    (n : ℕ) (hn : n ≠ 0) (P Q : Place K F) :
     ∃ f : F, f ≠ 0 ∧ ∀ v : Place K F,
       (n : ℤ) ∣ v.ord f - (Finsupp.single P 1 - Finsupp.single Q 1 : Divisor K F) v := sorry
 
 /-- **Divisibility of `Pic⁰`.** -/
-theorem exists_nsmul_eq_of_isAlgClosed (n : ℕ) (hn : n ≠ 0) (x : Pic0 K F) :
+theorem exists_nsmul_eq_of_isAlgClosed (hfg : IsFunctionField K F)
+    (n : ℕ) (hn : n ≠ 0) (x : Pic0 K F) :
     ∃ y : Pic0 K F, n • y = x := sorry
 
 /-- **Finiteness of the torsion.** -/
-theorem finite_torsion_of_uniformization (n : ℕ) (hn : n ≠ 0) :
+theorem finite_torsion_of_uniformization (hfg : IsFunctionField K F) (n : ℕ) (hn : n ≠ 0) :
     Finite {c : Pic0 K F // n • c = 0} := sorry
 
 /-- **The finite-free Tate module.** One statement, two instances (the pin's `J_H` and
 `J₁` rows). -/
-theorem moduleFinite_and_free_padicInt_tateModule (p : ℕ) [Fact p.Prime] :
+theorem moduleFinite_and_free_padicInt_tateModule (hfg : IsFunctionField K F)
+    (p : ℕ) [Fact p.Prime] :
     Module.Finite ℤ_[p] (TateModule p (Pic0 K F)) ∧ Module.Free ℤ_[p] (TateModule p (Pic0 K F)) :=
   sorry
 
@@ -988,7 +995,7 @@ biadditive, non-degenerate on both sides, compatible with change of level, semil
 `SemilinearAut`, adjoint for a correspondence and its transpose, and antisymmetric.
 Divisibility supplies non-degeneracy and Weil reciprocity supplies the construction; the
 functoriality clauses are part of the same consumer package. -/
-theorem exists_weilPairing_of_divisible :
+theorem exists_weilPairing_of_divisible (hfg : IsFunctionField K F) :
     ∃ e : ℕ → Pic0 K F → Pic0 K F → K,
       (∀ (n : ℕ) (x y : Pic0 K F), 0 < n → (n : ℤ) • x = 0 → (n : ℤ) • y = 0 →
         e n x y ^ n = 1) ∧
@@ -1023,17 +1030,16 @@ end CharacteristicZero
 section ComplexTwin
 
 variable (F : Type) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
-variable (hfg : IsFunctionField ℂ F)
 
 /-- **Divisibility, the complex twin** of the pin's row: the `ord` form at `ℂ`. -/
-theorem exists_natCast_dvd_ord_complex_of_uniformization (n : ℕ) (hn : n ≠ 0)
-    (P Q : Place ℂ F) :
+theorem exists_natCast_dvd_ord_complex_of_uniformization (hfg : IsFunctionField ℂ F)
+    (n : ℕ) (hn : n ≠ 0) (P Q : Place ℂ F) :
     ∃ f : F, f ≠ 0 ∧ ∀ v : Place ℂ F,
       (n : ℤ) ∣ v.ord f - (Finsupp.single P 1 - Finsupp.single Q 1 : Divisor ℂ F) v := sorry
 
 /-- **The `p`-torsion count at `ℂ`**: the complex twin of the hub. -/
-theorem natCard_torsion_prime_of_uniformization [HasCanonicalDivisor (K := ℂ) (F := F)]
-    (p : ℕ) (hp : p.Prime) :
+theorem natCard_torsion_prime_of_uniformization (hfg : IsFunctionField ℂ F)
+    [HasCanonicalDivisor (K := ℂ) (F := F)] (p : ℕ) (hp : p.Prime) :
     Nat.card (Pic0.torsion ℂ F p) = p ^ (2 * genus ℂ F) := sorry
 
 end ComplexTwin

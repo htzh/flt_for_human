@@ -22,8 +22,8 @@ one: recorded, not folded (the order requires both forms).
 | `ModularCurve.ModularPolynomialData.natDegree_coeff_le` | `P2M/Sol/S_ModularCurve_ModularPolynomialData_natDegree_coeff_le.lean` | 62 | 5 | needed 1, cone 1 / project **10** |
 
 Read [SET-MC1.md](SET-MC1.md) first (§1, §3 — **including the import-direction caveat**, §4, §5).
-**Pin**: `/home/haitao/proj/fermats-last-theorem` at `aa2d8b3`.
-**Port**: `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+**Pin**: `~/proj/fermats-last-theorem` at `aa2d8b3`.
+**Port**: `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 ## 1. What to write
 

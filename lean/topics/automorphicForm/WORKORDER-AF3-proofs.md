@@ -24,7 +24,7 @@ edit it, do not rename its declarations, do not add markers to it.
 
 **Audience.** A fresh coding session. Method: [porting-playbook.md](../../porting-playbook.md) §3–§5;
 wire: the per-module protocol — a `spec-pin:` header per module, `spec/check_port.py`, no in-source
-per-declaration marker. Pin clone `/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`.
+per-declaration marker. Pin clone `~/proj/fermats-last-theorem`, pinned `aa2d8b3`.
 
 **Two new files, four public headlines, 1,863 raw pin lines, 1,098 net.** One module is the span
 cluster (`ArchCutSpan.lean`: M1, M2, M3); the other is the reproducing kernel

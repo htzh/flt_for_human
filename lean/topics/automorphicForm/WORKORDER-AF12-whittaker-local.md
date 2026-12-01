@@ -6,7 +6,7 @@ worklist**. This order states the work, the manager's landed layer, the traps an
 
 **Audience.** A fresh coding session. Wire: each target module carries its own `spec-pin:` header and
 `spec/check_port.py` owns its statements. **No per-declaration markers**: the header is the tracking.
-Pin clone `/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
+Pin clone `~/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
 
 **The size.** 3 rows, 1,126 silo, **1,033 lines in 63 declarations to write** (1,070 net by
 `port_plan`), in two orders over two files that do not import each other.

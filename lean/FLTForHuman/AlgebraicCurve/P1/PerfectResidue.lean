@@ -33,11 +33,12 @@ section EulerPerfectField
 
 variable {p : K[X]} [Fact (Irreducible p)]
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_trace_root_pow_div_derivative_of_lt_of_perfectField (hpmon : p.Monic)
     {k : ℕ} (hk : k < p.natDegree - 1) :
     Algebra.trace K (AdjoinRoot p)
       (AdjoinRoot.root p ^ k / aeval (AdjoinRoot.root p) (derivative p)) = 0 := by
-  haveI : FiniteDimensional K (AdjoinRoot p) :=
+  have : FiniteDimensional K (AdjoinRoot p) :=
     Module.Finite.of_basis (AdjoinRoot.powerBasis hpmon.ne_zero).basis
   have hmin : minpoly K (AdjoinRoot.powerBasis hpmon.ne_zero).gen = p :=
     AdjoinRoot.minpoly_powerBasis_gen_of_monic hpmon
@@ -46,12 +47,13 @@ theorem ag9b12c_trace_root_pow_div_derivative_of_lt_of_perfectField (hpmon : p.M
     (by rwa [AdjoinRoot.powerBasis_dim])
   rwa [hmin, AdjoinRoot.powerBasis_gen] at h
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_trace_root_pow_div_derivative_self_of_perfectField (hpmon : p.Monic)
     (hd : 0 < p.natDegree) :
     Algebra.trace K (AdjoinRoot p)
       (AdjoinRoot.root p ^ (p.natDegree - 1) /
         aeval (AdjoinRoot.root p) (derivative p)) = 1 := by
-  haveI : FiniteDimensional K (AdjoinRoot p) :=
+  have : FiniteDimensional K (AdjoinRoot p) :=
     Module.Finite.of_basis (AdjoinRoot.powerBasis hpmon.ne_zero).basis
   have hmin : minpoly K (AdjoinRoot.powerBasis hpmon.ne_zero).gen = p :=
     AdjoinRoot.minpoly_powerBasis_gen_of_monic hpmon
@@ -60,18 +62,20 @@ theorem ag9b12c_trace_root_pow_div_derivative_self_of_perfectField (hpmon : p.Mo
     (by rwa [AdjoinRoot.powerBasis_dim])
   rwa [hmin, AdjoinRoot.powerBasis_gen, AdjoinRoot.powerBasis_dim] at h
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] in
 private theorem ag9b12c_aeval_root_eq_sum_range {c : K[X]} {d : ℕ} (hd : c.natDegree < d) :
     (aeval (AdjoinRoot.root p) c : AdjoinRoot p)
       = ∑ k ∈ Finset.range d, c.coeff k • AdjoinRoot.root p ^ k := by
   rw [aeval_def, eval₂_eq_sum_range' (algebraMap K (AdjoinRoot p)) hd]
   exact Finset.sum_congr rfl fun k _ => (Algebra.smul_def _ _).symm
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_trace_adjoinRoot_mk_div_mk_derivative_of_perfectField (hpmon : p.Monic)
     {c : K[X]} (hdeg : c.degree < p.degree) :
     Algebra.trace K (AdjoinRoot p)
         (AdjoinRoot.mk p c / AdjoinRoot.mk p (derivative p))
       = c.coeff (p.natDegree - 1) := by
-  haveI : FiniteDimensional K (AdjoinRoot p) :=
+  have : FiniteDimensional K (AdjoinRoot p) :=
     Module.Finite.of_basis (AdjoinRoot.powerBasis hpmon.ne_zero).basis
   have hpd : 0 < p.natDegree := (Fact.out : Irreducible p).natDegree_pos
   have hcd : c.natDegree < p.natDegree := by
@@ -98,12 +102,14 @@ end EulerPerfectField
 
 section DerivativeRegular
 
+omit [DecidableEq (RatFunc K)] in
 private theorem ag9b12c_differentialCoeff_add (v : Place K (RatFunc K))
     (ω₁ ω₂ : Ω[(RatFunc K)⁄K]) :
     v.differentialCoeff (ω₁ + ω₂) = v.differentialCoeff ω₁ + v.differentialCoeff ω₂ :=
   v.differentialCoeff_unique
     (by rw [add_smul, v.differentialCoeff_smul_dCoord, v.differentialCoeff_smul_dCoord])
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_differentialCoeff_D_mem_finitePlace {p : K[X]} (hpirr : Irreducible p)
     {f : RatFunc K} (hf : f ∈ (finitePlace K hpirr).toValuationSubring) :
     (finitePlace K hpirr).differentialCoeff (D K (RatFunc K) f)
@@ -139,6 +145,7 @@ end DerivativeRegular
 
 section LeibnizCore
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] in
 theorem ag9b12c_uniformizer_div_mem_finitePlace {p : K[X]} (hpirr : Irreducible p) :
     (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
       ∈ (finitePlace K hpirr).toValuationSubring := by
@@ -150,6 +157,7 @@ theorem ag9b12c_uniformizer_div_mem_finitePlace {p : K[X]} (hpirr : Irreducible 
     v.ord_uniformizer, ord_finitePlace_self K hpirr]
   omega
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_one_sub_uniformizer_div_mul_differentialCoeff_D
     {p : K[X]} (hpirr : Irreducible p) :
     (1 : RatFunc K) - (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
@@ -182,6 +190,7 @@ theorem ag9b12c_one_sub_uniformizer_div_mul_differentialCoeff_D
       v.differentialCoeff_smul, v.differentialCoeff_smul]
   linear_combination h1
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace
     {p : K[X]} (hpirr : Irreducible p) :
     (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
@@ -197,6 +206,7 @@ theorem ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace
         (heightOneSpectrumOfIrreducible_asIdeal K hpirr)
         (PerfectField.separable_of_irreducible hpirr)).ge)
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_residue_uniformizer_div_mul_differentialCoeff_D_eq_one
     {p : K[X]} (hpirr : Irreducible p) :
     IsLocalRing.residue _
@@ -243,6 +253,7 @@ end LeibnizCore
 
 section BridgeDischarge
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_residue_algebraMap_derivative_ne_zero {p : K[X]} (hpirr : Irreducible p) :
     IsLocalRing.residue _ ⟨algebraMap K[X] (RatFunc K) p.derivative,
         algebraMap_mem_ofHeightOneSpectrum K _ p.derivative⟩
@@ -257,6 +268,7 @@ theorem ag9b12c_residue_algebraMap_derivative_ne_zero {p : K[X]} (hpirr : Irredu
   exact hpirr.not_isUnit
     ((PerfectField.separable_of_irreducible hpirr).isUnit_of_dvd' dvd_rfl hlt')
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
     {p c : K[X]} (hpirr : Irreducible p)
     (hfmem : p1PrincipalPartAtom K p c 1 * (finitePlace K hpirr).differentialCoeff (dX K)
@@ -311,10 +323,11 @@ theorem ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
     _ = IsLocalRing.residue _ ⟨_, algebraMap_mem_ofHeightOneSpectrum K _ c⟩ := by
         rw [ag9b12c_residue_uniformizer_div_mul_differentialCoeff_D_eq_one K hpirr, mul_one]
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_p1FinitePlaceSimplePoleResidueAdjoinRootValue_of_perfectField :
     P1FinitePlaceSimplePoleResidueAdjoinRootValue K := by
   intro p c _ hpirr _
-  letI : Fact (Irreducible p) := ⟨hpirr⟩
+  let : Fact (Irreducible p) := ⟨hpirr⟩
   intro hfmem
   rw [ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne K hpirr hfmem,
     AlgEquiv.symm_apply_eq, map_div₀,
@@ -325,6 +338,7 @@ end BridgeDischarge
 
 section TraceValue
 
+omit [DecidableEq (RatFunc K)] in
 theorem ag9b12c_trace_finitePlace_simplePoleResidue_mOne_of_perfectField
     {p c : K[X]} (hpmon : p.Monic) (hpirr : Irreducible p) (hdeg : c.degree < p.degree)
     (hfmem : p1PrincipalPartAtom K p c 1 * (finitePlace K hpirr).differentialCoeff (dX K)
@@ -332,7 +346,7 @@ theorem ag9b12c_trace_finitePlace_simplePoleResidue_mOne_of_perfectField
     Algebra.trace K (finitePlace K hpirr).ResidueField
         ((finitePlace K hpirr).simplePoleResidueAux ⟨_, hfmem⟩)
       = c.coeff (p.natDegree - 1) := by
-  haveI : Fact (Irreducible p) := ⟨hpirr⟩
+  have : Fact (Irreducible p) := ⟨hpirr⟩
   have hval := ag9b12c_p1FinitePlaceSimplePoleResidueAdjoinRootValue_of_perfectField K
     p c hpmon hpirr hdeg
   rw [trace_finitePlace_residueField_eq_trace_adjoinRoot K hpirr, hval hfmem,

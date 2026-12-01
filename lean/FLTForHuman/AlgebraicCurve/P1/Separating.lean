@@ -95,6 +95,7 @@ theorem X_pow_natDegree_div_mem_placeInfty {p : K[X]} (hp : p ≠ 0) :
   exact (p1PlaceInfty K).mem_of_ord_nonneg (div_ne_zero hXd' hp')
     (ord_placeInfty_X_pow_natDegree_div K hp).ge
 
+omit [DecidableEq (RatFunc K)] in
 theorem degree_X_pow_natDegree_sub_lt_of_monic {p : K[X]} (hpmon : p.Monic) :
     ((X : K[X]) ^ p.natDegree - p).degree < p.degree := by
   have hdeg : ((X : K[X]) ^ p.natDegree).degree = p.degree := by
@@ -186,6 +187,8 @@ variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)]
+  [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem p1MonomialAtom_eq_monicRatio_mul {p : K[X]} (hpdeg : 1 ≤ p.natDegree) :
     p1PrincipalPartAtom K p (X ^ (p.natDegree - 1)) 1 * (p1PlaceInfty K).differentialCoeff (dX K)
       = (algebraMap K[X] (RatFunc K) (X ^ p.natDegree) / algebraMap K[X] (RatFunc K) p)
@@ -204,6 +207,7 @@ theorem p1MonomialAtom_eq_monicRatio_mul {p : K[X]} (hpdeg : 1 ≤ p.natDegree) 
   rw [pow_one, pow_one, map_one, hXd, one_div]
   field_simp
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem p1XInvAtom_mul_differentialCoeff_dX_mem_simplePole_placeInfty
     (hInfty : (p1PlaceInfty K).ordDifferential (dX K) = -2) :
     p1PrincipalPartAtom K (X : K[X]) 1 1 * (p1PlaceInfty K).differentialCoeff (dX K)
@@ -211,6 +215,7 @@ theorem p1XInvAtom_mul_differentialCoeff_dX_mem_simplePole_placeInfty
   p1MOneAtom_mul_differentialCoeff_mem_simplePole_placeInfty K (dX_ne_zero K) hInfty
     irreducible_X 1 (by rw [degree_one, degree_X]; decide)
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem simplePoleResidueAux_placeInfty_monomial_eq_X
     (hInfty : (p1PlaceInfty K).ordDifferential (dX K) = -2)
     {p : K[X]} (hpmon : p.Monic) (hpirr : Irreducible p)
@@ -234,6 +239,7 @@ theorem simplePoleResidueAux_placeInfty_monomial_eq_X
   rw [heq, (p1PlaceInfty K).simplePoleResidueAux_mul_of_mem hRatioMem hXmem,
     residue_placeInfty_X_pow_natDegree_div_monic_eq_one K hpmon, one_mul]
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem p1PlaceInftySimplePoleResidueEulerValueMonomial_of_X
     (hInfty : (p1PlaceInfty K).ordDifferential (dX K) = -2)
     (hX : P1PlaceInftySimplePoleResidueEulerValueX K) :
@@ -252,6 +258,8 @@ variable [CharZero K]
 variable [HasCanonicalDivisor (K := K) (F := RatFunc K)] [HasLocalResidue K (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
 
+omit [HasCanonicalDivisor (K := K) (F := RatFunc K)] [HasLocalResidue K (RatFunc K)]
+  [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem p1PrincipalPartMOneSimplePoleCancel_of_inftyX
     (hwd : OrdDifferentialWellDefined K (RatFunc K))
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0) (heq : ω₀ = dX K)

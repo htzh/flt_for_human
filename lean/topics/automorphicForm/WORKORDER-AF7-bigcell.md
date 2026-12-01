@@ -6,7 +6,7 @@ from green**; your job is to close them, gate the module, then run the dedup pas
 
 **Audience.** A fresh coding session. Method: [porting-playbook.md](../../porting-playbook.md) §3–§5
 (especially §3.8's dead-code rule, which §4 below applies); pin clone
-`/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`.
+`~/proj/fermats-last-theorem`, pinned `aa2d8b3`.
 
 **The file.** `lean/FLTForHuman/AutomorphicForm/Adelic/BigCellExpansion.lean` — **5,594 lines**, the
 pin's 5,407-line `S_` file transcribed mechanically at the pin's namespaces, 471 `private`

@@ -19,8 +19,8 @@ node of its own, still in the demand), and the re-export `solution`.
 |---|---|---:|---|
 | `ModularCurve.j_tateLaurent` | `P2M/Sol/S_ModularCurve_j_tateLaurent.lean` | 144 | ready, silo 144, lev 3 / **11** |
 
-Read [SET-MC2.md](SET-MC2.md) (§1, §3). **Pin** `/home/haitao/proj/fermats-last-theorem` at
-`aa2d8b3`; **port** `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+Read [SET-MC2.md](SET-MC2.md) (§1, §3). **Pin** `~/proj/fermats-last-theorem` at
+`aa2d8b3`; **port** `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 **Insert into** `lean/FLTForHuman/ModularCurve/Degree/FinrankAdjoinJqNModC.lean` (no new module;
 its premise module is `X1/IntegralityJqNModC`). Add to its `spec-pin:` block:

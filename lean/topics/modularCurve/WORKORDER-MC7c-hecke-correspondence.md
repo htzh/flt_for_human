@@ -19,8 +19,8 @@ eliminator directly and is option-free. Heartbeat profile recorded: at 100k hear
 
 Read [SET-MC7.md](SET-MC7.md) first — §0.3 (the 934↔868 shared block), §5 (this order's traps).
 
-**Pin**: `/home/haitao/proj/fermats-last-theorem` at `aa2d8b3`.
-**Port**: `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+**Pin**: `~/proj/fermats-last-theorem` at `aa2d8b3`.
+**Port**: `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 ## 1. What the mathematics is
 

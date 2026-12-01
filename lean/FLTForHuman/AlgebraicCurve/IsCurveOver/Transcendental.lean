@@ -43,6 +43,7 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_isCurveOver_of_transcendental_of_isSeparable.
 spec-pin: Theorems/Thm_AlgebraicCurve_isCurveOver_iff_exists_transcendental_finiteDimensional.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_isCurveOver_iff_exists_transcendental_finiteDimensional.lean   -- comparable copy
 -/
+import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
 import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
 import FLTForHuman.AlgebraicCurve.PrincipalDivisors.IsSeparable
@@ -151,6 +152,50 @@ theorem isCurveOver_iff_exists_transcendental_finiteDimensional {K : Type*} {F :
   · rintro ⟨t, htr, hfd, hsep⟩
     exact isCurveOver_of_transcendental htr hfd hsep
 
+section AlongHom
+
+variable {K F F' : Type*} [Field K] [Field F] [Field F'] [Algebra K F] [Algebra K F']
+
+/-- **`IsCurveOver` transfers along a finite `K`-algebra map.**  From
+`P2M/Sol/S_AlgebraicCurve_Pic0_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero.lean:135`,
+with the same statement and proof at
+`P2M/Sol/S_AlgebraicCurve_Pic0_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_complex.lean:95`.
+A finite `ψ : F →ₐ[K] F'` sends a transcendental generator `x` of `F` to one of
+`F'`, and `F'` is then finite over `K⟮ψ x⟯` because it
+is finite over `F`, which is finite over `K⟮x⟯`; characteristic zero supplies
+separability. -/
+theorem isCurveOver_along [CharZero K]
+    (hfg : ∃ x : F, Transcendental K x ∧
+      FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
+    (ψ : F →ₐ[K] F') (hfin : FiniteAlong K ψ) : IsCurveOver K F' := by
+  obtain ⟨x, hx, hxfin⟩ := hfg
+  letI : Algebra F F' := algebraAlong ψ
+  haveI : IsScalarTower K F F' := isScalarTower_along ψ
+  haveI : Module.Finite F F' := hfin
+  have hy : Transcendental K (ψ x) := by
+    rw [transcendental_iff_injective] at hx ⊢
+    intro p q hpq
+    apply hx
+    apply ψ.toRingHom.injective
+    simp only [Polynomial.aeval_algHom_apply] at hpq
+    exact hpq
+  letI : Algebra K⟮x⟯ F' := ((algebraMap F F').comp (algebraMap K⟮x⟯ F)).toAlgebra
+  haveI : IsScalarTower K⟮x⟯ F F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  haveI : Module.Finite K⟮x⟯ F' := Module.Finite.trans F F'
+  have hmapeq : (K⟮x⟯.map ψ : IntermediateField K F') = K⟮ψ x⟯ := by
+    rw [IntermediateField.adjoin_map, Set.image_singleton]
+  have hmap : ∀ a : K⟮x⟯, (ψ.toRingHom.comp (algebraMap K⟮x⟯ F)) a ∈ K⟮ψ x⟯ := fun a => by
+    rw [← hmapeq]
+    exact ⟨a, a.2, rfl⟩
+  letI : Algebra K⟮x⟯ K⟮ψ x⟯ :=
+    ((ψ.toRingHom.comp (algebraMap K⟮x⟯ F)).codRestrict K⟮ψ x⟯ hmap).toAlgebra
+  haveI : IsScalarTower K⟮x⟯ K⟮ψ x⟯ F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have hfd : FiniteDimensional K⟮ψ x⟯ F' := Module.Finite.of_restrictScalars_finite K⟮x⟯ K⟮ψ x⟯ F'
+  haveI := hfd
+  have hsep : Algebra.IsSeparable K⟮ψ x⟯ F' := inferInstance
+  exact AlgebraicCurve.isCurveOver_of_transcendental hy hfd hsep
+
+end AlongHom
 
 end AlgebraicCurve
 

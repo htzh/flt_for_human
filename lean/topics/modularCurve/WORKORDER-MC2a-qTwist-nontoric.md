@@ -16,8 +16,8 @@ exactly one declaration.  One forced deviation worth keeping: the statement need
 |---|---|---:|---|---|
 | `ModularCurve.qTwist_nonToricPoint_of_pow_eq_one` | `P2M/Sol/S_ModularCurve_qTwist_nonToricPoint_of_pow_eq_one.lean` | 185 | — | ready, silo 185, lev 1 / 1 |
 
-Read [SET-MC2.md](SET-MC2.md) (§1, §2, §3, §4). **Pin** `/home/haitao/proj/fermats-last-theorem`
-at `aa2d8b3`; **port** `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+Read [SET-MC2.md](SET-MC2.md) (§1, §2, §3, §4). **Pin** `~/proj/fermats-last-theorem`
+at `aa2d8b3`; **port** `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 **Insert into the migrated module** `lean/FLTForHuman/ModularCurve/TateSlots/CoefficientFormulas.lean`
 (no new module). Add to its leading `spec-pin:` block:

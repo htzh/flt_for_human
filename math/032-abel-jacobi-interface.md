@@ -387,10 +387,11 @@ holomorphic forms. Three facts.
 
 * **Riemann's relations.** `W` is a Lagrangian subspace of `(ℂ^{2g}, ⟨·,·⟩)`. It is isotropic — Riemann's
   first relation `Σ_j (B_j(ω′)A_j(ω″) − A_j(ω′)B_j(ω″)) = 0` for holomorphic `ω′, ω″`, which says
-  `⟨Ω(ω′), Ω(ω″)⟩ = 0` — and its real dimension is `2g`, half of `dim_ℝ ℂ^{2g}`, by positivity of
-  `i⟨conj Ω(ω), Ω(ω)⟩` for every nonzero holomorphic `ω`. This makes `ω ↦ Ω(ω)` injective. Hence
-  `W^⊥ = W`, and every vector symplectically orthogonal to every period vector is itself a period
-  vector.
+  `⟨Ω(ω′), Ω(ω″)⟩ = 0` — and its real dimension is `2g`, half of `dim_ℝ ℂ^{2g}`, because
+  `i⟨conj Ω(ω), Ω(ω)⟩` is nonzero for every nonzero holomorphic `ω` (of one sign, the sign being the
+  orientation convention fixed with `⟨·,·⟩`; only nonvanishing is used). This makes `ω ↦ Ω(ω)`
+  injective. Hence `W^⊥ = W`, and every vector symplectically orthogonal to every period vector is
+  itself a period vector.
 
 * **The lattice is the integral structure.** In the symplectic coordinates,
   `Λ = { ω′ ↦ ⟨w, Ω(ω′)⟩ : w ∈ ℤ^{2g} }` — the map `H₁(X,ℤ) → V*` read in a symplectic basis. So
@@ -806,10 +807,11 @@ instance of the period datum proves `(U)` here". Everything else in the demand i
 3. **The general side's new analysis is what the mouth's proof calls beyond the ported algebra.** The
    charted-space mouth
    [`exists_addEquiv_quotient_submodule_of_chartedSpace_complex`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_Pic0_exists_addEquiv_quotient_submodule_of_chartedSpace_complex.lean)
-   itself has only curve, chart and canonical-divisor hypotheses. Its proof calls seven principal rows:
+   itself has only curve, chart and canonical-divisor hypotheses. Its proof calls six pin rows:
    discreteness and real span, forward and converse Abel, surjectivity, and the two ported algebraic
-   inputs `dim H⁰(Ω¹) = g` and essential finite type. The first four are items 2–5 of §5.5; items 1 and
-   6 are used inside their proofs and in `(C)`, rather than appearing as premises of the mouth.
+   inputs `dim H⁰(Ω¹) = g` and essential finite type (plus a local `ℤ`-lattice freeness/rank step). The
+   first four are items 2–5 of §5.5; items 1 and 6 are used inside their proofs and in `(C)`, rather
+   than appearing as premises of the mouth.
 4. **The two Abel theorems are one schema — for the converse.** The modular engine is a third-kind
    construction on `ℍ` with a multiplier; the general engine is a third-kind construction on `X` with
    normalized periods. Read the proof ideas of the two converse statements: the same three steps. Forward
@@ -830,8 +832,9 @@ instance of the period datum proves `(U)` here". Everything else in the demand i
    single abstract theorem with both instantiations; if the arguments differ, §4.4 and §6.4 must be
    revised.
 
-8. **The mouth's four clauses are one statement.** Read the mouth's premise list: one divisor-level Hecke
-   compatibility, one conjugation `J`-law, and the four stability hypotheses. The `T_ℓ` and `U_q` clauses
+8. **The mouth's four clauses are one statement.** Read the mouth's signature — its Hecke-input bundle
+   and four stability hypotheses — together with the two pin lemmas its proof imports: the divisor-level
+   Hecke compatibility and the conjugation `J`-law. The `T_ℓ` and `U_q` clauses
    are §5.4 at the Hecke correspondences, and the diamond and conjugation clauses are §5.4 at the diamond
    correspondence and at the Galois action of conjugation (the anti-linear case, its operator on `V` being
    `f ↦ conj(f ∘ J)`), whose transpose statement is the `J`-law. With §2.1 the four stabilities follow, so a

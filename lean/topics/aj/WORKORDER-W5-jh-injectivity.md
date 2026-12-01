@@ -2,7 +2,7 @@
 
 Execution order for [PLAN-W5-jh-injectivity.md](PLAN-W5-jh-injectivity.md), whose §1–§6 are the
 specification: this file fixes ownership, the pin references, the order, and the discipline. Pin
-`anthropics/fermats-last-theorem@aa2d8b34`, local clone `/home/haitao/proj/fermats-last-theorem`; port
+`anthropics/fermats-last-theorem@aa2d8b34`, local clone `~/proj/fermats-last-theorem`; port
 mathlib `v4.34.0` (the port's `.lake` mathlib). Parent
 [../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §1, §9.2, §12.1 chain 3.
 

@@ -20,8 +20,8 @@ new block cut out), and the insertion adds :491/:547/:556; `lake build` at the l
 | `ModularCurve.isSeparable_adjoin_qExpFunctionFieldC_gamma1` | `P2M/Sol/S_ModularCurve_isSeparable_adjoin_qExpFunctionFieldC_gamma1.lean` | 363 | ready, silo 363, lev 2 / 4 | insert `X1/FunctionFieldIsAlgClosed.lean` |
 | `ModularCurve.hasCanonicalDivisor_x1FunctionFieldBar` | `P2M/Sol/S_ModularCurve_hasCanonicalDivisor_x1FunctionFieldBar.lean` | 22 | ready, silo 22 | insert **migrated** `X1/Structure.lean` |
 
-Read [SET-MC3.md](SET-MC3.md) (§1, §2, §3). **Pin** `/home/haitao/proj/fermats-last-theorem` at
-`aa2d8b3`; **port** `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+Read [SET-MC3.md](SET-MC3.md) (§1, §2, §3). **Pin** `~/proj/fermats-last-theorem` at
+`aa2d8b3`; **port** `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 Two insertions, two wires (each module gains its wrapper + `S_` line):
 

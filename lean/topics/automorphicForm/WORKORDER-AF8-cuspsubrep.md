@@ -6,7 +6,7 @@ manager's landed state and it supersedes SET-AF8's Appendix B count.**
 
 **Audience.** A fresh coding session. Wire: the per-module protocol — the module carries its own
 `spec-pin:` header, `spec/check_port.py` owns its statements, no in-source per-declaration marker.
-Pin clone `/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
+Pin clone `~/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
 
 **The row.** `AutomorphicForm.rightConv_rightTranslate_mem_of_isCuspSubrep`, 3,833 silo, **757 net**
 pin lines. Of its 224 declarations, **198 are byte-identical and public in the port**, 1 matches by

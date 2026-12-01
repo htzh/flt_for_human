@@ -142,7 +142,7 @@ import mathlib only, have **124 and 197 pin consumers**, no blockers, and mathli
 cd tools/deps
 python3 frontier.py --top 0 --json --list --include-leaves > /tmp/fr.json
 python3 frontier.py --ds  --top 0 --json --list --include-leaves > /tmp/ds.json
-cd /home/haitao/proj/fermats-last-theorem
+cd ~/proj/fermats-last-theorem
 rg -l --pcre2 '^import\s+(Definitions|Theorems)\.' P2M/Sol/     # dirty set
 rg -l --pcre2 '^import\s+P2M(?!\.Util)' P2M/Sol/                # dirty set, P2M
 ```

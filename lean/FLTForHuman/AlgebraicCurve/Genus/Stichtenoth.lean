@@ -358,7 +358,11 @@ private theorem exists_forall_mem_lSpace_nsmul_poleDivisor {n : ℕ} (u : Fin n 
 
 end TranscendenceTower
 
-variable [FiniteDimensional E F] [Algebra.IsSeparable E F] [HasPrincipalDivisors K F]
+variable [FiniteDimensional E F] [Algebra.IsSeparable E F]
+
+section
+
+variable [HasPrincipalDivisors K F]
 
 def IntegralBasisInLSpace.ofRegularOutside (T : TranscendenceTower K E F)
     (u : Fin (Module.finrank E F) → F) (hu_indep : LinearIndependent E u)
@@ -420,6 +424,8 @@ theorem hasPoleDivisorPackage_of_hasIntegralBasisRegularOutside
   hasPoleDivisorPackage_of_hasIntegralBasisInLSpace T
     (hasIntegralBasisInLSpace_of_regularOutside T h)
 
+end
+
 theorem indexOfSpecialtyFinite_of_transcendenceTower [IsCurveOver K F] [Nonempty (Place K F)]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     (T : TranscendenceTower K E F) (IB : IntegralBasisInLSpace T) :
@@ -433,6 +439,10 @@ theorem stichtenothGenusExists_of_transcendenceTower [IsCurveOver K F] [Nonempty
     StichtenothGenusExists K F :=
   stichtenothGenusExists_of_poleDivisorPackage
     (PoleDivisorPackage.ofTranscendenceTower T IB)
+
+section
+
+variable [HasPrincipalDivisors K F]
 
 theorem gate_ofTranscendenceTower_n_eq (T : TranscendenceTower K E F)
     (IB : IntegralBasisInLSpace T) :
@@ -454,6 +464,8 @@ theorem gate_degree_pullback_single_of_deg_eq (v : Place K E) (d : ℕ) (hd : v.
     Divisor.degree (Divisor.pullback F (Finsupp.single v (1 : ℤ)))
       = (Module.finrank E F : ℤ) * d := by
   rw [Divisor.degree_pullback, Divisor.degree_single, hd]; ring
+
+end
 
 theorem gate_stichtenothGenus_le_of_transcendenceTower [IsCurveOver K F]
     [Nonempty (Place K F)] [FiniteDimensional K (LSpace (0 : Divisor K F))]
@@ -596,6 +608,8 @@ theorem hasPoleDivisorPackage_of_isFractionRing
   hasPoleDivisorPackage_of_hasIntegralBasisRegularOutside T
     (hasIntegralBasisRegularOutside_of_isFractionRing T hA)
 
+omit [HasPrincipalDivisors K F] in
+
 theorem stichtenothGenusExists_of_isFractionRing [IsCurveOver K F] [Nonempty (Place K F)]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     {A : Type*} [CommRing A] [IsDomain A] [Algebra A E] [IsFractionRing A E]
@@ -610,6 +624,8 @@ theorem hasPoleDivisorPackage_of_hasRegularFractionSubring
     HasPoleDivisorPackage K F :=
   hasPoleDivisorPackage_of_hasIntegralBasisRegularOutside T
     (hasIntegralBasisRegularOutside_of_hasRegularFractionSubring T h)
+
+omit [HasPrincipalDivisors K F] in
 
 theorem stichtenothGenusExists_of_hasRegularFractionSubring [IsCurveOver K F]
     [Nonempty (Place K F)] [FiniteDimensional K (LSpace (0 : Divisor K F))]
@@ -655,6 +671,8 @@ theorem hasIntegralBasisRegularOutside_of_adjoin_x_isFractionRing
     HasIntegralBasisRegularOutside K E F T :=
   hasIntegralBasisRegularOutside_of_hasRegularFractionSubring T
     (hasRegularFractionSubring_of_adjoin_x_isFractionRing T hfrac)
+
+omit [HasPrincipalDivisors K F] in
 
 theorem stichtenothGenusExists_of_adjoin_x_isFractionRing [IsCurveOver K F]
     [Nonempty (Place K F)] [FiniteDimensional K (LSpace (0 : Divisor K F))]
@@ -862,10 +880,14 @@ theorem hasPoleDivisorPackage_of_ratFunc_tower :
 variable [IsCurveOver K F] [Nonempty (Place K F)]
   [FiniteDimensional K (LSpace (0 : Divisor K F))]
 
+omit [HasPrincipalDivisors K F] in
+
 theorem stichtenothGenusExists_of_ratFunc_tower :
     StichtenothGenusExists K F :=
   stichtenothGenusExists_of_adjoin_x_isFractionRing
     (transcendenceTower K F) (isFractionRing_adjoin_X K)
+
+omit [HasPrincipalDivisors K F] in
 
 theorem indexOfSpecialtyFinite_of_ratFunc_tower :
     IndexOfSpecialtyFinite K F :=

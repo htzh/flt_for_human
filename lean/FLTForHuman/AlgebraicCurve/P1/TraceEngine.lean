@@ -58,6 +58,8 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] [∀ v : Place K (RatFunc K), v.DCoordGenerates]
+  [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem p1FinitePlaceCanonicalResidueAtomMGeTwoTraceHigherDeg_of_higherDeg
     (h : P1FinitePlaceCanonicalResidueAtomMGeTwoHigherDeg K) :
     P1FinitePlaceCanonicalResidueAtomMGeTwoTraceHigherDeg K :=
@@ -130,12 +132,14 @@ section EulerGeneral
 variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [CharZero K] {p : K[X]} [Fact (Irreducible p)]
 
+omit [DecidableEq (RatFunc K)] [CharZero K] in
 theorem aeval_root_eq_sum_range {c : K[X]} {d : ℕ} (hd : c.natDegree < d) :
     (aeval (AdjoinRoot.root p) c : AdjoinRoot p)
       = ∑ k ∈ Finset.range d, c.coeff k • AdjoinRoot.root p ^ k := by
   rw [aeval_def, eval₂_eq_sum_range' (algebraMap K (AdjoinRoot p)) hd]
   exact Finset.sum_congr rfl fun k _ => (Algebra.smul_def _ _).symm
 
+omit [DecidableEq (RatFunc K)] in
 theorem trace_adjoinRoot_mk_div_mk_derivative_of_degree_lt (hpmon : p.Monic)
     {c : K[X]} (hdeg : c.degree < p.degree) :
     Algebra.trace K (AdjoinRoot p)
@@ -183,6 +187,7 @@ def finitePlaceResidueFieldAlgEquivAdjoinRoot :
     AdjoinRoot p ≃ₐ[K] (finitePlace K hpirr).ResidueField :=
   residueFieldEquivOfHeightOneSpectrum K (heightOneSpectrumOfIrreducible K hpirr)
 
+omit [DecidableEq (RatFunc K)] in
 theorem finitePlaceResidueFieldAlgEquivAdjoinRoot_mk (q : K[X]) :
     finitePlaceResidueFieldAlgEquivAdjoinRoot K hpirr (AdjoinRoot.mk p q)
       = IsLocalRing.residue _ ⟨algebraMap K[X] (RatFunc K) q,
@@ -198,6 +203,7 @@ variable {p : K[X]} (hpirr : Irreducible p)
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] in
 theorem trace_finitePlace_residueField_eq_trace_adjoinRoot
     (y : (finitePlace K hpirr).ResidueField) :
     Algebra.trace K (finitePlace K hpirr).ResidueField y
@@ -244,6 +250,8 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates]
 
 open RationalFunctionField
 
+omit [HasLocalResidue K (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)]
+  [∀ v : Place K (RatFunc K), v.DCoordGenerates] [DecidableEq (RatFunc K)] in
 theorem trace_finitePlace_simplePoleResidue_of_adjoinRootValue
     (hbridge : P1FinitePlaceSimplePoleResidueAdjoinRootValue K)
     {p c : K[X]} (hpmon : p.Monic) (hpirr : Irreducible p) (hdeg : c.degree < p.degree)
@@ -268,6 +276,8 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [Nontrivial Ω[(RatFunc K)⁄K]] [HasLocalResidue K (RatFunc K)]
+  [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ v : Place K (RatFunc K), v.DCoordGenerates] in
 theorem p1PrincipalPartMOneSimplePoleCancel_of_eulerBridge
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0) (heq : ω₀ = dX K)
     (hfin : P1FinitePlaceSimplePoleResidueAdjoinRootValue K)
@@ -335,6 +345,7 @@ variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] in
 theorem denom_notMem_of_mem_ofHeightOneSpectrum (w : HeightOneSpectrum K[X]) {f : RatFunc K}
     (hf : f ∈ (Place.ofHeightOneSpectrum (K := K) (F := RatFunc K) w).toValuationSubring) :
     f.denom ∉ w.asIdeal := by
@@ -372,11 +383,13 @@ private theorem differentialCoeff_add' (v : Place K (RatFunc K)) (ω₁ ω₂ : 
   v.differentialCoeff_unique
     (by rw [add_smul, v.differentialCoeff_smul_dCoord, v.differentialCoeff_smul_dCoord])
 
+omit [DecidableEq (RatFunc K)] in
 theorem differentialCoeff_D_algebraMap_polynomial (v : Place K (RatFunc K)) (q : K[X]) :
     v.differentialCoeff (D K (RatFunc K) (algebraMap K[X] (RatFunc K) q))
       = algebraMap K[X] (RatFunc K) q.derivative * v.differentialCoeff (dX K) := by
   rw [D_algebraMap_polynomial K q, v.differentialCoeff_smul]
 
+omit [DecidableEq (RatFunc K)] in
 theorem differentialCoeff_D_mem_finitePlace [CharZero K] {p : K[X]} (hpirr : Irreducible p)
     {f : RatFunc K} (hf : f ∈ (finitePlace K hpirr).toValuationSubring) :
     (finitePlace K hpirr).differentialCoeff (D K (RatFunc K) f)
@@ -419,6 +432,8 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField KaehlerDifferential
 
+omit [DecidableEq (RatFunc K)] [CharZero K] [∀ v : Place K (RatFunc K), v.DCoordGenerates]
+  [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem uniformizer_div_mem_finitePlace {p : K[X]} (hpirr : Irreducible p) :
     (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
       ∈ (finitePlace K hpirr).toValuationSubring := by
@@ -430,6 +445,7 @@ theorem uniformizer_div_mem_finitePlace {p : K[X]} (hpirr : Irreducible p) :
     v.ord_uniformizer, ord_finitePlace_self K hpirr]
   omega
 
+omit [DecidableEq (RatFunc K)] in
 theorem one_sub_uniformizer_div_mul_differentialCoeff_D
     {p : K[X]} (hpirr : Irreducible p) :
     (1 : RatFunc K) - (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
@@ -464,6 +480,7 @@ theorem one_sub_uniformizer_div_mul_differentialCoeff_D
       v.differentialCoeff_smul, v.differentialCoeff_smul]
   linear_combination h1
 
+omit [DecidableEq (RatFunc K)] in
 theorem uniformizer_div_mul_differentialCoeff_D_mem_finitePlace
     {p : K[X]} (hpirr : Irreducible p) :
     (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
@@ -480,6 +497,7 @@ theorem uniformizer_div_mul_differentialCoeff_D_mem_finitePlace
       (ord_differentialCoeff_dX_ofHeightOneSpectrum hpirr
         (heightOneSpectrumOfIrreducible_asIdeal K hpirr) hpirr.separable).ge)
 
+omit [DecidableEq (RatFunc K)] in
 theorem residue_uniformizer_div_mul_differentialCoeff_D_eq_one
     {p : K[X]} (hpirr : Irreducible p) :
     IsLocalRing.residue _ ⟨_, uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩
@@ -532,6 +550,9 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField KaehlerDifferential
 
+omit [DecidableEq (RatFunc K)] [HasLocalResidue K (RatFunc K)]
+  [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ v : Place K (RatFunc K), v.DCoordGenerates]
+  [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem residue_algebraMap_derivative_ne_zero {p : K[X]} (hpirr : Irreducible p) :
     IsLocalRing.residue _ ⟨algebraMap K[X] (RatFunc K) p.derivative,
         algebraMap_mem_ofHeightOneSpectrum K _ p.derivative⟩
@@ -545,6 +566,8 @@ theorem residue_algebraMap_derivative_ne_zero {p : K[X]} (hpirr : Irreducible p)
     heightOneSpectrumOfIrreducible_asIdeal K hpirr, Ideal.mem_span_singleton] at hlt'
   exact hpirr.not_isUnit (hpirr.separable.isUnit_of_dvd' dvd_rfl hlt')
 
+omit [HasLocalResidue K (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)]
+  [DecidableEq (RatFunc K)] in
 theorem simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
     {p c : K[X]} (hpirr : Irreducible p)
     (hfmem : p1PrincipalPartAtom K p c 1 * (finitePlace K hpirr).differentialCoeff (dX K)
@@ -603,6 +626,8 @@ theorem simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
     _ = IsLocalRing.residue _ ⟨_, algebraMap_mem_ofHeightOneSpectrum K _ c⟩ := by
         rw [residue_uniformizer_div_mul_differentialCoeff_D_eq_one K hpirr, mul_one]
 
+omit [HasLocalResidue K (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)]
+  [DecidableEq (RatFunc K)] in
 theorem p1FinitePlaceSimplePoleResidueAdjoinRootValue_dX :
     P1FinitePlaceSimplePoleResidueAdjoinRootValue K := by
   intro p c _ hpirr _
@@ -623,6 +648,8 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [HasCanonicalDivisor (K := K) (F := RatFunc K)] [HasLocalResidue K (RatFunc K)]
+  [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem p1PrincipalPartMOneSimplePoleCancel_of_inftyBridge
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0) (heq : ω₀ = dX K)
     (hinf : P1PlaceInftySimplePoleResidueEulerValue K) :
@@ -740,6 +767,8 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] [∀ v : Place K (RatFunc K), v.DCoordGenerates]
+  [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem p1PrincipalPartAtom_add_mul_differentialCoeff (p c₁ c₂ : K[X]) (m : ℕ)
     (v : Place K (RatFunc K)) (ω : Ω[(RatFunc K)⁄K]) :
     p1PrincipalPartAtom K p (c₁ + c₂) m * v.differentialCoeff ω
@@ -752,6 +781,8 @@ theorem p1PrincipalPartAtom_add_mul_differentialCoeff (p c₁ c₂ : K[X]) (m : 
         * v.differentialCoeff ω
   rw [map_add]; ring
 
+omit [DecidableEq (RatFunc K)] [∀ v : Place K (RatFunc K), v.DCoordGenerates]
+  [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem p1PrincipalPartAtom_C_mul_mul_differentialCoeff (p c : K[X]) (a : K) (m : ℕ)
     (v : Place K (RatFunc K)) (ω : Ω[(RatFunc K)⁄K]) :
     p1PrincipalPartAtom K p (C a * c) m * v.differentialCoeff ω
@@ -764,6 +795,7 @@ theorem p1PrincipalPartAtom_C_mul_mul_differentialCoeff (p c : K[X]) (a : K) (m 
     Algebra.smul_def]
   ring
 
+omit [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem trace_placeInfty_simplePoleResidueAux_mOne_add
     {p c₁ c₂ : K[X]} {ω : Ω[(RatFunc K)⁄K]}
     (h1 : p1PrincipalPartAtom K p c₁ 1 * (p1PlaceInfty K).differentialCoeff ω
@@ -783,6 +815,7 @@ theorem trace_placeInfty_simplePoleResidueAux_mOne_add
     Subtype.ext (p1PrincipalPartAtom_add_mul_differentialCoeff K p c₁ c₂ 1 _ ω)
   rw [heq, map_add, map_add]
 
+omit [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem trace_placeInfty_simplePoleResidueAux_mOne_C_mul
     {p c : K[X]} {a : K} {ω : Ω[(RatFunc K)⁄K]}
     (hc : p1PrincipalPartAtom K p c 1 * (p1PlaceInfty K).differentialCoeff ω
@@ -883,6 +916,8 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [HasCanonicalDivisor (K := K) (F := RatFunc K)] [HasLocalResidue K (RatFunc K)]
+  [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem p1PrincipalPartMOneSimplePoleCancel_of_inftyMonomial
     (hwd : OrdDifferentialWellDefined K (RatFunc K))
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0) (heq : ω₀ = dX K)

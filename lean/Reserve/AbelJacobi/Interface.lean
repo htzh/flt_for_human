@@ -47,7 +47,6 @@ drops by up to five on the 53-row reading, so those counts are quoted on the 58-
 import Reserve.AbelJacobi.Uniformization
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -248,10 +247,13 @@ end Fibre
 /-! ## 5. The dissection: the pruned subject's own route
 
 Stokes, residues, jump formulas and the combinatorics of a radial cell decomposition. None
-of this has a counterpart statement in the uniform vocabulary, and the port's plan does not
-reproduce it: it proves the third-kind existence and the normalization directly. The rows
-that cite these obligations are then re-proved, not ported — which is the decision, and the
-one item of this ledger that is a theory rather than a lemma.
+of this has a counterpart *statement* in the uniform vocabulary, and the port's plan does not
+restate it. Its content is not avoided: the normalization's proof needs a symplectic cut of
+the surface and Stokes on it (the replacement recorded in §6), and the third-kind
+construction needs the surface residue theorem. So the development below is owed at proof
+level even though none of its statements is. The rows that cite these obligations are
+re-proved, not ported — which is the decision, and the one item of this ledger that is a
+theory rather than a lemma.
 -/
 
 /-- `CellDissection.exists_int_pathIntegral_eq_sum_periods_add_sum_residues` (3,374, 21
@@ -279,7 +281,8 @@ the polygon word, the Euler count. These are the deepest steps of the pin's own 
 integral's calculus and to the reciprocity; nothing above them in the cut cone needs their
 *statements*, which is why the calculus and the third-kind construction are re-proved
 (`Uniformization.lean`) rather than ported. (The dissection's own existence,
-`exists_pairedCellFamily`, is not in the cut cone and is not owed: see §10.) -/
+`exists_pairedCellFamily`, is not in the cut cone and is not owed as a statement: see §10; a
+cut system — any, not this particular cell family — is what §6's replacement needs.) -/
 def pin_cellDissection_combinatorics_disposition : Disposition := .route
 
 /-! ## 6. The reciprocity
@@ -291,7 +294,17 @@ Riemann's bilinear relation, in the pin's dissection language.
 `exists_loops_pathIntegral_reciprocity` (356, 26 rows): the reciprocity law for loop
 periods. The uniform vocabulary states its one consequence — the normalization
 `exists_regular_sub_period_mem_two_pi_I_mul` — and not the law itself, because that needs
-the symplectic basis of `H₁`, which the vocabulary does not carry (`math/032` §3.11). -/
+the symplectic basis of `H₁`, which the vocabulary does not carry (`math/032` §3.11).
+The consequence's proof does need the law's content. That content is stated separately, in the
+B-side module `Reserve/AbelJacobi/Normalization.lean`, as `RiemannFrameData P₀ S`: `2g` loops
+avoiding `S` and `P₀`, first-kind generation, third-kind generation with the `2πi` residue
+correction, isotropy, and the bilinear relation at `P₀` up to a period. Its existence is the
+missing analysis; its supply is three developments, none of them in the port: path-connectedness
+of the compact surface off a finite set (the hypotheses give connectedness only, and not one
+loop is derivable today), a symplectic basis of `H₁`, and Stokes on the cut surface. The two
+facts the interface does not assume are theorems of that module, not data: lattice membership by
+span induction from first-kind generation (not by finite generation, which is circular with
+converse Abel), and spanning of the dual from generation and the `.stated` real-span row. -/
 def pin_reciprocity_disposition : Disposition := .route
 
 /-! ## 7. The mouth -/
@@ -355,15 +368,16 @@ section Faithfulness
 
 /-- `Pic0.freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_complex`
 (323, 7 rows): cotangent faithfulness at `ℂ`, the complex twin of the pin's general row.
-The hypotheses are the pin row's: `IsCurveOver` and a transcendental generator, with *no*
-surface structure — the complex twin derives it. `Uniformization.lean`: `(C)`, which is at
-an arbitrary closed field of characteristic `0` and so is stronger. -/
+The hypotheses are the pin row's: `HasPrincipalDivisors` on the targets, `IsCurveOver` and a
+transcendental generator on `F`, with *no* surface structure — the complex twin derives it.
+`Uniformization.lean`: `(C)`, which is at an arbitrary closed field of characteristic `0` and
+so is stronger. -/
 theorem pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_complex
     (F : Type*) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     {ι : Type*} {F' : ι → Type*} [∀ i, Field (F' i)] [∀ i, Algebra ℂ (F' i)]
-    [∀ i, IsCurveOver ℂ (F' i)]
+    [∀ i, HasPrincipalDivisors ℂ (F' i)]
     (C : ∀ i, Correspondence ℂ F (F' i)) (p : FreeAlgebra ℤ ι)
     (h : correspondenceActionFirstKind hfg C p = 0) : correspondenceActionPic0 C p = 0 := sorry
 

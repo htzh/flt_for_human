@@ -22,8 +22,8 @@ deleted — `grep -rn GaussQExp lean/FLTForHuman lean/spec` is empty.
 Read [SET-MC7.md](SET-MC7.md) first — §2 (the landed definition wave), §3 (the byte-identical
 engine, and the no-facade rule), §5 (this order's traps).
 
-**Pin**: `/home/haitao/proj/fermats-last-theorem` at `aa2d8b3`.
-**Port**: `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+**Pin**: `~/proj/fermats-last-theorem` at `aa2d8b3`.
+**Port**: `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 ## 1. What the mathematics is
 

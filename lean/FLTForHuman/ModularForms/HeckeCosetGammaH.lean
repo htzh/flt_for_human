@@ -230,7 +230,7 @@ private def translEquiv {q : ℕ} [NeZero q] (hqM : q ∣ M) :
         show (((transl M H (-(((jz.val : ℕ) : ℤ))) : ↥(GammaH M H))) : SL(2, ℤ))⁻¹ =
           ((transl M H (((jz.val : ℕ) : ℤ)) : ↥(GammaH M H)) : SL(2, ℤ)) from transl_neg_inv M H _,
         mem_Gamma0Upper_iff_dvd, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
-      simp only [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_transl,
+      simp only [Matrix.SpecialLinearGroup.coe_mul, coe_transl,
         ModularGroup.coe_T_zpow, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.mul_apply, Fin.sum_univ_two]
       push_cast
@@ -322,6 +322,7 @@ private def onePointRep (B : BezoutPair (ℓ : ℤ) (M : ℤ)) :
     OnePoint (ZMod ℓ) → ↥(GammaH M H) :=
   fun o => Option.elim o (gammaInf M H ℓ B) fun x => transl M H (-(((x.val : ℕ) : ℤ)))
 
+omit [Fact ℓ.Prime] in
 /-- The `(0,1)` entry of `gammaInf⁻¹ · X`. -/
 private theorem entry_gammaInf_inv_mul (B : BezoutPair (ℓ : ℤ) (M : ℤ)) (X : SL(2, ℤ)) :
     ((((gammaInf M H ℓ B : ↥(GammaH M H)) : SL(2, ℤ))⁻¹ * X : SL(2, ℤ))) 0 1 =
@@ -411,6 +412,7 @@ private def onePointEquiv (B : BezoutPair (ℓ : ℤ) (M : ℤ)) :
         rw [ZMod.natCast_val, ZMod.cast_id', id, hjz]
         rw [mul_assoc, inv_mul_cancel₀ hd, mul_one, add_neg_cancel])
 
+omit [Fact ℓ.Prime] in
 /-- The pin's `ρ` and the Bézout matrix differ by a level element: the hypothesis `hρ` read in
 `Γ_H(M)`. -/
 private theorem mul_rhoInf_inv_mem_GammaH (B : BezoutPair (ℓ : ℤ) (M : ℤ)) {ρ : Gamma0 M}
@@ -489,6 +491,7 @@ theorem sum_beta_eq_heckeU_add [Fintype (↥(GammaH M H) ⧸ GammaHUpper M H ℓ
         (f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ ((rhoInf M ℓ B : Gamma0 M) : SL(2, ℤ)) :
           GL (Fin 2) ℝ) * ModularForm.heckeDiagMatrix ℓ)) := add_comm _ _
 
+omit [Fact ℓ.Prime] in
 /-- **The pin's `ρ` names the `∞` coset.** `ρ 1 1 ≡ ℓ (mod M)` makes `ρ · diag ℓ` agree with
 `ρ_∞ · diag ℓ` on a `Γ_H(M)`-invariant `f`: the two differ by `ρ · ρ_∞⁻¹ ∈ Γ_H(M)`. -/
 theorem slash_rhoInf_diag (B : BezoutPair (ℓ : ℤ) (M : ℤ)) {ρ : Gamma0 M}

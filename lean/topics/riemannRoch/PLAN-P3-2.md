@@ -186,7 +186,7 @@ import json, os, re
 d=json.load(open('build/pf_core_advise.json'))
 pin=os.path.expanduser('~/proj/fermats-last-theorem')
 DECL=re.compile(r"^(?:(?:private|noncomputable|protected|scoped)\s+)*(?:def|theorem|lemma|abbrev|structure|instance)\s+([\w.'ₐ]+)", re.M)
-big=[t for t in (x.replace('/home/haitao/proj/fermats-last-theorem/','') for x in d['targets'])
+big=[t for t in (x.replace(pin + '/','') for x in d['targets'])
      if 'P2M/Sol/S_' in t and any(k in t for k in
      ('placeInfty_X_pow_eq_zero','finitePlace_add','finitePlace_div_pow','residueTheorem_ratFunc_of_perfectField'))]
 u={}

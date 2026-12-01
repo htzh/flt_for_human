@@ -338,7 +338,7 @@ theorem CanonicalLocalResidueDataK.res_differentialCoeff_D_mul_pow_inv_of_surj [
       v.differentialCoeff (KaehlerDifferential.D K F h) ∈ v.toValuationSubring)
     (R : v.CanonicalLocalResidueDataK) (π' : F) {n : ℕ} (hn : 1 ≤ n) :
     R.res (v.differentialCoeff (KaehlerDifferential.D K F π') * ((π') ^ (n + 1))⁻¹) = 0 := by
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
 
   have hres : R.res (v.differentialCoeff (KaehlerDifferential.D K F (((π') ^ (m + 1))⁻¹))) = 0 :=

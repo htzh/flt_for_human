@@ -28,7 +28,7 @@ and its two appendices are your shopping list.
 
 **Audience.** A fresh coding session. Method: [porting-playbook.md](../../porting-playbook.md) §3–§5;
 wire: the per-module protocol — a `spec-pin:` header, `spec/check_port.py`, no in-source
-per-declaration marker. Pin clone `/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`.
+per-declaration marker. Pin clone `~/proj/fermats-last-theorem`, pinned `aa2d8b3`.
 
 **Two new files, two public headlines, 2,494 raw pin lines, ≈1,450 lines to write** (the other 491 per
 file is imported — §2). **R2 is R1 by substitution**, so write R1 completely first, then transcribe R2

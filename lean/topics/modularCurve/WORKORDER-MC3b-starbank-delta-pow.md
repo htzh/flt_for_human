@@ -20,8 +20,8 @@ correct wire.
 |---|---|---:|---|---|
 | `ModularCurve.StarBank.delta_pow_ne` | `P2M/Sol/S_ModularCurve_StarBank_delta_pow_ne.lean` | 254 | ready, silo 254, lev 1 / 1 | insert `ModularPolynomialStarBank.lean` |
 
-Read [SET-MC3.md](SET-MC3.md) (§2, §3). **Pin** `/home/haitao/proj/fermats-last-theorem` at
-`aa2d8b3`; **port** `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+Read [SET-MC3.md](SET-MC3.md) (§2, §3). **Pin** `~/proj/fermats-last-theorem` at
+`aa2d8b3`; **port** `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 **Insert into** `lean/FLTForHuman/ModularCurve/ModularPolynomialStarBank.lean` (no new module),
 which gains **one import**, `FLTForHuman.ModularCurve.Defs.QExpandCharP` (the CL4 node's module;

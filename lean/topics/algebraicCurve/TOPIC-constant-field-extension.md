@@ -557,10 +557,10 @@ python3 port_plan.py --json build/algcurve_linindep_advise.json
 # 6. the pin-side sharing scan (17/21 in the twin, 4 of those in the genus file)
 #    and the cluster's distinct-statement count (the expected checker delta, §10)
 python3 - <<'EOF'
-import importlib.util, sys
+import importlib.util, os, sys
 spec = importlib.util.spec_from_file_location("ck", "../../lean/spec/old_check_stmts.py")
 ck = importlib.util.module_from_spec(spec); sys.modules["ck"] = ck; spec.loader.exec_module(ck)
-PIN = "/home/haitao/proj/fermats-last-theorem/"
+PIN = os.path.expanduser("~/proj/fermats-last-theorem/")
 A = PIN + "P2M/Sol/S_AlgebraicCurve_linearIndependent_of_constantFieldExtension_of_isAlgClosed.lean"
 B = PIN + "P2M/Sol/S_AlgebraicCurve_linearIndependent_of_constantFieldExtension.lean"
 C = PIN + "P2M/Sol/S_AlgebraicCurve_genus_eq_of_constantFieldExtension_of_isAlgClosed.lean"

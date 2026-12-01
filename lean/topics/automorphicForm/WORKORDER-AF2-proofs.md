@@ -57,7 +57,7 @@ A consumer probe already exercises the gate and must stay green:
 ## 2. Scope — two modules, seven headlines
 
 Statements are the `Theorems/` **wrappers** verbatim; proofs are the `S_` files' `solution` block.
-Pin clone: `/home/haitao/proj/fermats-last-theorem` (pinned `aa2d8b3`).
+Pin clone: `~/proj/fermats-last-theorem` (pinned `aa2d8b3`).
 
 ### Module 1 — M1, the compact factors (five rows)
 

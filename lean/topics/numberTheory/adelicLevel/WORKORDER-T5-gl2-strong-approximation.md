@@ -83,7 +83,7 @@ façade docstring).
 
 Pin line numbers refer to
 `P2M/Sol/S_NumberField_AdelicLevel_exists_globalPoints_mul_mem_finiteIntegralGL2_rat.lean`
-(read it read-only at `/home/haitao/proj/fermats-last-theorem/P2M/Sol/`; raw URL
+(read it read-only at `~/proj/fermats-last-theorem/P2M/Sol/`; raw URL
 `https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/P2M/Sol/S_NumberField_AdelicLevel_exists_globalPoints_mul_mem_finiteIntegralGL2_rat.lean`).
 
 **Module 1 — `Elementary` (21–128).** `section ElementaryMatrices`,

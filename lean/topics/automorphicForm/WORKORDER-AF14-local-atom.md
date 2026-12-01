@@ -7,7 +7,7 @@ manager's landed layer, the traps and the gates.
 
 **Audience.** A fresh coding session. Wire: each target module carries its own `spec-pin:` header and
 `spec/check_port.py` owns its public statements. **No per-declaration markers.** Pin clone
-`/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
+`~/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib `v4.34.0`.
 
 **The size.** 8 rows, 1,578 silo, **1,403 lines in 78 declarations to write** (1,393 net by
 `port_plan`), in **two modules**: 627 lines / 31 declarations in order A, 776 / 47 in order B.

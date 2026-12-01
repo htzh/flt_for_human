@@ -21,8 +21,8 @@ no `omit`, no option, no suppression.
 | `ModularCurve.exists_gamma1_isIntegralQExp_fourier_and_toricPoint_eq_sum` | `P2M/Sol/S_ModularCurve_exists_gamma1_isIntegralQExp_fourier_and_toricPoint_eq_sum.lean` | 637 | 90 | ready, silo 637, lev 2 / 2 |
 | `ModularCurve.exists_smul_eq_of_E4_cube_div_discriminant_eq` | `P2M/Sol/S_ModularCurve_exists_smul_eq_of_E4_cube_div_discriminant_eq.lean` | 254 | — | ready, silo 254, lev 1 / 2 |
 
-Read [SET-MC2.md](SET-MC2.md) (§0, §1, §3). **Pin** `/home/haitao/proj/fermats-last-theorem` at
-`aa2d8b3`; **port** `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+Read [SET-MC2.md](SET-MC2.md) (§0, §1, §3). **Pin** `~/proj/fermats-last-theorem` at
+`aa2d8b3`; **port** `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 **New module** `lean/FLTForHuman/ModularCurve/TateSlots/Invariants.lean`, which imports
 `FLTForHuman.Elliptic.PeriodPair.InvariantsTorsion` and whatever else the two proofs need

@@ -9,7 +9,7 @@ the manager's landed layer, the traps and the gates.
 `spec/check_port.py` owns its statements. **There are no per-declaration markers** (policy of
 2026-11-02): a module's tracking is its `spec-pin:` lines, nothing else, and the grandfathered
 `-- pin:` lines in the modules you touch are **stripped**, every file they named moving into the
-header (§3.8). Pin clone `/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib
+header (§3.8). Pin clone `~/proj/fermats-last-theorem`, pinned `aa2d8b3`. Port mathlib
 `v4.34.0`.
 
 **The row count.** 10 rows, 2,503 silo, **≈1,380 lines / 105 declarations to write**; 911 of the 2,281

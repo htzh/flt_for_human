@@ -21,8 +21,8 @@ lemmas over mathlib because the port's copies do not carry the pin's statement t
 Read [SET-MC7.md](SET-MC7.md) first — §0.2 (**this row has no definition gate**), §0.3 (the
 934↔868 shared block), §5 (this order's traps).
 
-**Pin**: `/home/haitao/proj/fermats-last-theorem` at `aa2d8b3`.
-**Port**: `/home/haitao/proj/reasonix-sandbox/flt_for_human/lean`.
+**Pin**: `~/proj/fermats-last-theorem` at `aa2d8b3`.
+**Port**: `~/proj/reasonix-sandbox/flt_for_human/lean`.
 
 ## 1. What the mathematics is
 

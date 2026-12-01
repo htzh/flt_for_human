@@ -17,7 +17,7 @@ deformation/descent development, not a small supplement: it is taken whole.
 node (`exists_linearEquiv_of_span_range_eq_top_of_trace_eq`), already ported; the deferred
 `Def_ModularCurve_EigenformIdeal`.
 
-## 2. Source (pin `aa2d8b3`, `/home/haitao/proj/fermats-last-theorem`)
+## 2. Source (pin `aa2d8b3`, `~/proj/fermats-last-theorem`)
 
 | file | role |
 |---|---|
@@ -38,7 +38,7 @@ The pin file is one development in six pieces (line ranges, `rg -n '^section Pie
 ## 3. Advice, re-run to confirm (no Lean runs)
 
 ```bash
-cd /home/haitao/proj/reasonix-sandbox/flt_for_human
+cd ~/proj/reasonix-sandbox/flt_for_human
 python3 tools/deps/port_advise.py --nodes Representation.exists_conj_eq_map_of_charpoly_coeff_mem_range_of_finite_of_span_range_eq_top --json tmp/r1_advise.json
 python3 tools/deps/port_plan.py --json tmp/r1_advise.json --section all
 ```

@@ -2,7 +2,7 @@
 
 Execution order for [PLAN-W3b-hecke-equivariance.md](PLAN-W3b-hecke-equivariance.md), whose §1–§12 are
 the specification: this file only fixes ownership, the pin references, and the discipline. Pin
-`anthropics/fermats-last-theorem@aa2d8b34`, local clone `/home/haitao/proj/fermats-last-theorem`; port
+`anthropics/fermats-last-theorem@aa2d8b34`, local clone `~/proj/fermats-last-theorem`; port
 mathlib `v4.34.0`. Parent
 [../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §10.4.
 

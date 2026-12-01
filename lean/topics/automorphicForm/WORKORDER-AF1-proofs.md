@@ -59,7 +59,7 @@ convention (`AutomorphicForm.CuspidalSpectrum.toCarrier F hΦ₀ σ ξ …`).
 ## 2. Scope — three modules, eight headlines
 
 Statements are the `Theorems/` **wrappers** verbatim; the proofs are the `S_` files' `solution`
-block. Both files are in the pin clone `/home/haitao/proj/fermats-last-theorem` (pinned `aa2d8b3`).
+block. Both files are in the pin clone `~/proj/fermats-last-theorem` (pinned `aa2d8b3`).
 
 ### Module 1 — B1, the norm-exponent ground node (do this first)
 

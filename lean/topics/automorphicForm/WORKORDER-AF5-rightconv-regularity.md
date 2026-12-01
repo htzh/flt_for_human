@@ -25,7 +25,7 @@ re-proved, re-stated or moved (§1 below).
 
 **Audience.** A fresh coding session. Method: [porting-playbook.md](../../porting-playbook.md) §3–§5;
 wire: the per-module protocol — a `spec-pin:` header, `spec/check_port.py`, no in-source
-per-declaration marker. Pin clone `/home/haitao/proj/fermats-last-theorem`, pinned `aa2d8b3`.
+per-declaration marker. Pin clone `~/proj/fermats-last-theorem`, pinned `aa2d8b3`.
 
 **One new file, one public headline, 471 raw pin lines / 450 net.** The row is a *single* development:
 a generic dominated-convergence/`ContDiff` shape block, an adèlic slice that makes the integrand affine
