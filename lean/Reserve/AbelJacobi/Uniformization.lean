@@ -29,6 +29,18 @@ on the places, in which the reading of a nonzero function has order `ord_v`; it 
 explicitly by the definitions of §1 (so every statement about the period lattice has it)
 and produced wholesale by the ported `exists_chartedSpace_meromorphicOrderAt_evalAt_eq_ord_complex`.
 
+**Scope: what is here and what is deferred.** The Abel–Jacobi obligation is the criterion
+in both directions, the lattice, the functoriality of `abelJacobi` under correspondences,
+and the arithmetic clauses `(T)`, `(D)`, `(F)`, `(C)`; all of it is stated, and every
+operator clause of the modular mouth is an instance of the functoriality identity
+`abelJacobi_correspondence`. Deferred, because it belongs to the modular curve's own
+arithmetic and not to this segment: the existence of the diamond automorphism (the port
+carries `diamondAutHBar` as a choice with a fallback), the facts that the Hecke, diamond
+and conjugation correspondences act on cusp forms as `heckeTLinH`, `heckeULinH`,
+`diamondLinH` and by the `J`-conjugation, the descent from `ℂ` to `ℚ̄` and the
+constant-field invariance of the torsion. Those are premises of the consumers' proofs and
+can be deferred without weakening any statement here.
+
 Mathematics: `math/032-abel-jacobi-interface.md`, which states and traces every
 statement below. Where a statement here is already in the tree the docstring names the
 ported theorem it rests on, so that the missing mathematics is visible at a glance; the
@@ -57,7 +69,10 @@ import FLTForHuman.ModularCurve.Period.PeriodMapHecke
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
+import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
 import FLTForHuman.ModularCurve.XH.FunctionField
+import FLTForHuman.ModularCurve.XH.Operators
+import FLTForHuman.GaloisRep.Defs.ComplexConjugation
 import FLTForHuman.ModularForms.Defs.GammaH
 import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
 import Mathlib.Analysis.Complex.Basic
@@ -382,6 +397,28 @@ def onFirstKind (C : Correspondence K F F') : FirstKind K F →ₗ[ℤ] FirstKin
 
 end Correspondence
 
+section ChangeOfVariables
+
+variable {F : Type*} [Field F] [Algebra ℂ F]
+  [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
+  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
+  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
+  [HasPrincipalDivisors ℂ F]
+variable {F' : Type*} [Field F'] [Algebra ℂ F'] [HasPrincipalDivisors ℂ F']
+
+/-- **The change-of-variables identity for correspondences.** The Abel–Jacobi map
+intertwines the divisor action of a correspondence with the transpose of its action on
+the first-kind differentials, up to a period. This is the one functoriality the interface
+needs: every operator clause of **(M)** is this identity with the correspondence's action
+on cusp forms supplied. -/
+theorem abelJacobi_correspondence (C : Correspondence ℂ F F') (P₀ : Place ℂ F)
+    (D : Divisor ℂ F) (hD : Divisor.degree D = 0) :
+    ∃ l ∈ periodLattice F, ∀ u : FirstKind ℂ F,
+      abelJacobi P₀ (C.divisor D) u =
+        abelJacobi P₀ D ⟨C.onDifferential (u : Ω[F⁄ℂ]), C.mem_firstKind u.2⟩ + l u := sorry
+
+end ChangeOfVariables
+
 section FreeAlgebra
 
 variable {𝕂 : Type*} [Field 𝕂] {F : Type*} [Field F] [Algebra 𝕂 F]
@@ -539,6 +576,17 @@ theorem heckeEquivariant_of_dvd (v : Pic0 ℂ (XH M H) ≃+
     v (ModularCurve.heckeOperatorHAlong ℂ M H q z) =
       Submodule.Quotient.mk ((CuspForm.heckeULinH 2 q).dualMap u) := sorry
 
+/-- **(M), conjugation clause at `ℂ**: the isomorphism carries the Galois action of
+complex conjugation into the `J`-conjugation of the periods. -/
+theorem complexConjEquivariant (v : Pic0 ℂ (XH M H) ≃+
+      (Module.Dual ℂ (SH M H) ⧸ ΛH M H))
+    (z : Pic0 ℂ (XH M H)) (u u' : Module.Dual ℂ (SH M H))
+    (hconj : ∀ f g : SH M H,
+      (∀ τ : UpperHalfPlane, g τ = starRingEnd ℂ (f (UpperHalfPlane.J • τ))) →
+        u' g = -starRingEnd ℂ (u f))
+    (hv : v z = Submodule.Quotient.mk u) :
+    v (complexConjAlgEquiv • z) = Submodule.Quotient.mk u' := sorry
+
 /-- **Stability of the lattice under the conjugation pairing.** If `u` is a period and
 `u'` is the `J`-conjugate of `u` — the transpose of `f ↦ conj (f ∘ J)` — then `u'` is a
 period. This is the fourth of the pin's stability hypotheses, and the only one the port
@@ -554,6 +602,69 @@ by the period lattice, Hecke-equivariantly. It is the injective half of **(M)** 
 form in which the column consumes it. -/
 theorem exists_injective_addMonoidHom_pic0_quotient_periodLatticeOf :
     ∃ v : Pic0 ℂ (XH M H) →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H), Function.Injective v := sorry
+
+/-! ### The arithmetic model over `ℚ̄`
+
+The pin's rows that carry the operators to the Tate module are stated over `ℚ̄`, on
+`J_H(M) = Pic⁰(ℚ̄, ℚ̄·F₀)`. Their operators are the port's: `diamondHBar` for the diamond,
+the Galois action of `complexConjugation` for the conjugation. The **A–J** content of
+those clauses is `abelJacobi_correspondence` of §5; what is outside A–J, and deferred, is
+that a diamond automorphism exists and that these correspondences act on cusp forms as
+`diamondLinH` and by the `J`-conjugation of the periods.
+-/
+
+section ArithmeticModel
+
+variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+
+/-- **(M) over `ℚ̄`**: an injective additive map of `J_H(M)` into `S₂(Γ_H)*/Λ_Γ` whose range
+contains every element of finite additive order. -/
+theorem exists_injective_addMonoidHom_JH_quotient_periodLattice :
+    ∃ u : ModularCurve.JH M H →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H),
+      Function.Injective u ∧
+        ∀ y : Module.Dual ℂ (SH M H) ⧸ ΛH M H, IsOfFinAddOrder y → y ∈ u.range := sorry
+
+variable {M H}
+
+/-- Hecke equivariance at `ℚ̄`, `T_ℓ`. -/
+theorem heckeEquivariant_JH (u : ModularCurve.JH M H →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H))
+    (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (x : ModularCurve.JH M H) (φ : Module.Dual ℂ (SH M H))
+    (hx : u x = Submodule.Quotient.mk φ) :
+    u (ModularCurve.heckeOperatorHAlong (AlgebraicClosure ℚ) M H ℓ x) =
+      Submodule.Quotient.mk ((CuspForm.heckeTLinH 2 hℓ hℓM).dualMap φ) := sorry
+
+/-- Hecke equivariance at `ℚ̄`, `U_q`. -/
+theorem heckeEquivariant_JH_of_dvd (u : ModularCurve.JH M H →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H))
+    (q : ℕ) [NeZero q] (hq : q.Prime) (hqM : q ∣ M)
+    (x : ModularCurve.JH M H) (φ : Module.Dual ℂ (SH M H))
+    (hx : u x = Submodule.Quotient.mk φ) :
+    u (ModularCurve.heckeOperatorHAlong (AlgebraicClosure ℚ) M H q x) =
+      Submodule.Quotient.mk ((CuspForm.heckeULinH 2 q).dualMap φ) := sorry
+
+/-- **Diamond equivariance**: the diamond operator on `J_H(M)` is carried to the diamond
+operator on cusp forms. -/
+theorem diamondEquivariant_JH (u : ModularCurve.JH M H →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H))
+    (d : (ZMod M)ˣ) (x : ModularCurve.JH M H) (φ : Module.Dual ℂ (SH M H))
+    (hx : u x = Submodule.Quotient.mk φ) :
+    u (ModularCurve.diamondHBar M H d x) =
+      Submodule.Quotient.mk ((CuspForm.diamondLinH 2 d).dualMap φ) := sorry
+
+/-- **Conjugation equivariance**: the Galois action of complex conjugation on `J_H(M)` is
+carried to the `J`-conjugation of the periods. -/
+theorem complexConjEquivariant_JH (u : ModularCurve.JH M H →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H))
+    (x : ModularCurve.JH M H) (φ φ' : Module.Dual ℂ (SH M H))
+    (hconj : ∀ f g : SH M H,
+      (∀ τ : UpperHalfPlane, g τ = starRingEnd ℂ (f (UpperHalfPlane.J • τ))) →
+        φ' g = -starRingEnd ℂ (φ f))
+    (hx : u x = Submodule.Quotient.mk φ) :
+    u (complexConjugation • x) = Submodule.Quotient.mk φ' := sorry
+
+/-- **The Tate identification at `ℚ̄`**: `T_p J_H(M) ≅ Λ_Γ ⊗ ℤ_[p]`. -/
+theorem nonempty_tateModule_equiv_tensor_periodLattice_JH (p : ℕ) [Fact p.Prime] :
+    Nonempty (TateModule p (ModularCurve.JH M H) ≃+ (ΛH M H ⊗[ℤ] ℤ_[p])) := sorry
+
+end ArithmeticModel
 
 /-- **The Tate identification.** The `p`-adic Tate module is the period lattice tensored
 with `ℤ_[p]`. -/

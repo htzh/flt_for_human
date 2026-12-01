@@ -31,20 +31,22 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
 4. **The trace lands, on the modular side, mostly on ported mathematics.** The interface's proof splits
    into six items: the integral and its additivity; the lattice (free, rank `2g`, spanning); the
    surjectivity of the Abel–Jacobi map; forward Abel; converse Abel; the functoriality of correspondences.
-   On the modular side the integral, the lattice, the surjectivity lemma and the correspondence identity
-   are already in the tree (the last in its period-map form), and **only Abel's theorem itself — both
-   directions — is new mathematics**, of which only the converse is new *mathematics* rather than new to
-   the tree; the assembly and one lattice-stability hypothesis are bookkeeping still owed.
+   On the modular side the integral, the lattice and the surjectivity lemma are already in the tree, and
+   the correspondence identity is there in its period-map form. **New to the tree are Abel's theorem —
+   both directions — and the divisor-level form of the correspondence identity**, of which only the
+   converse is new *mathematics*; the assembly and one lattice-stability hypothesis are bookkeeping still
+   owed.
 5. **The trace lands on the general side on the same six items.** Four have ported modular counterparts:
    the integral (ported for segments), the lattice and the surjectivity lemma (ported; the surjectivity
    lemma is the same lemma, the lattice's real-spanning half the same argument), and the correspondence
    identity (ported in its period-map form). Forward Abel is new to the tree on both sides and is *the
    same cheap argument* in both: the Abel–Jacobi functional of a fibre of a function is locally constant
-   in the fibre parameter modulo periods, hence constant. The converse is where the two developments
-   part, and each rests on one existence theorem and one identity
-   — a third-kind form, and, on the general side only, **Riemann's bilinear relation**. So the analytic
-   core of the subject is two statements, the third-kind construction and the bilinear relation, not two
-   developments.
+   in the fibre parameter modulo periods, hence constant. The divisor-level form of the correspondence
+   identity is the same fibre argument again, at a correspondence instead of a function, and is new to
+   the tree on both sides too. The converse is where the two developments part, and each rests on one
+   existence theorem and one identity — a third-kind form, and, on the general side only, **Riemann's
+   bilinear relation**. So the analytic core of the subject is two statements, the third-kind
+   construction and the bilinear relation, not two developments.
 6. **The sharpest finding of the trace**: the modular side's *surjectivity* result (the segment periods
    span the dual) and the general side's *Jacobi inversion* are **the same lemma** — a period map is a
    local homeomorphism, and an additive subgroup of a finite-dimensional real vector space with an
@@ -150,6 +152,22 @@ functions, polarizations, and any statement about the genus beyond what a consum
 of these is asked for by the statements of §1.2, and each of them is a *means* in one of the two
 proofs, not a claim at the interface. The one exception is instructive: the genus appears only in **(T)**,
 where `2g` may equally be read as `rank Λ`, so even there the interface can avoid it.
+
+**Deferred, and not the segment's.** A consumer's proof may also need the following, and none of them is
+Abel–Jacobi mathematics:
+
+* that a diamond automorphism of `X_H` exists at every `d`;
+* that the Hecke, diamond and Galois-conjugation correspondences act on `V = S₂(Γ)` as `T_ℓ`, `U_q`,
+  `⟨d⟩` and by the `J`-conjugation — the "operator input";
+* the descent from `ℂ` to an arbitrary algebraically closed field of characteristic `0`, and the
+  invariance of `n`-torsion under constant-field extension;
+* what the reduction of the curve mod `ℓ` does to those operators — the congruence identifying the
+  arithmetic Frobenius with the Hecke operator, and the inertia action on the torsion.
+
+Each says something about the curve's own arithmetic, not about Abel–Jacobi. Deferring them costs nothing
+here: each operator clause is the identity of §5.4 with the operator input supplied separately (§4.5), and
+the arithmetic clauses `(T) (D) (F) (C)` do not mention any of them. So the segment's obligation is closed
+by §§1–6 as they stand, and these four are premises a consumer's proof may hold open.
 
 ## 2. The mathematics of the consumers
 
@@ -495,14 +513,34 @@ degree `≥ 2g − 1` is effective. Surjectivity is the whole of what `(U)` and 
 
 ### 4.5 The operator clause
 
-The lattice is stable under the transposed `T_ℓ`, `U_q`, `⟨d⟩` (*ported*, unconditionally — three of the
-pin's four hypotheses, discharged, `ModularCurve/Period/HeckeStability.lean`), and the period map is
-Hecke- and diamond-equivariant: `periodMapOf g = T_q (periodMapOf f)` whenever `g = U_q f`, and its
-diamond analogue (*ported*, `ModularCurve/Period/PeriodMapHecke.lean`, in the coset form the
-correspondences actually take). The fourth hypothesis, stability under the conjugation pairing, has its
-two ingredients (*ported*): the `J`-law `per(I,τ)(f) = −conj(per(I,Jτ)(conj f))` and the conjugation action
-on the places of `X_H`. The lattice statement itself is not in the tree. Nor is the assembly of `(M)` —
-that the bijection is equivariant — which is bookkeeping once the criterion holds.
+The four clauses of `(M)` are **one** statement applied four times: the identity of §5.4 with the
+correspondence being `T_ℓ` (`ℓ ∤ M`), `U_q` (`q ∣ M`), the diamond `⟨d⟩`, or the Galois action of complex
+conjugation. What the modular instance adds to §5.4 is therefore only the *input* — that these four
+correspondences act on `V = S₂(Γ)` as the named operators — and that input is outside the Abel–Jacobi
+subject. The port has it in part:
+
+* the lattice is stable under the transposed `T_ℓ`, `U_q`, `⟨d⟩` (*ported*, unconditionally, so the pin's
+  three operator hypotheses are theorems, `ModularCurve/Period/HeckeStability.lean`);
+* the period map is Hecke- and diamond-equivariant — `g = T f` gives `periodMapOf g = T ∘ periodMapOf f` —
+  (*ported*, `ModularCurve/Period/PeriodMapHecke.lean`, in the coset form the correspondences actually
+  take);
+* the conjugation pairing's two ingredients are ported, the `J`-law
+  `per(I,τ)(f) = −conj(per(I,Jτ)(conj f))` and the conjugation action on the places of `X_H`; the
+  stability of the lattice under the pairing is *not* in the tree;
+* the **divisor-level** form of the identity — the Abel–Jacobi value of the pushed-forward Hecke divisor
+  is the transposed operator applied to the Abel–Jacobi value — is the pin's premise
+  `…exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`, and is *not* ported. It is the
+  modular instance of §5.4, and its absence is the one place where the modular mouth's operator clause
+  still leans on an unported statement.
+
+The pin states the row twice: over `ℂ`, where the diamond automorphism enters through a characterisation
+of its action on `q`-expansions, and over `ℚ̄`, where it enters as a chosen automorphism of `ℚ̄·F₀` and the
+conjugation as the Galois action of `complexConjugation`. The two are the *same* clauses — the difference
+is which model of the curve's function field carries the operators, not which theorem is being proved —
+so a port states them once, for the operators its model has.
+
+The assembly of `(M)` — that the bijection is equivariant — is bookkeeping once the criterion holds and
+the four inputs are given; it is not ported either.
 
 ### 4.6 What the modular side still owes
 
@@ -511,12 +549,13 @@ that the bijection is equivariant — which is bookkeeping once the criterion ho
 3. the multiplier-killing cusp form (the parabolic-functional consequence);
 4. GAGA for `X_Γ`;
 5. forward Abel at `Γ_H`;
-6. the assembly with the four functorialities, including the lattice's stability under the conjugation
-   pairing — the one stability hypothesis the port does not have.
+6. the operator input and the assembly: the divisor-level form of §5.4 at each Hecke correspondence, the
+   lattice's stability under the conjugation pairing (the one stability hypothesis the port does not
+   have), and the equivariance of the bijection for the four operators.
 
 Items 1–4 are one block: the analytic content of "period ⟹ principal" at a modular curve. Item 5 is the
-fibre argument of §4.2 read through the dictionary, and it is the cheap half. Item 6 is bookkeeping over a
-bijection that exists as a map of sets.
+fibre argument of §4.2 read through the dictionary, and it is the cheap half. Item 6 is one identity —
+§5.4 — three stabilities and one bookkeeping step, over a bijection that exists as a map of sets.
 
 ## 5. The trace on the general side
 
@@ -589,6 +628,16 @@ the **change-of-variables identity for integrals along a correspondence**: the a
 correspondences acts on `V*/Λ` by the `ℂ`-linear transpose of its action on `V`, and **(C)** is immediate:
 killing `V` forces the `ℂ`-linear map to be zero, hence the action on the torus to be zero.
 
+This is the **only** functoriality the interface needs, and every operator clause of `(M)` is it with one
+of four correspondences — `T_ℓ`, `U_q`, the diamond, or the Galois action of complex conjugation — and with
+the correspondence's action on `V` supplied as input (§4.5). The four clauses of the modular mouth are
+therefore one statement, not four: what differs between them is the correspondence, not the mathematics.
+The conjugation clause is the one *anti*-linear case: the operator on `V` is `f ↦ conj(f ∘ J)`, the
+adjunction `∫_{ψγ} ω = ∫_γ ψ^*ω` holds with `conj` carried through, and the `J`-law of §4.5 is precisely
+the statement that this operator's transpose is the conjugation pairing of the periods. It is not a
+fourth kind of statement. The same holds for the divisor-level Hecke compatibility the pin proves at
+`X_Γ`: it is this identity at the Hecke correspondence, not a second intertwining.
+
 ### 5.5 What the general side still owes
 
 1. the path integral's calculus (§5.1(b));
@@ -619,13 +668,14 @@ mathematics of that cell is in the tree.
 | surjectivity `(C₃)` | period spanning (same lemma) | the same lemma, over a product of balls | **yes** | no |
 | forward Abel `(C₀)` | fibre sums on `ℍ*/Γ`, plus the dictionary | the same fibre argument on `X` | no | no |
 | converse Abel `(C₁)` | third kind on `ℍ`, multiplier, GAGA | third kind on `X`, bilinear normalization, exp | no | no |
-| correspondence identity | period-map Hecke compatibility | change of variables, Hurwitz | **yes** | no |
-| operator clause `(M)` | lattice stability + assembly | — | three of four stabilities, no assembly | — |
+| correspondence identity (§5.4) | the period functional's Hecke/diamond equivariance; the divisor-level form is the pin's premise | change of variables, Hurwitz | half: period map yes, divisor level no | no |
+| operator clause `(M)` | §5.4 with four correspondences, plus their action on `V` | — | three of four stabilities; assembly no | — |
 
 Three readings of the table:
 
-* **Only Abel's theorem is new on both sides**, and only its converse is different mathematics.
-  Everything else is ported on the modular side or is a second proof of a statement the port has.
+* **Only Abel's theorem and the divisor-level correspondence identity are new to the tree on both
+  sides**, and only the converse is different mathematics. Everything else is ported on the modular side
+  or is a second proof of a statement the port has.
 * **The converse rests on one identity**, the bilinear relation, and both proofs of the converse use one
   construction, the third kind. So the analytic core of the subject is two statements, not two
   developments.
@@ -722,6 +772,13 @@ instance of the period datum proves `(U)` here". Everything else in the demand i
    [`exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice.lean):
    both are that argument, the second over a product of balls at a frame. If they differ, §4.4 and §6.4
    must be revised.
+
+8. **The mouth's four clauses are one statement.** Read the mouth's premise list: one divisor-level Hecke
+   compatibility, one conjugation `J`-law, and the four stability hypotheses. The `T_ℓ` and `U_q` clauses
+   are §5.4 at the Hecke correspondences, and the diamond and conjugation clauses are §5.4 at the diamond
+   correspondence and at the Galois action of conjugation (the anti-linear case, its operator on `V` being
+   `f ↦ conj(f ∘ J)`). So a port that proves §5.4 once owes no separate diamond or conjugation
+   *mathematics* — only the operator input, which §1.5 lists as deferred.
 
 Where this note is most likely to be wrong, in order: the reading of §6.5 (the inventory is partial, and
 only its first branch is checked rather than inferred from a fan-in list); the attribution of the
