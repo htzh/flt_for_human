@@ -130,19 +130,38 @@ class HasCurveCharts (F : Type*) [Field F] [Algebra ℂ F] [TopologicalSpace (Pl
     meromorphicOrderAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
       (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ)
 
-/-- Additivity of the path integral in the form. -/
-theorem pathIntegral_add {P Q : Place ℂ F} (γ : Path P Q) (u w : Ω[F⁄ℂ]) :
+/-- Additivity of the path integral in the form, for forms regular along the path. The
+regularity hypothesis is not cosmetic: `pathIntegral` is `0` when no primitive exists along the
+path, so the identity without it is false (take `u` with a pole on `γ` and `w = -u + v` with `v`
+regular). The pin's own row, `AlgebraicCurve.pathIntegral_finset_sum_smul`, carries the same
+hypothesis. -/
+theorem pathIntegral_add {P Q : Place ℂ F} (γ : Path P Q) (u w : Ω[F⁄ℂ])
+    (hu : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential u)
+    (hw : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential w) :
     pathIntegral (u + w) γ = pathIntegral u γ + pathIntegral w γ := sorry
 
-/-- Homogeneity of the path integral in the form. -/
-theorem pathIntegral_smul {P Q : Place ℂ F} (γ : Path P Q) (c : ℂ) (u : Ω[F⁄ℂ]) :
+/-- Homogeneity of the path integral in the form, regular along the path (same reason). -/
+theorem pathIntegral_smul {P Q : Place ℂ F} (γ : Path P Q) (c : ℂ) (u : Ω[F⁄ℂ])
+    (hu : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential u) :
     pathIntegral (c • u) γ = c * pathIntegral u γ := sorry
 
-/-- The period of a first-kind differential along a path, as a linear functional. -/
+/-- A first-kind differential is regular at every place: its order there is non-negative, which
+is what makes the path-integral calculus apply to it. -/
+theorem ordDifferential_nonneg_of_mem_regularDifferentials {u : Ω[F⁄ℂ]}
+    (hu : u ∈ regularDifferentials ℂ F) (v : Place ℂ F) : 0 ≤ v.ordDifferential u := sorry
+
+/-- The period of a first-kind differential along a path, as a linear functional. The two
+linearity fields hold because a first-kind differential is regular everywhere, so the
+path-integral calculus applies (`pathIntegral_add`, `pathIntegral_smul`), and primitives along a
+path exist by the ported `exists_isPrimitiveAlong_of_mem_regularDifferentials`. -/
 def periodAlong {P Q : Place ℂ F} (γ : Path P Q) : Module.Dual ℂ (FirstKind ℂ F) where
   toFun u := pathIntegral (u : Ω[F⁄ℂ]) γ
   map_add' := fun u w => pathIntegral_add γ (u : Ω[F⁄ℂ]) w
-  map_smul' := fun c u => by simpa using pathIntegral_smul γ c (u : Ω[F⁄ℂ])
+    (fun t => ordDifferential_nonneg_of_mem_regularDifferentials u.2 (γ t))
+    (fun t => ordDifferential_nonneg_of_mem_regularDifferentials w.2 (γ t))
+  map_smul' := fun c u => by
+    simpa using pathIntegral_smul γ c (u : Ω[F⁄ℂ])
+      (fun t => ordDifferential_nonneg_of_mem_regularDifferentials u.2 (γ t))
 
 /-- **The period lattice**: the `ℤ`-span of the periods of loops. Basis-free: it is the
 image of `H₁(X, ℤ)` under the period pairing, written with loops in place of cycles. -/
@@ -223,7 +242,7 @@ theorem abelJacobi_divisorOf_mem_periodLattice (P₀ : Place ℂ F) (f : F) (hf 
 /-- **(C₁) Converse Abel.** A degree-zero divisor whose Abel–Jacobi value is a period is
 principal. Both developments prove this by exponentiating a third-kind form; §4 is the
 surface engine, §6 the `ℍ` engine. -/
-theorem isPrincipal_of_abelJacobi_mem_periodLattice (P₀ : Place ℂ F) (D : Divisor ℂ F)
+theorem isPrincipal_of_mem_periodLattice (P₀ : Place ℂ F) (D : Divisor ℂ F)
     (hD : Divisor.degree D = 0) (h : abelJacobi P₀ D ∈ periodLattice F) :
     D.IsPrincipal := sorry
 
@@ -273,7 +292,7 @@ theorem natCard_torsion_eq_pow_genus [HasCanonicalDivisor (K := ℂ) (F := F)]
     (n : ℕ) (hn : n ≠ 0) : Nat.card (Pic0.torsion ℂ F n) = n ^ (2 * genus ℂ F) := sorry
 
 /-- **(D) Divisibility.** A complex torus is a divisible group. -/
-theorem exists_nsmul_eq (n : ℕ) (hn : n ≠ 0) (x : Pic0 ℂ F) :
+theorem exists_nsmul_eq_of_uniformization (n : ℕ) (hn : n ≠ 0) (x : Pic0 ℂ F) :
     ∃ y : Pic0 ℂ F, n • y = x := sorry
 
 /-- **(F) Finiteness of the torsion.** -/
@@ -305,10 +324,14 @@ prescribed residues is their sum. Riemann–Roch supplies the rest. -/
 theorem exists_isThirdKind (D : Divisor ℂ F) (hD : Divisor.degree D = 0) :
     ∃ u : Ω[F⁄ℂ], IsThirdKind u D := sorry
 
-/-- **The integral's calculus, concatenation.** The path integral is additive in the path.
-With `pathIntegral_add` and `pathIntegral_smul` these three are the whole calculus the
-interface uses; nothing about chart changes is needed. -/
-theorem pathIntegral_trans {P Q R : Place ℂ F} (u : Ω[F⁄ℂ]) (γ : Path P Q) (δ : Path Q R) :
+/-- **The integral's calculus, concatenation.** The path integral is additive in the path, for
+a form regular along both pieces (same reason as `pathIntegral_add`). With `pathIntegral_add`
+and `pathIntegral_smul` these three are the whole calculus the interface uses; the pin's own
+`pathIntegral_finset_sum_smul` carries the same regularity hypothesis, and nothing about chart
+changes is needed. -/
+theorem pathIntegral_trans {P Q R : Place ℂ F} (u : Ω[F⁄ℂ]) (γ : Path P Q) (δ : Path Q R)
+    (hγ : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential u)
+    (hδ : ∀ t : unitInterval, 0 ≤ (δ t).ordDifferential u) :
     pathIntegral u (γ.trans δ) = pathIntegral u γ + pathIntegral u δ := sorry
 
 /-- **The normalization step.** If the Abel–Jacobi value of `D` is a period, then a
@@ -456,7 +479,7 @@ cotangent space, and the two actions above are transposes. The hypotheses are th
 algebraically closed field of characteristic zero, `F` a curve over it of the transcendental
 type, and the correspondences' finiteness and norm data. Without them `Pic⁰` is not a torus and
 the statement has no content. -/
-theorem freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero
+theorem correspondenceAction_eq_zero_of_firstKind_action_eq_zero
     [IsAlgClosed 𝕂] [CharZero 𝕂] [IsCurveOver 𝕂 F]
     (hfg : ∃ x : F, Transcendental 𝕂 x ∧
       FiniteDimensional (IntermediateField.adjoin 𝕂 ({x} : Set F)) F)
@@ -516,8 +539,8 @@ theorem exists_slashInvariant_residue_eq
 residues and cusp decay exponentiates to a meromorphic function with the prescribed orders, nonzero
 finite limits at every cusp, and a multiplier `χ : Γ_H(M) → ℂ`. This is where the character of the
 engine comes from — the form itself is invariant. The pin's
-`ComplexPlaceDictionaryOf.exists_meromorphic_smul_eq_mul_of_slashInvariant_residue`, unported. -/
-theorem exists_meromorphic_smul_eq_mul_of_slashInvariant_residue
+`ComplexPlaceDictionaryOf.exists_meromorphic_mul_eq_of_thirdKind`, unported. -/
+theorem exists_meromorphic_mul_eq_of_thirdKind
     (m : UpperHalfPlane → ℤ) (u : UpperHalfPlane → ℂ)
     (hΓ : ∀ γ ∈ CohCarrier.GammaH M H, u ∣[(2 : ℤ)] γ = u)
     (hcusp : ∀ σ : SL(2, ℤ), ∃ δ : ℝ, 0 < δ ∧
@@ -761,13 +784,19 @@ theorem exists_linearEquiv_dual_map_periodLattice_eq :
         ΛH M H := sorry
 
 /-- **The bridge, at the level of the maps.** Under the identification `Φ` of the cusp forms with the
-first-kind differentials, the curve's Abel–Jacobi value of the divisor `Σ τ ↦ c τ` upstairs *is* the
-segment functional `Σ c τ • per(I, τ)`, up to a period. This is what makes the two Abel–Jacobi maps one
-map, rather than a curve-side map and a modular-side functional that happen to have the same lattice. -/
+first-kind differentials — and *only* for a `Φ` that carries the curve's period lattice onto `Λ_Γ`,
+which is the content of `exists_linearEquiv_dual_map_periodLattice_eq` — the curve's Abel–Jacobi value of
+the divisor `Σ τ ↦ c τ` upstairs *is* the segment functional `Σ c τ • per(I, τ)`, up to a period. The
+hypothesis is not removable: for an arbitrary linear equivalence the left-hand side ranges over an
+orbit no fixed lattice can absorb. This is what makes the two Abel–Jacobi maps one map, rather than a
+curve-side map and a modular-side functional that happen to have the same lattice. -/
 theorem abelJacobi_mapDomain_eq
+    (Φ : SH M H ≃ₗ[ℂ] FirstKind ℂ (XH M H))
+    (hΦ : Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ) (periodLattice (XH M H)) =
+      ΛH M H)
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
       (ModularCurve.xHFunctionField M H))
-    (Φ : SH M H ≃ₗ[ℂ] FirstKind ℂ (XH M H)) (c : UpperHalfPlane →₀ ℤ) :
+    (c : UpperHalfPlane →₀ ℤ) :
     ∃ l ∈ ΛH M H, ∀ f : SH M H,
       (abelJacobi (D.pt UpperHalfPlane.I)
           (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) (Φ f) =
@@ -796,11 +825,11 @@ section CharacteristicZero
 variable [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
 
 /-- **The torsion-order hub.** `#Pic⁰[pⁿ] = p ^ (2 g n)` at an arbitrary curve. -/
-theorem abelJacobiCard_genus [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ) [Fact p.Prime] :
+theorem abelJacobiCard_of_uniformization [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ) [Fact p.Prime] :
     AbelJacobiCard K F p (genus K F) := sorry
 
 /-- **Divisibility, in the pin's `ord` form.** The class of `P - Q` is `n`-times a class. -/
-theorem exists_natCast_dvd_ord_sub_single_sub_single (n : ℕ) (hn : n ≠ 0) (P Q : Place K F) :
+theorem exists_natCast_dvd_ord_of_uniformization (n : ℕ) (hn : n ≠ 0) (P Q : Place K F) :
     ∃ f : F, f ≠ 0 ∧ ∀ v : Place K F,
       (n : ℤ) ∣ v.ord f - (Finsupp.single P 1 - Finsupp.single Q 1 : Divisor K F) v := sorry
 
@@ -809,7 +838,7 @@ theorem exists_nsmul_eq_of_isAlgClosed (n : ℕ) (hn : n ≠ 0) (x : Pic0 K F) :
     ∃ y : Pic0 K F, n • y = x := sorry
 
 /-- **Finiteness of the torsion.** -/
-theorem finite_torsion_of_isAlgClosed_of_charZero (n : ℕ) (hn : n ≠ 0) :
+theorem finite_torsion_of_uniformization (n : ℕ) (hn : n ≠ 0) :
     Finite {c : Pic0 K F // n • c = 0} := sorry
 
 /-- **The finite-free Tate module.** One statement, two instances (the pin's `J_H` and
@@ -823,7 +852,7 @@ on both sides. Divisibility is what makes it non-degenerate; Weil reciprocity is
 well defined. The pin's `Pic0.exists_antisymmWeilPairing` also carries the compatibility with
 `m ↦ m n`, the semilinearity for `Aut`, and the adjunction for correspondences; those are the
 pairing's functoriality, not its existence, and are not stated here. -/
-theorem exists_weilPairing (n : ℕ) (hn : n ≠ 0) :
+theorem exists_weilPairing_of_divisible (n : ℕ) (hn : n ≠ 0) :
     ∃ e : Pic0.torsion K F n →+ AddChar (Pic0.torsion K F n) K,
       (∀ x y : Pic0.torsion K F n, (e x y) ^ n = 1) ∧
       (∀ x : Pic0.torsion K F n, e x x = 1) ∧
@@ -838,13 +867,13 @@ section ComplexTwin
 variable (F : Type) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
 
 /-- **Divisibility, the complex twin** of the pin's row: the `ord` form at `ℂ`. -/
-theorem exists_natCast_dvd_ord_sub_single_sub_single_complex (n : ℕ) (hn : n ≠ 0)
+theorem exists_natCast_dvd_ord_complex_of_uniformization (n : ℕ) (hn : n ≠ 0)
     (P Q : Place ℂ F) :
     ∃ f : F, f ≠ 0 ∧ ∀ v : Place ℂ F,
       (n : ℤ) ∣ v.ord f - (Finsupp.single P 1 - Finsupp.single Q 1 : Divisor ℂ F) v := sorry
 
 /-- **The `p`-torsion count at `ℂ`**: the complex twin of the hub. -/
-theorem natCard_torsion_prime_eq_pow_genus_complex [HasCanonicalDivisor (K := ℂ) (F := F)]
+theorem natCard_torsion_prime_of_uniformization [HasCanonicalDivisor (K := ℂ) (F := F)]
     (p : ℕ) (hp : p.Prime) :
     Nat.card (Pic0.torsion ℂ F p) = p ^ (2 * genus ℂ F) := sorry
 

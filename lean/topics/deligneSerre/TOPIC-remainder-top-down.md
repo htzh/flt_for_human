@@ -129,7 +129,13 @@ The prune (`--ds`) assumes the D–S column does not use the complex-analytic / 
 | rows that are prune-free | **27** of 58 | 19,077 |
 | of those, still reachable with the `XMult` wall also intact (§8) | **0** of 58 | 0 |
 
-The six are not alike, and the difference decides the routes below. Each one's *upward* closure is measured
+The six are not alike, and the difference decides the routes below. They are the whole consumer
+side: two further rows cite the subject and are neither in the demand nor in the cone once the prune's
+cut is applied (§0's 2,103 nodes), because the only rows citing them are pruned or below the pruned
+set — `exists_pairedCellFamily` (the
+dissection's existence, cited only by `exists_cellDissection`) and
+`Pic0.natCard_torsion_prime_eq_pow_genus` (the `p`-torsion count under the pruned hub) — so nothing
+is owed for either. §3.6 tracks the interface as a whole. Each one's *upward* closure is measured
 separately, because a row is held by whichever of the six sits under it:
 
 | tier | the row | cites | unlocks |
@@ -329,6 +335,73 @@ Two consequences worth stating plainly, because they are what any future set has
 - **The deferral has a shelf life.** No prune-free row depends on the decision, but the ladder tops out at
   level 14 without it — the maximum level among the 27 non-prune-held rows is 14, and levels 15–22 are all
   prune-held: the spine plus the head.
+
+### 3.6 The interface: obligations tracked, consumers identified
+
+Since this note was written the subject's interface has been enumerated and put in the tree as two
+`Reserve` modules, so the decision no longer rests on a prose reading. Read on this tree (pin
+`aa2d8b3`, the port's current `FLTForHuman`):
+
+| | read |
+|---|---:|
+| demand | 58 rows / 32,895 |
+| pruned nodes inside the cone — the **obligations** | 44 / 30,570 |
+| rows of the demand whose own proof cites one of them — the **consumers** | 6 |
+| of those, in the demand | 6 |
+
+The six consumers are the six of §3 — `817`, `327`, `283`, `322`, `126`, `95`. Two further rows cite
+the subject outside the cut cone of §3 (the pair named there) and are not consumers: nothing is owed
+for them. The obligations are the pruned statements those proofs take; the tiers of §3 group the
+consumers, the obligations group by *content*: the integral's calculus, the lattice, the criterion in
+both directions, the third-kind/normalization/exponentiation block, inversion (one lemma, shared with
+the ported modular period-spanning statement), the dissection (Stokes, residues, jumps, the Euler
+count), the reciprocity law, the fibre-local lemmas, the correspondence identity, the mouths, the hub and the `ℂ`
+torsion count, cotangent faithfulness, and the `X_H` block (the two criterion lemmas, the
+divisor-level Hecke compatibility, `abelFibreSumOf`'s multiplier lemmas, and the necessity direction on
+`Γ\ℍ*`).
+
+Two modules, and the split is the point:
+
+* `Reserve/AbelJacobi/Uniformization.lean` — the mathematics, in **one vocabulary**: the period datum
+  (`periodLattice` as the `ℤ`-span of loop periods), the Abel–Jacobi map (`abelJacobi`, and its class
+  form), the criterion in both directions, the uniformization, the arithmetic clauses `(T) (D) (F)`,
+  the correspondence identity, the `ℂ` and `ℚ̄` instances of the modular mouth with their operator
+  clauses, and the bridge between the instances. Every proof is `sorry`.
+* `Reserve/AbelJacobi/Interface.lean` — the **ledger**: every obligation restated in that vocabulary
+  where it can be, each with a `Disposition` — `stated` (the content is a theorem of the mathematics
+  module), `owed` (stated here, no proof), `route` (a step of the pin's own proof with no counterpart
+  statement, discharged by proving the consumer differently) — and the six consumers identified but
+  **not** restated, their statements staying as the pin states them.
+
+What the dispositions say, in one line each:
+
+* **`route` — 27 of the 44, and the replacements the decision is about**: the whole dissection
+  (eleven `CellDissection` rows, 12,787 lines), the reciprocity law and its raw form, the fibre-local
+  and ball-local lemmas, one step of the pin's path-to-one-path reduction, the pin's own surface form
+  of exponentiation, A's Petersson multiplier trio, the divisor-level Hecke compatibility (the modular
+  instance of the correspondence identity, not a second intertwining), forward Abel on `Γ\ℍ*`, and
+  the topological spelling of discreteness. None of these is owed as a statement; each is owed as a
+  *proof*, and the mathematics module names the statement that takes its place.
+* **`stated` — the other 17**: the integral's calculus, the lattice's real span and its `≤ 2 dim V`
+  generators, the criterion in both directions, the normalization, the exponentiation, inversion, the
+  two mouths, the hub, the `ℂ` torsion count, cotangent faithfulness, and the `X_H` block (the two
+  criterion lemmas, analytic sufficiency, the multiplier statement). Their content is a theorem of
+  the mathematics module; the derivation and the proofs are the work.
+* **`owed` — none of the obligations.** Each of the 44 is either a theorem of the mathematics module
+  or a proof step it replaces. What is owed is the *six consumer rows* of §10, which the port proves
+  against that interface rather than restates.
+
+**The name scan, and a trap worth recording.** Both modules use no pin row name — the ledger prefixes
+`pin_`, and the mathematics module names its statements in its own vocabulary with the pin row in the
+docstring — so `frontier.py` reads only the pin's own rows and the figures above need no `--unport`.
+The trap: a statement module that *did* reuse pin names with `sorry` bodies makes `frontier` read those
+rows as ported. Measured, that reads 53 rows / 31,955 and **one** `AlgebraicCurve` row instead of six —
+the scaffold caveat of §5.6, and the reason the two modules are shaped as they are.
+
+What this does **not** settle is unchanged: whether the `route` rows can be re-proved from the
+mathematics module (that is one derivation per consumer row, six of them), and whether the two studies of §3.4
+conclude for one vocabulary. §3.4's list is now a list of obligations with dispositions, which is a
+smaller thing to read than sixteen thousand lines of dictionary.
 
 ## 4. The other decision: the `XMult` column
 
