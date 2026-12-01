@@ -49,9 +49,8 @@ namespace DeligneSerre
 
 variable {N : ℕ}
 
-/-- `1` is a strict period of `Γ₁(N)`; the `strictPeriods` form of the cusp-form periodicity witness,
-which is the argument `eq_of_forall_qCoeff_eq` takes at this mathlib pin (the sibling modules of this
-column carry the same private copy). -/
+/-- `1` is a strict period of `Γ₁(N)`: the hypothesis that `ModularFormClass.eq_of_forall_qCoeff_eq`
+takes. -/
 private theorem one_mem_strictPeriods (N : ℕ) :
     (1 : ℝ) ∈ (Γ₁ℝ N).strictPeriods := by
   simp

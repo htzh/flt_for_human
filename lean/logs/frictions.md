@@ -7919,3 +7919,63 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   copies left untouched. This is the playbook's registered shape (§4 tier 3) applied to a shared
   *prelude* rather than to a legacy module; it needed no tool change.
 - **seen**: 2026-11-30, SET-AF128 D1.
+
+## FR-0379 [lean] — mathlib's `scoped[ModularForm] notation "η" => eta` captures a binder named `η`
+
+- **where**: SET-AF131, `DeligneSerre/NatCardRange.lean` and `DeligneSerre/QCoeffDensity.lean`.
+- **symptom**: `∀ η : ℝ, …` fails to parse — `unexpected token 'η'; expected '(', '[', '_', '{', '⦃' or
+  identifier` — and so does `∀ (η : ℝ)`. The same binder parses in a file with the same imports but
+  without `open ModularForm`.
+- **cause**: `NumberTheory/ModularForms/DedekindEta.lean` declares `scoped[ModularForm] notation "η" =>
+  eta`. `open ModularForm` (the *namespace*, not `open scoped`) activates that scope's notations, so `η`
+  becomes a parser token and can no longer be a binder name. No import is at fault; the `open` is.
+- **cure**: keep the namespace closed where `η` is a binder — `open CongruenceSubgroup` plus
+  `open scoped MatrixGroups` suffices, since `CuspForm` is root-namespace and `ModularFormClass.qCoeff`
+  is fully qualified — or rename the binder.
+- **seen**: 2026-11-30, SET-AF131 orders B/C (scaffolding).
+
+## FR-0380 [lean] — instance search does not unfold a plain `def`, so a `FiniteDimensional` stated over one spelling is not the goal's
+
+- **where**: SET-AF131, `ModularCurve/XH/TranscendentalFinrank.lean`.
+- **symptom**: `Module.finrank_pos` on `0 < finrank ↥(adjoin κ {x}) ↥(xHFunctionFieldC κ M H)` dies at
+  `synthInstance.maxHeartbeats` (default 20 000 — *not* `maxHeartbeats`) after falling through global
+  `Module.Finite` instances, while the premise's `hfin : FiniteDimensional ↥(adjoin …) ↥(qExpFunctionFieldC
+  κ (Γ))` looks identical to the goal's type, `xHFunctionFieldC` being definitionally that.
+- **cause**: `xHFunctionFieldC` is a plain `def`; the local instance is keyed on the `qExpFunctionFieldC`
+  spelling, and instance search matches syntactically, unfolding only reducible definitions.
+- **cure**: restate the finiteness at the goal's spelling — `have hfin' : Module.Finite ↥(adjoin κ {⟨_,hyk⟩})
+  ↥(xHFunctionFieldC κ M H) := hfin` — with no option bump. Successor rows of the `X_H` cone will meet it.
+- **seen**: 2026-11-30, SET-AF131 order D.
+
+## FR-0381 [checker] — an `abbrev` where the pin has a `def` is a legitimate port spelling, and `check_port` accepts it
+
+- **where**: SET-AF131, `ModularCurve/XH/PrincipalClosure.lean` (`δZ`).
+- **symptom**: the port spells `δZ` inline (`PowerSeries.X * dedekindEtaUnit`) in `JqIntegralRatios` and
+  `QExpModL`; transcribing the pin's `def δZ` into the new module leaves six of the pin's rewrites unable
+  to see the two spellings, so the proof has to be respelled.
+- **cause**: `def` is not reducible for `rw`'s keyed matching; `abbrev` is.
+- **cure**: declare it `abbrev` at the pin's name — `check_port` normalises `abbrev` to `def`, so the
+  declaration still reads `ok` (pin:253). The alternative, if the inline spelling is preferred, is to
+  restate the five `JqIntegralRatios`/`QExpModL` lemmas over `δZ`.
+- **seen**: 2026-11-30, SET-AF131 order A.
+
+## FR-0382 [lean] — the pin's `haveI` walls are `have` under v4.34's style linter, and `have` does register the instance
+
+- **where**: SET-AF131, `DeligneSerre/QCoeffDensity.lean` against `DeligneSerre/CoefficientRing.lean`.
+- **symptom**: `CoefficientRing.lean` silences `linter.style.haveILetI` module-wide for the pin's `haveI`
+  walls; the new module transcribes the same walls as `have` and is warning-free with no silencing.
+- **cause**: Lean 4 registers the local instance for `have` as well, so the linter's preferred form is safe
+  wherever the pin used `haveI` for instance resolution.
+- **cure**: prefer `have`, and keep the module-wide silence only where a `haveI` is genuinely load-bearing
+  (the convention `XH/OrdNegInjection.lean` and `CoefficientRing.lean` already document).
+- **seen**: 2026-11-30, SET-AF131 order C.
+
+## FR-0383 [tooling] — there is no `spec/port_graph.py`; dedup is `tools/deps/dedup.py`
+
+- **where**: SET-AF131 workorders; all four workers reported the same wrong command back.
+- **symptom**: `python3 spec/port_graph.py --file <module>` does not exist, and `tools/deps/port_graph.py`
+  has no `--file` flag; each worker lost a step to it.
+- **cause**: doc drift — the dedup instruments live in `tools/deps/`.
+- **cure**: the gate line is `cd tools/deps && python3 dedup.py --within --min-cost 0`, `python3 dedup.py
+  --cross`, `python3 port_graph.py --duplicates`.
+- **seen**: 2026-11-30, SET-AF131.
