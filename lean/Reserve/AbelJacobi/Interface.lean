@@ -81,7 +81,7 @@ section Calculus
 variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
+  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
 
 /-- `pathIntegral_finset_sum_smul` (619, 26 rows): linearity of the path integral over a
 finite sum. Iterated `pathIntegral_add` and `pathIntegral_smul`, *with the pin's two
@@ -115,7 +115,7 @@ section Lattice
 variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
+  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
 
 /-- `span_real_pathPeriodLattice_eq_top` (1,171, 26 rows): the loop periods span the dual
 over `ℝ`. The maximum-modulus argument; `Uniformization.lean`: `periodLattice_realSpan`. -/
@@ -134,8 +134,8 @@ theorem pin_exists_finset_card_le_span_eq_pathPeriodLattice [FiniteDimensional �
       s.card ≤ 2 * Module.finrank ℂ (FirstKind ℂ F) ∧
       periodLattice F = Submodule.span ℤ (s : Set (Module.Dual ℂ (FirstKind ℂ F))) := sorry
 
-/-- Disposition: `periodLattice_free` and `periodLattice_finrank` give a `ℤ`-basis of size
-`2g`, and the ported `finite_and_finrank_regularDifferentials_eq_genus` reads `2g` as
+/-- Disposition: `periodLattice_free`, `periodLattice_finite` and `periodLattice_finrank` give a
+`ℤ`-basis of size `2g`, and the ported `finite_and_finrank_regularDifferentials_eq_genus` reads `2g` as
 `2 dim V`; proof owed. -/
 def pin_exists_finset_card_le_span_eq_pathPeriodLattice_disposition : Disposition := .stated
 
@@ -157,8 +157,8 @@ section Criterion
 variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
-  [HasPrincipalDivisors ℂ F] [HasCanonicalDivisor (K := ℂ) (F := F)]
+  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
+  [HasCanonicalDivisor (K := ℂ) (F := F)]
 
 /-- `abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal` (245, 12 rows): forward Abel.
 `Uniformization.lean`: `abelJacobi_divisorOf_mem_periodLattice`. -/
@@ -169,7 +169,7 @@ theorem pin_abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal (P₀ : Place ℂ
 def pin_abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal_disposition : Disposition := .stated
 
 /-- `Divisor.isPrincipal_of_abelJacobiDiv_mem_pathPeriodLattice` (193, 26 rows): converse
-Abel. `Uniformization.lean`: `isPrincipal_of_abelJacobi_mem_periodLattice`. -/
+Abel. `Uniformization.lean`: `isPrincipal_of_mem_periodLattice`. -/
 theorem pin_isPrincipal_of_abelJacobiDiv_mem_pathPeriodLattice (P₀ : Place ℂ F)
     (D : Divisor ℂ F) (hD : Divisor.degree D = 0)
     (h : abelJacobi P₀ D ∈ periodLattice F) : D.IsPrincipal := sorry
@@ -301,7 +301,7 @@ section Mouth
 variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
+  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
 
 /-- `exists_addEquiv_quotient_submodule_of_chartedSpace_complex` (159, 12 rows): from a
 Riemann-surface structure, `Pic⁰ ≅ V*/Λ`. `Uniformization.lean`:
@@ -328,8 +328,9 @@ variable (K : Type) (F : Type) [Field K] [Field F] [Algebra K F]
   [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
 
 /-- `Pic0.abelJacobiCard_genus` (113, cited by 10 cone rows): `#Pic⁰[pⁿ] = p^{2gn}`.
-`Uniformization.lean`: `abelJacobiCard_genus`. -/
-theorem pin_abelJacobiCard_genus [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ)
+`Uniformization.lean`: `abelJacobiCard_of_uniformization`. -/
+theorem pin_abelJacobiCard_genus (hfg : IsFunctionField K F)
+    [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ)
     [Fact p.Prime] : AbelJacobiCard K F p (genus K F) := sorry
 
 /-- Disposition: `(T)` from the uniformization and lattice algebra; proof owed. -/
@@ -362,9 +363,9 @@ theorem pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     {ι : Type*} {F' : ι → Type*} [∀ i, Field (F' i)] [∀ i, Algebra ℂ (F' i)]
-    [∀ i, HasPrincipalDivisors ℂ (F' i)]
+    [∀ i, IsCurveOver ℂ (F' i)]
     (C : ∀ i, Correspondence ℂ F (F' i)) (p : FreeAlgebra ℤ ι)
-    (h : correspondenceActionFirstKind C p = 0) : correspondenceActionPic0 C p = 0 := sorry
+    (h : correspondenceActionFirstKind hfg C p = 0) : correspondenceActionPic0 C p = 0 := sorry
 
 /-- Disposition: `(C)`, cotangent faithfulness; proof owed. -/
 def pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_complex_disposition :

@@ -14,7 +14,7 @@ for two classes of curves, in two developments that share nothing above their pr
 |---|---|---|
 | the curve | a modular curve `X_H` / `X₁(N)` | any curve with a charted space |
 | the object | periods of cusp forms over the `Γ_H`-quotient | periods of holomorphic differentials over dissected loops |
-| the mouth | `…exists_injective_…_jH_quotient_periodLatticeOf` (302), assembly `…_xH_quotient_periodLatticeOf` (15 premises) | `…exists_addEquiv_quotient_submodule_complex` (33 lines, fan-in 1) |
+| the mouth | `…exists_injective_…_jH_quotient_periodLatticeOf` (302, 5 proof premises); the `ℂ` assembly has `hinC` plus four stability hypotheses | `…exists_addEquiv_quotient_submodule_complex` (33 lines, fan-in 1, two proof premises: charts and the charted-space mouth) |
 | the body | ≈57k unported (127 nodes) | ≈44k unported (61 nodes) |
 
 Both are **wide bodies with narrow mouths**: one statement to enter, 40k+ lines behind it. The payout —
@@ -26,7 +26,7 @@ unported; inside the D–S cone it is 44 nodes / 30,570 (`ds_prunable.py`).
 **B.** Dissect a compact Riemann surface into radial cells (`CellDissection`), integrate holomorphic
 differentials over the loops (`pathIntegral`, residue identities), record the periods in
 `pathPeriodLattice`, and conclude: there is a free `ℤ`-lattice `L` of rank `2g` with
-`Pic⁰ ℂ F ≃+ (Fin g → ℂ) ⧸ L`. The statement is 33 lines, two premises, one direct citer. Behind it:
+`Pic⁰ ℂ F ≃+ (Fin g → ℂ) ⧸ L`. The wrapper is 33 lines with two proof premises and one direct citer. Behind it:
 B0 (complex prelude), B1 (dissection — `exists_pairedCellFamily` alone is 4,730 lines), B2 (the
 Abel–Jacobi divisor/vector), and the arithmetic hub `abelJacobiCard_genus` (113 lines, fan-in 12).
 
@@ -77,7 +77,7 @@ doors**, and there is no third (measured on the 859's own demand, 546 nodes / 21
 * the **analytic door**: `AlgebraicCurve.Place.exists_natCast_dvd_ord_sub_single_sub_single_complex`
   (126) → `Divisor.isPrincipal_of_abelJacobiDiv_mem_pathPeriodLattice` (193) → the reciprocity and
   dissection chain down to `exists_pairedCellFamily` (4,730). **The pin has no A-side restatement of
-  this one Place statement**; closing it is P2 work (§5).
+  this one Place statement**; closing it is P2 work (§7).
 
 Together the doors carry 77 nodes / 48,625 lines: closing the arithmetic door leaves 75 B nodes /
 43,259 still demanded, closing both leaves 18 / 1,496. In the cone the prunable 44 / 30,570 decompose as
@@ -106,13 +106,15 @@ itself; §6 is the floor both halves stand on, and the one factoring worth build
 
 | # | one notion, two definitions | which one should live | what goes | what the bridge costs |
 |---|---|---|---|---|
-| 1 | **the path integral**: `periodAlongOf` (interval integral along the geodesic) vs `pathIntegral` (`if ∃ g, IsPrimitiveAlong ω γ g then g 1 − g 0 else 0`) | A's | B's 5,495 primitive/jump/cotree/Kirchhoff lines and the 3,374-line residue theorem written in that language | ≈1–1.5k: Stokes on a bounded charted domain, plus "path integral = sum of chart integrals" |
-| 2 | **the period lattice**: `periodLatticeOf Γ : Submodule ℤ (Dual ℂ (CuspForm Γ 2))` vs `pathPeriodLattice b : Submodule ℤ (Fin n → ℂ)` | A's — the basis-free statement is the smaller one; the coordinate form is a *presentation*, not a second lattice | B's lattice as an object, and the `Fin n → ℂ`-shaped statements it forced | `CuspForm Γ 2 ≅ regularDifferentials` (the pin has it only at `Γ₀(N)`: 323 + 329) plus the coordinate map |
-| 3 | **the reciprocity / H₁ generation family**: A's ≈4,025 (winding pairing, Petersson) vs B's ≈3,628 (loops, cycle decomposition) | B's — one statement with a general form and a modular instance; A instantiates | A's ≈4,025 | 2's bridge, plus "A's `periodOf γ` is B's loop period" |
+| 1 | **the path integral**: `periodAlongOf` (interval integral along the geodesic) vs `pathIntegral` (`if ∃ g, IsPrimitiveAlong ω γ g then g 1 − g 0 else 0`) | one general integral interface with a modular presentation; replacing B's integral wholesale is **not** settled | the pin's separate primitive/jump/cotree/Kirchhoff and residue developments only after a proved replacement | the pointwise derivative/segment dictionary; no global chart-change cocycle |
+| 2 | **the period lattice**: `periodLatticeOf Γ : Submodule ℤ (Dual ℂ (CuspForm Γ 2))` vs `pathPeriodLattice b : Submodule ℤ (Fin n → ℂ)` | the general basis-free `periodLattice` in `Reserve/AbelJacobi/Uniformization.lean`, with `periodMatrix` and `periodLatticeOf` as presentations | B's coordinate lattice as a second object | `CuspForm Γ 2 ≅ FirstKind` plus **segment compatibility of the maps**; lattice equality is a corollary, not the bridge |
+| 3 | **the reciprocity / H₁ generation family**: A's ≈4,025 (winding pairing, Petersson) vs B's ≈3,628 (loops, cycle decomposition) | a shared construction schema with its duality input as a parameter; the two inputs are **not one theorem** | no deletion of A's input is established | 2's map-level bridge, plus a proved relation between parabolic-functional duality and the bilinear relation |
 | 4 | **the genus**: the rank node (80) counts `2g` on the torus and against the algebraic cardinality | the `IsCurveOver`/RR route (17–28 lines per field) | the counting argument (81 + 144) and the coupling that keeps both routes alive | `dim S₂ = g` written once: one inequality from RR, the other from the differential side |
 
-Items 1–3 share one bridge, which is why they fall together: the honest chart integral and the `Γ_H`
-form of the cusp-form ↔ regular-differential identification. Item 4 is independent and short.
+Items 1–3 share one bridge, which is why they fall together: the `Γ_H` cusp-form ↔ first-kind
+differential identification and the path-level `SegmentCompatible` statement in the corrected reserve
+interface. The pointwise derivative dictionary is required; a global honest-integral/chart-cocycle
+rewrite is not. Item 4 is independent and short.
 
 Two things that are **not** duplications, however similar they look: the order-level dictionary
 (`realizeOf`, `mem_pt_iff`, `meromorphicOrderAt_realizeOf`) and B0's manifold-level `∃ ChartedSpace …`
@@ -138,17 +140,20 @@ The shape is identical; **every object inside is different**:
 
 A bridge therefore pays, in order: the divisor transport (cheap — `hdeg` follows from degree 0 and
 `Place.deg_eq_one_of_isAlgClosed`, 13 lines, ported); the base-point bookkeeping (`pt_smul` closes the
-geodesic); the **integral identification**, which has no node in the pin and is prior to any lattice
-comparison (it is §4's bridge 1); then `A ⊆ B` is free; then `B ⊆ A` is spanning, not the number (A's
-810 + 1,052 + 596 + 874 + 693 ≈ 4,025 of row-2 machinery plus the 267-line basis theorem).
+geodesic); the **map-level integral identification**, which has no node in the pin and is prior to any
+lattice comparison. In the reserve vocabulary this is `SegmentCompatible`: every projected segment's
+path integral agrees with the modular segment integral modulo a period. The induced lattice equality
+comes next. The pin's separate `A ⊆ B` and `B ⊆ A` spanning work (A's
+810 + 1,052 + 596 + 874 + 693 ≈ 4,025 of row-2 machinery plus the 267-line basis theorem) is a cost
+of the two developments, not a substitute for the map-level bridge.
 
 Two conclusions. (a) **No Abel statement needs a rank**: B's converse quantifies over any
 `b : Module.Basis (Fin n) ℂ regularDifferentials`, so `n = g` is discharged by the ported
 `finite_and_finrank_regularDifferentials_eq_genus` (220); rank is wanted only for B's *mouth*, which
 asserts `finrank ℤ L = 2 * g`. (b) Deriving one development from the other is a *deletion at one
-modular curve*, not an implication between them: it keeps one period lattice instead of two at `Γ₀(N)`
-and deletes §4's items 3–4 and the pin's one two-route count, but it does not make B's Abel theorem A's,
-because the two fillings are not the same statement.
+modular curve*, not an implication between them: it keeps one canonical period lattice and map instead
+of two at `Γ₀(N)`. Item 4 and the pin's two-route rank count become lattice algebra; item 3 is **not**
+deleted without a separate common duality theorem. The two Abel fillings remain different statements.
 
 Under §3's standard the question is narrower and better posed: can the port state the **field** — the
 neutral core of "principal iff the Abel–Jacobi value is a period" — once, with A's dictionary and B's
@@ -168,10 +173,11 @@ ported. Port those and *everything* the two halves have in common is in the port
 the endpoints the bodies are disjoint, and they meet again as *supplies* at exactly one node — the 859
 — which is where §2's two doors hang.
 
-The one factoring worth building across the route boundary is the analysis both halves hand-rolled:
+One possible factoring across the route boundary is the analysis both halves hand-rolled:
 A's `dbar`/Stokes family on the modular fundamental domain (2,313 unported lines of its 9 `Complex.*`
 nodes / 2,624) and B0's circle-integral family (2,080) are two copies of "Stokes on a bounded domain",
-≈1–1.5k to write once. §4's item 1 depends on it, so it is a bridge, not an optional tidy-up.
+≈1–1.5k to write once. It is useful to B's surface calculus, but is **not** a prerequisite for the
+translation bridge: the pointwise segment dictionary does not require a global chart-change cocycle.
 
 **Why the subject looks like two developments: three foundations.** The pin builds the same curve three
 times over — the abstract function-field/RR theory (`Place`, `Divisor`, `RationalFunctionField`,
@@ -199,9 +205,15 @@ count suggests: enter at the 653, the first column node it satisfies on its own 
 B it then inherits is the analytic door (§2), not the hub. B follows on its own merits — the hub's
 fan-out, Drinfeld — and a port that builds one half and later the other must keep §3's standard in view:
 the second half is then the *general case* the first instantiates, with the bridge (§4 item 1, §6)
-written either way. **P4** is the interface contract, not a shortcut: the two mouths as named
+written either way. **P4** is the interface contract, not a shortcut: the canonical mouths as named
 hypotheses, the arithmetic chain derived from them, worth a day only if the arithmetic layer wants to
 move before the subject does.
+
+**What P4 now looks like.** `Reserve/AbelJacobi/Uniformization.lean` states that shared interface and
+`Reserve/AbelJacobi/Interface.lean` records the 44 obligations with `stated`/`route` dispositions. Both
+are corrected, targeted-build-green **statement sketches**: every proof is `sorry`, no consumer row is
+proved, and no demand figure changes. P4's remaining work is to discharge those statements and the six
+consumer derivations, not to write another vocabulary module.
 
 ## 8. Module layout
 
@@ -210,7 +222,7 @@ AlgebraicCurve/
   AbelJacobi/            -- B2: the Abel-Jacobi divisor/vector, path periods, the period lattice
     Basic.lean           --   defs: AbelJacobiDiv/Vec, pathPeriodLattice, the correspondence
     Periods.lean         --   the path-integral period lemmas and the lattice's discreteness
-    Uniformization.lean  --   the mouth (Pic0 ≃ ℂ^g ⧸ L) and its two premises
+    Uniformization.lean  --   the canonical mouth; the wrapper has two proof premises
   CellDissection/        -- B1: the existing phase-3 plan (RadialRegion landed under Reserve/)
   Analysis/Complex/      -- B0: circleIntegral/dbar/residue supplements to mathlib
 ModularCurve/
@@ -218,7 +230,9 @@ ModularCurve/
     Basic.lean           --   the definitions (pin Def_ModularCurve_PeriodOf.lean)
     PlaceDictionary.lean --   ComplexPlaceDictionary{,Of}
     Assembly.lean        --   the Hecke-equivariant Pic0 ≃ … ⧸ periodLatticeOf  (A's mouth)
-AlgebraicCurve/AbelJacobi/Spine.lean   -- P4: the two mouth statements as hypotheses + the arithmetic chain
+Reserve/AbelJacobi/
+  Uniformization.lean    -- P4: canonical interface, including stability and SegmentCompatible
+  Interface.lean         -- the 44-obligation ledger (all proofs still sorry)
 ```
 
 Homing: B0's `Complex.*` lemmas are mathlib-adjacent general analysis and belong in `Complex/` as
@@ -250,16 +264,20 @@ them and must not add them back.
    port that keeps them is unmaintainable; one that drops them may face unification blow-ups. The low
    heartbeat cap is the detector.
 2. **`exists_pairedCellFamily` is a 4,730-line silo** with one consumer chain. Port B1 only behind it.
-3. **A's mouth has 15 premises** — narrow interface, wide base; the dispatch count is not the interface.
+3. **A's mouth has a narrow signature and a wide proof base.** The arithmetic model has five proof
+   premises; the `ℂ` assembly has `hinC` plus four stability hypotheses. Neither the old “15 premises”
+   shorthand nor a dispatch count is the interface.
 4. **The hub is fan-in 12 and it is part of this subject**, the algebraic packaging of the analytic
    route. It stays with the subject; a D–S read that shows the pair as one node relies on the modular
    supply (§2), not on an omission.
 
 ## 11. Verification and advice
 
-Each module carries its own `spec-pin:` wire to the pin's `S_` file (or to the `Theorems/` wrapper where
-the node's statement is the wrapper's); `check_port` at `0 mismatch / 0 missing`; one `spec/` consumer
-zone per mouth; `#print axioms` clean on both mouths and on the spine.
+Each **ported** module carries its own `spec-pin:` wire to the pin's `S_` file (or to the `Theorems/`
+wrapper where the node's statement is the wrapper's); `check_port` at `0 mismatch / 0 missing`; one
+`spec/` consumer zone per mouth; `#print axioms` clean on both mouths and on the spine. The two reserve
+interface modules deliberately carry no `spec-pin:` wire and all their proofs are `sorry`, so their
+successful targeted builds are elaboration checks, not port-completion or axiom-freeness evidence.
 
 **Price with both instruments.** `frontier` prices the demand and does **not** dedup — a general form
 and its instance are two nodes. `tools/deps/port_advise.py` is the dedup instrument: read its three
@@ -270,13 +288,16 @@ hand, because it normalises instance arguments and so cannot see an added typecl
 
 ## 12. First moves
 
-1. **P1 set 1.** `ModularCurve/Period/Basic.lean` from `Def_ModularCurve_PeriodOf.lean`; then
-   `PlaceDictionary`, then `Assembly`.
+1. **The corrected interface is already stated.** Use `Reserve/AbelJacobi/Uniformization.lean` and its
+   ledger; do not create a second P4 vocabulary.
 2. **The rank/freeness premise** (the 80-line node and the 267-line basis theorem) before A's injectivity
-   silo.
+   silo; the basic `ComplexPlaceDictionaryOf` and `pt_smul_of_mem` layer is ported, but the
+   differential/segment compatibility bridge is still owed.
 3. **B's definition layer** when its turn comes; do not open `CellDissection/` before
-   `exists_pairedCellFamily`'s chain is scheduled.
-4. **P4 only on request** from the arithmetic side.
+   `exists_pairedCellFamily`'s chain is scheduled. The generic chart construction is already at
+   `AlgebraicCurve/Place/ChartedSpace.lean`.
+4. **Prove P4 on request** from the arithmetic side: its statements and ledger exist, its proofs and six
+   consumer derivations do not.
 
 ## 13. Links
 

@@ -238,17 +238,15 @@ Each row is one statement in two carriers. That note says it in the plainest ter
 statement *A's Abel lemmas are the modular instances of B's.* The two developments' interfaces are
 disjoint only because each defines its own object first.
 
-**The carrier is where the work is.** The shared object is a lattice in `Fin n → ℂ` and the map to its
-quotient; the carriers differ in *how the lattice is defined* — an interval integral along the geodesic
-from `I` to `γ·I` versus a path integral with a primitive-along hypothesis — and in *which curves* the
-construction is made for (the modular `Γ_H`-quotient versus an arbitrary curve with a charted space).
-Its one real opening has exactly the shape of a shared object: B's *parametric* statement
-`ajPic0 b P₀ : Pic⁰ ℂ F →+ (Fin n → ℂ) ⧸ pathPeriodLattice b`, for an arbitrary `b` and base point, is
-the general object, and A's `periodLatticeOf` would be a second *instance* of the same quotient rather
-than a second development — if the port states it parametrically instead of packaging it existentially
-at a genus basis. That is a statement about vocabulary, not about the pin's file structure.
+**The carrier is where the work is.** The shared object is the basis-free `periodLattice` on the dual
+of the first-kind differentials, and the canonical Abel–Jacobi map to its quotient. `periodMatrix` and
+`periodLatticeOf` are presentations, not second lattices. The carriers differ in *how the lattice is
+presented* — an interval integral along the geodesic from `I` to `γ·I` versus a path integral with a
+primitive-along hypothesis — and in *which curves* the construction is made for. B's parametric
+`ajPic0 b P₀` supplies the pin's coordinate form, but is not the shared object itself. At `Γ_H`, the
+required bridge is `SegmentCompatible` for the maps, with lattice transport as its corollary.
 
-**The claim on record, read against this standard.** The read recorded in
+**The earlier claim on record, read against this standard.** The earlier read recorded in
 [../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §4–§5 concludes "no
 supplanting and no net simplification": B cannot carry A, and the 563 lines B would replace do not come out of A's
 45-node / 16,867-line dictionary cleanly, because the rest of that dictionary — the ramification
@@ -265,12 +263,13 @@ that splits into two answers:
   differently spelled" and "an object of its own"; if it does, the first part is stated as instances of
   the shared object **even if that writes more lines**.
 
-**The doubt stands, and it is a mathematical doubt.** That verdict rests on the pin's development
-and port structure — which lemmas sit in which closure, how a definition is spelled, how the interfaces
-happen to fall — and its own finding is that the mathematics corresponds. What has never been done is
-to walk the 16,867 lines and ask, declaration by declaration, "the same object as B, or an object of its
-own?". That is the first study of §3.4. Until it is done the claim reads as "under the pin's structure
-there is no net simplification", not as "no single vocabulary exists".
+**The residual doubt is a proof-and-instantiation doubt.** The consumer obligations have since been
+enumerated in the corrected, statement-only `Reserve` interface (§3.6). That removes the need to discover
+the shared vocabulary by walking all 16,867 lines: the lattice, canonical Abel–Jacobi map, criterion,
+operator packages and path-level bridge are now stated in one place. It does **not** prove the interface,
+derive the six consumers from it, or settle the earlier verdict's cost question. Until those derivations
+exist, "no net simplification" remains a statement about the pin's development, not evidence against the
+single vocabulary now on record.
 
 ### 3.3 What the figures do not settle
 
@@ -289,26 +288,25 @@ there is no net simplification", not as "no single vocabulary exists".
 
 ### 3.4 The study that has to come first
 
-No porting on this decision until these are answered. They are where the *real* mathematics — what is
-essential, and what is merely the pin's form — can be learned, and they are the bottleneck.
+No porting on this decision until these are answered. The interface enumeration of §3.6 is done, but its
+proofs and the following consumer-level questions remain the bottleneck.
 
-1. **A/B vocabulary.** Walk A's H/Γ dictionary (45 nodes / 16,867 lines) against B's two mouths,
-   declaration by declaration, and put each A declaration in one of two classes: **the same object as a
-   B declaration, differently spelled** (the three recorded Abel pairs say the pattern is real, and the
-   lattice, Abel–Jacobi and uniformization rows of §3.2's table are where to test it), or **an object of
-   its own** (ramification pair, Hecke divisor correspondence, Galois point actions, residue lemmas).
-   The first class is duplication and is stated once, as instances of the shared statement; the second
-   is A's mathematics and is stated in A's vocabulary. The audit's four points are the starting
-   evidence, not the conclusion.
+1. **A/B instantiation, against the enumerated interface.** Use the 44-obligation ledger of §3.6 rather
+   than starting with a declaration-by-declaration walk of all 16,867 lines. For each `stated` entry,
+   derive the obligation in the common vocabulary; for each `route` entry, identify the replacement proof.
+   The genuinely modular residue — ramification, Hecke divisor correspondences, Galois point actions and
+   the residue lemmas — stays in A's vocabulary. The bridge is owed at the level of maps
+   (`SegmentCompatible`), with lattice equality as a corollary, not as a sufficient condition.
 2. **Tier C.** For 126, 322 and 95, read what each takes from the cell/path-integral core and whether a
    modular route to the same statement exists in the mathematics (not in the pin). This is the
    sufficiency question of §3.3.
 3. **The `TateCurve` column** (§4): read what the two `point_mul_eq_add_of_norm_*` rows actually
    consume — the whole column or a core.
-4. **Deliverable.** One short note per side (A/B, `TateCurve`) that *names the shared objects* — the
-   lattice, the Abel–Jacobi map, the uniformization — says which declarations are instances of each, and
-   answers "one vocabulary or two" and "column or core" at the level of statements, not modules. These
-   are not line-count questions. The decision comes after that, and a set after the decision.
+4. **Deliverable.** The shared objects and their statements are already named in §3.6's two modules.
+   What remains is one short proof/instantiation note per side (A/B, `TateCurve`): which `stated` entries
+   have been derived, which `route` replacements are proved, which six consumers follow, and whether the
+   `XMult` column reduces to a core. These are not line-count questions. The decision comes after that,
+   and a set after the decision.
 
 ### 3.5 The routes, priced against each other
 
@@ -353,8 +351,9 @@ The six consumers are the six of §3 — `817`, `327`, `283`, `322`, `126`, `95`
 the subject outside the cut cone of §3 (the pair named there) and are not consumers: nothing is owed
 for them. The obligations are the pruned statements those proofs take; the tiers of §3 group the
 consumers, the obligations group by *content*: the integral's calculus, the lattice, the criterion in
-both directions, the third-kind/normalization/exponentiation block, inversion (one lemma, shared with
-the ported modular period-spanning statement), the dissection (Stokes, residues, jumps, the Euler
+both directions, the third-kind/normalization/exponentiation block, inversion (the same proof pattern as
+the ported modular period-spanning development, with the common abstraction and general instantiation
+still owed), the dissection (Stokes, residues, jumps, the Euler
 count), the reciprocity law, the fibre-local lemmas, the correspondence identity, the mouths, the hub and the `ℂ`
 torsion count, cotangent faithfulness, and the `X_H` block (the two criterion lemmas, the
 divisor-level Hecke compatibility, `abelFibreSumOf`'s multiplier lemmas, and the necessity direction on
@@ -363,10 +362,12 @@ divisor-level Hecke compatibility, `abelFibreSumOf`'s multiplier lemmas, and the
 Two modules, and the split is the point:
 
 * `Reserve/AbelJacobi/Uniformization.lean` — the mathematics, in **one vocabulary**: the period datum
-  (`periodLattice` as the `ℤ`-span of loop periods), the Abel–Jacobi map (`abelJacobi`, and its class
-  form), the criterion in both directions, the uniformization, the arithmetic clauses `(T) (D) (F)`,
-  the correspondence identity, the `ℂ` and `ℚ̄` instances of the modular mouth with their operator
-  clauses, and the bridge between the instances. Every proof is `sorry`.
+  (`periodLattice` as the `ℤ`-span of loop periods, with `periodMatrix` only as a presentation), the
+  Abel–Jacobi map (`abelJacobi`, and its class form), the criterion in both directions, the canonical
+  uniformization, the arithmetic clauses `(T) (D) (F)`, the correspondence identity **with lattice
+  stability**, the `ℂ` and `ℚ̄` instances of the modular mouth with their operator clauses, and the
+  path-level `SegmentCompatible` bridge. Every proof is `sorry`; these are statements, not completed
+  ports or proofs of the six consumer rows.
 * `Reserve/AbelJacobi/Interface.lean` — the **ledger**: every obligation restated in that vocabulary
   where it can be, each with a `Disposition` — `stated` (the content is a theorem of the mathematics
   module), `owed` (stated here, no proof), `route` (a step of the pin's own proof with no counterpart
@@ -388,8 +389,8 @@ What the dispositions say, in one line each:
   criterion lemmas, analytic sufficiency, the multiplier statement). Their content is a theorem of
   the mathematics module; the derivation and the proofs are the work.
 * **`owed` — none of the obligations.** Each of the 44 is either a theorem of the mathematics module
-  or a proof step it replaces. What is owed is the *six consumer rows* of §10, which the port proves
-  against that interface rather than restates.
+  or a proof step it replaces. What is owed is the *six consumer rows* of `Interface.lean` §10, which
+  the port proves against that interface rather than restates.
 
 **The name scan, and a trap worth recording.** Both modules use no pin row name — the ledger prefixes
 `pin_`, and the mathematics module names its statements in its own vocabulary with the pin row in the
@@ -399,9 +400,11 @@ rows as ported. Measured, that reads 53 rows / 31,955 and **one** `AlgebraicCurv
 the scaffold caveat of §5.6, and the reason the two modules are shaped as they are.
 
 What this does **not** settle is unchanged: whether the `route` rows can be re-proved from the
-mathematics module (that is one derivation per consumer row, six of them), and whether the two studies of §3.4
-conclude for one vocabulary. §3.4's list is now a list of obligations with dispositions, which is a
-smaller thing to read than sixteen thousand lines of dictionary.
+mathematics module, whether each `stated` entry really instantiates its obligation, and whether the six
+consumers follow. The corrected interface removes earlier statement defects — missing curve hypotheses,
+reversed `Pic⁰` word order, universal equivariance claims, a lattice-only bridge and missing operator
+compatibilities — but none of those repairs is an analytic proof. §3.4's remaining work is therefore
+proof and instantiation over a finite ledger, not a fresh vocabulary search.
 
 ## 4. The other decision: the `XMult` column
 

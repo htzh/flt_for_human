@@ -22,10 +22,13 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
    `principal ⟺ period` `(Ab)`. Finiteness `(F)` is a corollary of the torsion order. The dissection, the
    residue theorem, the charts, any Hecke action on a general curve and the genus formula are **not**
    asked for.
-2. **All of them are consequences of one theorem** — the uniformization `Pic⁰ ≅ V*/L` — plus lattice
-   algebra and one change-of-variables identity. The modular statement is that theorem with an operator
-   refinement. So "which route" is a question about *where* one theorem is proved, not about which of
-   many theorems is wanted.
+2. **All of them are consequences of one analytic package** — the canonical uniformization
+   `AJ : Pic⁰ ≅ V*/Λ`, equivalently the lattice clauses together with Abel's criterion and
+   surjectivity — plus lattice algebra and one change-of-variables identity. An abstract group
+   isomorphism `Pic⁰ ≅ V*/L` alone supplies neither the criterion nor the functoriality. The modular
+   statement is the canonical uniformization with an operator refinement. So "which route" is a
+   question about *where* that package is proved, not about which of many unrelated theorems is
+   wanted.
 3. **The modular form of the theorem does not imply the general one**, and cannot: one is about a curve,
    the other about all curves.
 4. **The trace lands, on the modular side, mostly on ported mathematics.** The interface's proof splits
@@ -38,7 +41,7 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
    bookkeeping still owed.
 5. **The trace lands on the general side on the same six items.** Four have ported modular counterparts:
    the integral (ported for segments), the lattice and the surjectivity lemma (ported; the surjectivity
-   lemma is the same lemma, the lattice's real-spanning half the same argument), and the correspondence
+   lemma uses the same proof pattern, the lattice's real-spanning half the same argument), and the correspondence
    identity (ported in its period-map form). Forward Abel is new to the tree on both sides and is *the
    same cheap argument* in both: the Abel–Jacobi functional of a fibre of a function is locally constant
    in the fibre parameter modulo periods, hence constant. The divisor-level form of the correspondence
@@ -48,11 +51,12 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
    **Riemann's bilinear relation**. So the analytic core of the subject is two statements, the third-kind
    construction and the bilinear relation, not two developments.
 6. **The sharpest finding of the trace**: the modular side's *surjectivity* result (the segment periods
-   span the dual) and the general side's *Jacobi inversion* are **the same lemma** — a period map is a
-   local homeomorphism, and an additive subgroup of a finite-dimensional real vector space with an
-   interior is everything. The port already has the lemma on the modular side. So inversion is not where
-   the two routes differ in difficulty: it is one argument, and the port has it in one of the two
-   geometries.
+   span the dual) and the general side's *Jacobi inversion* use **the same proof pattern** — a period
+   map is a local homeomorphism, and an additive subgroup of a finite-dimensional real vector space
+   with an interior is everything. The port already has the modular instance. The shared abstract
+   statement and its two instantiations still have to be exhibited; the geometric inputs are not
+   literally one already-ported lemma. Inversion is nevertheless one argument in the two geometries,
+   not two unrelated analytic developments.
 7. **Where they do differ is the quantifier.** The demand, as measured, contains the *universal*
    statements. A port that keeps them as stated must prove the uniformization for an arbitrary curve. A
    port may instead re-prove their consumers at modular curves, and then the general half is never
@@ -133,13 +137,13 @@ being the largest block.
 **(i) It is not uniform in its quantification.** **(M)** is about one curve; **(T)**, **(D)**, **(F)**,
 **(C)** are about all curves. A statement about one curve cannot imply a statement about all.
 
-**(ii) The universal half is one theorem plus algebra.** Given **(U)** at a curve: **(T)** is the torsion
-of a torus, `#(V*/Λ)[n] = n^{rank Λ}`; **(D)** is that a `ℂ`-vector space is divisible; **(F)** follows
-from **(T)**; **(C)** is that a `ℂ`-linear endomorphism of a torus is determined by its transpose,
-*plus* the identity that a correspondence acts on `Pic⁰` by that `ℂ`-linear map (the change-of-variables
-identity of §5.4). So the interface is **one uniformization, one criterion, one identity about
-integrals**, stated at the curves where it is consumed, with a modular refinement where operators are
-needed.
+**(ii) The universal half is the canonical uniformization plus algebra.** Given **(U)** at a curve:
+**(T)** is the torsion of a torus, `#(V*/Λ)[n] = n^{rank Λ}`; **(D)** is that a `ℂ`-vector space is
+divisible; **(F)** follows from **(T)**; **(C)** is that a `ℂ`-linear endomorphism of a torus is
+determined by its transpose, *plus* stability of `Λ` and the identity that a correspondence acts on
+`Pic⁰` by that `ℂ`-linear map (the change-of-variables identity of §5.4). So the interface is **one
+canonical uniformization and one identity about integrals**, stated at the curves where it is consumed,
+with a modular refinement where operators are needed.
 
 ### 1.5 What the segment must supply, and what it must not
 
@@ -196,9 +200,9 @@ The claim: there is an additive bijection `v : Pic⁰(ℂ,F) → V*/Λ_Γ` such 
    of `d ∈ (ℤ/M)^×`;
 4. `v(conj·z) = [φ′]` where `φ′(g) = −conj(φ(f))` for `g(τ) = conj(f(Jτ))`.
 
-The mathematics is **(M)**. The pin's four hypotheses are stability statements for `Λ_Γ`: under the
-transposed Hecke operators `T_ℓ`, `U_q`, the diamonds `⟨d⟩`, and under the conjugation pairing. The three
-Hecke/diamond ones are theorems in the port. The fourth is not stated there, but it is *two lines* from
+The mathematics is **(M)**. Besides the Hecke-input bundle, the pin has four stability hypotheses for
+`Λ_Γ`: under the transposed Hecke operators `T_ℓ`, `U_q`, the diamonds `⟨d⟩`, and under the
+conjugation pairing. The three Hecke/diamond ones are theorems in the port. The fourth is not stated there, but it is *two lines* from
 what is. Here the pairing is `J = [[−1,0],[0,1]]`, `Jτ = −τ̄`, which conjugates `[[a,b],[c,d]]` to
 `[[a,−b],[−c,d]]` and so preserves `Γ_H(M)`; the `J`-law `per(I,τ)(g) = −conj(per(I,Jτ)(f))` for
 `g = conj(f∘J)`, read at `τ = γI` and at `JγI = (JγJ⁻¹)I`, gives `φ′(g) = per_{JγJ⁻¹}(g)` for
@@ -241,8 +245,9 @@ that of every prime power, and the torsion representatives).
 
 ### 2.6 Cotangent faithfulness (322)
 
-A noncommutative `ℤ`-polynomial whose evaluation on `V` is zero evaluates to zero on `Pic⁰`. Its use is
-the injectivity of the Hecke algebra acting on `J_H` into `End S₂(Γ)`.
+A noncommutative `ℤ`-polynomial whose evaluation on `V` is zero evaluates to zero on `Pic⁰`. Word order
+is essential: transpose reverses the order on `V`, while the pin uses the direct `FreeAlgebra.lift`
+order on `Pic⁰`. Its use is the injectivity of the Hecke algebra acting on `J_H` into `End S₂(Γ)`.
 
 ### 2.7 The pairing family
 
@@ -383,13 +388,14 @@ holomorphic forms. Three facts.
 * **Riemann's relations.** `W` is a Lagrangian subspace of `(ℂ^{2g}, ⟨·,·⟩)`. It is isotropic — Riemann's
   first relation `Σ_j (B_j(ω′)A_j(ω″) − A_j(ω′)B_j(ω″)) = 0` for holomorphic `ω′, ω″`, which says
   `⟨Ω(ω′), Ω(ω″)⟩ = 0` — and its real dimension is `2g`, half of `dim_ℝ ℂ^{2g}`, by positivity of
-  `i⟨conj Ω(ω′), Ω(ω″)⟩` for `ω″ ≠ 0`, which makes `ω ↦ Ω(ω)` injective. Hence `W^⊥ = W`, and every
-  vector symplectically orthogonal to every period vector is itself a period vector.
+  `i⟨conj Ω(ω), Ω(ω)⟩` for every nonzero holomorphic `ω`. This makes `ω ↦ Ω(ω)` injective. Hence
+  `W^⊥ = W`, and every vector symplectically orthogonal to every period vector is itself a period
+  vector.
 
 * **The lattice is the integral structure.** In the symplectic coordinates,
   `Λ = { ω′ ↦ ⟨w, Ω(ω′)⟩ : w ∈ ℤ^{2g} }` — the map `H₁(X,ℤ) → V*` read in a symplectic basis. So
-  `AJ(D) ∈ Λ` is exactly the statement that `2πi·AJ(D)` is the symplectic pairing with a vector
-  `v ∈ 2πiℤ^{2g}`.
+  `AJ(D) ∈ Λ` first gives `w ∈ ℤ^{2g}` with `AJ(D) = ⟨w, Ω(·)⟩`; setting `v = 2πi w` then presents
+  `2πi·AJ(D)` as the symplectic pairing with `v ∈ 2πiℤ^{2g}`.
 
 Now the criterion in both directions.
 
@@ -400,8 +406,9 @@ Now the criterion in both directions.
   x^*(∞)`, the fibres are homologous, and the monodromy of a fibre is a period — and it is the short one
   that both developments actually run.
 
-* **Converse `(C₁)`.** Suppose `AJ(D) ∈ Λ`, say `2πi AJ(D) = ⟨v, Ω(·)⟩` with `v ∈ 2πiℤ^{2g}`. Take a
-  third-kind `η` with residue divisor `D`. The bilinear relation reads `⟨Ω(η), Ω(ω′)⟩ = ⟨v, Ω(ω′)⟩` for
+* **Converse `(C₁)`.** Suppose `AJ(D) ∈ Λ`, choose `w ∈ ℤ^{2g}` with `AJ(D) = ⟨w, Ω(·)⟩`, and set
+  `v = 2πi w`, so `2πi AJ(D) = ⟨v, Ω(·)⟩` with `v ∈ 2πiℤ^{2g}`. Take a third-kind `η` with residue
+  divisor `D`. The bilinear relation reads `⟨Ω(η), Ω(ω′)⟩ = ⟨v, Ω(ω′)⟩` for
   every `ω′`, i.e. `Ω(η) − v ∈ W^⊥ = W`. So there is a holomorphic `ζ` with
   `Ω(η − ζ) = v ∈ 2πiℤ^{2g}`: **every period of `η − ζ` is an integral multiple of `2πi`** — the `A_j` and
   `B_j` generate `H₁(X,ℤ)`, so every loop period is an integral combination of these `2g`. Then
@@ -521,7 +528,7 @@ The pin does not use Jacobi inversion at `X_Γ`. It uses the ported spanning sta
 * `D = Σ_k n_k([τ_k] − [I])` has degree `0` and `AJ(D) = φ` modulo `Λ_Γ`;
 * hence `AJ` is onto.
 
-The abstract content is one lemma, and it is the same lemma the general side uses:
+The abstract content is a proposed common lemma, and the general side uses the same argument:
 
 > **Period surjectivity.** Let `Φ` be the Abel–Jacobi map on degree-zero divisors of a complex curve.
 > `Φ` is a homomorphism, so its image is an additive subgroup of `ℂ^g`. At a *frame* — `g` points at
@@ -529,9 +536,10 @@ The abstract content is one lemma, and it is the same lemma the general side use
 > image has an interior; an additive subgroup of a finite-dimensional real vector space with an interior
 > is everything. Hence `Φ` is onto.
 
-On the modular side the frame is a set of points of `ℍ` and the local homeomorphism is the spanning
-statement; on the general side it is a set of points of `X` and the same statement. **This is one
-theorem, and the port has it on the modular side.** It is Jacobi inversion in its surjectivity form —
+On the modular side the frame is a set of points of `ℍ` and the local-homeomorphism input is the
+ported spanning development; on the general side it is a set of points of `X` and the corresponding
+surface input. **The shared argument is clear; a single abstract theorem with both instantiations is
+still owed.** The general statement is Jacobi inversion in its surjectivity form —
 "every degree-`g` class has an effective representative" follows by the shift by `gP₀` — and the pin's
 own `Jacobi inversion for complex algebraic function fields` proves it by exactly this argument, the
 image being an additive subgroup of `ℂ^g` that contains a neighbourhood of `0`
@@ -581,7 +589,8 @@ the four stabilities are given; it is not ported either.
 3. the multiplier-killing cusp form (the parabolic-functional consequence);
 4. GAGA for `X_Γ`;
 5. forward Abel at `Γ_H`;
-6. the **differential dictionary at `Γ_H`** — `S₂(Γ_H) ≅ H⁰(X_H,Ω¹)` and `Λ_Γ = Θ^*(Λ)` (§4.1(d)) —
+6. the **differential dictionary at `Γ_H`** — `S₂(Γ_H) ≅ H⁰(X_H,Ω¹)`, with the segment-equals-loop
+   identity for the Abel–Jacobi maps and `Λ_Γ = Θ^*(Λ)` as its lattice corollary (§4.1(d), §3.10) —
    without which the modular period datum is not the curve's period datum, so that `(M)` is not an
    instance of `(U)` at all;
 7. the divisor-level form of §5.4 at each of the four correspondences, and the assembly — the
@@ -632,8 +641,8 @@ periods are `2πiℤ`, but that is a longer route to the same place and is not t
 *Converse* `(C₁)`, in three steps mirroring §4.3:
 
 1. a third-kind form `η` with residue divisor `D` (Riemann–Roch; §3.11);
-2. **normalization**: `AJ(D) ∈ Λ` presents `2πi AJ(D)` as the symplectic pairing with an integral vector
-   `v`; the bilinear relation then puts `Ω(η) − v ∈ W^⊥ = W`, so `Ω(η − ζ) = v` for some holomorphic
+2. **normalization**: `AJ(D) ∈ Λ` gives `w ∈ ℤ^{2g}` with `AJ(D) = ⟨w, Ω(·)⟩`; put `v = 2πi w`. The
+   bilinear relation then puts `Ω(η) − v ∈ W^⊥ = W`, so `Ω(η − ζ) = v` for some holomorphic
    `ζ`. Every period of `η − ζ` is then an integral multiple of `2πi`. This is the step that uses the
    lattice, and it is the general side's analogue of §4.3(iii)'s multiplier-killing;
 3. **exponentiate**: `f = exp(∫(η − ζ))` is single-valued with divisor `D`.
@@ -659,9 +668,11 @@ AJ( ψ_* φ^* D ) = T^*( AJ(D) )        in V*/Λ ,
 ```
 
 the **change-of-variables identity for integrals along a correspondence**: the adjunction
-`∫_{ψ(γ)} ω = ∫_γ ψ^*ω` plus the fact that `tr_φ` is the fibre-sum dual of `φ_*`. Then a word in
-correspondences acts on `V*/Λ` by the `ℂ`-linear transpose of its action on `V`, and **(C)** is immediate:
-killing `V` forces the `ℂ`-linear map to be zero, hence the action on the torus to be zero.
+`∫_{ψ(γ)} ω = ∫_γ ψ^*ω` plus the fact that `tr_φ` is the fibre-sum dual of `φ_*`. The interface also
+needs the conclusion `T^*Λ ⊂ Λ`, which is part of the pin's correspondence theorem: only then does
+`T^*` descend to `V*/Λ`. With that stability, a word in correspondences acts on `V*/Λ` by the
+`ℂ`-linear transpose of its action on `V`, and **(C)** follows: killing `V` forces the `ℂ`-linear map
+to be zero, hence the action on the torus to be zero.
 
 This is the **only** functoriality the interface needs. Three of the four operator clauses of `(M)` are it
 with a `ℂ`-linear correspondence — `T_ℓ`, `U_q`, or the diamond — and with the correspondence's action on
@@ -685,12 +696,12 @@ not a second intertwining.
 3. forward Abel (§5.2) — the cheap half, the fibre argument, the same as §4.2;
 4. converse Abel: third-kind existence and its surface residue theorem, the normalization by the
    bilinear relation, the exponentiation (§5.2);
-5. the period surjectivity lemma at `X` (§4.4) — the same lemma as the ported modular one;
+5. the period surjectivity argument at `X` (§4.4) — the same proof pattern as the ported modular one;
 6. the change-of-variables identity for correspondences (§5.4).
 
 Item 4 is the genuinely non-modular analysis, with the third-kind construction and the bilinear relation in
-it; item 2 is thin and its second step is item 4; 1 is local; 3 is one monodromy argument; 5 is one lemma
-the port has in another geometry; 6 has a modular counterpart in period-map form.
+it; item 2 is thin and its second step is item 4; 1 is local; 3 is one monodromy argument; 5 uses an
+argument the port has in another geometry; 6 has a modular counterpart in period-map form.
 
 ## 6. The logic of the two routes
 
@@ -703,7 +714,7 @@ mathematics of that cell is in the tree.
 |---|---|---|---|---|
 | integral and additivity | segment integral, primitive differences | chart pieces, chain rule | **yes** | definition only |
 | lattice `(C₂)` | span, basis, real non-degeneracy, rank bound | real span (same maximum modulus), local inversion + converse, rank | **yes** | no |
-| surjectivity `(C₃)` | period spanning (same lemma) | the same lemma, over a product of balls | **yes** | no |
+| surjectivity `(C₃)` | period spanning (shared proof pattern) | the same argument, over a product of balls | **yes** | no |
 | forward Abel `(C₀)` | fibre sums on `ℍ*/Γ`, plus the dictionary | the same fibre argument on `X` | no | no |
 | converse Abel `(C₁)` | third kind on `ℍ`, multiplier, GAGA | third kind on `X`, bilinear normalization, exp | no | no |
 | correspondence identity (§5.4) | the period functional's Hecke/diamond equivariance (the `Γ`-side of the coset computation); the divisor-level form is the pin's premise | change of variables, Hurwitz | half: period map yes, divisor level no | no |
@@ -727,10 +738,13 @@ Three readings of the table:
 ### 6.2 The implications that hold
 
 ```
-(M)  ⟹  (U) at X_Γ   ⟹  (T),(D),(F),(C) at X_Γ        (the first arrow through §3.10)
-(U) at a curve  ⟹  (T),(D),(F),(C) at that curve
+(M)  ⟹  (U) at X_Γ                                      (through the map-level bridge of §3.10)
+(U) at a curve  ⟹  (T),(D),(F) at that curve
+(U) + stable change of variables  ⟹  (C) at that curve
 (D) + Weil reciprocity  ⟹  the pairing at that curve
 ```
+
+Here `(U)` is the canonical Abel–Jacobi uniformization, not an arbitrary group isomorphism.
 
 ### 6.3 The implications that do not hold
 
@@ -780,19 +794,22 @@ instance of the period datum proves `(U)` here". Everything else in the demand i
 
 ## 7. Checkable claims
 
-1. **The modular mouth uses no classical inversion.** Read the fifteen premises of
+1. **The modular mouth uses no classical inversion.** Read its Hecke-input bundle and four stability
+   hypotheses of
    [`…pic0_complex_xH_quotient_periodLatticeOf`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf.lean):
    none is inversion; the surjectivity input is the period-spanning statement. Cheapest claim to falsify,
    most consequential.
-2. **All four of the modular mouth's hypotheses are theorems.** The lattice's stability under the three
-   transposed Hecke/diamond operators is ported; the fourth, conjugation, is two lines from the ported
+2. **All four of the modular mouth's stability hypotheses are theorems.** The lattice's stability under
+   the three transposed Hecke/diamond operators is ported; the fourth, conjugation, is two lines from the ported
    `J`-law and `JΓ_H(M)J⁻¹ = Γ_H(M)` (§2.1). So no stability hypothesis is extra mathematics. (The
    fourth's *two lines* are not in the tree; they are the only unported mathematics in the four.)
-3. **The general side's new analysis is what the mouth's premise list lacks.** The mouth
-   [`exists_addEquiv_quotient_submodule_of_chartedSpace_complex`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_Pic0_exists_addEquiv_quotient_submodule_complex.lean)
-   has six premises: four are items 2–5 of §5.5 (its own §4.4 lemma among them) and two are ported
-   (`dim H⁰(Ω¹) = g`, essential finite type). Items 1 and 6 are not premises of the mouth — they are what
-   the definitions are stated over and what `(C)` consumes — so the comparison is a check on four rows.
+3. **The general side's new analysis is what the mouth's proof calls beyond the ported algebra.** The
+   charted-space mouth
+   [`exists_addEquiv_quotient_submodule_of_chartedSpace_complex`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_Pic0_exists_addEquiv_quotient_submodule_of_chartedSpace_complex.lean)
+   itself has only curve, chart and canonical-divisor hypotheses. Its proof calls seven principal rows:
+   discreteness and real span, forward and converse Abel, surjectivity, and the two ported algebraic
+   inputs `dim H⁰(Ω¹) = g` and essential finite type. The first four are items 2–5 of §5.5; items 1 and
+   6 are used inside their proofs and in `(C)`, rather than appearing as premises of the mouth.
 4. **The two Abel theorems are one schema — for the converse.** The modular engine is a third-kind
    construction on `ℍ` with a multiplier; the general engine is a third-kind construction on `X` with
    normalized periods. Read the proof ideas of the two converse statements: the same three steps. Forward
@@ -806,11 +823,12 @@ instance of the period datum proves `(U)` here". Everything else in the demand i
    premise list of
    [`Pic0.exists_antisymmWeilPairing`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_Pic0_exists_antisymmWeilPairing.lean):
    no polarization, no ample class, no algebraic group.
-7. **Surjectivity and inversion are one lemma.** Compare the spanning statement's proof (an additive
-   subgroup with interior is everything) with
+7. **Surjectivity and inversion share one proof pattern.** Compare the spanning statement's proof (an
+   additive subgroup with interior is everything) with
    [`exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice.lean):
-   both are that argument, the second over a product of balls at a frame. If they differ, §4.4 and §6.4
-   must be revised.
+   both use that argument, the second over a product of balls at a frame. This does not yet exhibit a
+   single abstract theorem with both instantiations; if the arguments differ, §4.4 and §6.4 must be
+   revised.
 
 8. **The mouth's four clauses are one statement.** Read the mouth's premise list: one divisor-level Hecke
    compatibility, one conjugation `J`-law, and the four stability hypotheses. The `T_ℓ` and `U_q` clauses
