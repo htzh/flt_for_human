@@ -40,7 +40,7 @@ Three declaration-level deviations from the pin, none of them a change of statem
 * the pin's `arcOf_side` is not declared: its single call site is the identity
   `Function.leftInverse_surjInv 𝒟.side_bij p` that proves it;
 * the pin's `bdry_not_mem_interior` reads the two loop identities off the landed
-  `RadialResidue.norm_γ_sub_c`/`r_arg_γ` instead of the pin's `CellPeriods` copies.
+  `CellPeriods.norm_γ_sub_c`/`r_arg_γ` instead of the pin's `CellPeriods` copies.
 
 Adapted to Lean `v4.34.0`: the pin's `dif_pos` is `dite_eq_left` (deprecated in this
 toolchain); `intervalIntegral.sum_integral_adjacent_intervals` is written with its namespace.
@@ -261,9 +261,9 @@ theorem bdry_not_mem_interior (C : AlgebraicCurve.Cell F) (s : ℝ) : C.bdry s �
   have hlt : C.R.loop s ∈ C.ζ.target := C.hKt (loop_mem_K C.R s)
   have : w = C.R.loop s := C.ζ.symm.injOn hwt hlt hw'
   rw [this] at hw
-  have h1 : ‖C.R.loop s - C.R.q‖ = C.R.r s := RadialResidue.norm_γ_sub_c C.R.hpos s
+  have h1 : ‖C.R.loop s - C.R.q‖ = C.R.r s := CellPeriods.norm_γ_sub_c C.R.hpos s
   have h2 : C.R.r (arg (C.R.loop s - C.R.q)) = C.R.r s :=
-    RadialResidue.r_arg_γ C.R.hper C.R.hpos s
+    CellPeriods.r_arg_γ C.R.hper C.R.hpos s
   have h3 : ‖C.R.loop s - C.R.q‖ < C.R.r (arg (C.R.loop s - C.R.q)) := hw
   rw [h1, h2] at h3
   exact lt_irrefl _ h3
@@ -352,7 +352,7 @@ theorem book (𝒟 : AlgebraicCurve.CellDissection F) {η θ : Ω[F⁄ℂ]} (pol
         (Icc ((𝒟.cell C).R.φs k.castSucc) ((𝒟.cell C).R.φs k.succ)) := by
       intro s hs
       exact ((hΨ C _ (hKV C (loop_mem_K _ s))).continuousAt.comp
-        (RadialResidue.continuous_γ (𝒟.cell C).R.hcont).continuousAt).continuousWithinAt
+        (CellPeriods.continuous_γ (𝒟.cell C).R.hcont).continuousAt).continuousWithinAt
     exact (arc_twin (arc_lt _ k) (hΨl.mul hgd) (H := fun s =>
       Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s) fun s hs => by
         show Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s =

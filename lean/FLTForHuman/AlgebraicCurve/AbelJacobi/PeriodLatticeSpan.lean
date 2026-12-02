@@ -106,15 +106,9 @@ private abbrev φ : Place ℂ F → PartialEquiv (Place ℂ F) ℂ := extChartAt
 private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
 
 /-- The hypothesis that the chart at a place reads a function as a meromorphic function of the
-place's order. -/
-private def ChartCompatible (F : Type*) [Field F] [Algebra ℂ F]
-    [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] : Prop :=
-  ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
-    MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-        (extChartAt 𝓘(ℂ, ℂ) v v) ∧
-    meromorphicOrderAt
-        (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-        (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ)
+place's order.  One home: `PrimitiveAlongProof.ChartCompatible` (`PrimitiveAlong.lean`); the pin
+states it in both `S_` files, the port keeps one body. -/
+private abbrev ChartCompatible := PrimitiveAlongProof.ChartCompatible
 
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 

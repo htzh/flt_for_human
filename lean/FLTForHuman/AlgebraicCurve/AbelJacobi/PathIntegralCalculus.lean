@@ -180,14 +180,24 @@ private theorem readDifferential_smul_eventually
   simp only [Place.readDifferential_apply, Place.chartRead_apply, hcoeff, hmul]
   ring
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
+  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **The endpoint-difference law.**  The path integral of a form along a path is the
 endpoint difference of *any* primitive along that path.  Two primitives along one path
 differ by a constant: their difference has zero derivative in every chart along the path,
-and the parameter interval is connected. -/
-private theorem pathIntegral_eq_endpoint_of_isPrimitiveAlong {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F}
-    {γ : Path P Q} (hex : ∃ g, IsPrimitiveAlong θ γ g) {g : unitInterval → ℂ}
-    (hg : IsPrimitiveAlong θ γ g) : pathIntegral θ γ = g 1 - g 0 := by
+and the parameter interval is connected.
+
+Public: this is the one body of the pin's endpoint law in the tree (`AbelJacobi/Periods.lean`
+uses it instead of a private copy, as does `PathIntegralCalculus`' own loop calculus).  The curve
+instances of this section are `omit`ted: the law is pure interval calculus, and stating it
+generally is what lets the plan-side `AbelJacobi/Periods.lean` import it.  The signature is the
+pin's (`LoopRealisation.pathIntegral_eq_of_isPrimitiveAlong`, no separate existence witness: a
+primitive is one). -/
+theorem pathIntegral_eq_endpoint_of_isPrimitiveAlong {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F}
+    {γ : Path P Q} {g : unitInterval → ℂ} (hg : IsPrimitiveAlong θ γ g) :
+    pathIntegral θ γ = g 1 - g 0 := by
   classical
+  have hex : ∃ g, IsPrimitiveAlong θ γ g := ⟨g, hg⟩
   have hconst : ∀ t : unitInterval, g t - hex.choose t = g 0 - hex.choose 0 := by
     have hloc : IsLocallyConstant (fun s : unitInterval => g s - hex.choose s) := by
       refine (IsLocallyConstant.iff_eventually_eq _).2 fun t₀ => ?_
@@ -264,10 +274,10 @@ theorem pathIntegral_add {θ₁ θ₂ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : 
   obtain ⟨g₂, hg₂⟩ := h₂
   have hsum : ∃ g, IsPrimitiveAlong (θ₁ + θ₂) γ g :=
     ⟨_, IsPrimitiveAlong.add' hF hθ₁ hθ₂ hg₁ hg₂⟩
-  rw [pathIntegral_eq_endpoint_of_isPrimitiveAlong hsum
+  rw [pathIntegral_eq_endpoint_of_isPrimitiveAlong
       (IsPrimitiveAlong.add' hF hθ₁ hθ₂ hg₁ hg₂),
-    pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨g₁, hg₁⟩ hg₁,
-    pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨g₂, hg₂⟩ hg₂]
+    pathIntegral_eq_endpoint_of_isPrimitiveAlong hg₁,
+    pathIntegral_eq_endpoint_of_isPrimitiveAlong hg₂]
   ring
 
 include hF in
@@ -277,8 +287,8 @@ theorem pathIntegral_smul {θ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : Path P P
     pathIntegral (c • θ) γ = c * pathIntegral θ γ := by
   obtain ⟨g, hg⟩ := h
   have hsmul : ∃ g, IsPrimitiveAlong (c • θ) γ g := ⟨_, IsPrimitiveAlong.smul' hF hθ c hg⟩
-  rw [pathIntegral_eq_endpoint_of_isPrimitiveAlong hsmul (IsPrimitiveAlong.smul' hF hθ c hg),
-    pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨g, hg⟩ hg]
+  rw [pathIntegral_eq_endpoint_of_isPrimitiveAlong (IsPrimitiveAlong.smul' hF hθ c hg),
+    pathIntegral_eq_endpoint_of_isPrimitiveAlong hg]
   ring
 
 include hF in
@@ -307,7 +317,7 @@ theorem pathIntegral_sum {ι : Type*} (s : Finset ι) (c : ι → ℂ) (θ : ι 
       rw [Finset.sum_empty, h0]
       exact hasDerivAt_const z 0
     refine ⟨⟨_, hz⟩, ?_⟩
-    rw [pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨_, hz⟩ hz]
+    rw [pathIntegral_eq_endpoint_of_isPrimitiveAlong hz]
     simp
   | insert i s hi ih =>
     have hreg' : ∀ j ∈ s, ∀ t, 0 ≤ (γ t).ordDifferential (θ j) :=
@@ -419,11 +429,11 @@ the integer powers of a loop, the preconnectedness of the complement of a finite
 avoidance lemmas, and the integrals along those constructions.  Nothing here is public: the
 public faces of this module are the calculus lemmas above and the headline below.
 
-The pin's `sub_eq_sub_of_isPrimitiveAlong` and `pathIntegral_eq_of_isPrimitiveAlong` are not
-carried: `CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong` above *is* that endpoint law
+The pin's `sub_eq_sub_of_isPrimitiveAlong` is not carried:
+`CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong` above *is* the pin's endpoint law
 (it takes the primitive's existence at each use site, and its own proof is the pin's
-"two primitives differ by a constant" argument), and `AbelJacobi/Periods.lean` already carries
-the pin's earlier copies of both. -/
+"two primitives differ by a constant" argument); `AbelJacobi/Periods.lean` imports it from here
+rather than carrying a second copy. -/
 
 namespace LoopRealisation
 
@@ -468,7 +478,7 @@ private theorem pathIntegral_refl {θ : Ω[F⁄ℂ]} {P : Place ℂ F}
   obtain ⟨g, hg⟩ := h
   have hc : IsPrimitiveAlong θ (Path.refl P) (fun _ => (0 : ℂ)) :=
     isPrimitiveAlong_const_refl hg 0
-  rw [CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨_, hc⟩ hc]
+  rw [CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong hc]
   exact sub_self 0
 
 /-- Reversing a path reverses its primitive. -/
@@ -489,8 +499,8 @@ private theorem pathIntegral_symm {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F} {γ : P
   obtain ⟨g, hg⟩ := h
   have hs : IsPrimitiveAlong θ γ.symm (fun t => g (unitInterval.symm t)) :=
     isPrimitiveAlong_symm hg
-  rw [CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨_, hs⟩ hs,
-    CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨g, hg⟩ hg,
+  rw [CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong hs,
+    CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong hg,
     unitInterval.symm_one, unitInterval.symm_zero]
   ring
 
@@ -601,9 +611,9 @@ private theorem pathIntegral_trans {θ : Ω[F⁄ℂ]} {P Q R : Place ℂ F} {γ 
   obtain ⟨g, hg⟩ := h
   obtain ⟨g', hg'⟩ := h'
   have ht : IsPrimitiveAlong θ (γ.trans γ') (transPrim g g') := isPrimitiveAlong_trans hg hg'
-  rw [CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨_, ht⟩ ht,
-    CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨g, hg⟩ hg,
-    CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong ⟨g', hg'⟩ hg']
+  rw [CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong ht,
+    CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong hg,
+    CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong hg']
   have h0 : transPrim g g' 0 = g 0 := by
     rw [transPrim, ite_eq_left (by norm_num), dbl_zero]
   have h1 : transPrim g g' 1 = g 1 - g' 0 + g' 1 := by

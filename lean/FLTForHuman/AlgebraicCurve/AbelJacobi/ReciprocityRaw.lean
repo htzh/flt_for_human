@@ -5,6 +5,54 @@ isotropy, and the bilinear relation up to a period, with the symplectic normal f
 The statements are transcribed verbatim from the pinned FLT proof
 (`anthropics/fermats-last-theorem`, `aa2d8b3`); only the proof bodies are the port's.
 
+**The node.**  The pin's `S_` file is the assembly the reciprocity is *read off*: a cell dissection
+of the curve (`exists_cellDissection`), a spanning tree and cotree of the dissection's edge graph
+(`exists_tree_cotree`), the fundamental cycles `Z` with their flow decomposition
+(`exists_fundamentalCycles_of_spanningTree`), one loop `γ l` per non-tree edge carrying a primitive
+(`exists_loop`), the normalised chart data `PrimData`/`IsJump` (`exists_normalised`), the cotree's
+polygon word and its chord matrix (`exists_polygonWord`, `wordChain`,
+`ZMod.chordMatrix_transpose_eq_neg`), the periods-and-residues identity, and the crossing identity.
+From those, clause by clause, the pin reads off the five conjuncts of the headline:
+
+1. the loops `Z k` avoid `S` and `P₀`, `Q` is antisymmetric (`riemann_clause`) with unit determinant
+   (`unimod_clause`), and every loop's first-kind period is an integral combination of the `Z k`
+   (`g1_clause`, from `g1_basis`);
+2. third kind: the same for a `θ` allowed `-1` at every place and nonnegative off `S`, with the
+   `2πi`-correction over `S` carried by `w` — the correction's summand is
+   `Place.evalAt v (v.dCoordFn * v.differentialCoeff θ)`, the residue in the `dCoordFn`
+   normalisation the pin uses, not a `residue` symbol (`g2_clause` is that identity);
+3. isotropy: `∑ k, ∑ l, Q k l * ω_k ⊗ ω_l = 0` on regular forms (`riemann`);
+4. the bilinear relation at `P₀` up to a lattice element: `recip_clause`, whose `κ` is the correction.
+
+**The pin's own prelude is imported, not re-proved.**  An `S_` file is self-contained, so this one
+re-states 53 rows the port already owns publicly: a cell's ambient open set
+(`Cell.U`/`hU`/`hKU`/`hUt`), the four `CellCoeff.Place` calculus rows (`ord_nonneg_of_mem`,
+`isRational_of_isAlgClosed`, `differentialCoeff_mem`, `dCoordFn_mul_differentialCoeff_mem`), the loop's
+bookkeeping (`γ`, `γ_sub_c`, `norm_γ_sub_c`, `r_arg_γ`, `γ_mem_K`, `γ_add_two_pi`, `norm_exp_mul_I`,
+`exp_mul_I_add_two_pi`, `periodic_apply_arg`, `loop_mem_K`, `loop_add_two_pi`, `arc_lt`, `gθ`,
+`bdry_mem`, `bdry_add_two_pi`, `Kint_subset_K`, `bdry_not_mem_interior`, `arc_subset_carrier`,
+`exists_mem_arc_of_ne`, `arcOf`, `side_arcOf`, `arcOf_side`, `edgeInt`, `skeleton`), the
+interior/primitive rows (`sub_eq_sub_of_isPrimitiveAlong`, `pathIntegral_eq_of_isPrimitiveAlong`,
+`not_mem_interior_of_mem_arc`, `RegOnSkeleton`), the `θ`-space rows (`ordDifferential_nonneg_iff`,
+`dCoordFn_ne_zero`, `neg_one_le_ordDifferential_iff`, `pathIntegral_sum`,
+`ordDifferential_nonneg_of_res_eq_zero`, `exists_mem_carrier`, `cellOf`, `mem_cellOf`), the flow rows
+(`Flow`, `FlowDecomp`, `exists_loop`), the word rows (`endV`, `startV`, `wordChain`), `PolePos`,
+`g2_clause`, and `eq_of_mem_interior'`/`image_finset_eq_range` — the last two landed as
+`eq_of_mem_interior''`/`image_finset_eq_range'`, the port's own spellings, so the bodies below use
+those names.  What is left is the 45 `CellPeriods` rows below, plus the frozen headline (the pin's `solution`).
+
+**Deviations, all forced.**  The `v4.33 → v4.34` renames are absorbed (`if_true`/`if_false` →
+`ite_true`/`ite_false`, `if_pos`/`if_neg` → `ite_eq_left`/`ite_eq_right`, `dif_pos` → `dite_eq_left`).
+`wordChain_antisymm` reads `hentry` out of `ZMod.chordMatrix_transpose_eq_neg` by two `congrFun`s, and
+`v4.34` cannot match `Matrix.transpose_apply`/`Matrix.neg_apply` against a bare function at the
+transparency `simp` elaborates its rewrite set at, so the transpose is unfolded by name
+(`simp only [Matrix.transpose]`, the pin's `simp only at hP` dropped) and the negated side closes by
+defeq.  `wordChain_eq` is stated `omit [Fintype E] in` because the pin's row leaves the section's
+`[Fintype E]` unused, which the unused-section-variable linter rejects.  `haveI`/`letI` in the proofs
+are `have`/`let` (a `have` in a Lean 4 proof registers the local instance, and the style linter
+rejects the `I` spelling on a `Prop`).  No `Cell.hU` is declared here: `CellDissection/Residue.lean`
+owns the public one.  Nothing else in the pin's body needed changing.
+
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_loops_pathIntegral_reciprocity_raw.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_loops_pathIntegral_reciprocity_raw.lean
 -/
@@ -513,7 +561,7 @@ theorem wordChain_antisymm {m' : ℕ} [NeZero m'] (hm : m = 2 * m')
   set pe := ιx.symm ⟨e, he⟩ with hpe
   set pf := ιx.symm ⟨f, hf⟩ with hpf
   have hentry := congrFun (congrFun hP pe) pf
-  simp only [Matrix.transpose_apply, Matrix.neg_apply] at hentry
+  simp only [Matrix.transpose] at hentry
   have hae : a pe = wd.symm ⟨(e, true), he⟩ := by simp [ha, hpe]
   have hbe : b pe = wd.symm ⟨(e, false), he⟩ := by simp [hb, hpe]
   have haf : a pf = wd.symm ⟨(f, true), hf⟩ := by simp [ha, hpf]
@@ -837,7 +885,7 @@ theorem sum_cells_collapse (S : Finset (Place ℂ F)) (hS : ∀ v ∈ S, ∃ C :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun v hv => ?_
   obtain ⟨C, hC⟩ := hS v hv
-  have hcv : cellOf 𝒟 v = C := cellOf_eq_of_mem_interior'' hC
+  have hcv : cellOf 𝒟 v = C := cellOf_eq_of_mem_interior' hC
   have hiff : ∀ D : 𝒟.ιC, v ∈ (𝒟.cell D).interior' ↔ D = C :=
     fun D => ⟨fun hD => eq_of_mem_interior'' hC (by
         obtain ⟨z, hz, rfl⟩ := hD
@@ -1604,6 +1652,5 @@ theorem AlgebraicCurve.exists_loops_pathIntegral_reciprocity_raw
           ∑ k, ∑ l, (Q k l : ℂ) * pathIntegral (b i : Ω[F⁄ℂ]) (Z k) * pathIntegral θ (Z l) =
             2 * Real.pi * Complex.I *
               (abelJacobiDiv (fun i => (b i : Ω[F⁄ℂ])) P₀ E i +
-                ∑ k, ((κ k : ℂ) * pathIntegral (b i : Ω[F⁄ℂ]) (Z k)))) :=
-  by
+                ∑ k, ((κ k : ℂ) * pathIntegral (b i : Ω[F⁄ℂ]) (Z k)))) := by
   exact CellPeriods.i1 F hfg hF b P₀ S

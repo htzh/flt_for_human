@@ -32,6 +32,8 @@ of the same subject (`Place/DegreeOne.lean`) — and
 Only the three place lemmas the port does not have — `finite_setOf_not_mem`,
 `dCoordFn_mem`, `differentialCoeff_mem` — are proved here, and they are
 `private`, so this module adds no public statement beyond the two headlines.
+`PrimitiveAlongProof.ChartCompatible` is also public: it is the pin's chart-hypothesis and the one
+home of it (`PeriodLatticeSpan.lean`'s `SpanRealProof` uses this definition rather than a copy).
 
 `v4.33 → v4.34` renames absorbed in the bodies: `if_pos`/`if_neg` →
 `ite_eq_left`/`ite_eq_right`, `Set.mem_setOf_eq` → `Set.mem_ofPred_eq`,
@@ -125,8 +127,10 @@ private abbrev φ (v : Place ℂ F) : PartialEquiv (Place ℂ F) ℂ := extChart
 private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
 
 /-- The hypothesis that the chart at a place reads a function as a meromorphic
-function of the place's order. -/
-private def ChartCompatible (F : Type*) [Field F] [Algebra ℂ F]
+function of the place's order.  Public: this is the one home of the hypothesis; the pin states it
+in both `S_` files, and `SpanRealProof` (`PeriodLatticeSpan.lean`) uses this definition instead of
+carrying a second copy. -/
+def ChartCompatible (F : Type*) [Field F] [Algebra ℂ F]
     [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] : Prop :=
   ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
     MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)

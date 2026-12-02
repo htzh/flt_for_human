@@ -23,24 +23,29 @@ the cycle matrix `Z` as the integer combination `Σ e, Z j e • edgeInt e`). Th
 blocks sit below that `end`, in their own `CellPeriods` namespace, and reuse the landed loop
 and `LocalCalculus`'s chart laws instead of re-deriving them.
 
-Below that `end`, the module also hosts the pin family's shared arc/edge prelude
-**publicly** (`CellPeriods.{loop_eq, loop'_eq, gθ, …}`, `CellPeriods.{arcOf, edgeInt, arcInt}`,
-`Cell.U`/`hKU`/`hUt` and the `RadialResidue` loop rows): those names are what the jump family,
-the crossing identity and the periods-and-residues row import instead of writing a second private
-copy, and promoting a pin-`private` row costs nothing at the checker (its wire keeps pin-private
-rows). Everything else is `private`, and the pin's own names stay where they cost nothing
-(`γ`, `γ'`, `wi`, `R`, `Ft`).  Three declaration-level deviations
-from the pin, all forced by the landed `RadialGreen` block:
+The pin family's shared arc/edge prelude lives in `CellDissection/Prelude.lean` — the loop
+`γ`/`γ'` and its arc-wise regularity, `Cell.U`/`hKU`/`hUt`, `arcOf`/`edgeInt`/`arcInt`, the
+boundary integrand `gθ` and the chart weight.  This module imports it (the names stay in the root
+`CellPeriods` namespace, so no consumer changes) and keeps only what the residue node itself
+needs: `wi`, the winding number, the polar part `R`/`Ft`, and the three headlines.  This is the
+`dedup 'AlgebraicCurve/CellDissection'` pass: the loop rows were carried a second time here, and
+the pin's own names (`γ`, `γ'`, `γd`, `γ'_eq_γd`, `continuous_γ`, `continuous_γd`,
+`hasDerivAt_γ`, `γ_mem_K`, `γ_sub_c`) now have one body, in `Prelude.lean`.  The pin's two public
+loop rows of this node (`RadialResidue.norm_γ_sub_c`, `RadialResidue.r_arg_γ`) are *not* kept as
+same-named copies of Prelude's `CellPeriods` rows: two identical statements in two namespaces make
+every unqualified use site ambiguous, so the rows live once, as `CellPeriods.norm_γ_sub_c` /
+`CellPeriods.r_arg_γ` in `Prelude.lean` (both are pin rows of this node's wire too, and
+`check_port` still reads 0 mismatch / 0 missing).
 
-* the pin's `rd` (the clamped derivative `derivWithin r (Icc a b) ∘ projIcc`) is
-  **not** redefined: it is `RadialGreen.radialDeriv`, promoted in place out of
-  `CellDissection/RadialLoop.lean` — the same definition, kept with its name and in
-  its namespace;
-* the pin's `continuous_rd` and `hasDerivAt_rd` become the single
-  `radialDeriv_spec`, a conjunction, so that this module carries no second copy of
-  the rows `RadialGreen` already proves about `radialDeriv`;
-* the pin's `deriv_eventuallyEq_rd` is not ported: it has no consumer anywhere in
-  the pin (`grep` over the pin tree: this file only), so it is dead code, not API.
+One declaration-level deviation from the pin, forced by the landed `RadialGreen` block:
+
+* the pin's `rd` (the clamped derivative `derivWithin r (Icc a b) ∘ projIcc`) is **not**
+  redefined: it is `RadialGreen.radialDeriv`, promoted in place out of
+  `CellDissection/RadialLoop.lean`, and the pin's `continuous_rd`/`hasDerivAt_rd` are the two
+  public `CellPeriods` rows about it in `Prelude.lean` — this module carries no second copy.
+
+The pin's `deriv_eventuallyEq_rd` is not ported: it has no consumer anywhere in the pin (`grep`
+over the pin tree: this file only), so it is dead code, not API.
 
 spec-pin: Theorems/Thm_Complex_integral_radial_loop_eq_two_pi_I_mul_sum_residue.lean
 spec-pin: P2M/Sol/S_Complex_integral_radial_loop_eq_two_pi_I_mul_sum_residue.lean
@@ -53,6 +58,7 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_exists_loop_pathIntegral_eq_su
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
 import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
 import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
 import FLTForHuman.AlgebraicCurve.CellDissection.RadialLoop
 import FLTForHuman.AlgebraicCurve.Defs.CellDissection
 import Mathlib.Analysis.Analytic.Basic
@@ -71,49 +77,15 @@ noncomputable section
 
 namespace RadialResidue
 
-open Complex MeasureTheory Set Filter intervalIntegral
+open CellPeriods Complex MeasureTheory Set Filter intervalIntegral
 open scoped Real Topology Interval
 
-private noncomputable def γ (c : ℂ) (r : ℝ → ℝ) (φ : ℝ) : ℂ := c + (r φ : ℂ) * exp (φ * I)
-
-private noncomputable def γ' (r : ℝ → ℝ) (φ : ℝ) : ℂ :=
-  (((deriv r φ : ℝ) : ℂ) + r φ * I) * exp (φ * I)
-
 private theorem exp_mul_I_ne_zero (φ : ℝ) : exp (φ * I) ≠ 0 := exp_ne_zero _
-
-private theorem norm_exp_mul_I (φ : ℝ) : ‖exp (φ * I)‖ = 1 := norm_exp_ofReal_mul_I φ
-
-private theorem exp_mul_I_add_two_pi (φ : ℝ) : exp (((φ + 2 * π : ℝ) : ℂ) * I) = exp (φ * I) := by
-  rw [ofReal_add, add_mul, exp_add]
-  have : exp (((2 * π : ℝ) : ℂ) * I) = 1 := by
-    rw [show ((2 * π : ℝ) : ℂ) * I = 2 * π * I by push_cast; ring]
-    exact exp_two_pi_mul_I
-  rw [this, mul_one]
-
-private theorem periodic_apply_arg {r : ℝ → ℝ} (hper : Function.Periodic r (2 * π)) {t : ℝ}
-    (ht : 0 < t) (φ : ℝ) : r (arg ((t : ℂ) * exp (φ * I))) = r φ := by
-  rw [arg_real_mul _ ht, arg_exp_mul_I, toIocMod]
-  exact hper.sub_zsmul_eq _
 
 section Loop
 
 variable {c : ℂ} {r : ℝ → ℝ}
   (hcont : Continuous r) (hper : Function.Periodic r (2 * π)) (hpos : ∀ φ, 0 < r φ)
-
-private theorem γ_sub_c (φ : ℝ) : γ c r φ - c = (r φ : ℂ) * exp (φ * I) := by
-  simp [γ]
-
-include hpos in
-theorem norm_γ_sub_c (φ : ℝ) : ‖γ c r φ - c‖ = r φ := by
-  rw [γ_sub_c, norm_mul, norm_exp_mul_I, mul_one, Complex.norm_of_nonneg (hpos φ).le]
-
-include hper hpos in
-theorem r_arg_γ (φ : ℝ) : r (arg (γ c r φ - c)) = r φ := by
-  rw [γ_sub_c]; exact periodic_apply_arg hper (hpos φ) φ
-
-include hper hpos in
-private theorem γ_mem_K (φ : ℝ) : ‖γ c r φ - c‖ ≤ r (arg (γ c r φ - c)) := by
-  rw [norm_γ_sub_c hpos, r_arg_γ hper hpos]
 
 include hper hpos in
 private theorem γ_ne_segment {p : ℂ} (hp : ‖p - c‖ < r (arg (p - c))) {t : ℝ} (ht0 : 0 ≤ t)
@@ -124,59 +96,18 @@ private theorem γ_ne_segment {p : ℂ} (hp : ‖p - c‖ < r (arg (p - c))) {t 
   · rw [ofReal_zero, zero_mul, γ_sub_c] at h1
     exact (mul_ne_zero (ofReal_ne_zero.2 (hpos φ).ne') (exp_mul_I_ne_zero φ)) h1
   · have hn : r φ = t * ‖p - c‖ := by
-      rw [← norm_γ_sub_c (c := c) hpos φ, h1, norm_mul, Complex.norm_of_nonneg ht0]
+      rw [← CellPeriods.norm_γ_sub_c (c := c) hpos φ, h1, norm_mul, Complex.norm_of_nonneg ht0]
     have ha : r (arg (p - c)) = r φ := by
-      rw [← r_arg_γ (c := c) hper hpos φ, h1, arg_real_mul _ ht0']
+      rw [← CellPeriods.r_arg_γ (c := c) hper hpos φ, h1, arg_real_mul _ ht0']
     have : t * ‖p - c‖ ≤ ‖p - c‖ := by
       calc t * ‖p - c‖ ≤ 1 * ‖p - c‖ := by gcongr
         _ = ‖p - c‖ := one_mul _
     linarith
 
-include hper in
-private theorem γ_add_two_pi (φ : ℝ) : γ c r (φ + 2 * π) = γ c r φ := by
-  simp only [γ, hper φ, exp_mul_I_add_two_pi]
-
-include hcont in
-theorem continuous_γ : Continuous (γ c r) := by
-  unfold γ; fun_prop
-
 private theorem measurable_γ' (hcont : Continuous r) : Measurable (γ' r) := by
   unfold γ'
   exact ((measurable_ofReal.comp (measurable_deriv r)).add
     ((measurable_ofReal.comp hcont.measurable).mul measurable_const)).mul (by fun_prop)
-
-/-- The two facts the pin's `continuous_rd` and `hasDerivAt_rd` supply, together: the clamped
-derivative `radialDeriv` is continuous on the arc and is the derivative of `r` off its ends.
-One declaration rather than two, so that this module carries no second copy of the landed
-`RadialGreen` row. -/
-private theorem radialDeriv_spec {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) :
-    Continuous (RadialGreen.radialDeriv r a b hab.le) ∧
-      ∀ φ, φ ∈ Ioo a b → HasDerivAt r (RadialGreen.radialDeriv r a b hab.le φ) φ := by
-  refine ⟨(hC.continuousOn_derivWithin (uniqueDiffOn_Icc hab) (by norm_num)).comp_continuous
-    (continuous_subtype_val.comp continuous_projIcc) fun φ => (projIcc a b hab.le φ).2, ?_⟩
-  intro φ hφ
-  have hmem : φ ∈ Icc a b := ⟨hφ.1.le, hφ.2.le⟩
-  have hd : DifferentiableAt ℝ r φ :=
-    (hC.differentiableOn (by norm_num)).differentiableAt (Icc_mem_nhds hφ.1 hφ.2)
-  have hclamp : RadialGreen.radialDeriv r a b hab.le φ = deriv r φ := by
-    rw [RadialGreen.radialDeriv, projIcc_of_mem hab.le hmem]
-    exact hd.derivWithin (uniqueDiffOn_Icc hab φ hmem)
-  rw [hclamp]
-  exact hd.hasDerivAt
-
-private noncomputable def γd (r : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b) (φ : ℝ) : ℂ :=
-  (((RadialGreen.radialDeriv r a b hab φ : ℝ) : ℂ) + r φ * I) * exp (φ * I)
-
-private theorem γ'_eq_γd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
-    (hφ : φ ∈ Ioo a b) : γ' r φ = γd r a b hab.le φ := by
-  rw [γ', γd, ((radialDeriv_spec hab hC).2 φ hφ).deriv]
-
-include hcont in
-private theorem continuous_γd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) :
-    Continuous (γd r a b hab.le) := by
-  unfold γd
-  have := (radialDeriv_spec hab hC).1
-  fun_prop
 
 include hcont in
 private theorem γ'_continuousAt {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b))
@@ -184,25 +115,6 @@ private theorem γ'_continuousAt {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 
   refine ((continuous_γd hcont hab hC).continuousAt (x := φ)).congr_of_eventuallyEq ?_
   filter_upwards [Ioo_mem_nhds hφ.1 hφ.2] with ψ hψ
   exact γ'_eq_γd hab hC hψ
-
-/-- The pin's `hasDerivAt_γ`: the velocity of the radial loop.  Promoted from `private` for the
-`Z6` set (`CellDissection/Jumps.lean`), whose `arc_ftc` differentiates the loop; the pin keeps it
-public in both `S_` files. -/
-theorem hasDerivAt_γ {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
-    (hφ : φ ∈ Ioo a b) : HasDerivAt (γ c r) (γ' r φ) φ := by
-  have hr : HasDerivAt (fun φ => (r φ : ℂ)) ((deriv r φ : ℝ) : ℂ) φ := by
-    have := (radialDeriv_spec hab hC).2 φ hφ
-    rw [← this.deriv] at this
-    exact this.ofReal_comp
-  have he : HasDerivAt (fun φ : ℝ => exp (φ * I)) (exp (φ * I) * I) φ := by
-    have h : HasDerivAt (fun x : ℝ => (x : ℂ) * I) (1 * I) φ :=
-      (hasDerivAt_id φ).ofReal_comp.mul_const I
-    have h2 := ((Complex.hasDerivAt_exp ((φ : ℂ) * I)).comp φ h)
-    simp [one_mul] at h2
-    exact h2
-  have := (hr.mul he).const_add c
-  refine this.congr_deriv ?_
-  rw [γ']; ring
 
 include hcont in
 private theorem intervalIntegrable_loop {h : ℂ → ℂ} (hh : ∀ φ, ContinuousAt h (γ c r φ))
@@ -435,7 +347,7 @@ private theorem winding_centre : (∫ φ in (0 : ℝ)..(2 * π), wi c r c φ) = 
     set a := aN k
     set b := aN (k + 1)
     have hq : Continuous fun φ => RadialGreen.radialDeriv r a b hlt.le φ / r φ :=
-      ((radialDeriv_spec hlt hCk).1).div hcont fun φ => (hpos φ).ne'
+      ((continuous_rd hlt hCk)).div hcont fun φ => (hpos φ).ne'
     have hqc' : Continuous fun φ => ((RadialGreen.radialDeriv r a b hlt.le φ / r φ : ℝ) : ℂ) :=
       continuous_ofReal.comp hq
     have hqc : Continuous fun φ => ((RadialGreen.radialDeriv r a b hlt.le φ / r φ : ℝ) : ℂ) + I := by
@@ -447,7 +359,7 @@ private theorem winding_centre : (∫ φ in (0 : ℝ)..(2 * π), wi c r c φ) = 
         compl_mem_ae_iff.2 (measure_singleton _)
       filter_upwards [hb] with φ hφb hφI
       rw [uIoc_of_le hlt.le] at hφI
-      rw [((radialDeriv_spec hlt hCk).2 _ ⟨hφI.1, lt_of_le_of_ne hφI.2 hφb⟩).deriv]
+      rw [((hasDerivAt_rd hlt hCk ⟨hφI.1, lt_of_le_of_ne hφI.2 hφb⟩)).deriv]
     refine ⟨?_, ?_⟩
     · rw [intervalIntegral.integral_congr_ae hae,
         intervalIntegral.integral_add (hqc'.intervalIntegrable _ _)
@@ -458,7 +370,7 @@ private theorem winding_centre : (∫ φ in (0 : ℝ)..(2 * π), wi c r c φ) = 
         refine integral_eq_sub_of_hasDerivAt_of_le (f := fun φ => Real.log (r φ)) hlt.le
           ((Real.continuousOn_log.comp hcont.continuousOn fun φ _ => (hpos φ).ne'))
           (fun φ hφ => ?_) (hq.intervalIntegrable _ _)
-        have := (Real.hasDerivAt_log (hpos φ).ne').comp φ ((radialDeriv_spec hlt hCk).2 φ hφ)
+        have := (Real.hasDerivAt_log (hpos φ).ne').comp φ (hasDerivAt_rd hlt hCk hφ)
         refine this.congr_deriv ?_
         rw [div_eq_inv_mul]
       rw [hlog, real_smul]
@@ -610,7 +522,7 @@ end Principal
 
 end RadialResidue
 
-open RadialResidue Complex MeasureTheory Set Filter in
+open RadialResidue CellPeriods Complex MeasureTheory Set Filter in
 theorem Complex.integral_radial_loop_eq_two_pi_I_mul_sum_residue
     (c : ℂ) (r : ℝ → ℝ) (hcont : Continuous r) (hper : Function.Periodic r (2 * Real.pi))
     (hpos : ∀ φ, 0 < r φ)
@@ -657,8 +569,8 @@ theorem Complex.integral_radial_loop_eq_two_pi_I_mul_sum_residue
   have hloop : ∀ φ, c + (r φ : ℂ) * exp (φ * I) ∉ P := by
     intro φ hφP
     have h1 := hint _ hφP
-    rw [show c + (r φ : ℂ) * exp (φ * I) = γ c r φ from rfl, norm_γ_sub_c hpos,
-      r_arg_γ hper hpos] at h1
+    rw [show c + (r φ : ℂ) * exp (φ * I) = γ c r φ from rfl, CellPeriods.norm_γ_sub_c hpos,
+      CellPeriods.r_arg_γ hper hpos] at h1
     exact lt_irrefl _ h1
   have hdecomp : ∀ φ, f (c + (r φ : ℂ) * exp (φ * I)) * ((((deriv r φ : ℝ) : ℂ) + r φ * I) *
       exp (φ * I)) = F (γ c r φ) * γ' r φ + ∑ p ∈ P, res p * wi c r p φ := by
@@ -719,530 +631,6 @@ statements:
 Every other name, statement and proof step is the pin's; in particular no binder in the
 pin's two files is named `π` (they use `π` only as the term `Real.pi`), so the work order's
 `π → pi` rule finds no site in this set. -/
-
-section CellChartTarget
-
-variable {F : Type*} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
-  [ChartedSpace ℂ (Place ℂ F)]
-
-/-- The chart target of a cell, as a set: the pin's `Cell.U`. -/
-def _root_.AlgebraicCurve.Cell.U (C : AlgebraicCurve.Cell F) : Set ℂ := C.ζ.target
-
-theorem _root_.AlgebraicCurve.Cell.hU (C : AlgebraicCurve.Cell F) :
-    IsOpen C.U := C.ζ.open_target
-
-theorem _root_.AlgebraicCurve.Cell.hKU (C : AlgebraicCurve.Cell F) :
-    C.R.K ⊆ C.U := C.hKt
-
-theorem _root_.AlgebraicCurve.Cell.hUt (C : AlgebraicCurve.Cell F) :
-    C.U ⊆ C.ζ.target := fun _ h => h
-
-end CellChartTarget
-
-namespace CellPeriods
-
-open Complex MeasureTheory Set Filter intervalIntegral
-open scoped Real Topology Interval Manifold ContDiff
-
-/-! ### The arcs of a radial region -/
-
-section Arc
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-
-/-- The pin's `CellPeriods.γ`: the landed loop `RadialResidue.γ`, under the name the pin's
-`CellDissection` files use for it.  An alias, not a second definition. -/
-noncomputable abbrev γ (c : ℂ) (r : ℝ → ℝ) (φ : ℝ) : ℂ := RadialResidue.γ c r φ
-
-/-- The pin's `CellPeriods.γ'`, the velocity of `γ`. -/
-noncomputable abbrev γ' (r : ℝ → ℝ) (φ : ℝ) : ℂ := RadialResidue.γ' r φ
-
-theorem loop_eq (R : AlgebraicCurve.RadialRegion) : R.loop = γ R.q R.r := rfl
-
-theorem loop'_eq (R : AlgebraicCurve.RadialRegion) : R.loop' = γ' R.r := rfl
-
-theorem loop_mem_K (R : AlgebraicCurve.RadialRegion) (s : ℝ) : R.loop s ∈ R.K :=
-  RadialResidue.γ_mem_K R.hper R.hpos s
-
-theorem arc_lt (R : AlgebraicCurve.RadialRegion) (k : Fin R.N) : R.φs k.castSucc < R.φs k.succ :=
-  R.hmono Fin.castSucc_lt_succ
-
-noncomputable abbrev gθ (C : AlgebraicCurve.Cell F) (θ : Ω[F⁄ℂ]) (s : ℝ) : ℂ :=
-  C.bdryIntegrand θ s
-
-noncomputable def gθd (C : AlgebraicCurve.Cell F) (k : Fin C.R.N) (θ : Ω[F⁄ℂ]) (s : ℝ) : ℂ :=
-  coeffIn C.ζ θ (C.R.loop s) * RadialResidue.γd C.R.r _ _ (arc_lt C.R k).le s
-
-theorem gθ_eq_gθd (C : AlgebraicCurve.Cell F) (k : Fin C.R.N) (θ : Ω[F⁄ℂ]) {s : ℝ}
-    (hs : s ∈ Ioo (C.R.φs k.castSucc) (C.R.φs k.succ)) : gθ C θ s = gθd C k θ s := by
-  simp only [gθ, AlgebraicCurve.Cell.bdryIntegrand, gθd, loop'_eq,
-    RadialResidue.γ'_eq_γd (arc_lt C.R k) (C.R.hC2 k) hs]
-
-theorem bdry_mem (C : AlgebraicCurve.Cell F) (s : ℝ) :
-    C.bdry s ∈ C.ζ.source ∧ C.ζ (C.bdry s) = C.R.loop s := by
-  have ht : C.R.loop s ∈ C.ζ.target := C.hUt (C.hKU (loop_mem_K C.R s))
-  exact ⟨C.ζ.map_target ht, C.ζ.right_inv ht⟩
-
-/-- The pin's `arc_twin`: a function and its clamped derivative have the same interval
-integral over an arc, and the function is integrable there. -/
-theorem arc_twin {a b : ℝ} (hab : a < b) {H Hd : ℝ → ℂ} (hcont : ContinuousOn Hd (Icc a b))
-    (heq : ∀ s ∈ Ioo a b, H s = Hd s) :
-    IntervalIntegrable H volume a b ∧ (∫ s in a..b, H s) = ∫ s in a..b, Hd s := by
-  have hae : ∀ᵐ s ∂(volume : Measure ℝ), s ∈ Ι a b → H s = Hd s := by
-    have hb : ∀ᵐ s ∂(volume : Measure ℝ), s ∉ ({b} : Set ℝ) :=
-      compl_mem_ae_iff.2 (measure_singleton _)
-    filter_upwards [hb] with s hsb hsI
-    rw [uIoc_of_le hab.le] at hsI
-    exact heq s ⟨hsI.1, lt_of_le_of_ne hsI.2 hsb⟩
-  have hint : IntervalIntegrable Hd volume a b :=
-    (hcont.mono (by rw [uIcc_of_le hab.le])).intervalIntegrable
-  refine ⟨?_, integral_congr_ae hae⟩
-  rw [intervalIntegrable_iff] at hint ⊢
-  refine hint.congr ?_
-  refine (ae_restrict_iff' measurableSet_uIoc).2 ?_
-  filter_upwards [hae] with s hs hsI
-  exact (hs hsI).symm
-
-end Arc
-
-/-! ### The weight of an arc: the chart coefficient times the velocity -/
-
-section Weight
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-
-theorem coeff_apply_self (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
-    (hQ : Q ∈ ζ.source) (θ : Ω[F⁄ℂ]) :
-    coeffIn ζ θ (ζ Q) = Q.readDifferential θ (extChartAt 𝓘(ℂ, ℂ) Q Q) *
-      deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) := by
-  simp only [coeffIn, ζ.left_inv hQ]
-
-theorem coeff_mul_deriv (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
-    (hQ : Q ∈ ζ.source)
-    (hζa : AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q))
-    (hζd : deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
-    (θ : Ω[F⁄ℂ]) {z : ℝ → ℂ} {z' : ℂ} {t : ℝ} (hz : HasDerivAt z z' t) (hzt : z t = ζ Q) :
-    HasDerivAt (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm ∘ z)
-        (deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) * z') t ∧
-      coeffIn ζ θ (z t) * z' =
-        Q.readDifferential θ (extChartAt 𝓘(ℂ, ℂ) Q Q) *
-          (deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) * z') := by
-  obtain ⟨-, hστ, -, -⟩ := AlgebraicCurve.CellCoeffProof.local_inverse ζ hQ hζa hζd
-  have hσd : DifferentiableAt ℂ (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) :=
-    (hστ.self_of_nhds).2.2.differentiableAt
-  refine ⟨?_, ?_⟩
-  · have h1 : HasDerivAt (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm)
-        (deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q)) (z t) := by
-      rw [hzt]; exact hσd.hasDerivAt
-    exact h1.comp t hz
-  · rw [hzt, coeff_apply_self ζ hQ θ]
-    ring
-
-theorem analyticAt_transition (ζ₁ ζ₂ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
-    (h₁ : Q ∈ ζ₁.source)
-    (hζ₁a : AnalyticAt ℂ (ζ₁ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q))
-    (hζ₁d : deriv (ζ₁ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
-    (hζ₂a : AnalyticAt ℂ (ζ₂ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q)) :
-    AnalyticAt ℂ (ζ₂ ∘ ζ₁.symm) (ζ₁ Q) := by
-  obtain ⟨h12, hστ, hσcont, hσc⟩ := AlgebraicCurve.CellCoeffProof.local_inverse ζ₁ h₁ hζ₁a hζ₁d
-  set σ : ℂ → ℂ := extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ₁.symm with hσ
-  have hσd : ∀ᶠ w in 𝓝 (ζ₁ Q), HasDerivAt σ
-      (deriv (ζ₁ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (σ w))⁻¹ w := hστ.mono fun w hw => hw.2.2
-  have hσa : AnalyticAt ℂ σ (ζ₁ Q) := by
-    obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 hσd
-    have hdiff : DifferentiableOn ℂ σ (Metric.ball (ζ₁ Q) ε) := fun w hw =>
-      (hball w hw).differentiableAt.differentiableWithinAt
-    exact hdiff.analyticAt (Metric.ball_mem_nhds _ hε)
-  have hev : (ζ₂ ∘ ζ₁.symm) =ᶠ[𝓝 (ζ₁ Q)] (ζ₂ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) ∘ σ := by
-    filter_upwards [h12] with w hw
-    show ζ₂ (ζ₁.symm w) = ζ₂ ((extChartAt 𝓘(ℂ, ℂ) Q).symm (extChartAt 𝓘(ℂ, ℂ) Q (ζ₁.symm w)))
-    rw [(extChartAt 𝓘(ℂ, ℂ) Q).left_inv hw.2]
-  refine AnalyticAt.congr ?_ hev.symm
-  exact hζ₂a.comp_of_eq hσa hσc
-
-end Weight
-
-/-! ### The edge integrand along an arc -/
-
-section Edge
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-
-variable
-    (hfg : ∃ x : F, Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
-    (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
-      MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) ∧
-      meromorphicOrderAt
-          (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
-
-include hfg hF in
-theorem continuousAt_coeff (C : AlgebraicCurve.Cell F) {Q : Place ℂ F} (hQ : Q ∈ C.ζ.source)
-    {θ : Ω[F⁄ℂ]} (hθ : 0 ≤ Q.ordDifferential θ) :
-    ContinuousAt (coeffIn C.ζ θ) (C.ζ Q) :=
-  (AlgebraicCurve.CellCoeffProof.coeff_eq_near hfg hF C.ζ hQ (C.analytic Q hQ) (C.deriv_ne Q hQ)
-    hθ).2.continuousAt
-
-include hfg hF in
-theorem continuousOn_gθd (C : AlgebraicCurve.Cell F) (k : Fin C.R.N) {θ : Ω[F⁄ℂ]}
-    (hθ : ∀ s ∈ Icc (C.R.φs k.castSucc) (C.R.φs k.succ), 0 ≤ (C.bdry s).ordDifferential θ) :
-    ContinuousOn (gθd C k θ) (Icc (C.R.φs k.castSucc) (C.R.φs k.succ)) := by
-  intro s hs
-  refine ContinuousAt.continuousWithinAt ?_
-  refine ContinuousAt.mul ?_
-    (RadialResidue.continuous_γd C.R.hcont (arc_lt C.R k) (C.R.hC2 k)).continuousAt
-  obtain ⟨hsrc, hζ⟩ := bdry_mem C s
-  have hc : ContinuousAt (coeffIn C.ζ θ) (C.R.loop s) := by
-    rw [← hζ]; exact continuousAt_coeff hfg hF C hsrc (hθ s hs)
-  exact hc.comp (RadialResidue.continuous_γ C.R.hcont).continuousAt
-
-include hfg hF in
-theorem edge_pair (C C' : AlgebraicCurve.Cell F) (k : Fin C.R.N) (k' : Fin C'.R.N) (ψ : ℝ → ℝ)
-    (hψanti : StrictAntiOn ψ (C'.R.arcIcc k')) (hψC1 : ContDiffOn ℝ 1 ψ (C'.R.arcIcc k'))
-    (hψa : ψ (C'.R.φs k'.castSucc) = C.R.φs k.succ)
-    (hψb : ψ (C'.R.φs k'.succ) = C.R.φs k.castSucc)
-    (hbd : ∀ t ∈ C'.R.arcIcc k', C'.bdry t = C.bdry (ψ t))
-    {V V' : Set ℂ} (hKV : C.R.K ⊆ V) (hKV' : C'.R.K ⊆ V')
-    {η θ : Ω[F⁄ℂ]} {Ψ Ψ' : ℂ → ℂ} (hΨ : ∀ w ∈ V, HasDerivAt Ψ (coeffIn C.ζ η w) w)
-    (hΨ' : ∀ w ∈ V', HasDerivAt Ψ' (coeffIn C'.ζ η w) w)
-    (hθ : ∀ s ∈ C.R.arcIcc k, 0 ≤ (C.bdry s).ordDifferential θ) :
-    ∃ J : ℂ,
-      (∀ s ∈ Icc (C.R.φs k.castSucc) (C.R.φs k.succ),
-        Ψ (C.R.loop s) - Ψ' (C'.ζ (C.bdry s)) = J) ∧
-      (∫ s in (C.R.φs k.castSucc)..(C.R.φs k.succ), Ψ (C.R.loop s) * gθ C θ s) +
-          (∫ t in (C'.R.φs k'.castSucc)..(C'.R.φs k'.succ), Ψ' (C'.R.loop t) * gθ C' θ t) =
-        J * ∫ s in (C.R.φs k.castSucc)..(C.R.φs k.succ), gθ C θ s := by
-  set a := C.R.φs k.castSucc with ha
-  set b := C.R.φs k.succ with hb
-  set a' := C'.R.φs k'.castSucc with ha'
-  set b' := C'.R.φs k'.succ with hb'
-  have hab : a < b := arc_lt C.R k
-  have hab' : a' < b' := arc_lt C'.R k'
-  have harc : C.R.arcIcc k = Icc a b := rfl
-  have harc' : C'.R.arcIcc k' = Icc a' b' := rfl
-  rw [harc'] at hψanti hψC1 hbd
-  rw [harc] at hθ
-  set ζ := C.ζ with hζdef
-  set ζ' := C'.ζ with hζ'def
-  have hψcont : ContinuousOn ψ (Icc a' b') := hψC1.continuousOn
-  have hψanti' : AntitoneOn ψ (Icc a' b') := hψanti.antitoneOn
-
-  -- the pin's `ψd`, `continuous_ψd` and `hasDerivAt_ψd`, at `ContDiffOn ℝ 1`
-  have hψd_cont : Continuous (RadialGreen.radialDeriv ψ a' b' hab'.le) :=
-    (hψC1.continuousOn_derivWithin (uniqueDiffOn_Icc hab') le_rfl).comp_continuous
-      (continuous_subtype_val.comp continuous_projIcc) fun t => (projIcc a' b' hab'.le t).2
-  have hψd_deriv : ∀ t ∈ Ioo a' b',
-      HasDerivAt ψ (RadialGreen.radialDeriv ψ a' b' hab'.le t) t := by
-    intro t ht
-    have hmem : t ∈ Icc a' b' := ⟨ht.1.le, ht.2.le⟩
-    have hd : DifferentiableAt ℝ ψ t :=
-      (hψC1.differentiableOn one_ne_zero).differentiableAt (Icc_mem_nhds ht.1 ht.2)
-    have hclamp : RadialGreen.radialDeriv ψ a' b' hab'.le t = deriv ψ t := by
-      rw [RadialGreen.radialDeriv, projIcc_of_mem hab'.le hmem]
-      exact hd.derivWithin (uniqueDiffOn_Icc hab' t hmem)
-    rw [hclamp]
-    exact hd.hasDerivAt
-
-  have hψmaps : ∀ t ∈ Icc a' b', ψ t ∈ Icc a b := by
-    intro t ht
-    have h := hψanti'.image_Icc_subset ⟨t, ht, rfl⟩
-    rwa [hψa, hψb] at h
-  have hψmaps' : ∀ t ∈ Ioo a' b', ψ t ∈ Ioo a b := by
-    intro t ht
-    refine ⟨?_, ?_⟩
-    · rw [← hψb]
-      exact hψanti ⟨ht.1.le, ht.2.le⟩ (right_mem_Icc.2 hab'.le) ht.2
-    · rw [← hψa]
-      exact hψanti (left_mem_Icc.2 hab'.le) ⟨ht.1.le, ht.2.le⟩ ht.1
-  have hψsurj : ∀ s ∈ Icc a b, ∃ t ∈ Icc a' b', ψ t = s := by
-    intro s hs
-    have h := intermediate_value_Icc' hab'.le hψcont
-    rw [hψa, hψb] at h
-    exact h hs
-
-  have hs' : ∀ s ∈ Icc a b, C.bdry s ∈ ζ'.source ∧ ζ' (C.bdry s) ∈ C'.R.K := by
-    intro s hs
-    obtain ⟨t, ht, rfl⟩ := hψsurj s hs
-    rw [← hbd t ht]
-    obtain ⟨hsrc, hζ⟩ := bdry_mem C' t
-    exact ⟨hsrc, by rw [hζ]; exact loop_mem_K C'.R t⟩
-
-  set D : ℝ → ℂ := fun s => Ψ (C.R.loop s) - Ψ' (ζ' (C.bdry s)) with hD
-  have hDd : ∀ s ∈ Ioo a b, HasDerivAt D 0 s := by
-    intro s hs
-    have hsI : s ∈ Icc a b := ⟨hs.1.le, hs.2.le⟩
-    obtain ⟨hsrc, hζs⟩ := bdry_mem C s
-    obtain ⟨hsrc', hK'⟩ := hs' s hsI
-    set Q := C.bdry s with hQ
-    have hls : C.R.loop s ∈ V := hKV (loop_mem_K C.R s)
-    have hz₂V : ζ' Q ∈ V' := hKV' hK'
-
-    have hγ : HasDerivAt C.R.loop (C.R.loop' s) s := by
-      rw [loop_eq, loop'_eq]; exact RadialResidue.hasDerivAt_γ hab (C.R.hC2 k) hs
-
-    obtain ⟨hW1, hW1'⟩ := coeff_mul_deriv ζ hsrc (C.analytic Q hsrc) (C.deriv_ne Q hsrc) η hγ
-      hζs.symm
-    have hd1 : HasDerivAt (fun s => Ψ (C.R.loop s))
-        (coeffIn ζ η (C.R.loop s) * C.R.loop' s) s := (hΨ _ hls).comp s hγ
-
-    have hTa : AnalyticAt ℂ (ζ' ∘ ζ.symm) (ζ Q) :=
-      analyticAt_transition ζ ζ' hsrc (C.analytic Q hsrc) (C.deriv_ne Q hsrc) (C'.analytic Q hsrc')
-    have hz₂ : HasDerivAt (fun s => ζ' (C.bdry s))
-        (deriv (ζ' ∘ ζ.symm) (ζ Q) * C.R.loop' s) s := by
-      have h1 : HasDerivAt (ζ' ∘ ζ.symm) (deriv (ζ' ∘ ζ.symm) (ζ Q)) (C.R.loop s) := by
-        rw [← hζs]; exact hTa.differentiableAt.hasDerivAt
-      exact h1.comp s hγ
-    obtain ⟨hW2, hW2'⟩ := coeff_mul_deriv ζ' hsrc' (C'.analytic Q hsrc') (C'.deriv_ne Q hsrc') η
-      hz₂ rfl
-    have hd2 : HasDerivAt (fun s => Ψ' (ζ' (C.bdry s)))
-        (coeffIn ζ' η (ζ' Q) * (deriv (ζ' ∘ ζ.symm) (ζ Q) * C.R.loop' s)) s :=
-      (hΨ' _ hz₂V).comp s hz₂
-
-    have hagree : (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm ∘ C.R.loop) =ᶠ[𝓝 s]
-        (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ'.symm ∘ fun s => ζ' (C.bdry s)) := by
-      filter_upwards [Ioo_mem_nhds hs.1 hs.2] with u hu
-      show extChartAt 𝓘(ℂ, ℂ) Q (ζ.symm (C.R.loop u)) =
-        extChartAt 𝓘(ℂ, ℂ) Q (ζ'.symm (ζ' (C.bdry u)))
-      rw [ζ'.left_inv (hs' u ⟨hu.1.le, hu.2.le⟩).1]
-      rfl
-    have huniq : deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) * C.R.loop' s =
-        deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ'.symm) (ζ' Q) *
-          (deriv (ζ' ∘ ζ.symm) (ζ Q) * C.R.loop' s) :=
-      (hW1.congr_of_eventuallyEq hagree.symm).unique hW2
-    have hcoeff : coeffIn ζ η (C.R.loop s) * C.R.loop' s =
-        coeffIn ζ' η (ζ' Q) * (deriv (ζ' ∘ ζ.symm) (ζ Q) * C.R.loop' s) := by
-      rw [hW1', hW2', huniq]
-    have := hd1.sub hd2
-    rw [hcoeff, sub_self] at this
-    exact this
-
-  have hDconst : ∀ s ∈ Ioo a b, ∀ s₀ ∈ Ioo a b, D s = D s₀ := by
-    intro s hs s₀ hs₀
-    refine (isOpen_Ioo (a := a) (b := b)).is_const_of_deriv_eq_zero isPreconnected_Ioo
-      (fun u hu => (hDd u hu).differentiableAt.differentiableWithinAt)
-      (fun u hu => (hDd u hu).deriv) hs hs₀
-  set s₀ : ℝ := (a + b) / 2 with hs₀
-  have hs₀I : s₀ ∈ Ioo a b := ⟨by rw [hs₀]; linarith, by rw [hs₀]; linarith⟩
-
-  have hθ' : ∀ s ∈ Icc a b, 0 ≤ (C.bdry s).ordDifferential θ := hθ
-  have hgd : ContinuousOn (gθd C k θ) (Icc a b) := continuousOn_gθd hfg hF C k hθ'
-  have hΨl : ContinuousOn (fun s => Ψ (C.R.loop s)) (Icc a b) := by
-    intro s hs
-    exact ((hΨ _ (hKV (loop_mem_K C.R s))).continuousAt.comp
-      (RadialResidue.continuous_γ C.R.hcont).continuousAt).continuousWithinAt
-  have hWf : ContinuousOn (fun s => Ψ' (ζ' (C.bdry s))) (Icc a b) := by
-    intro s hs
-    obtain ⟨hsrc', hK'⟩ := hs' s hs
-    refine ContinuousAt.continuousWithinAt ?_
-    have h1 : ContinuousAt C.bdry s := by
-      have ht : C.R.loop s ∈ ζ.target := C.hUt (C.hKU (loop_mem_K C.R s))
-      exact (ζ.continuousAt_symm ht).comp (RadialResidue.continuous_γ C.R.hcont).continuousAt
-    have h2 : ContinuousAt ζ' (C.bdry s) := ζ'.continuousAt hsrc'
-    have h3 : ContinuousAt Ψ' (ζ' (C.bdry s)) := (hΨ' _ (hKV' hK')).continuousAt
-    exact (h3.comp h2).comp h1
-
-  have hJclosed : ∀ s ∈ Icc a b, D s = D s₀ := by
-    have hDc : ContinuousOn D (Icc a b) := hΨl.sub hWf
-    have heq : EqOn D (fun _ => D s₀) (Ioo a b) := fun s hs => hDconst s hs s₀ hs₀I
-    have := heq.of_subset_closure hDc continuousOn_const Ioo_subset_Icc_self
-      (by rw [closure_Ioo hab.ne])
-    exact this
-  refine ⟨D s₀, hJclosed, ?_⟩
-
-  obtain ⟨-, hI1⟩ := arc_twin hab (hΨl.mul hgd)
-    (H := fun s => Ψ (C.R.loop s) * gθ C θ s) fun s hs => by
-      show Ψ (C.R.loop s) * gθ C θ s = Ψ (C.R.loop s) * gθd C k θ s
-      rw [gθ_eq_gθd C k θ hs]
-
-  obtain ⟨-, hI2⟩ := arc_twin hab hgd (H := gθ C θ) fun s hs => gθ_eq_gθd C k θ hs
-
-  set G : ℝ → ℂ := fun s => Ψ' (ζ' (C.bdry s)) * gθd C k θ s with hG
-  have hGc : ContinuousOn G (Icc a b) := hWf.mul hgd
-  have hsub : (∫ t in a'..b', RadialGreen.radialDeriv ψ a' b' hab'.le t • (G ∘ ψ) t) =
-      ∫ s in ψ a'..ψ b', G s := by
-    refine integral_deriv_smul_comp'' (by rwa [uIcc_of_le hab'.le]) ?_
-      hψd_cont.continuousOn ?_
-    · intro t ht
-      rw [min_eq_left hab'.le, max_eq_right hab'.le] at ht
-      exact (hψd_deriv t ht).hasDerivWithinAt
-    · rw [uIcc_of_le hab'.le]
-      refine hGc.mono ?_
-      have h := hψanti'.image_Icc_subset (a := a') (b := b')
-      rwa [hψa, hψb] at h
-  rw [hψa, hψb] at hsub
-  have hsub' : (∫ t in a'..b', RadialGreen.radialDeriv ψ a' b' hab'.le t • (G ∘ ψ) t) =
-      -∫ s in a..b, G s := by
-    rw [hsub, integral_symm a b]
-
-  have hHd3 : ContinuousOn (fun t => (RadialGreen.radialDeriv ψ a' b' hab'.le t : ℝ) •
-      (G ∘ ψ) t) (Icc a' b') := by
-    refine (hψd_cont.continuousOn.smul (hGc.comp hψcont ?_))
-    exact fun t ht => hψmaps t ht
-  have heq3 : ∀ t ∈ Ioo a' b',
-      Ψ' (C'.R.loop t) * gθ C' θ t =
-        (RadialGreen.radialDeriv ψ a' b' hab'.le t : ℝ) • (G ∘ ψ) t := by
-    intro t ht
-    have htI : t ∈ Icc a' b' := ⟨ht.1.le, ht.2.le⟩
-    have hψt : ψ t ∈ Ioo a b := hψmaps' t ht
-    obtain ⟨hsrc', hζt⟩ := bdry_mem C' t
-    set Q := C'.bdry t with hQ
-    have hQ' : Q = C.bdry (ψ t) := hbd t htI
-    obtain ⟨hsrc, hζs⟩ := bdry_mem C (ψ t)
-    rw [← hQ'] at hsrc hζs
-
-    have hγ' : HasDerivAt C'.R.loop (C'.R.loop' t) t := by
-      rw [loop_eq, loop'_eq]; exact RadialResidue.hasDerivAt_γ hab' (C'.R.hC2 k') ht
-    have hγ : HasDerivAt C.R.loop (C.R.loop' (ψ t)) (ψ t) := by
-      rw [loop_eq, loop'_eq]; exact RadialResidue.hasDerivAt_γ hab (C.R.hC2 k) hψt
-    have hψ' : HasDerivAt ψ (RadialGreen.radialDeriv ψ a' b' hab'.le t) t := hψd_deriv t ht
-    obtain ⟨hW1, hW1'⟩ := coeff_mul_deriv ζ' hsrc' (C'.analytic Q hsrc') (C'.deriv_ne Q hsrc') θ
-      hγ' hζt.symm
-    obtain ⟨hW2, hW2'⟩ := coeff_mul_deriv ζ hsrc (C.analytic Q hsrc) (C.deriv_ne Q hsrc) θ
-      hγ hζs.symm
-
-    have hcomp : HasDerivAt ((extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm ∘ C.R.loop) ∘ ψ)
-        (deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) * C.R.loop' (ψ t) *
-          RadialGreen.radialDeriv ψ a' b' hab'.le t) t := by
-      refine (hW2.scomp t hψ').congr_deriv ?_
-      rw [Complex.real_smul]
-      ring
-    have hagree : (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ'.symm ∘ C'.R.loop) =ᶠ[𝓝 t]
-        ((extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm ∘ C.R.loop) ∘ ψ) := by
-      filter_upwards [Ioo_mem_nhds ht.1 ht.2] with u hu
-      show extChartAt 𝓘(ℂ, ℂ) Q (ζ'.symm (C'.R.loop u)) =
-        extChartAt 𝓘(ℂ, ℂ) Q (ζ.symm (C.R.loop (ψ u)))
-      have := hbd u ⟨hu.1.le, hu.2.le⟩
-      exact congrArg (extChartAt 𝓘(ℂ, ℂ) Q) this
-    have huniq : deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ'.symm) (ζ' Q) * C'.R.loop' t =
-        deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) * C.R.loop' (ψ t) *
-          RadialGreen.radialDeriv ψ a' b' hab'.le t :=
-      hW1.unique (hcomp.congr_of_eventuallyEq hagree)
-    have hg : gθ C' θ t = gθ C θ (ψ t) * RadialGreen.radialDeriv ψ a' b' hab'.le t := by
-      simp only [gθ, AlgebraicCurve.Cell.bdryIntegrand]
-      rw [hW1', huniq, ← hζs, coeff_apply_self ζ hsrc θ]
-      ring
-    rw [hg, gθ_eq_gθd C k θ hψt, ← hζt]
-    simp only [hG, Function.comp_apply, Complex.real_smul]
-    rw [← hQ']
-    ring
-  obtain ⟨-, hI3⟩ := arc_twin hab' hHd3 heq3
-
-  rw [hI1, hI3, hsub', hI2, ← intervalIntegral.integral_neg, ← intervalIntegral.integral_add,
-    ← intervalIntegral.integral_const_mul]
-  rotate_left
-  · exact ((hΨl.mul hgd).mono (by rw [uIcc_of_le hab.le])).intervalIntegrable
-  · exact ((hGc.mono (by rw [uIcc_of_le hab.le])).intervalIntegrable).neg
-  refine integral_congr_ae ?_
-  have hb' : ∀ᵐ s ∂(volume : Measure ℝ), s ∉ ({b} : Set ℝ) :=
-    compl_mem_ae_iff.2 (measure_singleton _)
-  filter_upwards [hb'] with s hsb hsI
-  rw [uIoc_of_le hab.le] at hsI
-  have hs : s ∈ Ioo a b := ⟨hsI.1, lt_of_le_of_ne hsI.2 hsb⟩
-  have hDs : Ψ (C.R.loop s) - Ψ' (ζ' (C.bdry s)) = D s₀ := hDconst s hs s₀ hs₀I
-  simp only [hG, Pi.mul_apply]
-  rw [← hDs]
-  ring
-
-end Edge
-
-/-! ### The dissection's own arcs and edges -/
-
-section Global
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-
-noncomputable abbrev _root_.CellPeriods.arcOf (𝒟 : AlgebraicCurve.CellDissection F)
-    (q : 𝒟.ιE × Bool) : Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N :=
-  𝒟.arcOf q
-
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-theorem side_arcOf (𝒟 : AlgebraicCurve.CellDissection F) (q : 𝒟.ιE × Bool) :
-    𝒟.side (arcOf 𝒟 q).1 (arcOf 𝒟 q).2 = q :=
-  Function.surjInv_eq (f := fun p : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) => 𝒟.side p.1 p.2)
-    𝒟.side_bij.surjective q
-
-noncomputable abbrev _root_.CellPeriods.edgeInt (𝒟 : AlgebraicCurve.CellDissection F)
-    (θ : Ω[F⁄ℂ]) (e : 𝒟.ιE) : ℂ :=
-  𝒟.edgeInt θ e
-
-noncomputable def arcInt (𝒟 : AlgebraicCurve.CellDissection F)
-    (H : (C : 𝒟.ιC) → ℝ → ℂ) (p : Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) : ℂ :=
-  ∫ s in ((𝒟.cell p.1).R.φs p.2.castSucc)..((𝒟.cell p.1).R.φs p.2.succ), H p.1 s
-
-end Global
-
-/-! ### The sign identity -/
-
-section Skel
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-
-variable
-    (hfg : ∃ x : F, Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
-    (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
-      MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) ∧
-      meromorphicOrderAt
-          (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
-
-omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-theorem coeff_zero (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) (w : ℂ) :
-    coeffIn ζ (0 : Ω[F⁄ℂ]) w = 0 := by
-  have : (ζ.symm w).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
-  simp only [coeffIn, Place.readDifferential_apply, Place.differentialCoeff_zero,
-    Place.chartRead_apply, Place.evalAt_zero, zero_mul]
-
-include hfg hF in
-theorem minusArc_integral (𝒟 : AlgebraicCurve.CellDissection F) {θ : Ω[F⁄ℂ]} (e : 𝒟.ιE)
-    (hθ : ∀ s ∈ ((𝒟.cell (arcOf 𝒟 (e, true)).1).R.arcIcc (arcOf 𝒟 (e, true)).2),
-      0 ≤ ((𝒟.cell (arcOf 𝒟 (e, true)).1).bdry s).ordDifferential θ) :
-    arcInt 𝒟 (fun C s => gθ (𝒟.cell C) θ s) (arcOf 𝒟 (e, false)) = -edgeInt 𝒟 θ e := by
-  set C := (arcOf 𝒟 (e, true)).1 with hC
-  set k := (arcOf 𝒟 (e, true)).2 with hk
-  set C' := (arcOf 𝒟 (e, false)).1 with hC'
-  set k' := (arcOf 𝒟 (e, false)).2 with hk'
-  have hs1 : 𝒟.side C k = (e, true) := side_arcOf 𝒟 (e, true)
-  have hs2 : 𝒟.side C' k' = (e, false) := side_arcOf 𝒟 (e, false)
-  obtain ⟨ψ, hψanti, hψC1, hψa, hψb, hbd⟩ := 𝒟.arc_rev C k C' k' (by simp only [hs1, hs2])
-    (by simp only [hs1]) (by simp only [hs2])
-  have h1 : ∀ w ∈ (univ : Set ℂ), HasDerivAt (fun _ : ℂ => (1 : ℂ))
-      (coeffIn (𝒟.cell C).ζ (0 : Ω[F⁄ℂ]) w) w := fun w _ => by
-    rw [coeff_zero]; exact hasDerivAt_const w 1
-  have h1' : ∀ w ∈ (univ : Set ℂ), HasDerivAt (fun _ : ℂ => (1 : ℂ))
-      (coeffIn (𝒟.cell C').ζ (0 : Ω[F⁄ℂ]) w) w := fun w _ => by
-    rw [coeff_zero]; exact hasDerivAt_const w 1
-  obtain ⟨J, hJ, hsum⟩ := edge_pair hfg hF (𝒟.cell C) (𝒟.cell C') k k' ψ hψanti hψC1 hψa hψb
-    hbd (subset_univ _) (subset_univ _) h1 h1' hθ
-  have hJ0 : J = 0 := by
-    have := hJ _ (left_mem_Icc.2 (arc_lt _ k).le)
-    rw [sub_self] at this
-    exact this.symm
-  rw [hJ0, zero_mul] at hsum
-  simp only [one_mul] at hsum
-  show (∫ t in ((𝒟.cell C').R.φs k'.castSucc)..((𝒟.cell C').R.φs k'.succ),
-      gθ (𝒟.cell C') θ t) = -∫ s in ((𝒟.cell C).R.φs k.castSucc)..((𝒟.cell C).R.φs k.succ),
-      gθ (𝒟.cell C) θ s
-  linear_combination hsum
-
-end Skel
-
-end CellPeriods
 
 /-! ### Paths, edges and walks
 
@@ -1481,7 +869,7 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
 theorem continuous_bdry (C : AlgebraicCurve.Cell F) : Continuous C.bdry :=
-  C.ζ.continuousOn_symm.comp_continuous (RadialResidue.continuous_γ C.R.hcont)
+  C.ζ.continuousOn_symm.comp_continuous (continuous_γ C.R.hcont)
     fun s => C.hUt (C.hKU (loop_mem_K C.R s))
 
 noncomputable def arcParam (R : AlgebraicCurve.RadialRegion) (k : Fin R.N) (t : ℝ) : ℝ :=
@@ -1613,7 +1001,7 @@ theorem pathIntegral_arcPath (C : AlgebraicCurve.Cell F) (k : Fin C.R.N) {θ : �
     have hz : HasDerivAt (fun u : ℝ => C.R.loop (arcParam C.R k u))
         (C.R.loop' (arcParam C.R k t) * (((C.R.φs k.succ - C.R.φs k.castSucc : ℝ) : ℂ))) t := by
       have h1 : HasDerivAt C.R.loop (C.R.loop' (arcParam C.R k t)) (arcParam C.R k t) := by
-        rw [loop_eq, loop'_eq]; exact RadialResidue.hasDerivAt_γ hab (C.R.hC2 k) hs₀I
+        rw [loop_eq, loop'_eq]; exact hasDerivAt_γ hab (C.R.hC2 k) hs₀I
       refine (h1.scomp t (hasDerivAt_arcParam C.R k t)).congr_deriv ?_
       rw [Complex.real_smul, mul_comm]
     obtain ⟨hW, hW'⟩ := coeff_mul_deriv C.ζ hQs (C.analytic _ hQs) (C.deriv_ne _ hQs) θ hz

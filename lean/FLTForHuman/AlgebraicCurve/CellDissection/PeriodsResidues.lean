@@ -37,20 +37,23 @@ re-proved.
   package `arcValuesH`, and the two final clauses `g2_family` (the integer coefficients `c`) and
   `g2_clause` (the residue weights `w`), which the headline applies.
 
-**Reuse.**  The pin's prelude is a duplicate of the preludes of the other `CellDissection` `S_` files,
-and the port has already paid for most of it:
+**Reuse.**  The pin's prelude is a duplicate of the preludes of the other `CellDissection` `S_`
+files, and the port keeps one body of it, in `CellDissection/Prelude.lean`:
 
-* the 21 blocks that the port's `CellDissection/Residue.lean` already declares **publicly**
-  (`CellPeriods.{coeff_apply_self, coeff_mul_deriv, loop_eq, loop'_eq, loop_mem_K, arc_lt, gθ, gθd,
-  gθ_eq_gθd, bdry_mem, arc_twin, continuousAt_coeff, continuousOn_gθd, arcOf, side_arcOf, edgeInt,
-  arcInt, minusArc_integral, sub_eq_sub_of_isPrimitiveAlong, pathIntegral_eq_of_isPrimitiveAlong,
-  RegOnSkeleton}`) are **not** re-declared here;
-* `Cell.U`, `Cell.{hU, hKU, hUt}`, `CellPeriods.γ`, `CellPeriods.γ'` and `CellPeriods.skeleton` were
-  promoted in place in `Residue.lean` (the seven `private` drops this set is authorised to make) and
-  are imported;
+* the pin's shared arc/edge prelude — `CellPeriods.{γ, γ', γ_sub_c, norm_γ_sub_c, r_arg_γ,
+  γ_mem_K, γ_add_two_pi, continuous_γ, rd, continuous_rd, hasDerivAt_rd, γd, γ'_eq_γd,
+  continuous_γd, hasDerivAt_γ, loop_eq, loop'_eq, loop_mem_K, arc_lt, gθ, gθd, gθ_eq_gθd,
+  bdry_mem, arc_twin, coeff_apply_self, coeff_mul_deriv, analyticAt_transition,
+  continuousAt_coeff, continuousOn_gθd, edge_pair, arcOf, side_arcOf, arcOf_side, edgeInt,
+  arcInt, coeff_zero, minusArc_integral}` and `Cell.U`/`Cell.{hU, hKU, hUt}` — is in
+  `Prelude.lean`, and this module imports it (the names stay in the root `CellPeriods`
+  namespace, so nothing below changes);
 * the four `CellCoeff` rows that `CellDissection/LocalCalculus.lean` declares publicly under its
   `AlgebraicCurve.CellCoeffProof` home (`local_inverse`, `coeff_eq_near`, `coeff_comp_mul_deriv`,
   `coeff_simple_pole`) are imported, not re-proved: the pin's `CellCoeff` block is that module;
+* the arc-values package (`CellPeriods.{sv, ev, startV, endV, wordChain, FlowDecomp, zvA,
+  ArcValues, ArcValues.kirchhoff, ArcValues.jump_mem_closure, ArcValues.jump_eq_zero_of_subset}`)
+  is imported from `CellDissection/ArcValues.lean`, its pin home;
 * the three pin `Thm_` rows the `S_` file uses are the port's landed headlines, imported instead of
   re-proved: `AlgebraicCurve.RadialRegion.exists_isOpen_starConvex_subset`
   (`RadialRegion/IsOpenStarConvex.lean`), `Complex.exists_hasDerivAt_of_starConvex`
@@ -59,24 +62,16 @@ and the port has already paid for most of it:
   (`CellDissection/ArcValues.lean`).
 
 Everything else is the pin's text.  The pin's own `private` keywords are on six declarations only
-(`Cell.U`, `hKU`, `hUt`, `arcOf`, `edgeInt`, `skeleton`), and every one of them is imported from
-`Residue.lean`, so this module has no `private` declaration: its 156 declarations are the pin's 187
-public ones minus the 31 supplied by `Residue.lean`, `LocalCalculus.lean` and `Crossing.lean`, and
-each of the 156 is diffed against the pin by `spec/check_port.py`.
+(`Cell.U`, `hKU`, `hUt`, `arcOf`, `edgeInt`, `skeleton`), and every one of them is imported, so
+this module has no `private` declaration: its declarations are the pin's public ones minus the
+ones supplied by `Prelude.lean`, `LocalCalculus.lean`, `Crossing.lean` and `ArcValues.lean`, and
+each is diffed against the pin by `spec/check_port.py`.
 
-**Dedup debt, reported not paid.**  The pin's `S_` files each duplicate the whole `CellDissection`
-prelude instead of importing it, and the port's sets so far have each carried their own copy of it
-(see the wave note's deferred `dedup` pass).  `dedup 'AlgebraicCurve/CellDissection'` reads 29
-cross-module clusters / 289 removable lines after this module; 27 clusters / 280 lines touch it, all
-of them that pin prelude, and all of them paired against modules this set may not edit: 6 clusters /
-124 lines against `Jumps.lean` and 6 / 63 against `ArcValues.lean` (the copies are `private` there, so
-removing them needs promotions in those modules), 12 / 70 against `Residue.lean`'s `RadialResidue`
-block (removable only by opening that namespace here, which collides with `CellPeriods.γ`), 2 / 20
-against `Combinatorics.lean` (one of the two is named `cell_bdry_periodic` there), 1 / 3 against
-`RadialLoop.lean`.  The pair against `Crossing.lean` was paid: that set has landed `sorry`-free, this
-module imports it, and the five `CellPeriods` rows it declares (`Kint_subset_K`,
-`not_mem_interior_of_mem_arc`, `bdry_not_mem_interior`, `exists_mem_arc_of_ne`, `arc_subset_carrier`)
-are no longer re-declared here.
+**Dedup debt, paid.**  `dedup 'AlgebraicCurve/CellDissection'` measured this module's own copy of
+the prelude against `Residue.lean`, `ArcValues.lean`, `Combinatorics.lean` and `Jumps.lean`.  The
+`Residue`/`ArcValues`/`Combinatorics` pairs are gone (the bodies moved down to `Prelude.lean`,
+`ArcValues.lean` and `Combinatorics.lean`); what remains against `Jumps.lean` is that module's own
+private copies, which set Z6 removes when it lands.
 
 **Deviations, all forced.**
 
@@ -106,6 +101,7 @@ import FLTForHuman.AlgebraicCurve.CellDissection.ArcValues
 import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
 import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
 import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
 import FLTForHuman.AlgebraicCurve.CellDissection.Residue
 import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
 import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
@@ -241,212 +237,7 @@ end CellCoeff
 
 end Part_coeff
 
-section Part_book_cell
 
-namespace CellPeriods
-
-open Complex MeasureTheory Set Filter intervalIntegral AlgebraicCurve AlgebraicCurve
-open scoped Real Topology Interval Manifold ContDiff
-
-theorem norm_exp_mul_I (φ : ℝ) : ‖exp (φ * I)‖ = 1 := norm_exp_ofReal_mul_I φ
-
-theorem exp_mul_I_add_two_pi (φ : ℝ) : exp (((φ + 2 * π : ℝ) : ℂ) * I) = exp (φ * I) := by
-  rw [ofReal_add, add_mul, exp_add]
-  have : exp (((2 * π : ℝ) : ℂ) * I) = 1 := by
-    rw [show ((2 * π : ℝ) : ℂ) * I = 2 * π * I by push_cast; ring]
-    exact exp_two_pi_mul_I
-  rw [this, mul_one]
-
-theorem periodic_apply_arg {r : ℝ → ℝ} (hper : Function.Periodic r (2 * π)) {t : ℝ} (ht : 0 < t)
-    (φ : ℝ) : r (arg ((t : ℂ) * exp (φ * I))) = r φ := by
-  rw [arg_real_mul _ ht, arg_exp_mul_I, toIocMod]
-  exact hper.sub_zsmul_eq _
-
-section Loop
-
-variable {c : ℂ} {r : ℝ → ℝ}
-  (hcont : Continuous r) (hper : Function.Periodic r (2 * π)) (hpos : ∀ φ, 0 < r φ)
-
-theorem γ_sub_c (φ : ℝ) : γ c r φ - c = (r φ : ℂ) * exp (φ * I) := by
-  show c + (r φ : ℂ) * exp (φ * I) - c = (r φ : ℂ) * exp (φ * I)
-  ring
-
-include hpos in
-theorem norm_γ_sub_c (φ : ℝ) : ‖γ c r φ - c‖ = r φ := by
-  rw [γ_sub_c, norm_mul, norm_exp_mul_I, mul_one, Complex.norm_of_nonneg (hpos φ).le]
-
-include hper hpos in
-theorem r_arg_γ (φ : ℝ) : r (arg (γ c r φ - c)) = r φ := by
-  rw [γ_sub_c]; exact periodic_apply_arg hper (hpos φ) φ
-
-include hper hpos in
-
-theorem γ_mem_K (φ : ℝ) : ‖γ c r φ - c‖ ≤ r (arg (γ c r φ - c)) := by
-  rw [norm_γ_sub_c hpos, r_arg_γ hper hpos]
-
-include hper in
-theorem γ_add_two_pi (φ : ℝ) : γ c r (φ + 2 * π) = γ c r φ := by
-  change c + (r (φ + 2 * π) : ℂ) * exp (((φ + 2 * π : ℝ) : ℂ) * I) =
-    c + (r φ : ℂ) * exp ((φ : ℂ) * I)
-  rw [hper φ, exp_mul_I_add_two_pi]
-
-include hcont in
-theorem continuous_γ : Continuous (γ c r) := by
-  have h : γ c r = fun φ => c + (r φ : ℂ) * exp (φ * I) := rfl
-  rw [h]; fun_prop
-
-noncomputable def rd (r : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b) (φ : ℝ) : ℝ :=
-  derivWithin r (Icc a b) (projIcc a b hab φ : ℝ)
-
-theorem continuous_rd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) :
-    Continuous (rd r a b hab.le) :=
-  (hC.continuousOn_derivWithin (uniqueDiffOn_Icc hab) (by norm_num)).comp_continuous
-    (continuous_subtype_val.comp continuous_projIcc) fun φ => (projIcc a b hab.le φ).2
-
-theorem hasDerivAt_rd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
-    (hφ : φ ∈ Ioo a b) : HasDerivAt r (rd r a b hab.le φ) φ := by
-  have hmem : φ ∈ Icc a b := ⟨hφ.1.le, hφ.2.le⟩
-  have hd : DifferentiableAt ℝ r φ :=
-    (hC.differentiableOn (by norm_num)).differentiableAt (Icc_mem_nhds hφ.1 hφ.2)
-  have : rd r a b hab.le φ = deriv r φ := by
-    rw [rd, projIcc_of_mem hab.le hmem]
-    exact hd.derivWithin (uniqueDiffOn_Icc hab φ hmem)
-  rw [this]
-  exact hd.hasDerivAt
-
-noncomputable def γd (r : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b) (φ : ℝ) : ℂ :=
-  (((rd r a b hab φ : ℝ) : ℂ) + r φ * I) * exp (φ * I)
-
-theorem γ'_eq_γd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
-    (hφ : φ ∈ Ioo a b) : γ' r φ = γd r a b hab.le φ := by
-  rw [show γ' r φ = (((deriv r φ : ℝ) : ℂ) + r φ * I) * exp (φ * I) from rfl]
-  rw [show γd r a b hab.le φ = (((rd r a b hab.le φ : ℝ) : ℂ) + r φ * I) * exp (φ * I)
-    from rfl]
-  rw [(hasDerivAt_rd hab hC hφ).deriv]
-
-include hcont in
-theorem continuous_γd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) :
-    Continuous (γd r a b hab.le) := by
-  unfold γd
-  have := continuous_rd hab hC
-  fun_prop
-
-theorem hasDerivAt_γ {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
-    (hφ : φ ∈ Ioo a b) : HasDerivAt (γ c r) (γ' r φ) φ := by
-  have hr : HasDerivAt (fun φ => (r φ : ℂ)) ((deriv r φ : ℝ) : ℂ) φ := by
-    have := hasDerivAt_rd hab hC hφ
-    rw [← this.deriv] at this
-    exact this.ofReal_comp
-  have he : HasDerivAt (fun φ : ℝ => exp (φ * I)) (exp (φ * I) * I) φ := by
-    have h : HasDerivAt (fun x : ℝ => (x : ℂ) * I) (1 * I) φ :=
-      (hasDerivAt_id φ).ofReal_comp.mul_const I
-    have h2 := (Complex.hasDerivAt_exp ((φ : ℂ) * I)).comp φ h
-    rw [one_mul] at h2
-    exact h2
-  have := (hr.mul he).const_add c
-  refine this.congr_deriv ?_
-  rw [show γ' r φ = (((deriv r φ : ℝ) : ℂ) + r φ * I) * exp (φ * I) from rfl]
-  ring
-
-end Loop
-
-section Analysis
-
-end Analysis
-
-section Weight
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-
-end Weight
-
-section CellIdentity
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-
-variable
-    (hfg : ∃ x : F, Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
-    (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
-      MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) ∧
-      meromorphicOrderAt
-          (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
-
-end CellIdentity
-
-end CellPeriods
-
-end Part_book_cell
-
-section Part_book
-
-namespace CellPeriods
-
-open Complex MeasureTheory Set Filter intervalIntegral AlgebraicCurve AlgebraicCurve
-open scoped Real Topology Interval Manifold ContDiff
-
-section Arc
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-
-end Arc
-
-section Edge
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-
-variable
-    (hfg : ∃ x : F, Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
-    (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
-      MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) ∧
-      meromorphicOrderAt
-          (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
-
-end Edge
-
-section Global
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-theorem arcOf_side (𝒟 : AlgebraicCurve.CellDissection F) (p : Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) :
-    arcOf 𝒟 (𝒟.side p.1 p.2) = p :=
-  Function.leftInverse_surjInv 𝒟.side_bij p
-
-variable
-    (hfg : ∃ x : F, Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
-    (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
-      MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) ∧
-      meromorphicOrderAt
-          (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-          (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
-
-end Global
-
-end CellPeriods
-
-end Part_book
 
 section Part_skel
 

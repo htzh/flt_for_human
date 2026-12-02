@@ -15,7 +15,15 @@ are unique up to a constant, since two functions with the same derivative are lo
 parameter interval is connected; that is what makes the identity unconditional.
 
 The module is plan-side: it is not a pin node and carries no `spec-pin` wire.
+
+The two calculus rows this module needs are imported, not re-proved: the endpoint law is the pin's
+`CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong` (`AbelJacobi/PathIntegralCalculus.lean`,
+the pin's own signature) and the reversion of a primitive is `SpanRealProof.IsPrimitiveAlong.symm`
+(`AbelJacobi/PeriodLatticeSpan.lean`).  `dedup` read this module's private copies of both as
+duplicates; they are gone.
 -/
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
 import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
 import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
 import FLTForHuman.AlgebraicCurve.Defs.Divisor
@@ -59,63 +67,6 @@ def symplecticPair {g : ℕ} (A B : Fin g → Loop F) (η η' : Ω[F⁄ℂ]) : �
   ∑ j, (loopPeriod η (A j) * loopPeriod η' (B j) -
     loopPeriod η (B j) * loopPeriod η' (A j))
 
-section PrimitiveCalculus
-
-/-- Two primitives along the same path differ by a constant: their difference has zero
-derivative in every chart along the path and the parameter interval is preconnected. -/
-private theorem sub_eq_sub_of_isPrimitiveAlong {η : Ω[F⁄ℂ]} {P Q : Place ℂ F} {γ : Path P Q}
-    {g g' : unitInterval → ℂ} (hg : IsPrimitiveAlong η γ g) (hg' : IsPrimitiveAlong η γ g')
-    (t : unitInterval) : g t - g' t = g 0 - g' 0 := by
-  have hloc : IsLocallyConstant (fun s : unitInterval => g s - g' s) := by
-    refine (IsLocallyConstant.iff_eventually_eq _).2 fun t₀ => ?_
-    obtain ⟨Φ, hΦ, hgΦ⟩ := hg t₀
-    obtain ⟨Φ', hΦ', hgΦ'⟩ := hg' t₀
-    set z₀ : ℂ := extChartAt 𝓘(ℂ, ℂ) (γ t₀) (γ t₀) with hz₀
-    obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.1 (hΦ.and hΦ')
-    have hconst : ∀ z ∈ Metric.ball z₀ r, Φ z - Φ' z = Φ z₀ - Φ' z₀ := by
-      intro z hz
-      have hd : ∀ w ∈ Metric.ball z₀ r, HasDerivAt (fun u => Φ u - Φ' u) 0 w := by
-        intro w hw
-        have h := (hball w hw).1.sub (hball w hw).2
-        rw [sub_self] at h
-        exact h
-      exact Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball z₀ r).isPreconnected
-        (fun w hw => (hd w hw).differentiableAt.differentiableWithinAt)
-        (fun w hw => (hd w hw).deriv) hz (Metric.mem_ball_self hr)
-    have hcont : ContinuousAt (fun s : unitInterval => extChartAt 𝓘(ℂ, ℂ) (γ t₀) (γ s)) t₀ :=
-      (continuousAt_extChartAt (I := 𝓘(ℂ, ℂ)) (γ t₀)).comp γ.continuous.continuousAt
-    have hin : ∀ᶠ s in 𝓝 t₀, extChartAt 𝓘(ℂ, ℂ) (γ t₀) (γ s) ∈ Metric.ball z₀ r :=
-      hcont (Metric.ball_mem_nhds z₀ hr)
-    filter_upwards [hin, hgΦ, hgΦ'] with s hs hs1 hs2
-    have h0 : g t₀ - g' t₀ = Φ z₀ - Φ' z₀ := by
-      rw [hgΦ.self_of_nhds, hgΦ'.self_of_nhds]
-    rw [hs1, hs2, hconst _ hs, h0]
-  exact hloc.apply_eq_of_preconnectedSpace (x := t) (y := 0)
-
-/-- The path integral is the endpoint difference of any primitive along the path. -/
-private theorem pathIntegral_eq_of_isPrimitiveAlong {η : Ω[F⁄ℂ]} {P Q : Place ℂ F}
-    {γ : Path P Q} {g : unitInterval → ℂ} (hg : IsPrimitiveAlong η γ g) :
-    pathIntegral η γ = g 1 - g 0 := by
-  classical
-  have h : ∃ g, IsPrimitiveAlong η γ g := ⟨g, hg⟩
-  rw [pathIntegral_def, dite_eq_left h]
-  have := sub_eq_sub_of_isPrimitiveAlong h.choose_spec hg 1
-  linear_combination this
-
-/-- The reverse of a primitive is a primitive of the reversed path. -/
-private theorem isPrimitiveAlong_symm {η : Ω[F⁄ℂ]} {P Q : Place ℂ F} {γ : Path P Q}
-    {g : unitInterval → ℂ} (hg : IsPrimitiveAlong η γ g) :
-    IsPrimitiveAlong η γ.symm (g ∘ unitInterval.symm) := by
-  intro t₀
-  obtain ⟨Φ, hΦ, hgΦ⟩ := hg (unitInterval.symm t₀)
-  refine ⟨Φ, ?_, ?_⟩
-  · simpa only [Path.symm_apply, Function.comp_apply] using hΦ
-  · have hσ : ContinuousAt unitInterval.symm t₀ := unitInterval.continuous_symm.continuousAt
-    have := hσ.eventually hgΦ
-    filter_upwards [this] with t ht
-    simpa only [Path.symm_apply, Function.comp_apply] using ht
-
-end PrimitiveCalculus
 
 /-- Reversing a path negates the integral of a form along it. -/
 theorem pathIntegral_symm {P Q : Place ℂ F} (γ : Path P Q) (η : Ω[F⁄ℂ]) :
@@ -123,12 +74,18 @@ theorem pathIntegral_symm {P Q : Place ℂ F} (γ : Path P Q) (η : Ω[F⁄ℂ])
   classical
   by_cases h : ∃ g, IsPrimitiveAlong η γ g
   · obtain ⟨g, hg⟩ := h
-    rw [pathIntegral_eq_of_isPrimitiveAlong (isPrimitiveAlong_symm hg),
-      pathIntegral_eq_of_isPrimitiveAlong hg]
-    simp only [Function.comp_apply, unitInterval.symm_one, unitInterval.symm_zero]
+    have hs : IsPrimitiveAlong η γ.symm (g ∘ unitInterval.symm) :=
+      SpanRealProof.IsPrimitiveAlong.symm hg
+    have h1 : pathIntegral η γ.symm =
+        (g ∘ unitInterval.symm) 1 - (g ∘ unitInterval.symm) 0 :=
+      CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong (θ := η) (γ := γ.symm) hs
+    have h2 : pathIntegral η γ = g 1 - g 0 :=
+      CellPeriods.pathIntegral_eq_endpoint_of_isPrimitiveAlong (θ := η) (γ := γ) hg
+    rw [h1, h2, Function.comp_apply, Function.comp_apply, unitInterval.symm_one,
+      unitInterval.symm_zero]
     ring
   · have h' : ¬ ∃ g, IsPrimitiveAlong η γ.symm g := fun ⟨g, hg⟩ =>
-      h ⟨g ∘ unitInterval.symm, by simpa using isPrimitiveAlong_symm hg⟩
+      h ⟨g ∘ unitInterval.symm, by simpa using SpanRealProof.IsPrimitiveAlong.symm hg⟩
     rw [pathIntegral_def, pathIntegral_def, dite_eq_right h, dite_eq_right h']
     ring
 
