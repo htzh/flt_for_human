@@ -152,6 +152,10 @@ Then prove the reserve's basis-free normalization theorem from that package. The
 live in a B-side implementation module, not in the shared reserve vocabulary. The shared consumer interface
 continues to know only the normalization statement.
 
+One obligation this list leaves implicit, and which the interface must not: the **ambient surface** the frame
+is quantified over. It is constructed from the algebraic data, not assumed — see *What the frame is stated
+on* below, where the current bundle's defect and its repair are recorded.
+
 ## 6. Consequences for the A/B decision
 
 This recommendation does not settle the A/B route or `XMult`, and it does not alter the demand figures of
@@ -257,7 +261,8 @@ following are `sorry`-free:
   with `joinedIn_compl_finset` and `exists_path_avoiding`); the proof derives `Infinite (Place ℂ F)` and
   follows the pin's own topology route.
 * `FLTForHuman/AlgebraicCurve/AbelJacobi/Periods.lean` — `Loop`, `loopPeriod`, `residue`,
-  `IsThirdKindOff`, `symplecticPair`, and the reversal identity `pathIntegral_symm`.
+  `IsThirdKindOff`, `symplecticPair` (the reversal identity it used to carry is now the shared
+  `CellPeriods.pathIntegral_symm`, in `AbelJacobi/PathPrimitive.lean`; see below).
 * `Reserve/AbelJacobi/Normalization.lean` — `RiemannFrameData.mem_periodLattice` (span induction from
   first-kind generation, with no use of the circular finite-generation row), `int_coordinates`,
   `span_dual` (from generation plus `periodLattice_realSpan`), `periodMap_injective`, and the basepoint
@@ -267,40 +272,118 @@ Both port modules are `sorry`-free, warning-free, and `#print axioms` clean
 (`[propext, Classical.choice, Quot.sound]`). The reserve's five proved facts inherit `sorryAx` only
 through the reserve's stated calculus (`pathIntegral_add`, `pathIntegral_smul`, `pathIntegral_trans`,
 `ordDifferential_nonneg_of_mem_regularDifferentials`, `periodLattice_realSpan`), which is the plan's own
-obligation and the first layer of Step 3.
+obligation and the first layer of Step 3. All of it is now proved in the tree; the rows are still `sorry`
+because three of them are under-hypothesised, which is an interface decision rather than owed analysis.
+That is the finding recorded in *What the frame is stated on* below.
 
 Two implementation notes: the punctured statement as literally written needs `Infinite (Place ℂ F)`
 (derived from the charts, not assumed), and the three public topology theorems use `omit [IsManifold …]`
 — the linter's suggestion for an unused instance implicit, hence slightly stronger statements with the
 mathematics unchanged.
 
-**Open item.** Step 3 is the only unproved part; its work order is linked above. The wave's demand is now
-measured — `tools/deps/frontier.py`, taken **without** `--ds`, because the top target is itself inside the
-pruned subject and the switch would remove the target with it:
+### Step 3 — the supplier is ported
 
-| quantity | read |
-|---|---:|
-| the top target `exists_loops_pathIntegral_reciprocity` — this is the whole wave | **43 rows / 35,599 lines** |
-| rows whose demand is themselves — the floor this wave can start on | **19 / 6,513** |
-| the floor row `exists_isPrimitiveAlong_of_mem_regularDifferentials`, priced on its own | **2 / 938** |
-| premise rows the preliminary inventory was missing | **16 / 8,728** |
+The B1 supplier is in the tree. The wave's 43 rows / 35,599 lines are ported as 27 modules under
+`FLTForHuman/AlgebraicCurve/{Place,AbelJacobi,CellDissection,Genus}/`, `FLTForHuman/LinearAlgebra/Symplectic.lean`
+and `FLTForHuman/Topology/Covering/Sheet.lean`; `frontier.py --target
+AlgebraicCurve.exists_loops_pathIntegral_reciprocity` now reads **0 nodes / 0 lines**, and
+`AlgebraicCurve.exists_loops_pathIntegral_reciprocity` — the top target, the normalised reciprocity — is proved
+with `#print axioms` = `[propext, Classical.choice, Quot.sound]`.
 
-The top target is the reciprocity because its five clauses are the frame's five fields; the frame is read
-off it in step E, and nothing below it buys a field. The entry point is therefore *below* the target: the
-floor starts at the row with the widest reach, the 208-line `Place.analyticAt_evalAt_extChartAt_symm_of_mem`,
-a leaf cited by eight of the wave's nodes, and with it in the tree the primitive row
-`exists_isPrimitiveAlong_of_mem_regularDifferentials` is a two-node port of 938 lines. The 16 missing
-premises are chiefly `exists_dissectionScaleData` (2,429), `isCoveringMapOn_evalAt` (1,274) and
-`exists_cellDissection` (779) — the cell family is not one row: it stands on a scale-data block of five more
-rows — and the two analytic radial-loop rows `Complex.integral_radial_loop_eq_*` (1,405) that the dissection
-identities cite. None of these is a route change: they are the same B1 construction, more completely
-inventoried.
+Faithfulness was front-loaded: every statement was transcribed from the pin's `Theorems/` wrapper *before* any
+proof was written, so each set's job was bodies. `spec/check_port.py --force` over the wave reads **782 rows,
+0 mismatch / 0 missing** (one documented `own`: the pin declares `AssemblyData.cellOf` by equations, and the
+checker's chunk for it runs past the declaration over `p2m_reactivate` lines the port does not carry). The
+floor (19 rows / 6,513 lines) landed as five sets and the rest as sixteen more (the last two being the
+reciprocity itself and the Kirchhoff/word formula it cites), with the cell family's gate row
+(`exists_dissectionScaleData`, 2,429) and its paired-family row (`exists_pairedCellFamily`, 4,730) each as one
+unsplit node — the largest single file is `CellDissection/CellFamily.lean` at 4,794 lines.
 
-16 of the 43 rows / 17,884 lines are inside `R_DS` by the name pattern, so this wave is **the B-first
-instalment of the subject**. That is consistent with §6: it commits to the *supplier's proof*, not to a
-route for the column, and it does not touch the parent's demand figures (58 / 32,895). What it will change
-is the parent's avoided-subject figure: when the wave lands, the in-cone subject reads 28 / 12,686 instead
-of 44 / 30,570, and that re-read belongs in the parent note at that point, not before.
+What this changes. §7's gate 1 (`exists_riemannFrameData` has no `sorry`) is now reachable **without further
+porting**: the frame's five fields are read off `_reciprocity`'s five clauses (the work order's step E), and
+with that the reserve's derived facts (`mem_periodLattice`, `span_dual`, `periodMap_injective`) stop inheriting
+`sorryAx`, while `Reserve/AbelJacobi/Uniformization.lean`'s `periodLattice_realSpan` becomes a proof from the
+ported `span_real_pathPeriodLattice_eq_top`. Steps 4–5 — the normalization derivation and the six consumers —
+are unchanged and are the next work.
+
+Two things the wave did **not** do, and they are deliberate: it did not state the reciprocity at the shared
+interface (the ledger's `route` disposition stands), and it did not touch `Reserve/`, so the reserve's own
+`sorries` are still there until step E is written.
+
+The dedup pass is **done**. The pin repeats one arc/edge prelude in every `S_` file, and the sets each stayed
+inside their own module, so the family carried it two or three times: 49 duplicate clusters / 412 lines in
+`CellDissection` and 3 / 35 in `AbelJacobi` before it. It now reads **20 / 117** and **0 / 0**, where the 117
+lines are two things and nothing else — 76 lines of `Assembly ↔ CellFamily` that are *not* duplication (two
+different carriers: `IdxC`/`cellOf` are `def`s of the concrete `AssemblyData` in one, fields of the paired
+family in the other, so sharing a body would re-parent a public structure and change every row that mentions
+it; both headers now say so), and 41 lines of one-or-two-line local adaptations plus a `p.1`/`p.2` false
+positive. Real mathematics carried twice: none. The pin family's one home for the shared prelude is
+`CellDissection/Prelude.lean`, and moving rows there kept every public qualified name — the sets that import
+them needed no repair beyond an import line.
+
+### What the frame is stated on: the surface, and `CurveData`
+
+The interval-path calculus that the frame's steps consume was carried two to four times across four modules
+(≈690 lines) and now has one home, `AbelJacobi/PathPrimitive.lean`: 53 declarations / 674 lines deleted,
+`check_port` 60 rows with 0 mismatch / 0 missing, axioms clean. That is a dedup fact, and its record and
+numbers are [TOPIC-path-calculus-one-home.md](TOPIC-path-calculus-one-home.md). What belongs *here* is the
+interface fact the same work exposed.
+
+**The bundle.** Every statement of the reserve's Abel–Jacobi mouth — the frame (`Normalization:49`), the
+calculus rows, the lattice, the modular block (`Uniformization:904`) — is stated under eight instance premises:
+`[TopologicalSpace]`, `[ChartedSpace]`, `[IsManifold]`, `[CompactSpace]`, `[T2Space]`, `[ConnectedSpace]`,
+`[CurveData]`, `[HasCurveCharts]`, plus `[Field]`/`[Algebra]`. Only `CurveData` is an input to anything. The
+other seven are a construction wearing the clothes of a hypothesis, and nothing in `Reserve/` supplies them.
+
+**`HasCurveCharts` is not a hypothesis, it is a term.** The class is declared once (`Uniformization:143`) and
+used fourteen times, every one of them as a hypothesis; there is no producer in `Reserve/`, and even the
+modular instantiation at `XH M H` (`:904`) threads it. What the port has instead is
+`RiemannSurfaceGlue.ParamData` (`Place/ChartedSpace.lean:85`): `topology`, `charted`, `isManifold`, `t2Space`
+and `orderClause` are its projection theorems, `compactSpace` and `connectedSpace` are too given `hfg`, and
+`nonempty_paramData hfg` inhabits it from `hfg` + `[IsCurveOver ℂ F]` alone. The reserve's seven surface
+premises are one `ParamData` spread out as premises.
+
+**A consumer cannot supply them.** To obtain the chart reading it has to unpack that existential and pin
+`letI` to the chosen topology and charted structure — after which the theorems, which quantify over an
+*arbitrary* `[ChartedSpace]` plus a separate compatibility axiom, are no longer instantiable at it. A premise
+whose only discharge route destroys the generality it is quantified over is not an interface boundary but a
+gap: this is the goto-style API of [refactor.md](refactor.md), with the main context threaded through every
+statement and owned by nobody.
+
+**The same defect one level down.** `CurveData` (`Uniformization:130`) takes `[TopologicalSpace]` and
+`[ChartedSpace]` as *class parameters*, although none of its three fields mentions a topology
+(`IsFunctionField`, `IsCurveOver`, `HasCanonicalDivisor` are algebraic). So `CurveData F` is really
+`CurveData topo charted F`: the algebraic input is indexed by the surface it is supposed to produce. That is
+why it cannot be supplied before the surface exists, and it is what makes the repair circular until those two
+parameters go.
+
+**The repair.** Construct the surface once, in the reserve, from the ported data —
+`surface F := Classical.choice (nonempty_paramData (F := F) CurveData.hfg)` — and read the topology, charted
+structure, manifold, compactness, Hausdorffness, connectedness and chart reading off it. Drop all seven
+premises from the reserve's statements; `HasCurveCharts` becomes a `def`, or disappears. That also simplifies
+`exists_riemannFrameData` (`Normalization:49`), which threads the same bundle. Then the consumer supplies
+`CurveData` and nothing else, and the interface reads as the mathematics does: *for a one-variable function
+field over `ℂ` that is a curve with canonical divisors, the surface, its period lattice and its Abel–Jacobi
+map.* Two of the three fields are already proved for the ℂ-side modular function field
+(`ModularCurve/XH/JHDescent.lean:219, 228`); `HasCanonicalDivisor` is owed, and it is a pin-level hypothesis as
+well
+([`Def_AlgebraicCurve_CanonicalDivisor.lean:14`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_AlgebraicCurve_CanonicalDivisor.lean#L14)).
+
+**The calculus rows are the symptom.** `Uniformization:159, 164, 358` state `pathIntegral_add`,
+`pathIntegral_smul` and `pathIntegral_trans` from regularity alone, without `[HasCurveCharts F]` — the class is
+declared at `:143` but is not a section variable of that section, which carries `[CurveData F]` only. The
+ported laws need the chart reading, so those three rows are under-hypothesised rather than unproved: they are
+where the bundle's inconsistency becomes visible, and they close as corollaries once the chart datum is in
+scope. The fourth row needs no interface change at all —
+`ordDifferential_nonneg_of_mem_regular_differentials` (`:169`) exists verbatim at `ReciprocityRaw:362`.
+
+**What this changes in the note.** §5's minimal interface is right about the loops and silent about the ambient
+surface; the surface belongs in the interface as one construction, not as seven premises. §7 gains gate 7.
+Step E's frame statement is not settled until this is decided; the routes are ranked in §4.4 and §4.4.1 of the
+calculus note — construct (recommended), fold the chart clause into `CurveData` (stopgap), add it to the three
+rows (rejected: it puts a premise no consumer can discharge onto the calculus itself). `periodLattice_realSpan`
+is a separate shape mismatch — the ported row is in basis coordinates, the reserve's is basis-free — and the
+bridge between them is step 5 work.
 
 ## 7. Verification expected from an implementation
 
@@ -313,7 +396,10 @@ For a B-side implementation, the useful gates are:
 4. the public normalization theorem remains basis-free and has the reserve's statement;
 5. no modular file imports the frame merely to prove its own converse;
 6. targeted module builds pass within the two-minute command cap, with no tree-wide `lake build` without
-   user permission.
+   user permission;
+7. the frame's hypothesis bundle is the honest one: a single `CurveData` hypothesis and the surface
+   constructed from the ported `ParamData`, not seven premises threaded through every statement (see
+   *What the frame is stated on* above).
 
 These are proof and interface checks, not evidence that the frame's deep analytic supplier has already
 been ported.

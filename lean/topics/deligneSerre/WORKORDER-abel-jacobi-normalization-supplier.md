@@ -16,6 +16,15 @@ and §3 is the level order the read puts them in.
 construction is recorded as B-specific. It is not exported into the route-neutral normalization API, and
 the shared consumer interface continues to know only the basis-free normalization statement.
 
+**Status: executed.** The order ran as 21 dispatched sets over the floor, the layer above it, the cell
+family and the dissection identities. All 43 rows are in the tree and the frontier for the top target reads
+**0 nodes / 0 lines**: `AlgebraicCurve.exists_loops_pathIntegral_reciprocity` (and its raw form) are proved
+with `#print axioms` = `[propext, Classical.choice, Quot.sound]`, and `spec/check_port.py --force` over the
+wave's 27 modules reads 782 rows, 0 mismatch / 0 missing (one documented `own`, a checker chunk artefact on a
+`def` by equations). §7's gates, item by item, are met below; steps E and 4–5 are the next work and were not
+part of the dispatch. The §0 measurement held to within 1 % of the delivered line count (35,599 predicted,
+2,744 of it in the reciprocity rows themselves).
+
 ## 0. The read, measured
 
 `--ds` cannot price this wave: its top target is inside the pruned subject, so the switch removes the
@@ -441,6 +450,15 @@ A blocker report is: the headline, the exact goal state, the two things tried, a
 7. The wave's closure is exactly §0's 43 rows: `frontier.py --target
    AlgebraicCurve.exists_loops_pathIntegral_reciprocity --list --top 0` reads **1 node / 356 lines** (the
    top row itself) when `D2` has landed, and no ported module cites a row outside §0's 43.
+
+**Read out against the delivered tree:** (1) `AbelJacobi.exists_riemannFrameData` is *not* yet `sorry`-free —
+the frame is step E's, not the port's, and the ported `_reciprocity` is what it reads; the two reciprocity
+headlines and every spot-checked headline are axiom-clean, and `FLTForHuman/` carries no `sorry`. (2) The
+frame is untouched by this wave (it still has its five fields, and `mem_periodLattice`/`span_dual` are still
+theorems). (3) Done, on both reciprocity headlines and on the floor's derived facts. (4) Every module carries
+`spec-pin`; the wave's checker row is the one quoted above. (5) The two step-2 port modules still elaborate
+silently; `Normalization.lean` still has its supplier `sorry`, as intended. (6) Clean; `math/` untouched and
+`Uniformization.lean`'s statements unchanged. (7) The closure read is the one quoted above: 0 nodes.
 
 ## 8. Sizing
 

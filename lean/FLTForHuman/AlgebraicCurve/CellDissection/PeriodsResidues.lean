@@ -332,9 +332,10 @@ theorem isClosed_arc [T2Space (Place ℂ F)] (C : AlgebraicCurve.Cell F) (k : Fi
     IsClosed (C.arc k) :=
   (isCompact_arc C k).isClosed
 
-theorem bdry_add_two_pi (C : AlgebraicCurve.Cell F) (φ : ℝ) : C.bdry (φ + 2 * π) = C.bdry φ := by
-  show C.ζ.symm (C.R.loop (φ + 2 * π)) = C.ζ.symm (C.R.loop φ)
-  rw [loop_add_two_pi]
+/-- The pin's `bdry_add_two_pi`: the body is `Combinatorics.cell_bdry_periodic`. -/
+theorem bdry_add_two_pi (C : AlgebraicCurve.Cell F) (φ : ℝ) : C.bdry (φ + 2 * π) = C.bdry φ :=
+  _root_.cell_bdry_periodic C φ
+
 
 end CellTop
 
@@ -1117,12 +1118,6 @@ variable
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
-def FlowDecomp (A : Type*) [AddCommGroup A] (𝒟 : AlgebraicCurve.CellDissection F) (𝒯 : Finset 𝒟.ιE)
-    (Z : 𝒟.ιE → 𝒟.ιE → ℤ) : Prop :=
-  ∀ f : 𝒟.ιE → A,
-    (∀ w, (∑ e with (𝒟.ends e).2 = w, f e) = ∑ e with (𝒟.ends e).1 = w, f e) →
-    ∀ e, f e = ∑ j ∈ 𝒯ᶜ, Z j e • f j
-
 variable {κ : Type*}
 
 end Cycles
@@ -1158,12 +1153,6 @@ variable
 variable {κ : Type*} {𝒟 : AlgebraicCurve.CellDissection F} {η : κ → Ω[F⁄ℂ]} {V : 𝒟.ιC → Set ℂ}
   {Ψ : κ → 𝒟.ιC → ℂ → ℂ}
 
-def endV (𝒟 : AlgebraicCurve.CellDissection F) (q : 𝒟.ιE × Bool) : 𝒟.ιV :=
-  if q.2 then (𝒟.ends q.1).2 else (𝒟.ends q.1).1
-
-def startV (𝒟 : AlgebraicCurve.CellDissection F) (q : 𝒟.ιE × Bool) : 𝒟.ιV :=
-  if q.2 then (𝒟.ends q.1).1 else (𝒟.ends q.1).2
-
 end WordId
 
 end CellPeriods
@@ -1177,12 +1166,6 @@ namespace CellPeriods
 section Chords
 
 variable {E : Type*} [Fintype E] [DecidableEq E] {𝒯s : Finset E} {m : ℕ} [NeZero m]
-
-def wordChain (wd : ZMod m ≃ {q : E × Bool // q.1 ∉ 𝒯s}) (e : E) (he : e ∉ 𝒯s) (f : E) : ℤ :=
-  ∑ i ∈ Finset.univ.filter (fun i : ZMod m => i ≠ wd.symm ⟨(e, true), he⟩ ∧
-      (i - wd.symm ⟨(e, true), he⟩).val <
-        (wd.symm ⟨(e, false), he⟩ - wd.symm ⟨(e, true), he⟩).val),
-    (if (wd i).1.2 then (1 : ℤ) else -1) * (if (wd i).1.1 = f then 1 else 0)
 
 end Chords
 
@@ -1713,116 +1696,6 @@ end CellPeriods
 
 end Part_g2prims
 
-section Part_g2comb
-
-namespace CellPeriods
-
-open AlgebraicCurve AlgebraicCurve
-
-section Comb
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-variable (𝒟 : AlgebraicCurve.CellDissection F)
-variable {𝔸 : Type*} [AddCommGroup 𝔸]
-
-def sv (p : Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) : 𝒟.ιV := startV 𝒟 (𝒟.side p.1 p.2)
-
-def ev (p : Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) : 𝒟.ιV := endV 𝒟 (𝒟.side p.1 p.2)
-
-structure ArcValues (A B : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) → 𝔸) (I J : 𝒟.ιE → 𝔸)
-    (rot : ∀ C : 𝒟.ιC, Fin (𝒟.cell C).R.N → Fin (𝒟.cell C).R.N) : Prop where
-  hW : ∀ p, B p - A p = if (𝒟.side p.1 p.2).2 then I (𝒟.side p.1 p.2).1 else -I (𝒟.side p.1 p.2).1
-  hbij : ∀ C, Function.Bijective (rot C)
-  hrot : ∀ C k, ev 𝒟 ⟨C, k⟩ = sv 𝒟 ⟨C, rot C k⟩
-  hC : ∀ C k, A ⟨C, rot C k⟩ = B ⟨C, k⟩
-  hJ1 : ∀ e, J e = B (arcOf 𝒟 (e, true)) - A (arcOf 𝒟 (e, false))
-  hJ2 : ∀ e, J e = A (arcOf 𝒟 (e, true)) - B (arcOf 𝒟 (e, false))
-  hinj : ∀ C, Function.Injective fun k : Fin (𝒟.cell C).R.N => sv 𝒟 ⟨C, k⟩
-
-variable {𝒟}
-variable {A B : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) → 𝔸} {I J : 𝒟.ιE → 𝔸}
-variable {rot : ∀ C : 𝒟.ιC, Fin (𝒟.cell C).R.N → Fin (𝒟.cell C).R.N}
-
-theorem ArcValues.kirchhoff (h : ArcValues 𝒟 A B I J rot) (v : 𝒟.ιV) :
-    (∑ e with (𝒟.ends e).2 = v, J e) = ∑ e with (𝒟.ends e).1 = v, J e := by
-  classical
-  rw [← sub_eq_zero, Finset.sum_filter, Finset.sum_filter]
-
-  have hl : (∑ e, if (𝒟.ends e).2 = v then J e else 0) - ∑ e, (if (𝒟.ends e).1 = v then J e else 0) =
-      (∑ q : 𝒟.ιE × Bool, if endV 𝒟 q = v then B (arcOf 𝒟 q) else 0) -
-        ∑ q : 𝒟.ιE × Bool, if startV 𝒟 q = v then A (arcOf 𝒟 q) else 0 := by
-    rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool, endV, startV, ite_true, Bool.false_eq_true, ite_false]
-    rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    by_cases h2 : (𝒟.ends e).2 = v <;> by_cases h1 : (𝒟.ends e).1 = v <;>
-      simp only [h2, h1, ite_true, ite_false] <;>
-      [rw [sub_self, show B (arcOf 𝒟 (e, true)) + B (arcOf 𝒟 (e, false)) -
-            (A (arcOf 𝒟 (e, true)) + A (arcOf 𝒟 (e, false))) =
-          (B (arcOf 𝒟 (e, true)) - A (arcOf 𝒟 (e, false))) -
-            (A (arcOf 𝒟 (e, true)) - B (arcOf 𝒟 (e, false))) by abel, ← h.hJ1 e, ← h.hJ2 e,
-          sub_self];
-        (rw [h.hJ1 e]; abel); (rw [h.hJ2 e]; abel); abel]
-  rw [hl]
-
-  have hB : (∑ q : 𝒟.ιE × Bool, if endV 𝒟 q = v then B (arcOf 𝒟 q) else 0) =
-      ∑ p : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N), if ev 𝒟 p = v then B p else 0 := by
-    rw [← Function.Bijective.sum_comp 𝒟.side_bij]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [arcOf_side]; rfl
-  have hA : (∑ q : 𝒟.ιE × Bool, if startV 𝒟 q = v then A (arcOf 𝒟 q) else 0) =
-      ∑ p : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N), if sv 𝒟 p = v then A p else 0 := by
-    rw [← Function.Bijective.sum_comp 𝒟.side_bij]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [arcOf_side]; rfl
-  rw [hB, hA, Fintype.sum_sigma, Fintype.sum_sigma, ← Finset.sum_sub_distrib]
-  refine Finset.sum_eq_zero fun C _ => ?_
-  rw [sub_eq_zero]
-
-  rw [← Function.Bijective.sum_comp (h.hbij C) (fun k => if sv 𝒟 ⟨C, k⟩ = v then A ⟨C, k⟩ else 0)]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [h.hrot C k, h.hC C k]
-
-def zvA (Z : 𝒟.ιE → 𝒟.ιE → ℤ) (I : 𝒟.ιE → 𝔸) (l : 𝒟.ιE) : 𝔸 := ∑ e, Z l e • I e
-
-theorem ArcValues.jump_mem_closure {𝔸₀ : Type} [AddCommGroup 𝔸₀]
-    {A₀ B₀ : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) → 𝔸₀} {I₀ J₀ : 𝒟.ιE → 𝔸₀}
-    {rot₀ : ∀ C : 𝒟.ιC, Fin (𝒟.cell C).R.N → Fin (𝒟.cell C).R.N}
-    (h : ArcValues 𝒟 A₀ B₀ I₀ J₀ rot₀) {𝒯 𝒯s : Finset 𝒟.ιE}
-    (hJ0 : ∀ e ∈ 𝒯s, J₀ e = 0) {Z : 𝒟.ιE → 𝒟.ιE → ℤ} (hZ : FlowDecomp ℤ 𝒟 𝒯 Z)
-    (hZA : FlowDecomp 𝔸₀ 𝒟 𝒯 Z)
-    {m : ℕ} [NeZero m] (wd : ZMod m ≃ {q : 𝒟.ιE × Bool // q.1 ∉ 𝒯s})
-    (hW1 : ∀ i : ZMod m, endV 𝒟 (wd i).1 = startV 𝒟 (wd (i + 1)).1 ∧
-      ∃ cs : List 𝒟.ιC, cs.head? = some (arcOf 𝒟 (wd i).1).1 ∧
-        cs.getLast? = some (arcOf 𝒟 (wd (i + 1)).1).1 ∧
-        cs.IsChain (fun D D' => ∃ g ∈ 𝒯s,
-          (((arcOf 𝒟 (g, true)).1 = D ∧ (arcOf 𝒟 (g, false)).1 = D') ∨
-            ((arcOf 𝒟 (g, true)).1 = D' ∧ (arcOf 𝒟 (g, false)).1 = D)) ∧
-          (endV 𝒟 (wd i).1 = (𝒟.ends g).1 ∨ endV 𝒟 (wd i).1 = (𝒟.ends g).2)))
-    (hW3 : ∀ (e : 𝒟.ιE) (he : e ∉ 𝒯s) (w : 𝒟.ιV),
-      (∑ f with (𝒟.ends f).2 = w, wordChain wd e he f) =
-        ∑ f with (𝒟.ends f).1 = w, wordChain wd e he f) (f : 𝒟.ιE) :
-    J₀ f ∈ AddSubgroup.closure ((zvA Z I₀) '' ((𝒯 ∪ 𝒯s)ᶜ : Finset 𝒟.ιE)) := by
-  obtain ⟨n, hn⟩ :=
-    (AlgebraicCurve.CellDissection.kirchhoff_and_jump_formula_of_arc_values 𝒟 𝔸₀ A₀ B₀ I₀ J₀ rot₀ 𝒯 𝒯s Z
-      m wd h.hW h.hbij h.hrot h.hC h.hJ1 h.hJ2 h.hinj hJ0 hZ hZA hW1 hW3).2.2 f
-  rw [hn]
-  refine AddSubgroup.sum_mem _ fun l hl => AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure ?_) _
-  exact ⟨l, hl, rfl⟩
-
-theorem ArcValues.jump_eq_zero_of_subset (h : ArcValues 𝒟 A B I J rot) {𝒯 𝒯s : Finset 𝒟.ιE}
-    (hJ0 : ∀ e ∈ 𝒯s, J e = 0) {Z : 𝒟.ιE → 𝒟.ιE → ℤ} (hZA : FlowDecomp 𝔸 𝒟 𝒯 Z)
-    (hsub : 𝒯ᶜ ⊆ 𝒯s) (f : 𝒟.ιE) : J f = 0 := by
-  classical
-  rw [hZA J h.kirchhoff f]
-  exact Finset.sum_eq_zero fun j hj => by rw [hJ0 j (hsub hj), smul_zero]
-
-end Comb
-
-end CellPeriods
-
-end Part_g2comb
 
 section Part_g2atlas
 
@@ -2436,33 +2309,29 @@ variable {R : Type} [Fintype R]
 variable {𝒟 : AlgebraicCurve.CellDissection F} {S : Finset (Place ℂ F)} (θ : R → Ω[F⁄ℂ])
 variable (hθ : ∀ r v, -1 ≤ v.ordDifferential (θ r) ∧ (v ∉ S → 0 ≤ v.ordDifferential (θ r)))
 
-def nxt {N : ℕ} (k : Fin N) : Fin N :=
-  if h : k.val + 1 < N then ⟨k.val + 1, h⟩ else ⟨0, k.pos⟩
+/-- The pin's `nxt`: the cyclic successor on `Fin N`, the body is `Combinatorics.nxt`. -/
+abbrev nxt {N : ℕ} (k : Fin N) : Fin N := _root_.nxt k
+
 
 omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Fintype R] in
-theorem nxt_bijective (N : ℕ) : Function.Bijective (nxt (N := N)) := by
-  rw [← Finite.injective_iff_bijective]
-  intro k k' h
-  simp only [nxt] at h
-  split_ifs at h with h1 h2 h2
-  · exact Fin.ext (by simpa using Fin.mk.inj_iff.1 h)
-  · simp at h
-  · simp at h
-  · exact Fin.ext (by omega)
+/-- The pin's `nxt_bijective`: the body is `Combinatorics.nxt_bijective`. -/
+theorem nxt_bijective (N : ℕ) : Function.Bijective (nxt (N := N)) :=
+  _root_.nxt_bijective (N := N)
+
 
 omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Fintype R] in
 theorem castSucc_nxt_of_lt {N : ℕ} (k : Fin N) (h : k.val + 1 < N) :
     (nxt k).castSucc = k.succ := by
   apply Fin.ext
-  simp [nxt, h]
+  simp [_root_.nxt, h]
 
 omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Fintype R] in
 theorem castSucc_nxt_of_not_lt {N : ℕ} (k : Fin N) (h : ¬ k.val + 1 < N) :
     (nxt k).castSucc = 0 ∧ k.succ = Fin.last N := by
-  refine ⟨Fin.ext (by simp [nxt, h]), Fin.ext ?_⟩
+  refine ⟨Fin.ext (by simp [_root_.nxt, h]), Fin.ext ?_⟩
   simp only [Fin.val_succ, Fin.val_last]
   have := k.2
   omega
@@ -2542,17 +2411,6 @@ variable (S) in
 
 noncomputable def Iq (e : 𝒟.ιE) : (R → ℂ) ⧸ Λres 𝒟 S θ :=
   QuotientAddGroup.mk' _ fun r => edgeInt 𝒟 (θ r) e
-
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Fintype R] in
-theorem image_finset_eq_range' {β : Type*} (f : 𝒟.ιE → β) (s : Finset 𝒟.ιE) :
-    f '' (s : Set 𝒟.ιE) = Set.range (fun l : s => f l) := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨⟨a, Finset.mem_coe.1 ha⟩, rfl⟩
-  · rintro ⟨⟨a, ha⟩, rfl⟩
-    exact ⟨a, Finset.mem_coe.2 ha, rfl⟩
 
 omit [Fintype R] in
 include hfg hF hθ in

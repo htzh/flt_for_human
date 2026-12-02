@@ -49,11 +49,22 @@ as five more `ok` rows there.  The pin's own `coeff_comp_mul_deriv` of file 1 is
 
 The pin's `analyticAt_of_hasDerivAt` is not declared here: its two uses in
 `cell_residue_identity` are inlined (`CellDissection/Crossing.lean` already carries that row
-publicly, so a private second copy would only be a `dedup` cluster).  The one remaining `dedup`
-overlap with a landed module is the pin's `arcOf` pair `side_arcOf`/`arcOf_side`, which
-`CellDissection/ArcValues.lean` holds `private`: promoting those two would mismatch, because the
-pin spells them `arcOf 𝒟 …` through its own abbrev and the port spells them `𝒟.arcOf …`, so the
-`arcOf`-spelling decision is the wave-close `dedup` pass, not this module's.
+publicly).
+
+**One body per piece of mathematics (the `D1` pass).**  This module used to re-prove the pin's
+prelude privately — 32 rows that already exist publicly in `CellDissection/Prelude.lean`,
+`CellDissection/PeriodsResidues.lean` and `CellDissection/Crossing.lean` (`isCompact_carrier`,
+`isClosed_arc`, `isCompact_arcSet`, `isClosed_badSet`, `not_mem_badSet_self`,
+`mem_carrier_of_not_mem_badSet`, `exists_mem_carrier`, `cellOf`/`mem_cellOf`, `badSet`, `link`,
+`LinkedAt`, `Kint_subset_K`, `bdry_not_mem_interior`, `arc_subset_of_arc_rev`, `arc_eq_of_side`,
+`side_arcOf`, `arcOf_side`, `arcInt`, `integral_eq_sum_arcInt`,
+`analyticAt_coeff`, `exists_normalising_const`, `sub_sub_mem_of_atlas`,
+`hasDerivAt_coordPrimitive`, `eventually_sub_eq_of_hasDerivAt`, `book`, `cell_residue_identity`,
+`endV`, `startV`, `wordChain`, …).  All of them were verbatim copies modulo the pin's `arcOf 𝒟`
+spelling, so they are gone and this module imports `PeriodsResidues` (which carries `Prelude` and
+`Crossing`); the names, namespaces and statements did not change.  What is left private is this
+module's own mathematics: the `gvec`/`PrimData`/`IsJump` package, `Avec`/`Bvec`/`Ivec` with its
+linking lemmas, the per-arc fundamental theorem, the Kirchhoff law and the chord-counting matrix.
 
 Adapted to Lean `v4.34.0`: the pin's `dif_pos`/`if_neg`/`if_true` are `dite_eq_left`/`ite_eq_right`/
 `ite_true` (deprecated in this toolchain); the pin's `γ`-based norm identities are read off
@@ -67,7 +78,7 @@ forms `closure_jumps_le` / `closure_jumps_le_zv`, the arc values `Avec` / `Bvec`
 `Bvec_sub_Avec` / `jump_eq_Bvec_sub_Avec`, the linking lemmas `gvec_eq_of_link` /
 `Bvec_eq_gvec` / `Avec_eq_gvec` / `corner`, the word identity `word_identity`, and the chord
 counting matrix `wordChain` / `wordMatrix` with `sum_chain_smul` /
-`sum_word_eq_sum_wordChain` / `jump_formula`; the span lemma `image_finset_eq_range_jc` is the one
+`sum_word_eq_sum_wordChain` / `jump_formula`; the span lemma `image_finset_eq_range'` is the one
 row of it that sits at the root, because the headline's second conjunct consumes it.  Every new
 helper is `private`, like the 45 above.
 
@@ -82,20 +93,19 @@ this row.**  The pin's `FlowDecomp` is not declared either: both of its instanti
 out (`∀ f, (∀ w, …) → ∀ e, f e = ∑ j ∈ 𝒯ᶜ, Z j e • f j`), which is how the frozen statement
 spells them, so no name is re-used and no generic `AddCommGroup` copy appears.
 
-`dedup` overlap of this row, for the wave-close pass: `wordChain`, `wordMatrix`, `zv` and
-`sum_chain_smul` / `sum_word_eq_sum_wordChain` carry the same mathematics as the `private` family
-of `CellDissection/ArcValues.lean` (`wordChain`, `wordChain_of_mem`, `wordMatrix`,
-`wordMatrix_of_not_mem`, `FlowDecomp`, `zvA`, `sum_chain_smulA`, `sum_word_eq_sum_wordChainA`), and
-`endV` / `startV` are ArcValues' `cellEndV` / `cellStartV` (and, under those names, the public
-`endV` / `startV` of `CellDissection/PeriodsResidues.lean` — the pin declares the pair in both
-files).
-That family is generic over ArcValues' abstract `ArcValues` package, whose instantiation at
-this row's concrete `Avec` / `Bvec` / `Ivec` would need hypotheses (a rotation bijection `rot`
-with `ev ⟨C, k⟩ = sv ⟨C, rot k⟩`, and injectivity of the start vertices inside a cell) that the pin does not prove anywhere and that this row does not
-need — its proof runs the telescoping sum over the cell boundary instead.  Sharing the two bodies
-therefore needs a promotion pass over `ArcValues.lean` plus those two hypotheses, not a copy of the
-row.  `image_finset_eq_range_jc` has the same-shape twin `image_finset_eq_range_comb` there for the
-same reason.
+**Justified non-duplicate.**  `wordMatrix` / `wordMatrix_of_not_mem`, `zv` and `sum_chain_smul` /
+`sum_word_eq_sum_wordChain` carry the same mathematics as the `private` family of
+`CellDissection/ArcValues.lean` (`wordMatrix`, `wordMatrix_of_not_mem`, `zvA`, `sum_chain_smulA`,
+`sum_word_eq_sum_wordChainA`).  That family is generic over ArcValues' abstract `ArcValues`
+package, whose instantiation at this row's concrete `Avec` / `Bvec` / `Ivec` would need hypotheses
+(a rotation bijection `rot` with `ev ⟨C, k⟩ = sv ⟨C, rot k⟩`, and injectivity of the start vertices
+inside a cell) that the pin does not prove anywhere and that this row does not need — its proof
+runs the telescoping sum over the cell boundary instead.  Sharing the bodies would therefore need
+a promotion pass over `ArcValues.lean` plus those two hypotheses, not a copy of the row; `dedup`
+reports the pair as `wordMatrix_of_not_mem` (5 lines) and it is recorded as this module's one
+`ArcValues` overlap.  `wordChain` itself, `endV` / `startV` and `image_finset_eq_range'` are *not*
+in that class: they are now imported (`CellPeriods.wordChain`, `CellPeriods.endV/startV`) or, for
+`image_finset_eq_range'`, shared with `CellPeriods.image_finset_eq_range'`.
 
 Adapted for this row: `dif_pos` → `dite_eq_left` in the headline's span step; `if_true` →
 `ite_true` in `jump_kirchhoff` / `gvec_eq_of_link`; `CellPeriods.arcInt` is named explicitly where
@@ -112,6 +122,7 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_jump_kirchhoff_and_wordFormula
 
 import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
 import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
 import FLTForHuman.AlgebraicCurve.CellDissection.Residue
 import FLTForHuman.AlgebraicCurve.Defs.CellDissection
 import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
@@ -148,23 +159,10 @@ private theorem continuous_loop (R : RadialRegion) : Continuous R.loop := by
   unfold RadialRegion.loop
   fun_prop
 
-private theorem isCompact_arcSet (R : RadialRegion) (k : Fin R.N) : IsCompact (R.arcSet k) :=
-  isCompact_Icc.image (continuous_loop R)
 
-private theorem isCompact_carrier (C : Cell F) : IsCompact C.carrier :=
-  (RadialRegion.CellPeriods.isCompact_K C.R).image_of_continuousOn
-    (C.ζ.continuousOn_symm.mono fun _ hz => C.hKt hz)
 
-private theorem isCompact_arc (C : Cell F) (k : Fin C.R.N) : IsCompact (C.arc k) :=
-  (isCompact_arcSet C.R k).image_of_continuousOn
-    (C.ζ.continuousOn_symm.mono fun _ ⟨s, _, hs⟩ => hs ▸ C.hKt (loop_mem_K C.R s))
 
-private theorem isClosed_carrier [T2Space (Place ℂ F)] (C : Cell F) : IsClosed C.carrier :=
-  (isCompact_carrier C).isClosed
 
-private theorem isClosed_arc [T2Space (Place ℂ F)] (C : Cell F) (k : Fin C.R.N) :
-    IsClosed (C.arc k) :=
-  (isCompact_arc C k).isClosed
 
 end CellTop
 
@@ -175,14 +173,7 @@ section Sides
 variable {F : Type u} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
   [ChartedSpace ℂ (Place ℂ F)]
 
-private theorem side_arcOf (𝒟 : CellDissection F) (q : 𝒟.ιE × Bool) :
-    𝒟.side (𝒟.arcOf q).1 (𝒟.arcOf q).2 = q :=
-  Function.surjInv_eq (f := fun p : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) => 𝒟.side p.1 p.2)
-    𝒟.side_bij.surjective q
 
-private theorem arcOf_side (𝒟 : CellDissection F) (p : Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) :
-    𝒟.arcOf (𝒟.side p.1 p.2) = p :=
-  Function.leftInverse_surjInv 𝒟.side_bij p
 
 end Sides
 
@@ -193,64 +184,11 @@ section Link
 variable {F : Type u} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
-private theorem arc_subset_of_arc_rev (𝒟 : CellDissection F) (C : 𝒟.ιC)
-    (k : Fin (𝒟.cell C).R.N) (C' : 𝒟.ιC) (k' : Fin (𝒟.cell C').R.N)
-    (he : (𝒟.side C k).1 = (𝒟.side C' k').1) (h1 : (𝒟.side C k).2 = true)
-    (h2 : (𝒟.side C' k').2 = false) : (𝒟.cell C').arc k' = (𝒟.cell C).arc k := by
-  obtain ⟨ψ, hanti, hC1, hψa, hψb, hbd⟩ := 𝒟.arc_rev C k C' k' he h1 h2
-  have hab := arc_lt (𝒟.cell C).R k
-  have hab' := arc_lt (𝒟.cell C').R k'
-  have hcont : ContinuousOn ψ ((𝒟.cell C').R.arcIcc k') := hC1.continuousOn
 
-  have hmaps : ∀ t ∈ (𝒟.cell C').R.arcIcc k', ψ t ∈ (𝒟.cell C).R.arcIcc k := by
-    intro t ht
-    refine ⟨?_, ?_⟩
-    · rw [← hψb]; exact hanti.antitoneOn ht (right_mem_Icc.2 hab'.le) ht.2
-    · rw [← hψa]; exact hanti.antitoneOn (left_mem_Icc.2 hab'.le) ht ht.1
-  have hsurj : ∀ s ∈ (𝒟.cell C).R.arcIcc k, ∃ t ∈ (𝒟.cell C').R.arcIcc k', ψ t = s := by
-    intro s hs
-    have := intermediate_value_Icc' hab'.le hcont
-    rw [hψa, hψb] at this
-    exact this hs
-  apply Subset.antisymm
-  · rintro x ⟨z, ⟨t, ht, rfl⟩, rfl⟩
-    refine ⟨(𝒟.cell C).R.loop (ψ t), ⟨ψ t, hmaps t ht, rfl⟩, ?_⟩
-    exact (hbd t ht).symm
-  · rintro x ⟨z, ⟨s, hs, rfl⟩, rfl⟩
-    obtain ⟨t, ht, rfl⟩ := hsurj s hs
-    exact ⟨(𝒟.cell C').R.loop t, ⟨t, ht, rfl⟩, hbd t ht⟩
 
-private theorem arc_eq_of_side (𝒟 : CellDissection F) (C : 𝒟.ιC) (k : Fin (𝒟.cell C).R.N)
-    (C' : 𝒟.ιC) (k' : Fin (𝒟.cell C').R.N) (he : (𝒟.side C k).1 = (𝒟.side C' k').1) :
-    (𝒟.cell C).arc k = (𝒟.cell C').arc k' := by
-  by_cases hs : (𝒟.side C k).2 = (𝒟.side C' k').2
-  · have heq : 𝒟.side C k = 𝒟.side C' k' := Prod.ext he hs
-    have := 𝒟.side_bij.injective (a₁ := ⟨C, k⟩) (a₂ := ⟨C', k'⟩) heq
-    cases this
-    rfl
-  · cases h : (𝒟.side C k).2
-    · have h' : (𝒟.side C' k').2 = true := by
-        cases h'' : (𝒟.side C' k').2
-        · exact absurd (h.trans h''.symm) hs
-        · rfl
-      exact arc_subset_of_arc_rev 𝒟 C' k' C k he.symm h' h
-    · have h' : (𝒟.side C' k').2 = false := by
-        cases h'' : (𝒟.side C' k').2
-        · rfl
-        · exact absurd (h.trans h''.symm) hs
-      exact (arc_subset_of_arc_rev 𝒟 C k C' k' he h h').symm
-
-private def LinkedAt (𝒟 : CellDissection F) (x : Place ℂ F) (A B : 𝒟.ιC) : Prop :=
-  ∃ (k : Fin (𝒟.cell A).R.N) (k' : Fin (𝒟.cell B).R.N),
-    (𝒟.side A k).1 = (𝒟.side B k').1 ∧ x ∈ (𝒟.cell A).arc k
 
 variable [T2Space (Place ℂ F)]
 
-omit [T2Space (Place ℂ F)] in
-private theorem link (𝒟 : CellDissection F) (x : Place ℂ F) {A B : 𝒟.ιC}
-    (hA : x ∈ (𝒟.cell A).carrier) (hB : x ∈ (𝒟.cell B).carrier) :
-    Relation.ReflTransGen (LinkedAt 𝒟 x) A B :=
-  𝒟.inter A B x hA hB
 
 end Link
 
@@ -258,40 +196,6 @@ end Link
 
 section Atlas
 
-private theorem sub_sub_mem_of_atlas {X V ι : Type*} [TopologicalSpace X] [AddCommGroup V]
-    (Λ : AddSubgroup V) (U : ι → Set X) (G : ι → X → V)
-    (hΛ : ∀ i j, ∀ x ∈ U i ∩ U j, G i x - G j x ∈ Λ)
-    {γ : unitInterval → X} (hγ : Continuous γ) (g : unitInterval → V)
-    (hloc : ∀ t₀, ∃ i, IsOpen (U i) ∧ γ t₀ ∈ U i ∧ ∃ c : V, ∀ᶠ t in 𝓝 t₀, g t = G i (γ t) + c)
-    {j₀ j₁ : ι} (hj₀ : γ 0 ∈ U j₀) (hj₁ : γ 1 ∈ U j₁) :
-    g 1 - g 0 - (G j₁ (γ 1) - G j₀ (γ 0)) ∈ Λ := by
-  classical
-  choose i hio hiγ c hc using hloc
-  set q : unitInterval → V ⧸ Λ := fun t => QuotientAddGroup.mk (g t - G (i t) (γ t)) with hq
-  have hlc : IsLocallyConstant q := by
-    refine (IsLocallyConstant.iff_eventually_eq q).2 fun t₀ => ?_
-    have hin : ∀ᶠ t in 𝓝 t₀, γ t ∈ U (i t₀) :=
-      hγ.continuousAt.preimage_mem_nhds ((hio t₀).mem_nhds (hiγ t₀))
-    filter_upwards [hin, hc t₀] with t ht hgt
-    simp only [hq]
-    rw [QuotientAddGroup.eq]
-    have h0 : g t₀ = G (i t₀) (γ t₀) + c t₀ := (hc t₀).self_of_nhds
-    have h1 : G (i t) (γ t) - G (i t₀) (γ t) ∈ Λ := hΛ _ _ _ ⟨hiγ t, ht⟩
-    have : -(g t - G (i t) (γ t)) + (g t₀ - G (i t₀) (γ t₀)) =
-        G (i t) (γ t) - G (i t₀) (γ t) := by rw [hgt, h0]; abel
-    rw [this]
-    exact h1
-  have hconst : q 1 = q 0 := hlc.apply_eq_of_preconnectedSpace (x := 1) (y := 0)
-  simp only [hq] at hconst
-  rw [QuotientAddGroup.eq] at hconst
-
-  have h1 : G (i 1) (γ 1) - G j₁ (γ 1) ∈ Λ := hΛ _ _ _ ⟨hiγ 1, hj₁⟩
-  have h0 : G (i 0) (γ 0) - G j₀ (γ 0) ∈ Λ := hΛ _ _ _ ⟨hiγ 0, hj₀⟩
-  have h3 := Λ.sub_mem (Λ.add_mem hconst h0) h1
-  have : -(g 1 - G (i 1) (γ 1)) + (g 0 - G (i 0) (γ 0)) + (G (i 0) (γ 0) - G j₀ (γ 0)) -
-      (G (i 1) (γ 1) - G j₁ (γ 1)) = -(g 1 - g 0 - (G j₁ (γ 1) - G j₀ (γ 0))) := by abel
-  rw [this] at h3
-  simpa using Λ.neg_mem h3
 
 end Atlas
 
@@ -318,53 +222,7 @@ variable
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
-include hfg hF in
-private theorem hasDerivAt_coordPrimitive (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
-    {y : Place ℂ F}
-    (hy : y ∈ ζ.source)
-    (hζa : AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) y).symm) (extChartAt 𝓘(ℂ, ℂ) y y))
-    (hζd : deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) y).symm) (extChartAt 𝓘(ℂ, ℂ) y y) ≠ 0)
-    {W : Set ℂ} (hW : IsOpen W) (hyW : ζ y ∈ W) {θ : Ω[F⁄ℂ]} {Ψ : ℂ → ℂ}
-    (hΨ : ∀ w ∈ W, HasDerivAt Ψ (coeffIn ζ θ w) w) (hθ : 0 ≤ y.ordDifferential θ) :
-    ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ, ℂ) y y),
-      HasDerivAt (Ψ ∘ ζ ∘ (extChartAt 𝓘(ℂ, ℂ) y).symm) (y.readDifferential θ z) z := by
-  set τ : ℂ → ℂ := ζ ∘ (extChartAt 𝓘(ℂ, ℂ) y).symm with hτ
-  have hlaw := AlgebraicCurve.CellCoeffProof.coeff_comp_mul_deriv hfg hF ζ hy hζa hζd hθ
-  have hτc : τ (extChartAt 𝓘(ℂ, ℂ) y y) = ζ y := by
-    show ζ ((extChartAt 𝓘(ℂ, ℂ) y).symm (extChartAt 𝓘(ℂ, ℂ) y y)) = ζ y
-    rw [(extChartAt 𝓘(ℂ, ℂ) y).left_inv (mem_extChartAt_source y)]
-  have hτnear : Tendsto τ (𝓝 (extChartAt 𝓘(ℂ, ℂ) y y)) (𝓝 (ζ y)) := by
-    rw [← hτc]; exact hζa.continuousAt
-  have hWnear : ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ, ℂ) y y), τ z ∈ W :=
-    hτnear.eventually (hW.mem_nhds hyW)
-  filter_upwards [hlaw, hWnear, hζa.eventually_analyticAt] with z hz hzW hτz
-  have h1 : HasDerivAt (Ψ ∘ τ) (coeffIn ζ θ (τ z) * deriv τ z) z :=
-    (hΨ _ hzW).comp z hτz.differentiableAt.hasDerivAt
-  rw [hz] at h1
-  exact h1
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem eventually_sub_eq_of_hasDerivAt {y : Place ℂ F} {θ : Ω[F⁄ℂ]}
-    {Φ₁ Φ₂ : ℂ → ℂ}
-    (h₁ : ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ, ℂ) y y), HasDerivAt Φ₁ (y.readDifferential θ z) z)
-    (h₂ : ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ, ℂ) y y), HasDerivAt Φ₂ (y.readDifferential θ z) z) :
-    ∀ᶠ x in 𝓝 y, Φ₁ (extChartAt 𝓘(ℂ, ℂ) y x) - Φ₂ (extChartAt 𝓘(ℂ, ℂ) y x) =
-      Φ₁ (extChartAt 𝓘(ℂ, ℂ) y y) - Φ₂ (extChartAt 𝓘(ℂ, ℂ) y y) := by
-  set c := extChartAt 𝓘(ℂ, ℂ) y y with hc
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff_ball.1 (h₁.and h₂)
-  have hconst : ∀ z ∈ Metric.ball c ε, Φ₁ z - Φ₂ z = Φ₁ c - Φ₂ c := by
-    intro z hz
-    refine Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball c ε).isPreconnected
-      (f := fun z => Φ₁ z - Φ₂ z) (fun w hw => ?_) (fun w hw => ?_) hz (Metric.mem_ball_self hε)
-    · exact ((hball w hw).1.sub (hball w hw).2).differentiableAt.differentiableWithinAt
-    · have := ((hball w hw).1.sub (hball w hw).2).deriv
-      rw [sub_self] at this
-      exact this
-  have hin : ∀ᶠ x in 𝓝 y, extChartAt 𝓘(ℂ, ℂ) y x ∈ Metric.ball c ε :=
-    (continuousAt_extChartAt (I := 𝓘(ℂ, ℂ)) y).preimage_mem_nhds (Metric.ball_mem_nhds _ hε)
-  filter_upwards [hin] with x hx
-  exact hconst _ hx
 
 variable {κ : Type v} [Finite κ] (𝒟 : CellDissection F) (η : κ → Ω[F⁄ℂ])
     (V : 𝒟.ιC → Set ℂ) (Ψ : κ → 𝒟.ιC → ℂ → ℂ)
@@ -409,54 +267,12 @@ private theorem eventually_gvec_sub (hP : PrimData 𝒟 η V Ψ) {y : Place ℂ 
   funext i
   exact hx i
 
-private def badSet (𝒟 : CellDissection F) (x : Place ℂ F) : Set (Place ℂ F) :=
-  (⋃ D ∈ {D : 𝒟.ιC | x ∉ (𝒟.cell D).carrier}, (𝒟.cell D).carrier) ∪
-    ⋃ p ∈ {p : (Σ D : 𝒟.ιC, Fin (𝒟.cell D).R.N) | x ∉ (𝒟.cell p.1).arc p.2},
-      (𝒟.cell p.1).arc p.2
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem isClosed_badSet (𝒟 : CellDissection F) (x : Place ℂ F) :
-    IsClosed (badSet 𝒟 x) := by
-  refine (Set.Finite.isClosed_biUnion (Set.toFinite _) fun D _ => isClosed_carrier _).union ?_
-  exact Set.Finite.isClosed_biUnion (Set.toFinite _) fun p _ => isClosed_arc _ _
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem not_mem_badSet_self (𝒟 : CellDissection F) (x : Place ℂ F) :
-    x ∉ badSet 𝒟 x := by
-  rintro (h | h)
-  · rw [mem_iUnion₂] at h
-    obtain ⟨D, hD, hx⟩ := h
-    exact hD hx
-  · rw [mem_iUnion₂] at h
-    obtain ⟨p, hp, hx⟩ := h
-    exact hp hx
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem mem_carrier_of_not_mem_badSet (𝒟 : CellDissection F) {x y : Place ℂ F}
-    (hy : y ∉ badSet 𝒟 x) {D : 𝒟.ιC} (hyD : y ∈ (𝒟.cell D).carrier) :
-    x ∈ (𝒟.cell D).carrier := by
-  by_contra h
-  refine hy (Or.inl ?_)
-  rw [mem_iUnion₂]
-  exact ⟨D, h, hyD⟩
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem exists_mem_carrier (𝒟 : CellDissection F) (y : Place ℂ F) :
-    ∃ D : 𝒟.ιC, y ∈ (𝒟.cell D).carrier := by
-  have : y ∈ ⋃ D, (𝒟.cell D).carrier := by rw [𝒟.cover]; exact mem_univ y
-  exact mem_iUnion.1 this
 
-private noncomputable def cellOf (𝒟 : CellDissection F) (y : Place ℂ F) : 𝒟.ιC :=
-  (exists_mem_carrier 𝒟 y).choose
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem mem_cellOf (𝒟 : CellDissection F) (y : Place ℂ F) :
-    y ∈ (𝒟.cell (cellOf 𝒟 y)).carrier :=
-  (exists_mem_carrier 𝒟 y).choose_spec
 
 end Main
 
@@ -699,8 +515,8 @@ theorem AlgebraicCurve.CellDissection.exists_int_pathIntegral_sub_primitive_eq_s
   classical
   have hP : JumpsProof.PrimData 𝒟 η V Ψ := ⟨hV, hKV, hVt, hΨ, hη⟩
   have h1 := JumpsProof.path_sub_mem_closure_jumps hfg hF hP hJ δ g hg
-  have h2 := JumpsProof.gvec_sub_mem hJ (JumpsProof.mem_cellOf 𝒟 P') hC'
-  have h3 := JumpsProof.gvec_sub_mem hJ (JumpsProof.mem_cellOf 𝒟 P) hC
+  have h2 := JumpsProof.gvec_sub_mem hJ (CellPeriods.mem_cellOf 𝒟 P') hC'
+  have h3 := JumpsProof.gvec_sub_mem hJ (CellPeriods.mem_cellOf 𝒟 P) hC
   have hmem : (fun i => g i 1 - g i 0) -
       (JumpsProof.gvec 𝒟 Ψ P' C' - JumpsProof.gvec 𝒟 Ψ P C) ∈
         AddSubgroup.closure (Set.range J) := by
@@ -736,103 +552,7 @@ variable
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
-private theorem Kint_subset_K (R : RadialRegion) : R.Kint ⊆ R.K := fun z hz =>
-  show ‖z - R.q‖ ≤ R.r (arg (z - R.q)) from le_of_lt hz
 
-include hfg hF in
-private theorem cell_residue_identity (C : Cell F) {V : Set ℂ} (hV : IsOpen V)
-    (hKV : C.R.K ⊆ V) (hVt : V ⊆ C.ζ.target)
-    {η θ : Ω[F⁄ℂ]} {Ψ : ℂ → ℂ} (hΨ : ∀ w ∈ V, HasDerivAt Ψ (coeffIn C.ζ η w) w)
-    (poles : Finset (Place ℂ F)) (hpol : ∀ v ∈ poles, v ∈ C.interior')
-    (hθpol : ∀ v ∈ poles, -1 ≤ v.ordDifferential θ)
-    (hθreg : ∀ Q ∈ C.ζ.source, C.ζ Q ∈ C.R.K → Q ∉ poles → 0 ≤ Q.ordDifferential θ) :
-    (∫ φ in (0 : ℝ)..(2 * π),
-        Ψ (C.R.loop φ) * coeffIn C.ζ θ (C.R.loop φ) * C.R.loop' φ) =
-      2 * π * I * ∑ v ∈ poles,
-        Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) * Ψ (C.ζ v) := by
-  classical
-  set ζ := C.ζ with hζdef
-
-  have hpol' : ∀ v ∈ poles, v ∈ ζ.source ∧ ζ v ∈ C.R.Kint := by
-    intro v hv
-    obtain ⟨w, hw, rfl⟩ := hpol v hv
-    have hwt : w ∈ ζ.target := hVt (hKV (Kint_subset_K _ hw))
-    exact ⟨ζ.map_target hwt, by rw [ζ.right_inv hwt]; exact hw⟩
-  set P : Finset ℂ := poles.image ζ with hP
-  set res : ℂ → ℂ := fun p =>
-    Place.evalAt (ζ.symm p) ((ζ.symm p).dCoordFn * (ζ.symm p).differentialCoeff θ) * Ψ p with hres
-  set f : ℂ → ℂ := fun w => Ψ w * coeffIn ζ θ w with hf
-  have hinj : Set.InjOn ζ (poles : Set (Place ℂ F)) := fun v hv v' hv' h =>
-    ζ.injOn (hpol' v hv).1 (hpol' v' hv').1 h
-
-  have hE1 := Complex.integral_radial_loop_eq_two_pi_I_mul_sum_residue C.R.q C.R.r C.R.hcont
-    C.R.hper C.R.hpos C.R.N C.R.φs C.R.hφ0 C.R.hφN C.R.hmono C.R.hC2 f P res ?_ ?_ ?_
-  rotate_left
-  ·
-    intro p hp
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hp
-    exact (hpol' v hv).2
-  ·
-    intro z hz hzP
-    have hzV : z ∈ V := hKV hz
-    have hzt : z ∈ ζ.target := hVt hzV
-    set Q := ζ.symm z with hQ
-    have hQs : Q ∈ ζ.source := ζ.map_target hzt
-    have hzQ : ζ Q = z := ζ.right_inv hzt
-    have hQp : Q ∉ poles := by
-      intro hQp
-      exact hzP (Finset.mem_image.2 ⟨Q, hQp, hzQ⟩)
-    have hθQ : 0 ≤ Q.ordDifferential θ := hθreg Q hQs (hzQ ▸ hz) hQp
-    have hca : AnalyticAt ℂ (coeffIn ζ θ) z := by
-      rw [← hzQ]
-      exact (AlgebraicCurve.CellCoeffProof.coeff_eq_near hfg hF ζ hQs (C.analytic Q hQs)
-        (C.deriv_ne Q hQs) hθQ).2
-    have hΨa : AnalyticAt ℂ Ψ z := by
-      have hd : DifferentiableOn ℂ Ψ V :=
-        fun u hu => (hΨ u hu).differentiableAt.differentiableWithinAt
-      exact hd.analyticAt (hV.mem_nhds hzV)
-    exact hΨa.mul hca
-  ·
-    intro p hp
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hp
-    obtain ⟨hvs, hvK⟩ := hpol' v hv
-    have hvV : ζ v ∈ V := hKV (Kint_subset_K _ hvK)
-    obtain ⟨G, hGa, hG⟩ :=
-      AlgebraicCurve.CellCoeffProof.coeff_simple_pole hfg hF ζ hvs (C.analytic v hvs)
-        (C.deriv_ne v hvs) (hθpol v hv)
-    have hΨa : AnalyticAt ℂ Ψ (ζ v) := by
-      have hd : DifferentiableOn ℂ Ψ V :=
-        fun u hu => (hΨ u hu).differentiableAt.differentiableWithinAt
-      exact hd.analyticAt (hV.mem_nhds hvV)
-    set r : ℂ := Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) with hr
-    refine ⟨fun w => r * dslope Ψ (ζ v) w + Ψ w * G w, ?_, ?_⟩
-    · exact (analyticAt_const.mul (analyticAt_dslope hΨa)).add
-        (hΨa.mul hGa)
-    · filter_upwards [hG, self_mem_nhdsWithin] with w hw hwne
-      have hwne' : w - ζ v ≠ 0 := sub_ne_zero.2 hwne
-      have hres_v : res (ζ v) = r * Ψ (ζ v) := by
-        simp only [hres, hr, ζ.left_inv hvs]
-      have hds : Ψ w = Ψ (ζ v) + (w - ζ v) * dslope Ψ (ζ v) w := by
-        have := sub_smul_dslope Ψ (ζ v) w
-        rw [smul_eq_mul] at this
-        rw [this]; ring
-      simp only [hf]
-      rw [hw, hres_v]
-      field_simp
-      rw [hds]
-      ring
-
-  have hlhs : (∫ φ in (0 : ℝ)..(2 * π),
-      f (C.R.q + C.R.r φ * exp (φ * I)) * ((((deriv C.R.r φ : ℝ) : ℂ) + C.R.r φ * I) *
-        exp (φ * I))) =
-      ∫ φ in (0 : ℝ)..(2 * π), Ψ (C.R.loop φ) * coeffIn ζ θ (C.R.loop φ) * C.R.loop' φ := by
-    rfl
-  have hrhs : ∑ p ∈ P, res p =
-      ∑ v ∈ poles, Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) * Ψ (ζ v) := by
-    rw [hP, Finset.sum_image hinj]
-    refine Finset.sum_congr rfl fun v hv => ?_
-    simp only [hres, ζ.left_inv (hpol' v hv).1]
-  rw [← hlhs, hE1, hrhs]
 
 end CellIdentity
 
@@ -849,44 +569,7 @@ variable [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 
-private noncomputable def arcInt (𝒟 : CellDissection F) (H : (C : 𝒟.ιC) → ℝ → ℂ)
-    (p : Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) : ℂ :=
-  ∫ s in ((𝒟.cell p.1).R.φs p.2.castSucc)..((𝒟.cell p.1).R.φs p.2.succ), H p.1 s
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem integral_eq_sum_arcInt (𝒟 : CellDissection F) (H : (C : 𝒟.ιC) → ℝ → ℂ)
-    (C : 𝒟.ιC)
-    (hint : ∀ k : Fin (𝒟.cell C).R.N, IntervalIntegrable (H C) volume
-      ((𝒟.cell C).R.φs k.castSucc) ((𝒟.cell C).R.φs k.succ)) :
-    (∫ s in (0 : ℝ)..(2 * π), H C s) = ∑ k : Fin (𝒟.cell C).R.N, arcInt 𝒟 H ⟨C, k⟩ := by
-  set R := (𝒟.cell C).R with hR
-  set N := R.N with hN
-  set aN : ℕ → ℝ := fun k => if hk : k < N + 1 then R.φs ⟨k, hk⟩ else 2 * π with haN
-  have haN0 : aN 0 = 0 := by
-    have h0 : 0 < N + 1 := Nat.succ_pos N
-    have : aN 0 = R.φs ⟨0, h0⟩ := by simp only [haN, dite_eq_left h0]
-    rw [this, show (⟨0, h0⟩ : Fin (N + 1)) = 0 from rfl, R.hφ0]
-  have haNN : aN N = 2 * π := by
-    have hN' : N < N + 1 := Nat.lt_succ_self N
-    have : aN N = R.φs ⟨N, hN'⟩ := by simp only [haN, dite_eq_left hN']
-    rw [this, show (⟨N, hN'⟩ : Fin (N + 1)) = Fin.last N from rfl, R.hφN]
-  have hk1 : ∀ k (hk : k < N), aN k = R.φs (⟨k, hk⟩ : Fin N).castSucc := by
-    intro k hk
-    have h : k < N + 1 := by omega
-    simp only [haN, dite_eq_left h]; rfl
-  have hk2 : ∀ k (hk : k < N), aN (k + 1) = R.φs (⟨k, hk⟩ : Fin N).succ := by
-    intro k hk
-    have h : k + 1 < N + 1 := by omega
-    simp only [haN, dite_eq_left h]; rfl
-  rw [← haN0, ← haNN, ← sum_integral_adjacent_intervals]
-  · rw [← Fin.sum_univ_eq_sum_range (fun k => ∫ x in aN k..aN (k + 1), H C x) N]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp only [arcInt]
-    rw [hk1 k k.2, hk2 k k.2]
-  · intro k hk
-    rw [hk1 k hk, hk2 k hk]
-    exact hint _
 
 variable
     (hfg : ∃ x : F, Transcendental ℂ x ∧
@@ -906,125 +589,7 @@ private theorem r_arg_loop (R : RadialRegion) (s : ℝ) : R.r (arg (R.loop s - R
   rw [RadialRegion.loop, add_sub_cancel_left]
   exact AlgebraicCurve.RadialRegion.CellPeriods.periodic_apply_arg R.hper (R.hpos s) s
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem bdry_not_mem_interior (C : Cell F) (s : ℝ) : C.bdry s ∉ C.interior' := by
-  rintro ⟨w, hw, hw'⟩
-  have hwt : w ∈ C.ζ.target := C.hKt (Kint_subset_K _ hw)
-  have hlt : C.R.loop s ∈ C.ζ.target := C.hKt (loop_mem_K C.R s)
-  have : w = C.R.loop s := C.ζ.symm.injOn hwt hlt hw'
-  rw [this] at hw
-  have h1 : ‖C.R.loop s - C.R.q‖ = C.R.r s := norm_loop_sub C.R s
-  have h2 : C.R.r (arg (C.R.loop s - C.R.q)) = C.R.r s := r_arg_loop C.R s
-  have h3 : ‖C.R.loop s - C.R.q‖ < C.R.r (arg (C.R.loop s - C.R.q)) := hw
-  rw [h1, h2] at h3
-  exact lt_irrefl _ h3
 
-open scoped Classical in
-include hfg hF in
-private theorem book (𝒟 : CellDissection F) {η θ : Ω[F⁄ℂ]} (poles : Finset (Place ℂ F))
-    (hpolK : ∀ (C : 𝒟.ιC), ∀ v ∈ poles, v ∈ (𝒟.cell C).carrier → v ∈ (𝒟.cell C).interior')
-    (hθpol : ∀ v ∈ poles, -1 ≤ v.ordDifferential θ)
-    (hθreg : ∀ Q : Place ℂ F, Q ∉ poles → 0 ≤ Q.ordDifferential θ)
-    (V : 𝒟.ιC → Set ℂ) (hV : ∀ C, IsOpen (V C)) (hKV : ∀ C, (𝒟.cell C).R.K ⊆ V C)
-    (hVt : ∀ C, V C ⊆ (𝒟.cell C).ζ.target)
-    (Ψ : 𝒟.ιC → ℂ → ℂ) (hΨ : ∀ C, ∀ w ∈ V C, HasDerivAt (Ψ C) (coeffIn (𝒟.cell C).ζ η w) w) :
-    ∃ J : 𝒟.ιE → ℂ,
-      (∀ e : 𝒟.ιE, ∀ s ∈ Icc
-          ((𝒟.cell (𝒟.arcOf (e, true)).1).R.φs (𝒟.arcOf (e, true)).2.castSucc)
-          ((𝒟.cell (𝒟.arcOf (e, true)).1).R.φs (𝒟.arcOf (e, true)).2.succ),
-        Ψ (𝒟.arcOf (e, true)).1 ((𝒟.cell (𝒟.arcOf (e, true)).1).R.loop s) -
-          Ψ (𝒟.arcOf (e, false)).1
-            ((𝒟.cell (𝒟.arcOf (e, false)).1).ζ ((𝒟.cell (𝒟.arcOf (e, true)).1).bdry s)) = J e) ∧
-      2 * π * I * ∑ C : 𝒟.ιC, ∑ v ∈ poles.filter (fun v => v ∈ (𝒟.cell C).interior'),
-          Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) * Ψ C ((𝒟.cell C).ζ v) =
-        ∑ e : 𝒟.ιE, J e * 𝒟.edgeInt θ e := by
-  have hreg_bdry : ∀ (C : 𝒟.ιC) (s : ℝ), 0 ≤ ((𝒟.cell C).bdry s).ordDifferential θ := by
-    intro C s
-    refine hθreg _ fun hp => bdry_not_mem_interior (𝒟.cell C) s ?_
-    exact hpolK C _ hp ⟨_, loop_mem_K _ s, rfl⟩
-
-  have hedge : ∀ e : 𝒟.ιE, ∃ J : ℂ,
-      (∀ s ∈ Icc ((𝒟.cell (𝒟.arcOf (e, true)).1).R.φs (𝒟.arcOf (e, true)).2.castSucc)
-          ((𝒟.cell (𝒟.arcOf (e, true)).1).R.φs (𝒟.arcOf (e, true)).2.succ),
-        Ψ (𝒟.arcOf (e, true)).1 ((𝒟.cell (𝒟.arcOf (e, true)).1).R.loop s) -
-          Ψ (𝒟.arcOf (e, false)).1
-            ((𝒟.cell (𝒟.arcOf (e, false)).1).ζ ((𝒟.cell (𝒟.arcOf (e, true)).1).bdry s)) = J) ∧
-      arcInt 𝒟 (fun C s => Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s)
-          (𝒟.arcOf (e, true)) +
-          arcInt 𝒟 (fun C s => Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s)
-            (𝒟.arcOf (e, false)) =
-        J * 𝒟.edgeInt θ e := by
-    intro e
-    set C := (𝒟.arcOf (e, true)).1 with hC
-    set k := (𝒟.arcOf (e, true)).2 with hk
-    set C' := (𝒟.arcOf (e, false)).1 with hC'
-    set k' := (𝒟.arcOf (e, false)).2 with hk'
-    have hs1 : 𝒟.side C k = (e, true) := side_arcOf 𝒟 (e, true)
-    have hs2 : 𝒟.side C' k' = (e, false) := side_arcOf 𝒟 (e, false)
-    obtain ⟨ψ, hψanti, hψC1, hψa, hψb, hbd⟩ := 𝒟.arc_rev C k C' k' (by simp only [hs1, hs2])
-      (by simp only [hs1]) (by simp only [hs2])
-    obtain ⟨J, hJ, hsum⟩ := edge_pair hfg hF (𝒟.cell C) (𝒟.cell C') k k' ψ hψanti hψC1 hψa hψb
-      hbd (hKV C) (hKV C') (hΨ C) (hΨ C') (fun s _ => hreg_bdry C s)
-    exact ⟨J, hJ, hsum⟩
-  choose J hJ hJsum using hedge
-  refine ⟨J, hJ, ?_⟩
-
-  have hcell : ∀ C : 𝒟.ιC,
-      2 * π * I * ∑ v ∈ poles.filter (fun v => v ∈ (𝒟.cell C).interior'),
-          Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) * Ψ C ((𝒟.cell C).ζ v) =
-        ∑ k : Fin (𝒟.cell C).R.N,
-          arcInt 𝒟 (fun C s => Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s) ⟨C, k⟩ := by
-    intro C
-    have h1 := cell_residue_identity hfg hF (𝒟.cell C) (hV C) (hKV C) (hVt C) (hΨ C)
-      (poles.filter (fun v => v ∈ (𝒟.cell C).interior'))
-      (fun v hv => (Finset.mem_filter.1 hv).2)
-      (fun v hv => hθpol v (Finset.mem_filter.1 hv).1)
-      (fun Q hQs hQK hQp => by
-        by_cases hp : Q ∈ poles
-        · have hK : Q ∈ (𝒟.cell C).carrier :=
-            ⟨(𝒟.cell C).ζ Q, hQK, (𝒟.cell C).ζ.left_inv hQs⟩
-          exact absurd (Finset.mem_filter.2 ⟨hp, hpolK C Q hp hK⟩) hQp
-        · exact hθreg Q hp)
-    have h1' : (∫ s in (0 : ℝ)..(2 * π), Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s) =
-        2 * π * I * ∑ v ∈ poles.filter (fun v => v ∈ (𝒟.cell C).interior'),
-          Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) * Ψ C ((𝒟.cell C).ζ v) := by
-      rw [← h1]
-      refine intervalIntegral.integral_congr fun s _ => ?_
-      simp only [gθ, Cell.bdryIntegrand]
-      ring
-    rw [← h1']
-    refine integral_eq_sum_arcInt 𝒟
-      (fun C s => Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s) C fun k => ?_
-    have hθk : ∀ s ∈ Icc ((𝒟.cell C).R.φs k.castSucc) ((𝒟.cell C).R.φs k.succ),
-        0 ≤ ((𝒟.cell C).bdry s).ordDifferential θ := fun s _ => hreg_bdry C s
-    have hgd := continuousOn_gθd hfg hF (𝒟.cell C) k hθk
-    have hΨl : ContinuousOn (fun s => Ψ C ((𝒟.cell C).R.loop s))
-        (Icc ((𝒟.cell C).R.φs k.castSucc) ((𝒟.cell C).R.φs k.succ)) := by
-      intro s hs
-      exact ((hΨ C _ (hKV C (loop_mem_K _ s))).continuousAt.comp
-        (continuous_loop (𝒟.cell C).R).continuousAt).continuousWithinAt
-    exact (arc_twin (arc_lt _ k) (hΨl.mul hgd) (H := fun s =>
-      Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s) fun s hs => by
-        show Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s =
-          Ψ C ((𝒟.cell C).R.loop s) * gθd (𝒟.cell C) k θ s
-        rw [gθ_eq_gθd _ k θ hs]).1
-
-  rw [Finset.mul_sum]
-  simp_rw [hcell]
-  set X : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N) → ℂ :=
-    arcInt 𝒟 (fun C s => Ψ C ((𝒟.cell C).R.loop s) * gθ (𝒟.cell C) θ s) with hX
-  have hsig : ∑ C : 𝒟.ιC, ∑ k : Fin (𝒟.cell C).R.N, X ⟨C, k⟩ =
-      ∑ p : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N), X p := (Fintype.sum_sigma X).symm
-  rw [hsig]
-  have hbij : ∑ p : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N), X p =
-      ∑ q : 𝒟.ιE × Bool, X (𝒟.arcOf q) := by
-    rw [← 𝒟.side_bij.sum_comp (fun q => X (𝒟.arcOf q))]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [arcOf_side]
-  rw [hbij, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  rw [Fintype.sum_bool, ← hJsum e]
 
 end Global
 
@@ -1051,13 +616,6 @@ variable
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
-include hfg hF in
-private theorem analyticAt_coeff (C : Cell F) {η : Ω[F⁄ℂ]} {w : ℂ} (hw : w ∈ C.ζ.target)
-    (hη : 0 ≤ (C.ζ.symm w).ordDifferential η) : AnalyticAt ℂ (coeffIn C.ζ η) w := by
-  have hs : C.ζ.symm w ∈ C.ζ.source := C.ζ.map_target hw
-  have := (AlgebraicCurve.CellCoeffProof.coeff_eq_near hfg hF C.ζ hs (C.analytic _ hs)
-    (C.deriv_ne _ hs) hη).2
-  rwa [C.ζ.right_inv hw] at this
 
 end Prims
 
@@ -1145,61 +703,6 @@ private theorem isJump_add_const {𝒟 : CellDissection F} {Ψ : κ → 𝒟.ιC
   simp only [Pi.add_apply, Pi.sub_apply]
   linear_combination this
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem exists_normalising_const (𝒟 : CellDissection F) (𝒯s : Finset 𝒟.ιE)
-    (h𝒯s : ∀ C C' : 𝒟.ιC, ∃! c : 𝒟.ιE → ℤ, (∀ e ∉ 𝒯s, c e = 0) ∧
-      ∀ D, (∑ e with (𝒟.arcOf (e, true)).1 = D, c e) -
-          (∑ e with (𝒟.arcOf (e, false)).1 = D, c e) =
-        (if D = C' then (1 : ℤ) else 0) - (if D = C then 1 else 0))
-    (J : 𝒟.ιE → κ → ℂ) (C₀ : 𝒟.ιC) (a₀ : κ → ℂ) :
-    ∃ c : 𝒟.ιC → κ → ℂ, c C₀ = -a₀ ∧
-      ∀ e ∈ 𝒯s, J e + c (𝒟.arcOf (e, true)).1 - c (𝒟.arcOf (e, false)).1 = 0 := by
-  classical
-  choose ch hch huniq using fun C => h𝒯s C₀ C
-  refine ⟨fun C => -(∑ e, (ch C e : ℂ) • J e) - a₀, ?_, ?_⟩
-  ·
-    have h0 : ch C₀ = 0 := (huniq C₀ 0 ⟨fun _ _ => rfl, fun D => by simp⟩).symm
-    simp [h0]
-  · intro e he
-    have hkey : ch (𝒟.arcOf (e, true)).1 =
-        fun f => ch (𝒟.arcOf (e, false)).1 f + if f = e then 1 else 0 := by
-      refine (huniq (𝒟.arcOf (e, true)).1 _ ⟨fun f hf => ?_, fun D => ?_⟩).symm
-      · show ch (𝒟.arcOf (e, false)).1 f + (if f = e then 1 else 0) = 0
-        rw [(hch (𝒟.arcOf (e, false)).1).1 f hf, ite_eq_right (fun h => hf (by rw [h]; exact he)),
-          add_zero]
-      · have hb := (hch (𝒟.arcOf (e, false)).1).2 D
-        have h1 : (∑ f with (𝒟.arcOf (f, true)).1 = D,
-            (ch (𝒟.arcOf (e, false)).1 f + if f = e then (1 : ℤ) else 0)) =
-            (∑ f with (𝒟.arcOf (f, true)).1 = D, ch (𝒟.arcOf (e, false)).1 f) +
-              if (𝒟.arcOf (e, true)).1 = D then 1 else 0 := by
-          rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        have h2 : (∑ f with (𝒟.arcOf (f, false)).1 = D,
-            (ch (𝒟.arcOf (e, false)).1 f + if f = e then (1 : ℤ) else 0)) =
-            (∑ f with (𝒟.arcOf (f, false)).1 = D, ch (𝒟.arcOf (e, false)).1 f) +
-              if (𝒟.arcOf (e, false)).1 = D then 1 else 0 := by
-          rw [Finset.sum_add_distrib, Finset.sum_ite_eq']
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        show (∑ f with (𝒟.arcOf (f, true)).1 = D,
-            (ch (𝒟.arcOf (e, false)).1 f + if f = e then (1 : ℤ) else 0)) -
-          (∑ f with (𝒟.arcOf (f, false)).1 = D,
-            (ch (𝒟.arcOf (e, false)).1 f + if f = e then (1 : ℤ) else 0)) = _
-        rw [h1, h2]
-        simp only [@eq_comm _ (𝒟.arcOf (e, true)).1 D,
-          @eq_comm _ (𝒟.arcOf (e, false)).1 D]
-        split_ifs at hb ⊢ <;> linarith
-    have hsum : ∑ f, (ch (𝒟.arcOf (e, true)).1 f : ℂ) • J f =
-        (∑ f, (ch (𝒟.arcOf (e, false)).1 f : ℂ) • J f) + J e := by
-      rw [hkey]
-      have : ∀ f, (((ch (𝒟.arcOf (e, false)).1 f + if f = e then (1 : ℤ) else 0 : ℤ) : ℂ)) •
-          J f = (ch (𝒟.arcOf (e, false)).1 f : ℂ) • J f + if f = e then J f else 0 := by
-        intro f; split_ifs <;> push_cast <;> simp [add_smul]
-      simp only [this, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    show J e + (-(∑ f, (ch (𝒟.arcOf (e, true)).1 f : ℂ) • J f) - a₀) -
-      (-(∑ f, (ch (𝒟.arcOf (e, false)).1 f : ℂ) • J f) - a₀) = 0
-    rw [hsum]
-    abel
 
 include hfg hF in
 private theorem exists_normalised (𝒟 : CellDissection F) (η : κ → Ω[F⁄ℂ])
@@ -1266,7 +769,7 @@ The remainder of the pin's `S_AlgebraicCurve_CellDissection_jump_kirchhoff_and_w
 `jump_eq_Bvec_sub_Avec`, `gvec_eq_of_link`, `Bvec_eq_gvec`, `Avec_eq_gvec` and `corner`, the word
 identity `word_identity` on a chord diagram, the counting matrix `wordChain` and its `FlowDecomp`
 form, `JumpFormula`/`wordMatrix` with `jump_formula`, `closure_jumps_le_zv`, and the span lemma
-`image_finset_eq_range_jc` the headline's second conjunct consumes. -/
+`image_finset_eq_range'` the headline's second conjunct consumes. -/
 
 namespace JumpsProof
 
@@ -1600,11 +1103,7 @@ private theorem gvec_eq_of_link {J : 𝒟.ιE → κ → ℂ} (hJ : IsJump 𝒟 
   · exact hkey
   · exact hkey.symm
 
-private def endV (𝒟 : CellDissection F) (q : 𝒟.ιE × Bool) : 𝒟.ιV :=
-  if q.2 then (𝒟.ends q.1).2 else (𝒟.ends q.1).1
 
-private def startV (𝒟 : CellDissection F) (q : 𝒟.ιE × Bool) : 𝒟.ιV :=
-  if q.2 then (𝒟.ends q.1).1 else (𝒟.ends q.1).2
 
 omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
   [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Fintype κ] in
@@ -1751,11 +1250,6 @@ section Chords
 
 variable {E : Type*} [Fintype E] [DecidableEq E] {𝒯s : Finset E} {m : ℕ} [NeZero m]
 
-private def wordChain (wd : ZMod m ≃ {q : E × Bool // q.1 ∉ 𝒯s}) (e : E) (he : e ∉ 𝒯s) (f : E) : ℤ :=
-  ∑ i ∈ Finset.univ.filter (fun i : ZMod m => i ≠ wd.symm ⟨(e, true), he⟩ ∧
-      (i - wd.symm ⟨(e, true), he⟩).val <
-        (wd.symm ⟨(e, false), he⟩ - wd.symm ⟨(e, true), he⟩).val),
-    (if (wd i).1.2 then (1 : ℤ) else -1) * (if (wd i).1.1 = f then 1 else 0)
 
 omit [Fintype E] in
 private theorem wordChain_of_mem (wd : ZMod m ≃ {q : E × Bool // q.1 ∉ 𝒯s}) (e : E) (he : e ∉ 𝒯s)
@@ -1843,16 +1337,7 @@ private def JumpFormula (𝒯 𝒯s : Finset 𝒟.ιE) (Z : 𝒟.ιE → 𝒟.ι
     (J : 𝒟.ιE → κ → ℂ) (P : 𝒟.ιE → 𝒟.ιE → ℤ) : Prop :=
   ∀ j ∉ 𝒯s, J j = -∑ l ∈ (𝒯 ∪ 𝒯s)ᶜ, (P j l : ℂ) • zv Z I l
 
-private noncomputable def wordMatrix {𝒯s : Finset 𝒟.ιE} {m : ℕ} [NeZero m]
-    (wd : ZMod m ≃ {q : 𝒟.ιE × Bool // q.1 ∉ 𝒯s}) (j l : 𝒟.ιE) : ℤ :=
-  if hj : j ∉ 𝒯s then wordChain wd j hj l else 0
 
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-private theorem wordMatrix_of_not_mem {𝒯s : Finset 𝒟.ιE} {m : ℕ} [NeZero m]
-    (wd : ZMod m ≃ {q : 𝒟.ιE × Bool // q.1 ∉ 𝒯s}) {j : 𝒟.ιE} (hj : j ∉ 𝒯s) (l : 𝒟.ιE) :
-    wordMatrix wd j l = wordChain wd j hj l := by
-  simp [wordMatrix, hj]
 
 include hfg hF in
 private theorem jump_formula (hP : PrimData 𝒟 η V Ψ) {J : 𝒟.ιE → κ → ℂ} (hJ : IsJump 𝒟 Ψ J)
@@ -1923,14 +1408,6 @@ end Identity
 
 end JumpsProof
 
-private theorem image_finset_eq_range_jc {α β : Type*} (f : α → β) (s : Finset α) :
-    f '' (s : Set α) = Set.range (fun l : s => f l) := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨⟨a, Finset.mem_coe.1 ha⟩, rfl⟩
-  · rintro ⟨⟨a, ha⟩, rfl⟩
-    exact ⟨a, Finset.mem_coe.2 ha, rfl⟩
 theorem AlgebraicCurve.CellDissection.jump_kirchhoff_and_wordFormula_of_primitives
     (F : Type u) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
     [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
@@ -2011,18 +1488,18 @@ theorem AlgebraicCurve.CellDissection.jump_kirchhoff_and_wordFormula_of_primitiv
     simp only [Finset.sum_apply]
     exact JumpsProof.jump_kirchhoff 𝒟 hvert (Ψ i) (fun e => J e i) (hJ i) w
   have hformula : ∀ (m : ℕ) (_ : NeZero m) (wd : ZMod m ≃ {q : 𝒟.ιE × Bool // q.1 ∉ 𝒯s}),
-      (∀ i : ZMod m, JumpsProof.endV 𝒟 (wd i).1 = JumpsProof.startV 𝒟 (wd (i + 1)).1 ∧
+      (∀ i : ZMod m, CellPeriods.endV 𝒟 (wd i).1 = CellPeriods.startV 𝒟 (wd (i + 1)).1 ∧
         ∃ cs : List 𝒟.ιC, cs.head? = some (𝒟.arcOf (wd i).1).1 ∧
           cs.getLast? = some (𝒟.arcOf (wd (i + 1)).1).1 ∧
           cs.IsChain (fun D D' => ∃ g ∈ 𝒯s,
             (((𝒟.arcOf (g, true)).1 = D ∧ (𝒟.arcOf (g, false)).1 = D') ∨
               ((𝒟.arcOf (g, true)).1 = D' ∧ (𝒟.arcOf (g, false)).1 = D)) ∧
-            (JumpsProof.endV 𝒟 (wd i).1 = (𝒟.ends g).1 ∨
-              JumpsProof.endV 𝒟 (wd i).1 = (𝒟.ends g).2))) →
+            (CellPeriods.endV 𝒟 (wd i).1 = (𝒟.ends g).1 ∨
+              CellPeriods.endV 𝒟 (wd i).1 = (𝒟.ends g).2))) →
       (∀ (e : 𝒟.ιE) (he : e ∉ 𝒯s) (w : 𝒟.ιV),
-        (∑ f with (𝒟.ends f).2 = w, JumpsProof.wordChain wd e he f) =
-          ∑ f with (𝒟.ends f).1 = w, JumpsProof.wordChain wd e he f) →
-      JumpsProof.JumpFormula 𝒯 𝒯s Z (JumpsProof.Ivec 𝒟 η) J (JumpsProof.wordMatrix wd) :=
+        (∑ f with (𝒟.ends f).2 = w, CellPeriods.wordChain wd e he f) =
+          ∑ f with (𝒟.ends f).1 = w, CellPeriods.wordChain wd e he f) →
+      JumpsProof.JumpFormula 𝒯 𝒯s Z (JumpsProof.Ivec 𝒟 η) J (wordMatrix wd) :=
     fun m hm wd hW1 hW3 => JumpsProof.jump_formula hfg hF hP hJ hJ0 hZ wd hW1 hW3
   refine ⟨hkir, fun f => ?_, fun m hm wd => ?_⟩
   · by_cases hL : ∃ e, e ∉ 𝒯s
@@ -2031,7 +1508,7 @@ theorem AlgebraicCurve.CellDissection.jump_kirchhoff_and_wordFormula_of_primitiv
       have hmem := JumpsProof.closure_jumps_le_zv hvert hJ hJ0 hZ' hJF
         (AddSubgroup.subset_closure ⟨f, rfl⟩)
       rw [← Submodule.span_int_eq_addSubgroupClosure, Submodule.mem_toAddSubgroup,
-        image_finset_eq_range_jc, Submodule.mem_span_range_iff_exists_fun] at hmem
+        image_finset_eq_range', Submodule.mem_span_range_iff_exists_fun] at hmem
       obtain ⟨c, hc⟩ := hmem
       refine ⟨fun l => if hl : l ∈ (𝒯 ∪ 𝒯s)ᶜ then c ⟨l, hl⟩ else 0, ?_⟩
       rw [← hc, ← Finset.sum_coe_sort ((𝒯 ∪ 𝒯s)ᶜ)]
@@ -2051,5 +1528,5 @@ theorem AlgebraicCurve.CellDissection.jump_kirchhoff_and_wordFormula_of_primitiv
     rw [h]
     congr 1
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [JumpsProof.wordMatrix_of_not_mem wd hj]
+    rw [wordMatrix_of_not_mem wd hj]
     rfl

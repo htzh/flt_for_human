@@ -56,17 +56,18 @@ takes it, and the pin's germ model — which does not — is the row it replaces
 carry it as an extra first argument; the headline supplies it.
 
 The last two rows of the pin (`lin`/`U` bookkeeping) and the maximum-principle closing are
-carried with the pin's statements.  `pathIntegral_eq_of_isPrimitiveAlong`,
-`pathIntegral_of_not_exists`, `exists_isPrimitiveAlong_symm_iff`, `pathIntegral_symm`,
-`transPrimitive`, `transPrimitive_{zero,one}`, `pathIntegral_trans`, `seg`/`segPath`,
+carried with the pin's statements.  `exists_isPrimitiveAlong_symm_iff`, `seg`/`segPath`,
 `exists_ball_primitives`, `coefVec` and `apply_eq_re_sum` are `private` here as they are
-`private` in the pin's export model; `IsPrimitiveAlong.{symm,trans}` are the pin's two exported
-helpers and are public.
+`private` in the pin's export model; the pin's two path-calculus helpers `IsPrimitiveAlong.symm`
+and `IsPrimitiveAlong.trans` are `private` there, so they are not carried and the shared
+path-calculus laws are used instead.
 
 spec-pin: Theorems/Thm_AlgebraicCurve_span_real_pathPeriodLattice_eq_top.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_span_real_pathPeriodLattice_eq_top.lean
 -/
 
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
 import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
 import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
@@ -239,203 +240,16 @@ section PathCalculus
 variable {F : Type*} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
-/-- Two functions with the same derivative near a point differ by a constant there. -/
-private theorem eventually_eq_add_of_hasDerivAt {f Φ Ψ : ℂ → ℂ} {x₀ : ℂ}
-    (hΦ : ∀ᶠ z in 𝓝 x₀, HasDerivAt Φ (f z) z) (hΨ : ∀ᶠ z in 𝓝 x₀, HasDerivAt Ψ (f z) z) :
-    ∀ᶠ z in 𝓝 x₀, Ψ z = Φ z + (Ψ x₀ - Φ x₀) := by
-  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp (hΦ.and hΨ)
-  have hΦd : DifferentiableOn ℂ Φ (Metric.ball x₀ r) := fun z hz =>
-    (hball z hz).1.differentiableAt.differentiableWithinAt
-  have hΨd : DifferentiableOn ℂ Ψ (Metric.ball x₀ r) := fun z hz =>
-    (hball z hz).2.differentiableAt.differentiableWithinAt
-  have hderiv : (Metric.ball x₀ r).EqOn (deriv Ψ) (deriv Φ) := fun z hz => by
-    rw [(hball z hz).2.deriv, (hball z hz).1.deriv]
-  obtain ⟨a, ha⟩ := Metric.isOpen_ball.exists_eq_add_of_deriv_eq
-    (convex_ball x₀ r).isPreconnected hΨd hΦd hderiv
-  have ha0 : Ψ x₀ = Φ x₀ + a := ha (Metric.mem_ball_self hr)
-  filter_upwards [Metric.ball_mem_nhds x₀ hr] with z hz
-  rw [ha hz, ha0]; ring
-
-/-- Two primitives along one path differ by a constant. -/
-private theorem IsPrimitiveAlong.sub_eq_sub {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F} {γ : Path P Q}
-    {g g' : unitInterval → ℂ} (hg : IsPrimitiveAlong θ γ g) (hg' : IsPrimitiveAlong θ γ g')
-    (t s : unitInterval) : g t - g' t = g s - g' s := by
-  have hloc : IsLocallyConstant (fun t => g t - g' t) := by
-    refine (IsLocallyConstant.iff_eventually_eq _).2 fun t₀ => ?_
-    obtain ⟨Φ, hΦ, hgΦ⟩ := hg t₀
-    obtain ⟨Ψ, hΨ, hgΨ⟩ := hg' t₀
-    have key := eventually_eq_add_of_hasDerivAt hΦ hΨ
-    have hc : ContinuousAt (fun t : unitInterval => extChartAt 𝓘(ℂ, ℂ) (γ t₀) (γ t)) t₀ :=
-      (continuousAt_extChartAt (I := 𝓘(ℂ, ℂ)) (γ t₀)).comp γ.continuous.continuousAt
-    have key' := hc.eventually key
-    have h1 := hgΦ.self_of_nhds
-    have h2 := hgΨ.self_of_nhds
-    filter_upwards [hgΦ, hgΨ, key'] with t ht ht' hk
-    rw [ht, ht', hk, h1, h2]; ring
-  exact hloc.apply_eq_of_preconnectedSpace (f := fun t => g t - g' t) t s
-
-/-- **The endpoint law**: the path integral is the endpoint difference of any primitive. -/
-private theorem pathIntegral_eq_of_isPrimitiveAlong' {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F}
-    {γ : Path P Q} {g : unitInterval → ℂ} (hg : IsPrimitiveAlong θ γ g) :
-    pathIntegral θ γ = g 1 - g 0 := by
-  have h : ∃ g, IsPrimitiveAlong θ γ g := ⟨g, hg⟩
-  rw [pathIntegral_def, dite_eq_left h]
-  have := IsPrimitiveAlong.sub_eq_sub h.choose_spec hg 1 0
-  linear_combination this
-
-private theorem pathIntegral_of_not_exists {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F} {γ : Path P Q}
-    (h : ¬ ∃ g, IsPrimitiveAlong θ γ g) : pathIntegral θ γ = 0 := by
-  rw [pathIntegral_def, dite_eq_right h]
-
-namespace IsPrimitiveAlong
-
-/-- The reversal of a primitive is a primitive along the reversed path. -/
-theorem symm {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F} {γ : Path P Q}
-    {g : unitInterval → ℂ} (hg : IsPrimitiveAlong θ γ g) :
-    IsPrimitiveAlong θ γ.symm (g ∘ unitInterval.symm) := by
-  intro t₀
-  obtain ⟨Φ, hΦ, hgΦ⟩ := hg (unitInterval.symm t₀)
-  refine ⟨Φ, ?_, ?_⟩
-  · simpa only [Path.symm_apply, Function.comp_apply] using hΦ
-  · have hσ : ContinuousAt unitInterval.symm t₀ := unitInterval.continuous_symm.continuousAt
-    have := hσ.eventually hgΦ
-    filter_upwards [this] with t ht
-    simpa only [Path.symm_apply, Function.comp_apply] using ht
-
-end IsPrimitiveAlong
-
+/-- A primitive exists on the reversed path iff one exists on the path. -/
 private theorem exists_isPrimitiveAlong_symm_iff {θ : Ω[F⁄ℂ]} {P Q : Place ℂ F}
     {γ : Path P Q} :
     (∃ g, IsPrimitiveAlong θ γ.symm g) ↔ ∃ g, IsPrimitiveAlong θ γ g := by
   constructor
   · rintro ⟨g, hg⟩
-    exact ⟨g ∘ unitInterval.symm, by simpa only [Path.symm_symm] using IsPrimitiveAlong.symm hg⟩
+    exact ⟨g ∘ unitInterval.symm,
+      by simpa [Function.comp_def] using CellPeriods.isPrimitiveAlong_symm hg⟩
   · rintro ⟨g, hg⟩
-    exact ⟨g ∘ unitInterval.symm, IsPrimitiveAlong.symm hg⟩
-
-private theorem pathIntegral_symm (θ : Ω[F⁄ℂ]) {P Q : Place ℂ F} (γ : Path P Q) :
-    pathIntegral θ γ.symm = -pathIntegral θ γ := by
-  by_cases h : ∃ g, IsPrimitiveAlong θ γ g
-  · obtain ⟨g, hg⟩ := h
-    rw [pathIntegral_eq_of_isPrimitiveAlong' (IsPrimitiveAlong.symm hg),
-      pathIntegral_eq_of_isPrimitiveAlong' hg]
-    simp only [Function.comp_apply, unitInterval.symm_one, unitInterval.symm_zero]
-    ring
-  · rw [pathIntegral_of_not_exists (mt exists_isPrimitiveAlong_symm_iff.mp h),
-      pathIntegral_of_not_exists h, neg_zero]
-
-/-- The primitive of a concatenation, from the primitives of the two halves. -/
-private def transPrimitive (g h : unitInterval → ℂ) : unitInterval → ℂ := fun t =>
-  if (t : ℝ) ≤ 1 / 2 then Set.IccExtend zero_le_one g (2 * t)
-  else Set.IccExtend zero_le_one h (2 * t - 1) + (g 1 - h 0)
-
-private theorem transPrimitive_zero (g h : unitInterval → ℂ) : transPrimitive g h 0 = g 0 := by
-  simp [transPrimitive]
-
-private theorem transPrimitive_one (g h : unitInterval → ℂ) :
-    transPrimitive g h 1 = h 1 + (g 1 - h 0) := by
-  have h2 : ¬ ((1 : unitInterval) : ℝ) ≤ 1 / 2 := by norm_num
-  show (if ((1 : unitInterval) : ℝ) ≤ 1 / 2 then _ else _) = _
-  rw [ite_eq_right h2]
-  congr 1
-  have h21 : (2 * ((1 : unitInterval) : ℝ) - 1) = 1 := by norm_num
-  rw [h21, Set.IccExtend_right]
-  rfl
-
-namespace IsPrimitiveAlong
-
-/-- The concatenation of two primitives is a primitive along the concatenated path. -/
-theorem trans {θ : Ω[F⁄ℂ]} {P Q R : Place ℂ F} {γ : Path P Q} {δ : Path Q R}
-    {g h : unitInterval → ℂ} (hg : IsPrimitiveAlong θ γ g) (hh : IsPrimitiveAlong θ δ h) :
-    IsPrimitiveAlong θ (γ.trans δ) (transPrimitive g h) := by
-  intro t₀
-  set ρ₁ : unitInterval → unitInterval := fun t => Set.projIcc 0 1 zero_le_one (2 * t) with hρ₁
-  set ρ₂ : unitInterval → unitInterval := fun t => Set.projIcc 0 1 zero_le_one (2 * t - 1) with hρ₂
-  have hρ₁c : Continuous ρ₁ := continuous_projIcc.comp (by fun_prop)
-  have hρ₂c : Continuous ρ₂ := continuous_projIcc.comp (by fun_prop)
-  have htrans₁ : ∀ t : unitInterval, (t : ℝ) ≤ 1 / 2 → (γ.trans δ) t = γ (ρ₁ t) := by
-    intro t ht
-    show (if (t : ℝ) ≤ 1 / 2 then γ.extend (2 * t) else δ.extend (2 * t - 1)) = _
-    rw [ite_eq_left ht]; rfl
-  have htrans₂ : ∀ t : unitInterval, ¬ (t : ℝ) ≤ 1 / 2 → (γ.trans δ) t = δ (ρ₂ t) := by
-    intro t ht
-    show (if (t : ℝ) ≤ 1 / 2 then γ.extend (2 * t) else δ.extend (2 * t - 1)) = _
-    rw [ite_eq_right ht]; rfl
-  have hG₁ : ∀ t : unitInterval, (t : ℝ) ≤ 1 / 2 → transPrimitive g h t = g (ρ₁ t) := by
-    intro t ht; simp only [transPrimitive, ite_eq_left ht]; rfl
-  have hG₂ : ∀ t : unitInterval, ¬ (t : ℝ) ≤ 1 / 2 →
-      transPrimitive g h t = h (ρ₂ t) + (g 1 - h 0) := by
-    intro t ht; simp only [transPrimitive, ite_eq_right ht]; rfl
-  rcases lt_trichotomy (t₀ : ℝ) (1 / 2) with hlt | heq | hgt
-  · obtain ⟨Φ, hΦ, hgΦ⟩ := hg (ρ₁ t₀)
-    have hev : ∀ᶠ t : unitInterval in 𝓝 t₀, (t : ℝ) < 1 / 2 :=
-      (continuous_subtype_val.continuousAt (x := t₀)).eventually (Iio_mem_nhds hlt)
-    refine ⟨Φ, ?_, ?_⟩
-    · rw [htrans₁ t₀ hlt.le]; exact hΦ
-    · have := (hρ₁c.continuousAt (x := t₀)).eventually hgΦ
-      filter_upwards [this, hev] with t ht ht'
-      rw [hG₁ t ht'.le, htrans₁ t₀ hlt.le, htrans₁ t ht'.le]
-      exact ht
-  · have hρ₁t₀ : ρ₁ t₀ = 1 := by
-      apply Subtype.ext
-      simp only [hρ₁, heq]
-      norm_num [Set.projIcc]
-    have hρ₂t₀ : ρ₂ t₀ = 0 := by
-      apply Subtype.ext
-      simp only [hρ₂, heq]
-      norm_num [Set.projIcc]
-    have hmid : (γ.trans δ) t₀ = Q := by rw [htrans₁ t₀ heq.le, hρ₁t₀, γ.target]
-    obtain ⟨Φ, hΦ, hgΦ⟩ := hg 1
-    obtain ⟨Ψ, hΨ, hhΨ⟩ := hh 0
-    simp only [γ.target] at hΦ hgΦ
-    simp only [δ.source] at hΨ hhΨ
-    have key := eventually_eq_add_of_hasDerivAt hΦ hΨ
-    have hg1 : g 1 = Φ (extChartAt 𝓘(ℂ, ℂ) Q Q) := by simpa [γ.target] using hgΦ.self_of_nhds
-    have hh0 : h 0 = Ψ (extChartAt 𝓘(ℂ, ℂ) Q Q) := by simpa [δ.source] using hhΨ.self_of_nhds
-    refine ⟨Φ, by rw [hmid]; exact hΦ, ?_⟩
-    have hc : Tendsto (fun t : unitInterval => extChartAt 𝓘(ℂ, ℂ) Q ((γ.trans δ) t)) (𝓝 t₀)
-        (𝓝 (extChartAt 𝓘(ℂ, ℂ) Q Q)) := by
-      have h1 : Tendsto (γ.trans δ) (𝓝 t₀) (𝓝 Q) := by
-        have := (γ.trans δ).continuous.continuousAt (x := t₀)
-        rwa [ContinuousAt, hmid] at this
-      exact (continuousAt_extChartAt (I := 𝓘(ℂ, ℂ)) Q).tendsto.comp h1
-    have key' := hc.eventually key
-    have ev₁ : ∀ᶠ t : unitInterval in 𝓝 t₀, g (ρ₁ t) = Φ (extChartAt 𝓘(ℂ, ℂ) Q (γ (ρ₁ t))) := by
-      have := (hρ₁c.continuousAt (x := t₀))
-      rw [ContinuousAt, hρ₁t₀] at this
-      exact this.eventually hgΦ
-    have ev₂ : ∀ᶠ t : unitInterval in 𝓝 t₀, h (ρ₂ t) = Ψ (extChartAt 𝓘(ℂ, ℂ) Q (δ (ρ₂ t))) := by
-      have := (hρ₂c.continuousAt (x := t₀))
-      rw [ContinuousAt, hρ₂t₀] at this
-      exact this.eventually hhΨ
-    filter_upwards [ev₁, ev₂, key'] with t h₁ h₂ hk
-    rw [hmid]
-    by_cases ht : (t : ℝ) ≤ 1 / 2
-    · rw [hG₁ t ht, h₁, htrans₁ t ht]
-    · rw [hG₂ t ht, h₂, ← htrans₂ t ht, hk, hg1, hh0]; ring
-  · obtain ⟨Ψ, hΨ, hhΨ⟩ := hh (ρ₂ t₀)
-    have hev : ∀ᶠ t : unitInterval in 𝓝 t₀, (1 / 2 : ℝ) < t :=
-      (continuous_subtype_val.continuousAt (x := t₀)).eventually (Ioi_mem_nhds hgt)
-    refine ⟨fun z => Ψ z + (g 1 - h 0), ?_, ?_⟩
-    · rw [htrans₂ t₀ (not_le.mpr hgt)]
-      filter_upwards [hΨ] with z hz using hz.add_const _
-    · have := (hρ₂c.continuousAt (x := t₀)).eventually hhΨ
-      filter_upwards [this, hev] with t ht ht'
-      rw [hG₂ t (not_le.mpr ht'), htrans₂ t₀ (not_le.mpr hgt), htrans₂ t (not_le.mpr ht')]
-      simp only [ht]
-
-end IsPrimitiveAlong
-
-private theorem pathIntegral_trans {θ : Ω[F⁄ℂ]} {P Q R : Place ℂ F} {γ : Path P Q}
-    {δ : Path Q R}
-    (hγ : ∃ g, IsPrimitiveAlong θ γ g) (hδ : ∃ h, IsPrimitiveAlong θ δ h) :
-    pathIntegral θ (γ.trans δ) = pathIntegral θ γ + pathIntegral θ δ := by
-  obtain ⟨g, hg⟩ := hγ
-  obtain ⟨h, hh⟩ := hδ
-  rw [pathIntegral_eq_of_isPrimitiveAlong' (IsPrimitiveAlong.trans hg hh),
-    pathIntegral_eq_of_isPrimitiveAlong' hg, pathIntegral_eq_of_isPrimitiveAlong' hh,
-    transPrimitive_one, transPrimitive_zero]
-  ring
+    exact ⟨g ∘ unitInterval.symm, CellPeriods.isPrimitiveAlong_symm hg⟩
 
 end PathCalculus
 
@@ -718,7 +532,7 @@ private theorem pathIntegral_segPath (hfg : ∃ x : F, Transcendental ℂ x ∧
     {Φ : ℂ → ℂ} (hΦ : ∀ ζ ∈ Metric.ball (ctr v) r, HasDerivAt Φ (v.readDifferential η ζ) ζ)
     {z : ℂ} (hz : z ∈ Metric.ball (ctr v) r) :
     pathIntegral η (segPath v hr hz) = Φ z - Φ (ctr v) := by
-  rw [pathIntegral_eq_of_isPrimitiveAlong'
+  rw [CellPeriods.pathIntegral_eq_of_isPrimitiveAlong
     (isPrimitiveAlong_segPath hfg hF hgen hη v hr hreg hΦ hz)]
   show Φ (seg v z 1) - Φ (seg v z 0) = _
   rw [seg_one, seg_zero]
@@ -776,7 +590,7 @@ private def lin {n : ℕ} (c : Fin n → ℂ) (b : Fin n → Ω[F⁄ℂ]) {P Q :
 
 private theorem lin_symm {n : ℕ} (c : Fin n → ℂ) (b : Fin n → Ω[F⁄ℂ]) {P Q : Place ℂ F}
     (σ : Path P Q) : lin c b σ.symm = -lin c b σ := by
-  simp only [lin, pathIntegral_symm, mul_neg, Finset.sum_neg_distrib]
+  simp only [lin, CellPeriods.pathIntegral_symm, mul_neg, Finset.sum_neg_distrib]
 
 private theorem lin_trans {n : ℕ} (c : Fin n → ℂ) (b : Fin n → Ω[F⁄ℂ])
     (hprim : ∀ i, ∀ {P Q : Place ℂ F} (γ : Path P Q), ∃ g, IsPrimitiveAlong (b i) γ g)
@@ -784,7 +598,7 @@ private theorem lin_trans {n : ℕ} (c : Fin n → ℂ) (b : Fin n → Ω[F⁄�
     lin c b (σ.trans τ) = lin c b σ + lin c b τ := by
   simp only [lin, ← Finset.sum_add_distrib, ← mul_add]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [pathIntegral_trans (hprim i σ) (hprim i τ)]
+  rw [CellPeriods.pathIntegral_trans (hprim i σ) (hprim i τ)]
 
 variable [PathConnectedSpace (Place ℂ F)]
 

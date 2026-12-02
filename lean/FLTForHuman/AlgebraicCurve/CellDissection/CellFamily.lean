@@ -7,6 +7,14 @@ subsingleton per cell, with the Euler count and the branch condition at `S`.
 The statement is transcribed verbatim from the pinned FLT proof
 (`anthropics/fermats-last-theorem`, `aa2d8b3`); only the proof body is the port's.
 
+**The `Assembly` overlap is not duplication.**  `dedup` reports twelve clusters between this
+file's `CurveCellFamily` and `Assembly.lean`'s `PairedCellFamily` (`sideOf_bij`, `orient_pair_of_not`,
+`sideOf`, `endPt`, `IdxV`/`IdxE`/`ArcIdx`, …).  The two are *different carriers*: here the indices
+`IdxC`/`cellOf` are `def`s of the concrete `AssemblyData`, there they are fields of the abstract
+`CellFamily`, and `EdgeData`/`AssemblyData` are distinct structures in both.  The statements agree
+as text and disagree as terms, so no body can be shared without re-parenting a public structure
+(which would change the elaborated statement of every row that mentions it).  Recorded, not merged.
+
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_pairedCellFamily.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_pairedCellFamily.lean
 
@@ -48,6 +56,7 @@ declaration over the pin's `p2m_reactivate` lines, which the port does not carry
 the pin's body needed changing.
 -/
 import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
 import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
 import FLTForHuman.AlgebraicCurve.Defs.CellDissection
 import FLTForHuman.AlgebraicCurve.Place.RamificationFinsum
@@ -68,26 +77,9 @@ open scoped Manifold ContDiff Topology Real
 
 namespace AlgebraicCurve
 
-/- The `Cell.U`/`hU`/`hKU`/`hUt` block: a cell's ambient open set is its chart's target.  The
-coefficient row (`CellDissection/LocalCalculus.lean`) left it out on purpose; it belongs here, and
-the later `exists_cellDissection` row inherits it. -/
-namespace Cell
-
-variable {F : Type*} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
-  [ChartedSpace ℂ (Place ℂ F)]
-
-private def U (C : Cell F) : Set ℂ := C.ζ.target
-
--- pin: Cell.hU (P2M/Sol/S_AlgebraicCurve_CellDissection_intervalIntegral_bdryIntegrand_neg_eq_neg_edgeInt.lean:28)
--- `private` because `CellDissection/Residue.lean` carries the same pin row publicly (the dissection family
--- imports it from there); two public `Cell.hU` declarations cannot be imported into one module.
-private theorem hU (C : Cell F) : IsOpen C.U := C.ζ.open_target
-
-private theorem hKU (C : Cell F) : C.R.K ⊆ C.U := C.hKt
-
-private theorem hUt (C : Cell F) : C.U ⊆ C.ζ.target := fun _ h => h
-
-end Cell
+/- The `Cell.U`/`hU`/`hKU`/`hUt` block lives in `CellDissection/Prelude.lean` (public, the one
+home); this module imports it and carried private copies only because it was written before the
+prelude was extracted. -/
 
 section Part_D1Scale
 
@@ -98,9 +90,9 @@ open scoped Manifold ContDiff Topology
 
 namespace PlaneGrid
 
-def gridSquare (o h : ℝ) (j k : ℤ) : Set ℂ :=
-  {z : ℂ | z.re ∈ Set.Icc (o + j * h) (o + (j + 1) * h)
-    ∧ z.im ∈ Set.Icc (o + k * h) (o + (k + 1) * h)}
+/-- The pin's `PlaneGrid.gridSquare`: the body is `ScaleData.gridSquare`, the landed home (the pin
+repeats the definition in both files). -/
+def gridSquare (o h : ℝ) (j k : ℤ) : Set ℂ := ScaleData.gridSquare o h j k
 
 end PlaneGrid
 
@@ -424,22 +416,20 @@ end ArcPairing
 
 namespace CellFacts
 
+/-- The pin's `periodic_apply_arg`: the body is `CellPeriods.periodic_apply_arg`
+(`CellDissection/Prelude.lean`). -/
 theorem periodic_apply_arg {r : ℝ → ℝ} (hper : Function.Periodic r (2 * π)) {t : ℝ} (ht : 0 < t)
-    (φ : ℝ) : r (arg ((t : ℂ) * exp (φ * I))) = r φ := by
-  rw [arg_real_mul _ ht, arg_exp_mul_I, toIocMod]
-  exact hper.sub_zsmul_eq _
+    (φ : ℝ) : r (arg ((t : ℂ) * exp (φ * I))) = r φ :=
+  CellPeriods.periodic_apply_arg hper ht φ
+
 
 section Region
 
 variable (R : RadialRegion)
 
-theorem loop_mem_K (φ : ℝ) : R.loop φ ∈ R.K := by
-  show ‖R.loop φ - R.q‖ ≤ R.r (arg (R.loop φ - R.q))
-  have h : R.loop φ - R.q = ((R.r φ : ℝ) : ℂ) * exp (φ * I) := by
-    unfold RadialRegion.loop
-    ring
-  rw [h, periodic_apply_arg R.hper (R.hpos φ), norm_mul, norm_exp_ofReal_mul_I, mul_one,
-    Complex.norm_real, Real.norm_eq_abs, abs_of_pos (R.hpos φ)]
+/-- The pin's `loop_mem_K`: the body is `CellPeriods.loop_mem_K` (`CellDissection/Prelude.lean`). -/
+theorem loop_mem_K (φ : ℝ) : R.loop φ ∈ R.K := CellPeriods.loop_mem_K R φ
+
 
 theorem continuous_loop : Continuous R.loop := by
   have hr := R.hcont
@@ -720,17 +710,13 @@ namespace PlaceCoordinate
 
 open AlgebraicCurve.Place
 
+/-- The pin's `evalAt_sub_algebraMap`: the body is `FibreDegree.evalAt_sub_algebraMap`
+(earlier in this file). -/
 theorem evalAt_sub_algebraMap {F : Type*} [Field F] [Algebra ℂ F]
     (v : Place ℂ F) (hv : v.IsRational) {f : F} (hf : f ∈ v.toValuationSubring) (c : ℂ) :
-    v.evalAt (f - algebraMap ℂ F c) = v.evalAt f - c := by
-  have hcm : algebraMap ℂ F c ∈ v.toValuationSubring := v.algebraMap_mem' c
-  have hmem : f - algebraMap ℂ F c ∈ v.toValuationSubring := sub_mem hf hcm
-  apply v.algebraMap_residueField_injective
-  rw [map_sub, v.algebraMap_evalAt hv hmem, v.algebraMap_evalAt hv hf]
-  have hsub : (⟨f - algebraMap ℂ F c, hmem⟩ : v.toValuationSubring)
-      = ⟨f, hf⟩ - ⟨algebraMap ℂ F c, hcm⟩ := rfl
-  rw [hsub, map_sub]
-  congr 1
+    v.evalAt (f - algebraMap ℂ F c) = v.evalAt f - c :=
+  AlgebraicCurve.FibreDegree.evalAt_sub_algebraMap v hv hf c
+
 
 theorem analyticCoord_fields_of_agree {F : Type*} [Field F] [Algebra ℂ F]
     [IsCurveOver ℂ F] [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
@@ -1369,14 +1355,12 @@ variable (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
 
 omit [ChartedSpace ℂ (Place ℂ F)] [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
+omit [ChartedSpace ℂ (Place ℂ F)] [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+/-- The pin's `symm_image_eq`: the body is `CellFacts.symm_image_eq` (earlier in this file). -/
 theorem symm_image_eq {ζ : OpenPartialHomeomorph (Place ℂ F) ℂ} {K : Set ℂ} (hK : K ⊆ ζ.target) :
-    ζ.symm '' K = {P | P ∈ ζ.source ∧ ζ P ∈ K} := by
-  ext P
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨ζ.map_target (hK hz), by rwa [ζ.right_inv (hK hz)]⟩
-  · rintro ⟨hP, hz⟩
-    exact ⟨ζ P, hz, ζ.left_inv hP⟩
+    ζ.symm '' K = {P | P ∈ ζ.source ∧ ζ P ∈ K} :=
+  AlgebraicCurve.CellFacts.symm_image_eq hK
+
 
 theorem carrier_inl (Q : (M.toAssembly hF hrat).plain_finite.toFinset) (i : Fin M.n) :
     ((M.toAssembly hF hrat).cellOf (Sum.inl ⟨Q, i⟩)).carrier =
@@ -4656,11 +4640,12 @@ set_option autoImplicit false
 open scoped Manifold ContDiff Topology Real
 open Set AlgebraicCurve Complex
 
+/-- The pin's `place_isRational`: the body is `FibreDegree.place_isRational` (earlier in this
+file). -/
 private theorem place_isRational {F : Type*} [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
-    (v : Place ℂ F) : v.IsRational := by
-  have : Module.Finite ℂ v.ResidueField := IsCurveOver.finiteResidue v
-  have : Algebra.IsIntegral ℂ v.ResidueField := Algebra.IsIntegral.of_finite ℂ v.ResidueField
-  exact (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := ℂ) (K := v.ResidueField)).2
+    (v : Place ℂ F) : v.IsRational :=
+  AlgebraicCurve.FibreDegree.place_isRational v
+
 
 theorem solution
     (F : Type*) [Field F] [Algebra ℂ F]

@@ -260,13 +260,13 @@ theorem abelJacobi_sub_basepoint [PathConnectedSpace (Place ℂ F)] (P₀ P₀' 
         = pathIntegral (z : Ω[F⁄ℂ]) (p' v) + pathIntegral (z : Ω[F⁄ℂ]) (p v).symm :=
       pathIntegral_trans (z : Ω[F⁄ℂ]) (p' v) (p v).symm (hr _ _ _) (hr _ _ _)
     have h2 : pathIntegral (z : Ω[F⁄ℂ]) (p v).symm = -pathIntegral (z : Ω[F⁄ℂ]) (p v) :=
-      pathIntegral_symm (p v) (z : Ω[F⁄ℂ])
+      CellPeriods.pathIntegral_symm (z : Ω[F⁄ℂ]) (p v)
     have h3 : pathIntegral (z : Ω[F⁄ℂ]) (lp v)
         = pathIntegral (z : Ω[F⁄ℂ]) ((p' v).trans (p v).symm)
           + pathIntegral (z : Ω[F⁄ℂ]) σ.symm :=
       pathIntegral_trans (z : Ω[F⁄ℂ]) ((p' v).trans (p v).symm) σ.symm (hr _ _ _) (hr _ _ _)
     have h4 : pathIntegral (z : Ω[F⁄ℂ]) σ.symm = -pathIntegral (z : Ω[F⁄ℂ]) σ :=
-      pathIntegral_symm σ (z : Ω[F⁄ℂ])
+      CellPeriods.pathIntegral_symm (z : Ω[F⁄ℂ]) σ
     rw [h2] at h1
     rw [h4] at h3
     rw [h1] at h3

@@ -563,10 +563,13 @@ end AbstractGraph
 
 /-! ## The cyclic index on `Fin N` -/
 
-private def nxt {N : ℕ} (k : Fin N) : Fin N :=
+/-- The cyclic successor on `Fin N`.  Public: the periods-and-residues node
+(`PeriodsResidues.lean`) uses this definition instead of carrying a second one. -/
+def nxt {N : ℕ} (k : Fin N) : Fin N :=
   if h : k.val + 1 < N then ⟨k.val + 1, h⟩ else ⟨0, k.pos⟩
 
-private lemma nxt_bijective {N : ℕ} : Function.Bijective (nxt (N := N)) := by
+/-- `nxt` is a bijection.  Public: the one body; `PeriodsResidues.lean` delegates. -/
+lemma nxt_bijective {N : ℕ} : Function.Bijective (nxt (N := N)) := by
   rw [← Finite.injective_iff_bijective]
   intro k k' h
   simp only [nxt] at h
@@ -604,7 +607,9 @@ section Dissection
 variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
-private lemma cell_bdry_periodic (C : AlgebraicCurve.Cell F) (φ : ℝ) :
+/-- A cell boundary is `2π`-periodic.  Public: the one body; `PeriodsResidues.lean`
+delegates under the pin's name `bdry_add_two_pi`. -/
+lemma cell_bdry_periodic (C : AlgebraicCurve.Cell F) (φ : ℝ) :
     C.bdry (φ + 2 * π) = C.bdry φ := by
   unfold AlgebraicCurve.Cell.bdry AlgebraicCurve.RadialRegion.loop
   rw [C.R.hper,

@@ -57,6 +57,12 @@ cannot fire in a module that does not use this carrier; the pin's `theorem solut
 module's frozen headline `AlgebraicCurve.exists_cellDissection` with the pin's two-line body.
 Nothing else in the pin's body needed changing.
 
+**The `CellFamily` overlap is not duplication.**  `dedup` reports twelve clusters between this
+module's `PairedCellFamily` and `CellDissection/CellFamily.lean`'s `CurveCellFamily`.  The two are
+*different carriers* — the abstract family has `IdxC`/`cellOf` as fields, the concrete
+`AssemblyData` has them as `def`s — so the matching statement text is a metric artefact and sharing
+a body would re-parent a public structure (a statement change).  Recorded, not merged.
+
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_cellDissection.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_cellDissection.lean
 -/
