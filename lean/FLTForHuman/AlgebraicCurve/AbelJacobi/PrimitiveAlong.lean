@@ -104,8 +104,9 @@ private theorem dCoordFn_mem (v : Place K F) : v.dCoordFn ∈ v.toValuationSubri
     exact one_ne_zero h1.symm
   exact Place.mem_of_ord_nonneg v hne (by rw [Place.ord_dCoordFn]; norm_num)
 
-/-- The coefficient of a regular differential is integral at every place. Public: the chart-read
-module (`Place/ReadDifferential.lean`) carries the same pin lemma and imports it from here. -/
+/-- The coefficient of a regular differential is integral at every place. Public: it is the regularity
+input of the primitive-existence rows below (`differentialCoeff_mem hη (c t)`), and the same pin lemma
+appears in the `Place` prelude. -/
 theorem differentialCoeff_mem [Nontrivial (Ω[F⁄K])] {η : Ω[F⁄K]}
     (hη : η ∈ regularDifferentials K F) (v : Place K F) [v.DCoordGenerates] :
     v.differentialCoeff η ∈ v.toValuationSubring := by
