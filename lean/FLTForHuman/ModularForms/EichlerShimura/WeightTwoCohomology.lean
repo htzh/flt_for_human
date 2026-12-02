@@ -64,56 +64,8 @@ namespace EichlerShimuraGammaH
 open CohCarrier
 variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 
-section Reflection
-
-private theorem jConjSL_entry_00 (γ : SL(2, ℤ)) : (jConjSL γ) 0 0 = γ 0 0 := by
-  show jConjMat ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 0 0 = _
-  rw [jConjMat_apply_zero_zero]
-
-private theorem jConjSL_entry_01 (γ : SL(2, ℤ)) : (jConjSL γ) 0 1 = -(γ 0 1) := by
-  show jConjMat ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 0 1 = _
-  rw [jConjMat_apply_zero_one]
-
-private theorem jConjSL_entry_10 (γ : SL(2, ℤ)) : (jConjSL γ) 1 0 = -(γ 1 0) := by
-  show jConjMat ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = _
-  rw [jConjMat_apply_one_zero]
-
-private theorem jConjSL_entry_11 (γ : SL(2, ℤ)) : (jConjSL γ) 1 1 = γ 1 1 := by
-  show jConjMat ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) 1 1 = _
-  rw [jConjMat_apply_one_one]
-
-private theorem J_smul_sl_smul (γ : SL(2, ℤ)) (τ : ℍ) :
-    UpperHalfPlane.J • (γ • τ) = jConjSL γ • (UpperHalfPlane.J • τ) := by
-  ext1
-  rw [coe_J_smul, UpperHalfPlane.coe_specialLinearGroup_apply,
-    UpperHalfPlane.coe_specialLinearGroup_apply, coe_J_smul,
-    jConjSL_entry_00, jConjSL_entry_01, jConjSL_entry_10, jConjSL_entry_11,
-    map_neg, map_neg, Complex.ofReal_neg, Complex.ofReal_neg, map_div₀, map_add, map_add,
-    map_mul, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_ofReal,
-    Complex.conj_ofReal]
-  ring
-
-private theorem J_smul_I : UpperHalfPlane.J • UpperHalfPlane.I = UpperHalfPlane.I := by
-  ext1
-  rw [coe_J_smul, coe_I, Complex.conj_I, neg_neg]
-
-end Reflection
-
 section Twins
 
-
-omit [NeZero M] in
-private theorem periodOf_jConj (f fρ : CuspForm (CohCarrier.GammaH M H) 2)
-    (hρ : ∀ τ : ℍ, fρ τ = conj (f (UpperHalfPlane.J • τ))) (γ : ↥(CohCarrier.GammaH M H)) :
-    periodOf (CohCarrier.GammaH M H) (jConjGammaH M H γ) f =
-      -conj (periodOf (CohCarrier.GammaH M H) γ fρ) := by
-  have h := periodAlongOf_eq_neg_conj_periodAlongOf_J_smul (CohCarrier.GammaH M H) f fρ hρ
-    UpperHalfPlane.I ((γ : SL(2, ℤ)) • UpperHalfPlane.I)
-  rw [J_smul_sl_smul, J_smul_I] at h
-  show periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I
-      (((jConjGammaH M H γ : ↥(CohCarrier.GammaH M H)) : SL(2, ℤ)) • UpperHalfPlane.I) f =
-    -conj (periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I ((γ : SL(2, ℤ)) • UpperHalfPlane.I) fρ)
-  rw [coe_jConjGammaH, h, map_neg, neg_neg, Complex.conj_conj]
 
 private theorem eq_zero_of_periodOf_eq_conj (h h' : CuspForm (CohCarrier.GammaH M H) 2)
     (hc : ∀ γ : ↥(CohCarrier.GammaH M H),

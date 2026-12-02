@@ -9,7 +9,7 @@ This is the A–J side, not the consumer side. The consumers of the pruned set a
 cone rows with an edge into it; they are tracked in
 `topics/deligneSerre/TOPIC-remainder-top-down.md`. What is tracked here is what those
 rows are *promised*: the pruned-set obligations, each of which is either already stated in
-`Uniformization.lean` (the port's answer to the promise), or owed there, or replaceable by
+the reserve's interface (the port's answer to the promise), or owed there, or replaceable by
 a statement of that module.
 
 **The list is measured, not chosen.** The cone is the target's citation closure
@@ -20,7 +20,7 @@ They are reached by the demanded rows of the cone: the tier rows (817, 327, 283,
 
 ## Dispositions
 
-* `stated` — the obligation's content is a theorem of `Uniformization.lean`; the docstring
+* `stated` — the obligation's content is a theorem of the reserve's interface; the docstring
   names it. No separate statement is owed.
 * `owed` — the obligation is stated *here*, in the uniform vocabulary, with no proof.
 * `route` — the obligation is a step of the pin's own route (a dissection identity, a jump
@@ -29,7 +29,7 @@ They are reached by the demanded rows of the cone: the tier rows (817, 327, 283,
   docstring names the statement that takes its place.
 
 A `route` entry is a claim about a proof that has not been written, and a `stated` entry is
-a claim that a theorem of `Uniformization.lean` *is* this obligation's content — the
+a claim that a theorem of the reserve's interface *is* this obligation's content — the
 derivation that shows it is owed either way.
 
 ## Hygiene
@@ -59,7 +59,7 @@ namespace Interface
 
 /-- How an obligation of the pruned set is discharged. -/
 inductive Disposition
-  /-- the content is a theorem of `Uniformization.lean`, named in the docstring -/
+  /-- the content is a theorem of the reserve's interface, named in the docstring -/
   | stated
   /-- stated here, with no proof -/
   | owed
@@ -384,7 +384,7 @@ variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 
 open Classical in
 /-- `ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal` (313, 13
-rows): forward Abel at `X_H`. `Uniformization.lean`:
+rows): forward Abel at `X_H`. `CriterionAtXH.lean`:
 `abelJacobi_mem_periodLatticeOf_of_isPrincipal`. -/
 theorem pin_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
@@ -399,7 +399,7 @@ def pin_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal_disposition : Dispo
 
 open Classical in
 /-- `ComplexPlaceDictionaryOf.isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH` (133, 13
-rows): converse Abel at `X_H`. `Uniformization.lean`:
+rows): converse Abel at `X_H`. `CriterionAtXH.lean`:
 `isPrincipal_of_periodAlongOf_mem_periodLatticeOf`. -/
 theorem pin_isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
@@ -419,7 +419,7 @@ open Classical in
 (684, 13 rows): the divisor-level Hecke compatibility of the Abel–Jacobi map — the Hecke divisor
 of a coefficient family `c` is again `mapDomain D.pt c'`, and its segment functional differs from
 the transposed Hecke operator applied to the segment functional of `c` by a period. No single
-theorem of `Uniformization.lean` has this content; it is `abelJacobi_mapDomain_eq` (the dictionary,
+theorem of `Bridge.lean` has this content; it is `abelJacobi_mapDomain_eq` (the dictionary,
 at the level of the maps) together with `abelJacobi_correspondence` (the general identity) at the
 Hecke correspondence, once that correspondence is identified with `heckeDivHBar`. The
 identification is the operator input of `math/032` §1.5, and it is the one step here that is a

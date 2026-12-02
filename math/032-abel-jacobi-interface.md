@@ -360,16 +360,30 @@ per(τ₀,τ₁)(f) = ∫_{τ₀}^{τ₁} f(τ) dτ       along the geodesic seg
 Λ_Γ = ⟨ per(I, γ·I) : γ ∈ Γ ⟩_ℤ .
 ```
 
-Two facts make this a period datum in the sense of §3.6:
+Two facts are required for this to be a period datum in the sense of §3.6; both are obligations in the
+quotient model, not facts supplied by the order-level place dictionary:
 
-* at weight two, `f(γτ)d(γτ) = f(τ)dτ`, so `f ↦ f dτ` descends to a holomorphic `1`-form `Θ(f)` on
+* at weight two, `f(γτ)d(γτ) = f(τ)dτ`, so `f ↦ f dτ` must descend to a holomorphic `1`-form `Θ(f)` on
   `X_Γ`, cuspidality being exactly holomorphy at the cusps;
-* the geodesic segment from `I` to `γ·I` projects to a loop `γ̄` at `pt(I)`, and
+* the geodesic segment from `I` to `γ·I` must project to a loop `γ̄` at `pt(I)`, with
   `per(I, γ·I)(f) = ∫_{γ̄} Θ(f)`.
 
-The second is the **segment-equals-loop identity**, and it is the chain rule plus the invariance of
-`f dτ` — not a theorem about integrals. This is where the two developments meet: not in their lattices,
-which are the same object, but in their carriers.
+The second is the **segment-equals-loop identity**. Its proof has two layers. Once the quotient surface
+and the normalized differential dictionary are constructed, it is a primitive-difference/chain-rule
+computation using the invariance of `f dτ`. But that computation presupposes exactly the analytic content
+that is easy to omit: the projection of a segment to a genuine path on the algebraic place surface, the
+chart reading of that segment, and the identification of the differential's value with the cusp form.
+These are not supplied by the valuation-level place dictionary. So the bridge is not a definition, and
+the identity is not free of integral content.
+
+For the lattice identification it is important to have the **exact** projected-segment identity, without a
+period correction. The weaker statement modulo `Λ_Γ` is already a consequence of segment compatibility,
+but its correction ranges over the lattice whose generators must be produced; using it to prove the
+reverse inclusion would be circular. Exactness is a sufficient normalization strategy, not a claim that
+no other proof of lattice surjectivity exists. For the map-level compatibility one must also control
+`LoopPeriods`: the periods of the normalized dictionary along loops of the place surface must lie in
+`Λ_Γ`. This is where the two developments meet: not in their lattices alone, but in the maps and the
+quotient uniformization that compares them.
 
 The identity is per *point*, and it makes the two Abel–Jacobi maps agree, not only the two lattices. For
 `c : ℍ →₀ ℤ` the curve's functional
@@ -669,16 +683,18 @@ the four stabilities are given; it is not ported either.
 3. the multiplier-killing cusp form (the parabolic-functional consequence);
 4. GAGA for `X_Γ`;
 5. forward Abel at `Γ_H`;
-6. the **differential dictionary at `Γ_H`** — `S₂(Γ_H) ≅ H⁰(X_H,Ω¹)`, with the segment-equals-loop
-   identity for the Abel–Jacobi maps and `Λ_Γ = Θ^*(Λ)` as its lattice corollary (§4.1(d), §3.10) —
-   without which the modular period datum is not the curve's period datum, so that `(M)` is not an
-   instance of `(U)` at all;
+6. the **differential dictionary and quotient uniformization at `Γ_H`** — `S₂(Γ_H) ≅ H⁰(X_H,Ω¹)`
+   with the normalized pullback reading, the projection of segments to actual paths of places, and the
+   exact segment-equals-loop identity and the control of loop periods by path lifting, with
+   `Λ_Γ = Θ^*(Λ)` as its lattice corollary (§4.1(d), §3.10) — without which the modular period datum is
+   not the curve's period datum, so that `(M)` is not an instance of `(U)` at all;
 7. the divisor-level form of §5.4 at each of the four correspondences, and the assembly — the
    equivariance of the bijection for them.
 
 Items 1–4 are one block: the analytic content of "period ⟹ principal" at a modular curve. Item 5 is the
-fibre argument of §4.2 read through the dictionary, and it is the cheap half. Item 6 is the bridge, and it
-is the one item of the modular side that is neither analytic nor bookkeeping. Item 7 is one identity —
+fibre argument of §4.2 read through the dictionary, and it is the cheap half. Item 6 is the bridge, an
+analytic uniformization package rather than bookkeeping: the quotient charts, projected paths and
+normalized differential reading are its content. Item 7 is one identity —
 §5.4 — plus one bookkeeping step, over a bijection that exists as a map of sets.
 
 ## 5. The trace on the general side
@@ -811,9 +827,10 @@ mathematics of that cell is in the tree.
 
 Three readings of the table:
 
-* **Only Abel's theorem and the divisor-level correspondence identity are new to the tree on both
-  sides**, and only the converse is different mathematics. Everything else is ported on the modular side
-  or is a second proof of a statement the port has.
+* **The general criterion and the divisor-level correspondence identity are new to the tree on both
+  sides**, and only the converse is different mathematics. The modular bridge is an additional missing
+  item: the `Γ_H` normalized differential dictionary and the exact projected-segment identity are not in
+  the port. They are not definitional consequences of the segment integral.
 * **The converse rests on one identity**, the bilinear relation, and both proofs of the converse use one
   construction, the third kind. So the analytic core of the subject is two statements, not two
   developments.
@@ -940,10 +957,13 @@ Three limits of that statement, so that it is not read as more than it says.
    construction on `ℍ` with a multiplier; the general engine is a third-kind construction on `X` with
    normalized periods. Read the proof ideas of the two converse statements: the same three steps. Forward
    Abel is not part of that schema: it is the fibre argument on both sides (§§4.2, 5.2).
-5. **The bridge is a definition; the isomorphism is a theorem.** The map `f ↦ f dτ` from `S₂(Γ)` to
-   `Γ`-invariant forms on `ℍ` is the identity on functions, so the segment-equals-loop identity is the
-   chain rule. That the induced map onto `H⁰(X_Γ,Ω¹)` is an isomorphism — `dim S₂(Γ) = g(X_Γ)` — is
-   Riemann–Roch plus the differential side.
+5. **The bridge has an analytic construction; the isomorphism is a further theorem.** The map
+   `f ↦ f dτ` from `S₂(Γ)` to `Γ`-invariant forms on `ℍ` is tautological, but identifying its descent
+   with the first-kind differentials of the algebraic place surface is not. One must construct the
+   quotient charts, project a segment to an actual path, and normalize the differential's chart reading.
+   Given those inputs, the exact segment-equals-loop identity is a primitive-difference computation. That
+   the induced map onto `H⁰(X_Γ,Ω¹)` is an isomorphism — `dim S₂(Γ) = g(X_Γ)` — is Riemann–Roch plus
+   the differential side.
 6. **The pairing needs only divisibility and reciprocity** — and divisibility only for the
    non-degeneracy clause, the `g_i` of the definition existing because `nD_i` is principal. Read the
    premise list of

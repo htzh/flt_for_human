@@ -98,6 +98,7 @@ import FLTForHuman.ModularCurve.XH.FunctionField
 import FLTForHuman.ModularCurve.XH.Operators
 import FLTForHuman.ModularCurve.XH.Inputs
 import FLTForHuman.GaloisRep.Defs.ComplexConjugation
+import FLTForHuman.ModularForms.ConjInvolution
 import FLTForHuman.ModularForms.Defs.GammaH
 import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
 import Mathlib.Analysis.Complex.Basic
@@ -526,41 +527,6 @@ theorem exists_realizeOf_eventuallyEq_of_meromorphic (u : UpperHalfPlane → ℂ
         (fun w : UpperHalfPlane => ModularCurve.realizeOf (CohCarrier.GammaH M H)
           (x : LaurentSeries ℂ) w) := sorry
 
-/-- **The criterion at `X_H(M)`, forward.** -/
-theorem abelJacobi_mem_periodLatticeOf_of_isPrincipal
-    (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
-      (ModularCurve.xHFunctionField M H))
-    (c : UpperHalfPlane →₀ ℤ)
-    (hc : Divisor.IsPrincipal (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) :
-    (c.sum fun τ n => n • ModularCurve.periodAlongOf (CohCarrier.GammaH M H)
-      UpperHalfPlane.I τ) ∈ ΛH M H := sorry
-
-/-- **The criterion at `X_H(M)`, converse** — Abel's theorem for a modular curve. -/
-theorem isPrincipal_of_periodAlongOf_mem_periodLatticeOf
-    (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
-      (ModularCurve.xHFunctionField M H))
-    (c : UpperHalfPlane →₀ ℤ)
-    (hdeg : Divisor.degree (Finsupp.mapDomain D.pt c) = 0)
-    (hΛ : (c.sum fun τ n => n • ModularCurve.periodAlongOf (CohCarrier.GammaH M H)
-      UpperHalfPlane.I τ) ∈ ΛH M H) :
-    Divisor.IsPrincipal (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) := sorry
-
-/-- **Surjectivity at `X_H(M)`**: the segment periods span the dual, so every functional on
-the cusp forms is an Abel–Jacobi value modulo the lattice. This is the ported spanning
-statement `ModularCurve.addSubgroupClosure_range_periodAlongOf_eq_top`. -/
-theorem exists_periodAlongOf_sub_mem_periodLatticeOf
-    (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
-      (ModularCurve.xHFunctionField M H))
-    (u : Module.Dual ℂ (SH M H)) :
-    ∃ c : UpperHalfPlane →₀ ℤ,
-      Divisor.degree (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) = 0 ∧
-      (c.sum fun τ n => n • ModularCurve.periodAlongOf (CohCarrier.GammaH M H)
-        UpperHalfPlane.I τ) - u ∈ ΛH M H := sorry
-
-/-- **(M) The modular uniformization.** `Pic⁰(X_H) ≅ S₂(Γ_H)*/Λ_Γ`. -/
-theorem nonempty_pic0_equiv_quotient_periodLatticeOf :
-    Nonempty (Pic0 ℂ (XH M H) ≃+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H)) := sorry
-
 /-- **(M), Hecke equivariance for `T_ℓ`, of a specified map.** This is a property of the
 canonical Abel–Jacobi map, not a theorem about an arbitrary additive equivalence. -/
 def heckeEquivariant_periodLatticeOf (v : Pic0 ℂ (XH M H) →+
@@ -615,16 +581,6 @@ def complexConjEquivariant (v : Pic0 ℂ (XH M H) →+
         u' g = -starRingEnd ℂ (u f)) →
     v z = Submodule.Quotient.mk u →
       v (complexConjAlgEquiv • z) = Submodule.Quotient.mk u'
-
-/-- **Stability of the lattice under the conjugation pairing.** If `u` is a period and
-`u'` is the `J`-conjugate of `u` — the transpose of `f ↦ conj (f ∘ J)` — then `u'` is a
-period. This is the fourth of the pin's stability hypotheses, and the only one the port
-does not have. -/
-theorem mem_periodLatticeOf_of_forall_eq_neg_conj (u u' : Module.Dual ℂ (SH M H))
-    (hconj : ∀ f g : SH M H,
-      (∀ τ : UpperHalfPlane, g τ = starRingEnd ℂ (f (UpperHalfPlane.J • τ))) →
-        u' g = -starRingEnd ℂ (u f))
-    (hu : u ∈ ΛH M H) : u' ∈ ΛH M H := sorry
 
 /-- **(M), the complete complex mouth.** One additive bijection carries all four operator
 clauses. Splitting the clauses into definitions does not quantify their proofs over arbitrary
@@ -818,21 +774,6 @@ theorem exists_segmentCompatible_dual_map_periodLattice_eq
     ∃ Φ : SH M H ≃ₗ[ℂ] FirstKind (XH M H), SegmentCompatible Φ D ∧
       Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ) (periodLattice (XH M H)) =
         ΛH M H := sorry
-
-/-- **The bridge, at the level of the maps.** For a segment-compatible dictionary, the
-curve's Abel–Jacobi value of the divisor `Σ τ ↦ c τ` upstairs is the segment functional
-`Σ c τ • per(I, τ)`, modulo a period. -/
-theorem abelJacobi_mapDomain_eq
-    (Φ : SH M H ≃ₗ[ℂ] FirstKind (XH M H))
-    (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
-      (ModularCurve.xHFunctionField M H))
-    (hΦ : SegmentCompatible Φ D)
-    (c : UpperHalfPlane →₀ ℤ) :
-    ∃ l ∈ ΛH M H, ∀ f : SH M H,
-      (abelJacobi (D.pt UpperHalfPlane.I)
-          (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) (Φ f) =
-        (c.sum fun τ n => n • ModularCurve.periodAlongOf (CohCarrier.GammaH M H)
-          UpperHalfPlane.I τ) f + l f := sorry
 
 end Bridge
 
