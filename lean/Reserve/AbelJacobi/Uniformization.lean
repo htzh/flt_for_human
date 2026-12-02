@@ -6,9 +6,10 @@ vocabulary: the period datum, the criterion `principal ↔ period`, the uniformi
 `Pic⁰ ≅ V*/Λ`, its arithmetic consequences, the correspondence layer, the modular
 instance, and the bridge between the two instances.
 
-Every proof is `sorry`. This module is not a port and carries no `spec-pin:` wire: it is
-the shape the port's Abel–Jacobi statements should take, written to the standard of
-`lean/topics/refactor.md` —
+Every theorem below is `sorry`; the four rows of the integral's calculus that the interface
+rests on are proved from the field datum and are consumed, not restated. This module is not
+a port and carries no `spec-pin:` wire: it is the shape the port's Abel–Jacobi statements
+should take, written to the standard of `lean/topics/refactor.md` —
 
 * **no proof-step premises**: every theorem says one mathematical thing. Hypotheses are
   the data and the mathematics (a curve, a compact Riemann surface structure, a
@@ -24,10 +25,15 @@ the shape the port's Abel–Jacobi statements should take, written to the standa
   existentially packaged lattices — are presentations, and appear only as the lemmas
   that produce them.
 
-The hypothesis bundle of the interface is a compact connected Riemann surface structure
-on the places, in which the reading of a nonzero function has order `ord_v`; it is carried
-explicitly by the definitions of §1 (so every statement about the period lattice has it)
-and produced wholesale by the ported `exists_chartedSpace_meromorphicOrderAt_evalAt_eq_ord_complex`.
+The hypothesis of the interface is one proposition, `IsFunctionField ℂ F`: a transcendental
+generator whose intermediate field has finite degree over `ℂ`. From it the places get a
+compact connected Riemann surface structure and the chart reading of a nonzero function as
+having order `ord_v`, and the curve gets its axioms and canonical divisor; the proposition
+is carried as an instance by the definitions of §1 (so every statement about the period
+lattice has it). The integral's calculus and the period vocabulary — the first-kind
+differentials, the periods along paths, the period lattice, the Abel–Jacobi maps and the
+third-kind predicate — are theorems and definitions of that same datum, so they are
+consumed here rather than re-declared.
 
 **Scope: what is here and what is not.** The Abel–Jacobi obligation is the criterion in
 both directions, the lattice, the functoriality of `abelJacobi` under correspondences, and
@@ -62,6 +68,9 @@ imports of the `Period*`, `Parabolic*` and `ComplexPlaceDictionary*` modules are
 ported inputs.
 -/
 
+import FLTForHuman.AlgebraicCurve.AbelJacobi.Normalization
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
 import FLTForHuman.AlgebraicCurve.Defs.Divisor
 import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
 import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
@@ -109,134 +118,26 @@ namespace AbelJacobi
 The curve side of the interface. Over `ℂ` the places of `F` are the points of a compact
 connected Riemann surface, the first-kind differentials are the regular differentials,
 and the period lattice is the `ℤ`-span of the periods of loops. Nothing here uses a
-basis: a basis of the differentials is a *presentation* of the lattice (`periodMatrix`).
--/
+basis: a basis of the differentials is a *presentation* of the lattice.
 
-/-- The first-kind differentials `H⁰(X, Ω¹)`, as a vector space over the base field. -/
-abbrev FirstKind (K : Type*) [Field K] (F : Type*) [Field F] [Algebra K F] :=
-  ↥(regularDifferentials K F)
+All of that is derived from the field datum `IsFunctionField ℂ F`, which is the only
+hypothesis of the statements below: the surface and its topology, charts, manifold
+structure, compactness, Hausdorffness, connectedness and path connectedness; the curve
+axioms and the canonical divisor; the chart reading of a nonzero function as having order
+`v.ord`; the first-kind differentials, the periods along paths, the period lattice, the
+Abel–Jacobi point and divisor maps, and the third-kind predicate; and the integral's
+calculus, whose four rows are theorems of the datum rather than statements of this module.
+-/
 
 section Curve
 
-/-- The finite one-variable-function-field hypothesis carried by the pin's curve
-statements. It is explicit because constant-field descent consumes the datum, not merely
-its existence through instance search. -/
-def IsFunctionField (K : Type*) [Field K] (F : Type*) [Field F] [Algebra K F] : Prop :=
-  ∃ x : F, Transcendental K x ∧
-    FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F
-
-/-- The algebraic hypotheses of the general curve interface. The chart/order clause does
-not replace the curve axioms: primitive existence and the differential calculus consume both. -/
-class CurveData (F : Type*) [Field F] [Algebra ℂ F]
-    [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] : Prop where
-  hfg : IsFunctionField ℂ F
-  isCurveOver : IsCurveOver ℂ F
-  hasCanonicalDivisor : HasCanonicalDivisor (K := ℂ) (F := F)
-
-attribute [instance] CurveData.isCurveOver CurveData.hasCanonicalDivisor
-
-variable {F : Type*} [Field F] [Algebra ℂ F]
-  [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [CurveData F]
-
-/-- The charts are the charts of the curve: the reading of a nonzero function at a place is
-meromorphic there, of order `v.ord`. -/
-class HasCurveCharts (F : Type*) [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
-    [ChartedSpace ℂ (Place ℂ F)] : Prop where
-  meromorphic : ∀ (f : F) (v : Place ℂ F), f ≠ 0 →
-    MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-      (extChartAt 𝓘(ℂ, ℂ) v v) ∧
-    meromorphicOrderAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
-      (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ)
-
-/-- Additivity of the path integral in the form, for forms regular along the path. The
-regularity hypothesis is not cosmetic: `pathIntegral` is `0` when no primitive exists along the
-path, so the identity without it is false (take `u` with a pole on `γ` and `w = -u + v` with `v`
-regular). The pin's own row, `AlgebraicCurve.pathIntegral_finset_sum_smul`, carries the same
-hypothesis. -/
-theorem pathIntegral_add {P Q : Place ℂ F} (γ : Path P Q) (u w : Ω[F⁄ℂ])
-    (hu : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential u)
-    (hw : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential w) :
-    pathIntegral (u + w) γ = pathIntegral u γ + pathIntegral w γ := sorry
-
-/-- Homogeneity of the path integral in the form, regular along the path (same reason). -/
-theorem pathIntegral_smul {P Q : Place ℂ F} (γ : Path P Q) (c : ℂ) (u : Ω[F⁄ℂ])
-    (hu : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential u) :
-    pathIntegral (c • u) γ = c * pathIntegral u γ := sorry
-
-/-- A first-kind differential is regular at every place: its order there is non-negative, which
-is what makes the path-integral calculus apply to it. -/
-theorem ordDifferential_nonneg_of_mem_regularDifferentials {u : Ω[F⁄ℂ]}
-    (hu : u ∈ regularDifferentials ℂ F) (v : Place ℂ F) : 0 ≤ v.ordDifferential u := sorry
-
-/-- The period of a first-kind differential along a path, as a linear functional. The two
-linearity fields hold because a first-kind differential is regular everywhere, so the
-path-integral calculus applies (`pathIntegral_add`, `pathIntegral_smul`). Under `CurveData`
-the pin's `exists_isPrimitiveAlong_of_mem_regularDifferentials` supplies the required primitive
-existence and uniqueness inputs; that surface-integral development is owed here. -/
-def periodAlong {P Q : Place ℂ F} (γ : Path P Q) : Module.Dual ℂ (FirstKind ℂ F) where
-  toFun u := pathIntegral (u : Ω[F⁄ℂ]) γ
-  map_add' := fun u w => pathIntegral_add γ (u : Ω[F⁄ℂ]) w
-    (fun t => ordDifferential_nonneg_of_mem_regularDifferentials u.2 (γ t))
-    (fun t => ordDifferential_nonneg_of_mem_regularDifferentials w.2 (γ t))
-  map_smul' := fun c u => by
-    simpa using pathIntegral_smul γ c (u : Ω[F⁄ℂ])
-      (fun t => ordDifferential_nonneg_of_mem_regularDifferentials u.2 (γ t))
-
-/-- **The period lattice**: the `ℤ`-span of the periods of loops. Basis-free: it is the
-image of `H₁(X, ℤ)` under the period pairing, written with loops in place of cycles. -/
-def periodLattice (F : Type*) [Field F] [Algebra ℂ F]
-    [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-    [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-    [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F] :
-    Submodule ℤ (Module.Dual ℂ (FirstKind ℂ F)) :=
-  Submodule.span ℤ (Set.range fun γ : (Σ P : Place ℂ F, Path P P) => periodAlong γ.2)
-
-/-- A basis of the first-kind differentials, in coordinates: the map
-`u ↦ (fun i => u (b i))` from the dual to `Fin n → ℂ`. -/
-def coordinatesOfBasis {n : ℕ} (b : Module.Basis (Fin n) ℂ (FirstKind ℂ F)) :
-    Module.Dual ℂ (FirstKind ℂ F) →ₗ[ℤ] (Fin n → ℂ) where
-  toFun u := fun i => u (b i)
-  map_add' u w := by funext i; simp
-  map_smul' m u := by funext i; simp
-
-/-- **The period matrix**: the period lattice in the coordinates of a basis. A
-presentation of the lattice, not a second lattice. -/
-def periodMatrix [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-    [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F] {n : ℕ}
-    (b : Module.Basis (Fin n) ℂ (FirstKind ℂ F)) :
-    Submodule ℤ (Fin n → ℂ) :=
-  Submodule.map (coordinatesOfBasis b) (periodLattice F)
-
-/-- The Abel–Jacobi value of a point, as a functional: the integral of a first-kind
-differential along a path from the base point. -/
-def abelJacobiPoint [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-    [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
-    (P₀ P : Place ℂ F) : Module.Dual ℂ (FirstKind ℂ F) := by
-  classical
-  exact if h : Nonempty (Path P₀ P) then periodAlong (Classical.choice h) else 0
-
-/-- **The Abel–Jacobi map** on degree-zero divisors, valued in the dual of the
-first-kind differentials. Additive in the divisor by construction; it descends to
-divisor classes exactly by `(C₀)` of §2. -/
-def abelJacobi [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-    [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
-    (P₀ : Place ℂ F) : Divisor ℂ F →+ Module.Dual ℂ (FirstKind ℂ F) :=
-  Finsupp.liftAddHom fun P => zmultiplesHom (Module.Dual ℂ (FirstKind ℂ F)) (abelJacobiPoint P₀ P)
+variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
 /-- The Abel–Jacobi map modulo the period lattice. It is well defined on divisor classes
 by `(C₀)`, injective by `(C₁)` and surjective by `(C₃)`. -/
-def abelJacobiClass [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-    [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
-    (P₀ : Place ℂ F) :
-    Divisor ℂ F →+ (Module.Dual ℂ (FirstKind ℂ F) ⧸ periodLattice F) :=
+def abelJacobiClass (P₀ : Place ℂ F) :
+    Divisor ℂ F →+ (Module.Dual ℂ (FirstKind F) ⧸ periodLattice F) :=
   (Submodule.mkQ (periodLattice F)).toAddMonoidHom.comp (abelJacobi P₀)
-
-/-- A third-kind form for a divisor `D`: at worst simple poles, and the residue at `v` is
-the coefficient of `D` at `v`. -/
-def IsThirdKind [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-    [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F] (u : Ω[F⁄ℂ]) (D : Divisor ℂ F) : Prop :=
-  ∀ v : Place ℂ F, -1 ≤ v.ordDifferential u ∧
-    Place.evalAt v (v.dCoordFn * v.differentialCoeff u) = (D v : ℂ)
 
 /-- The divisor of a nonzero function, as a divisor of degree zero. The values are
 determined (`v.ord f`), so the choice is immaterial. -/
@@ -245,9 +146,6 @@ def divisorOf (f : F) (hf : f ≠ 0) : Divisor ℂ F :=
 
 theorem divisorOf_apply (f : F) (hf : f ≠ 0) (v : Place ℂ F) : divisorOf f hf v = v.ord f :=
   (HasPrincipalDivisors.exists_divisor f hf).choose_spec.1 v
-
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
 
 /-! ## 2. The interface
 
@@ -271,7 +169,7 @@ theorem isPrincipal_of_mem_periodLattice (P₀ : Place ℂ F) (D : Divisor ℂ F
 Abel–Jacobi value of a degree-zero divisor, modulo the lattice. The proof uses local inversion
 at a frame and the additive-subgroup-with-interior argument (`math/032` §4.4). -/
 theorem exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice (P₀ : Place ℂ F)
-    (u : Module.Dual ℂ (FirstKind ℂ F)) :
+    (u : Module.Dual ℂ (FirstKind F)) :
     ∃ D : Divisor ℂ F, Divisor.degree D = 0 ∧ abelJacobi P₀ D - u ∈ periodLattice F := sorry
 
 /-- **The criterion, on divisor classes**: the kernel of the Abel–Jacobi map on `Pic⁰` is
@@ -287,16 +185,20 @@ not by itself a finite-generation assumption for a lattice-algebra consumer. -/
 theorem periodLattice_finite : Module.Finite ℤ (periodLattice F) := sorry
 
 /-- **(C₂) Its rank is `2g`.** -/
-theorem periodLattice_finrank [HasCanonicalDivisor (K := ℂ) (F := F)] :
+theorem periodLattice_finrank :
     Module.finrank ℤ (periodLattice F) = 2 * genus ℂ F := sorry
 
-/-- **(C₂) It spans over `ℝ`**, i.e. it is a lattice in the real vector space `V*`. -/
+/-- **(C₂) It spans over `ℝ`**, i.e. it is a lattice in the real vector space `V*`.  Proved with the
+port, on the constructed surface: the maximum-modulus argument in coordinates is the ported
+`span_real_pathPeriodLattice_eq_top`, and `AlgebraicCurve.periodLattice_realSpan` is its basis-free
+form. -/
 theorem periodLattice_realSpan :
-    Submodule.span ℝ ((periodLattice F : Set (Module.Dual ℂ (FirstKind ℂ F)))) = ⊤ := sorry
+    Submodule.span ℝ ((periodLattice F : Set (Module.Dual ℂ (FirstKind F)))) = ⊤ :=
+  AlgebraicCurve.periodLattice_realSpan
 
 /-- **(U) The uniformization.** `V*/Λ` is the Jacobian. -/
 theorem nonempty_pic0_equiv_quotient_periodLattice :
-    Nonempty (Pic0 ℂ F ≃+ (Module.Dual ℂ (FirstKind ℂ F) ⧸ periodLattice F)) := sorry
+    Nonempty (Pic0 ℂ F ≃+ (Module.Dual ℂ (FirstKind F) ⧸ periodLattice F)) := sorry
 
 /-! ## 3. The arithmetic consequences of the interface
 
@@ -305,13 +207,13 @@ of `Pic⁰` are algebra. The lemmas are stated here in their uniform forms; §8 
 consumers' own forms. -/
 
 /-- The torsion of a quotient by a lattice: `#(V/Λ)[n] = n ^ rank Λ`. -/
-theorem natCard_torsion_quotient_eq_pow_finrank [HasCanonicalDivisor (K := ℂ) (F := F)]
+theorem natCard_torsion_quotient_eq_pow_finrank
     (n : ℕ) (hn : n ≠ 0) :
-    Nat.card (Submodule.torsionBy ℤ (Module.Dual ℂ (FirstKind ℂ F) ⧸ periodLattice F) (n : ℤ)) =
+    Nat.card (Submodule.torsionBy ℤ (Module.Dual ℂ (FirstKind F) ⧸ periodLattice F) (n : ℤ)) =
       n ^ Module.finrank ℤ (periodLattice F) := sorry
 
 /-- **(T) The order of the `n`-torsion.** -/
-theorem natCard_torsion_eq_pow_genus [HasCanonicalDivisor (K := ℂ) (F := F)]
+theorem natCard_torsion_eq_pow_genus
     (n : ℕ) (hn : n ≠ 0) : Nat.card (Pic0.torsion ℂ F n) = n ^ (2 * genus ℂ F) := sorry
 
 /-- **(D) Divisibility.** A complex torus is a divisible group. -/
@@ -319,12 +221,12 @@ theorem exists_nsmul_eq_of_uniformization (n : ℕ) (hn : n ≠ 0) (x : Pic0 ℂ
     ∃ y : Pic0 ℂ F, n • y = x := sorry
 
 /-- **(F) Finiteness of the torsion.** -/
-theorem finite_torsion [HasCanonicalDivisor (K := ℂ) (F := F)] (n : ℕ) (hn : n ≠ 0) :
+theorem finite_torsion (n : ℕ) (hn : n ≠ 0) :
     Finite {c : Pic0 ℂ F // n • c = 0} := sorry
 
 /-- Multiplication by `n` is onto with finite kernel and the kernel has `n ^ 2g` elements;
 the two together give `Pic⁰[n] ≅ (ℤ/n)^{2g}`. -/
-theorem nonempty_torsion_equiv_zmod [HasCanonicalDivisor (K := ℂ) (F := F)]
+theorem nonempty_torsion_equiv_zmod
     (n : ℕ) (hn : n ≠ 0) :
     Nonempty (Pic0.torsion ℂ F n ≃+ (Fin (2 * genus ℂ F) → ZMod n)) := sorry
 
@@ -347,16 +249,6 @@ prescribed residues is their sum. Riemann–Roch supplies the rest. -/
 theorem exists_isThirdKind (D : Divisor ℂ F) (hD : Divisor.degree D = 0) :
     ∃ u : Ω[F⁄ℂ], IsThirdKind u D := sorry
 
-/-- **The integral's calculus, concatenation.** The path integral is additive in the path, for
-a form regular along both pieces (same reason as `pathIntegral_add`). With `pathIntegral_add`
-and `pathIntegral_smul` these three are the whole calculus the interface uses; the pin's own
-`pathIntegral_finset_sum_smul` carries the same regularity hypothesis, and nothing about chart
-changes is needed. -/
-theorem pathIntegral_trans {P Q R : Place ℂ F} (u : Ω[F⁄ℂ]) (γ : Path P Q) (δ : Path Q R)
-    (hγ : ∀ t : unitInterval, 0 ≤ (γ t).ordDifferential u)
-    (hδ : ∀ t : unitInterval, 0 ≤ (δ t).ordDifferential u) :
-    pathIntegral u (γ.trans δ) = pathIntegral u γ + pathIntegral u δ := sorry
-
 /-- **The normalization step.** If the Abel–Jacobi value of `D` is a period, then a
 third-kind form for `D` can be corrected by a first-kind form so that all its periods
 become integral multiples of `2πi`. This is where the lattice is used, and where
@@ -367,7 +259,8 @@ theorem exists_regular_sub_period_mem_two_pi_I_mul (P₀ : Place ℂ F) (D : Div
     (h : abelJacobi P₀ D ∈ periodLattice F) :
     ∃ z ∈ regularDifferentials ℂ F, ∀ (P : Place ℂ F) (γ : Path P P),
       (∀ t : unitInterval, D (γ t) = 0) →
-        ∃ m : ℤ, pathIntegral (u - z) γ = 2 * Real.pi * Complex.I * m := sorry
+        ∃ m : ℤ, pathIntegral (u - z) γ = 2 * Real.pi * Complex.I * m :=
+  AlgebraicCurve.exists_regular_sub_period_mem_two_pi_I_mul P₀ D hD u hu h
 
 /-- **Exponentiation.** A third-kind form whose periods are integral multiples of `2πi`
 exponentiates to a function with the given divisor. -/
@@ -433,9 +326,9 @@ theorem mem_firstKind [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
     (C : Correspondence K F F') (hfg : IsFunctionField K F) {u : Ω[F⁄K]}
     (hu : u ∈ regularDifferentials K F) :
     C.onDifferential u ∈ regularDifferentials K F := by
-  have : IsCurveOver K F' := isCurveOver_along hfg C.push C.finite
+  have : IsCurveOver K F' := isCurveOver_along hfg.exists_transcendental C.push C.finite
   simpa only [onDifferential, LinearMap.comp_apply, Differential.correspondence_apply]
-    using Differential.correspondence_mem_regularDifferentials K F F' hfg
+    using Differential.correspondence_mem_regularDifferentials K F F' hfg.exists_transcendental
       C.pull C.push C.pull_integral C.push_integral C.finite hu
 
 /-- The divisor action restricted to degree-zero divisors. -/
@@ -452,9 +345,12 @@ def onPic0 (C : Correspondence K F F') : Pic0 K F →ₗ[ℤ] Pic0 K F :=
     exact C.isPrincipal_divisor hD)).toIntLinearMap
 
 /-- The action on the first-kind differentials, `K`-linearly so that its dual acts on the
-period functionals. -/
+period functionals. The first-kind differentials are the regular differentials; they are
+spelled out rather than named, because the correspondence runs over an arbitrary base field
+while the named carrier is the one over `ℂ`. -/
 def onFirstKind [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
-    (C : Correspondence K F F') (hfg : IsFunctionField K F) : FirstKind K F →ₗ[K] FirstKind K F where
+    (C : Correspondence K F F') (hfg : IsFunctionField K F) :
+    ↥(regularDifferentials K F) →ₗ[K] ↥(regularDifferentials K F) where
   toFun u := ⟨C.onDifferential (u : Ω[F⁄K]), C.mem_firstKind hfg u.2⟩
   map_add' u w := by
     apply Subtype.ext
@@ -467,10 +363,7 @@ end Correspondence
 
 section ChangeOfVariables
 
-variable {F : Type*} [Field F] [Algebra ℂ F]
-  [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [CurveData F]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [HasCurveCharts F]
+variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 variable {F' : Type*} [Field F'] [Algebra ℂ F'] [HasPrincipalDivisors ℂ F']
 
 /-- **The change-of-variables identity for correspondences.** The Abel–Jacobi map
@@ -481,10 +374,11 @@ on cusp forms supplied. -/
 theorem abelJacobi_correspondence (C : Correspondence ℂ F F') (P₀ : Place ℂ F)
     (D : Divisor ℂ F) (hD : Divisor.degree D = 0) :
     (∀ l ∈ periodLattice F,
-      (C.onFirstKind (CurveData.hfg (F := F))).dualMap l ∈ periodLattice F) ∧
-    ∃ l ∈ periodLattice F, ∀ u : FirstKind ℂ F,
+      (C.onFirstKind (F := F) ‹IsFunctionField ℂ F›).dualMap l ∈ periodLattice F) ∧
+    ∃ l ∈ periodLattice F, ∀ u : FirstKind F,
       abelJacobi P₀ (C.divisor D) u =
-        abelJacobi P₀ D (C.onFirstKind (CurveData.hfg (F := F)) u) + l u := sorry
+        abelJacobi P₀ D (C.onFirstKind (F := F) ‹IsFunctionField ℂ F› u) + l u :=
+  sorry
 
 end ChangeOfVariables
 
@@ -498,9 +392,11 @@ variable {ι : Type*} {F' : ι → Type*} [∀ i, Field (F' i)] [∀ i, Algebra 
 reversed, because taking transposes is an anti-homomorphism. -/
 def correspondenceActionFirstKind [IsAlgClosed 𝕂] [CharZero 𝕂] [IsCurveOver 𝕂 F]
     (hfg : IsFunctionField 𝕂 F)
-    (C : ∀ i, Correspondence 𝕂 F (F' i)) (p : FreeAlgebra ℤ ι) : Module.End ℤ (FirstKind 𝕂 F) :=
+    (C : ∀ i, Correspondence 𝕂 F (F' i)) (p : FreeAlgebra ℤ ι) :
+    Module.End ℤ ↥(regularDifferentials 𝕂 F) :=
   MulOpposite.unop ((FreeAlgebra.lift ℤ fun i =>
-    MulOpposite.op (((C i).onFirstKind hfg).restrictScalars ℤ : Module.End ℤ (FirstKind 𝕂 F))) p)
+    MulOpposite.op (((C i).onFirstKind hfg).restrictScalars ℤ :
+      Module.End ℤ ↥(regularDifferentials 𝕂 F))) p)
 
 /-- The same word acting on `Pic⁰`, in the pin's direct word order. Only the differential
 action is reversed, because transposition is the anti-homomorphism. -/
@@ -898,18 +794,14 @@ presentations of one object, not two objects.
 section Bridge
 
 variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-variable [TopologicalSpace (Place ℂ (XH M H))] [ChartedSpace ℂ (Place ℂ (XH M H))]
-variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ (XH M H))] [CompactSpace (Place ℂ (XH M H))]
-  [T2Space (Place ℂ (XH M H))] [ConnectedSpace (Place ℂ (XH M H))]
-  [HasCurveCharts (XH M H)] [CurveData (XH M H)]
+variable [IsFunctionField ℂ (XH M H)]
 
 /-- **Segment compatibility of the differential dictionary.** Every projected segment has
 its path integral carried to the modular segment integral, modulo periods. Requiring this for
 paths, not merely equality of the two lattices, is what determines the Abel–Jacobi map. -/
 def SegmentCompatible {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
-    [TopologicalSpace (Place ℂ (XH M H))] [ChartedSpace ℂ (Place ℂ (XH M H))]
-    [CurveData (XH M H)]
-    (Φ : SH M H ≃ₗ[ℂ] FirstKind ℂ (XH M H))
+    [IsFunctionField ℂ (XH M H)]
+    (Φ : SH M H ≃ₗ[ℂ] FirstKind (XH M H))
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
       (ModularCurve.xHFunctionField M H)) : Prop :=
   ∀ (τ₀ τ₁ : UpperHalfPlane) (γ : Path (D.pt τ₀) (D.pt τ₁)),
@@ -923,7 +815,7 @@ Abel–Jacobi maps; lattice equality alone is not a sufficient bridge hypothesis
 theorem exists_segmentCompatible_dual_map_periodLattice_eq
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
       (ModularCurve.xHFunctionField M H)) :
-    ∃ Φ : SH M H ≃ₗ[ℂ] FirstKind ℂ (XH M H), SegmentCompatible Φ D ∧
+    ∃ Φ : SH M H ≃ₗ[ℂ] FirstKind (XH M H), SegmentCompatible Φ D ∧
       Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ) (periodLattice (XH M H)) =
         ΛH M H := sorry
 
@@ -931,7 +823,7 @@ theorem exists_segmentCompatible_dual_map_periodLattice_eq
 curve's Abel–Jacobi value of the divisor `Σ τ ↦ c τ` upstairs is the segment functional
 `Σ c τ • per(I, τ)`, modulo a period. -/
 theorem abelJacobi_mapDomain_eq
-    (Φ : SH M H ≃ₗ[ℂ] FirstKind ℂ (XH M H))
+    (Φ : SH M H ≃ₗ[ℂ] FirstKind (XH M H))
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
       (ModularCurve.xHFunctionField M H))
     (hΦ : SegmentCompatible Φ D)

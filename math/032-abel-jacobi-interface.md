@@ -28,7 +28,8 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
    isomorphism `Pic⁰ ≅ V*/L` alone supplies neither the criterion nor the functoriality. The modular
    statement is the canonical uniformization with an operator refinement. So "which route" is a
    question about *where* that package is proved, not about which of many unrelated theorems is
-   wanted.
+   wanted. What that package is *not* is the only route to the universal half: the arithmetic clauses
+   also follow from the algebraic structure of `Pic⁰` alone, without any period (§6.6).
 3. **The modular form of the theorem does not imply the general one**, and cannot: one is about a curve,
    the other about all curves.
 4. **The trace lands, on the modular side, mostly on ported mathematics.** The interface's proof splits
@@ -48,8 +49,13 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
    identity is the change-of-variables adjunction — pull the form back along the map, sum over the fibres —
    and is new to the tree on both sides too. The converse is where the two developments part, and each
    rests on one existence theorem and one identity — a third-kind form, and, on the general side only,
-   **Riemann's bilinear relation**. So the analytic core of the subject is two statements, the third-kind
-   construction and the bilinear relation, not two developments.
+   **Riemann's bilinear relation**. Counted by kind rather than by side, the list is four items:
+   third-kind existence (algebraic on the general side — Riemann–Roch and the vanishing of the residue
+   sum; analytic on the modular side, where it is the multiplier construction); positivity of the period
+   pairing (analytic on both sides, and the same maximum-modulus argument); the bilinear relation
+   (analytic, general side only); and generation of the period lattice by loops (topological, general
+   side only). So the analytic core is *two* statements — positivity and the bilinear relation — plus
+   one that is analytic on one side and algebraic on the other, not two developments (§3.13).
 6. **The sharpest finding of the trace**: the modular side's *surjectivity* result (the segment periods
    span the dual) and the general side's *Jacobi inversion* use **the same proof pattern** — a period
    map is a local homeomorphism, and an additive subgroup of a finite-dimensional real vector space
@@ -62,6 +68,18 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
    port may instead re-prove their consumers at modular curves, and then the general half is never
    wanted — but that is a statement-by-statement rewrite of consumers, whose price is the modular
    instances of the same mathematics. Both routes are mathematically available.
+8. **The route question is a question about presentations, not about content.** The interface's
+   statements split by what they are statements *about*. `(U)` and `(M)` are statements about the
+   transcendental presentation `Pic⁰ ≅ V*/Λ`: `Λ` is the image of `H₁(X,ℤ)`, has no algebraic
+   definition, and the uniformization is not an algebraic theorem. `(T)`, `(D)`, `(F)`, `(C)` and the
+   pairing family are statements about `Pic⁰` as an algebraic group — a `g`-dimensional abelian variety
+   — and each has an algebraic proof that mentions no period: `#A[n] = n^{2 dim A}`, divisibility of an
+   abelian variety, the cotangent of `Pic⁰` being the dual of `H⁰(X,Ω¹)`, and the Weil pairing being
+   the reciprocity law of the residue symbol. `g = dim H⁰(X,Ω¹)` is Riemann–Roch. So the analytic
+   package is necessary for the *presentation* statements and avoidable for the *arithmetic* ones: what
+   the consumers read decides which is wanted, and the A/B question is exactly that. `(Ab)` is the one
+   clause outside the dichotomy: it *compares* the two descriptions, so it needs the analytic side
+   whichever presentation the arithmetic rows are read in. §6.6, §3.13.
 
 ## 1. The interface
 
@@ -143,7 +161,8 @@ divisible; **(F)** follows from **(T)**; **(C)** is that a `ℂ`-linear endomorp
 determined by its transpose, *plus* stability of `Λ` and the identity that a correspondence acts on
 `Pic⁰` by that `ℂ`-linear map (the change-of-variables identity of §5.4). So the interface is **one
 canonical uniformization and one identity about integrals**, stated at the curves where it is consumed,
-with a modular refinement where operators are needed.
+with a modular refinement where operators are needed. This is one route to the universal half; §6.6
+gives the other, and they do not meet.
 
 ### 1.5 What the segment must supply, and what it must not
 
@@ -390,7 +409,12 @@ holomorphic forms. Three facts.
   `⟨Ω(ω′), Ω(ω″)⟩ = 0` — and its real dimension is `2g`, half of `dim_ℝ ℂ^{2g}`, because
   `i⟨conj Ω(ω), Ω(ω)⟩` is nonzero for every nonzero holomorphic `ω` (of one sign, the sign being the
   orientation convention fixed with `⟨·,·⟩`; only nonvanishing is used). This makes `ω ↦ Ω(ω)`
-  injective. Hence `W^⊥ = W`, and every vector symplectically orthogonal to every period vector is
+  injective. **That nonvanishing is an analytic input in its own right**: it is the positivity of the
+  Hodge–Riemann form, i.e. the maximum modulus principle applied to the primitive of `Σ c_j b_j`
+  (§5.1(c)), and it is *not* a consequence of isotropy, of the existence of third-kind forms, or of
+  Riemann–Roch. Isotropy alone gives only `W ⊂ W^⊥`; positivity is what makes the inclusion an
+  equality, and it is the second of the two irreducible analytic inputs, the other being the bilinear
+  relation itself (§3.13). Hence `W^⊥ = W`, and every vector symplectically orthogonal to every period vector is
   itself a period vector.
 
 * **The lattice is the integral structure.** In the symplectic coordinates,
@@ -425,6 +449,61 @@ identification goes: they are not one theorem, and this is the one place where t
 different analysis for one conclusion.
 
 **3.12 The pairing.** As in §2.7. Vocabulary for the consumers, not for `(U)`.
+
+**3.13 The analytic input, exactly.** For a finite `S` and a base point `P₀ ∉ S`, a **frame** at
+`(P₀, S)` is `2g` loops `A_1 … A_g, B_1 … B_g` of `X`, all avoiding `S ∪ {P₀}`, such that
+
+ 1. every loop period of a holomorphic form is an integral combination of the `2g` frame periods;
+ 2. every loop avoiding `S` and every form holomorphic off `S` with at worst simple poles has its period
+    given by *the same* integral combination of the frame periods **plus** `2πi` times the residues of
+    the form in `S` — the integer coefficients being the same for all such forms;
+ 3. the frame's period vectors of holomorphic forms are isotropic (Riemann's first relation, §3.11);
+ 4. the bilinear relation of §3.11 holds at `P₀`, up to a period.
+
+These are the four clauses the converse consumes, and none is redundant.
+
+* Clauses 1 and 2 are what pass from the `2g` frame loops to an **arbitrary** loop; the normalization
+  of §3.11 controls frame periods only, and the last step of the converse quantifies over every loop
+  avoiding `supp D`. Clause 2 fails for a loop through a pole of the form — that is why the loops avoid
+  `S` — and its residue term is the topological residue theorem for that loop; the coefficients must be
+  independent of the form for the passage to an arbitrary third-kind form to be legitimate.
+* Clauses 3 and 4 are Riemann's two relations. 3 alone does not give `W^⊥ = W`; positivity is needed
+  (§3.11), and positivity is analytic. 4 is the only statement in the converse that compares the
+  analytic periods with the algebraic divisor.
+* Two facts of *logic* govern how the frame may be used, and both are mathematical.
+  **Coordinates come from generation, not from finite generation.** The integral coordinates of `AJ(D)`
+  follow from clause 1 by span induction along the definition of `Λ`; deriving them from a basis of a
+  finitely generated `Λ` is circular, because finite generation of `Λ` in this development is itself a
+  consequence of the converse. **The base point is part of the datum.** Clause 4 is stated at `P₀` and
+  the loops avoid it. The universal statement follows only through
+  `AJ_{P₀′}(D) − AJ_{P₀}(D) ∈ Λ` for `deg D = 0` — the integral's calculus plus degree zero — which is an
+  adapter, not a weakening of clause 4.
+
+The clauses divide by kind, and that division is what makes the route question a question about
+presentations rather than about mathematics. Clause 1 and 2 are **topological**: the period lattice is
+the image of `H₁(X,ℤ)` (§3.4), so generating it means generating the homology, and nothing about
+divisors — which is all Riemann–Roch sees — can generate cycles. Clause 3 is **algebraic in content but analytic as a statement about periods**:
+on a curve `Ω¹ ∧ Ω¹ = 0`, so isotropy is the shadow of a trivial algebraic identity, but the identity
+about `∫` still needs cycles. Clause 4 and positivity are **analytic**, both proved by analysis of the
+surface (a cut surface with Stokes, and a maximum modulus). The third-kind existence that clause 2
+presupposes is **algebraic** (Riemann–Roch, plus the vanishing of the residue sum). In particular
+Riemann–Roch reaches none of clauses 1–4: they are statements about the integral structure
+`H₁(X,ℤ) → V*`, while Riemann–Roch is a statement about the cohomology of divisors. The only algebraic
+road to them is the de Rham comparison together with Hodge theory, which needs the same positivity and
+is strictly heavier than the analysis of the cut surface.
+
+Written as a table, with the two sides of the subject side by side:
+
+| input | general curve | modular curve |
+|---|---|---|
+| third-kind existence | algebraic: Riemann–Roch, the residue sum being the only obstruction | analytic: the multiplier construction on `ℍ` |
+| positivity of the period pairing | analytic: maximum modulus | analytic: maximum modulus (the same argument) |
+| bilinear relation | analytic: Stokes on a cut surface | absent: the multiplier is killed by a cusp form's periods instead |
+| generation of `Λ` by loops | topological: a frame of loops | not wanted: the periods are segment integrals |
+
+The table is the mathematical content of "the two routes are not two developments": two rows are shared
+(one of them analytic with the same proof on both sides, one algebraic on one side and analytic on the
+other), and the two rows that are general-side-only are exactly the ones no algebraic argument reaches.
 
 **Excluded on purpose.** Charts as interface objects (they are how §5 proves things); the dissection
 (likewise, and only for constructing `ω_D`); the residue theorem as a statement about `Pic⁰`; the genus
@@ -610,6 +689,15 @@ is the one item of the modular side that is neither analytic nor bookkeeping. It
 meromorphic functions are `F`, with the order dictionary. *Ported* (the charted structure; the chart at a
 place is the one in which the reading of `f` has order `ord_v f`).
 
+This is a **theorem from the field datum, not a hypothesis of the interface**: over `ℂ` a separating
+transcendental generator gives the topology and, at every place, a chart in which the reading of `f` has
+order `ord_v f`, and with those charts the surface is compact and connected. The algebraic prerequisites
+of the converse are theorems from the same datum as well — the curve axioms (finite-dimensional residue
+fields, a rank-one module of differentials, principal divisors) over a perfect field, and with them a
+canonical divisor. So the interface assumes nothing beyond `F` being a one-variable function field over
+`ℂ`; in particular it carries no chart hypothesis, and the charted structure cannot be misused as an
+extra input.
+
 **(b) The integral.** The path integral as a primitive difference is *ported as a definition*, together
 with the Abel–Jacobi vector and divisor and the path-period lattice. Its *calculus* — additivity,
 independence of subdivision, "integral = sum of chart integrals" — is **not** ported, and is the first
@@ -793,6 +881,42 @@ it is the vocabulary: the inventory is taken over **curves**, and the only quest
 instance of the period datum proves `(U)` here". Everything else in the demand is the same clauses of
 §3.7.
 
+### 6.6 The two presentations of `Pic⁰`
+
+Two descriptions of `Pic⁰` are in play, and they are not two proofs of one theorem.
+
+* **Analytic**: `Pic⁰ ≅ V*/Λ`, with `V = H⁰(X,Ω¹)` and `Λ` the image of `H₁(X,ℤ)`. Transcendental — this
+  is the uniformization, `Λ` has no algebraic definition, and the identification is the exponential
+  sequence. `(U)` and `(M)` are statements in this description.
+* **Algebraic**: `Pic⁰` as the group of degree-zero divisor classes, the identity component of the
+  Picard group, a `g`-dimensional abelian variety, with cotangent space `H⁰(X,Ω¹)` by Serre duality and
+  the Weil pairing provided by the reciprocity law of the residue symbol. `(T)`, `(D)`, `(F)`, `(C)` and
+  the pairing family are statements in this description.
+
+Each of the second group has an algebraic proof that mentions no period. For an abelian variety `A` of
+dimension `g` over an algebraically closed field of characteristic `0`: `A[n] ≅ (ℤ/n)^{2g}`, giving
+`(T)`; `A` is divisible, giving `(D)`; `(F)` follows from `(T)`; and `(C)` is Lie algebra: the cotangent
+space of `Pic⁰` at the identity is `H⁰(X,Ω¹)`, a correspondence acts on `Pic⁰` by an endomorphism whose
+tangent map is its action on that space, and an endomorphism of a connected group whose tangent map
+vanishes is constant, hence zero. `g = dim V` is Riemann–Roch, hence algebraic. So the arithmetic interface does not
+need the analytic package, and the analytic package does not need the arithmetic: the two descriptions
+serve different rows, and the analytic one is a *presentation*, not a foundation.
+
+Three limits of that statement, so that it is not read as more than it says.
+
+* It does not make the analytic route avoidable for `(U)` and `(M)`: those are analytic statements. Their
+  content is §3.13's four clauses — the integrality of period coordinates, positivity, and the two
+  relations — together with the criterion `(Ab)` in both directions and surjectivity, since the
+  isomorphism `Pic⁰ ≅ V*/Λ` asserts exactly the criterion plus that the period map is onto. No algebraic
+  argument reproduces it, because `Λ` is not algebraically definable.
+* It does not make the algebraic route cheap. That `Pic⁰` is a `g`-dimensional abelian variety, with
+  its cotangent identified with `H⁰(Ω¹)`, its divisibility, its torsion and the Weil pairing, is a
+  substantial theory — Riemann–Roch plus reciprocity is its beginning, not its end. Neither route is a
+  shortcut for the other; they differ in kind, and both are deep.
+* It leaves `(Ab)` where it was. The criterion is about `AJ`, in both directions, so it needs the
+  analytic package whichever presentation the arithmetic rows are read in. `(Ab)` is the one place where
+  the two descriptions must be compared, and the comparison is §3.13 clause 4.
+
 ## 7. Checkable claims
 
 1. **The modular mouth uses no classical inversion.** Read its Hecke-input bundle and four stability
@@ -846,6 +970,10 @@ only its first branch is checked rather than inferred from a fan-in list); the a
 `(C₀)` argument in §§4.2 and 5.2, which is read from the two proofs' scripts and would be the one thing a
 different published argument could overturn; the ported/not-ported label on the real non-degeneracy of
 §4.1(c), which is read from the module that carries it rather than from a line-by-line comparison with the
-general side's maximum-modulus lemma; and the outside list of §1.5, whose first two items turn on reading
+general side's maximum-modulus lemma; the outside list of §1.5, whose first two items turn on reading
 "ported" as "proved in the named module" — which is what I checked — and whose third, the reduction mod
-`ℓ`, I did not read at all.
+`ℓ`, I did not read at all. And §6.6, whose assertion that the arithmetic clauses have proofs mentioning
+no period is a statement about a road this note does not walk: it presupposes the algebraic theory of
+`Pic⁰` as an abelian variety (cotangent, divisibility, torsion, Weil pairing from reciprocity). If that
+theory is taken as available, §6.6 is a theorem of the subject; if not, it is a claim about where the
+mathematics lies, and its cost is not measured here.

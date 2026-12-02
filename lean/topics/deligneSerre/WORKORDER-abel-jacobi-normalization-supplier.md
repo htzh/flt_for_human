@@ -16,7 +16,10 @@ and §3 is the level order the read puts them in.
 construction is recorded as B-specific. It is not exported into the route-neutral normalization API, and
 the shared consumer interface continues to know only the basis-free normalization statement.
 
-**Status: executed.** The order ran as 21 dispatched sets over the floor, the layer above it, the cell
+**Status: executed and closed.** The frame exists, its derived facts and the normalization theorem are
+proved, and the reserve interface is retargeted onto the field datum; the settled state is
+[TOPIC-abel-jacobi-normalization-supplier.md](TOPIC-abel-jacobi-normalization-supplier.md). The five
+layers, the order and the verification below are the record of the wave, not a plan. The order ran as 21 dispatched sets over the floor, the layer above it, the cell
 family and the dissection identities. All 43 rows are in the tree and the frontier for the top target reads
 **0 nodes / 0 lines**: `AlgebraicCurve.exists_loops_pathIntegral_reciprocity` (and its raw form) are proved
 with `#print axioms` = `[propext, Classical.choice, Quot.sound]`, and `spec/check_port.py --force` over the

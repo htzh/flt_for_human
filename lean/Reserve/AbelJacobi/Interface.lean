@@ -70,17 +70,14 @@ inductive Disposition
 /-! ## 1. The integral's calculus
 
 The path integral's linearity and the realization of period functionals by paths. The
-pin develops both on the dissected surface; the uniform vocabulary has only the three
-structural properties of `Uniformization.lean` (`pathIntegral_add`, `pathIntegral_smul`,
-`pathIntegral_trans`), each with the regularity hypothesis the choice-form definition forces.
+pin develops both on the dissected surface; the uniform vocabulary has the integral's
+calculus, proved from the field datum, with the regularity hypothesis the choice-form
+definition forces.
 -/
 
 section Calculus
 
-variable {F : Type*} [Field F] [Algebra ℂ F]
-  [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
+variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
 /-- `pathIntegral_finset_sum_smul` (619, 26 rows): linearity of the path integral over a
 finite sum. Iterated `pathIntegral_add` and `pathIntegral_smul`, *with the pin's two
@@ -93,8 +90,8 @@ theorem pin_pathIntegral_finset_sum_smul {ι : Type*} (s : Finset ι) (c : ι �
     (hprim : ∀ i ∈ s, ∃ g, IsPrimitiveAlong (u i) γ g) :
     pathIntegral (∑ i ∈ s, c i • u i) γ = ∑ i ∈ s, c i * pathIntegral (u i) γ := sorry
 
-/-- Disposition: `pathIntegral_add` and `pathIntegral_smul` of `Uniformization.lean`, iterated;
-proof owed. -/
+/-- Disposition: `pathIntegral_add` and `pathIntegral_smul` — both proved from the field
+datum, so only this finite-sum form is owed — iterated; proof owed. -/
 def pin_pathIntegral_finset_sum_smul_disposition : Disposition := .stated
 
 /-- `exists_path_forall_pathIntegral_eq_sum_mul` (563, 26 rows): the pin's step turning a
@@ -111,15 +108,12 @@ Three obligations, all statements about the period lattice and its finite genera
 
 section Lattice
 
-variable {F : Type*} [Field F] [Algebra ℂ F]
-  [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
+variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
 /-- `span_real_pathPeriodLattice_eq_top` (1,171, 26 rows): the loop periods span the dual
 over `ℝ`. The maximum-modulus argument; `Uniformization.lean`: `periodLattice_realSpan`. -/
 theorem pin_span_real_pathPeriodLattice_eq_top :
-    Submodule.span ℝ ((periodLattice F : Set (Module.Dual ℂ (FirstKind ℂ F)))) = ⊤ := sorry
+    Submodule.span ℝ ((periodLattice F : Set (Module.Dual ℂ (FirstKind F)))) = ⊤ := sorry
 
 /-- Disposition: `periodLattice_realSpan`; proof owed. -/
 def pin_span_real_pathPeriodLattice_eq_top_disposition : Disposition := .stated
@@ -128,10 +122,10 @@ def pin_span_real_pathPeriodLattice_eq_top_disposition : Disposition := .stated
 by at most `2 dim V` periods — the pin's `s.card ≤ 2 * n` with `n` the dimension. The
 coordinates of the pin's `Fin n → ℂ` are replaced by the basis-free lattice (`math/032` §3.9);
 the cardinality bound is kept, because it is what the row says. -/
-theorem pin_exists_finset_card_le_span_eq_pathPeriodLattice [FiniteDimensional ℂ (FirstKind ℂ F)] :
-    ∃ s : Finset (Module.Dual ℂ (FirstKind ℂ F)),
-      s.card ≤ 2 * Module.finrank ℂ (FirstKind ℂ F) ∧
-      periodLattice F = Submodule.span ℤ (s : Set (Module.Dual ℂ (FirstKind ℂ F))) := sorry
+theorem pin_exists_finset_card_le_span_eq_pathPeriodLattice [FiniteDimensional ℂ (FirstKind F)] :
+    ∃ s : Finset (Module.Dual ℂ (FirstKind F)),
+      s.card ≤ 2 * Module.finrank ℂ (FirstKind F) ∧
+      periodLattice F = Submodule.span ℤ (s : Set (Module.Dual ℂ (FirstKind F))) := sorry
 
 /-- Disposition: `periodLattice_free`, `periodLattice_finite` and `periodLattice_finrank` give a
 `ℤ`-basis of size `2g`, and the ported `finite_and_finrank_regularDifferentials_eq_genus` reads `2g` as
@@ -153,11 +147,7 @@ exponentiation. These are the obligations the consumers actually name.
 
 section Criterion
 
-variable {F : Type*} [Field F] [Algebra ℂ F]
-  [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
-  [HasCanonicalDivisor (K := ℂ) (F := F)]
+variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
 /-- `abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal` (245, 12 rows): forward Abel.
 `Uniformization.lean`: `abelJacobi_divisorOf_mem_periodLattice`. -/
@@ -204,7 +194,7 @@ def pin_isPrincipal_of_forall_pathIntegral_eq_two_pi_I_mul_disposition : Disposi
 Jacobi inversion in surjectivity form. The *same lemma* as the modular period-spanning
 statement, which the port has (`math/032` §4.4). -/
 theorem pin_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem (P₀ : Place ℂ F)
-    (u : Module.Dual ℂ (FirstKind ℂ F)) :
+    (u : Module.Dual ℂ (FirstKind F)) :
     ∃ D : Divisor ℂ F, Divisor.degree D = 0 ∧ abelJacobi P₀ D - u ∈ periodLattice F := sorry
 
 /-- Disposition: `exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`; proof owed
@@ -311,16 +301,13 @@ def pin_reciprocity_disposition : Disposition := .route
 
 section Mouth
 
-variable {F : Type*} [Field F] [Algebra ℂ F]
-  [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [CompactSpace (Place ℂ F)]
-  [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] [CurveData F] [HasCurveCharts F]
+variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
 /-- `exists_addEquiv_quotient_submodule_of_chartedSpace_complex` (159, 12 rows): from a
 Riemann-surface structure, `Pic⁰ ≅ V*/Λ`. `Uniformization.lean`:
 `nonempty_pic0_equiv_quotient_periodLattice`. -/
 theorem pin_exists_addEquiv_quotient_submodule_of_chartedSpace_complex :
-    Nonempty (Pic0 ℂ F ≃+ (Module.Dual ℂ (FirstKind ℂ F) ⧸ periodLattice F)) := sorry
+    Nonempty (Pic0 ℂ F ≃+ (Module.Dual ℂ (FirstKind F) ⧸ periodLattice F)) := sorry
 
 /-- Disposition: `(U)`; proof owed. -/
 def pin_exists_addEquiv_quotient_submodule_of_chartedSpace_complex_disposition :
@@ -371,7 +358,9 @@ section Faithfulness
 The hypotheses are the pin row's: `HasPrincipalDivisors` on the targets, `IsCurveOver` and a
 transcendental generator on `F`, with *no* surface structure — the complex twin derives it.
 `Uniformization.lean`: `(C)`, which is at an arbitrary closed field of characteristic `0` and
-so is stronger. -/
+so is stronger. The `⟨hfg⟩` in the conclusion is the pin's generator, read as the field datum
+`IsFunctionField ℂ F`, which is what the correspondence's action on first-kind differentials
+consumes. -/
 theorem pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_complex
     (F : Type*) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
     (hfg : ∃ x : F, Transcendental ℂ x ∧
@@ -379,7 +368,7 @@ theorem pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero
     {ι : Type*} {F' : ι → Type*} [∀ i, Field (F' i)] [∀ i, Algebra ℂ (F' i)]
     [∀ i, HasPrincipalDivisors ℂ (F' i)]
     (C : ∀ i, Correspondence ℂ F (F' i)) (p : FreeAlgebra ℤ ι)
-    (h : correspondenceActionFirstKind hfg C p = 0) : correspondenceActionPic0 C p = 0 := sorry
+    (h : correspondenceActionFirstKind ⟨hfg⟩ C p = 0) : correspondenceActionPic0 C p = 0 := sorry
 
 /-- Disposition: `(C)`, cotangent faithfulness; proof owed. -/
 def pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_complex_disposition :

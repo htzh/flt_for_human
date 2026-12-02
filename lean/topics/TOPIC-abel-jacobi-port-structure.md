@@ -1,8 +1,27 @@
 # Two uniformizations of one Jacobian — the port structure of the complex-analytic Jacobian layer
 
-**Status: the single view (2026-11-30).** This note states the current understanding once; revise it in
-place, do not append dated revisions. Every figure is the pin's (`anthropics/fermats-last-theorem@aa2d8b3`)
-read through `tools/deps` on the port's `mathlib v4.34.0` tree.
+**Status: the settled view (2026-12-04).** This note states the subject and the answer once; it replaces
+the earlier route debate. Every figure is the pin's (`anthropics/fermats-last-theorem@aa2d8b3`) read
+through `tools/deps` on the port's `mathlib v4.34.0` tree.
+
+**What has been settled since the first version of this note.**
+
+* The interface is one datum: `F` a one-variable function field over `ℂ`. The surface, its charts, the
+  order dictionary, the curve axioms and canonical divisors are all theorems from it, so the interface
+  assumes no topology and no chart reading.
+* The analytic side is *proved*: the integral's calculus, the period vocabulary, the frame of `2g` loops at
+  a base point, its derived facts, real nondegeneracy of the lattice, and the normalization theorem
+  (`AJ(D) ∈ Λ` gives a first-kind correction with periods in `2πiℤ`). The reserve rows this supplies are
+  one-line references.
+* **The route question is answered, and it is not a contest between A and B.** `(U)` and `(M)` are
+  statements about the transcendental presentation `Pic⁰ ≅ V*/Λ`; `(T)`, `(D)`, `(F)`, `(C)` and the
+  pairing family are statements about `Pic⁰` as a `g`-dimensional abelian variety, and have algebraic
+  proofs that mention no period. So the analytic package is needed for the presentation statements and for
+  `(Ab)`, which compares the two, and is not needed for the arithmetic. §6.6 of
+  [math/032](../../math/032-abel-jacobi-interface.md) is the mathematics; §6 below is the consequence for
+  the port.
+* What remains is the A-side: the modular mouth's analytic engine, GAGA, the correspondence identity, the
+  `XH` bridge, and the third-kind existence from Riemann–Roch. Nothing analytic is owed.
 
 ## 0. What the subject is
 
@@ -106,8 +125,8 @@ itself; §6 is the floor both halves stand on, and the one factoring worth build
 
 | # | one notion, two definitions | which one should live | what goes | what the bridge costs |
 |---|---|---|---|---|
-| 1 | **the path integral**: `periodAlongOf` (interval integral along the geodesic) vs `pathIntegral` (`if ∃ g, IsPrimitiveAlong ω γ g then g 1 − g 0 else 0`) | one general integral interface with a modular presentation; replacing B's integral wholesale is **not** settled | the pin's separate primitive/jump/cotree/Kirchhoff and residue developments only after a proved replacement | the pointwise derivative/segment dictionary; no global chart-change cocycle |
-| 2 | **the period lattice**: `periodLatticeOf Γ : Submodule ℤ (Dual ℂ (CuspForm Γ 2))` vs `pathPeriodLattice b : Submodule ℤ (Fin n → ℂ)` | the general basis-free `periodLattice` in `Reserve/AbelJacobi/Uniformization.lean`, with `periodMatrix` and `periodLatticeOf` as presentations | B's coordinate lattice as a second object | `CuspForm Γ 2 ≅ FirstKind` plus **segment compatibility of the maps**; lattice equality is a corollary, not the bridge |
+| 1 | **the path integral**: `periodAlongOf` (interval integral along the geodesic) vs `pathIntegral` (`if ∃ g, IsPrimitiveAlong ω γ g then g 1 − g 0 else 0`) | **settled**: the general integral is homed once, with the integral's calculus derived from it, and the modular one is a presentation of it | the pin's separate primitive/jump/cotree/Kirchhoff and residue developments only after a proved replacement | the pointwise derivative/segment dictionary; no global chart-change cocycle |
+| 2 | **the period lattice**: `periodLatticeOf Γ : Submodule ℤ (Dual ℂ (CuspForm Γ 2))` vs `pathPeriodLattice b : Submodule ℤ (Fin n → ℂ)` | **settled**: the basis-free `periodLattice` is homed once, and coordinate lattices are presentations of it (the port's coordinate presentation is proved equal to it) | the coordinate lattice as a second object | `CuspForm Γ 2 ≅ FirstKind` plus **segment compatibility of the maps**; lattice equality is a corollary, not the bridge |
 | 3 | **the reciprocity / H₁ generation family**: A's ≈4,025 (winding pairing, Petersson) vs B's ≈3,628 (loops, cycle decomposition) | a shared construction schema with its duality input as a parameter; the two inputs are **not one theorem** | no deletion of A's input is established | 2's map-level bridge, plus a proved relation between parabolic-functional duality and the bilinear relation |
 | 4 | **the genus**: the rank node (80) counts `2g` on the torus and against the algebraic cardinality | the `IsCurveOver`/RR route (17–28 lines per field) | the counting argument (81 + 144) and the coupling that keeps both routes alive | `dim S₂ = g` written once: one inequality from RR, the other from the differential side |
 
@@ -171,7 +190,8 @@ either half's subject: the `Place`/`Divisor`/`RiemannRoch`/`regularDifferentials
 prelude, and two `Complex` residue lemmas. The intersection's own top is 19 nodes, 10 of them already
 ported. Port those and *everything* the two halves have in common is in the port; between the floor and
 the endpoints the bodies are disjoint, and they meet again as *supplies* at exactly one node — the 859
-— which is where §2's two doors hang.
+— which is where §2's two doors hang. (Measured at planning time; the floor and the supplier have since
+been ported, so the figures are the planning measure. What survives is the section's second half.)
 
 One possible factoring across the route boundary is the analysis both halves hand-rolled:
 A's `dbar`/Stokes family on the modular fundamental domain (2,313 unported lines of its 9 `Complex.*`
@@ -191,54 +211,42 @@ foundations are exactly §1's three comparisons, so the foundation-level compari
 the statement-level one: the gap is the pin's writing order, which is why §3's standard has to be
 imposed rather than inherited.
 
-## 7. Port structures
+## 7. Where the subject stands
 
-| | scope | content | dispatches (≈1.5k) | buys | leaves |
-|---|---|---:|---:|---|---|
-| **P1** A-only + the two general lemmas the deletions need | A + support + the `Complex`/`Place` leaves A uses | ≈40k | ≈28 | the modular period lattice, the Tate identification, `finite_torsion_*`, the rational-Hecke independence | B: the general uniformization, the hub, Drinfeld |
-| **P2** full programme, one vocabulary | A + B | ≈61k after §4's deletions | ≈41 | both fillings of one field | nothing |
-| **P3** B-first | B only | ≈21k after §4's deletions | ≈14 | the Abel–Jacobi theorem for general curves, the hub, Drinfeld | A: the modular lattice and the Tate identification |
-| **P4** conditional spine | the two mouths as structures | ≈400 | 1 | the arithmetic layer now, axiom-free | the two proofs; a frozen spine to retire |
+The route alternatives of the first version of this note (A-only, both, B-first, a conditional spine) are
+retired: the subject was carried as an interface plus its analytic supplier, and both are in the tree.
 
-P1 is the choice while the D–S column is the consumer, and its contract is sharper than the dispatch
-count suggests: enter at the 653, the first column node it satisfies on its own is the 859, and the only
-B it then inherits is the analytic door (§2), not the hub. B follows on its own merits — the hub's
-fan-out, Drinfeld — and a port that builds one half and later the other must keep §3's standard in view:
-the second half is then the *general case* the first instantiates, with the bridge (§4 item 1, §6)
-written either way. **P4** is the interface contract, not a shortcut: the canonical mouths as named
-hypotheses, the arithmetic chain derived from them, worth a day only if the arithmetic layer wants to
-move before the subject does.
-
-**What P4 now looks like.** `Reserve/AbelJacobi/Uniformization.lean` states that shared interface and
-`Reserve/AbelJacobi/Interface.lean` records the 44 obligations with `stated`/`route` dispositions. Both
-are corrected, targeted-build-green **statement sketches**: every proof is `sorry`, no consumer row is
-proved, and no demand figure changes. P4's remaining work is to discharge those statements and the six
-consumer derivations, not to write another vocabulary module.
+* **The interface** is one datum and one construction: the field datum, the surface it determines, the
+  period vocabulary, the frame. It is basis-free, with no chart and no topological hypothesis.
+* **The analytic supplier** is ported and proved: the path integral's calculus, the frame from the pin's
+  reciprocity (cell dissection and Stokes), its derived facts, real nondegeneracy, the normalization.
+* **The arithmetic rows** are not routed through the period torus: they belong to `Pic⁰` as an abelian
+  variety, with Riemann–Roch supplying `g` and the reciprocity law supplying the Weil pairing. §6.
+* **The A-side** — the modular mouth and its operators — is what remains, and it is where the reserve's
+  `sorry`s are.
 
 ## 8. Module layout
 
 ```
-AlgebraicCurve/
-  AbelJacobi/            -- B2: the Abel-Jacobi divisor/vector, path periods, the period lattice
-    Basic.lean           --   defs: AbelJacobiDiv/Vec, pathPeriodLattice, the correspondence
-    Periods.lean         --   the path-integral period lemmas and the lattice's discreteness
-    Uniformization.lean  --   the canonical mouth; the wrapper has two proof premises
-  CellDissection/        -- B1: the existing phase-3 plan (RadialRegion landed under Reserve/)
-  Analysis/Complex/      -- B0: circleIntegral/dbar/residue supplements to mathlib
-ModularCurve/
-  Period/                -- A: periodAlongOf, periodLatticeOf, isParabolicHom, the multiplier lemmas
-    Basic.lean           --   the definitions (pin Def_ModularCurve_PeriodOf.lean)
-    PlaceDictionary.lean --   ComplexPlaceDictionary{,Of}
-    Assembly.lean        --   the Hecke-equivariant Pic0 ≃ … ⧸ periodLatticeOf  (A's mouth)
+AlgebraicCurve/AbelJacobi/
+  Surface.lean            -- the field datum; the surface and its instances; the integral's calculus;
+                          --   the period vocabulary (first-kind forms, period functionals, lattice,
+                          --   Abel-Jacobi map, third-kind forms)
+  PeriodLatticeReal.lean  -- a basis of the first-kind space; the coordinate presentation of the lattice;
+                          --   real nondegeneracy in basis-free form
+  Frame.lean              -- the frame; lattice coordinates from first-kind generation
+  FrameExistence.lean     -- the frame exists (from the ported reciprocity); spanning of the dual;
+                          --   injectivity of the period map
+  Normalization.lean      -- the normalization theorem
+CellDissection/ Genus/ Place/ Canonical/ ResidueTheorem/ RiemannRoch/ Pic0/ WeilExchange/
+                          -- the ported algebraic and topological layers the above rests on
 Reserve/AbelJacobi/
-  Uniformization.lean    -- P4: canonical interface, including stability and SegmentCompatible
-  Interface.lean         -- the 44-obligation ledger (all proofs still sorry)
+  Uniformization.lean     -- the interface's rows (A-side obligations)
+  Interface.lean          -- the pin-row ledger with dispositions
+  Normalization.lean      -- the base-point-change adapter
 ```
 
-Homing: B0's `Complex.*` lemmas are mathlib-adjacent general analysis and belong in `Complex/` as
-supplements, not inside `AlgebraicCurve/`; the period lattice is a *definition* of the modular curve's
-Jacobian and belongs with `Period/`; the landed `RadialRegion` modules stay under `Reserve/`
-([algebraicCurve/TOPIC-cell-dissection.md](algebraicCurve/TOPIC-cell-dissection.md)).
+The reserve imports the port, never the reverse.
 
 ## 9. Mathlib
 
@@ -263,7 +271,8 @@ them and must not add them back.
    `ChartedSpace` on function spaces; the pin's `attribute [-instance]` lists are proof-engineering. A
    port that keeps them is unmaintainable; one that drops them may face unification blow-ups. The low
    heartbeat cap is the detector.
-2. **`exists_pairedCellFamily` is a 4,730-line silo** with one consumer chain. Port B1 only behind it.
+2. **`exists_pairedCellFamily` was a 4,730-line silo** with one consumer chain; the supplier was ported
+behind it and the chain is closed.
 3. **A's mouth has a narrow signature and a wide proof base.** The arithmetic model has five proof
    premises; the `ℂ` assembly has `hinC` plus four stability hypotheses. Neither the old “15 premises”
    shorthand nor a dispatch count is the interface.
@@ -277,7 +286,7 @@ Each **ported** module carries its own `spec-pin:` wire to the pin's `S_` file (
 wrapper where the node's statement is the wrapper's); `check_port` at `0 mismatch / 0 missing`; one
 `spec/` consumer zone per mouth; `#print axioms` clean on both mouths and on the spine. The two reserve
 interface modules deliberately carry no `spec-pin:` wire and all their proofs are `sorry`, so their
-successful targeted builds are elaboration checks, not port-completion or axiom-freeness evidence.
+successful targeted builds are elaboration checks, not axiom-freeness evidence.
 
 **Price with both instruments.** `frontier` prices the demand and does **not** dedup — a general form
 and its instance are two nodes. `tools/deps/port_advise.py` is the dedup instrument: read its three
@@ -286,18 +295,16 @@ hand, because it normalises instance arguments and so cannot see an added typecl
 `--ds` is **not** a scoping instrument: the prune's `abelJacobi` pattern cuts A's own dictionary too
 (§2), so a wave's price is taken on the plain reading.
 
-## 12. First moves
+## 12. What remains
 
-1. **The corrected interface is already stated.** Use `Reserve/AbelJacobi/Uniformization.lean` and its
-   ledger; do not create a second P4 vocabulary.
-2. **The rank/freeness premise** (the 80-line node and the 267-line basis theorem) before A's injectivity
-   silo; the basic `ComplexPlaceDictionaryOf` and `pt_smul_of_mem` layer is ported, but the
-   differential/segment compatibility bridge is still owed.
-3. **B's definition layer** when its turn comes; do not open `CellDissection/` before
-   `exists_pairedCellFamily`'s chain is scheduled. The generic chart construction is already at
-   `AlgebraicCurve/Place/ChartedSpace.lean`.
-4. **Prove P4 on request** from the arithmetic side: its statements and ledger exist, its proofs and six
-   consumer derivations do not.
+1. **The A-side analytic engine.** The modular converse uses the third-kind construction on `ℍ`, multiplier
+   killing through parabolic-functional duality, and GAGA. Every reserve row of that engine is `sorry`.
+2. **The correspondence identity at divisor level** and the `XH` bridge: the cusp-form ↔ first-kind
+   identification at the modular curve, the one item belonging to neither half.
+3. **The third-kind existence from Riemann–Roch** — the algebraic half of the analytic input, which is what
+   makes the normalization theorem's hypothesis satisfiable.
+4. **Nothing analytic.** The interface, the surface, the calculus, the frame and the normalization are
+   proved; further work on them is maintenance, not mathematics.
 
 ## 13. Links
 

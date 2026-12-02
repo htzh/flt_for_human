@@ -1,8 +1,15 @@
 # The translation layer — what a merged A–B theory has to identify
 
-Scoping note, 2026-10-26. Parent: [../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md)
-(§1 the two uniformizations, §5 the two Abel fillings, §12 the current first moves). Pin
+Scoping note, 2026-10-26; **status updated 2026-12-04**. Parent:
+[../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) (§1, §5, §12). Pin
 `anthropics/fermats-last-theorem@aa2d8b3`.
+
+The canonical schema this note priced now exists as the port's Abel–Jacobi interface: one field datum, the
+surface constructed from it, the integral's calculus, the frame and the normalization. Of the seven
+identifications below, the cusp-form ↔ first-kind differential dictionary at the modular curve and the
+operator clauses are still owed; the route question itself is settled — the arithmetic rows do not need
+the analytic package, and the presentation statements do — so what this note contributes now is the
+dictionary, not the route.
 
 **Why this note.** The subject's goal is one canonical uniformization. Parent §3 says the way to get there is
 simplicity — one definition per object. But the two halves do not share their *objects*: A's are cusp
