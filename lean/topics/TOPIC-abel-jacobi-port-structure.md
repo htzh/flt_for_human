@@ -304,7 +304,11 @@ hand, because it normalises instance arguments and so cannot see an added typecl
 3. **The third-kind existence from Riemann–Roch** — the algebraic half of the analytic input, which is what
    makes the normalization theorem's hypothesis satisfiable.
 4. **Nothing analytic.** The interface, the surface, the calculus, the frame and the normalization are
-   proved; further work on them is maintenance, not mathematics.
+   proved; further work on them is maintenance, not mathematics. Two proved-but-unused pieces and one
+   deferred refactor are recorded in
+   [deligneSerre/TOPIC-abel-jacobi-normalization-supplier.md](deligneSerre/TOPIC-abel-jacobi-normalization-supplier.md)
+   §6: the base-point adapter, which stays in `Reserve` as real mathematics the project does not use, and
+   the transverse period map, whose promotion into the frame modules waits for a consumer.
 
 ## 13. Links
 

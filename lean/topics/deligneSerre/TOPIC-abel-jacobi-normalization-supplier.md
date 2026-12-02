@@ -115,3 +115,43 @@ a deleted duplicate. What survives in the reserve as `sorry` is the A-side list.
   interface may assume one.
 * **The arithmetic does not need the frame.** Routing the torsion or pairing rows through the period torus
   spends analysis the algebraic theory does not need.
+
+## 6. Two deferred choices, and one decision taken
+
+Two pieces of the delivery are *proved mathematics that the project does not use*. They are recorded
+here so that neither is promoted or deleted by reflex.
+
+**Decision: the base-point adapter stays in `Reserve`.** `Reserve/AbelJacobi/Normalization.lean` now
+holds one theorem, `abelJacobi_sub_basepoint`: for a divisor of degree zero, moving the base point moves
+the Abel–Jacobi functional by a period. It is real mathematics — it is exactly what the fixed-basepoint
+bilinear relation needs to become a universal statement — and nothing in the tree calls it, since the
+frame is fixed at `P₀` and the normalization theorem is stated there. That is what `Reserve` is for:
+the repository's own rule is that *deferred API which has been ported and verified lives in `Reserve/`,
+not in the carry-forward register*. So it stays, and a later pass that wants the universal-basepoint
+frame takes it from there rather than re-deriving it; it is **not** to be promoted into the port
+without a consumer, and not deleted as "unused", because the proof is the only one of that statement.
+
+**Deferred refactor: the transverse period map.** The Lagrangian step of the normalization —
+the period map `Φ : H⁰(Ω¹) → ℂ^{2g}`, its transpose `Φᵀ : ℂ^{2g} → H⁰(Ω¹)*`, and
+`range Φ = ker Φᵀ` — is proved inside `AbelJacobi/Normalization.lean`, where it is `private` and
+occupies roughly the block from `vecPair` to the end of `exists_firstKind_of_vecPair_eq_zero`
+(≈350 lines including its coordinate scaffolding). It is not a normalization fact: it uses only the
+frame's `isotropic` field, `span_dual` and the frame's index, and its two halves are exactly the two
+theorems the frame layer already exports (`span_dual` is the transpose being onto,
+`periodMap_injective` is `Φ` being injective).
+
+Promoting it would mean: a light module between `Frame` and `FrameExistence` — `Frame` and
+`PeriodLatticeReal` are all it needs, and it must not import `Reciprocity`, so that the frame's linear
+algebra is usable without the cell dissection — carrying `Φ`, `Φᵀ`, `range Φ = ker Φᵀ`, the corollary
+"a coordinate vector orthogonal to every period vector is a period vector", and (moved there from
+`FrameExistence`) `span_dual` and `periodMap_injective` as its two halves. Two design points would have
+to be settled first: the *public shape*, since `⊆` is isotropy and `⊇` is the Lagrangian property, so
+the coordinate statement may want a functional companion stated through `symplecticPair`; and the *sign
+convention*, since the frame's isotropy field and the coordinate pairing currently differ by a sign and
+the bridge should be public and single.
+
+**Trigger.** Not scheduled. It is either taken when a real consumer appears — the reserve's interface
+wanting to state Riemann's relations without importing the frame's existence proof; the A-side modular
+analogue ("the segment periods span the dual") wanting the shared linear-algebra form; any second
+consumer of the Lagrangian step — or left where it is, since the normalization is proved either way. It
+is a refactor for clarity, not owed mathematics.
