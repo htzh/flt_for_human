@@ -20,13 +20,14 @@ statement, **no translations inside A–J**.
 1. **The outbound interface is 8 pin rows / 2,691 lines.** Six demand rows cite the A–J side, and those
    eight rows are *all* their unported direct premises: there is no other premise at the interface
    (§1). "A–J side alone" is therefore exact, not an approximation.
-2. **Behind those 8 rows sit 131 unported pin nodes / 50,204 lines** (§2) — 34,234 on the modular
-   (A) side, 14,680 on the curve (B) side, 1,290 of other subjects' drag. This is the eight rows' own
-   closure — the D–S-scoped bound: nothing outside it closes D–S, and the part inside it that is another
-   subject's is named and priced in §6 rather than silently included. Of the 131, **55 rows / 16,858
-   lines are leaves** — every premise ported, only the local proof missing.
-3. **The deliverable's own shape is 29 statement rows / 9,028 pin lines**, in eight packages (§4); the
-   reserve's 45 `sorry` rows restate them in one vocabulary, of which 41 are on the D–S path (§3).
+2. **The A side is not owed at all.** The port already supplies the analytic content up to the Riemann
+   frame — `exists_riemannFrameData` and the normalization — and with one vocabulary `(C₀)`, `(C₁)`,
+   `(C₃)` at `X_H` are the *general* three read through the differential dictionary, `IsFunctionField ℂ
+   (XH M H)` being the consumer's hypothesis. So A's own construction — the third-kind form on `ℍ`, the
+   multiplier and its killing, `dbar`/Petersson, GAGA — is not needed (§6.3), and the pin's 131 nodes /
+   50,204 lines is the price of the pin's two routes, not a projection (§2.1).
+3. **The deliverable is 23 statement rows / 6,465 pin lines in seven packages** (§4); the reserve's 45
+   `sorry` rows restate them in one vocabulary, of which 37 are on the D–S path (§3).
 4. **Closing the A–J side brings every one of the six consumers to `needed 1`** — its own local proof,
    measured with the A–J closure supplied (§1). Two further demand rows (302, 653) sit above the 817 and
    are delivered with it.
@@ -35,7 +36,8 @@ statement, **no translations inside A–J**.
 
 **And the identity that makes figure 1 a scoping statement rather than an anecdote (§1.1).** The head's
 demand reads **185 nodes / 82,737 lines** unpruned and **58 / 32,895** under `frontier.py --ds`; the
-difference is **127 nodes / 49,842 lines**, which is, row for row, what these eight rows need (§2). So the
+difference is **127 nodes / 49,842 lines**, which is, row for row, the eight rows' closure inside the cone
+(§2.1). So the
 58-row "demand" of [TOPIC-remainder-top-down.md](TOPIC-remainder-top-down.md) is the D–S remainder *given*
 this subject — it is the right object to deliver against, and it is not the cone's remainder — and this
 order is the price of making that assumption good.
@@ -44,7 +46,7 @@ order is the price of making that assumption good.
 
 The consumers are the six demand rows that cite the A–J side from *outside* it. In the unpruned read 27
 demand rows cite the pruned set directly: 21 of those are A–J rows themselves (the reserve's own
-statements — the chain AJ-1 → AJ-2 → AJ-3, the ℍ engine's steps citing each other), and the pruned read
+statements — the chain AJ-1 → AJ-2 → AJ-3, the reserve's own §6 rows citing each other), and the pruned read
 shows exactly the six external ones. That is the sense in which the note's 58-row list is "the demand
 *given* this subject" (§1.1). The six, measured on the ported tree with `frontier`'s frontier `F`:
 
@@ -62,9 +64,9 @@ Every premise not listed is ported. The eight rows, with the reserve row that ow
 
 | pin row | lines | reserve row | consumers | package |
 |---|---:|---|---|---|
-| `ModularCurve.ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal` | 313 | `abelJacobi_mem_periodLatticeOf_of_isPrincipal` (C₀) at `X_H` | 817 | AJ-6 |
-| `…isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH` | 133 | `isPrincipal_of_periodAlongOf_mem_periodLatticeOf` (C₁) at `X_H` | 817 | AJ-6 |
-| `…exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf` | 684 | `abelJacobi_mapDomain_eq` + `abelJacobi_correspondence` | 817 | AJ-8 |
+| `ModularCurve.ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal` | 313 | `abelJacobi_mem_periodLatticeOf_of_isPrincipal` (C₀) at `X_H` | 817 | AJ-5 |
+| `…isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH` | 133 | `isPrincipal_of_periodAlongOf_mem_periodLatticeOf` (C₁) at `X_H` | 817 | AJ-5 |
+| `…exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf` | 684 | `abelJacobi_mapDomain_eq` (the bridge) + `abelJacobi_correspondence` | 817 | AJ-7 (with AJ-4) |
 | `AlgebraicCurve.Pic0.abelJacobiCard_genus` | 113 | `abelJacobiCard_of_uniformization` (T) | 327, 283 | AJ-3 |
 | `…natCard_torsion_prime_eq_pow_genus_complex` | 61 | `natCard_torsion_prime_of_uniformization` | 95 | AJ-3 |
 | `AlgebraicCurve.exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice` | 871 | `exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice` (C₃) | 126 | AJ-1 |
@@ -119,7 +121,7 @@ mouth 33, its `chartedSpace` twin 159, the faithfulness twin 323, the prime tors
   "avoided R" — and only **44 / 30,570** of it lies inside the head's cone (`ds_prunable.py` run bare
   prints exactly that pair). Rows of this subject whose names do not match (the ℍ engine's
   `slashInvariant`/`meromorphic`/`cuspForm_mul_exp` rows, the `ComplexPlaceDictionaryOf` rows, the two
-  mouths) are *not* in `R`; they leave the demand only because they sit below a match. Of the 44 in the
+  mouths — all of them rows this order does not write, §6.3) are *not* in `R`; they leave the demand only because they sit below a match. Of the 44 in the
   cone, 16 are ported and **28 are not**.
 * **The note's "avoided `R` reads 0 / 0" does not reproduce.**
   [TOPIC-remainder-top-down.md](TOPIC-remainder-top-down.md) §0 and its §9 step 0 quote 0 / 0; that is
@@ -134,43 +136,76 @@ mouth 33, its `chartedSpace` twin 159, the faithfulness twin 323, the prime tors
 some of them cite are proved; the reserve's remaining rows are the A-side analytic engine, not the
 interface". The second clause is what this read contradicts: the three rows 817 cites *are* interface rows
 of the reserve — they are §6 of `Uniformization.lean`, not the engine — they are unported, and they are
-817's only unported premises. The engine (AJ-5) sits behind them, in place of nothing. The first clause is
-true of the *analytic supplier* — the calculus, the frame, the reciprocity and the normalization — which is
-what the previous session delivered.
+817's only unported premises. What sits behind them is the general criterion (AJ-1) plus the bridge
+(AJ-7) — not A's engine, which this order does not need at all (§6.3). The first clause is true of the
+*analytic supplier* — the calculus, the frame, the reciprocity and the normalization — which is what the
+previous session delivered.
 
-## 2. What closing the interface costs
+## 2. What the eight rows cost — and why the pin's price is not this order's bill
 
-The price of the eight rows is their unported closure, and nothing outside it closes D–S. Inside it,
-three subjects are not this order's to write — the order dictionary, the `q`-expansion column and the
-foreign drag (§6) — so the closure is the bound and §6 is the subtraction:
+### 2.1 Three figures, three different things
 
-| side | nodes | lines |
-|---|---:|---:|
-| modular (A): `ModularCurve`/`UpperHalfPlane`/`ModularForm`/`CohCarrier` | 85 | 34,234 |
-| curve (B): `AlgebraicCurve`/`Manifold`/`Complex`/`Submodule` | 38 | 14,680 |
-| foreign drag: `FLT`/`PeriodPair`/`HeckeEis`/`Polynomial` | 8 | 1,290 |
-| **total** | **131** | **50,204** |
+| figure | value | what it is |
+|---|---:|---|
+| the statements | **8 rows / 2,691 lines** | the interface, fixed by the pin (§1) |
+| the reserve's restatements | 23 rows / 6,465 lines | the same mathematics in one vocabulary (§4) |
+| the pin's **proof** price | 131 nodes / **50,204 lines** | the eight rows' unported closure: what the pin spent proving them |
 
-Two corrections sit inside these numbers, both measured. The first cut read 135 / 52,080 against a 33-row
-set; the three rows removed are `817` and `302` (the clients, delivered by AJ-7, not premises of the
-eight) and `ModularCurve.finite_torsion_jOne` (80), which **no demand row reaches** (§6.2). The fourth
-row removed is the B-side normalization 677, which is **charged but delivered**: the port's
-`AbelJacobi.exists_regular_sub_period_mem_two_pi_I_mul` is that statement and is what the reserve's row
-already cites (§2.1).
+The third figure is measured, correct, and **not a projection of this order**. It is the price of the pin's
+two *routes*, and the routes are the thing [math/032-abel-jacobi-interface.md](../../math/032-abel-jacobi-interface.md)
+rules out. §1.5 of that note is explicit about what the interface must **not** supply — "charts,
+dissections, residue theorems, fundamental domains, Poincaré series, theta functions, polarizations" — and
+§4.6 lists what the modular side owes *on its own route* — seven items: the third-kind form on `ℍ`, its
+exponentiation and multiplier, the multiplier-killing cusp form, GAGA, forward Abel at `Γ_H`, the
+differential dictionary, and the divisor-level correspondence with the assembly — against a base the port
+already holds (the integral, the lattice, the surjectivity lemma, and the correspondence identity in its
+period-map form).
 
-By subject (indicative — the buckets are a keyword rule, §10, not a decision):
+Items 1–4 of that list are exactly A's construction, and under one vocabulary **none of them is needed**
+(§6.3): the general criterion at `X_H` is the general criterion at an arbitrary curve, read through the
+dictionary, and `IsFunctionField ℂ (XH M H)` is the consumer's hypothesis. So the modular side's remaining
+*own* work is items 5–7 — one transport (AJ-5), the bridge (AJ-7), and one identity with its assembly
+(AJ-6) — which is why this order is seven packages and 6,465 statement lines rather than A's body.
 
-| bucket | nodes | lines | who owns it |
+So the eight rows' 50,204 charges the pin's *machinery for reaching* those statements: the `abelFibreSum`
+route, the Petersson multiplier route, the `meromorphicOrderAt` route, the order dictionary, and 2,277
+lines of the `q`-expansion column that is another subject's entirely.
+
+**This was the retired projection, and it should stay retired.** The previous version of
+[TOPIC-remainder-top-down.md](TOPIC-remainder-top-down.md) §3.1 priced A at "≈57k / 127 nodes" and laid out
+four roads, **P1 A-only ≈40k**, P2 A+B ≈74k, P3 B-first ≈31k
+(recoverable: `git show 6e1a33b:lean/topics/deligneSerre/TOPIC-remainder-top-down.md`, its §3.1). The
+2026-12-04 rewrite retired that table because the route question was settled — and the settled answer is
+that A's body is *not* to be re-ported. A work order that quotes 50,204 (or 34,234 for the A side) as "the
+work" revives exactly P1, and that is the scope error this section exists to avoid.
+
+What the pin's 50,204 decomposes into, by provenance rather than by keyword:
+
+| part | nodes | lines | disposition |
 |---|---:|---:|---|
-| period / Abel–Jacobi: the statements, their fibre arguments, the criterion | 54 | 25,687 | this order |
-| H¹ analysis on the fundamental domain: dbar, Petersson, winding pairing, edge integrals | 8 | 4,206 | this order (A side) |
-| the order dictionary (`ComplexPlaceDictionaryOf.*`, `Place.*` order rows) | 34 | 13,710 | **decision D1** (§9) |
-| the `q`-expansion column | 11 | 2,277 | the `jq`/q-expansion subject |
-| `Pic⁰` algebra (torsion counts, divisibility, faithfulness) | 7 | 860 | this order (AJ-3, AJ-4) |
-| other (Hecke cocycles, `PeriodPair`, a `Polynomial` root identity, and B's surface lemmas) | 18 | 4,141 | carried, see §6 |
+| the reserve's statement rows this order writes (23) | 23 | 6,465 | write these; the eight are 2,691 of it |
+| the four rows A's route needed (`ℍ` third-kind, multiplier, multiplier-killing, GAGA) | 4 | 2,563 | **not owed** — §6.3 |
+| the ledger's `route` rows (fibre local constancy, the ball-local correspondence, the Petersson/`abelFibreSum` multiplier steps) | 10 | 6,685 | **replaced, not transcribed** — §7.2 |
+| support: the pin's other premises | 94 | 34,491 | the analysis and algebra the pin's proofs use. Part of it any proof needs (the fibre argument, the exponentiation, the third-kind existence), part is the pin's way; §4.6's item list separates them, and AJ-1 is the only package where new mathematics sits |
 
-The set is closed by construction: it is the eight rows' closure, so no row of the reserve that they do not
-read is charged, and no row they do read is omitted. The one row that would be tempting to add — `142`,
+Of the 131 nodes, **55 rows / 16,858 lines are leaves** — every premise ported, only the local proof
+missing. Those are not a body; they are the tail `frontier` reports once a route is decided.
+
+Two side figures, quoted only as *the pin's* split and never as a projection: 85 nodes / 34,234 in the
+modular namespace and 38 / 14,680 in the curve namespace (plus 8 / 1,290 of foreign drag). The curve half
+is genuinely owed (§5.5 of math/032 is six items, all the interface's own mathematics). **The modular
+half is not owed at all**, and not merely at a lower price: A's construction is redundant under one
+vocabulary (§6.3), so its 34,234 is the price of a route this order does not take, and its statements
+(`313`, `133`) are two-line transports of the general criterion through the bridge (AJ-5).
+
+Three corrections inside the 131, all measured. The first cut read 135 / 52,080: the three rows removed are
+`817` and `302` (the clients, delivered by AJ-7, not premises of the eight) and
+`ModularCurve.finite_torsion_jOne` (80), which **no demand row reaches** (§6.2). The fourth is the B-side
+normalization 677, **charged but delivered** — the port's
+`AbelJacobi.exists_regular_sub_period_mem_two_pi_I_mul` is that statement and is what the reserve's row
+already cites.
+
+The one row that would be tempting to add — `142`,
 the `X_H` torsion **count** — is excluded for a measured reason: its pin proof routes through
 `AlgebraicGeometry.RiemannForm`/`TwoChartCech`/`GoodReductionJacobian` and drags **527 nodes / 126,007
 lines** of another subject. The pin's own proof of that count is therefore not the interface's route, which
@@ -196,7 +231,7 @@ Three caveats, all load-bearing.
   (1,039 lines) are rows whose names do not match the prune's patterns (281, 235, 267, 126, 130), so they
   are charged to the demand as well as to this order.
 
-### 2.1 What `frontier` no longer demands — route B, and why the silence is real
+### 2.2 What `frontier` no longer demands — route B, and why the silence is real
 
 Route B's body was, at planning time, **≈44k unported / 61 nodes** — the figure is still in
 [../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) §1 (line 37), and §5
@@ -239,7 +274,7 @@ The supplier is proved (no `sorry` in any of these modules):
 |---|---:|---|
 | `AlgebraicCurve/AbelJacobi/{Surface,PathPrimitive,PathIntegralCalculus,PrimitiveAlong,Periods}` | 2,109 | the field datum, the surface instances, the integral's calculus, first-kind forms, the period vocabulary, `abelJacobi` |
 | `AlgebraicCurve/AbelJacobi/{Reciprocity,ReciprocityRaw}` | 2,018 | the frame exists (the pin's cell dissection and Stokes) |
-| `AlgebraicCurve/AbelJacobi/{Frame,FrameExistence,PeriodLatticeReal,PeriodLatticeSpan}` | 1,269 | the frame, `span_dual`, injectivity of the period map, the real spanning (`periodLattice_realSpan`), lattice coordinates |
+| `AlgebraicCurve/AbelJacobi/{Frame,FrameExistence,PeriodLatticeReal,PeriodLatticeSpan}` | 1,269 | **`exists_riemannFrameData`** — the frame's existence from the ported reciprocity (first-kind generation, third-kind generation with the `2πi` correction, isotropy, the bilinear relation at `P₀`) — plus `span_dual`, injectivity of the period map, the real spanning (`periodLattice_realSpan`), lattice coordinates |
 | `AlgebraicCurve/AbelJacobi/Normalization` | 546 | the normalization `AJ(D) ∈ Λ ⟹` a first-kind correction with periods in `2πiℤ` |
 | `ModularCurve/Period/*` (13 modules) | 6,369 | `periodAlongOf`, `periodOf`, `periodLatticeOf`, the parabolic (period) functionals and their basis, the lattice's spanning/rank/boundary, Hecke stability, the period map's Hecke action |
 | `ModularCurve/ComplexPlaceDictionary{,Of,Point,Action}` | 2,136 | the order dictionary's interface (`pt`, `ramification`, `realizeOf`, the order law) |
@@ -250,18 +285,34 @@ Four reserve rows are already proved and need no work: `periodLattice_realSpan` 
 `exists_regular_sub_period_mem_two_pi_I_mul` (one reference), `Correspondence.mem_firstKind`, and
 `divisorOf_apply`. One more is a derivation off ported material:
 `exists_periodAlongOf_sub_mem_periodLatticeOf` (the ported
-`ModularCurve.addSubgroupClosure_range_periodAlongOf_eq_top`). So of the reserve's 45 `sorry` rows, **40
-are to be proved in the eight packages** (§4), **one** is that derivation, **one** is carried (the
-Weil-pairing consumer, §6.1), and **three** are not on the D–S path at all (§6.2).
+`ModularCurve.addSubgroupClosure_range_periodAlongOf_eq_top`). So of the reserve's 45 `sorry` rows, **36
+are to be proved in the seven packages** (§4), **one** is that derivation, **four** are the rows A's
+redundant route needed (§6.3), **one** is carried (the Weil-pairing consumer, §6.1), and **three** are not
+on the D–S path at all (§6.2).
 `Reserve/AbelJacobi/Normalization.lean` (the base-point adapter) is not owed and stays where it is.
 
 ## 4. The packages
 
-Eight packages, one per mathematical unit. "Statements" is the sum of the pin `S_` files of the rows
-listed; "body" is the part of the 50,881 behind them. Homes are proposals under the import-direction
-rule ([TOPIC-scoping-a-ds-set.md](TOPIC-scoping-a-ds-set.md) §4): a home must sit above every module
-holding a premise of the row, and a new module must carry its own `spec-pin:` wire or be a reserve
-module.
+Seven packages, one per item of [math/032](../../math/032-abel-jacobi-interface.md), and only seven: the
+analytic content is on the **curve** side and the port already supplies it up to the Riemann frame. That
+is the decisive scoping fact of this order:
+
+* the port proves the frame's existence from the ported reciprocity — `exists_riemannFrameData`
+  (`AlgebraicCurve/AbelJacobi/FrameExistence.lean`), with first-kind generation, third-kind generation,
+  isotropy and the bilinear relation at `P₀` up to a period — and the normalization theorem from it;
+* so what remains of the criterion's analysis is **one existence theorem** (a third-kind form for a
+  divisor of degree zero, from Riemann–Roch) and **one local calculus** (exponentiation), plus the two
+  cheap arguments (the fibre argument for forward Abel, the inversion argument for surjectivity);
+* the modular side contributes **no construction at all**: with one vocabulary, `(C₀)`, `(C₁)` and `(C₃)`
+  at `X_H` are `(C₀)`, `(C₁)`, `(C₃)` read through the differential dictionary, and `IsFunctionField ℂ (XH M H)`
+  is a hypothesis the consumer supplies (the reserve's §7 section variable). A's own route — the
+  third-kind form on `ℍ`, the multiplier and its killing, `dbar`/Petersson, GAGA — is **not needed**
+  (§6.3), which is what makes this order 23 statements instead of A's body.
+
+Each table gives the reserve rows (the statements), the pin statement silos (the only quotable price), and
+the item. Homes are proposals under the import-direction rule
+([TOPIC-scoping-a-ds-set.md](TOPIC-scoping-a-ds-set.md) §4): a home must sit above every module holding a
+premise of the row, and a new module must carry its own `spec-pin:` wire or be a reserve module.
 
 ### AJ-1 — the criterion on a curve: (C₀), (C₁), (C₃)
 
@@ -269,15 +320,11 @@ module.
 |---|---|
 | reserve rows | `abelJacobi_divisorOf_mem_periodLattice`, `isPrincipal_of_mem_periodLattice`, `exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`, `abelJacobiClass_eq_zero_iff`, `exists_isThirdKind`, `isPrincipal_of_isThirdKind_period` |
 | pin statements | 245, 193, 871, 82 — **1,391 lines** |
-| body | the fibre/local-constancy rows (1,115, 1,031), the ball-local rows, and the surface analysis they open: `exists_eventuallyEq_evalAt_of_meromorphicAt` 771, `isPrimitiveAlong_comp_extChartAt…` 553, `exists_isUnit_det_evalAt_differentialCoeff` 507, `exists_ordDifferential_ge_neg_one…` 451, `Manifold.*` 551, `sum_fibre_evalAt…` 323, `exists_ordDifferential_eq_neg_one_of_ne` 188, `Complex.circleIntegral_*` 216 — **≈5,700** |
+| item | math/032 §5.5 items 3–5: forward Abel (the Abel–Jacobi value of a fibre is locally constant modulo periods), converse Abel (third-kind existence + the ported normalization + exponentiation), surjectivity (the additive-subgroup-with-interior argument, the same pattern as the ported modular one) |
+| what is new | `exists_isThirdKind` is the one statement with **no pin row** — the pin builds such a form inside each Abel proof twice — and its proof is Riemann–Roch plus the vanishing of the residue sum; `isPrincipal_of_isThirdKind_period` is the circle-integral calculus (`Complex.circleIntegral_mul_deriv_div_sub_eq_sum_analyticOrderNatAt`, 156, is its whole engine) |
 | home | `AbelJacobi/Criterion.lean` (new), above `Normalization.lean`; the third-kind existence in `AbelJacobi/ThirdKind.lean` |
-| delivers | 126 (with AJ-3's `ord` row), and the criterion the rest stands on |
-| gate | `(C₀)`, `(C₁)`, `(C₃)` stated at the reserve's generality over `IsFunctionField ℂ F`, no surface hypothesis; `exists_isThirdKind` proved from Riemann–Roch (`lSpace`/`index`), not from the pin's construction |
-
-`exists_isThirdKind` is the only statement here with **no pin row**: the pin builds a third-kind form
-inside its two Abel proofs. It is the one place where the port states new mathematics, and it is what
-makes the normalization theorem's hypothesis satisfiable. Its proof is Riemann–Roch plus the residue
-theorem; the ported RR block (`functionFieldRiemannRoch…`, `finiteDimensional_lSpace`) carries it.
+| delivers | 126 (with AJ-3's `ord` row), and the criterion every other package is an instance of |
+| gate | stated over `IsFunctionField ℂ F`, no surface hypothesis; the normalization is **cited**, not re-proved |
 
 ### AJ-2 — the lattice and the mouth on a curve: (C₂) and (U)
 
@@ -285,9 +332,10 @@ theorem; the ported RR block (`functionFieldRiemannRoch…`, `finiteDimensional_
 |---|---|
 | reserve rows | `periodLattice_free`, `periodLattice_finite`, `periodLattice_finrank`, `nonempty_pic0_equiv_quotient_periodLattice` |
 | pin statements | 267, 106, 33, 159 — **565 lines**, most of it `.stated` (a derivation off the ported `periodLattice_realSpan`, `span_dual`, `periodMap_injective`, `finite_and_finrank_regularDifferentials_eq_genus`) |
+| item | math/032 §5.5 item 2 and §5.3 (`(U)` from the criterion plus lattice algebra) |
 | home | `AbelJacobi/Mouth.lean` (new), above `Criterion.lean` |
 | delivers | the hypothesis of every arithmetic row in AJ-3 |
-| gate | expected ≲200 port lines; if it exceeds the pin's 565 the factoring is wrong — read `exists_finset_card_le_span_eq_pathPeriodLattice` as "the ported basis of period vectors has size `2g`", not as a new finite-generation proof |
+| gate | expected ≲200 port lines; if it exceeds the pin's 565 the factoring is wrong |
 
 ### AJ-3 — the arithmetic off the uniformization
 
@@ -295,102 +343,92 @@ theorem; the ported RR block (`functionFieldRiemannRoch…`, `finiteDimensional_
 |---|---|
 | reserve rows | `natCard_torsion_quotient_eq_pow_finrank`, `natCard_torsion_eq_pow_genus`, `exists_nsmul_eq_of_uniformization`, `finite_torsion`, `abelJacobiCard_of_uniformization`, `exists_natCast_dvd_ord_of_uniformization`, `exists_nsmul_eq_of_isAlgClosed`, `finite_torsion_of_uniformization`, `exists_natCast_dvd_ord_complex_of_uniformization`, `natCard_torsion_prime_of_uniformization`, `moduleFinite_and_free_padicInt_tateModule` |
 | pin statements | 109, 113, 130, 95, 61, 45, 126 — **679 lines** |
+| item | lattice algebra off `(U)`; `(T)`, `(D)`, `(F)` and the pin's `ord` forms |
 | home | `AlgebraicCurve/Pic0/TorsionCount.lean` (new), above `Pic0/Torsion.lean`; the `Place` `ord` rows stay in `Place/` |
 | delivers | **327, 283, 95, 126** |
-| gate | the two `moduleFinite*` rows are the pin's `pair` of consumers; they are proved from `(T)` + lattice algebra, so they must not re-open the Tate module. `(T)` is the hub: `Nat.card (Pic0.torsion K F n) = n ^ (2 * genus K F)` from `(U)` + `Submodule.natCard_torsionBy_quotient_eq_pow_finrank` + `periodLattice_finrank` |
+| gate | the two `moduleFinite*` rows are proved from `(T)` + lattice algebra and must not re-open the Tate module; `(T)` is
+`Nat.card (Pic0.torsion K F n) = n ^ (2 * genus K F)` from `(U)` + `Submodule.natCard_torsionBy_quotient_eq_pow_finrank` + `periodLattice_finrank` |
 
 ### AJ-4 — the correspondence layer and cotangent faithfulness
 
 | | |
 |---|---|
 | reserve rows | `Correspondence.divisor_mem_degZero`, `isPrincipal_divisor`, `abelJacobi_correspondence`, `correspondenceAction_eq_zero_of_firstKind_action_eq_zero` |
-| pin statements | 323, 605 — **928 lines**; plus the ball-local correspondence rows (1,340, 599, 509) as body, and the general-field row 322, which is the *same statement* as 323 at an arbitrary closed field: write `(C)` once at `[IsAlgClosed 𝕂] [CharZero 𝕂]` and both pin rows are its instances |
+| pin statements | 323, 605 — **928 lines**, and the general-field row 322, which is the *same statement* as 323 at an arbitrary closed field: write `(C)` once at `[IsAlgClosed 𝕂] [CharZero 𝕂]` and both pin rows are its instances |
+| item | math/032 §5.4 / §5.5 item 6: pull the form back along the map, sum over the fibres; faithfulness follows by transposition |
 | home | `AbelJacobi/Correspondence.lean` (new), above `Differential/CorrespondenceRegular.lean` |
 | delivers | **322** |
-| gate | `abelJacobi_correspondence` is *the* functoriality the modular mouth consumes; it must be stated with the lattice-stability clause (`∀ l ∈ Λ, Cᵀ l ∈ Λ`) as the reserve states it, not as a bare "up to a period" identity. The faithfulness row then follows transposition, not a second argument |
+| gate | stated with the lattice-stability clause (`∀ l ∈ Λ, Cᵀ l ∈ Λ`), not as a bare "up to a period" identity; the pin's ball-local rows are its `route` proof and are not written |
 
-### AJ-5 — the ℍ engine: third-kind form, exponentiation, multiplier
-
-| | |
-|---|---|
-| reserve rows | `exists_slashInvariant_residue_eq`, `exists_meromorphic_mul_eq_of_thirdKind`, `exists_cuspForm_mul_exp_periodOf_eq_one` |
-| pin statements | 445 (step 1), 814 (step 2), 604 and 495 (step 3), 117 — **2,475 lines**. The reserve's docstrings name step 2 `ComplexPlaceDictionaryOf.exists_meromorphic_mul_eq_of_thirdKind`, which the pin does not carry: the pin's row is `ModularCurve.exists_meromorphic_smul_eq_mul_of_slashInvariant_residue` (814), and the reserve's statement is that row's content in the uniform vocabulary |
-| body | the fundamental-domain analysis: `exists_invariant_localModel_dbarLogDeriv…` 1,215, `integral_dbar_mul_cuspForm_gammaFundamentalSet_eq_sidePairing` 841, `exists_mem_periodLatticeOf_tendsto_windingPairing_smoothedFundamental` 874, `integral_petersson_…` 693, the `smoothedFundamental` block (509, 478, 406), the edge integral rows (1,052, 810, 596), the `UpperHalfPlane` residue rows (410, 344, 435, 156) — **≈8,800** |
-| home | `ModularCurve/Period/SlashInvariant.lean` and `ModularCurve/Period/Multiplier.lean` (new), above the ported `Period/ParabolicHoms*.lean`; the dbar/Petersson machinery in `ModularCurve/Period/FundamentalDomain.lean` |
-| delivers | `(C₁)` at `X_H` together with AJ-6 — i.e. the proof of two of 817's three premises |
-| gate | this is the largest package and the only one that is analysis on ℍ. Its statements are the reserve's, and the pin's `_petersson_` and `abelFibreSumOf` rows are `route` rows: the multiplier statement is to be proved from the third-kind form and parabolic-functional duality, **not** transcribed from A's Petersson route |
-
-### AJ-6 — GAGA and the criterion at `X_H`
+### AJ-5 — the criterion at `X_H`, read through the bridge
 
 | | |
 |---|---|
-| reserve rows | `exists_realizeOf_eventuallyEq_of_meromorphic`, `abelJacobi_mem_periodLatticeOf_of_isPrincipal`, `isPrincipal_of_periodAlongOf_mem_periodLatticeOf`, (`exists_periodAlongOf_sub_mem_periodLatticeOf` — free) |
-| pin statements | 88, 313, 133 — **534 lines** |
-| home | `ModularCurve/XH/GAGA.lean` and `ModularCurve/XH/AbelJacobi.lean` (new), above `ComplexPlaceDictionaryOf` and `Period/*` |
+| reserve rows | `abelJacobi_mem_periodLatticeOf_of_isPrincipal`, `isPrincipal_of_periodAlongOf_mem_periodLatticeOf`, (`exists_periodAlongOf_sub_mem_periodLatticeOf` — the ported spanning statement, one deduction) |
+| pin statements | 313, 133 — **446 lines** |
+| item | none of its own: this is AJ-1 applied at the curve `X_H` through AJ-7's dictionary. `IsFunctionField ℂ (XH M H)` is the consumer's hypothesis, not a row to prove |
+| home | `ModularCurve/XH/AbelJacobi.lean` (new), above `XH/Bridge.lean` and `AbelJacobi/Criterion.lean` |
 | delivers | **817**'s first two premises |
-| gate | GAGA is one statement (invariant meromorphic with finite nonzero cusp limits is a `q`-expansion element) and must be proved once for `X_H`, not per consumer. `(C₀)` at `X_H` is `(C₀)` read through the dictionary; `(C₁)` at `X_H` is AJ-5's multiplier statement plus the ported `exists_hasEquivariantPrimitiveOf` — neither is a new criterion |
+| gate | no new analysis may enter this package. If a proof here reaches for a form on `ℍ`, a multiplier, or GAGA, the bridge's statement (AJ-7) is too weak and that is the finding — the two rows must be two-line transports |
 
-### AJ-7 — the modular mouth, its operators, and the ℚ̄ model
+### AJ-6 — the modular mouth, its operators, and the ℚ̄ model
 
 | | |
 |---|---|
 | reserve rows | `nonempty_pic0_equiv_quotient_periodLatticeOf` (M), `mem_periodLatticeOf_of_forall_eq_neg_conj`, `exists_equivariant_pic0_quotient_periodLatticeOf`, `exists_injective_addMonoidHom_pic0_quotient_periodLatticeOf`, `exists_injective_addMonoidHom_JH_quotient_periodLattice`, the two `exists_heckeEquivariant_tateModule_tensor_periodLattice_JH` rows |
-| pin statements | 817, 302, 653 — **1,772 lines**. These are the clients, not premises of the eight: 817 is one of the six consumers, 302 and 653 sit above it (§1). The pin's *variants* of the same three statements (630, 1,095, 796, 216) are not delivered rows and are not owed; the two `X_H` torsion rows are outside the demand altogether (§6.2) |
+| pin statements | 817, 302, 653 — **1,772 lines**. These are the clients, not premises of the eight: 817 is one of the six consumers, 302 and 653 sit above it (§1). The pin's variants of the same three statements (630, 1,095, 796, 216) are not delivered rows |
+| item | `(M)` = `(U)` at `X_H` with the operator refinement: the four clauses are one theorem over four `def`-stated predicates (§5.4 at the Hecke/diamond/conjugation correspondences), plus the lattice-stability hypothesis, which is a conjugation computation on segment periods |
 | home | `ModularCurve/XH/Mouth.lean` (new), above `XH/AbelJacobi.lean` and `XH/Inputs.lean` |
-| delivers | **817** (as its own statement), **302**, **653**, and the two xH torsion rows |
-| gate | the four operator clauses are one theorem (`exists_equivariant…`) with four `def`-stated predicates, per the reserve; do not split them into four theorems about four maps. `mem_periodLatticeOf_of_forall_eq_neg_conj` is the pin's fourth stability hypothesis and the only lattice-stability clause the port lacks — it is a conjugation computation on segment periods, not an analysis |
-| note | this package's rows are *consumer* statements at the port's generality, not new mathematics: their proofs are the interface applied. If a row here needs more than its own silo, the interface is under-stated and that is a finding, not a wave |
+| delivers | **817**, **302**, **653** |
+| gate | the four operator clauses are one theorem, not four theorems about four maps; nothing here proves an analytic statement — the operators exist (`XH/Inputs.lean`) and the identity is AJ-4's |
 
-### AJ-8 — the bridge between the two instances
+### AJ-7 — the bridge between the two instances
 
 | | |
 |---|---|
 | reserve rows | `exists_segmentCompatible_dual_map_periodLattice_eq`, `abelJacobi_mapDomain_eq` |
 | pin statements | 684 (the divisor-level Hecke row it discharges) — **684 lines**; no pin row for either bridge statement |
-| home | `ModularCurve/XH/Bridge.lean` (new), above `XH/AbelJacobi.lean` |
-| delivers | **817**'s third premise |
-| gate | the bridge hypothesis is the **map-level** `SegmentCompatible` (every projected segment's path integral equals the modular one modulo a period), not equality of the two lattices; lattice equality is a corollary. Proved pointwise through the derivative dictionary at `pt τ` — no global chart-change cocycle ([../aj/TOPIC-translation-a-b.md](../aj/TOPIC-translation-a-b.md) §5) |
+| item | math/032 §4.6 item 6: `S₂(Γ_H) ≅ H⁰(X_H,Ω¹)` with the **segment-equals-loop** identity for the Abel–Jacobi maps and `Λ_H = Φ^*(Λ)` as its corollary |
+| home | `ModularCurve/XH/Bridge.lean` (new), above `ComplexPlaceDictionaryOf` and below AJ-5's module, which imports it |
+| delivers | **817**'s third premise, and the *only* thing standing between the general criterion and the modular mouth |
+| gate | map-level `SegmentCompatible`, not lattice equality; pointwise through the derivative dictionary at `pt τ`, no global chart-change cocycle |
 
 ### Summary
 
 | package | pin statement rows | lines | reserve rows | delivers |
 |---|---:|---:|---:|---|
-| AJ-1 criterion (B) | 4 | 1,391 | 6 | 126 (with AJ-3) |
+| AJ-1 criterion (B) | 4 | 1,391 | 6 | 126 (with AJ-3), and the criterion |
 | AJ-2 lattice + mouth (B) | 4 | 565 | 4 | hypothesis of AJ-3 |
 | AJ-3 arithmetic | 7 | 679 | 11 | 327, 283, 95, 126 |
 | AJ-4 correspondence | 2 | 928 | 4 | 322 |
-| AJ-5 ℍ engine | 5 | 2,475 | 3 | 817 |
-| AJ-6 GAGA + criterion at `X_H` | 3 | 534 | 4 | 817 |
-| AJ-7 mouth + operators | 3 | 1,772 | 7 | 817, 302, 653 |
-| AJ-8 bridge | 1 | 684 | 2 | 817 |
-| **total** | **29** | **9,028** | **41** | 8 demand rows |
+| AJ-5 criterion at `X_H` | 2 | 446 | 3 | 817 |
+| AJ-6 mouth + operators | 3 | 1,772 | 7 | 817, 302, 653 |
+| AJ-7 bridge | 1 | 684 | 2 | 817 |
+| **total** | **23** | **6,465** | **37** | 8 demand rows |
 
-The 41 reserve rows are the 45 `sorry` declarations of
-`Reserve/AbelJacobi/Uniformization.lean` minus the one carried (§6.1) and the three not on the D–S path
-(§6.2); the count is a check, not a second measurement.
+The 37 reserve rows are the 45 `sorry` declarations of `Reserve/AbelJacobi/Uniformization.lean` minus the
+one carried (§6.1), the three not on the D–S path (§6.2) and the four that A's redundant route needed
+(§6.3); the count is a check, not a second measurement.
 
 ## 5. Order, critical path, parallelism
 
-Two chains, and they meet only at 817:
+One spine and one branch:
 
 ```
-AJ-1 → AJ-2 → AJ-3            → 126, 327, 283, 95        (curve side)
-AJ-4 (independent)            → 322
-AJ-5 → AJ-6 → AJ-7            → 817 → 302 → 653          (modular side)
-AJ-8 (after AJ-5 step 1, AJ-6) → 817
+AJ-1 → AJ-2 → AJ-3                    → 126, 327, 283, 95     (the criterion and its arithmetic)
+AJ-1 → AJ-7 (bridge) → AJ-5 → AJ-6    → 817 → 302 → 653       (the criterion at X_H, then the mouth)
+AJ-4 (independent)                    → 322
 ```
 
-* **AJ-5 is the critical path by size** (≈2,475 of statements over ≈8,800 of analysis) and it depends on
-  nothing in this order except the ported dictionary interface. Start it first and run it in parallel
-  with AJ-1/AJ-2/AJ-3, which are the cheap chain.
+* **AJ-1 is the critical path, and it is the only place where mathematics is new**: the third-kind
+  existence from Riemann–Roch and the exponentiation. Everything else is lattice algebra, transports
+  through the dictionary, or the pin's bookkeeping.
 * **AJ-1 → AJ-2 → AJ-3 is a strict chain** and it alone delivers four of the six consumers. It is the
-  natural first delivery: three waves, four consumers, and the mouth (817) is not needed for any of
-  them.
-* **AJ-8 cannot start before AJ-6's `(C₀)`/`(C₁)` at `X_H`** — the bridge's statement is the dictionary
-  comparison of those two maps — but its proof needs only the derivative dictionary, so it can be written
-  against statements that are `sorry`-free by then.
-* **AJ-7 last.** Its rows are the interface applied; writing them earlier would transcribe statements
-  whose premises are still `sorry`, which is exactly the scaffolding the remainder note §5.6 warns about.
+  natural first delivery: three waves, four consumers, and 817 is not needed for any of them.
+* **AJ-7 → AJ-5 is the whole of the modular side's proof**: the bridge first, then two transports. If
+  AJ-5 needs anything AJ-7 does not supply, the bridge is under-stated (AJ-5's gate).
+* **AJ-6 last**, and it is bookkeeping over a bijection that exists as a map: writing it earlier would
+  transcribe statements whose premises are still `sorry` (the remainder note §5.6).
 
 Checkpoints, reported to the manager and not polled:
 
@@ -398,9 +436,9 @@ Checkpoints, reported to the manager and not polled:
 |---|---|---|
 | C1 | AJ-3 | 126, 327, 283, 95 re-read at `needed 1`; `check_port` clean on the new modules; axioms probe on the four rows |
 | C2 | AJ-4 | 322 and its complex twin 323 at `needed 1`; `(C)` proved **once** at `[IsAlgClosed 𝕂] [CharZero 𝕂]`, the two pin rows being its instances |
-| C3 | AJ-5 | the three engine rows axiom-clean; `dedup.py` on `ModularCurve/Period/` reads 0 clusters |
-| C4 | AJ-6 + AJ-8 | 817's three premises ported; the reserve's §6 rows shrink to AJ-7's list |
-| C5 | AJ-7 | 817, 302, 653 at `needed 1`; the reserve's `sorry` count 45 → 4 (the carried row and the three not on the path, §6.1–6.2) |
+| C3 | AJ-7 | the bridge's statements axiom-clean; its SegmentCompatible is map-level and no chart cocycle appears |
+| C4 | AJ-5 | 313 and 133 proved **without** a form on `ℍ`, a multiplier, or GAGA — the check that the vocabulary is doing its job |
+| C5 | AJ-6 | 817, 302, 653 at `needed 1`; the reserve's `sorry` count 45 → 8 (carried, off-path, and the four A-route rows, §6.1–6.3) |
 
 ## 6. Out of scope, priced
 
@@ -423,33 +461,43 @@ Named so that no package claims a consumer it does not deliver.
    loses nothing on the demand. If the subject is wanted whole, 142 is the expensive one: its pin proof
    routes through the Riemann form and drags 527 nodes / 126,007 lines, so the interface's route (re-prove
    the count from `(T)` at `X_H`) is the cheap one and is what the reserve states.
-3. **The order dictionary (13,710 lines, decision D1).** The §6 rows are stated in
+3. **Four reserve rows that A's route needed and this order does not.**
+   `exists_slashInvariant_residue_eq`, `exists_meromorphic_mul_eq_of_thirdKind`,
+   `exists_cuspForm_mul_exp_periodOf_eq_one` (the third-kind form on `ℍ`, its exponentiation with the
+   multiplier, and the multiplier-killing cusp form) and `exists_realizeOf_eventuallyEq_of_meromorphic`
+   (GAGA). Their pin statements are 2,563 lines and their proof is the `dbar`/Petersson block that
+   `frontier` charges inside the 50,204. **They are not owed**: with one vocabulary the criterion at
+   `X_H` is the general criterion through the dictionary (AJ-1 + AJ-7 + AJ-5), so no form on `ℍ` is ever
+   constructed, no multiplier appears, and no meromorphic function needs transporting to the
+   `q`-expansion field. This is exactly math/032 §1.5's must-not-supply list — "fundamental domains,
+   Poincaré series, theta functions" — and A's construction is the means its own proof chose.
+4. **The order dictionary (decision D1).** The reserve's §6 rows are stated in
    `ComplexPlaceDictionaryOf`'s vocabulary and their proofs need the rows that compute orders:
    `two_mul_ramification_eq_card_stabilizer` 1,115, `heckeDivHBar_single_pt` 1,215,
    `exists_realizeOf_mul_deriv_realizeOf_eq_div_add_gammaH` 625, `pt_eq_pt_iff_gammaH` 207, the
    `card_stabilizer`/`ramification` family, and the `Place` order rows behind them. They are not A–J
    mathematics and they are not in `ComplexPlaceDictionary{,Of,Point,Action}` (2,136 lines today). Either
    AJ-5/AJ-6 own them (§9, D1) or a separate order-dictionary package supplies them first.
-4. **The `q`-expansion column (2,277).** `exists_modularForm_eventuallyEq_div_of_meromorphic_of_finiteIndex`
-   659 and the `ModularForm.exists_gammaH_*` family. Owned by the q-expansion/jq subject; a consumer of
-   GAGA's output, not a premise of it.
-5. **`XMult` (36 rows / 22,537).** Holds the `TateCurve` column, not A–J. Its own study is
+5. **The `q`-expansion column (2,277).** `exists_modularForm_eventuallyEq_div_of_meromorphic_of_finiteIndex`
+   659 and the `ModularForm.exists_gammaH_*` family. Owned by the q-expansion/jq subject; with A's route
+   gone (§6.3) nothing in this order reads it.
+6. **`XMult` (36 rows / 22,537).** Holds the `TateCurve` column, not A–J. Its own study is
    [TOPIC-remainder-top-down.md](TOPIC-remainder-top-down.md) §4.1.
-6. **The definition layer** ([TOPIC-remainder-top-down.md](TOPIC-remainder-top-down.md) §6):
+7. **The definition layer** ([TOPIC-remainder-top-down.md](TOPIC-remainder-top-down.md) §6):
    `Def_AlgebraicCurve_JacobianH1Autoduality` (37),
    `Def_AlgebraicCurve_FunctionFieldWeilPairingDivisorial` (23), `Def_FreyPackage_GaloisRep` (3),
    `Def_Compat_Mathlib430` (23). None is on the eight rows' path; the pairing data is what the *Weil
    pairing* consumer of item 1 reads.
-7. **The `ModularForm` twin column** (six nodes / 3,778). Mechanical transcription; on the G8 rows.
-8. **Descent and the reduction.** The `ℂ → K̄` descent is ported (`Pic0/BaseChangeDescent.lean`,
+8. **The `ModularForm` twin column** (six nodes / 3,778). Mechanical transcription; on the G8 rows.
+9. **Descent and the reduction.** The `ℂ → K̄` descent is ported (`Pic0/BaseChangeDescent.lean`,
    `IsCurveOver/ConstantFieldExtension.lean`), and it is how the arithmetic clauses `(T)`, `(D)`, `(F)`,
    `(C)` reach the pin's generality — so the general-field forms of the consumers are not separate A–J
    work. The reduction mod `ℓ` — the congruence identifying arithmetic Frobenius with the Hecke operator,
    and the inertia action on the torsion — is **not** ported and is not A–J
    ([../Reserve/AbelJacobi/Uniformization.lean](../Reserve/AbelJacobi/Uniformization.lean) header, third
    item). No row in this order reads it.
-9. **`PeriodPair`, `HeckeEis` cocycles, the `Polynomial` root identity (1,290).** These appear in the
-   50,881 as premises of A's winding-pairing/Petersson argument. They belong to their own subjects; a
+10. **`PeriodPair`, `HeckeEis` cocycles, the `Polynomial` root identity (1,290).** These appear in the
+   50,204 as premises of A's winding-pairing/Petersson argument. They belong to their own subjects; a
    port that needs them should prove them where they live, and AJ-5 should be written so that it needs
    the *statement* it wants from them, not their developments.
 
@@ -494,23 +542,25 @@ A package is delivered when
   with the scaffold rows `--unport`-ed;
 * `check_port` is 0 mismatch / 0 missing on every wired module touched, and `dedup.py` on the touched
   directory reads 0 clusters;
-* no new module is unwired without the tier-3 register entry, and no `Def_*` gap was opened (§6.6).
+* no new module is unwired without the tier-3 register entry, and no `Def_*` gap was opened (§6.7).
 
 The whole order is delivered when the six consumers re-read at `needed 1`, 302 and 653 follow, and
-`Reserve/AbelJacobi/Uniformization.lean` holds no `sorry`.
+`Reserve/AbelJacobi/Uniformization.lean` holds exactly the eight `sorry` rows §6.1–6.3 prices out — with
+no form on `ℍ`, no multiplier and no GAGA anywhere in the tree (§6.3).
 
 ## 9. Decisions this order does not take
 
 **D1 — does AJ-5/AJ-6 own the order dictionary?** The eight outbound rows' *statements* only need the
-dictionary's interface (ported). Their *proofs* need ~13,710 lines of order rows the port does not have.
-Two answers: (a) the A–J order owns them — it is then ~31k of A–J work plus ~21k of dictionary, and the
+dictionary's interface (ported). Their *proofs* need order rows the port does not have — the
+`two_mul_ramification_eq_card_stabilizer`/`heckeDivHBar_single_pt`/`realizeOf_deriv` family — which are
+the pin's way of computing orders, not the interface's `(C₀)`/`(C₁)`.
+Two answers: (a) the A–J order owns them — the dictionary's price is then on top of §4's packages and the
 two must be sequenced (the dictionary is a premise, so it goes first); (b) the dictionary is a separate
 subject with its own order, and AJ-5/AJ-6 are written against a dictionary interface strong enough to
 state them, with the order computations supplied later. (a) is honest about the price; (b) is honest about
-the subject boundary. This order assumes (b) for pricing and says so: **the 50,204 in §2 includes the
-13,710, and the A–J packages are the other 36,494** — of which ≈33,500 is this order's own mathematics and
-the rest is the `q`-expansion column and the foreign drag (§6.4, §6.9). Taking (a) changes no package,
-only the order.
+the subject boundary. This order assumes (b) and says so: the dictionary rows are not on §4.6's list, so
+they are not this order's mathematics, and the packages are sized by §4.6/§5.5's items instead (§2.1).
+Taking (a) would add a package, not change the ones below.
 
 **D2 — `exists_isThirdKind` from Riemann–Roch, or from the pin's construction?** The statement has no pin
 row. The pin builds such a form inside each Abel proof (twice). The port states it once. Taking the RR
@@ -624,11 +674,10 @@ leaf = [i for i in need if (fr.closure(i) - F) == {i}]
 print(len(leaf), pay.total_lines(leaf))              # 55   16,858
 ```
 
-The by-subject table of §2 comes from bucketing that same `need` by keyword (`period`, `abelJacobi`,
-`thirdKind`/`slashInvariant`/`multiplier`, `dbar`/`petersson`/`winding`/`Fundamental`,
-`qExpand`/`jq`/`PhiGen`, `ComplexPlaceDictionaryOf`/`ord_`, `torsion`/`nsmul`, else); the bucketing is a
-keyword rule and is quoted as indicative, never as a decision. The four rows dropped from the earlier
-33-row reading (`817`, `302`, `80`, `142`) are exactly the ones §6.1–6.2 price as not-on-the-path.
+The provenance split of §2.1 is the package table's own statement lists (23 rows / 6,465), §6.3's four
+rows, and the ledger's `route` list (10 rows / 6,685); the support figure is `need` minus those three, and
+the leaf count is the script's last block. The rows dropped from the earlier 33-row reading (`817`, `302`, `80`, `142`)
+are exactly the ones §6.1–6.2 price as not-on-the-path.
 
 The three exclusions are measured, not assumed: adding 109, 130, 302 or 817 adds `+0`, 216 adds
 `+1 / 216`, 653 `+1 / 653`, 796 `+2 / 1,528`, and the two `ℚ̄` rows bring 318 nodes / 100,914
