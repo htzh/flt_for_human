@@ -225,3 +225,95 @@ The ledger ([Interface.lean](../../Reserve/AbelJacobi/Interface.lean)) carries t
 file and the disposition for each pruned-set obligation. This plan supersedes the ledger's dispositions
 where they differ: its `route` entries are either replaced by our own proofs (W1, W5) or deleted outright
 (§3). A worker who finds a disagreement reports it rather than following the ledger silently.
+
+## 7. Reviewer feedback — corrections required before execution
+
+The provenance-first structure is the right one, and the central conclusion stands: **A's analytic engine
+need not be ported once the general criterion and a genuine `Γ_H` bridge are available.** The present
+schedule nevertheless has four dependency defects and two acceptance gaps. Do not execute it unchanged.
+
+### 7.1 W5 does not yet contain the whole bridge proof
+
+The pointwise derivative identity at `pt τ` is not sufficient for `SegmentCompatible`. The reserve
+(`Uniformization.lean:802-810`) quantifies over **arbitrary paths** between arbitrary endpoints, so W5
+needs all of the following, in order:
+
+1. the actual `Γ_H` differential equivalence `SH ≃ₗ FirstKind`;
+2. the pointwise derivative dictionary at `pt τ`;
+3. path lifting, and identification of the lifted endpoint by the deck transformation;
+4. comparison of an arbitrary lifted path with the chosen segment, proving that the primitive difference
+   is a period;
+5. only then the lattice identification and the Abel–Jacobi transport.
+
+`X1/RegularDifferentialsCuspForm` supplies a `Γ₁` tensor-level equivalence, not the required `Γ_H`
+dictionary. Split W5 into a differential-dictionary package, a path/primitive-comparison package, and a
+transport package. Its cost remains unknown, but its work is now explicit rather than hidden in one
+existence theorem.
+
+### 7.2 W7 needs an operator-dictionary wave
+
+Rows 24, 31 and 32 do not close the modular mouth. The pinned Hecke proof uses
+`ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`, whose
+proof invokes `heckeDivHBar_single_pt` — precisely the order-dictionary dependency the work order's stop
+rule already names.
+
+The general `abelJacobi_correspondence` does not, by itself, identify:
+
+* the correspondence's divisor action `C.divisor` with `heckeDivHBar`;
+* its differential action with the concrete Hecke operator.
+
+Conjugation is semilinear and is not an instance of the `ℂ`-linear `Correspondence` interface either.
+
+Add a separate operator-dictionary wave covering:
+
+1. the Hecke divisor equality;
+2. identification of the correspondence's differential action with the named Hecke operator;
+3. semilinear conjugation transport;
+4. all four lattice-stability arguments (Hecke/diamond already ported, conjugation as the new computation).
+
+W7 depends on that wave and on W6. The mouth should then be assembly over a proved bijection, not a new
+operator construction.
+
+### 7.3 W3's divisibility and Tate dependencies are in the wrong order
+
+The pin proves complex `ord` divisibility directly from `(C₁)` and `(C₃)`, descends to the general `ord`
+row, and then consumes that general `ord` row in general `Pic0.exists_nsmul_eq`. Therefore:
+
+```text
+row 20 (complex ord) → row 16 (general ord) → row 17 (general Pic0 divisibility)
+```
+
+Row 13 may precede row 20, but row 16 cannot be a transcription needing only row 13, and row 17 is not a
+trivial second-field instance of row 13.
+
+Row 19 must depend on the **general** `abelJacobiCard_of_uniformization` (row 15), not only on the
+complex torsion count (row 12). Revise the dependency column and the wave gate accordingly; the
+0.8-line estimates are secondary to this ordering.
+
+### 7.4 The `ℚ̄` conjugation supplier is missing
+
+The named pin proof for the 302-line arithmetic model contains the Hecke and diamond clauses only. The
+reserve also requires `complexConjEquivariant_JH`, so row 35 needs the separate pin row
+
+`ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf_complexConjugation`.
+
+Row 37 must use the pin's char-involution proof, which imports that conjugation supplier, rather than
+being presented as a marginal consequence of row 36 alone. Update the reading list and dependency graph.
+
+### 7.5 Deletion and acceptance gates
+
+* The four A-engine deletions in §3 are justified **only after** the corrected W5/W6 route is complete.
+  Until then they conceal, rather than retire, the modular analytic obligation.
+* `exists_weilPairing_of_divisible` should be **relocated to its consumer work order**, not simply
+  deleted: math/032 still lists the pairing family as a demand consumer, with divisibility supplied by
+  AJ-3 and the pairing data by the pairing subject.
+* `Interface.lean:430-445` still has `stated` dispositions pointing to the multiplier/GAGA rows that §3
+  deletes. Rewrite those dispositions to the general-criterion route, and check reverse importers before
+  deleting the corresponding reserve rows.
+* Acceptance must include a dependency check that each deleted obligation has a named replacement proof
+  and a consumer work order, not only a clean build of the files that remain.
+
+With these corrections, the work order's central simplification is preserved: no `ℍ` third-kind form, no
+multiplier, no `dbar`/Petersson development and no GAGA are needed. The two places where that reduction
+has a real cost are the full path-level `Γ_H` bridge and the operator/conjugation dictionary, and they
+must be scheduled explicitly.
