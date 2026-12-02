@@ -274,7 +274,33 @@ Two implementation notes: the punctured statement as literally written needs `In
 — the linter's suggestion for an unused instance implicit, hence slightly stronger statements with the
 mathematics unchanged.
 
-**Open item.** Step 3 is the only unproved part; its work order is linked above.
+**Open item.** Step 3 is the only unproved part; its work order is linked above. The wave's demand is now
+measured — `tools/deps/frontier.py`, taken **without** `--ds`, because the top target is itself inside the
+pruned subject and the switch would remove the target with it:
+
+| quantity | read |
+|---|---:|
+| the top target `exists_loops_pathIntegral_reciprocity` — this is the whole wave | **43 rows / 35,599 lines** |
+| rows whose demand is themselves — the floor this wave can start on | **19 / 6,513** |
+| the floor row `exists_isPrimitiveAlong_of_mem_regularDifferentials`, priced on its own | **2 / 938** |
+| premise rows the preliminary inventory was missing | **16 / 8,728** |
+
+The top target is the reciprocity because its five clauses are the frame's five fields; the frame is read
+off it in step E, and nothing below it buys a field. The entry point is therefore *below* the target: the
+floor starts at the row with the widest reach, the 208-line `Place.analyticAt_evalAt_extChartAt_symm_of_mem`,
+a leaf cited by eight of the wave's nodes, and with it in the tree the primitive row
+`exists_isPrimitiveAlong_of_mem_regularDifferentials` is a two-node port of 938 lines. The 16 missing
+premises are chiefly `exists_dissectionScaleData` (2,429), `isCoveringMapOn_evalAt` (1,274) and
+`exists_cellDissection` (779) — the cell family is not one row: it stands on a scale-data block of five more
+rows — and the two analytic radial-loop rows `Complex.integral_radial_loop_eq_*` (1,405) that the dissection
+identities cite. None of these is a route change: they are the same B1 construction, more completely
+inventoried.
+
+16 of the 43 rows / 17,884 lines are inside `R_DS` by the name pattern, so this wave is **the B-first
+instalment of the subject**. That is consistent with §6: it commits to the *supplier's proof*, not to a
+route for the column, and it does not touch the parent's demand figures (58 / 32,895). What it will change
+is the parent's avoided-subject figure: when the wave lands, the in-cone subject reads 28 / 12,686 instead
+of 44 / 30,570, and that re-read belongs in the parent note at that point, not before.
 
 ## 7. Verification expected from an implementation
 
