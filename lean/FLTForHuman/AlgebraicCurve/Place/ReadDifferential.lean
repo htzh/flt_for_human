@@ -48,9 +48,8 @@ import Mathlib.Topology.LocallyConstant.Basic
 
 set_option autoImplicit false
 
--- The pin's `haveI` instance bricks trip `linter.style.haveILetI`; this is the work order's
+-- The pin's `have` instance bricks trip `linter.style.haveILetI`; this is the work order's
 -- documented exception.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -368,9 +367,9 @@ theorem AlgebraicCurve.Place.readDifferential_smul_D_eventuallyEq_chartRead_mul_
         v.readDifferential (h • KaehlerDifferential.D ℂ F g) z =
           v.chartRead h z * deriv (v.chartRead g) z) := by
   obtain ⟨x, htr, hfd⟩ := hfg
-  haveI : Algebra.EssFiniteType ℂ F :=
+  have : Algebra.EssFiniteType ℂ F :=
     essFiniteType_of_transcendental_of_finiteDimensional htr hfd
-  haveI hDC : ∀ w : Place ℂ F, w.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have hDC : ∀ w : Place ℂ F, w.DCoordGenerates := dCoordGenerates_of_isCurveOver
   have hF' : ChartCompatible F := hF
   have hzero := defect_eventuallyEq_zero hF' v hg
   have hc := eventually_mem_nhds v (differentialCoeff_D_mem v hg)
@@ -401,7 +400,7 @@ theorem AlgebraicCurve.Place.readDifferential_eventuallyEq_div_add_of_ordDiffere
         v.readDifferential θ z =
           Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) / (z - extChartAt 𝓘(ℂ, ℂ) v v) +
             G z := by
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
   have hrat : v.IsRational := Place.isRational_of_isCurveOver v
   have hπ1 : v.ord v.dCoordFn = 1 := v.ord_dCoordFn
   have hπ0 : v.dCoordFn ≠ 0 := by

@@ -48,6 +48,9 @@ and the port has already paid for most of it:
 * `Cell.U`, `Cell.{hU, hKU, hUt}`, `CellPeriods.γ`, `CellPeriods.γ'` and `CellPeriods.skeleton` were
   promoted in place in `Residue.lean` (the seven `private` drops this set is authorised to make) and
   are imported;
+* the four `CellCoeff` rows that `CellDissection/LocalCalculus.lean` declares publicly under its
+  `AlgebraicCurve.CellCoeffProof` home (`local_inverse`, `coeff_eq_near`, `coeff_comp_mul_deriv`,
+  `coeff_simple_pole`) are imported, not re-proved: the pin's `CellCoeff` block is that module;
 * the three pin `Thm_` rows the `S_` file uses are the port's landed headlines, imported instead of
   re-proved: `AlgebraicCurve.RadialRegion.exists_isOpen_starConvex_subset`
   (`RadialRegion/IsOpenStarConvex.lean`), `Complex.exists_hasDerivAt_of_starConvex`
@@ -55,7 +58,25 @@ and the port has already paid for most of it:
   `AlgebraicCurve.CellDissection.kirchhoff_and_jump_formula_of_arc_values`
   (`CellDissection/ArcValues.lean`).
 
-Everything else is the pin's text, `private` where the pin's is `private`.
+Everything else is the pin's text.  The pin's own `private` keywords are on six declarations only
+(`Cell.U`, `hKU`, `hUt`, `arcOf`, `edgeInt`, `skeleton`), and every one of them is imported from
+`Residue.lean`, so this module has no `private` declaration: its 156 declarations are the pin's 187
+public ones minus the 31 supplied by `Residue.lean`, `LocalCalculus.lean` and `Crossing.lean`, and
+each of the 156 is diffed against the pin by `spec/check_port.py`.
+
+**Dedup debt, reported not paid.**  The pin's `S_` files each duplicate the whole `CellDissection`
+prelude instead of importing it, and the port's sets so far have each carried their own copy of it
+(see the wave note's deferred `dedup` pass).  `dedup 'AlgebraicCurve/CellDissection'` reads 29
+cross-module clusters / 289 removable lines after this module; 27 clusters / 280 lines touch it, all
+of them that pin prelude, and all of them paired against modules this set may not edit: 6 clusters /
+124 lines against `Jumps.lean` and 6 / 63 against `ArcValues.lean` (the copies are `private` there, so
+removing them needs promotions in those modules), 12 / 70 against `Residue.lean`'s `RadialResidue`
+block (removable only by opening that namespace here, which collides with `CellPeriods.γ`), 2 / 20
+against `Combinatorics.lean` (one of the two is named `cell_bdry_periodic` there), 1 / 3 against
+`RadialLoop.lean`.  The pair against `Crossing.lean` was paid: that set has landed `sorry`-free, this
+module imports it, and the five `CellPeriods` rows it declares (`Kint_subset_K`,
+`not_mem_interior_of_mem_arc`, `bdry_not_mem_interior`, `exists_mem_arc_of_ne`, `arc_subset_carrier`)
+are no longer re-declared here.
 
 **Deviations, all forced.**
 
@@ -68,9 +89,12 @@ Everything else is the pin's text, `private` where the pin's is `private`.
   comment-stripped text, so both still read as the pin's statement (`ok`), not as a respelling.
 * the pin's `theorem solution` is the frozen headline of this module,
   `exists_int_pathIntegral_eq_sum_periods_add_sum_residues`, with the pin's two-line body.
-* `Kint_subset_K` is kept here (`private` in the pin; `CellDissection/Crossing.lean` also declares it)
-  because this module does not import the crossing set: the pin's Z4 node never uses the crossing
-  identity, and importing it would put its unfinished proof in this module's axiom cone.
+* the pin's `Kint_subset_K`, `bdry_not_mem_interior`, `exists_mem_arc_of_ne`, `arc_subset_carrier`
+  and `not_mem_interior_of_mem_arc` are imported from `CellDissection/Crossing.lean` rather than
+  re-declared (that set was in flight when this module was written; it has landed `sorry`-free, and
+  its axiom cone is the same three axioms).  The pin's Z4 node itself never uses the crossing
+  identity — it proves everything it needs — so the import is reuse, not a dependency of the
+  argument.
 * `ord_nonneg_of_mem`'s local `π` is renamed `pi` (Lean 4.34 has no identifier `π`).
 
 spec-pin: Theorems/Thm_AlgebraicCurve_CellDissection_exists_int_pathIntegral_eq_sum_periods_add_sum_residues.lean
@@ -80,6 +104,7 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_exists_int_pathIntegral_eq_sum
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
 import FLTForHuman.AlgebraicCurve.CellDissection.ArcValues
 import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
 import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
 import FLTForHuman.AlgebraicCurve.CellDissection.Residue
 import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
@@ -87,8 +112,6 @@ import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 set_option autoImplicit false
--- The pin's `haveI` instance bricks are transcribed literally (as in `LinearAlgebra/Symplectic`).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -127,58 +150,6 @@ section Local
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
-theorem local_inverse (ζ : OpenPartialHomeomorph X ℂ) {Q : X} (hQ : Q ∈ ζ.source)
-    (hζa : AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q))
-    (hζd : deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0) :
-    (∀ᶠ w in 𝓝 (ζ Q), w ∈ ζ.target ∧ ζ.symm w ∈ (extChartAt 𝓘(ℂ, ℂ) Q).source) ∧
-    (∀ᶠ w in 𝓝 (ζ Q),
-      AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q (ζ.symm w)) ∧
-      deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q (ζ.symm w)) ≠ 0 ∧
-      HasDerivAt (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm)
-        (deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q (ζ.symm w)))⁻¹ w) ∧
-    ContinuousAt (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) ∧
-    (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) (ζ Q) = extChartAt 𝓘(ℂ, ℂ) Q Q := by
-  set φ := extChartAt 𝓘(ℂ, ℂ) Q with hφ
-  set τ : ℂ → ℂ := ζ ∘ φ.symm with hτ
-  set σ : ℂ → ℂ := φ ∘ ζ.symm with hσ
-  set c : ℂ := φ Q with hc
-  set w₀ : ℂ := ζ Q with hw₀
-  have hw₀t : w₀ ∈ ζ.target := ζ.map_source hQ
-  have hσw₀ : ζ.symm w₀ = Q := ζ.left_inv hQ
-  have hσc : σ w₀ = c := by
-    show φ (ζ.symm w₀) = c
-    rw [hσw₀]
-
-  have h1 : ∀ᶠ w in 𝓝 w₀, w ∈ ζ.target := ζ.open_target.mem_nhds hw₀t
-  have hζc : ContinuousAt ζ.symm w₀ := ζ.continuousAt_symm hw₀t
-  have h2 : ∀ᶠ w in 𝓝 w₀, ζ.symm w ∈ φ.source := by
-    refine hζc.preimage_mem_nhds ?_
-    rw [hσw₀]
-    exact (isOpen_extChartAt_source (I := 𝓘(ℂ, ℂ)) Q).mem_nhds (mem_extChartAt_source Q)
-  have h12 : ∀ᶠ w in 𝓝 w₀, w ∈ ζ.target ∧ ζ.symm w ∈ φ.source := h1.and h2
-
-  have hid : ∀ᶠ w in 𝓝 w₀, τ (σ w) = w := by
-    filter_upwards [h12] with w hw
-    simp only [hτ, hσ, Function.comp_apply]
-    rw [φ.left_inv hw.2, ζ.right_inv hw.1]
-  have hσcont : ∀ᶠ w in 𝓝 w₀, ContinuousAt σ w := by
-    filter_upwards [h1.eventually_nhds, h2] with w hw1 hw2
-    exact (continuousAt_extChartAt' (I := 𝓘(ℂ, ℂ)) hw2).comp (ζ.continuousAt_symm hw1.self_of_nhds)
-  have hσcont₀ : ContinuousAt σ w₀ := hσcont.self_of_nhds
-
-  have hτa : ∀ᶠ y in 𝓝 c, AnalyticAt ℂ τ y := hζa.eventually_analyticAt
-  have hτd : ∀ᶠ y in 𝓝 c, deriv τ y ≠ 0 := hζa.deriv.continuousAt.eventually_ne hζd
-  have hσnear : Tendsto σ (𝓝 w₀) (𝓝 c) := by rw [← hσc]; exact hσcont₀
-  have hτa' : ∀ᶠ w in 𝓝 w₀, AnalyticAt ℂ τ (σ w) := hσnear.eventually hτa
-  have hτd' : ∀ᶠ w in 𝓝 w₀, deriv τ (σ w) ≠ 0 := hσnear.eventually hτd
-
-  have hσderiv : ∀ᶠ w in 𝓝 w₀, HasDerivAt σ (deriv τ (σ w))⁻¹ w := by
-    filter_upwards [hτa', hτd', hσcont, hid.eventually_nhds] with w ha hd hcw hidw
-    exact HasDerivAt.of_local_left_inverse hcw ha.differentiableAt.hasDerivAt hd hidw
-  refine ⟨h12, ?_, hσcont₀, hσc⟩
-  filter_upwards [hτa', hτd', hσderiv] with w ha hd hder
-  exact ⟨ha, hd, hder⟩
-
 end Local
 
 section PlaceAlgebra
@@ -189,8 +160,8 @@ namespace Place
 
 theorem isRational_of_isAlgClosed [IsAlgClosed K] (w : Place K F) [w.FiniteResidue] :
     w.IsRational := by
-  haveI : Module.Finite K w.ResidueField := Place.FiniteResidue.finite
-  haveI : Algebra.IsIntegral K w.ResidueField := Algebra.IsIntegral.of_finite K _
+  have : Module.Finite K w.ResidueField := Place.FiniteResidue.finite
+  have : Algebra.IsIntegral K w.ResidueField := Algebra.IsIntegral.of_finite K _
   exact (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := K) (K := w.ResidueField)).2
 
 theorem ord_nonneg_of_mem (v : Place K F) {f : F} (hf : f ∈ v.toValuationSubring) :
@@ -263,41 +234,6 @@ variable
       meromorphicOrderAt
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
-
-include hfg hF in
-theorem coeff_eq_near (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
-    (hQ : Q ∈ ζ.source)
-    (hζa : AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q))
-    (hζd : deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
-    {θ : Ω[F⁄ℂ]} (hθ : 0 ≤ Q.ordDifferential θ) :
-    (∀ᶠ w in 𝓝 (ζ Q), coeffIn ζ θ w =
-      Q.readDifferential θ ((extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) w) *
-        deriv (extChartAt 𝓘(ℂ, ℂ) Q ∘ ζ.symm) w) ∧
-    AnalyticAt ℂ (coeffIn ζ θ) (ζ Q) :=
-  ⟨((AlgebraicCurve.coeffIn_local_calculus F hfg hF ζ Q hQ hζa hζd θ).1 hθ).1,
-    ((AlgebraicCurve.coeffIn_local_calculus F hfg hF ζ Q hQ hζa hζd θ).1 hθ).2.1⟩
-
-include hfg hF in
-theorem coeff_comp_mul_deriv (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
-    (hQ : Q ∈ ζ.source)
-    (hζa : AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q))
-    (hζd : deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
-    {θ : Ω[F⁄ℂ]} (hθ : 0 ≤ Q.ordDifferential θ) :
-    ∀ᶠ y in 𝓝 (extChartAt 𝓘(ℂ, ℂ) Q Q),
-      coeffIn ζ θ ((ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) y) *
-          deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm) y =
-        Q.readDifferential θ y :=
-  ((AlgebraicCurve.coeffIn_local_calculus F hfg hF ζ Q hQ hζa hζd θ).1 hθ).2.2
-
-include hfg hF in
-theorem coeff_simple_pole (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) {p : Place ℂ F}
-    (hp : p ∈ ζ.source)
-    (hζa : AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) p).symm) (extChartAt 𝓘(ℂ, ℂ) p p))
-    (hζd : deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) p).symm) (extChartAt 𝓘(ℂ, ℂ) p p) ≠ 0)
-    {θ : Ω[F⁄ℂ]} (hθ : -1 ≤ p.ordDifferential θ) :
-    ∃ G : ℂ → ℂ, AnalyticAt ℂ G (ζ p) ∧ ∀ᶠ w in 𝓝[≠] (ζ p),
-      coeffIn ζ θ w = Place.evalAt p (p.dCoordFn * p.differentialCoeff θ) / (w - ζ p) + G w :=
-  (AlgebraicCurve.coeffIn_local_calculus F hfg hF ζ p hp hζa hζd θ).2 hθ
 
 end Main
 
@@ -444,9 +380,6 @@ variable
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
-theorem Kint_subset_K (R : AlgebraicCurve.RadialRegion) : R.Kint ⊆ R.K := fun z hz =>
-  show ‖z - R.q‖ ≤ R.r (arg (z - R.q)) from le_of_lt hz
-
 end CellIdentity
 
 end CellPeriods
@@ -508,21 +441,6 @@ variable
       meromorphicOrderAt
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
-
-omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)]
-  [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-
-theorem bdry_not_mem_interior (C : AlgebraicCurve.Cell F) (s : ℝ) : C.bdry s ∉ C.interior' := by
-  rintro ⟨w, hw, hw'⟩
-  have hwt : w ∈ C.ζ.target := C.hUt (C.hKU (Kint_subset_K _ hw))
-  have hlt : C.R.loop s ∈ C.ζ.target := C.hUt (C.hKU (loop_mem_K C.R s))
-  have : w = C.R.loop s := C.ζ.symm.injOn hwt hlt hw'
-  rw [this] at hw
-  have h1 : ‖C.R.loop s - C.R.q‖ = C.R.r s := norm_γ_sub_c C.R.hpos s
-  have h2 : C.R.r (arg (C.R.loop s - C.R.q)) = C.R.r s := r_arg_γ C.R.hper C.R.hpos s
-  have h3 : ‖C.R.loop s - C.R.q‖ < C.R.r (arg (C.R.loop s - C.R.q)) := hw
-  rw [h1, h2] at h3
-  exact lt_irrefl _ h3
 
 end Global
 
@@ -622,17 +540,6 @@ theorem isClosed_carrier [T2Space (Place ℂ F)] (C : AlgebraicCurve.Cell F) : I
 theorem isClosed_arc [T2Space (Place ℂ F)] (C : AlgebraicCurve.Cell F) (k : Fin C.R.N) :
     IsClosed (C.arc k) :=
   (isCompact_arc C k).isClosed
-
-theorem exists_mem_arc_of_ne (𝒟 : AlgebraicCurve.CellDissection F) {x : Place ℂ F} {C C' : 𝒟.ιC}
-    (hC : x ∈ (𝒟.cell C).carrier) (hC' : x ∈ (𝒟.cell C').carrier) (h : C ≠ C') :
-    ∃ k : Fin (𝒟.cell C).R.N, x ∈ (𝒟.cell C).arc k := by
-  obtain h0 | ⟨B, ⟨k, _, _, hk⟩, -⟩ := (𝒟.inter C C' x hC hC').cases_head
-  · exact absurd h0 h
-  · exact ⟨k, hk⟩
-
-theorem arc_subset_carrier (C : AlgebraicCurve.Cell F) (k : Fin C.R.N) : C.arc k ⊆ C.carrier := by
-  rintro x ⟨z, ⟨s, hs, rfl⟩, rfl⟩
-  exact ⟨_, loop_mem_K _ s, rfl⟩
 
 theorem bdry_add_two_pi (C : AlgebraicCurve.Cell F) (φ : ℝ) : C.bdry (φ + 2 * π) = C.bdry φ := by
   show C.ζ.symm (C.R.loop (φ + 2 * π)) = C.ζ.symm (C.R.loop φ)
@@ -836,7 +743,7 @@ include hfg hF in
 theorem analyticAt_coeff (C : AlgebraicCurve.Cell F) {η : Ω[F⁄ℂ]} {w : ℂ} (hw : w ∈ C.ζ.target)
     (hη : 0 ≤ (C.ζ.symm w).ordDifferential η) : AnalyticAt ℂ (coeffIn C.ζ η) w := by
   have hs : C.ζ.symm w ∈ C.ζ.source := C.ζ.map_target hw
-  have := (CellCoeff.coeff_eq_near hfg hF C.ζ hs (C.analytic _ hs) (C.deriv_ne _ hs) hη).2
+  have := (CellCoeffProof.coeff_eq_near hfg hF C.ζ hs (C.analytic _ hs) (C.deriv_ne _ hs) hη).2
   rwa [C.ζ.right_inv hw] at this
 
 end Prims
@@ -919,7 +826,7 @@ theorem hasDerivAt_coordPrimitive (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
     ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ, ℂ) y y),
       HasDerivAt (Ψ ∘ ζ ∘ (extChartAt 𝓘(ℂ, ℂ) y).symm) (y.readDifferential θ z) z := by
   set τ : ℂ → ℂ := ζ ∘ (extChartAt 𝓘(ℂ, ℂ) y).symm with hτ
-  have hlaw := CellCoeff.coeff_comp_mul_deriv hfg hF ζ hy hζa hζd hθ
+  have hlaw := CellCoeffProof.coeff_comp_mul_deriv hfg hF ζ hy hζa hζd hθ
   have hτc : τ (extChartAt 𝓘(ℂ, ℂ) y y) = ζ y := by
     show ζ ((extChartAt 𝓘(ℂ, ℂ) y).symm (extChartAt 𝓘(ℂ, ℂ) y y)) = ζ y
     rw [(extChartAt 𝓘(ℂ, ℂ) y).left_inv (mem_extChartAt_source y)]
@@ -1037,20 +944,6 @@ section EdgePath
 
 variable {F : Type*} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-
-theorem not_mem_interior_of_mem_arc (𝒟 : AlgebraicCurve.CellDissection F) {C : 𝒟.ιC}
-    {k : Fin (𝒟.cell C).R.N} {x : Place ℂ F} (hx : x ∈ (𝒟.cell C).arc k) (D : 𝒟.ιC) :
-    x ∉ (𝒟.cell D).interior' := by
-  intro hxD
-  by_cases hDC : D = C
-  · subst hDC
-    obtain ⟨z, ⟨s, hs, rfl⟩, rfl⟩ := hx
-    exact bdry_not_mem_interior _ s hxD
-  · have hsub : (𝒟.cell D).interior' ⊆ (𝒟.cell D).carrier := by
-      rintro y ⟨z, hz, rfl⟩; exact ⟨z, Kint_subset_K _ hz, rfl⟩
-    obtain ⟨k', ⟨z, ⟨s, hs, rfl⟩, rfl⟩⟩ :=
-      exists_mem_arc_of_ne 𝒟 (hsub hxD) (arc_subset_carrier _ k hx) hDC
-    exact bdry_not_mem_interior _ s hxD
 
 end EdgePath
 
@@ -1297,15 +1190,15 @@ variable {F : Type*} [Field F] [Algebra ℂ F] [IsCurveOver ℂ F] [Algebra.EssF
 def Theta (S : Finset (Place ℂ F)) : Submodule ℂ Ω[F⁄ℂ] where
   carrier := {θ | ∀ v : Place ℂ F, -1 ≤ v.ordDifferential θ ∧ (v ∉ S → 0 ≤ v.ordDifferential θ)}
   zero_mem' v := by
-    haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-    haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+    have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+    have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
     have h0 : v.ordDifferential (0 : Ω[F⁄ℂ]) = 0 := by
       show v.ord (v.differentialCoeff 0) = 0
       rw [Place.differentialCoeff_zero, v.ord_zero]
     rw [h0]; exact ⟨by norm_num, fun _ => le_rfl⟩
   add_mem' {θ₁ θ₂} h₁ h₂ v := by
-    haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-    haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+    have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+    have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
     constructor
     · rw [neg_one_le_ordDifferential_iff, differentialCoeff_add, mul_add]
       exact add_mem ((neg_one_le_ordDifferential_iff v _).1 (h₁ v).1)
@@ -1315,8 +1208,8 @@ def Theta (S : Finset (Place ℂ F)) : Submodule ℂ Ω[F⁄ℂ] where
       exact add_mem ((ordDifferential_nonneg_iff v _).1 ((h₁ v).2 hv))
         ((ordDifferential_nonneg_iff v _).1 ((h₂ v).2 hv))
   smul_mem' c {θ} h v := by
-    haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-    haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+    have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+    have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
     constructor
     · rw [neg_one_le_ordDifferential_iff, differentialCoeff_smul_base, mul_left_comm]
       exact mul_mem (v.algebraMap_mem' c) ((neg_one_le_ordDifferential_iff v _).1 (h v).1)
@@ -1327,7 +1220,7 @@ def Theta (S : Finset (Place ℂ F)) : Submodule ℂ Ω[F⁄ℂ] where
 theorem mem_regularDifferentials_of_forall {θ : Ω[F⁄ℂ]}
     (h : ∀ v : Place ℂ F, 0 ≤ v.ordDifferential θ) : θ ∈ regularDifferentials ℂ F := by
   intro v
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
   exact ⟨v.differentialCoeff θ, (ordDifferential_nonneg_iff v θ).1 (h v),
     (v.differentialCoeff_smul_dCoord θ).symm⟩
 
@@ -1336,8 +1229,8 @@ noncomputable def resMap (S : Finset (Place ℂ F)) : Theta S →ₗ[ℂ] (S →
     ((v : Place ℂ F).dCoordFn * (v : Place ℂ F).differentialCoeff (θ : Ω[F⁄ℂ]))
   map_add' θ₁ θ₂ := by
     funext v
-    haveI : (v : Place ℂ F).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
-    haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+    have : (v : Place ℂ F).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
+    have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
     have hrat := CellCoeff.Place.isRational_of_isAlgClosed (v : Place ℂ F)
     simp only [Submodule.coe_add, Pi.add_apply, differentialCoeff_add, mul_add]
     exact evalAt_add_of_mem _ hrat
@@ -1345,8 +1238,8 @@ noncomputable def resMap (S : Finset (Place ℂ F)) : Theta S →ₗ[ℂ] (S →
       ((neg_one_le_ordDifferential_iff _ _).1 (θ₂.2 v).1)
   map_smul' c θ := by
     funext v
-    haveI : (v : Place ℂ F).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
-    haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+    have : (v : Place ℂ F).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
+    have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
     have hrat := CellCoeff.Place.isRational_of_isAlgClosed (v : Place ℂ F)
     simp only [Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply,
       differentialCoeff_smul_base, mul_left_comm _ (algebraMap ℂ F c)]
@@ -1360,8 +1253,8 @@ theorem resMap_apply (S : Finset (Place ℂ F)) (θ : Theta S) (v : S) :
 theorem ordDifferential_nonneg_of_res_eq_zero (v : Place ℂ F) {θ : Ω[F⁄ℂ]}
     (h1 : -1 ≤ v.ordDifferential θ)
     (h0 : Place.evalAt v (v.dCoordFn * v.differentialCoeff θ) = 0) : 0 ≤ v.ordDifferential θ := by
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   by_cases hh : v.differentialCoeff θ = 0
   · show 0 ≤ v.ord (v.differentialCoeff θ)
     rw [hh, v.ord_zero]
@@ -1400,7 +1293,7 @@ theorem finiteDimensional_Theta [FiniteDimensional ℂ (regularDifferentials ℂ
     simp only [ι, LinearMap.codRestrict_apply, LinearMap.comp_apply, Submodule.subtype_apply]
       at this
     exact Subtype.ext (Subtype.ext this)
-  haveI : Module.Finite ℂ (LinearMap.ker (resMap S)) := Module.Finite.of_injective ι hι
+  have : Module.Finite ℂ (LinearMap.ker (resMap S)) := Module.Finite.of_injective ι hι
   exact Module.Finite.iff_fg.1 inferInstance
 
 end ThetaSpace
@@ -1667,7 +1560,7 @@ theorem analyticAt_regCoeff (hS : PolePos 𝒟 S) (r : R) (C : 𝒟.ιC) {w : �
       have hvs : v ∈ (𝒟.cell C).ζ.source := by
         obtain ⟨z, hz, rfl⟩ := hvC
         exact (𝒟.cell C).ζ.map_target ((𝒟.cell C).hUt ((𝒟.cell C).hKU (Kint_subset_K _ hz)))
-      obtain ⟨G, hGa, hG⟩ := CellCoeff.coeff_simple_pole hfg hF (𝒟.cell C).ζ hvs ((𝒟.cell C).analytic v hvs)
+      obtain ⟨G, hGa, hG⟩ := CellCoeffProof.coeff_simple_pole hfg hF (𝒟.cell C).ζ hvs ((𝒟.cell C).analytic v hvs)
         ((𝒟.cell C).deriv_ne v hvs) ((hθ r v).1)
       rw [hvq] at hGa hG
       have hρ : ρ 𝒟 S θ C r = res v (θ r) := by rw [ρ_eq_of_mem θ hS hv hvC]
@@ -2607,7 +2500,7 @@ theorem path_sub_mem_G2 (hS : PolePos 𝒟 S) {V : 𝒟.ιC → Set ℂ} {Ψ : R
         Φloc (S := S) θ Ψ E (δ t₀) (δ t) - Φloc (S := S) θ Ψ (cellOf 𝒟 (δ t₀)) (δ t₀) (δ t) =
           Φloc (S := S) θ Ψ E (δ t₀) (δ t₀) -
             Φloc (S := S) θ Ψ (cellOf 𝒟 (δ t₀)) (δ t₀) (δ t₀) := by
-      haveI : Fintype 𝒟.ιC := 𝒟.fintypeC
+      have : Fintype 𝒟.ιC := 𝒟.fintypeC
       refine Filter.eventually_all.2 fun E => ?_
       by_cases hE : δ t₀ ∈ (𝒟.cell E).carrier
       · have := eventually_Φloc_sub hfg hF θ hθ hS hP hy₀ hE (mem_cellOf 𝒟 (δ t₀))
@@ -3098,8 +2991,8 @@ theorem g2_clause {n : ℕ} (b : Module.Basis (Fin n) ℂ ↥(regularDifferentia
         2 * Real.pi * Complex.I *
           ∑ v ∈ S, (w v : ℂ) * Place.evalAt v (v.dCoordFn * v.differentialCoeff ϑ) := by
   classical
-  haveI : FiniteDimensional ℂ (regularDifferentials ℂ F) := Module.Finite.of_basis b
-  haveI : FiniteDimensional ℂ (Theta S) := finiteDimensional_Theta S
+  have : FiniteDimensional ℂ (regularDifferentials ℂ F) := Module.Finite.of_basis b
+  have : FiniteDimensional ℂ (Theta S) := finiteDimensional_Theta S
   set bT := Module.finBasis ℂ (Theta S) with hbT
   set θ : Fin (Module.finrank ℂ (Theta S)) → Ω[F⁄ℂ] := fun r => (bT r : Ω[F⁄ℂ]) with hθdef
   have hθ : ∀ r v, -1 ≤ v.ordDifferential (θ r) ∧ (v ∉ S → 0 ≤ v.ordDifferential (θ r)) :=
@@ -3274,6 +3167,6 @@ theorem AlgebraicCurve.CellDissection.exists_int_pathIntegral_eq_sum_periods_add
       (∀ v : Place ℂ F, v ∉ S → 0 ≤ v.ordDifferential ϑ) →
       pathIntegral ϑ δ = ∑ l ∈ (𝒯 ∪ 𝒯s)ᶜ, (c l : ℂ) * pathIntegral ϑ (γ l) +
         2 * π * I * ∑ v ∈ S, (w v : ℂ) * Place.evalAt v (v.dCoordFn * v.differentialCoeff ϑ) := by
-  haveI : Module.Free ℂ ↥(regularDifferentials ℂ F) := Module.Free.of_divisionRing ℂ _
+  have : Module.Free ℂ ↥(regularDifferentials ℂ F) := Module.Free.of_divisionRing ℂ _
   exact CellPeriods.g2_clause hfg hF (Module.finBasis ℂ ↥(regularDifferentials ℂ F)) S 𝒟 ⟨hS2, hS5⟩ hvert
     h𝒯s hZ hZall γ hγs hγi hWD δ hδ

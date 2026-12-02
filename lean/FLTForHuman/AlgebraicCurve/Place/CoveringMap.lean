@@ -345,14 +345,11 @@ private theorem exists_towerHom_eq {F : Type*} [Field F] [Algebra ℂ F] {f : F}
     rw [Set.mem_singleton_iff.mp hx]
     exact ⟨RatFunc.X, towerHom_X hf⟩
   exact hle hy
-
--- the pin's `letI` brick: the `RatFunc ℂ`-algebra structure is the one `towerHom` induces
-set_option linter.style.haveILetI false in
 private theorem isScalarTower_towerHom {F : Type*} [Field F] [Algebra ℂ F] {f : F}
     (hf : Transcendental ℂ f) :
-    letI := (towerHom hf).toAlgebra
+    let := (towerHom hf).toAlgebra
     IsScalarTower ℂ (RatFunc ℂ) F := by
-  letI := (towerHom hf).toAlgebra
+  let := (towerHom hf).toAlgebra
   refine IsScalarTower.of_algebraMap_eq' ?_
   rw [RingHom.algebraMap_toAlgebra]
   exact ((towerHom hf).comp_algebraMap).symm
@@ -387,9 +384,6 @@ private theorem adjoin_gen_eq_top {F : Type*} [Field F] [Algebra ℂ F] {f : F} 
     exact (IntermediateField.algebra_adjoin_le_adjoin ℂ _) h1
   rw [hy]
   exact div_mem (haev pn) (haev pd)
-
--- the pin's `letI` brick: `ℂ(f)` is a `RatFunc ℂ`-algebra through `towerHom`
-set_option linter.style.haveILetI false in
 /-- Every place of `ℂ(f)` is rational: `ℂ(f)` is the field of rational functions in the image
 of `f`, so its residue field is `ℂ`.  (The pin's `finiteDimensional_adjoin_gen` and
 `finiteDimensional_towerHom` are replaced by surjectivity of `towerHom`, which
@@ -400,7 +394,7 @@ private theorem isRational_adjoinField {F : Type*} [Field F] [Algebra ℂ F] {f 
   have htr₀ : Transcendental ℂ (⟨f, IntermediateField.mem_adjoin_simple_self ℂ f⟩ :
       ↥(IntermediateField.adjoin ℂ ({f} : Set F))) :=
     FibreOrderCount.transcendental_adjoin_self htr
-  letI := (towerHom htr₀).toAlgebra
+  let := (towerHom htr₀).toAlgebra
   have hsurj : Function.Surjective
       (algebraMap (RatFunc ℂ) ↥(IntermediateField.adjoin ℂ ({f} : Set F))) := by
     intro y
@@ -412,10 +406,10 @@ private theorem isRational_adjoinField {F : Type*} [Field F] [Algebra ℂ F] {f 
       exact trivial
     obtain ⟨r, hr⟩ := exists_towerHom_eq htr₀ hy
     exact ⟨r, by rw [RingHom.algebraMap_toAlgebra]; exact hr⟩
-  haveI : Module.Finite (RatFunc ℂ) ↥(IntermediateField.adjoin ℂ ({f} : Set F)) :=
+  have : Module.Finite (RatFunc ℂ) ↥(IntermediateField.adjoin ℂ ({f} : Set F)) :=
     Module.Finite.of_surjective
       (Algebra.linearMap (RatFunc ℂ) ↥(IntermediateField.adjoin ℂ ({f} : Set F))) hsurj
-  haveI := isScalarTower_towerHom htr₀
+  have := isScalarTower_towerHom htr₀
   exact Place.isRational_of_isAlgClosed u
 
 /-! ## The reading in a chart other than the point's own -/

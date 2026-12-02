@@ -83,9 +83,6 @@ import Mathlib.Topology.Connected.LocallyPathConnected
 
 set_option autoImplicit false
 
--- The pin's `haveI` instance bricks are transcribed literally (precedent: `AbelJacobi/PrimitiveAlong.lean`).
-set_option linter.style.haveILetI false
-
 noncomputable section
 
 open AlgebraicCurve Filter Set
@@ -529,7 +526,7 @@ that place: the coefficient's reading vanishes identically, so the coefficient d
 private theorem eq_zero_of_readDifferential_eventually_eq_zero (hF : ChartCompatible F)
     (v : Place ℂ F) [v.DCoordGenerates] (θ : Ω[F⁄ℂ])
     (h0 : ∀ᶠ z in 𝓝 (ctr v), v.readDifferential θ z = 0) : θ = 0 := by
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   set c := v.differentialCoeff θ with hc
   suffices hc0 : c = 0 by
     have hη : c • v.dCoord = θ := by rw [hc]; exact v.differentialCoeff_smul_dCoord θ
@@ -585,7 +582,7 @@ private theorem readDifferential_finset_sum (_hF : ChartCompatible F) (w : Place
     w.readDifferential (∑ i ∈ s, c i • η i) =ᶠ[𝓝 (ctr w)]
       fun z => ∑ i ∈ s, c i * w.readDifferential (η i) z := by
   classical
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   have hcoeff : w.differentialCoeff (∑ i ∈ s, c i • η i)
       = ∑ i ∈ s, algebraMap ℂ F (c i) * w.differentialCoeff (η i) := by
     induction s using Finset.induction_on with
@@ -680,7 +677,7 @@ private theorem isPrimitiveAlong_segPath (hfg : ∃ x : F, Transcendental ℂ x 
     {Φ : ℂ → ℂ} (hΦ : ∀ ζ ∈ Metric.ball (ctr v) r, HasDerivAt Φ (v.readDifferential η ζ) ζ)
     {z : ℂ} (hz : z ∈ Metric.ball (ctr v) r) :
     IsPrimitiveAlong η (segPath v hr hz) (fun t => Φ (seg v z t)) := by
-  haveI := hgen
+  have := hgen
   intro t₀
   have hζ₀ : seg v z t₀ ∈ Metric.ball (ctr v) r := seg_mem_ball v hz t₀
   set w : Place ℂ F := (φ v).symm (seg v z t₀) with hw_def
@@ -745,7 +742,7 @@ private theorem exists_ball_primitives (hF : ChartCompatible F)
           v.dCoordFn ∈ ((φ v).symm ζ).toValuationSubring) ∧
       ∃ Φ : Fin n → ℂ → ℂ, ∀ i, ∀ ζ ∈ Metric.ball (ctr v) r,
         HasDerivAt (Φ i) (v.readDifferential (η i) ζ) ζ := by
-  haveI := hgen
+  have := hgen
   have h1 : ∀ᶠ ζ in 𝓝 (ctr v), ζ ∈ (φ v).target := extChartAt_target_mem_nhds v
   have h2 : ∀ᶠ ζ in 𝓝 (ctr v), v.dCoordFn ∈ ((φ v).symm ζ).toValuationSubring :=
     eventually_mem_chart v (dCoordFn_mem_and_ne v).1
@@ -876,7 +873,7 @@ private theorem coeff_eq_zero (hfg : ∃ x : F, Transcendental ℂ x ∧
     (hli : LinearIndependent ℂ b)
     (hprim : ∀ i, ∀ {P Q : Place ℂ F} (γ : Path P Q), ∃ g, IsPrimitiveAlong (b i) γ g)
     (hc : ∀ (P : Place ℂ F) (γ : Path P P), (lin c b γ).re = 0) : c = 0 := by
-  haveI := hgen
+  have := hgen
   obtain ⟨P₀⟩ : Nonempty (Place ℂ F) := inferInstance
   obtain ⟨P₁, -, hmax⟩ := isCompact_univ.exists_isMaxOn univ_nonempty
     (continuous_U hfg hF hgen c b hb hprim hc P₀).continuousOn
@@ -960,12 +957,12 @@ theorem AlgebraicCurve.span_real_pathPeriodLattice_eq_top
     {n : ℕ} (b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F)) :
     Submodule.span ℝ (pathPeriodLattice (fun i => (b i : Ω[F⁄ℂ])) : Set (Fin n → ℂ)) = ⊤ := by
   obtain ⟨x, hx, hxfd⟩ := id hfg
-  haveI := essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
+  have := essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
   have hgen : ∀ v : Place ℂ F, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
   have hF' : ChartCompatible F := hF
-  haveI : LocallyPathConnectedSpace (Place ℂ F) :=
+  have : LocallyPathConnectedSpace (Place ℂ F) :=
     ChartedSpace.locallyPathConnectedSpace ℂ (Place ℂ F)
-  haveI : PathConnectedSpace (Place ℂ F) :=
+  have : PathConnectedSpace (Place ℂ F) :=
     pathConnectedSpace_iff_connectedSpace.2 inferInstance
   set b' : Fin n → Ω[F⁄ℂ] := fun i => (b i : Ω[F⁄ℂ]) with hb'_def
   have hb' : ∀ i, b' i ∈ regularDifferentials ℂ F := fun i => (b i).2

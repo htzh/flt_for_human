@@ -67,9 +67,6 @@ import Mathlib.Topology.Path
 
 set_option autoImplicit false
 
--- The pin's `haveI` instance bricks are transcribed literally (precedent `LinearAlgebra/Symplectic.lean`).
-set_option linter.style.haveILetI false
-
 noncomputable section
 
 open AlgebraicCurve Filter Set
@@ -640,7 +637,7 @@ private theorem exists_isPrimNear (hF : ChartCompatible F) (hgen : ∀ v : Place
     (hη : ∀ t : ℝ, (c t).differentialCoeff η ∈ (c t).toValuationSubring) (s : ℝ) :
     ∃ G : ℝ → ℂ, ∀ᶠ t₀ in 𝓝 s,
       IsPrimNear (fun t z => (c t).readDifferential η z) (fun t₀ t => φ (c t₀) (c t)) G t₀ := by
-  haveI := hgen
+  have := hgen
   have hR : AnalyticAt ℂ ((c s).readDifferential η) (ctr (c s)) :=
     analyticAt_readDifferential hF (c s) (hη s)
   obtain ⟨r, hr, hball⟩ := hR.exists_ball_analyticOnNhd
@@ -711,7 +708,7 @@ theorem AlgebraicCurve.exists_isPrimitiveAlong_of_mem_regularDifferentials
       ∀ g g' : unitInterval → ℂ, IsPrimitiveAlong η γ g → IsPrimitiveAlong η γ g' →
         ∀ t, g t - g' t = g 0 - g' 0 := by
   obtain ⟨x, hx, hxfd⟩ := hfg
-  haveI := essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
+  have := essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
   have hgen : ∀ v : Place ℂ F, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
   have hF' : PrimitiveAlongProof.ChartCompatible F := hF
   refine ⟨?_, ?_⟩
@@ -780,7 +777,7 @@ theorem AlgebraicCurve.exists_isPrimitiveAlong_of_forall_ordDifferential_nonneg
       ∀ g g' : unitInterval → ℂ, IsPrimitiveAlong η γ g → IsPrimitiveAlong η γ g' →
         ∀ t, g t - g' t = g 0 - g' 0 := by
   obtain ⟨x, hx, hxfd⟩ := hfg
-  haveI := essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
+  have := essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
   have hgen : ∀ v : Place ℂ F, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
   have hF' : PrimitiveAlongProof.ChartCompatible F := hF
   have hmem : ∀ t : unitInterval, (γ t).differentialCoeff η ∈ (γ t).toValuationSubring := by

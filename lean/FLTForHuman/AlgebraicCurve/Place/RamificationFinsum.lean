@@ -35,8 +35,6 @@ import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 set_option autoImplicit false
--- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -99,38 +97,38 @@ private lemma degree_canonicalDivisorOf_F
     {ω : Ω[F⁄K]} (hω : ω ≠ 0) :
     Divisor.degree (canonicalDivisorOf hω) = 2 * (genus K F : ℤ) - 2 := by
   classical
-  haveI : PerfectField K := IsAlgClosed.perfectField K
-  haveI : ∀ w : Place K F, w.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have : PerfectField K := IsAlgClosed.perfectField K
+  have : ∀ w : Place K F, w.DCoordGenerates := dCoordGenerates_of_isCurveOver
   set E := ↥(adjoin K ({f} : Set F))
   let e : E ≃ₐ[K] RatFunc K := adjoinEquivRatFunc htr
-  letI algRE : Algebra (RatFunc K) E := e.symm.toAlgHom.toRingHom.toAlgebra
-  haveI : IsScalarTower K (RatFunc K) E := IsScalarTower.of_algebraMap_eq' (by
+  let algRE : Algebra (RatFunc K) E := e.symm.toAlgHom.toRingHom.toAlgebra
+  have : IsScalarTower K (RatFunc K) E := IsScalarTower.of_algebraMap_eq' (by
     ext r
     exact congrArg Subtype.val ((e.symm.commutes r).symm))
   let eR : E ≃ₐ[RatFunc K] RatFunc K :=
     AlgEquiv.ofRingEquiv (f := e.toRingEquiv) (fun r => e.apply_symm_apply r)
-  haveI : Module.Finite (RatFunc K) E := Module.Finite.equiv eR.symm.toLinearEquiv
-  letI algRF : Algebra (RatFunc K) F :=
+  have : Module.Finite (RatFunc K) E := Module.Finite.equiv eR.symm.toLinearEquiv
+  let algRF : Algebra (RatFunc K) F :=
     (((adjoin K ({f} : Set F)).val).comp e.symm.toAlgHom).toRingHom.toAlgebra
-  haveI : IsScalarTower K (RatFunc K) F := IsScalarTower.of_algebraMap_eq' (by
+  have : IsScalarTower K (RatFunc K) F := IsScalarTower.of_algebraMap_eq' (by
     ext r
     show algebraMap K F r = (adjoin K ({f} : Set F)).val (e.symm (algebraMap K (RatFunc K) r))
     rw [e.symm.commutes]; rfl)
-  haveI : IsScalarTower (RatFunc K) E F := IsScalarTower.of_algebraMap_eq' rfl
-  haveI : FiniteDimensional (RatFunc K) F := Module.Finite.trans E F
-  haveI : CharZero (RatFunc K) :=
+  have : IsScalarTower (RatFunc K) E F := IsScalarTower.of_algebraMap_eq' rfl
+  have : FiniteDimensional (RatFunc K) F := Module.Finite.trans E F
+  have : CharZero (RatFunc K) :=
     charZero_of_injective_algebraMap (algebraMap K (RatFunc K)).injective
-  haveI : Algebra.IsIntegral (RatFunc K) F := Algebra.IsIntegral.of_finite _ _
-  haveI : IsCurveOver K (RatFunc K) := instIsCurveOverRatFunc K
-  haveI : Algebra.EssFiniteType (Polynomial K) (RatFunc K) :=
+  have : Algebra.IsIntegral (RatFunc K) F := Algebra.IsIntegral.of_finite _ _
+  have : IsCurveOver K (RatFunc K) := instIsCurveOverRatFunc K
+  have : Algebra.EssFiniteType (Polynomial K) (RatFunc K) :=
     Algebra.EssFiniteType.of_isLocalization _ (nonZeroDivisors (Polynomial K))
-  haveI : Algebra.EssFiniteType K (RatFunc K) :=
+  have : Algebra.EssFiniteType K (RatFunc K) :=
     Algebra.EssFiniteType.comp K (Polynomial K) (RatFunc K)
-  haveI : HasCanonicalDivisor (K := K) (F := RatFunc K) :=
+  have : HasCanonicalDivisor (K := K) (F := RatFunc K) :=
     instHasCanonicalDivisorRatFuncPerfectField K
-  haveI : ∀ v : Place K (RatFunc K), v.DCoordGenerates := dCoordGenerates_of_isCurveOver
-  haveI : Nontrivial Ω[F⁄K] := ⟨ω, 0, hω⟩
-  haveI : Nontrivial Ω[RatFunc K⁄K] := by
+  have : ∀ v : Place K (RatFunc K), v.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have : Nontrivial Ω[F⁄K] := ⟨ω, 0, hω⟩
+  have : Nontrivial Ω[RatFunc K⁄K] := by
     obtain ⟨t, ht⟩ := exists_D_ne_zero (K := K) (F := RatFunc K)
     exact ⟨D K (RatFunc K) t, 0, ht⟩
   exact degree_canonicalDivisor_eq_of_isAlgClosed hω
@@ -147,7 +145,7 @@ private lemma degree_canonicalDivisorOf_E
     {ω : Ω[↥(adjoin K ({f} : Set F))⁄K]} (hω : ω ≠ 0) :
     Divisor.degree (canonicalDivisorOf hω) =
       2 * (genus K ↥(adjoin K ({f} : Set F)) : ℤ) - 2 :=
-  haveI : FiniteDimensional
+  have : FiniteDimensional
       (↥(adjoin K ({(⟨f, IntermediateField.mem_adjoin_simple_self K f⟩ :
         ↥(adjoin K ({f} : Set F)))} : Set ↥(adjoin K ({f} : Set F)))))
       ↥(adjoin K ({f} : Set F)) := finiteDimensional_adjoin_gen' f
@@ -167,7 +165,7 @@ local notation "E" => (↥(IntermediateField.adjoin K ({f} : Set F)))
 omit [CharZero K] in
 /-- A transcendental generator makes `K(f)` a curve over `K` (pin `isCurveOver_E`). -/
 private theorem isCurveOver_E (htr : Transcendental K f) : IsCurveOver K E := by
-  haveI : PerfectField K := IsAlgClosed.perfectField K
+  have : PerfectField K := IsAlgClosed.perfectField K
   exact isCurveOver_of_transcendental_of_perfectField
     (IntermediateField.transcendental_gen htr) (finiteDimensional_adjoin_gen' f)
 
@@ -181,8 +179,8 @@ omit [CharZero K] in
 /-- `K(f)` carries a canonical divisor (pin `hasCanonicalDivisor_E`). -/
 private theorem hasCanonicalDivisor_E (htr : Transcendental K f) :
     HasCanonicalDivisor (K := K) (F := E) := by
-  haveI : IsCurveOver K E := isCurveOver_E htr
-  haveI : Algebra.EssFiniteType K E := essFiniteType_E htr
+  have : IsCurveOver K E := isCurveOver_E htr
+  have : Algebra.EssFiniteType K E := essFiniteType_E htr
   exact hasCanonicalDivisor_of_isCurveOver
 
 omit [CharZero K] in
@@ -193,11 +191,11 @@ port's `genusFF_ratFunc_eq_zero_of_isAlgClosed` closes the `RatFunc` end directl
 of the pin's chain collapses. -/
 private theorem genus_E_eq_zero (htr : Transcendental K f)
     [HasCanonicalDivisor (K := K) (F := E)] : genus K E = 0 := by
-  haveI : PerfectField K := IsAlgClosed.perfectField K
-  haveI hIC : IsCurveOver K E := isCurveOver_E htr
-  haveI hEF : Algebra.EssFiniteType K E := essFiniteType_E htr
-  haveI hCD : HasCanonicalDivisor (K := K) (F := E) := hasCanonicalDivisor_E htr
-  haveI hDC : ∀ v : Place K E, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have : PerfectField K := IsAlgClosed.perfectField K
+  have hIC : IsCurveOver K E := isCurveOver_E htr
+  have hEF : Algebra.EssFiniteType K E := essFiniteType_E htr
+  have hCD : HasCanonicalDivisor (K := K) (F := E) := hasCanonicalDivisor_E htr
+  have hDC : ∀ v : Place K E, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
   obtain ⟨hRR_E, hC_E⟩ := riemannRoch_and_constantsAreBase (K := K) (F := E)
   have hSG_E : StichtenothGenusExists K E := stichtenothGenusExists_of_isCurveOver hC_E
   have hWDA_E : WeilDualityAdelic K E :=
@@ -222,30 +220,30 @@ theorem AlgebraicCurve.finsum_ramificationIndexAlong_sub_one_eq
       2 * (Module.finrank (↥(adjoin K ({f} : Set F))) F : ℤ) := by
   rw [(finite_and_finrank_regularDifferentials_eq_genus (K := K) (F := F)).2]
   set E := ↥(adjoin K ({f} : Set F))
-  haveI : IsCurveOver K E := isCurveOver_E htr
-  haveI : Algebra.EssFiniteType K E := essFiniteType_E htr
-  haveI : HasCanonicalDivisor (K := K) (F := E) := hasCanonicalDivisor_E htr
-  haveI : ∀ v : Place K E, v.DCoordGenerates :=
+  have : IsCurveOver K E := isCurveOver_E htr
+  have : Algebra.EssFiniteType K E := essFiniteType_E htr
+  have : HasCanonicalDivisor (K := K) (F := E) := hasCanonicalDivisor_E htr
+  have : ∀ v : Place K E, v.DCoordGenerates :=
     fun v => dCoordGenerates_of_isCurveOver v
-  haveI : ∀ w : Place K F, w.DCoordGenerates :=
+  have : ∀ w : Place K F, w.DCoordGenerates :=
     fun w => dCoordGenerates_of_isCurveOver w
-  haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
-  haveI : Algebra.IsIntegral E F := Algebra.IsIntegral.of_finite E F
-  haveI : Algebra.IsSeparable E F := Algebra.IsSeparable.of_integral E F
+  have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
+  have : Algebra.IsIntegral E F := Algebra.IsIntegral.of_finite E F
+  have : Algebra.IsSeparable E F := Algebra.IsSeparable.of_integral E F
   have hdf_ne : D K F f ≠ 0 := D_ne_zero_of_transcendental K f htr
   set t := AdjoinSimple.gen K f with ht
   have ht_ne : D K E t ≠ 0 := by
-    haveI hfd : FiniteDimensional (↥(adjoin K ({t} : Set E))) E :=
+    have hfd : FiniteDimensional (↥(adjoin K ({t} : Set E))) E :=
       finiteDimensional_adjoin_gen' f
-    haveI : Algebra.IsIntegral (↥(adjoin K ({t} : Set E))) E :=
+    have : Algebra.IsIntegral (↥(adjoin K ({t} : Set E))) E :=
       Algebra.IsIntegral.of_finite _ _
-    haveI : CharZero (↥(adjoin K ({t} : Set E))) :=
+    have : CharZero (↥(adjoin K ({t} : Set E))) :=
       charZero_of_injective_algebraMap (algebraMap K _).injective
     exact D_ne_zero_of_transcendental K t (IntermediateField.transcendental_gen htr)
   have hmap : KaehlerDifferential.map K K E F (D K E t) = D K F f := by
     have := map_D K K E F t
     rwa [AdjoinSimple.algebraMap_gen K f] at this
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have htame : ∀ w : Place K F, ((w.ramificationIndex E : ℕ) : F) ≠ 0 := by
     intro w
     exact_mod_cast Nat.cast_ne_zero.mpr (w.ramificationIndex_pos (F := E)).ne'
@@ -304,7 +302,7 @@ private theorem rh_count (htr : Transcendental ℂ x)
       = 2 * (Module.finrank ℂ ↥(regularDifferentials ℂ F) : ℤ) - 2
         + 2 * (Module.finrank (↥(IntermediateField.adjoin ℂ ({x} : Set F))) F : ℤ) := by
   classical
-  haveI : Algebra.EssFiniteType ℂ F :=
+  have : Algebra.EssFiniteType ℂ F :=
     essFiniteType_of_transcendental_of_finiteDimensional htr ‹_›
   have hRH := AlgebraicCurve.finsum_ramificationIndexAlong_sub_one_eq (K := ℂ) htr
   have hrw : ∀ w : Place ℂ F,

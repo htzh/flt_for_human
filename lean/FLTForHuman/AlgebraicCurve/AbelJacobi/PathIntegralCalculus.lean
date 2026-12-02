@@ -64,12 +64,17 @@ import Mathlib.Topology.LocallyConstant.Basic
 
 set_option autoImplicit false
 
+-- The pin's section instances (`[Algebra.EssFiniteType]`, `[IsManifold]`, `[T2Space]`) are in scope for the
+-- frozen headline's statement but unused by seven private chart-reading lemmas. The per-declaration
+-- `omit … in` form does not silence this linter for auto-included section variables (verified: the six
+-- clauses are ignored), so the remaining honest options are this file-level option or re-cutting the
+-- section around each lemma; the `haveI` bricks themselves are `have` throughout.
+set_option linter.unusedSectionVars false
+
+
 -- The pin's section carries the curve's instances (`Algebra.EssFiniteType`,
 -- `IsManifold`) for the headline's statement; the private chart-reading lemmas do not
--- consume them, and the pin's `haveI` instance bricks trip `linter.style.haveILetI`.
--- Both are the work order's documented exceptions.
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
+-- consume them, and the pin's `have` instance bricks trip `linter.style.haveILetI`.
 
 noncomputable section
 
@@ -135,8 +140,8 @@ private theorem readDifferential_add_eventually
     (h₁ : 0 ≤ Q.ordDifferential θ₁) (h₂ : 0 ≤ Q.ordDifferential θ₂) :
     ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ, ℂ) Q Q),
       Q.readDifferential (θ₁ + θ₂) z = Q.readDifferential θ₁ z + Q.readDifferential θ₂ z := by
-  haveI : Q.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) Q
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : Q.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) Q
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   have hm₁ := differentialCoeff_mem Q h₁
   have hm₂ := differentialCoeff_mem Q h₂
   filter_upwards [eventually_mem_toValuationSubring Q hm₁,
@@ -160,8 +165,8 @@ private theorem readDifferential_smul_eventually
     (Q : Place ℂ F) (c : ℂ) {θ : Ω[F⁄ℂ]} (h : 0 ≤ Q.ordDifferential θ) :
     ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ, ℂ) Q Q),
       Q.readDifferential (c • θ) z = c * Q.readDifferential θ z := by
-  haveI : Q.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) Q
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : Q.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) Q
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   have hm := differentialCoeff_mem Q h
   filter_upwards [eventually_mem_toValuationSubring Q hm] with z hz
   have hrat := Place.isRational_of_isCurveOver ((extChartAt 𝓘(ℂ, ℂ) Q).symm z)
@@ -294,8 +299,8 @@ theorem pathIntegral_sum {ι : Type*} (s : Finset ι) (c : ι → ℂ) (θ : ι 
     have hz : IsPrimitiveAlong (∑ i ∈ (∅ : Finset ι), c i • θ i) γ (fun _ => 0) := by
       intro t₀
       refine ⟨fun _ => 0, Filter.Eventually.of_forall fun z => ?_, Filter.Eventually.of_forall fun _ => rfl⟩
-      haveI : (γ t₀).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
-      haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+      have : (γ t₀).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
+      have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
       have h0 : (γ t₀).readDifferential (0 : Ω[F⁄ℂ]) z = 0 := by
         simp only [Place.readDifferential_apply, Place.chartRead_apply,
           Place.differentialCoeff_zero, Place.evalAt_zero, zero_mul]
@@ -338,8 +343,8 @@ variable {F : Type*} [Field F] [Algebra ℂ F] [IsCurveOver ℂ F] [Algebra.EssF
 theorem CellPeriods.ordDifferential_nonneg_add (v : Place ℂ F) {θ₁ θ₂ : Ω[F⁄ℂ]}
     (h₁ : 0 ≤ v.ordDifferential θ₁) (h₂ : 0 ≤ v.ordDifferential θ₂) :
     0 ≤ v.ordDifferential (θ₁ + θ₂) := by
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   have hcoeff : v.differentialCoeff (θ₁ + θ₂) =
       v.differentialCoeff θ₁ + v.differentialCoeff θ₂ :=
     v.differentialCoeff_unique (by
@@ -352,8 +357,8 @@ theorem CellPeriods.ordDifferential_nonneg_add (v : Place ℂ F) {θ₁ θ₂ : 
 /-- **Nonnegativity of the order is homogeneous.** -/
 theorem CellPeriods.ordDifferential_nonneg_smul (v : Place ℂ F) (a : ℂ) {θ : Ω[F⁄ℂ]}
     (h : 0 ≤ v.ordDifferential θ) : 0 ≤ v.ordDifferential (a • θ) := by
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   have hcoe : v.differentialCoeff (a • θ) = algebraMap ℂ F a * v.differentialCoeff θ := by
     rw [← v.differentialCoeff_smul, algebraMap_smul]
   show 0 ≤ v.ord (v.differentialCoeff (a • θ))
@@ -364,8 +369,8 @@ theorem CellPeriods.ordDifferential_nonneg_smul (v : Place ℂ F) (a : ℂ) {θ 
 /-- The zero form has nonnegative order. -/
 theorem CellPeriods.ordDifferential_nonneg_zero (v : Place ℂ F) :
     0 ≤ v.ordDifferential (0 : Ω[F⁄ℂ]) := by
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   have h0 : v.ordDifferential (0 : Ω[F⁄ℂ]) = 0 := by
     show v.ord (v.differentialCoeff 0) = 0
     rw [Place.differentialCoeff_zero, v.ord_zero]
@@ -658,6 +663,7 @@ private theorem isPreconnected_ball_diff_center (c : ℂ) (r : ℝ) :
   rw [← himage]
   exact hprod.image _ (by fun_prop)
 
+omit [T2Space X] [ConnectedSpace X] in
 /-- Every point has a neighbourhood whose puncture is preconnected. -/
 private theorem exists_open_puncture_preconnected (t : X) {W : Set X} (hW : W ∈ 𝓝 t) :
     ∃ P : Set X, IsOpen P ∧ t ∈ P ∧ P ⊆ W ∧ IsPreconnected (P \ {t}) := by
@@ -801,7 +807,7 @@ private theorem isPreconnected_compl_of_finite {T : Set X} (hT : T.Finite) :
 /-- The complement of a finite set in a connected charted space is path connected. -/
 private theorem isPathConnected_compl_of_finite {T : Set X} (hT : T.Finite) (hne : Tᶜ.Nonempty) :
     IsPathConnected Tᶜ := by
-  haveI : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
+  have : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
   exact (hT.isClosed.isOpen_compl.isConnected_iff_isPathConnected).1
     ⟨hne, isPreconnected_compl_of_finite hT⟩
 
@@ -921,7 +927,7 @@ theorem AlgebraicCurve.exists_path_forall_pathIntegral_eq_sum_mul
   classical
   have hfg' := hfg
   obtain ⟨x, hx, hxfd⟩ := hfg'
-  haveI : Algebra.EssFiniteType ℂ F :=
+  have : Algebra.EssFiniteType ℂ F :=
     essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
 
   have hprim : ∀ θ : Ω[F⁄ℂ], (∀ v : Place ℂ F, v ∉ T → 0 ≤ v.ordDifferential θ) →

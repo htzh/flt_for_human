@@ -60,9 +60,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Analytic
 
 set_option autoImplicit false
 
--- The pin's `haveI` instance bricks trip `linter.style.haveILetI`; this is the work order's
+-- The pin's `have` instance bricks trip `linter.style.haveILetI`; this is the work order's
 -- documented exception.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -310,7 +309,7 @@ private theorem one_form_law (Q : Place ℂ F) {θ : Ω[F⁄ℂ]}
               ((extChartAt 𝓘(ℂ, ℂ) Q).symm y)) *
           deriv (extChartAt 𝓘(ℂ, ℂ) ((extChartAt 𝓘(ℂ, ℂ) Q).symm y) ∘
             (extChartAt 𝓘(ℂ, ℂ) Q).symm) y := by
-  haveI : Q.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) Q
+  have : Q.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) Q
   set φ := extChartAt 𝓘(ℂ, ℂ) Q with hφ
   set c : ℂ := φ Q with hc
   set h : F := Q.differentialCoeff θ with hh
@@ -505,7 +504,7 @@ private theorem one_form_law_punctured (p : Place ℂ F) {θ : Ω[F⁄ℂ]}
               ((extChartAt 𝓘(ℂ, ℂ) p).symm y)) *
           deriv (extChartAt 𝓘(ℂ, ℂ) ((extChartAt 𝓘(ℂ, ℂ) p).symm y) ∘
             (extChartAt 𝓘(ℂ, ℂ) p).symm) y := by
-  haveI : p.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) p
+  have : p.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) p
   set φ := extChartAt 𝓘(ℂ, ℂ) p with hφ
   set c : ℂ := φ p with hc
   set h : F := p.differentialCoeff θ with hh

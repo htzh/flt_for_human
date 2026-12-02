@@ -18,9 +18,6 @@ import Mathlib.Topology.OpenPartialHomeomorph.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
--- The pin's `haveI` instance bricks are transcribed literally (as in `Defs/KaehlerTranscendental`).
-set_option linter.style.haveILetI false
-
 set_option autoImplicit false
 
 noncomputable section
@@ -245,7 +242,7 @@ theorem exists_evenlyCovered_data {b : ℂ} {θ : ℝ} {e : ℕ} (he : e ≠ 0)
     ∃ H : ((fun ζ : ℂ => b + ζ ^ e) ⁻¹' U) ≃ₜ U × Fin e,
       ∀ ζ, ((H ζ).1 : ℂ) = b + (ζ : ℂ) ^ e := by
   classical
-  haveI : NeZero e := ⟨he⟩
+  have : NeZero e := ⟨he⟩
   set g : ℂ → ℂ := fun ζ => b + ζ ^ e with hg
   set σ : ℂ → ℂ := rootBranch b θ e with hσdef
   set ω : ℂ := Complex.exp (2 * Real.pi * I / e) with hω

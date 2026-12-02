@@ -66,8 +66,6 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 set_option autoImplicit false
--- The pin's `haveI` instance bricks are transcribed literally (as in `LinearAlgebra/Symplectic`).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -187,7 +185,10 @@ private theorem γ'_continuousAt {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 
   filter_upwards [Ioo_mem_nhds hφ.1 hφ.2] with ψ hψ
   exact γ'_eq_γd hab hC hψ
 
-private theorem hasDerivAt_γ {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
+/-- The pin's `hasDerivAt_γ`: the velocity of the radial loop.  Promoted from `private` for the
+`Z6` set (`CellDissection/Jumps.lean`), whose `arc_ftc` differentiates the loop; the pin keeps it
+public in both `S_` files. -/
+theorem hasDerivAt_γ {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
     (hφ : φ ∈ Ioo a b) : HasDerivAt (γ c r) (γ' r φ) φ := by
   have hr : HasDerivAt (fun φ => (r φ : ℂ)) ((deriv r φ : ℝ) : ℂ) φ := by
     have := (radialDeriv_spec hab hC).2 φ hφ
@@ -518,7 +519,7 @@ private theorem winding_eq {p : ℂ} (hp : ‖p - c‖ < r (arg (p - c))) :
       have h5 := Int.abs_lt_one_iff.1 h4
       omega
     exact continuousAt_const.congr_of_eventuallyEq hev'
-  haveI : PreconnectedSpace (Icc (0 : ℝ) 1) := Subtype.preconnectedSpace isPreconnected_Icc
+  have : PreconnectedSpace (Icc (0 : ℝ) 1) := Subtype.preconnectedSpace isPreconnected_Icc
   have hconst := IsPreconnected.constant isPreconnected_univ hnc.continuousOn
     (x := ⟨1, zero_le_one, le_rfl⟩) (y := ⟨0, le_rfl, zero_le_one⟩) (mem_univ _) (mem_univ _)
   have h1 : W ⟨1, zero_le_one, le_rfl⟩ = W ⟨0, le_rfl, zero_le_one⟩ := by
@@ -1203,7 +1204,7 @@ variable
 omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem coeff_zero (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) (w : ℂ) :
     coeffIn ζ (0 : Ω[F⁄ℂ]) w = 0 := by
-  haveI : (ζ.symm w).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
+  have : (ζ.symm w).DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) _
   simp only [coeffIn, Place.readDifferential_apply, Place.differentialCoeff_zero,
     Place.chartRead_apply, Place.evalAt_zero, zero_mul]
 

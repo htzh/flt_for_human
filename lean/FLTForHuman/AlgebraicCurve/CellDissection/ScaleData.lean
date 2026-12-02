@@ -66,8 +66,6 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Separation.Hausdorff
 
 set_option autoImplicit false
--- the pin's `haveI` bricks: the linter wants `have` where the pin wants the instance
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -1421,7 +1419,7 @@ theorem IsSheetFam.exists_fin {ι : Type*} {x : F} {V : Set ℂ}
     (hcard : {w : Place ℂ F | x ∈ w.toValuationSubring ∧ Place.evalAt w x = t}.ncard = n) :
     ∃ ζ' : Fin n → OpenPartialHomeomorph (Place ℂ F) ℂ, IsSheetFam x V ζ' := by
   have hc : Nat.card ι = n := IsSheetFam.card_eq h ht hcard
-  haveI : Finite ι := Nat.finite_of_card_ne_zero (by rw [hc]; exact hn.ne')
+  have : Finite ι := Nat.finite_of_card_ne_zero (by rw [hc]; exact hn.ne')
   exact ⟨fun k => ζ ((Finite.equivFinOfCardEq hc).symm k),
     IsSheetFam.reindex h (Finite.equivFinOfCardEq hc).symm⟩
 
@@ -1505,12 +1503,12 @@ theorem exists_good_nhd {x : F} {n : ℕ} (hn : 0 < n) (Bad : Finset ℂ)
     rw [hcard t ht]
     exact hn.ne'
   obtain ⟨P₁, hP₁x, hP₁t⟩ := hne
-  haveI : Nonempty {P : Place ℂ F // x ∈ P.toValuationSubring} := ⟨⟨P₁, hP₁x⟩⟩
+  have : Nonempty {P : Place ℂ F // x ∈ P.toValuationSubring} := ⟨⟨P₁, hP₁x⟩⟩
   obtain ⟨V, hVU, hVopen, htV, hVbad⟩ : ∃ V : Set ℂ, V ⊆ U ∧ IsOpen V ∧ t ∈ V ∧ ∀ b ∈ Bad, b ∉ V :=
     ⟨U ∩ (↑Bad : Set ℂ)ᶜ, Set.inter_subset_left, hU.inter Bad.finite_toSet.isClosed.isOpen_compl,
       ⟨htU, by simpa using ht⟩, fun b hb hbV => hbV.2 (Finset.mem_coe.mpr hb)⟩
-  haveI := hdisc
-  haveI : Nonempty
+  have := hdisc
+  have : Nonempty
       ((fun P : {P : Place ℂ F // x ∈ P.toValuationSubring} => Place.evalAt P.1 x) ⁻¹' U) :=
     ⟨⟨⟨P₁, hP₁x⟩, by show Place.evalAt P₁ x ∈ U; rw [hP₁t]; exact htU⟩⟩
   obtain ⟨ζ', h1, h2, -, h4, h5⟩ := SheetDecomposition.sheet_decomposition
@@ -1598,7 +1596,7 @@ theorem exists_near_family [IsCurveOver ℂ F] {x : F} {n : ℕ} (hn : 0 < n) (B
     have hcont : Continuous fun u : ℂ => b + u ^ cape w.1 :=
       continuous_const.add (continuous_pow (cape w.1))
     have hΩ : IsOpen ((fun u : ℂ => b + u ^ cape w.1) ⁻¹' V) := hVopen.preimage hcont
-    haveI : Nonempty ((fun u : ℂ => b + u ^ cape w.1) ⁻¹' V) :=
+    have : Nonempty ((fun u : ℂ => b + u ^ cape w.1) ⁻¹' V) :=
       ⟨H.symm (⟨z₀, hz₀V⟩, ⟨0, he w.1 w.2.1 w.2.2⟩)⟩
     obtain ⟨τ, h1, h2, -, h4, h5⟩ := SheetDecomposition.sheet_decomposition
       (f := fun u : ℂ => b + u ^ cape w.1) hΩ H hH hVopen Set.Subset.rfl
@@ -1846,8 +1844,8 @@ theorem AlgebraicCurve.exists_dissectionScaleData
           (⌊((Place.evalAt v' x).re - o) / hm⌋, ⌊((Place.evalAt v' x).im - o) / hm⌋)) ∧
       (∀ v ∈ insert P₀ (S : Set (Place ℂ F)), x ∈ v.toValuationSubring → ‖Place.evalAt v x‖ < Rw - 1) := by
   obtain ⟨x, hx, hfd⟩ := hfg
-  haveI : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
-  haveI : Algebra.EssFiniteType ℂ F :=
+  have : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
+  have : Algebra.EssFiniteType ℂ F :=
     AlgebraicCurve.essFiniteType_of_transcendental_of_finiteDimensional hx hfd
   obtain ⟨Bad, hcov, hcardC⟩ := AlgebraicCurve.isCoveringMapOn_evalAt F hF x hx
   obtain ⟨n, hn_def⟩ :

@@ -23,9 +23,6 @@ import Mathlib.LinearAlgebra.Basis.Prod
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
--- The pin's `haveI` instance bricks are transcribed literally (as in `Defs/KaehlerTranscendental`).
-set_option linter.style.haveILetI false
-
 set_option autoImplicit false
 
 noncomputable section
@@ -53,18 +50,18 @@ theorem exists_basis (k : ℕ) :
     have h := halt (x + y)
     simp only [map_add, LinearMap.add_apply, halt, zero_add, add_zero] at h
     omega
-  haveI : Module.IsTorsionFree ℤ M := Module.free_iff_isTorsionFree.1 inferInstance
+  have : Module.IsTorsionFree ℤ M := Module.free_iff_isTorsionFree.1 inferInstance
 
   rcases Nat.eq_zero_or_pos k with hk0 | hkpos
   · subst hk0
-    haveI : Subsingleton M := Module.finrank_zero_iff.1 hk
+    have : Subsingleton M := Module.finrank_zero_iff.1 hk
     exact ⟨PEmpty, inferInstance, Module.Basis.empty _, fun i => i.elim, fun i => i.elim,
       fun i => i.elim, fun i => i.elim⟩
 
   let bM := Module.Free.chooseBasis ℤ M
   have hcard : Fintype.card (Module.Free.ChooseBasisIndex ℤ M) = k := by
     rw [← Module.finrank_eq_card_basis bM, hk]
-  haveI : Nonempty (Module.Free.ChooseBasisIndex ℤ M) := by
+  have : Nonempty (Module.Free.ChooseBasisIndex ℤ M) := by
     rw [← Fintype.card_pos_iff, hcard]; exact hkpos
   obtain ⟨i₀⟩ := ‹Nonempty (Module.Free.ChooseBasisIndex ℤ M)›
   set v : M := bM i₀ with hv
@@ -119,12 +116,12 @@ theorem exists_basis (k : ℕ) :
   have hΦsymm : ∀ (a c : ℤ) (y : N), Φ.symm ((a, c), y) = a • u - c • v + (y : M) :=
     fun _ _ _ => rfl
 
-  haveI : IsNoetherian ℤ M := inferInstance
-  haveI : Module.Finite ℤ N := Module.Finite.iff_fg.mpr (IsNoetherian.noetherian N)
-  haveI : Module.IsTorsionFree ℤ N :=
+  have : IsNoetherian ℤ M := inferInstance
+  have : Module.Finite ℤ N := Module.Finite.iff_fg.mpr (IsNoetherian.noetherian N)
+  have : Module.IsTorsionFree ℤ N :=
     Function.Injective.moduleIsTorsionFree (fun y : N => (y : M)) Subtype.val_injective
       (fun _ _ => rfl)
-  haveI : Module.Free ℤ N := inferInstance
+  have : Module.Free ℤ N := inferInstance
   have hrankN : Module.finrank ℤ N = k - 2 := by
     have h1 := Φ.finrank_eq
     rw [Module.finrank_prod, Module.finrank_prod, Module.finrank_self, hk] at h1
@@ -291,7 +288,7 @@ theorem Matrix.exists_transpose_mul_mul_eq_J {n : ℕ} (Q : Matrix (Fin n ⊕ Fi
     simp [P, Module.Basis.toMatrix_apply, Pi.basisFun_repr]
   refine ⟨P, ?_, ?_⟩
   · rw [hP]
-    letI := (Pi.basisFun ℤ (Fin n ⊕ Fin n)).invertibleToMatrix e₁
+    let := (Pi.basisFun ℤ (Fin n ⊕ Fin n)).invertibleToMatrix e₁
     exact Matrix.isUnit_det_of_invertible _
   ·
     have hentry : ∀ j j', (P.transpose * Q * P) j j' = B (e₁ j) (e₁ j') := by
@@ -364,7 +361,7 @@ theorem exists_fundamentalCycles_of_spanningTree {V E : Type*} [Fintype V] [Fint
   classical
 
   rcases isEmpty_or_nonempty V with hVe | hVne
-  · haveI : IsEmpty E := ⟨fun e => hVe.elim (hd e)⟩
+  · have : IsEmpty E := ⟨fun e => hVe.elim (hd e)⟩
     exact ⟨fun _ _ => 0, fun _ _ => by simp, fun j _ => isEmptyElim j,
       fun j _ => isEmptyElim j, fun {A} _ f _ e => isEmptyElim e⟩
   obtain ⟨v₀⟩ := hVne
@@ -586,7 +583,7 @@ theorem ZMod.chordMatrix_transpose_eq_neg {m : ℕ} [NeZero m]
       (if b j ≠ a i ∧ (b j - a i).val < (b i - a i).val then (1 : ℤ) else 0)
     P.transpose = -P := by
   intro P
-  haveI : NeZero (2 * m) := ⟨Nat.mul_ne_zero two_ne_zero (NeZero.ne m)⟩
+  have : NeZero (2 * m) := ⟨Nat.mul_ne_zero two_ne_zero (NeZero.ne m)⟩
   have hd : ∀ (p q : Fin m × Bool), p ≠ q →
       (bif p.2 then a p.1 else b p.1) ≠ (bif q.2 then a q.1 else b q.1) :=
     fun p q h heq => h (hdist heq)
