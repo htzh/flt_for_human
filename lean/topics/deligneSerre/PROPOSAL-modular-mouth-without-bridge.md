@@ -11,6 +11,10 @@ Companions: [WORKORDER-AJ1-uniformization-closeout.md](WORKORDER-AJ1-uniformizat
 `Reserve/AbelJacobi/Interface.lean` §§9–10, `Reserve/AbelJacobi/Uniformization.lean` §6. Pin
 `anthropics/fermats-last-theorem@aa2d8b3`.
 
+**Update, 2026-12-03: the mouth is closed and ported.** The `Path`-free assembly of §3 now exists in
+the tree, proved from `(C₀)`/`(C₁)` as explicit hypotheses and from nothing else. §7 records what
+closed, the exact shape of the one open row, and the consequences for §5.
+
 ## 0. The proposal
 
 Three claims, each with its evidence below.
@@ -138,9 +142,9 @@ appear. That row stays owed only for the generic consumer (cotangent faithfulnes
 | `heckeTLinH`, `heckeULinH`, `diamondLinH` | **ported**, `ModularForms/Defs/GammaH.lean:487,434,395` |
 | `hstT`, `hstU`, `hstD` (lattice stability) | **proved**, `ModularCurve/Period/HeckeStability.lean:562` (`periodLatticeOf_gammaH_heckeDiamondStable`, 0 `sorry`) |
 | `hstC` (conjugation stability) | **proved**, `Reserve/AbelJacobi/CriterionAtXH.lean:242` |
-| `(C₀)`, `(C₁)` at `X_H` | **owed**, `Uniformization.lean:459,475,487,499` (the `ℍ` engine, `sorry`) |
-| `exists_mapDomain_eq_heckeDivHBar_…` | **owed**, `Interface.lean:418` (`.route`), 684 pin lines |
-| the `abelJacobi` assembly (`exists_decomp` … `QuotientGroup.lift`) | **absent**, ~300 pin lines, no analysis |
+| `(C₀)`, `(C₁)` at `X_H` | **owed**, `Uniformization.lean:459,475,487,499` (the `ℍ` engine, `sorry`); the new mouth module consumes them as explicit hypotheses |
+| `exists_mapDomain_eq_heckeDivHBar_…` | **owed**, `Interface.lean:418` (`.route`); the pin splits it into two modules, 1,215 + 684 lines — see §7 |
+| the `abelJacobi` assembly (`exists_decomp` … `QuotientGroup.lift`) | **proved and ported**, see §7 |
 
 Note that `Uniformization.lean:588` silently drops the pin's four stability hypotheses. That is now
 legitimate, because `HeckeStability.lean` and `CriterionAtXH.lean:242` are real; had they not been, the
@@ -240,6 +244,74 @@ So the `X_H` dictionary is "generalize two `Γ₁` lemmas to `Γ_H`" — a few h
 2. generic `abelJacobi_correspondence` (`Uniformization.lean:373`, `sorry`; the pin's ball-local period
    deformation, ~3,000 pin lines across four rows),
 
-whereas the pin's mouth proves the same operator clause at `X_H` in `q`-expansion coordinates in 684
-lines. So: build `Φ` for the `onFirstKind` side, where it is the cheapest possible dictionary; keep the
-Tate-module pairing on the pin's route, where it wants `Dual(SH) ⧸ ΛH` directly.
+whereas the pin's mouth proves the same operator clause at `X_H` in `q`-expansion coordinates, in two
+modules (1,215 + 684 lines, neither mentioning `Path` — §7). So: build `Φ` for the `onFirstKind` side,
+where it is the cheapest possible dictionary; keep the Tate-module pairing on the pin's route, where it
+wants `Dual(SH) ⧸ ΛH` directly.
+
+## 7. Progress: the mouth closes
+
+The `Path`-free assembly of §3 was test-closed as a scaffold and then ported, so the central claim of
+this note is no longer an argument about what the pin must be doing: the mouth exists in the tree,
+proved, as `Reserve/AbelJacobi/Mouth.lean` (module `Reserve.AbelJacobi.Mouth`, namespace
+`AbelJacobi.Mouth`, 20 declarations). It is unconsumed for now, and `Uniformization.lean`,
+`Bridge.lean`, `CriterionAtXH.lean` and `Interface.lean` are deliberately untouched — so §5's
+retirement of the bridge remains a separate decision.
+
+**Closed, `sorry`-free, from `(C₀)`/`(C₁)` as explicit hypotheses and from nothing else.** The
+module imports `Uniformization` only — no `Bridge`, no `CriterionAtXH`, no `FirstKind`, no
+`SegmentCompatible`, no `LatticeIdentified`, no `Path`. What it proves is the whole assembly below the
+two Abel inputs: the `j`-coordinate; the finite cusp set; the decomposition `E = div x + mapDomain pt c`
+for an arbitrary divisor `E`; the degree formula `deg (mapDomain pt c) = Σ c`; the well-definedness of
+the divisor class modulo `ΛH` (from `(C₀)`, via `ord (x/y)`); and the bijection
+
+`Pic⁰(X_H(M)) ≅ Dual(SH) ⧸ ΛH`,
+
+with injectivity from `(C₁)` and surjectivity from `addSubgroupClosure_range_periodAlongOf_eq_top`
+together with `segAt I = 0` to kill the degree. Axioms: `propext`, `Classical.choice`, `Quot.sound`.
+
+Three inputs the port did not have, all now supplied rather than assumed, and all consequences of the
+`j`-generator (`j = E₄³/Δ` is a ratio of integral `q`-expansions of common weight twelve):
+
+* `HasPrincipalDivisors ℂ (XH M H)`, from curve structure at the transcendental generator;
+* `deg = 1` at every place of `X_H`;
+* "a divisor supported off the cusps is a `mapDomain pt c`" — the divisor-level converse of
+  `exists_pt_eq_of_mem`.
+
+**The one open row, in the shape it actually has.** The operator row does not fail for the reason a
+first attempt suggests. The attempt reduces it to "the Hecke correspondence `β_* α^*` keeps a divisor
+supported off the cusps off the cusps", which reads as a geometric input about the tower
+`X_H(M·ℓ) → X_H(M)`. It is not: the pin proves a stronger, constructive statement, in its own module,
+
+* `ComplexPlaceDictionaryOf.heckeDivHBar_single_pt`: the Hecke divisor of a point is an explicit finite
+  sum of points,
+  `Σ_{j<ℓ} single (pt (heckeMatrix ℓ j • τ)) + single (pt ((ρ · heckeDiagMatrix ℓ) • τ))`,
+
+so the coefficient family `c'` is exhibited and the support condition has nothing left to prove. That
+module is 1,215 pin lines and contains no `Path` token at all. The remaining piece — the period
+identity `periodSum c' − T_ℓ^∨ (periodSum c) ∈ ΛH` — is the pin's
+`exists_mapDomain_eq_heckeDivHBar_…` (684 lines), whose only `Path` matches are `segmentPath`, the
+geodesic in `ℍ`; and its analytic engine (`IsPrimitive`, the segment functional, `dualMap_period_eq`,
+`dualMap_period_mem`) the port already holds `sorry`-free as the `private` block of
+`ModularCurve/Period/HeckeStability.lean`, which is where `periodLatticeOf_gammaH_heckeDiamondStable`
+comes from.
+
+So the residual work is a port of a proved coset computation plus a thin assembly. Upper bound: the
+pin's 1,899 lines. Lower bound: the few hundred that the port's existing `heckeMatrix`,
+`card_stabilizer`, `heckeTFamilyH` and `cocycle_inf` may already cover. It is a porting job with a
+blueprint, not an open question in mathematics.
+
+**Consequences for §5.** Point 5 of the owed list is done, and point 4 is the row just described. Point
+3 is sharper than it reads: `CriterionAtXH` currently proves `(C₀)` and `(C₁)` *through the bridge*, so
+retiring the bridge means re-proving those two rows from the `ℍ` engine of `Uniformization.lean` §6 —
+they cannot simply be re-plumbed, and the new module deliberately takes them as hypotheses so that the
+dependency is visible.
+
+**One correction to a companion ledger.** `Interface.lean:418–430` calls the identification of
+`heckeDivHBar` with the Hecke correspondence "a decision rather than a derivation". The pin derives the
+compatibility; what is a decision is which correspondence carries the name Hecke. The `.route`
+disposition remains right, but its reason should be the coset computation, not a choice.
+
+**What was not done, and remains §6.** No `Φ` was built; the `q`-expansion construction of §6 is still
+the deferred route for `FirstKind`-valued statements, and the test run settled nothing about it beyond
+what §6 already argues.
