@@ -254,16 +254,34 @@ Port the pin's own modular proof rather than the bridge:
 The generic uniformization, generic Abel criterion and generic correspondence theorem remain separate work for
 consumers that actually quantify over arbitrary curves. They are not prerequisites for this modular mouth.
 
+The route has now been tested in Lean in
+[`Reserve/AbelJacobi/Mouth.lean`](../../Reserve/AbelJacobi/Mouth.lean). It constructs the period sum, proves the
+divisor decomposition, descends the map to `Pic0`, and assembles bijectivity from the two Abel directions. Its one
+remaining `sorry` is the Hecke divisor row; the two Abel directions are explicit hypotheses. This is concrete
+evidence that the path-free assembly is feasible. It does not by itself discharge the direct analytic criterion or
+the Hecke compatibility.
+
 ## 7. FLT-wide dependency findings: written dependence is not mathematical necessity
 
-The dependency survey supports a nuanced answer to whether B is essential.
+The dependency survey supports three different claims, which must not be collapsed into one another:
 
-B is a genuine written dependency of the pinned FLT proof. Its algebraic outputs feed Deligne–Serre and also
-modularity lifting, Mazur/Eisenstein-ideal arguments, Ribet/Čerednik–Drinfeld level lowering, Néron-model bounds
-and Weil-pairing constructions. The final `fermat_last_theorem` wrapper does not mention A or B directly; they
-enter transitively through these branches.
+1. **B is load-bearing in the proof as written.** The pinned proofs cite its theorems, so deleting those
+   declarations without replacing their uses breaks the development.
+2. **B is not mathematically indispensable to all of its arithmetic consequences.** Those consequences are
+   algebraic statements with other proof principles, and some modular or positive-characteristic instances
+   already have alternative supplies.
+3. **B's analytic statements are not themselves algebraic consequences in disguise.** Uniformization and the
+   Abel criterion assert a complex-geometric comparison; if those are the desired conclusions, analytic input
+   remains essential.
 
-The graph also shows wide bodies with narrow mouths. At the pin, representative direct fan-ins were:
+### 7.1 What “broad as written” means
+
+B's algebraic outputs feed Deligne–Serre and also modularity lifting, Mazur/Eisenstein-ideal arguments,
+Ribet/Čerednik–Drinfeld level lowering, Néron-model bounds and Weil-pairing constructions. The final
+`fermat_last_theorem` wrapper mentions neither A nor B: they enter transitively through the major proof branches.
+There is therefore no single final call site at which B can be replaced.
+
+The graph shows **wide bodies with narrow mouths**. At the pin, representative direct fan-ins were:
 
 | B-side interface | direct consumers | principal use |
 |---|---:|---|
@@ -274,30 +292,70 @@ The graph also shows wide bodies with narrow mouths. At the pin, representative 
 | `Pic0.freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero` | 2 | Hecke-algebra/cotangent faithfulness |
 | `Pic0.finite_torsion_of_isAlgClosed_of_charZero` | 6 | modular and Néron finiteness applications |
 
-In particular, the general analytic uniformization has one direct consumer, which extracts the torsion count.
-Its consequences then fan out broadly. This is evidence that B is a convenient general supplier of deep algebraic
-facts, not evidence that complex analysis is logically indispensable to FLT.
+The general analytic uniformization itself has only one direct consumer, which extracts the torsion count of the
+complex torus. The resulting algebraic torsion and divisibility statements then fan out. Thus “broad dependence”
+describes the downstream footprint of a few algebraic interfaces, not dozens of independent appeals to path
+integrals or Riemann surfaces.
 
-But “not indispensable” is not “free to delete”:
+This is why B is an effective architectural shortcut. A substantial analytic engine is written once and then
+supplies several general algebraic facts. Calling it a shortcut does not make its proofs shallow; it describes
+where its cost and reuse lie.
 
-* A can replace B only after rewiring suitable modular instances; it does not prove B's statement for an arbitrary
-  complex curve.
-* B cannot replace A's Hecke/Tate conclusions without new comparison theorems.
-* The positive-characteristic Drinfeld applications already use algebraic Frobenius/fixed-point arguments rather
-  than B; that alternative does not prove the characteristic-zero general theorem.
-* Standard algebraic proofs through Jacobians or abelian varieties could remove B's arithmetic role, but the
-  required general abelian-variety/Picard and cotangent package is not presently a drop-in substitute in the port
-  or mathlib.
+### 7.2 Why that dependence is not mathematically necessary
 
-Finally, the D–S prune is a **rewiring hypothesis**, not a theorem that the pruned mathematics is redundant. Its
-broad `abelJacobi` matching cuts both general B and modular A obligations. Its payout numbers must therefore not
-be quoted as evidence that either engine has no consumers.
+The important distinction is between a **general theorem** and the **instances consumed by FLT**. B proves
+uniformization for an arbitrary complex one-variable function field. A consumer that instantiates a consequence
+only at a modular curve need not reproduce B's universal theorem: it can instead use A's modular uniformization,
+provided the required modular hypotheses and operator conclusions are available. Replacing such an instance does
+not replace, or even address, B's general statement.
+
+There are three distinct alternative mechanisms:
+
+* **The modular engine A.** For suitable modular-curve consumers, A supplies period-lattice uniformization,
+  torsion finiteness and finite/free Tate-module conclusions, together with Hecke compatibility. The direct
+  `Mouth.lean` route is the concrete example: it obtains the modular `Pic0` presentation without B's path
+  integral. A does not supply B's assertion for an arbitrary curve, and B alone does not supply A's Hecke/Tate
+  conclusions.
+* **Algebraic Jacobian/abelian-variety theory.** Standard algebraic proofs give divisibility, torsion
+  cardinality and finiteness, and the tangent/cotangent theory of the Jacobian supplies the usual faithfulness
+  arguments. These are genuine mathematical alternatives to obtaining the same arithmetic from a complex torus.
+  They are not presently a drop-in replacement in this port or mathlib: the required general Picard/abelian-
+  variety and cotangent interface would itself have to be constructed.
+* **Positive-characteristic Frobenius arguments.** The pin's Drinfeld-curve and arbitrary-characteristic
+  `q`-expansion applications use algebraic Frobenius/fixed-point and divisibility inputs rather than B. This is
+  an alternative already present in the source, but it proves the relevant positive-characteristic statements,
+  not B's characteristic-zero theorem.
+
+The pairing applications illustrate the same separation. Weil reciprocity and the divisorial pairing construction
+are algebraic; B enters through a divisibility or torsion input. Replacing that input changes the supplier, not
+the pairing mathematics. Likewise, a torsion count computed from a period lattice can instead be computed from
+the algebraic theory of an abelian variety. The consumer's conclusion does not remember which proof supplied it.
+
+So “not mathematically indispensable” means precisely that the **arithmetic outputs** have independent proof
+routes. It does not mean that the current port already contains all those routes, nor that every B declaration
+can be erased. In particular, the modular `Mouth.lean` construction replaces B only at its modular consumer; it
+leaves generic uniformization, the generic Abel criterion and generic correspondence faithfulness untouched.
+
+### 7.3 What a deletion claim would actually require
+
+“Not indispensable” is therefore not “free to delete.” A global replacement must enumerate the retained
+consumers and supply each one's actual statement, not merely a morally similar theorem. Some need only a modular
+instance and can use A; some already have a positive-characteristic algebraic proof; some require the missing
+general abelian-variety machinery; and some genuinely ask for an analytic uniformization.
+
+The D–S prune is a **rewiring hypothesis**, not a theorem that the pruned mathematics is redundant. Its
+`prunable(R)` calculation measures what becomes unreachable after selected proof edges are removed and their
+frontier is rewired. Its broad `abelJacobi` matching cuts both general B and modular A obligations. Its payout
+numbers consequently measure a proposed dependency scenario, not a demonstration that either engine has no
+consumers or that its replacement has already been written.
 
 The supported conclusion is:
 
-> The pinned proof uses B as a broad analytic shortcut to algebraic theorems. That dependence is extensive as
-> written but not mathematically unavoidable. For the modular mouth specifically, the pin already provides the
-> cleaner replacement: use A directly and do not construct an A–B path comparison.
+> The pinned proof uses B as a broad analytic shortcut to algebraic theorems. B is operationally load-bearing in
+> the current dependency graph, but its arithmetic role is not a foundational necessity of FLT. Replacement is a
+> consumer-by-consumer architectural task, not a single bridge theorem. For the modular mouth specifically, the
+> pin already provides and `Mouth.lean` now tests the cleaner replacement: use A directly and do not construct
+> an A–B path comparison.
 
 ## 8. Corrections to the earlier account
 
