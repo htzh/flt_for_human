@@ -1,4 +1,4 @@
-/--
+/-
 spec-pin: Theorems/Thm_ModularCurve_exists_modularForm_eventuallyEq_div_of_meromorphic_of_finiteIndex.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_modularForm_eventuallyEq_div_of_meromorphic_of_finiteIndex.lean
 -/
@@ -26,8 +26,6 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.GroupTheory.Index
 import Mathlib.RingTheory.Polynomial.Vieta
-
-namespace ModularForm
 
 set_option autoImplicit false
 
