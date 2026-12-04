@@ -101,6 +101,7 @@ import FLTForHuman.GaloisRep.Defs.ComplexConjugation
 import FLTForHuman.ModularForms.ConjInvolution
 import FLTForHuman.ModularForms.Defs.GammaH
 import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
+import FLTForHuman.ModularCurve.XH.GAGA
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Basic
 
@@ -525,7 +526,20 @@ theorem exists_realizeOf_eventuallyEq_of_meromorphic (u : UpperHalfPlane → ℂ
     ∃ x : XH M H, ∀ τ : UpperHalfPlane,
       u =ᶠ[𝓝[≠] τ]
         (fun w : UpperHalfPlane => ModularCurve.realizeOf (CohCarrier.GammaH M H)
-          (x : LaurentSeries ℂ) w) := sorry
+          (x : LaurentSeries ℂ) w) := by
+  obtain ⟨x, hxmem, hx⟩ :=
+    ModularCurve.exists_realizeOf_eventuallyEq_of_meromorphic_gammaH M H u hu
+      (fun γ hγ τ => hinv ⟨γ, hγ⟩ τ)
+      (fun σ => by
+        obtain ⟨L, -, hL⟩ := hcusp σ
+        refine ⟨0, ?_⟩
+        simpa [Real.exp_zero] using hL.isBigO_one ℂ)
+  refine ⟨⟨x, hxmem⟩, fun τ => ?_⟩
+  have hcoe : Filter.Tendsto (UpperHalfPlane.coe : UpperHalfPlane → ℂ) (𝓝[≠] τ) (𝓝[≠] (τ : ℂ)) :=
+    (UpperHalfPlane.continuous_coe.continuousWithinAt).tendsto_nhdsWithin
+      (fun _ hw => by simpa using hw)
+  filter_upwards [hcoe.eventually (hx τ)] with w hw
+  simpa [UpperHalfPlane.ofComplex_apply] using hw
 
 /-- **(M), Hecke equivariance for `T_ℓ`, of a specified map.** This is a property of the
 canonical Abel–Jacobi map, not a theorem about an arbitrary additive equivalence. -/
