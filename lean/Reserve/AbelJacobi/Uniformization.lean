@@ -68,6 +68,7 @@ imports of the `Period*`, `Parabolic*` and `ComplexPlaceDictionary*` modules are
 ported inputs.
 -/
 
+import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Normalization
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
@@ -249,7 +250,11 @@ bilinear relation: it is the maximum-modulus argument on the primitive.
 /-- Third-kind forms exist for every divisor of degree zero: the only obstruction to
 prescribed residues is their sum. Riemann–Roch supplies the rest. -/
 theorem exists_isThirdKind (D : Divisor ℂ F) (hD : Divisor.degree D = 0) :
-    ∃ u : Ω[F⁄ℂ], IsThirdKind u D := sorry
+    ∃ u : Ω[F⁄ℂ], IsThirdKind u D := by
+  obtain ⟨u, hord, hres⟩ :=
+    AlgebraicCurve.exists_ordDifferential_ge_neg_one_and_evalAt_eq_of_degree_eq_zero
+      ‹IsFunctionField ℂ F›.exists_transcendental D hD
+  exact ⟨u, fun v => ⟨hord v, hres v⟩⟩
 
 /-- **The normalization step.** If the Abel–Jacobi value of `D` is a period, then a
 third-kind form for `D` can be corrected by a first-kind form so that all its periods

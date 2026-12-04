@@ -491,7 +491,7 @@ section VFreeEngine
 
 variable {K F F' : Type*} [Field K] [Field F] [Field F']
   [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
-  [Algebra.IsIntegral F F'] [HasPrincipalDivisors K F']
+  [Algebra.IsIntegral F F']
 
 theorem hurwitzCanonicalDecomposition_of_localHurwitzExponent_of_isCurveOver
     [IsCurveOver K F] [∀ v : Place K F, v.DCoordGenerates]
@@ -636,7 +636,7 @@ section HurwitzFromTame
 
 variable {K F F' : Type*} [Field K] [Field F] [Field F']
   [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
-  [Algebra.IsIntegral F F'] [HasPrincipalDivisors K F']
+  [Algebra.IsIntegral F F']
 
 theorem hurwitzCanonicalDecomposition_of_tameLocalDifferent
     [IsCurveOver K F] [∀ v : Place K F, v.DCoordGenerates]
