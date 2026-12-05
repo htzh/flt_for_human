@@ -32,7 +32,7 @@
   and of `diamondLinH 2 d`. Its proof is the pin's 464-line `S_` file, ported in
   full:
 
-  * `PeriodLatticeHStableProof` is the pin's engine namespace — `IsPrimitive`
+  * `HeckePeriod` is the pin's engine namespace — `IsPrimitive`
     with its `add`/`sum`/`exists_const` lemmas, the ball-cover construction
     `exists_isPrimitive`, the derivative/period dictionary
     (`integral_segment_eq`, `slash_two`, `Φ`, `Φ_smul_sub_Φ`, `mkQ_Φ_smul`), and
@@ -124,23 +124,23 @@ open Filter Topology
 
 open scoped Manifold
 
-namespace PeriodLatticeHStableProof
+namespace HeckePeriod
 
 /-! ### Primitives: the pin's `IsPrimitive` scaffolding
 
-`PeriodLatticeHStableProof` is the pin's engine namespace
+`HeckePeriod` is the pin's engine namespace
 (`P2M/Sol/S_ModularCurve_periodLatticeOf_gammaH_heckeDiamondStable.lean:23–412`),
 transcribed here with every declaration `private` (see the module header). -/
 
 /-- The pin's scaffolding: `G` is a primitive of `h` on `ℍ`. -/
-private def IsPrimitive (h : ℍ → ℂ) (G : ℂ → ℂ) : Prop :=
+def IsPrimitive (h : ℍ → ℂ) (G : ℂ → ℂ) : Prop :=
   ∀ τ : ℍ, HasDerivAt G (h τ) (τ : ℂ)
 
-private theorem IsPrimitive.add {h₁ h₂ : ℍ → ℂ} {G₁ G₂ : ℂ → ℂ} (h1 : IsPrimitive h₁ G₁)
+theorem IsPrimitive.add {h₁ h₂ : ℍ → ℂ} {G₁ G₂ : ℂ → ℂ} (h1 : IsPrimitive h₁ G₁)
     (h2 : IsPrimitive h₂ G₂) : IsPrimitive (h₁ + h₂) (G₁ + G₂) :=
   fun τ => (h1 τ).add (h2 τ)
 
-private theorem IsPrimitive.sum {ι : Type*} (s : Finset ι) {h : ι → ℍ → ℂ} {G : ι → ℂ → ℂ}
+theorem IsPrimitive.sum {ι : Type*} (s : Finset ι) {h : ι → ℍ → ℂ} {G : ι → ℂ → ℂ}
     (hG : ∀ i ∈ s, IsPrimitive (h i) (G i)) :
     IsPrimitive (∑ i ∈ s, h i) (fun z => ∑ i ∈ s, G i z) := by
   intro τ
@@ -151,7 +151,7 @@ private theorem IsPrimitive.sum {ι : Type*} (s : Finset ι) {h : ι → ℍ →
   rw [h']
   simpa [Finset.sum_apply] using this
 
-private theorem IsPrimitive.exists_const {h : ℍ → ℂ} {G G' : ℂ → ℂ} (hG : IsPrimitive h G)
+theorem IsPrimitive.exists_const {h : ℍ → ℂ} {G G' : ℂ → ℂ} (hG : IsPrimitive h G)
     (hG' : IsPrimitive h G') : ∃ a : ℂ, ∀ τ : ℍ, G τ = G' τ + a := by
   obtain ⟨a, ha⟩ := isOpen_upperHalfPlaneSet.exists_eq_add_of_deriv_eq
     (convex_halfSpace_im_gt 0).isPreconnected
@@ -160,7 +160,7 @@ private theorem IsPrimitive.exists_const {h : ℍ → ℂ} {G G' : ℂ → ℂ} 
     (fun z hz => by rw [(hG ⟨z, hz⟩).deriv, (hG' ⟨z, hz⟩).deriv])
   exact ⟨a, fun τ => ha τ.im_pos⟩
 
-private theorem exists_isPrimitive {h : ℍ → ℂ} (hh : MDiff h) : ∃ G : ℂ → ℂ, IsPrimitive h G := by
+theorem exists_isPrimitive {h : ℍ → ℂ} (hh : MDiff h) : ∃ G : ℂ → ℂ, IsPrimitive h G := by
   have hF : DifferentiableOn ℂ (h ∘ ofComplex) {z : ℂ | 0 < z.im} :=
     UpperHalfPlane.mdifferentiable_iff.mp hh
 
@@ -241,7 +241,7 @@ private theorem exists_isPrimitive {h : ℍ → ℂ} (hh : MDiff h) : ∃ G : �
   have := (hg (idx (τ : ℂ)) τ hτ).congr_of_eventuallyEq key
   simpa [Function.comp, ofComplex_apply] using this
 
-private theorem IsPrimitive.integral_segment_eq {h : ℍ → ℂ} {G : ℂ → ℂ} (hG : IsPrimitive h G)
+theorem IsPrimitive.integral_segment_eq {h : ℍ → ℂ} {G : ℂ → ℂ} (hG : IsPrimitive h G)
     (hc : Continuous h) (τ₀ τ₁ : ℍ) :
     ∫ t in (0 : ℝ)..1, h (segmentPath τ₀ τ₁ t) * ((τ₁ : ℂ) - τ₀) = G τ₁ - G τ₀ := by
   have h0 : segmentPoint τ₀ τ₁ 0 = τ₀ := by simp [segmentPoint, clamp01]
@@ -271,7 +271,7 @@ private theorem IsPrimitive.integral_segment_eq {h : ℍ → ℂ} {G : ℂ → �
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hcontG.continuousOn hderiv
     hint, h0, h1]
 
-private theorem IsPrimitive.slash_two {f : ℍ → ℂ} {G : ℂ → ℂ} (hG : IsPrimitive f G)
+theorem IsPrimitive.slash_two {f : ℍ → ℂ} {G : ℂ → ℂ} (hG : IsPrimitive f G)
     {α : GL (Fin 2) ℝ} (hα : 0 < (α.det : ℝ)) :
     IsPrimitive (f ∣[(2 : ℤ)] α) (fun z => G (↑(α • ofComplex z))) := by
   have hα' : 0 < α.val.det := by rwa [Matrix.GeneralLinearGroup.val_det_apply] at hα
@@ -290,39 +290,39 @@ private theorem IsPrimitive.slash_two {f : ℍ → ℂ} {G : ℂ → ℂ} (hG : 
   have hd : denom α τ ≠ 0 := denom_ne_zero α τ
   field_simp
 
-private theorem slash_zero_apply_of_det_eq_one (g : ℍ → ℂ) {γ : GL (Fin 2) ℝ} (hγ : γ.det = 1) (τ : ℍ) :
+theorem slash_zero_apply_of_det_eq_one (g : ℍ → ℂ) {γ : GL (Fin 2) ℝ} (hγ : γ.det = 1) (τ : ℍ) :
     (g ∣[(0 : ℤ)] γ) τ = g (γ • τ) := by
   have hσ : σ γ = ContinuousAlgEquiv.refl ℝ ℂ := by simp [σ, hγ]
   rw [ModularForm.slash_apply, hσ, hγ]
   simp
 
-private theorem slash_zero_apply_of_det_pos (g : ℍ → ℂ) {α : GL (Fin 2) ℝ} (hα : 0 < (α.det : ℝ))
+theorem slash_zero_apply_of_det_pos (g : ℍ → ℂ) {α : GL (Fin 2) ℝ} (hα : 0 < (α.det : ℝ))
     (τ : ℍ) : (g ∣[(0 : ℤ)] α) τ = ((α.det : ℝ) : ℂ)⁻¹ * g (α • τ) := by
   have hα' : 0 < α.val.det := by rwa [Matrix.GeneralLinearGroup.val_det_apply] at hα
   have hσ : σ α = ContinuousAlgEquiv.refl ℝ ℂ := by simp [σ, hα']
   rw [ModularForm.slash_apply, hσ, abs_of_pos hα]
   simp [mul_comm]
 
-private abbrev GammaHGL (M : ℕ) (H : Subgroup (ZMod M)ˣ) : Subgroup (GL (Fin 2) ℝ) :=
+abbrev GammaHGL (M : ℕ) (H : Subgroup (ZMod M)ˣ) : Subgroup (GL (Fin 2) ℝ) :=
   ((CohCarrier.GammaH M H : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))
 
 variable (M : ℕ) (H : Subgroup (ZMod M)ˣ)
 
-private def Φ (τ : ℍ) : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2) :=
+def Φ (τ : ℍ) : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2) :=
   periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ
 
 variable {M H}
 
-private theorem Φ_apply_of_isPrimitive (τ : ℍ) (f : CuspForm (CohCarrier.GammaH M H) 2)
+theorem Φ_apply_of_isPrimitive (τ : ℍ) (f : CuspForm (CohCarrier.GammaH M H) 2)
     {G : ℂ → ℂ} (hG : IsPrimitive ⇑f G) : Φ M H τ f = G τ - G UpperHalfPlane.I := by
   show periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ f = _
   rw [periodAlongOf_apply]
   exact hG.integral_segment_eq (CuspFormClass.holo f).continuous _ _
 
-private theorem period_eq_Φ (g : CohCarrier.GammaH M H) :
+theorem period_eq_Φ (g : CohCarrier.GammaH M H) :
     periodOf (CohCarrier.GammaH M H) g = Φ M H ((g : SL(2, ℤ)) • UpperHalfPlane.I) := rfl
 
-private theorem Φ_smul_sub_Φ (g : CohCarrier.GammaH M H) (τ : ℍ) :
+theorem Φ_smul_sub_Φ (g : CohCarrier.GammaH M H) (τ : ℍ) :
     Φ M H ((g : SL(2, ℤ)) • τ) - Φ M H τ = periodOf (CohCarrier.GammaH M H) g := by
   apply LinearMap.ext
   intro f
@@ -343,7 +343,7 @@ private theorem Φ_smul_sub_Φ (g : CohCarrier.GammaH M H) (τ : ℍ) :
     Φ_apply_of_isPrimitive _ f hG, Φ_apply_of_isPrimitive _ f hG, ha', ha']
   ring
 
-private theorem Φ_smul_sub_Φ_mem {γ : GL (Fin 2) ℝ} (hγ : γ ∈ GammaHGL M H) (τ : ℍ) :
+theorem Φ_smul_sub_Φ_mem {γ : GL (Fin 2) ℝ} (hγ : γ ∈ GammaHGL M H) (τ : ℍ) :
     Φ M H (γ • τ) - Φ M H τ ∈ periodLatticeOf (CohCarrier.GammaH M H) := by
   obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hγ
   have := Φ_smul_sub_Φ (M := M) (H := H) ⟨g, hg⟩ τ
@@ -352,7 +352,7 @@ private theorem Φ_smul_sub_Φ_mem {γ : GL (Fin 2) ℝ} (hγ : γ ∈ GammaHGL 
     this]
   exact periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) _
 
-private theorem mkQ_Φ_smul {γ : GL (Fin 2) ℝ} (hγ : γ ∈ GammaHGL M H) (τ : ℍ) :
+theorem mkQ_Φ_smul {γ : GL (Fin 2) ℝ} (hγ : γ ∈ GammaHGL M H) (τ : ℍ) :
     (periodLatticeOf (CohCarrier.GammaH M H)).mkQ (Φ M H (γ • τ)) = (periodLatticeOf (CohCarrier.GammaH M H)).mkQ (Φ M H τ) := by
   rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
   exact Φ_smul_sub_Φ_mem hγ τ
@@ -361,7 +361,7 @@ section Engine
 
 variable {ι : Type*} [Fintype ι] (A : ι → GL (Fin 2) ℝ)
 
-private theorem dualMap_period_eq (hA : ∀ i, 0 < ((A i).det : ℝ))
+theorem dualMap_period_eq (hA : ∀ i, 0 < ((A i).det : ℝ))
     (T : CuspForm (CohCarrier.GammaH M H) 2 →ₗ[ℂ] CuspForm (CohCarrier.GammaH M H) 2)
     (hT : ∀ f : CuspForm (CohCarrier.GammaH M H) 2, ⇑(T f) = ∑ i, (⇑f) ∣[(2 : ℤ)] A i)
     (g : CohCarrier.GammaH M H) :
@@ -380,7 +380,7 @@ private theorem dualMap_period_eq (hA : ∀ i, 0 < ((A i).det : ℝ))
     Finset.sum_sub_distrib]
   ring
 
-private theorem sum_mkQ_Φ_smul_eq {d : ℝ} (hd : 0 < d) (hA : ∀ i, ((A i).det : ℝ) = d)
+theorem sum_mkQ_Φ_smul_eq {d : ℝ} (hd : 0 < d) (hA : ∀ i, ((A i).det : ℝ) = d)
     (hstab : ∀ g : ℍ → ℂ, (∀ γ ∈ GammaHGL M H, g ∣[(0 : ℤ)] γ = g) →
       ∀ γ ∈ GammaHGL M H, (∑ i, g ∣[(0 : ℤ)] A i) ∣[(0 : ℤ)] γ = ∑ i, g ∣[(0 : ℤ)] A i)
     {γ : GL (Fin 2) ℝ} (hγ : γ ∈ GammaHGL M H) (τ : ℍ) :
@@ -417,7 +417,7 @@ private theorem sum_mkQ_Φ_smul_eq {d : ℝ} (hd : 0 < d) (hA : ∀ i, ((A i).de
   show ∑ i, Φb (A i • γ • τ) = ∑ i, Φb (A i • τ)
   rw [Finset.sum_eq_multiset_sum, Finset.sum_eq_multiset_sum, hms]
 
-private theorem dualMap_period_mem {d : ℝ} (hd : 0 < d) (hA : ∀ i, ((A i).det : ℝ) = d)
+theorem dualMap_period_mem {d : ℝ} (hd : 0 < d) (hA : ∀ i, ((A i).det : ℝ) = d)
     (T : CuspForm (CohCarrier.GammaH M H) 2 →ₗ[ℂ] CuspForm (CohCarrier.GammaH M H) 2)
     (hT : ∀ f : CuspForm (CohCarrier.GammaH M H) 2, ⇑(T f) = ∑ i, (⇑f) ∣[(2 : ℤ)] A i)
     (hstab : ∀ g : ℍ → ℂ, (∀ γ ∈ GammaHGL M H, g ∣[(0 : ℤ)] γ = g) →
@@ -440,11 +440,11 @@ section Instances
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
 
-private theorem heckeU_eq_sum (k : ℤ) (p : ℕ) (f : ℍ → ℂ) :
+theorem heckeU_eq_sum (k : ℤ) (p : ℕ) (f : ℍ → ℂ) :
     ModularForm.heckeU k p f = ∑ j : Fin p, f ∣[k] ModularForm.heckeMatrix p j := by
   rw [ModularForm.heckeU_def, Finset.sum_range]
 
-private def heckeTFamilyH (M : ℕ) [NeZero M] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
+def heckeTFamilyH (M : ℕ) [NeZero M] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     Option (Fin ℓ) → GL (Fin 2) ℝ :=
   fun o => o.elim
     ((Matrix.SpecialLinearGroup.mapGL ℝ
@@ -452,6 +452,7 @@ private def heckeTFamilyH (M : ℕ) [NeZero M] {ℓ : ℕ} (hℓ : ℓ.Prime) (h
           SL(2, ℤ)) : GL (Fin 2) ℝ) * ModularForm.heckeDiagMatrix ℓ)
     fun j => ModularForm.heckeMatrix ℓ j
 
+/-- The pin source has CuspForm prefix for gammaLift, which is now CohCarrier. -/
 private theorem sum_slash_heckeTFamilyH (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f : ℍ → ℂ) :
     ∑ o, f ∣[k] heckeTFamilyH M hℓ hℓM o =
       ModularForm.heckeU k ℓ f +
@@ -461,7 +462,7 @@ private theorem sum_slash_heckeTFamilyH (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime)
   rw [Fintype.sum_option, heckeU_eq_sum, add_comm]
   rfl
 
-private theorem det_heckeTFamilyH {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (o : Option (Fin ℓ)) :
+theorem det_heckeTFamilyH {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (o : Option (Fin ℓ)) :
     ((heckeTFamilyH M hℓ hℓM o).det : ℝ) = ℓ := by
   cases o with
   | none =>
@@ -470,7 +471,7 @@ private theorem det_heckeTFamilyH {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ
     simp
   | some j => exact ModularForm.det_heckeMatrix hℓ.ne_zero j
 
-private theorem heckeTLinH_dualMap_period_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+theorem heckeTLinH_dualMap_period_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
     (g : CohCarrier.GammaH M H) :
     (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
@@ -482,7 +483,7 @@ private theorem heckeTLinH_dualMap_period_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (h�
     exact ModularForm.heckeU_add_slash_slash_eq_self_of_mem_GammaH M H 0 hℓ hℓM _
       (gammaLift_apply_11 hℓ hℓM) hg γ hγ
 
-private theorem heckeULinH_dualMap_period_mem {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
+theorem heckeULinH_dualMap_period_mem {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
     (g : CohCarrier.GammaH M H) :
     (CuspForm.heckeULinH 2 q).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
@@ -493,7 +494,7 @@ private theorem heckeULinH_dualMap_period_mem {q : ℕ} (hq : q.Prime) (hqM : q 
   · rw [← heckeU_eq_sum]
     exact ModularForm.heckeU_slash_eq_self_of_mem_GammaH M H 0 hq hqM hg γ hγ
 
-private theorem diamondLinH_dualMap_period_mem (d : (ZMod M)ˣ) (g : CohCarrier.GammaH M H) :
+theorem diamondLinH_dualMap_period_mem (d : (ZMod M)ˣ) (g : CohCarrier.GammaH M H) :
     (CuspForm.diamondLinH 2 d).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
   set σ : CongruenceSubgroup.Gamma0 M := gammaLift M d with hσ
@@ -516,11 +517,11 @@ private theorem diamondLinH_dualMap_period_mem (d : (ZMod M)ˣ) (g : CohCarrier.
 
 end Instances
 
-end PeriodLatticeHStableProof
+end HeckePeriod
 
 section Final
 
-open PeriodLatticeHStableProof
+open HeckePeriod
 
 variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 
