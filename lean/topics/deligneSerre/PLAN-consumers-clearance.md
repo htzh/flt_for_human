@@ -123,7 +123,7 @@ name is a `C` row instead, and §3's fraction does not say so — 677 is the cas
 | `AlgebraicCurve.exists_ball_abelJacobiVec_restrictAlong_sub_sub_mem_pathPeriodLattice` (B) | 509 | 4/6 | 599, 246 |
 | `AlgebraicCurve.exists_ball_abelJacobiDiv_correspondence_sub_sub_mem_pathPeriodLattice` (B) | 1,340 | 11/17 | 156, 938, 246, 286, 60, 509 |
 | `AlgebraicCurve.exists_abelJacobiDiv_sub_mem_pathPeriodLattice_and_image_mem_nhds` (B) | 1,031 | 4/4 | — |
-| `AlgebraicCurve.Pic0.exists_addEquiv_quotient_submodule_of_chartedSpace_complex` (the pin's `(U)`, B) | 159 | 2/6 | 106, 245, 193, 871 |
+| `AlgebraicCurve.Pic0.exists_addEquiv_quotient_submodule_of_chartedSpace_complex` (the pin's `(U)`: packaging over `(C₀)`, `(C₁)`, `(C₃)`, not a fourth obligation, B) | 159 | 2/6 | 106, 245, 193, 871 |
 | `AlgebraicCurve.discreteTopology_pathPeriodLattice_and_span_eq_top` (B) | 106 | 1/2 | 267 |
 | `AlgebraicCurve.exists_finset_card_le_span_eq_pathPeriodLattice` (B) | 267 | 0/3 | 507, 1031, 193 |
 | `ModularCurve.exists_tendsto_realizeOf_smul_of_forall_ord_eq_zero` (A) | 1,073 | 2/3 | one 102-line row |
@@ -156,7 +156,7 @@ and two (`376` ← `175`) below 771: `Place.evalAt_trace_eq_sum_fiber`
 lists them with their glosses and prices the whole B side.
 
 Read the table as a write graph, not a list. Its **roots** — the only places where a proof has to be
-found rather than assembled — are the leaf 109, `1129` ← `553` (+156) and `771` ← `376` ← `175`,
+found rather than assembled — are the leaf 109, `1129` ← `553` and `771` ← `376` ← `175`,
 `245` ← `1115`, `599`, `1031`, `267`, and the three `ℍ`-engine rows 445 / 814 / 495. They are exactly
 [AJ1](WORKORDER-AJ1-uniformization-closeout.md) §2's rows 11–21 (side B) and W6's rows 28–32 (side A),
 which is why AJ1's costing unit — *where the proof comes from and what it costs*, source `A`
@@ -179,13 +179,25 @@ already delivered) — and AJ2 §2.3's argument for the chain stands. `327` and 
 **Side B → `126`, `95`, `322`.** `677` first, and not as a transcription: its content is delivered, so
 it is a `C` row (≈20 lines through `abelJacobiDiv_apply_basis` and `map_coordinates_periodLattice`,
 [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §0). Then the exponentiation chain, which is the
-order's real wall: `82` ← `1129` ← `553` (+`156`), and `771` ← `376` ← `175` — 1,129 + 553 + 156 and
-771 + 376 + 175 raw lines, all transcribable (`A`), so ≈2,500 port lines. `193` is then a `C` row (its
+order's real wall: `82` ← `1129` ← `553`, and `771` ← `376` ← `175` — 82 + 1,129 + 553 and
+771 + 376 + 175 raw lines, all transcribable (`A`), so ≈2,470 port lines. `193` is then a `C` row (its
 pin proof is three calls). `871` is an `A` row of 871 lines: 5/5 premises, but a full proof body.
-`322`: `323` ← `605` ← `1340`, `509`, `599`. `95`: `(C₀)` `245` ← `1115` (or the port's log-derivative
-route, AJ2 §3.6 — a `B` row if chosen), then `(U)`: `106` ← `267` ← `507`, `1031`; `159` ← `106`, `245`,
-`193`, `871`; `33`; and the arithmetic `61` ← `33`, `109`; `45`; `130` ← `267`; `113` ← `45`, `130`.
-`327` and `283` wait on `113`.
+`322`: `323` ← `605` ← `1340`, `509`, `599` — `(C₁)` only, so this runs beside everything else.
+
+`95` **does not need the count** and should not be routed through it. Its pin proof uses the complex
+count for exactly one thing, `Nat.card ≠ 0`, and then `Nat.finite_of_card_ne_zero`; a *finiteness*
+statement at `ℂ` does the same job, and that is the cheap one: `AJ` descends to `Pic⁰` by `(C₀)`, is
+injective by `(C₁)`, and `Pic⁰[n] ↪ (1/n)Λ/Λ` is finite once `Λ` is finitely generated
+(`periodLattice_finite`, W2 row 8, ≈40 lines). So `95` = `(C₀)` + `(C₁)` + `periodLattice_finite` +
+the ported `natCard_torsion_eq_of_constantFieldExtension` pair + ≈15 lines — it need not wait on `61`,
+`(U)` or the lattice-algebra block ([TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §3.4).
+
+`327` and `283` are the only consumers that need the count, and their single unported premise is `113`
+(the cardinality `p^(2 g n)` at `AlgebraicClosure ℚ`, which is `JH`'s field). They wait on
+`(C₀)`, `(C₁)`, `(C₃)` through `159` — the count's lower bound is `(C₃)`'s content — then the lattice
+algebra `109` and `61` ← `33`, `45`, `113`. So side B's critical path is `(C₁)` (every consumer) →
+`(C₃)` (126, and the count) → `(C₀)` (95, and the count) → `159`/`33` → `109` → `61` → `45` → `113`
+→ `327`/`283`.
 
 ## 5. What is not owed, and cannot be read off a frontier
 

@@ -60,7 +60,7 @@ rows to delete rather than prove (§3). The state of the rows:
   already delivered as `Normalization.exists_regular_sub_period_mem_two_pi_I_mul` (**C**, ≈20);
   `(C₁)`'s 193 is a three-call assembly in its own pin proof (**C**, ≈60); `(C₀)`'s twin is 245 ← 1115
   (**A**, or the log-derivative route); `(U)`'s is 159 (**A**, ≈127). The exponentiation chain
-  (W1 row 2) is `A`, not `B`: 1,129 ← 553, 771 ← 376, transcribable, ≈2,500.
+  (W1 row 2) is `A`, not `B`: 1,129 ← 553, 771 ← 376, transcribable, ≈2,470.
   [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) has the mapping and the measurements, and
   [PLAN-consumers-clearance](PLAN-consumers-clearance.md) §3 the row set.
   W1 row 1 (`exists_isThirdKind`) is delivered, but in the reserve

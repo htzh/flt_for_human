@@ -110,10 +110,12 @@ multiples of `2πi`, produce a function with the given divisor. Its blueprint is
 `IsPrimitiveAlong` chain rule (553) and the analytic-to-algebraic step (771) — behind a short
 assembly and the headline (`isPrincipal_of_forall_pathIntegral_eq_two_pi_I_mul`, 82). The chain is
 transcribable: none of the three reaches A's route, and **every** premise of the 1,129-line row is in
-the tree except 553, so the chain is `A`, ≈2,500 port lines, with two
-leaves that are not yet homed (`Complex.circleIntegral_mul_deriv_div_sub_eq_sum_analyticOrderNatAt`
-156, and the Riemann–Roch half of 771,
-`Manifold.exists_ne_zero_and_sum_mul_eventuallyEq_zero_of_degree_lt_card` 376). That chain is the
+the tree except `isPrimitiveAlong_comp_extChartAt_of_hasDerivAt_readDifferential` (553), so the chain
+is `A`: 82 + 1,129 + 553 + 771 + 376 + 175 = 3,086 raw lines, ≈2,470 port lines, with three of the six
+rows unhomed (553, and the Riemann–Roch pair 376 ←
+`Manifold.exists_forall_eventuallyEq_const_of_meromorphicOrderAt_nonneg` 175). The circle-integral leaf
+`Complex.circleIntegral_mul_deriv_div_sub_eq_sum_analyticOrderNatAt` (156) is **not** on this chain: it
+is a leaf of `1115` (row 6) and of `1340` (the correspondence). That chain is the
 order's other wall; `Analysis/Complex/LogBranchAndPrimitiveRoot.lean` is already ported and is what
 should bring it in under the blueprint's size. The reserve's own statement of the wall is
 `isPrincipal_of_isThirdKind_period`, still `sorry`.
@@ -376,7 +378,7 @@ is new port lines (AJ1 §4).
 | **W1a** | the four rows below the pin's row (§3.3, state table) | **done**: 514 port lines, `0 mismatch / 0 missing`, axioms clean |
 | **W1b** | the pin's row itself (§3, the node) | **done**: 1,570 lines, `117 ok / 0 mismatch / 0 missing`, axioms clean; the frontier reads 0 needed nodes |
 | **W2** | `(C₃)`: transcribe the pin's 871 and take the basis adapter (§2.4) — **not** a rewrite in the dual; then `(C₀)` from the pin's 245 ← 1115, or the log-derivative route (§3.6) | ≈696 + ≈30 (+ the `(C₀)` route) |
-| **W3** | `(C₁)`'s exponentiation chain (§2.3) — the wall, `A` and transcribable: 1,129 ← 553 (+156), 771 ← 376 (+175), then 82 and the `C` assembly `193` | ≈2,500 |
+| **W3** | `(C₁)`'s exponentiation chain (§2.3) — the wall, `A` and transcribable: 82 ← 1129 ← 553, 771 ← 376 ← 175, then the `C` assembly `193` | ≈2,470 |
 | **W4** | the `(U)` assembly (§2.4, ≈127 as the pin's 159, or `C` over the port's spelling); then the count at `X_H` (§4.2), §5's three gaps, the torsion dual (§4.1), and the deletion of the mouth's two hypotheses | ≈127 + §5 + §4 |
 
 The B side is stated twice and the two spellings are one adapter apart; the per-row mapping, the pin

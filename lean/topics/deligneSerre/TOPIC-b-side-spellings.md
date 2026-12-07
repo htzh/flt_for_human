@@ -121,7 +121,7 @@ Two consequences, and they are the reason the plan's B numbers mislead:
   named anywhere (`245`, `1115`, `509`, `1031`, `106`, and the `exists_finset_card_le_span_eq_pathPeriodLattice`
   row — there are two different 267-line rows, and only the `Place` one was named), and five only inside
   a cell (`1340`, `599`, `1129`, `159`, the `Place` `267`). The ordinary port debt below the B rows is in
-  no row at all (§3.4).
+  no row at all (§3.5).
 * **The roots list omits its second-largest item.** §3's paragraph names 267, 159, 599, 1340 and 771 as
   roots; it omits `exists_meromorphicOrderAt_eq_of_forall_pathIntegral_eq_two_pi_I_mul` (1,129 lines,
   cited by 82), the largest row on this side after 1340, and the engine rows under it.
@@ -173,7 +173,49 @@ Three consumers, measured with the frontier's own conventions (ported set `F`, p
 The three consumer rows themselves are §2's: `…_complex` (126, 4/6, 100), `…freeAlgebra_…` (322, 12/13,
 257), `…finite_torsion_of_isAlgClosed_of_charZero` (95, 7/8, 76).
 
-### 3.4 The ordinary debt below them, in no row of the plan
+### 3.4 Which of these rows each consumer's pin proof actually cites
+
+The rows above are one graph, but no consumer needs all of it. Measured, membership of the consumer's
+closure (not just its direct premises):
+
+| row | 126 | 322 | 95 | 327 / 283 |
+|---|:-:|:-:|:-:|:-:|
+| `(C₁)` 193 | ✓ | ✓ | ✓ | ✓ |
+| `(C₃)` 871 | ✓ | — | ✓ | ✓ |
+| `(C₀)` 245 | — | — | ✓ | ✓ |
+| `(U)` 159 / 33 | — | — | ✓ | ✓ |
+| the count 109 / 61 / 45 / 113 | — | — | ✓ | ✓ |
+| 599, the ball row | — | ✓ | ✓ | ✓ |
+| 509 / 605 / 1340, the correspondence proper | — | ✓ | — | — |
+
+So the triple is forced without the count at all: `(C₁)` by every consumer, `(C₃)` by 126 alone, `(C₀)`
+by 95's own count-free route. What the count branch adds is not a fourth criterion row — it is `(U)`,
+the arithmetic block and the count — and it enters through one door only: the two Tate-module consumers
+327 and 283, whose single unported premise is `Pic0.abelJacobiCard_genus` (113), the *cardinality*
+`∀ n, Nat.card (Pic0.torsion (p^n)) = p^(2 g n)` at the curve's own field (their proofs instantiate it
+at `AlgebraicClosure ℚ`, which is `JH`'s field, `ModularCurve/XH/FunctionField.lean:123`).
+
+`(U)` is not a fourth obligation: it is the pin's 159-line packaging of `(C₀)`, `(C₁)` and `(C₃)`
+(`Nonempty (Pic0 ≃+ Dual ⧸ Λ)`, built by `Submodule.mkQ` from the three), and once the three exist its
+marginal cost is the assembly itself, ≈127 lines, plus the 33-line complex instance. What the count
+needs from it is the *lower* bound (`AJ` is onto the `p`-torsion of the torus), which is `(C₃)`'s
+content — so `(C₃)` is needed for 327/283 through the count even if 126 were rerouted.
+
+**95 does not need the count.** Its pin proof uses the complex count
+(`natCard_torsion_prime_eq_pow_genus_complex`, 61) for exactly one thing — `Nat.card ≠ 0` — and then
+`Nat.finite_of_card_ne_zero`. The route is: descent to `K₀`, extension to `ℂ`, the two ported
+`natCard_torsion_eq_of_constantFieldExtension` equalities, and `h3`. A *finiteness* statement at `ℂ`
+serves the same purpose (`Nat.card` of a finite nonempty type is positive, and `0` is in the torsion),
+and finiteness at `ℂ` is the cheap thing: `AJ` descends to `Pic⁰` by `(C₀)`, is injective by `(C₁)`,
+and `Pic⁰[n] ↪ (1/n)Λ/Λ` is finite once `Λ` is finitely generated (`periodLattice_finite`, the
+reserve's W2 row 8, ≈40 lines off the frame). So 95 can be closed by `(C₀)` + `(C₁)` +
+`periodLattice_finite` + the ported descent rows + ≈15 lines, and it need not wait on 61, `(U)` or the
+lattice-algebra block. What the pin's own proof does not supply is any *torsion data at a field*: the
+ported `Pic0/Torsion.lean` rows are reductions (`finite_torsion_of_forall_primePow` takes the
+prime-power finiteness as a hypothesis; `natCard_torsion_eq_of_constantFieldExtension` moves counts
+between fields); the only datum in the chain is the complex count, which the criterion supplies.
+
+### 3.5 The ordinary debt below them, in no row of the plan
 
 These are not in the pruned set (no subject pattern in their names); they are ordinary port rows the
 same proofs cite. 11 rows / 4,391 raw lines:
@@ -232,9 +274,13 @@ eleven large `CellDissection` rows and the 2,388-line `exists_loops_pathIntegral
 no list: they are in `F` at their pin names.
 
 **Order, on the measured graph.** 677 (C) and 599 (A) first — both premise-closed. Then the
-exponentiation chain: 82 ← 1129 ← 553 (+156), 771 ← 376 ← 175. Then 193 (C), 871 (A), 605 ← 1340/509/599,
+exponentiation chain: 82 ← 1129 ← 553, 771 ← 376 ← 175 (3,086 raw lines, ≈2,470). Then 193 (C), 871 (A), 605 ← 1340/509/599,
 then `(C₀)` 245 ← 1115 (or the log-derivative route), then `(U)`: 106 ← 267 ← 507, 1031, 193;
 159 ← 106, 245, 193, 871; 33; and the arithmetic 61 ← 33, 109; 45; 130 ← 267; 113.
+
+95 forks off before `(U)`: with §3.4's substitution it needs `(C₀)`, `(C₁)` and `periodLattice_finite`
+only, and closes while the count is still in progress. So the count's chain — `159`/`33`, `109`, `61`,
+`45`, `130`, `113` — is a branch for `327`/`283` alone, not a gate on `95` or on `126`/`322`.
 
 ## 5. Reproduce
 
