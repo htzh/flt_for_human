@@ -29,6 +29,8 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_hasEquivariantPrimitiveOf.lean   -- comparable copy
   spec-pin: Theorems/Thm_ModularCurve_periodMapOf_apply_eq_periodOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_periodMapOf_apply_eq_periodOf.lean   -- comparable copy
+  spec-pin: Theorems/Thm_ModularCurve_periodAlongOf_smul_sub_periodAlongOf_eq_periodOf.lean
+  spec-pin: P2M/Sol/S_ModularCurve_periodAlongOf_smul_sub_periodAlongOf_eq_periodOf.lean   -- comparable copy
 -/
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.ModularForms.Analytic.CuspBoundedness
@@ -261,6 +263,20 @@ theorem exists_hasEquivariantPrimitiveOf (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIn
     (f : CuspForm Γ 2) :
     ∃ F : UpperHalfPlane → ℂ, ModularCurve.HasEquivariantPrimitiveOf Γ f F :=
   PrimitiveConstructionOf.main Γ f
+
+/-- Moving the endpoint of a period path by an element of `Γ` adds `periodOf γ`: the
+period of an equivariant primitive is additive in the endpoint. -/
+theorem periodAlongOf_smul_sub_periodAlongOf_eq_periodOf (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
+    (γ : Γ) (τ : UpperHalfPlane) :
+    periodAlongOf Γ UpperHalfPlane.I ((γ : SL(2, ℤ)) • τ) - periodAlongOf Γ UpperHalfPlane.I τ
+      = periodOf Γ γ := by
+  refine LinearMap.ext fun f => ?_
+  obtain ⟨F, hF⟩ := exists_hasEquivariantPrimitiveOf Γ f
+  rw [LinearMap.sub_apply,
+    periodAlongOf_eq_sub Γ f hF.1 UpperHalfPlane.I _,
+    periodAlongOf_eq_sub Γ f hF.1 UpperHalfPlane.I τ,
+    periodOf_apply_eq_sub_of_hasEquivariantPrimitiveOf Γ f hF γ]
+  linear_combination hF.2.2.1.sub_eq_period γ τ - hF.2.2.1.sub_eq_period γ UpperHalfPlane.I
 
 /-- The period map's value on `γ` is `periodOf γ f` — the bridge from the period
 homomorphism to the period lattice. -/

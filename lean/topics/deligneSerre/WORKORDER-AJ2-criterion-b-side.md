@@ -141,12 +141,42 @@ So the marginal cost is **≈1,700**, and the dependency audit behind that numbe
 ported, which has other consumers, which one our own theory makes unnecessary) is
 [TOPIC-residue-theorem-routes](TOPIC-residue-theorem-routes.md) §12.
 
+**State of the cone (measured, same command).** The residue theorem of §3.4 has landed, and all five
+rows above are ported, so the frontier now reads **0 needed nodes / 0 lines — "target is ported"**
+over the same 21-node / 6,647-line cone. The five:
+
+| row | port home | pin → port lines |
+|---|---|---|
+| `eventually_abelFibreSumOf_sub_mem_periodLatticeOf` itself | `ModularCurve/Period/AbelFibreConstancy.lean` | 1,547 → 1,570 |
+| `finite_image_orbitRel_meromorphicOrderAt_sub_ne_zero_of_finiteIndex` | `ModularCurve/Period/FibreFiniteness.lean` | 210 → 236 |
+| `eventually_forall_exists_smul_mem_of_meromorphicOrderAt_pos` | `ModularCurve/Period/OrbitNeighbourhood.lean` | 297 → 259 |
+| `periodAlongOf_smul_sub_periodAlongOf_eq_periodOf` | `ModularForms/EichlerShimura/ExistsEquivariantPrimitive.lean` | 98 → 19 |
+| the leaf | `ModularCurve.periodAlongOf_eq_sub`, with its three helpers, where the period vocabulary lives; recorded in `Reserve/ModularCurve/Period/PinRecord.lean` | 86 → 0 |
+
+Two rows come in under the pin by reusing the port rather than transcribing — the period row and the
+orbit neighbourhood, whose `mob`/`num`/`denom` transport API is already in
+`ModularForms/Analytic/LevelOneResidue.lean` (the pin writes it a second time there) — the leaf is
+retired entirely, and the node's own `fsub`, `ord`, `ord_smul`, `eventually_ord_eq_zero`,
+`finite_inter_of_isCompact`, published by `FibreFiniteness.lean`, are reused instead of repeated in
+its 1,570 lines. Statement checker on the four modules: `152 ok, 0 mismatch, 0 missing, 2 own`; axioms
+`[propext, Classical.choice, Quot.sound]`; the record, with the traps, is
+[logs/aj2-w1-fibre-constancy.md](../../logs/aj2-w1-fibre-constancy.md).
+
+The residue theorem is no longer a *hypothesis* of this row. The earlier scratch carried a `hvan` —
+the vanishing of the weighted circle sum — and the pin discharges it from
+`exists_residue_cuspForm_div_sub`, which is now ported, so the port proves it; nothing of the
+scratch's `hvan` shape survives. One wart is recorded rather than fixed: the Bridge rows need the
+pin's `Matrix.SpecialLinearGroup.mem_sup_zpowers_neg_one_iff`, which the port homes only under the
+pin-labelled `P2MKcLEVEL` namespace of `ModularForms/CohCarrier/TorsionOrbit.lean`, so the node
+imports a 775-line CohCarrier module for two generic group facts (logs §4).
+
 **3.4 The shared prerequisite: the residue theorem.** The pin discharges the row's analytic input
 through `exists_residue_cuspForm_div_sub` (344 lines) over
 `sum_residue_div_card_stabilizer_eq_zero_of_slashInvariant` (435) and its 1,383-line level-one node,
-with one missing leaf of 226 — 2,388 lines across four nodes at distance 1–3. That work is **in progress
-in a separate session** and is not counted here. It is the same object for the general curve, so it is
-paid once for both `hC0` and `(C₀)`.
+with one missing leaf of 226 — 2,388 lines across four nodes at distance 1–3. That work **has landed**
+(`ModularForms/Analytic/{CuspFormResidue,LevelOneResidue,PeriodicVanishing,SlashInvariantResidueSum}.lean`)
+and was paid in its own session, not here. It is the same object for the general curve, so it is paid
+once for both `hC0` and `(C₀)`.
 
 **3.5 The layer the pin does not provide, and that this wave does.** Local constancy is *not*
 `AJ(div x) = 0`; the passage between them is the port's, and it is what the four modules and the
@@ -280,6 +310,8 @@ is new port lines (AJ1 §4).
 |---|---|---|
 | **W0** | §6: dedup, `XH`/`SH`/`ΛH` home + import cut, the instance | small; makes the cone sorry-free |
 | **W1** | `hC0` (§3): land `periodAlongOf_smul_sub_periodAlongOf_eq_periodOf`; port the pin's row reusing the rows proved here; then the ends-and-chaining layer's remaining ≈155 | **≈1,700**, of which ≈600 is already done; the residue theorem (§3.4) is counted in the separate session |
+| **W1a** | the four rows below the pin's row (§3.3, state table) | **done**: 514 port lines, `0 mismatch / 0 missing`, axioms clean |
+| **W1b** | the pin's row itself (§3, the node) | **done**: 1,570 lines, `117 ok / 0 mismatch / 0 missing`, axioms clean; the frontier reads 0 needed nodes |
 | **W2** | `(C₃)`: the frame-and-interior argument (§2.4) | ≈870 |
 | **W3** | `(C₁)`'s exponentiation chain (§2.3) — the wall | the chain, §2.3 |
 | **W4** | the `(U)` assembly (§2.4, ≈145); then the count at `X_H` (§4.2), §5's three gaps, the torsion dual (§4.1), and the deletion of the mouth's two hypotheses | ≈145 + §5 + §4 |

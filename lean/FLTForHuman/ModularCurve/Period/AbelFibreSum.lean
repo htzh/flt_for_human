@@ -6,7 +6,7 @@ period sum over the fibre of `F` above `t`: the sum, over the `Γ`-orbits of `�
 functional `phiSeg Γ τ = ∫_I^τ`, weighted by the multiplicity of the value `t` at `τ` divided by
 the orbifold index of `τ`.  The weight `valueMultiplicity F t τ` is the order of vanishing of
 `F − t` at `τ`, read as a natural number and hence `0` away from a zero of positive order, and
-`orbifoldIndex Γ τ` is half the order of the stabiliser of `τ` in `Γ ⊔ ⟨−1⟩`.
+`orbifoldIndexOf Γ τ` is half the order of the stabiliser of `τ` in `Γ ⊔ ⟨−1⟩`.
 
 The rows below are the behaviour of that sum under inverting the function and the value:
 
@@ -23,6 +23,11 @@ Nothing here is analytic: no meromorphy of `F`, no finiteness of its order, and 
 `Γ`-invariance are assumed, because the multiplicity is `meromorphicOrderAt` truncated at `0` and
 each identity is proved pointwise in `τ`.  The first row rests on the factorisation
 `F⁻¹ − t⁻¹ = −(F − t) · (F · t)⁻¹` on a punctured neighbourhood of `τ` where `F` does not vanish.
+
+  spec-pin: Definitions/Def_ModularCurve_AbelFibreSumOf.lean
+  spec-pin: Definitions/Def_ModularCurve_AbelFibreSum.lean
+  spec-pin: Theorems/Thm_ModularCurve_abelFibreSumOf_inv.lean
+  spec-pin: P2M/Sol/S_ModularCurve_abelFibreSumOf_inv.lean
 -/
 import Mathlib.Analysis.Meromorphic.Order
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
@@ -40,8 +45,12 @@ namespace FibreSum
 
 /-! ### The fibre-sum vocabulary -/
 
+section
+
+variable (Γ : Subgroup SL(2, ℤ))
+
 /-- The segment period functional `∫_I^τ`, for an arbitrary `Γ ≤ SL(2, ℤ)`. -/
-def phiSeg (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) : Module.Dual ℂ (CuspForm Γ 2) :=
+def phiSeg (τ : ℍ) : Module.Dual ℂ (CuspForm Γ 2) :=
   periodAlongOf Γ UpperHalfPlane.I τ
 
 /-- The order of vanishing of `F − t` at `τ`, as a natural number: `0` where `F − t` does not
@@ -51,25 +60,35 @@ def valueMultiplicity (F : ℍ → ℂ) (t : ℂ) (τ : ℍ) : ℕ :=
 
 /-- Half the order of the stabiliser of `τ` in `Γ ⊔ ⟨−1⟩`: the orbifold index of the point `τ` of
 the modular curve of `Γ`. -/
-def orbifoldIndex (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) : ℕ :=
+def orbifoldIndexOf (τ : ℍ) : ℕ :=
   Nat.card (MulAction.stabilizer (Γ ⊔ Subgroup.zpowers (-1 : SL(2, ℤ)) : Subgroup SL(2, ℤ)) τ) / 2
+
+/-- The orbifold index as half the order of the stabiliser. -/
+theorem orbifoldIndexOf_def (τ : ℍ) :
+    orbifoldIndexOf Γ τ =
+      Nat.card (MulAction.stabilizer
+        (Γ ⊔ Subgroup.zpowers (-1 : SL(2, ℤ)) : Subgroup SL(2, ℤ)) τ) / 2 :=
+  rfl
 
 /-- The period sum of `Φ` over the fibre of `F` above `t`, weighted by local multiplicity over
 orbifold index: for an arbitrary `Γ ≤ SL(2, ℤ)`, the sum of `phiSeg Γ τ` over the `Γ`-orbits of
-`ℍ`, with weight `valueMultiplicity F t τ / orbifoldIndex Γ τ`. -/
-def abelFibreSumOf (Γ : Subgroup SL(2, ℤ)) (F : ℍ → ℂ) (t : ℂ) :
+`ℍ`, with weight `valueMultiplicity F t τ / orbifoldIndexOf Γ τ`. -/
+def abelFibreSumOf (F : ℍ → ℂ) (t : ℂ) :
     Module.Dual ℂ (CuspForm Γ 2) :=
   ∑ᶠ ξ : Quotient (MulAction.orbitRel Γ ℍ),
-    ((valueMultiplicity F t ξ.out : ℂ) / (orbifoldIndex Γ ξ.out : ℂ)) • phiSeg Γ ξ.out
+    ((valueMultiplicity F t ξ.out : ℂ) / (orbifoldIndexOf Γ ξ.out : ℂ)) • phiSeg Γ ξ.out
 
 /-- `abelFibreSumOf` unfolded. -/
-theorem abelFibreSumOf_def (Γ : Subgroup SL(2, ℤ)) (F : ℍ → ℂ) (t : ℂ) :
+theorem abelFibreSumOf_def (F : ℍ → ℂ) (t : ℂ) :
     abelFibreSumOf Γ F t =
       ∑ᶠ ξ : Quotient (MulAction.orbitRel Γ ℍ),
-        ((valueMultiplicity F t ξ.out : ℂ) / (orbifoldIndex Γ ξ.out : ℂ)) • phiSeg Γ ξ.out :=
+        ((valueMultiplicity F t ξ.out : ℂ) / (orbifoldIndexOf Γ ξ.out : ℂ)) •
+          periodAlongOf Γ UpperHalfPlane.I ξ.out :=
   rfl
 
 /-! ### The value multiplicity -/
+
+end
 
 /-- `valueMultiplicity` unfolded. -/
 theorem valueMultiplicity_def (F : ℍ → ℂ) (t : ℂ) (τ : ℍ) :
