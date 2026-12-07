@@ -267,9 +267,13 @@ analytic-to-algebraic step is already at `Γ_H` generality:
 * a regular differential's `q`-expansion is a weight-two cusp form's:
   `exists_cuspForm_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion_of_mem_regularDifferentials`
   (`X1/IntegralityDifferential.lean:629`);
-* the analytic-to-algebraic criterion is stated for general `Γ` with `Γ₁ ≤ Γ ≤ Γ₀`, i.e. for `Γ_H`:
+* **correction, 2026-12-06.** This line used to cite
   `isIntegral_and_isIntegral_of_smul_D_mem_regularDifferentials_qExpFunctionFieldC`
-  (`X1/IntegralityDifferential.lean:282`).
+  (`X1/IntegralityDifferential.lean:282`) as "the analytic-to-algebraic criterion at `Γ_H`
+  generality". It is not a regularity criterion: its conclusion is that
+  `x ^ 6 · j ^ 4 · (j - 1728) ^ 3` and `x ^ (2ψ) · j ^ (ψ+1) · (j - 1728) ^ ψ` are integral over
+  `ℚ[j]` and `ℚ[j⁻¹]`, i.e. it is a **pole-bound/integrality** result. The regularity step below
+  has to come from somewhere else.
 
 So the `X_H` dictionary is "generalize two `Γ₁` lemmas to `Γ_H`" — a few hundred mechanical lines.
 
@@ -359,3 +363,25 @@ disposition remains right, but its reason should be the coset computation, not a
 **What was not done, and remains §6.** No `Φ` was built; the `q`-expansion construction of §6 is still
 the deferred route for `FirstKind`-valued statements, and the test run settled nothing about it beyond
 what §6 already argues.
+
+## 8. The remaining scope — and a correction to §6
+
+**Scope decided in [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md), 2026-12-06.** What the mouth still
+assumes is exactly `(C₀)` and `(C₁)` at `X_H`; both are closed once at an arbitrary curve, on the B side,
+and transported through the `Γ_H` dictionary. Measured: the B-side criterion is **11 pin rows / 5 717 raw
+lines** (of which the 677-line normalization is already in the port under the interface's basis-free
+spelling), where the same two rows at `X_H` on A's side are **5 254 + 24 148**. A's engine therefore stays
+deleted (AJ1 §3), and the only new construction is §6's `Φ`.
+
+**§6's "why it still does not shorten the mouth" has one leg left, and it is now cheap.** The argument had
+two: (1) the mouth would then need `LatticeIdentified`, and (2) it would need generic
+`abelJacobi_correspondence`. Leg (2) was removed when MM1 landed — the Hecke clause is proved at divisor
+level in cusp-form coordinates, and no `FirstKind` occurs in it. Leg (1) survives but changes character:
+once `Φ` is built by the §6 construction, the dictionary carries *values*, so `pt` is continuous
+(`(pt τ).evalAt x = realizeOf x τ` from the order law) and `LatticeIdentified`'s `ΛH ⊆ Φ.dualMap (periodLattice)` half is the
+projected-segment identity, i.e. a computation in the ported path calculus. What §2 says is unreachable from
+*q*-expansions alone is still unreachable; what it is reachable from is `Φ`.
+
+The one risk, and the fallback, are priced in AJ2 §7: the reverse inclusion `periodLattice ⊆ Φ.dualMap (ΛH)` says
+the deck group generates `H₁(X_H)`, and if it does not fall out of the port's place-dictionary theory the
+fallback is A's `(C₀)` residue chain for that single row, at a measured 5 254 raw lines.

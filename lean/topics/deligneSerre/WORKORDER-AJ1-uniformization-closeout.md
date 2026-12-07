@@ -1,6 +1,9 @@
 # WORKORDER AJ1 — closing `Reserve/AbelJacobi/Uniformization.lean`
 
-**Status: execution plan, 2026-12-04; revised 2026-12-05.** The reviewer's correction to W5 — that the
+**Status: execution plan, 2026-12-04; revised 2026-12-05; superseded in part 2026-12-06.** §2 W5 and W6
+exist only while the bridge does: the bridge's dictionary is absent, so the two `C` rows are closed on the B
+side instead — see [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md), which also keeps and extends §3's
+deletions. The reviewer's correction to W5 — that the
 pointwise derivative identity is not yet `SegmentCompatible` — is **adopted and merged into §2 W5**, and that
 reviewer entry is retired (§7). The unit is **a row, where its proof comes from, and what it costs**; there is
 no node or line accounting, because what a worker needs is the ordering and the source, and what a manager
