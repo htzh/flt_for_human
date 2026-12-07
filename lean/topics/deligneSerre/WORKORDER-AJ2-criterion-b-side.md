@@ -66,11 +66,19 @@ statements in no cone). §6 removes the mouth's 37 by giving its three abbreviat
 |---|---|---|---|
 | `(C₀)` forward Abel | `f ∈ F^×` ⟹ `AJ (div f) ∈ Λ` (`abelJacobi_divisorOf_mem_periodLattice`) | the curve-level residue theorem plus the `AJ`/`periodLattice` bridge | **residue input proved** (place-level residue sum, §3.6); the bridge is the dictionary, §3.4 |
 | `(C₁)` converse Abel | `AJ D ∈ Λ`, `deg D = 0` ⟹ `D` principal (`isPrincipal_of_mem_periodLattice`) | third kind **proved**, normalise **proved**, exponentiate **owed** | the wall, §2.3 |
-| `(C₃)` Jacobi inversion | every functional is `AJ D` with `deg D = 0`, mod `Λ` (`exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`) | the frame-and-interior argument, as in the ported `addSubgroupClosure_range_periodAlongOf_eq_top` | ≈870 |
-| `(U)` | `Pic⁰ ≅ Dual ⧸ Λ` (`nonempty_pic0_equiv_quotient_periodLattice`) | the assembly over the ported frame and rank | ≈145 |
+| `(C₃)` Jacobi inversion | every functional is `AJ D` with `deg D = 0`, mod `Λ` (`exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`) | **transcribe the pin's 871** (`exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice`, 5/5 premises ported), then the basis adapter — or the frame-and-interior argument rewritten in the dual | **A ≈696 + ≈30** |
+| `(U)` | `Pic⁰ ≅ Dual ⧸ Λ` (`nonempty_pic0_equiv_quotient_periodLattice`) | the assembly over the ported frame and rank — the pin's own 159-line assembly at the coordinate spelling, read through the adapters | **C ≈127** |
+
+The rows are the pin's rows in the other spelling, not a second mathematics: `abelJacobiDiv_apply_basis`
+(`FrameExistence`) and `map_coordinates_periodLattice` (`PeriodLatticeReal`) move a statement between the
+two, so whichever spelling is transcribed, the other is a 15–30 line deduction. A row written here also
+has a pin twin with a name and a line count —
+[TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §3 tabulates the pairs — and the pin twin is what a
+D–S consumer cites.
 
 Each row is proved once, for an arbitrary `F`, and is then available at any curve by instantiation —
-in particular at `F = XH M H`, which is where the count of §4.2 comes from.
+in particular at `F = XH M H`, which is where the count of §4.2 comes from — but that instantiation is
+not the route that runs; see the correction below.
 
 **Correction (2026-12-07): the instantiation at `X_H` is not the route that runs.** "Instantiation" needs
 a comparison between `periodLattice (XH M H)` and `ΛH M H`, and the only construction that would supply one
@@ -86,9 +94,12 @@ consumers
 **2.3 Converse Abel: two steps are already proved.** `(C₁)` is three steps — a third-kind form, its
 normalisation by the lattice, its exponentiation — and the first two are in the tree:
 
-* **third kind**: `exists_isThirdKind` (`AbelJacobi/ThirdKindExistence.lean`, 488 lines, no `sorry`),
-  built on `exists_ordDifferential_ge_neg_one_and_evalAt_eq_of_degree_eq_zero` — the only obstruction
-  to prescribed residues is their sum;
+* **third kind**: `exists_isThirdKind` — four lines, in the reserve
+  (`Reserve/AbelJacobi/Uniformization.lean:254`), from the ported pin row
+  `AlgebraicCurve.exists_ordDifferential_ge_neg_one_and_evalAt_eq_of_degree_eq_zero`
+  (`AbelJacobi/ThirdKindExistence.lean`, 488 lines) — the only obstruction to prescribed residues is
+  their sum. The 488-line module is the pin's row, not the port's predicate; the four-line row is the
+  bridge between them;
 * **normalisation**: `exists_regular_sub_period_mem_two_pi_I_mul`
   (`AbelJacobi/Normalization.lean`), which corrects a third-kind form by a first-kind form once
   `AJ(D) ∈ Λ`. This is Riemann's bilinear relation, already ported.
@@ -97,16 +108,26 @@ What is owed is the **exponentiation chain**: from a third-kind form whose perio
 multiples of `2πi`, produce a function with the given divisor. Its blueprint is three pin rows —
 `exists_meromorphicOrderAt_eq_of_forall_pathIntegral_eq_two_pi_I_mul` (1,129 lines), the
 `IsPrimitiveAlong` chain rule (553) and the analytic-to-algebraic step (771) — behind a short
-assembly and the headline. That chain is the order's other wall;
-`Analysis/Complex/LogBranchAndPrimitiveRoot.lean` is already ported and is what should bring it in
-under the blueprint's size.
+assembly and the headline (`isPrincipal_of_forall_pathIntegral_eq_two_pi_I_mul`, 82). The chain is
+transcribable: none of the three reaches A's route, and **every** premise of the 1,129-line row is in
+the tree except 553, so the chain is `A`, ≈2,500 port lines, with two
+leaves that are not yet homed (`Complex.circleIntegral_mul_deriv_div_sub_eq_sum_analyticOrderNatAt`
+156, and the Riemann–Roch half of 771,
+`Manifold.exists_ne_zero_and_sum_mul_eventuallyEq_zero_of_degree_lt_card` 376). That chain is the
+order's other wall; `Analysis/Complex/LogBranchAndPrimitiveRoot.lean` is already ported and is what
+should bring it in under the blueprint's size. The reserve's own statement of the wall is
+`isPrincipal_of_isThirdKind_period`, still `sorry`.
 
 **2.4 Jacobi inversion and the uniformization.** `(C₃)` is the same shape as the surjectivity step of
 the mouth, which the port already proves: a period map is a local homeomorphism at a frame, its image
 is an additive subgroup with an interior, hence everything. The ported modular instance is
 `PeriodLatticeSpan.addSubgroupClosure_range_periodAlongOf_eq_top`; `(C₃)` is the general instance of
-that pattern, ≈870 written. `(U)` is then the assembly of `(C₀)`, `(C₁)` and `(C₃)` into
-`Pic⁰ ≅ Dual ⧸ Λ`, ≈145.
+that pattern — but the pin has the general row already
+(`exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice`, 871 lines, all five premises
+ported), so the work order's price is the **transcription** (`A`, ≈696) plus the basis adapter (≈30),
+not a rewrite in the dual at unknown cost. `(U)` is then the assembly of `(C₀)`, `(C₁)` and `(C₃)`
+into `Pic⁰ ≅ Dual ⧸ Λ` — the pin's own assembly is 159 lines with 2/6 premises ported, so `(U)` is
+`A` ≈127 there, or `C` over the port's spelling once the criterion closes.
 
 ## 3. `hC0`: port the pin's row, then close with the ends
 
@@ -354,9 +375,14 @@ is new port lines (AJ1 §4).
 | **W1** | `hC0` (§3): land `periodAlongOf_smul_sub_periodAlongOf_eq_periodOf`; port the pin's row reusing the rows proved here; then the ends-and-chaining layer's remaining ≈155 | **≈1,700**, of which ≈600 is already done; the residue theorem (§3.4) is counted in the separate session |
 | **W1a** | the four rows below the pin's row (§3.3, state table) | **done**: 514 port lines, `0 mismatch / 0 missing`, axioms clean |
 | **W1b** | the pin's row itself (§3, the node) | **done**: 1,570 lines, `117 ok / 0 mismatch / 0 missing`, axioms clean; the frontier reads 0 needed nodes |
-| **W2** | `(C₃)`: the frame-and-interior argument (§2.4) | ≈870 |
-| **W3** | `(C₁)`'s exponentiation chain (§2.3) — the wall | the chain, §2.3 |
-| **W4** | the `(U)` assembly (§2.4, ≈145); then the count at `X_H` (§4.2), §5's three gaps, the torsion dual (§4.1), and the deletion of the mouth's two hypotheses | ≈145 + §5 + §4 |
+| **W2** | `(C₃)`: transcribe the pin's 871 and take the basis adapter (§2.4) — **not** a rewrite in the dual; then `(C₀)` from the pin's 245 ← 1115, or the log-derivative route (§3.6) | ≈696 + ≈30 (+ the `(C₀)` route) |
+| **W3** | `(C₁)`'s exponentiation chain (§2.3) — the wall, `A` and transcribable: 1,129 ← 553 (+156), 771 ← 376 (+175), then 82 and the `C` assembly `193` | ≈2,500 |
+| **W4** | the `(U)` assembly (§2.4, ≈127 as the pin's 159, or `C` over the port's spelling); then the count at `X_H` (§4.2), §5's three gaps, the torsion dual (§4.1), and the deletion of the mouth's two hypotheses | ≈127 + §5 + §4 |
+
+The B side is stated twice and the two spellings are one adapter apart; the per-row mapping, the pin
+twins' premise fractions and the ordinary port debt below them are
+[TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §3. Read W2/W3's prices there, not off a frontier
+read: a port-vocabulary row has no pin node, and the delivered 677 reads as unported.
 
 The reserve shrinks in W4, it does not grow: the interface's `(C₀)`, `(C₁)` and the mouth's two
 hypotheses are removed and the rows are stated where they are proved.

@@ -50,6 +50,22 @@ rows to delete rather than prove (§3). The state of the rows:
   [PLAN-consumers-clearance](PLAN-consumers-clearance.md).
 * **§3's deletions stand**, and they are why the modular consumers are served by the pin's `ℍ`-engine rows:
   the interface's A-route rows at `X_H` are not the port's route.
+* **Correction, 2026-12-07 — W1's `B` labels, and the vocabulary the reserve is written in.** The five
+  criterion rows are stated in the reserve's own vocabulary (one datum `IsFunctionField ℂ F`, basis-free
+  `abelJacobi`/`periodLattice`), and that vocabulary has **no pin node** — so `frontier.py` can neither
+  place those rows nor price their premises, and §4's projection does not cover them. Each of them has a
+  pin twin in the pin's coordinate spelling, and the twos are one adapter apart
+  (`abelJacobiDiv_apply_basis`, `map_coordinates_periodLattice`), so the `B`/unknown label is not the only
+  reading: `(C₃)`'s twin is 871 lines with 5/5 premises ported (**A**, ≈696 + adapter); `(C₁)`'s 677 is
+  already delivered as `Normalization.exists_regular_sub_period_mem_two_pi_I_mul` (**C**, ≈20);
+  `(C₁)`'s 193 is a three-call assembly in its own pin proof (**C**, ≈60); `(C₀)`'s twin is 245 ← 1115
+  (**A**, or the log-derivative route); `(U)`'s is 159 (**A**, ≈127). The exponentiation chain
+  (W1 row 2) is `A`, not `B`: 1,129 ← 553, 771 ← 376, transcribable, ≈2,500.
+  [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) has the mapping and the measurements, and
+  [PLAN-consumers-clearance](PLAN-consumers-clearance.md) §3 the row set.
+  W1 row 1 (`exists_isThirdKind`) is delivered, but in the reserve
+  (`Reserve/AbelJacobi/Uniformization.lean:254`, four lines), from the pin row in
+  `AbelJacobi/ThirdKindExistence.lean` — not in that module.
 
 ## 0. The architecture in five lines
 
