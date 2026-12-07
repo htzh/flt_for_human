@@ -1,15 +1,22 @@
 # The translation layer — what a merged A–B theory has to identify
 
-Scoping note, 2026-10-26; **status updated 2026-12-04**. Parent:
+Scoping note, 2026-10-26; **status updated 2026-12-07: there is no translation layer, by decision.** Parent:
 [../TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) (§1, §5, §12). Pin
 `anthropics/fermats-last-theorem@aa2d8b3`.
 
-The canonical schema this note priced now exists as the port's Abel–Jacobi interface: one field datum, the
-surface constructed from it, the integral's calculus, the frame and the normalization. Of the seven
-identifications below, the cusp-form ↔ first-kind differential dictionary at the modular curve and the
-operator clauses are still owed; the route question itself is settled — the arithmetic rows do not need
-the analytic package, and the presentation statements do — so what this note contributes now is the
-dictionary, not the route.
+The canonical schema this note priced exists as the port's Abel–Jacobi interface: one field datum, the
+surface constructed from it, the integral's calculus, the frame and the normalization.
+
+**The translation layer itself is out.** The two sides — A, the modular development
+(`ModularCurve/*`), and B, the generic-curve one (`AlgebraicCurve/*`) — stay separate: no cusp-form ↔
+first-kind dictionary is built, no `SegmentCompatible`/`LatticeIdentified` comparison is owed, and the two
+period lattices are never identified. That was decided when the modular mouth was proved `Path`-free
+([deligneSerre/PROPOSAL-modular-mouth-without-bridge.md](../deligneSerre/PROPOSAL-modular-mouth-without-bridge.md)),
+and it is recorded in [deligneSerre/PLAN-consumers-clearance.md](../deligneSerre/PLAN-consumers-clearance.md)
+§0 with what each side delivers. So the table below is now a **map of what the two sides would have had to
+identify**, kept as the record of why they do not need to: fields 3, 5 and 6 are the dictionary, and they
+are retired rather than owed. The operator clauses (field 7's consumers) are delivered, on each side in
+its own vocabulary.
 
 **Why this note.** The subject's goal is one canonical uniformization. Parent §3 says the way to get there is
 simplicity — one definition per object. But the two halves do not share their *objects*: A's are cusp
@@ -38,10 +45,10 @@ makes it cheaper than the pin's two-bridge development priced it.
 |---|---|---|---|
 | 1 | the curve/field | A's field `xHFunctionField M H` is a curve: `IsCurveOver` + transcendental generator | **have** |
 | 2 | the complex structure on `Place ℂ F` | B0's chart construction, **generic in `F`**: `chart v w = evalAt w (t v)`, `t v` a local parameter | **ported** at `AlgebraicCurve/Place/ChartedSpace.lean`; it covers A's field with no second copy |
-| 3 | cusp forms ↔ differentials | `CuspForm Γ 2 ≃ regularDifferentials(X_Γ)`, ℂ-linearly | pin at **Γ₀(N) only** (`exists_linearEquiv_tensor_regularDifferentialsBar_cuspForm`, 323); **Γ_H to write** |
-| 4 | geodesics ↔ paths | `pt` of the geodesic from `I` to `τ`, closed by `pt_smul_of_mem` | **base layer ported** in `ComplexPlaceDictionaryOf.lean`; its analytic Abel consequences are still owed |
-| 5 | the integrals | A's explicit interval integral = the primitive difference of the image form, modulo periods | **the gate** — stated as `SegmentCompatible` in the Reserve interface, unproved; see §3 |
-| 6 | the lattices | `periodLatticeOf Γ` = the image of the general `periodLattice` under 3 | a corollary of field 5, not a sufficient bridge by itself; the pin's separate spanning work is ≈4k |
+| 3 | cusp forms ↔ differentials | `CuspForm Γ 2 ≃ regularDifferentials(X_Γ)`, ℂ-linearly | ported at **Γ₀(N)**, and at `Γ_H` by `exists_linearEquiv_tensor_regularDifferentials_x1FunctionFieldBar_cuspForm`; not needed as a *translation*, since each side uses its own |
+| 4 | geodesics ↔ paths | `pt` of the geodesic from `I` to `τ`, closed by `pt_smul_of_mem` | **base layer ported** in `ComplexPlaceDictionaryOf.lean`; its analytic Abel consequences are assembled from the delivered modular engine |
+| 5 | the integrals | A's explicit interval integral = the primitive difference of the image form, modulo periods | **retired** — stated as `SegmentCompatible` in the Reserve interface and kept there as the record; no live route uses it |
+| 6 | the lattices | `periodLatticeOf Γ` = the image of the general `periodLattice` under 3 | **retired** with field 5: the two lattices are not identified, so there is nothing to prove |
 | 7 | the divisors | `Finsupp.mapDomain D.pt c` + ramification weights; `Place.deg_eq_one_of_isAlgClosed` (13, **ported**) | in A's `pt`; the weight/degree bookkeeping is A's |
 
 Fields 1, 2, and the base data of 4 and 7 are **ported**; 3 and 5 are the **work**; 6 is a **corollary

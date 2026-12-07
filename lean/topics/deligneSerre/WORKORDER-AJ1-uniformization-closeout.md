@@ -38,12 +38,16 @@ rows to delete rather than prove (§3). The state of the rows:
   segment compatibility and the lattice identification are not needed by any live route; the modules
   (`Reserve/AbelJacobi/Bridge.lean`, `CriterionAtXH.lean`, `CurveCriterion.lean`) and §7 of
   `Uniformization.lean` are **kept as the record**, with their headers saying they are retired. W6's rows
-  survive but are proved *directly* — they are the pin's `ComplexPlaceDictionaryOf.*` rows, i.e. rows 313
-  and 133 of [PLAN-consumers-clearance](PLAN-consumers-clearance.md) §1 — not transported through `Φ`.
-* **Still owed from this order.** W1 rows 2–5 (the general-curve `(C₀)`, `(C₁)`, `(C₃)`: three of the four
+  survive but are assembled *directly* from the delivered modular engine — they are the pin's
+  `ComplexPlaceDictionaryOf.*` rows, i.e. rows 313 and 133 of
+  [PLAN-consumers-clearance](PLAN-consumers-clearance.md) §3 — not transported through `Φ`.
+* **To write from this order.** W1 rows 2–5 (the general-curve `(C₀)`, `(C₁)`, `(C₃)`: three of the four
   rows of [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md) §2.1), W2 (the lattice and `(U)`), W3 (the
-  arithmetic rows 11–21), W4 (the correspondence rows 22–25) and W7 rows 34–37. §4's projection stands for
-  those waves and loses W5's ≈550 measured plus its one unknown.
+  arithmetic rows 11–21), W4 (the correspondence rows 22–25) and W7 rows 34–37. These are **rows to write
+  over delivered material**, which is what §1's costing unit already says (`A` transcribe, `B` write from
+  math/032, `C` cite the port); §4's projection stands for them and loses W5's ≈550 measured plus its one
+  unknown. Which of them each D–S consumer needs, and in what order, is
+  [PLAN-consumers-clearance](PLAN-consumers-clearance.md).
 * **§3's deletions stand**, and they are why the modular consumers are served by the pin's `ℍ`-engine rows:
   the interface's A-route rows at `X_H` are not the port's route.
 

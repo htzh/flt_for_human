@@ -78,7 +78,8 @@ is the differential dictionary — the bridge — which is out (§2 of
 [PROPOSAL-modular-mouth-without-bridge.md](PROPOSAL-modular-mouth-without-bridge.md), and the retirement
 recorded there). So the modular consumers are served by the pin's own **`ℍ`-engine** rows at `X_H`
 (`ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`, `…isPrincipal_of_…`),
-proved directly in the modular vocabulary, and the four rows above serve the **general-curve** consumers
+assembled directly from the delivered modular engine, and the four rows above serve the **general-curve**
+consumers
 (`AlgebraicCurve.Pic0.*`). The two sets are independent, which is why
 [PLAN-consumers-clearance](PLAN-consumers-clearance.md) dispatches them as separate waves.
 

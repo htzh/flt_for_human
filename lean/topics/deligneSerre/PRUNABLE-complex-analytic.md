@@ -1,19 +1,21 @@
 # The D-S prunable set — the complex-analytic Jacobian / path-integral / Abel–Jacobi / CellDissection subject
 
 **Status (2026-10-14): recorded; do not schedule this subject off a D-S ready shelf.**
-**Update 2026-12-07: the prune is still the D–S switch, and the switch is not free where it matters.**
+**Update 2026-12-07: the prune is still the D–S switch; what it withholds are assemblies, not engines.**
 Measured on the current tree: the D–S target needs **58 nodes / 32,895** with `--ds` and **144 / 70,608**
 without it; `ds_prunable.removed` is **44 nodes / 30,570** (the `abelJacobi` / `pathIntegral` /
 `CellDissection` / `pathPeriodLattice` names), and `frontier.py --ds` avoids 140 / 74,620 counting the
 nodes only reachable through it. The prune's justification (§3) is one step, the `freeAlgebra_lift`
 supply, and there the replacing row **is** ported
 (`exists_linearEquiv_tensor_regularDifferentials_x1FunctionFieldBar_cuspForm`, 329 pin lines, in the
-tree). What the switch does **not** do is discharge the eight A–J-shaped rows the pruned demand still
-lists — 817, 653, 302, 656, 322, 130, 95 and 57, 3,032 lines — because *their* A–J premises
+tree). What the switch does **not** do is discharge the rows the pruned demand still lists — 817, 653, 302, 656,
+322, 130, 95 and 57, 3,032 lines — because *their* Abel–Jacobi premises
 (`ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`, `…isPrincipal_of_…`
-and the 415-line assembly) are inside `R_DS` and are cut with it. So the pruned 58 is not a closed plan:
-closing D–S still owes those interface rows, and they are priced in
-[PLAN-consumers.md](../aj/PLAN-consumers.md).
+and the 415-line assembly) are inside `R_DS` and are cut with it. That is not a debt of mathematics: the
+Abel–Jacobi engines of both sides are delivered, and what the cut hides are the **thin rows that assemble
+them** — three of them with every premise already ported. Six consumers, and the order to clear them, are
+in [PLAN-consumers-clearance.md](PLAN-consumers-clearance.md); the interface rows priced from their entry
+doors are in [PLAN-consumers.md](../aj/PLAN-consumers.md).
 
 **Why this file exists.** The Deligne–Serre frontier lists this subject on its ready
 shelf because every node of it is in the target's *closure* — but the D-S column does

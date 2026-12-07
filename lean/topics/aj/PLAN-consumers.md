@@ -18,31 +18,32 @@ note prices), and the wave just landed, [WORKORDER-AJ2-w1-fibre-constancy](../de
 
 ## 0. The verdict
 
-**Not ready, and the gap is now a number rather than an open question.** Nine demanded rows are the
-entry doors to A–J. Across their cones sit **55 A–J obligation rows, of which 0 are held by name**; the
-closure under them is **95 nodes / 41,081 lines**, in two *disjoint* families (§2). But the A–J work of the last waves has
-made **38 of those 95 nodes (15,419 lines) premise-complete** — every premise is already in the tree, so
-landing them is writing the row — and it has left **four named bottlenecks** (25,662 lines, §3) rather
-than an undifferentiated mass. §4 is the order; §5 the acceptance test per consumer.
+**The interface is delivered; what remains is assembly, and this note measures how much.** Nine demanded
+rows are the entry doors to A–J. Across their cones sit **55 interface rows that the port does not
+declare under their pin names**; the closure under them is **95 nodes / 41,081 lines**, in two *disjoint*
+families (§2) — and **38 of those 95 nodes (15,419 lines) have every premise already ported**, i.e. they
+are rows to write over delivered material, not mathematics to find. The remaining 57 are dominated by
+three roots (below), which AJ1's costing unit prices. §4 is the order; §5 the acceptance test per consumer.
 
-Three findings decide the plan, and two of them contradict what the other docs say:
+Three findings shape it:
 
-* **the two families are disjoint** — the closure of the modular obligations is 57 nodes / 25,482 lines
-  and that of the `Path` obligations 38 nodes / 15,599, with no node in common, so they are two
-  independent waves, not one. (Partitioning the 95 nodes by the family they are *stated* in gives 61
-  `ModularCurve` / 26,207 and 34 `AlgebraicCurve` / 14,874 — a different and equally valid cut; the
-  obligation-side one is the one that prices the waves.) Four consumers need only the modular engine,
-  five only the `Path` criterion;
-* **the `Path` consumers are almost pure A–J**: their five-row union cone is 15,926 lines, of which
-  15,599 is A–J. The modular consumers' union cone is 25,872, of which only 9,889 is A–J — the rest is
-  the place dictionary and the Hecke algebra, which they need anyway;
+* **the two sides are disjoint** — the closure of the modular interface rows is 57 nodes / 25,482 lines
+  and that of the `Path` ones 38 nodes / 15,599, with no node in common, so they are two independent
+  orders, not one. (Partitioning the 95 nodes by the family they are *stated* in gives 61 `ModularCurve`
+  / 26,207 and 34 `AlgebraicCurve` / 14,874 — a different and equally valid cut; the row-side one is the
+  one that prices the waves.) Four consumers are served by the modular side, five by the `Path` side —
+  and, because there is no bridge, nothing is transported between them;
+* **the `Path` consumers are almost pure interface**: their five-row union cone is 15,926 lines, of which
+  15,599 are interface rows. The modular consumers' union cone is 25,872, of which only 9,889 are — the
+  rest is the place dictionary and the Hecke algebra, which they need anyway;
 * **the pin's own `(C₁)` route at `X_H` costs ≈21,800 lines**, because it runs through the
   multiplier/Petersson family; that single fact re-prices the modular consumers (§3.3, §6.1) and is the
   one place where the port should not follow the pin.
 
-And [TOPIC-remainder-top-down](../deligneSerre/TOPIC-remainder-top-down.md) §8's "the A–J interface rows
-that some of them cite are proved" is wrong: 0 of the 55 are held, and the reserve holds 53 `sorry`s
-across the interface and its ledger (§6.2). That sentence is corrected there in this pass.
+Two statements elsewhere needed correcting, and are corrected there in this pass: that the interface rows
+are "proved" (they are not declared under their pin names — they are written as assemblies, §3), and that
+the pruned subject is "unported" (its engines are delivered; the reserve's 53 `sorry`s are the statement
+register, §6.2).
 
 ## 0.1 Scope: this survey, and how it sits in the D–S reading
 

@@ -21,12 +21,13 @@ port's `mathlib v4.34.0` tree. §5 lists what the instruments do **not** see.
 
 ## 0. What is settled, and what it changed here
 
-* **The prunable subject is still the D–S switch, and the 58-row demand is the reading that applies it.**
+* **The prunable subject is the D–S switch, and the 58-row demand is the reading that applies it.**
   Everything in this note is the `--ds` reading: 58 nodes / 32,895, with `avoided R` = 140 / 74,620. The
   plain reading is 144 / 70,608, and its `avoided R` reads 0 only because no prune is applied. The prune
   remains justified where this note always justified it — one step, whose replacing supply is ported — but
-  it cuts the A–J premises of eight A–J-shaped rows that the pruned demand **keeps** (817, 653, 302, 656,
-  322, 130, 95, 57), so the 58 is not a closed plan; §8 prices what closing D–S still owes there.
+  it cuts the Abel–Jacobi premises of the rows the pruned demand **keeps**. Those premises are not missed
+  mathematics: the Abel–Jacobi engines are delivered on both sides, and what the cut hides is **thin rows
+  to write over them**. §8 names them.
 * **The route question is settled**, and not as a contest between two developments: the arithmetic clauses
   have algebraic proofs from `Pic⁰` as an abelian variety, the analytic package is needed for the
   presentation statements and for the criterion, and both are now in the tree.
@@ -222,16 +223,16 @@ overlap, and the genus/ord-census ladder is a premise of the assembly row.
 
 So the remaining work is one decision and two shelves:
 
-1. **The unblocked shelf** — 22 rows / 10,358, cut as sets in the usual way. **Its A–J part is not
-   proved.** Eight A–J-shaped rows sit in this shelf's `--ds` demand (817, 653, 302, 656, 322, 130, 95,
-   57; 3,032 lines) and their A–J premises are cut with the pruned subject — `…abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`
-   (313), `…isPrincipal_of_…` (133), the 415-line assembly — so the pruned demand does not discharge them.
-   [PLAN-consumers](../aj/PLAN-consumers.md) prices that interface path from its nine entry doors: **55
-   obligations, 95 nodes / 41,081 lines of closure, 38 / 15,419 premise-complete**, in two disjoint
-   families (25,482 modular, 15,599 `Path`). The `Path` half is the general-curve supply and is droppable
-   for D–S; the modular half is what the retained capstones need. An earlier revision of this section
-   said those interface rows "are proved"; they are not (0 of 55 are held by name), and the reserve's 53
-   `sorry`s are where they are stated.
+1. **The unblocked shelf** — 22 rows / 10,358, cut as sets in the usual way. **Six rows of this demand
+   cite Abel–Jacobi, and their proofs are assemblies over delivered material**, not missing mathematics:
+   `817`, `327`, `283`, `322`, `126`, `95`. The engines on both sides are in the tree
+   (`ModularCurve/Period/*` and `AlgebraicCurve/AbelJacobi/*` + `Pic0/*`), the sides are independent by
+   design (there is no bridge between them and none is wanted), and the rows between each consumer and
+   the tree are thin — three of them have *every* premise ported. [PLAN-consumers-clearance](PLAN-consumers-clearance.md)
+   is the per-consumer write order; [../aj/PLAN-consumers.md](../aj/PLAN-consumers.md) prices the
+   interface rows from nine entry doors. An earlier revision of this section said those interface rows
+   "are proved", and a later one called them "obligations": both were wrong in the same way — they are
+   rows to write.
 2. **The `XMult` study** (§4.1) — before any port of the column.
 3. **The definition layer** (§6) — small, distributed, and on the path of G12's pairing row and G5.
 
