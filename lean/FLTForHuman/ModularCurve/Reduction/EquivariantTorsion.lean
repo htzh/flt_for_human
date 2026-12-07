@@ -40,7 +40,7 @@ pin's own `main`↔`solution` pair — the statement occurs twice by constructio
 * One substitution: `exists_variableChange_of_j_eq` is mathlib's
   (`Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ`), imported and used at the pin's use site, not
   re-proved.  The 18 pin helpers that exist in the port only as `private` declarations
-  (`P2MKcSerreTate.*` in `WeierstrassCurve/Reduction/InertiaReduction.lean`) are not importable, so
+  (`SerreTate.*` in `WeierstrassCurve/Reduction/InertiaReduction.lean`) are not importable, so
   the pin's rows are transcribed here (`castPt`…`vcInvAddHom`, `some_congr`, `map_vcYInv`,
   `heq_zero_of_eq`, `VariableChange.map_mul'`/`map_inv'`).
 * `dedup --within`: **0 clusters**; `move_dead --dry-run`: **0 declarations, 0 lines**.

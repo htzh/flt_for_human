@@ -21,8 +21,8 @@
   `MulAction.card_mul_natCard_orbitRel_quotient_eq_of_natCard_eq_prime` (51 pin lines) and
   `MulAction.natCard_fixedBy_of_isPretransitive_of_card_eq_twelve` (797), statements from
   their `Theorems/` wrappers and proofs from the matching `P2M/Sol/S_…` files (pinned
-  `aa2d8b3`). The pin's inner namespace `P2MKcMarksA4` is kept verbatim; only the
-  `P2MW.S_<stem>` prefix is dropped. The pin's `solution` wrappers are not ported: their
+  `aa2d8b3`). The pin's `P2MW.S_<stem>` prefix is dropped, and its generated inner label
+  namespace is replaced by the subject namespace `GroupTheory.MarksTwelve`. The pin's `solution` wrappers are not ported: their
   statements are the two headlines below, and the second headline's proof is
   `GroupTheory.MarksTwelve.marks X hG hG'`, exactly the `solution` body.
 

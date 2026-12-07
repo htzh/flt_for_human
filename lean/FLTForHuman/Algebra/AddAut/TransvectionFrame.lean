@@ -12,8 +12,8 @@
   and `P2M/Sol/S_AddAut_exists_mem_apply_eq_of_addOrderOf_eq_of_transvection_mem.lean`,
   pinned `aa2d8b3`; 370 pin lines). The statement is the wrapper's verbatim, the proof
   the `S_` file's `solution` body (`main M H htrans ht v w hv hw`); the
-  pin's `solution` wrapper is not ported and the pin's inner namespace
-  `P2MKcIgusaGroup` is kept verbatim.
+  pin's `solution` wrapper is not ported and its generated inner label namespace is replaced
+  by the subject namespaces `AddAut` and `AddAut.Frame`.
 
   The mathematics is a two-generator normal form: `frame` records a pair
   `(t, ℓ) ∈ H` with `t (x,y) = (e (x+y), e y)` and `ℓ (x,y) = (e x, e (z x + y))`,

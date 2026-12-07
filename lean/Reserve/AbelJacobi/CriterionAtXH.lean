@@ -49,12 +49,13 @@ private theorem periodAlongOf_eq_periodSum (a b : UpperHalfPlane) :
       periodSum (Finsupp.single b 1 - Finsupp.single a 1) := by
   rw [map_sub, periodSum_single, periodSum_single, one_zsmul, one_zsmul]
   ext f
-  rw [LinearMap.sub_apply, periodAlongOf_endpoints f UpperHalfPlane.I a b]
+  rw [LinearMap.sub_apply,
+    ModularCurve.periodAlongOf_endpoints (CohCarrier.GammaH M H) f UpperHalfPlane.I a b]
 
 private theorem segAt_I : segAt M H UpperHalfPlane.I = 0 := by
   ext f
   rw [segAt, LinearMap.zero_apply]
-  exact periodAlongOf_self UpperHalfPlane.I f
+  exact ModularCurve.periodAlongOf_self (CohCarrier.GammaH M H) UpperHalfPlane.I f
 
 end PeriodSum
 

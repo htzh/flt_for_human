@@ -53,24 +53,6 @@ section PeriodCalculus
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
 
-/-- The segment period vanishes on a degenerate segment. -/
-theorem periodAlongOf_self (τ : UpperHalfPlane) (f : SH M H) :
-    ModularCurve.periodAlongOf (CohCarrier.GammaH M H) τ τ f = 0 := by
-  rw [ModularCurve.periodAlongOf_apply]
-  simp
-
-/-- The segment period is additive in its endpoints: both sides are differences of the values of an
-equivariant primitive of `f`. -/
-theorem periodAlongOf_endpoints (f : SH M H) (a b c : UpperHalfPlane) :
-    ModularCurve.periodAlongOf (CohCarrier.GammaH M H) b c f =
-      ModularCurve.periodAlongOf (CohCarrier.GammaH M H) a c f -
-        ModularCurve.periodAlongOf (CohCarrier.GammaH M H) a b f := by
-  obtain ⟨F, hF⟩ := ModularCurve.exists_hasEquivariantPrimitiveOf (CohCarrier.GammaH M H) f
-  rw [ModularCurve.periodAlongOf_eq_sub _ f hF.1 b c,
-    ModularCurve.periodAlongOf_eq_sub _ f hF.1 a c,
-    ModularCurve.periodAlongOf_eq_sub _ f hF.1 a b]
-  ring
-
 end PeriodCalculus
 
 section Bridge
@@ -110,7 +92,8 @@ private theorem loopPeriods_of_segmentCompatible (D : Dict M H) (Φ : DictEquiv 
   have hl' : Φ.dualMap (periodAlong γ) = l := by
     ext f
     show periodAlong γ (Φ f) = l f
-    rw [periodAlong_apply, h f, periodAlongOf_self, zero_add]
+    rw [periodAlong_apply, h f,
+      ModularCurve.periodAlongOf_self (CohCarrier.GammaH M H), zero_add]
   rw [hl']
   exact hl
 
@@ -156,7 +139,7 @@ private theorem segmentCompatible_of_packages (D : Dict M H) (Φ : DictEquiv M H
       rfl
     have hseg : ModularCurve.periodAlongOf (CohCarrier.GammaH M H) τ₀ τ₁ f =
         segAt M H τ₁ f - segAt M H τ₀ f :=
-      periodAlongOf_endpoints f UpperHalfPlane.I τ₀ τ₁
+      ModularCurve.periodAlongOf_endpoints (CohCarrier.GammaH M H) f UpperHalfPlane.I τ₀ τ₁
     have hc₀val : pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) c₀ = segAt M H τ₀ f + l₀ f := h₀ f
     have hc₁val : pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) c₁ = segAt M H τ₁ f + l₁ f := h₁ f
     rw [hγ, hc₀val, hc₁val, ← hLval, hseg]

@@ -1,29 +1,49 @@
 /-
-# The modular mouth without `Path`
+# The Abel–Jacobi map of `X_H(M)`
 
-The route to `Pic⁰(X_H(M)) ≅ Dual(SH) ⧸ ΛH` that avoids `AlgebraicCurve.Path`, `pathIntegral` and
-the curve's `periodLattice`: the segment functional `∫_I^τ` and its period sum in the exponent, the
-decomposition of a divisor into a function divisor plus the `mapDomain` of an exponent of `ℍ`, and
-the Abel–Jacobi map on `Pic⁰(X_H(M))`, bijective once Abel's theorem at `X_H` is granted in both
-directions.
+The Abel–Jacobi map of the modular curve, built from the segment functional `∫_I^τ` and its period
+sum in the exponent, without `AlgebraicCurve.Path`, `pathIntegral` or the curve's `periodLattice`:
 
-The `ℓ`-Hecke row on divisors, `exists_mapDomain_heckeDivHBar`, is the pin's
-`ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`
-(`FLTForHuman/ModularCurve/Period/HeckeAbelJacobi.lean`), read in the segment-functional
-spelling of this module.
+* every divisor is a function divisor plus the `mapDomain` of an exponent of `ℍ` along the complex
+  place dictionary (`exists_decomp`), because only finitely many places are cuspidal;
+* the degree of such a `mapDomain` is the sum of its coefficients (`degree_mapDomain_pt`), since
+  every place of `X_H(M)` has degree one;
+* two decompositions of the same divisor have period sums differing by a period
+  (`periodSum_sub_mem_periodLattice_of_decomp`), which is Abel's theorem at `X_H` forward — the
+  hypothesis `hC0`;
+* hence the Abel–Jacobi map `Pic⁰(X_H(M)) → Dual(SH) ⧸ ΛH` is a group homomorphism
+  (`exists_abelJacobi_bijective`); it is injective exactly when the converse of Abel's theorem holds
+  at `X_H` (the hypothesis `hC1`), and surjective from
+  `addSubgroupClosure_range_periodAlongOf_eq_top`;
+* the `ℓ`-Hecke row on divisors (`exists_mapDomain_heckeDivHBar`): the Hecke divisor of a
+  `mapDomain` is again one, and the period sum of the new exponent is the transpose of `T_ℓ` applied
+  to the old one, up to a period.
+
+The two analytic inputs are kept as hypotheses, not as `sorry`: `hC0` and `hC1` are Abel's theorem at
+`X_H(M)` in the two directions, the output of the `ℍ` engine.
 -/
-import Reserve.AbelJacobi.Uniformization
+import FLTForHuman.ModularCurve.XH.Curve
+import FLTForHuman.ModularCurve.Period.PeriodSumDivisor
+import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
 import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
+import FLTForHuman.ModularCurve.XH.FunctionField
+import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+import FLTForHuman.AlgebraicCurve.Place.Approximation
+import FLTForHuman.AlgebraicCurve.Pic0.Torsion
 
 set_option autoImplicit false
+
+set_option linter.unusedSectionVars false
 
 noncomputable section
 
 open AlgebraicCurve Filter
 open scoped Manifold ContDiff MatrixGroups ModularForm Topology TensorProduct
 
-namespace AbelJacobi
-namespace Mouth
+namespace ModularCurve
+namespace AbelJacobiMap
+
+open PeriodSum
 
 section Vocabulary
 
@@ -32,61 +52,17 @@ variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 /-- The complex-place dictionary of `X_H(M)`: a `ℍ`-indexed family of places of the function field,
 with its ramification indices and its order law. -/
 abbrev placeDictionary :=
-  ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
-    (ModularCurve.xHFunctionField M H)
+  ComplexPlaceDictionaryOf (CohCarrier.GammaH M H) (xHFunctionField M H)
 
 /-- The segment period functional `∫_I^τ`. -/
 abbrev segAt (τ : UpperHalfPlane) : Module.Dual ℂ (SH M H) :=
-  ModularCurve.periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ
+  periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ
 
 end Vocabulary
-
-section Endpoints
-
-variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
-
-omit [NeZero M] in
-/-- The segment period vanishes on a degenerate segment. -/
-theorem periodAlongOf_self (τ : UpperHalfPlane) (f : SH M H) :
-    ModularCurve.periodAlongOf (CohCarrier.GammaH M H) τ τ f = 0 := by
-  rw [ModularCurve.periodAlongOf_apply]
-  simp
-
-/-- The segment period is additive in its endpoints. -/
-theorem periodAlongOf_endpoints (f : SH M H) (a b c : UpperHalfPlane) :
-    ModularCurve.periodAlongOf (CohCarrier.GammaH M H) b c f =
-      ModularCurve.periodAlongOf (CohCarrier.GammaH M H) a c f -
-        ModularCurve.periodAlongOf (CohCarrier.GammaH M H) a b f := by
-  obtain ⟨F, hF⟩ := ModularCurve.exists_hasEquivariantPrimitiveOf (CohCarrier.GammaH M H) f
-  rw [ModularCurve.periodAlongOf_eq_sub _ f hF.1 b c,
-    ModularCurve.periodAlongOf_eq_sub _ f hF.1 a c,
-    ModularCurve.periodAlongOf_eq_sub _ f hF.1 a b]
-  ring
-
-end Endpoints
 
 section PeriodSum
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
-
-/-- The period sum `Σ τ ↦ c τ` as an additive map of the exponent `c`. -/
-def periodSum : (UpperHalfPlane →₀ ℤ) →+ Module.Dual ℂ (SH M H) :=
-  Finsupp.liftAddHom fun τ =>
-    { toFun := fun n => n • segAt M H τ
-      map_zero' := zero_zsmul _
-      map_add' := fun a b => add_zsmul _ a b }
-
-omit [NeZero M] in
-/-- The period sum of an exponent is the sum of its coefficients times the segment functionals. -/
-theorem periodSum_apply (c : UpperHalfPlane →₀ ℤ) :
-    periodSum c = c.sum fun τ n => n • segAt M H τ := rfl
-
-omit [NeZero M] in
-/-- The period sum of a one-point exponent is the corresponding multiple of the segment
-functional. -/
-theorem periodSum_single (τ : UpperHalfPlane) (n : ℤ) :
-    periodSum (Finsupp.single τ n) = n • segAt M H τ := by
-  rw [periodSum_apply, Finsupp.sum_single_index (by simp)]
 
 /-- The segment functional of a two-point divisor is the difference of its two segment
 functionals. -/
@@ -95,14 +71,14 @@ theorem periodAlongOf_eq_periodSum (a b : UpperHalfPlane) :
       periodSum (Finsupp.single b 1 - Finsupp.single a 1) := by
   rw [map_sub, periodSum_single, periodSum_single, one_zsmul, one_zsmul]
   ext f
-  rw [LinearMap.sub_apply, periodAlongOf_endpoints f UpperHalfPlane.I a b]
+  rw [LinearMap.sub_apply,
+    periodAlongOf_endpoints (CohCarrier.GammaH M H) f UpperHalfPlane.I a b]
 
-omit [NeZero M] in
 /-- The segment functional vanishes at the base point. -/
 theorem segAt_I : segAt M H UpperHalfPlane.I = 0 := by
   ext f
   rw [segAt, LinearMap.zero_apply]
-  exact periodAlongOf_self UpperHalfPlane.I f
+  exact periodAlongOf_self (CohCarrier.GammaH M H) UpperHalfPlane.I f
 
 end PeriodSum
 
@@ -130,16 +106,6 @@ theorem exists_jH_fin :
       (K := ℂ) (Γ := CohCarrier.GammaH M H) (CohCarrier.translation_mem_GammaH M H) jb hjb
   exact ⟨jb, hjb, htr, hfd⟩
 
-/-- `X_H(M)` is a curve over `ℂ`. -/
-theorem isCurveOver_XH : IsCurveOver ℂ (XH M H) := by
-  obtain ⟨j, -, htr, hfd⟩ := exists_jH_fin M H
-  exact AlgebraicCurve.isCurveOver_of_transcendental_of_perfectField htr hfd
-
-/-- Hence `X_H(M)` has principal divisors of degree zero. -/
-theorem hasPrincipalDivisors_XH : HasPrincipalDivisors ℂ (XH M H) := by
-  have hcov : IsCurveOver ℂ (XH M H) := isCurveOver_XH M H
-  exact IsCurveOver.hasPrincipalDivisors
-
 /-- There is a function of `X_H(M)` whose `q`-expansion is `j`. -/
 theorem exists_jH : ∃ jH : XH M H, (jH : LaurentSeries ℂ) = ModularCurve.jqModC ℂ := by
   obtain ⟨j, hjq, -, -⟩ := exists_jH_fin M H
@@ -158,7 +124,6 @@ theorem exists_finset_cusps (jH : XH M H) (hj : (jH : LaurentSeries ℂ) = Modul
   refine ⟨D0.support, fun v hv => Finsupp.mem_support_iff.mpr (fun h0 => hv ?_)⟩
   exact (v.mem_iff_ord_nonneg hne).mpr (by rw [← hD0 v, h0])
 
-omit [NeZero M] in
 /-- On a finite set of places that are all of the form `pt τ`, a divisor is the `mapDomain` of an
 exponent of `ℍ`. -/
 theorem exists_c_of_support_eq (m : Place ℂ (XH M H) → ℤ) :
@@ -226,22 +191,6 @@ theorem exists_decomp (jH : XH M H) (hj : (jH : LaurentSeries ℂ) = ModularCurv
           ⟨Finset.mem_union_right _ (Finsupp.mem_support_iff.mpr hne), hvS⟩)
       rw [h1, ← hDx v, h2]
 
-/-- The degree of the `mapDomain` of an exponent is the sum of its coefficients, since every place
-of `X_H(M)` has degree one. -/
-theorem degree_mapDomain_pt (c : UpperHalfPlane →₀ ℤ) :
-    Divisor.degree (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) = c.sum fun _ n => n := by
-  obtain ⟨j, -, htr, hfd⟩ := exists_jH_fin M H
-  have halg : Algebra.IsAlgebraic (↥(IntermediateField.adjoin ℂ ({j} : Set (XH M H)))) (XH M H) :=
-    Algebra.IsAlgebraic.of_finite _ _
-  have hdeg1 : ∀ v : Place ℂ (XH M H), v.deg = 1 := fun v =>
-    Place.deg_eq_one_of_isAlgebraic_adjoin (K := ℂ) j v
-  have hdegree : Divisor.degree (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) =
-      (Finsupp.mapDomain D.pt c).sum (fun v n => n * (v.deg : ℤ)) := by
-    rw [Divisor.degree_eq_sum, Finsupp.sum]
-  rw [hdegree, Finsupp.sum_mapDomain_index (fun b => by simp) (fun b m₁ m₂ => by simp [add_mul])]
-  simp [hdeg1]
-
-omit [NeZero M] in
 /-- Two decompositions of the same divisor have period sums differing by a period. The hypothesis
 `hC0` is Abel's theorem at `X_H` forward: a principal divisor has a period as its segment
 functional, owed by the `ℍ` engine. -/
@@ -402,9 +351,10 @@ theorem exists_abelJacobi_bijective
       Submodule.Quotient.eq (ΛH M H) |>.mpr hb
     rw [hq]
     have hcvals : periodSum c = u := by
+      have h0 : periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I UpperHalfPlane.I = 0 :=
+        LinearMap.ext fun f => periodAlongOf_self (CohCarrier.GammaH M H) UpperHalfPlane.I f
       dsimp only [c]
-      rw [map_add, hc₁, periodSum_single, segAt_I (M := M) (H := H)]
-      simp
+      rw [map_add, hc₁, periodSum_single, h0, smul_zero, add_zero]
     rw [hcvals]
 
 /-- **The `ℓ`-Hecke row on divisors.** For a degree-zero exponent `c` there is an exponent `c'`
@@ -437,5 +387,5 @@ theorem exists_mapDomain_heckeDivHBar (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime
 
 end Assembly
 
-end Mouth
-end AbelJacobi
+end AbelJacobiMap
+end ModularCurve

@@ -264,6 +264,24 @@ theorem exists_hasEquivariantPrimitiveOf (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIn
     ∃ F : UpperHalfPlane → ℂ, ModularCurve.HasEquivariantPrimitiveOf Γ f F :=
   PrimitiveConstructionOf.main Γ f
 
+/-- The segment period vanishes on a degenerate segment. -/
+theorem periodAlongOf_self (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) (f : CuspForm Γ 2) :
+    ModularCurve.periodAlongOf Γ τ τ f = 0 := by
+  rw [ModularCurve.periodAlongOf_apply]
+  simp
+
+/-- The segment period is additive in its endpoints: a path from `a` to `c` is a path from `a` to
+`b` followed by one from `b` to `c`. -/
+theorem periodAlongOf_endpoints (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (f : CuspForm Γ 2)
+    (a b c : ℍ) :
+    ModularCurve.periodAlongOf Γ b c f =
+      ModularCurve.periodAlongOf Γ a c f - ModularCurve.periodAlongOf Γ a b f := by
+  obtain ⟨F, hF⟩ := exists_hasEquivariantPrimitiveOf Γ f
+  rw [ModularCurve.periodAlongOf_eq_sub _ f hF.1 b c,
+    ModularCurve.periodAlongOf_eq_sub _ f hF.1 a c,
+    ModularCurve.periodAlongOf_eq_sub _ f hF.1 a b]
+  ring
+
 /-- Moving the endpoint of a period path by an element of `Γ` adds `periodOf γ`: the
 period of an equivariant primitive is additive in the endpoint. -/
 theorem periodAlongOf_smul_sub_periodAlongOf_eq_periodOf (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]

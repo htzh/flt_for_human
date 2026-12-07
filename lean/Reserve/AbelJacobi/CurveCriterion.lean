@@ -25,7 +25,7 @@ the mouth would be closed by a transport instead.
 **(3) the assembly.** `hC0` from (1) and (2). Its statement is `Path`-free; its proof is not, which
 is allowed here and only here.
 -/
-import Reserve.AbelJacobi.Mouth
+import FLTForHuman.ModularCurve.Period.AbelJacobiMap
 import Reserve.AbelJacobi.Bridge
 
 set_option autoImplicit false
@@ -39,12 +39,6 @@ namespace AbelJacobi
 namespace CurveCriterion
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
-
-/-- `X_H(M)` is a one-variable function field, hence carries the whole `Surface.lean`
-instance stack (`IsCurveOver`, the `ω`-manifold structure, compactness, `ChartsReadOrd`). -/
-instance instIsFunctionField_xH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
-    IsFunctionField ℂ (XH M H) where
-  exists_transcendental := ModularCurve.HeckeAbelJacobiH.exists_transcendental_xH M H
 
 /-! ## (1) The curve-lattice row -/
 
@@ -81,18 +75,18 @@ theorem dualMap_mem_lattice_of_segmentCompatible (Φ : DictEquiv M H) (D : Dict 
 theorem periodSum_mem_of_curveLatticeRow (Φ : DictEquiv M H) (D : Dict M H)
     (hΦ : SegmentCompatible Φ D) (hcurve : CurveLatticeRow M H) (c : UpperHalfPlane →₀ ℤ)
     (hc : Divisor.IsPrincipal (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) :
-    Mouth.periodSum c ∈ ΛH M H := by
+    ModularCurve.PeriodSum.periodSum c ∈ ΛH M H := by
   classical
   obtain ⟨l, hl, hspec⟩ := abelJacobi_mapDomain_eq M H Φ D hΦ c
   have hmem : abelJacobi (D.pt UpperHalfPlane.I) (Finsupp.mapDomain D.pt c) ∈
       periodLattice (XH M H) := hcurve _ _ hc
   have h1 := dualMap_mem_lattice_of_segmentCompatible (M := M) (H := H) Φ D hΦ hmem
   have h2 : Φ.dualMap (abelJacobi (D.pt UpperHalfPlane.I)
-        (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) = Mouth.periodSum c + l := by
+        (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) = ModularCurve.PeriodSum.periodSum c + l := by
     ext f
-    simpa [Mouth.periodSum_apply, segAt] using hspec f
+    simpa [ModularCurve.PeriodSum.periodSum_apply, segAt] using hspec f
   rw [h2] at h1
-  have h3 : Mouth.periodSum c + l - l = Mouth.periodSum c := add_sub_cancel_right _ _
+  have h3 : ModularCurve.PeriodSum.periodSum c + l - l = ModularCurve.PeriodSum.periodSum c := add_sub_cancel_right _ _
   rw [← h3]
   exact Submodule.sub_mem _ h1 hl
 

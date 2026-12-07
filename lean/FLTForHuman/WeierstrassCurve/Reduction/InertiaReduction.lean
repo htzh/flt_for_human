@@ -7,7 +7,7 @@ This is a public-surface transcription of the pin's
 (601 lines).  The statement of the single public theorem is the pin's `Theorems/` wrapper
 verbatim, including the `universe u v in` prefix and the `HEq`; the proof is the pin's `S_`
 file.  Every helper of the `S_` file is kept `private` under the pin's own (otherwise empty)
-`P2MKcSerreTate` namespace, so the module's whole public surface is the headline.
+`SerreTate` namespace, so the module's whole public surface is the headline.
 
 The pin's `S_` file is a hub for its own helpers: its `some_congr` (pin line 39) is a
 re-derivation of the port's `private` `some_congr` in
@@ -40,7 +40,7 @@ set_option linter.unusedSectionVars false
 open WeierstrassCurve WeierstrassCurve.Affine WeierstrassCurve.Affine.Point IsLocalRing
   ValuationSubring
 
-namespace P2MKcSerreTate
+namespace SerreTate
 
 section Cast
 
@@ -602,9 +602,9 @@ private theorem exists_inertia_equivariant_reduction
 
 end Main
 
-end P2MKcSerreTate
+end SerreTate
 
-open P2MKcSerreTate in
+open SerreTate in
 universe u v in
 theorem WeierstrassCurve.exists_inertia_equivariant_reduction_of_variableChange_eq_map
     {F : Type u} {M : Type v} [Field F] [Field M] [DecidableEq M] [Algebra F M]

@@ -16,8 +16,12 @@
       lines) and `AddCommGroup.natCard_torsionOrbit_gammaH_eq_index` (368 pin lines),
 
   together with the statements of their `Theorems/` wrappers. The pin's `S_`
-  developments are `namespace P2MKcLEVEL` and `namespace P2MKcXHCount`, kept here
-  under the pin's own namespaces and its short names untouched. The pin's
+  developments are the namespaces `CohCarrier.LevelTorsion` (the bottom rows and
+  the torsion orbits of vectors of order `M`) and `CohCarrier.TorsionOrbitCount`
+  (their cardinality), with the pin's short names untouched; the pin's module
+  letters are not carried. The group facts about the sign `-1` in `SL(2, ℤ)` that
+  the pin keeps in the first of those files are homed with the group theory, under
+  `Matrix.SpecialLinearGroup`. The pin's
   `Theorems/Thm_CohCarrier_…` import becomes the previous declaration in this
   module. It is a faithful transcription: no statement is weakened, no route is
   generalised, and the pin's proofs are carried verbatim (`spec/check_port.py`
@@ -63,6 +67,7 @@
   spec-pin: P2M/Sol/S_AddCommGroup_natCard_torsionOrbit_gammaH_eq_index.lean
 -/
 
+import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
 import FLTForHuman.ModularForms.Defs.CohCarrierLower
 import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
 import Mathlib.Data.ZMod.Units
@@ -82,7 +87,7 @@ open scoped MatrixGroups
 
 noncomputable section
 
-namespace P2MKcLEVEL
+namespace CohCarrier.LevelTorsion
 
 variable {M : ℕ} [NeZero M]
 
@@ -261,15 +266,6 @@ theorem exists_row_eq (v : V M) (hv : addOrderOf v = M) :
   · rw [hent]; rfl
   · rw [hent]; rfl
 
-theorem zpow_eq_or_of_sq {G : Type*} [Group G] (g : G) (hg : g ^ 2 = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have hk : g ^ k = g ^ (k % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 2, zpow_add, zpow_mul]
-    rw [show (g ^ (2 : ℤ)) = 1 by exact_mod_cast hg, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hk, h, zpow_zero]
-  · right; rw [hk, h, zpow_one]
-
 omit [NeZero M] in
 theorem mem_zpowers_neg_one_units {u : (ZMod M)ˣ} (hu : u ∈ Subgroup.zpowers (-1 : (ZMod M)ˣ)) :
     u = 1 ∨ u = -1 := by
@@ -289,33 +285,6 @@ theorem mem_Hpm_iff (u : (ZMod M)ˣ) : u ∈ H ⊔ Subgroup.zpowers (-1) ↔ u �
     · have : u = -u * -1 := by rw [mul_neg_one, neg_neg]
       rw [this]
       exact Subgroup.mul_mem_sup hu (Subgroup.mem_zpowers _)
-
-theorem mem_zpowers_neg_one_SL {n : SL(2, ℤ)} (hn : n ∈ Subgroup.zpowers (-1 : SL(2, ℤ))) :
-    n = 1 ∨ n = -1 := by
-  obtain ⟨k, rfl⟩ := hn
-  exact zpow_eq_or_of_sq (-1 : SL(2, ℤ)) (by rw [neg_one_sq]) k
-
-scoped instance normal_zpowers_neg_one : (Subgroup.zpowers (-1 : SL(2, ℤ))).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rcases mem_zpowers_neg_one_SL hn with rfl | rfl
-  · rw [mul_one, mul_inv_cancel]; exact Subgroup.one_mem _
-  · rw [mul_neg_one, neg_mul, mul_inv_cancel]; exact Subgroup.mem_zpowers _
-
-theorem mem_sup_zpowers_neg_one_iff (Γ : Subgroup SL(2, ℤ)) (σ : SL(2, ℤ)) :
-    σ ∈ Γ ⊔ Subgroup.zpowers (-1) ↔ σ ∈ Γ ∨ -σ ∈ Γ := by
-  constructor
-  · intro h
-    have h' : σ ∈ ((Γ ⊔ Subgroup.zpowers (-1) : Subgroup SL(2, ℤ)) : Set SL(2, ℤ)) := h
-    rw [Subgroup.mul_normal] at h'
-    obtain ⟨γ, hγ, n, hn, rfl⟩ := h'
-    rcases mem_zpowers_neg_one_SL hn with rfl | rfl
-    · exact Or.inl (by simpa using hγ)
-    · exact Or.inr (by simpa using hγ)
-  · rintro (h | h)
-    · exact Subgroup.mem_sup_left h
-    · have : σ = -σ * -1 := by rw [mul_neg_one, neg_neg]
-      rw [this]
-      exact Subgroup.mul_mem_sup h (Subgroup.mem_zpowers _)
 
 omit [NeZero M] in
 theorem row_of_mem_GammaH {σ : SL(2, ℤ)} (hσ : σ ∈ CohCarrier.GammaH M H) :
@@ -345,7 +314,7 @@ theorem orb_row_eq_iff (a b : SL(2, ℤ)) :
   set σ := b * a⁻¹ with hσ
   have hb : b = σ * a := by rw [hσ, inv_mul_cancel_right]
   have hrowb : row M b = ract (row M σ) a := by rw [hb, row_mul]
-  rw [mem_sup_zpowers_neg_one_iff]
+  rw [Matrix.SpecialLinearGroup.mem_sup_zpowers_neg_one_iff]
   constructor
   · intro h
     have hmem : row M b ∈ orb H (row M a) := by rw [h]; exact mem_orb_self H _
@@ -369,9 +338,9 @@ theorem orb_row_eq_iff (a b : SL(2, ℤ)) :
     have hmem : row M b ∈ orb H (row M a) := ⟨u, hu, by rw [hrowb, hrowσ, ract_zero_u]⟩
     exact (orb_eq_of_mem H hmem).symm
 
-end P2MKcLEVEL
+end CohCarrier.LevelTorsion
 
-open P2MKcLEVEL in
+open CohCarrier.LevelTorsion in
 theorem CohCarrier.exists_bottomRow_eq_and_torsionOrbit_bottomRow_eq_iff
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     (∀ v : ZMod M × ZMod M, addOrderOf v = M →
@@ -386,7 +355,7 @@ theorem CohCarrier.exists_bottomRow_eq_and_torsionOrbit_bottomRow_eq_iff
   ⟨exists_row_eq, addOrderOf_row, orb_row_eq_iff H⟩
 
 
-namespace P2MKcXHCount
+namespace CohCarrier.TorsionOrbitCount
 
 section Orb
 
@@ -756,9 +725,9 @@ theorem natCard_XH_eq : Nat.card (XH A M H) = Nat.card (XH (V M) M H) :=
 
 end Transport
 
-end P2MKcXHCount
+end CohCarrier.TorsionOrbitCount
 
-open P2MKcXHCount in
+open CohCarrier.TorsionOrbitCount in
 theorem AddCommGroup.natCard_torsionOrbit_gammaH_eq_index
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {A : Type*} [AddCommGroup A]
     (e : ZMod M × ZMod M ≃+ Submodule.torsionBy ℤ A M) :

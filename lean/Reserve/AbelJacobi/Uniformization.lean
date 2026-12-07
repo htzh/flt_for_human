@@ -89,6 +89,7 @@ import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
 import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
 import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
+import FLTForHuman.ModularCurve.XH.Curve
 import FLTForHuman.ModularCurve.Period.HeckeStability
 import FLTForHuman.ModularCurve.Period.PeriodMapHecke
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
@@ -439,16 +440,15 @@ section Modular
 
 variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 
-/-- The complex function field of `X_H(M)`. -/
-abbrev XH : Type := ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H))
+/-- The complex function field of `X_H(M)`, named for this interface as the tree names it. -/
+abbrev XH : Type := ModularCurve.XH M H
 
-/-- The weight-two cusp forms on `Γ_H(M)`. -/
-abbrev SH : Type := CuspForm (CohCarrier.GammaH M H) 2
+/-- The weight-two cusp forms on `Γ_H(M)`, named for this interface as the tree names them. -/
+abbrev SH : Type := ModularCurve.SH M H
 
-/-- **The modular period lattice**: the `ℤ`-span of the segment periods of the deck group.
-Ported as `ModularCurve.periodLatticeOf`. -/
+/-- **The modular period lattice**: the `ℤ`-span of the segment periods of the deck group. -/
 abbrev ΛH : Submodule ℤ (Module.Dual ℂ (SH M H)) :=
-  ModularCurve.periodLatticeOf (CohCarrier.GammaH M H)
+  ModularCurve.ΛH M H
 
 variable {M H}
 

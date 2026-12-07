@@ -12,8 +12,8 @@ declarations) for the vocabulary it declares:
 
 Proof bodies come from the corresponding `P2M/Sol/S_*.lean` files
 (`S_..._cyclicQuotientJ_variableChange_eq.lean` 315 lines, namespace
-`P2MKcCQJvc`; `S_..._cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed.lean` 264
-lines, namespace `P2MKcCQJbc`), adapted to mathlib `v4.34.0`. Every proof-local
+`CyclicQuotientJVariableChange`; `S_..._cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed.lean` 264
+lines, namespace `CyclicQuotientJBaseChange`), adapted to mathlib `v4.34.0`. Every proof-local
 helper is `private`, so the checker diffs only the pin's public surface. The
 pin's `set_option maxHeartbeats` bumps are dropped (the port's global cap is
 4,000,000 and every node closes under it); no `maxRecDepth` bump is needed.
@@ -249,14 +249,14 @@ end WeierstrassCurve
 
 /-! ### `S_WeierstrassCurve_cyclicQuotientJ_variableChange_eq.lean` — the variable-change transport
 
-The pin's own namespace `P2MKcCQJvc`, kept verbatim. Every declaration of the pin's
+The pin's own namespace `CyclicQuotientJVariableChange`, kept verbatim. Every declaration of the pin's
 file is `private` here: the pin's `vcInvHom` (the bundled `→+` built from
 `Affine.Point.vcInvFun_add`) is proof-local, so only the headline below is part of
 the port's public surface. -/
 
 open WeierstrassCurve WeierstrassCurve.Affine
 
-namespace P2MKcCQJvc
+namespace CyclicQuotientJVariableChange
 
 variable {L : Type*} [Field L] [DecidableEq L] (C : VariableChange L)
 
@@ -540,17 +540,17 @@ private theorem cyclicQuotientJ_vc (W : WeierstrassCurve L) (H : AddSubgroup W.t
   have hu : ((C.u⁻¹ : Lˣ) : L) ≠ 0 := (C.u⁻¹).ne_zero
   rw [mul_pow, ← pow_mul, show 4 * 3 = 12 by norm_num, mul_div_mul_left _ _ (pow_ne_zero 12 hu)]
 
-end P2MKcCQJvc
+end CyclicQuotientJVariableChange
 
 
 /-! ### `S_WeierstrassCurve_cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed.lean` — base change
 
-The pin's own namespace `P2MKcCQJbc`, again entirely `private`: `ptMap` is the plain
+The pin's own namespace `CyclicQuotientJBaseChange`, again entirely `private`: `ptMap` is the plain
 ring hom's point map with the `letI : Algebra A B := f.toAlgebra` instance that
 `WeierstrassCurve.Affine.Point.map` expects, and `subgroupOfX_map` is the
 `IsAlgClosed A` root-lifting step. -/
 
-namespace P2MKcCQJbc
+namespace CyclicQuotientJBaseChange
 
 variable {A B : Type*} [Field A] [Field B] [DecidableEq A] [DecidableEq B] (f : A →+* B)
 
@@ -790,7 +790,7 @@ private theorem cyclicQuotientJ_map' [IsAlgClosed A] (V : WeierstrassCurve A) (V
   rw [hφ']
   exact cyclicQuotientJ_map f V H N
 
-end P2MKcCQJbc
+end CyclicQuotientJBaseChange
 
 
 /-! ### The two headline nodes
@@ -800,7 +800,7 @@ transport hypothesis `∀ P, P ∈ H' ↔ vcFun C E P ∈ H`.
 `cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed`: commutation with base change
 along `f : A →ₐ[R] B` over an algebraically closed `A`. -/
 
-open P2MKcCQJvc P2MKcCQJbc
+open CyclicQuotientJVariableChange CyclicQuotientJBaseChange
 
 namespace WeierstrassCurve
 

@@ -23,7 +23,7 @@ and `-1` acts by the sign `sgn k = ±1` on weight `k`, so `ρ` kills `Γ_H(M, H 
 
 ## Port deltas
 
-* The pin's `S_` engine lives in `P2MKcDiaGal`; the port keeps `KcDiaGal` (pipeline prefix dropped).
+* The pin's `S_` engine lives in `P2MDiamondPullbackBotCriterion`; the port keeps `DiamondPullbackBotCriterion` (pipeline prefix dropped).
 * The pin's `p2m_open "… ModularCurve~IsCusp …"` spelling is not transcribed (it is pin plumbing that
   hides a name clash); the port opens the same namespaces plainly.
 * The pin's `set_option synthInstance.maxHeartbeats 1600000` / `maxHeartbeats 6400000` and its
@@ -58,7 +58,7 @@ open UpperHalfPlane ModularForm CongruenceSubgroup Function HahnSeries ModularCu
 
 open scoped MatrixGroups ModularForm Manifold
 
-namespace KcDiaGal
+namespace DiamondPullbackBotCriterion
 
 local notation "Γᴳ(" M ", " H ")" =>
   ((CohCarrier.GammaH M H : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))
@@ -888,9 +888,9 @@ theorem coe_mem_FH_of_forall_GammaH (hM : (M : K) ≠ 0) (ρ : Gamma0 M →* (Fb
 
 end Galois
 
-end KcDiaGal
+end DiamondPullbackBotCriterion
 
-open KcDiaGal in
+open DiamondPullbackBotCriterion in
 universe u in
 
 theorem ModularCurve.exists_isDiamondPullbackModL_bot_forall_coe_mem_gammaH_iff

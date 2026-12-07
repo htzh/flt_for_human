@@ -301,6 +301,35 @@ three lines. It is the *home* the mouth owes, and the gate to the whole criterio
 surface, `Place`, `FirstKind`, `abelJacobi`, `periodLattice`, `exists_isThirdKind`, the
 normalisation, and now also `criticalValues_finite`'s `HasCanonicalDivisor` instance. It lands first.
 
+**State: W0 is done.** The mouth is now `FLTForHuman/ModularCurve/Period/AbelJacobiMap.lean`
+(`sorry`-free, its cone free of `Reserve.AbelJacobi.Uniformization`), and `Reserve/AbelJacobi/Mouth.lean`
+is gone. What each item became:
+
+* **6.1** — the three duplicates are deleted rather than moved: `periodSum`, `periodSum_apply` and
+  `periodSum_single` are `PeriodSum.*` in `PeriodSumDivisor.lean`; `isCurveOver_XH` and
+  `hasPrincipalDivisors_XH` are the tree's; `degree_mapDomain_pt` is
+  `ModularCurve.degree_mapDomain_pt`. `periodAlongOf_endpoints` and `periodAlongOf_self` are generic
+  in `Γ`, so they are homed with `periodAlongOf` in `EichlerShimura/ExistsEquivariantPrimitive.lean`,
+  next to the period rows that need an equivariant primitive (the reason they cannot sit in
+  `PeriodOf.lean`: their proof is `exists_hasEquivariantPrimitiveOf`, which imports it).
+* **6.2** — `XH`, `SH`, `ΛH` are `ModularCurve.XH`/`SH`/`ΛH` in `ModularCurve/XH/Curve.lean`, together
+  with `isFunctionField_XH`, `isCurveOver_XH`, `hasPrincipalDivisors_XH`, `deg_eq_one_XH` and
+  `degree_mapDomain_pt`. The Reserve interface's three abbreviations are now one-line aliases of
+  them, so there is one definition. The module imports `HeckeAbelJacobi`, `PeriodOf` and `Surface`,
+  and no `Reserve` module.
+* **6.3** — `IsFunctionField ℂ (XH M H)` is an instance in that module (moved out of
+  `CuspFormRegularDifferentials.lean`, where it was a theorem). `IsCurveOver` and
+  `HasPrincipalDivisors` stay theorems: they are used with `haveI`, and making them global instances
+  would put the whole `Surface.lean` stack in instance search wherever `XH M H` appears.
+
+Two more things W0 owed, found while doing it. The pin's `Matrix.SpecialLinearGroup.mem_sup_zpowers_neg_one_iff`
+node had no home in `Matrix` at all — it lived inside the pin-labelled `P2MKcLEVEL` namespace of the
+cohomology carrier module, so the fibre-constancy node imported a 775-line CohCarrier module for two
+generic group facts; it is now `LinearAlgebra/Matrix/SpecialLinearGroupSign.lean` under
+`Matrix.SpecialLinearGroup`, with `zpow_eq_or_of_sq`, `pmSubgroup`, `mem_zpowers_neg_one_SL` and the
+`Normal ⟨-1⟩` instance beside it. And the two modules' pin-labelled namespaces
+(`P2MKcLEVEL`, `P2MKcXHCount`) are `CohCarrier.LevelTorsion` and `CohCarrier.TorsionOrbitCount`.
+
 ## 7. Waves
 
 Order is dependency order; each wave ends green on a targeted build plus its axioms probe. The unit
@@ -308,7 +337,7 @@ is new port lines (AJ1 §4).
 
 | wave | content | size |
 |---|---|---|
-| **W0** | §6: dedup, `XH`/`SH`/`ΛH` home + import cut, the instance | small; makes the cone sorry-free |
+| **W0** | §6: dedup, `XH`/`SH`/`ΛH` home + import cut, the instance | **done**: the mouth's cone is `Uniformization`-free, and the sign facts are homed under `Matrix.SpecialLinearGroup` |
 | **W1** | `hC0` (§3): land `periodAlongOf_smul_sub_periodAlongOf_eq_periodOf`; port the pin's row reusing the rows proved here; then the ends-and-chaining layer's remaining ≈155 | **≈1,700**, of which ≈600 is already done; the residue theorem (§3.4) is counted in the separate session |
 | **W1a** | the four rows below the pin's row (§3.3, state table) | **done**: 514 port lines, `0 mismatch / 0 missing`, axioms clean |
 | **W1b** | the pin's row itself (§3, the node) | **done**: 1,570 lines, `117 ok / 0 mismatch / 0 missing`, axioms clean; the frontier reads 0 needed nodes |

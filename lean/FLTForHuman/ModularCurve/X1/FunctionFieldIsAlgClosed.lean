@@ -23,7 +23,7 @@
   `P2M/Sol/S_ModularCurve_isSeparable_adjoin_qExpFunctionFieldC_gamma1.lean`, 363 ln),
   statement verbatim from
   `Theorems/Thm_ModularCurve_isSeparable_adjoin_qExpFunctionFieldC_gamma1.lean`; the pin's
-  `P2MKcSepQ` namespace is kept, with its helpers `exists_order_sum_eq`, `T_mem_Gamma1` and
+  `SeparabilityCharP` namespace is kept, with its helpers `exists_order_sum_eq`, `T_mem_Gamma1` and
   `charP_case` at the pin's names. The pin's `main` is *not* a separate declaration: the
   `Theorems/` wrapper carries `main`'s statement, so the wrapper's declaration is the
   headline and `main`'s proof is the headline's proof (keeping both would be a facade, and
@@ -424,7 +424,7 @@ Frobenius map on `S` is shown to be onto `S`'s image in `F` by the order at the 
 `p·ord a - i`, so the `i ≥ 1` terms cannot cancel against `z^p`); in characteristic
 zero perfectness finishes. -/
 
-namespace P2MKcSepQ
+namespace SeparabilityCharP
 
 universe u
 
@@ -728,7 +728,7 @@ theorem charP_case (p : ℕ) [Fact p.Prime] [CharP K p] (F : IntermediateField K
 
 end CharP
 
-end P2MKcSepQ
+end SeparabilityCharP
 
 universe u
 
@@ -748,7 +748,7 @@ theorem isSeparable_adjoin_qExpFunctionFieldC_gamma1
 
   obtain ⟨x', hx', -, hfin⟩ :=
     exists_transcendental_finiteDimensional_qExpFunctionFieldC_of_isAlgClosed K
-      (CongruenceSubgroup.Gamma1 M) (P2MKcSepQ.T_mem_Gamma1 M)
+      (CongruenceSubgroup.Gamma1 M) (SeparabilityCharP.T_mem_Gamma1 M)
   have hxx : x' = x := Subtype.ext (hx'.trans hx.symm)
   rw [hxx] at hfin
   have hfd : FiniteDimensional
@@ -761,7 +761,7 @@ theorem isSeparable_adjoin_qExpFunctionFieldC_gamma1
   obtain ⟨p, hchar⟩ := CharP.exists K
   rcases CharP.char_is_prime_or_zero K p with hp | hp
   · have hfact : Fact p.Prime := Fact.mk hp
-    exact P2MKcSepQ.charP_case p (qExpFunctionFieldC K (CongruenceSubgroup.Gamma1 M)) x hx hfin
+    exact SeparabilityCharP.charP_case p (qExpFunctionFieldC K (CongruenceSubgroup.Gamma1 M)) x hx hfin
   · subst hp
     have hcz : CharZero K := (CharP.charP_zero_iff_charZero K).1 hchar
     have hcz' : CharZero

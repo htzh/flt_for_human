@@ -19,6 +19,7 @@ spellings meet. Its proof blocks mirror the pin's, so the `haveI` style switch i
 import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
 import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
 import FLTForHuman.ModularCurve.Period.QExpansionDerivative
+import FLTForHuman.ModularCurve.XH.Curve
 import FLTForHuman.ModularCurve.QExpansionDifferentialLift
 import FLTForHuman.ModularCurve.X1.GenusBound
 import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
@@ -41,10 +42,6 @@ variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 local notation "KK" => ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)
 local notation "FF" =>
   ModularCurve.qExpFunctionFieldC (AlgebraicClosure ℚ) (CohCarrier.GammaH M H)
-
-/-- The complex function field of `X_H(M)` is a one-variable function field over `ℂ`. -/
-theorem isFunctionField_XH : IsFunctionField ℂ ↥KK :=
-  ⟨HeckeAbelJacobiH.exists_transcendental_xH M H⟩
 
 /-- Its `ℚ̄` counterpart, in the pin's spelling. -/
 theorem isFunctionField_qExpFunctionFieldC_bar :

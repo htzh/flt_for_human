@@ -21,7 +21,7 @@ Depends on the ported `q`-expansion function field and integrality layer
 ## What is imported, what is transcribed
 
 * **Imported, not redeclared** (the module's only substituted row): the pin's `T_mem_Gamma1` is
-  `ModularCurve.P2MKcSepQ.T_mem_Gamma1` (`ModularCurve/X1/FunctionFieldIsAlgClosed.lean`), whose
+  `ModularCurve.SeparabilityCharP.T_mem_Gamma1` (`ModularCurve/X1/FunctionFieldIsAlgClosed.lean`), whose
   statement hash is **identical** to the pin row's (`c6b91b55…`), so the row is accounted by hash over
   the import closure.
 * **Transcribed although the port has a twin — `restrict`** (13 lines).  The port's
@@ -636,7 +636,7 @@ theorem isIntegral_adjoin_jqModC_qExpansion_div_of_forall_isBoundedUnder
   have : Γ.FiniteIndex := Subgroup.finiteIndex_of_le hΓ
   exact ModularCurve.IntegralGammaAux.isIntegral_of_forall_isBoundedUnder M Γ
     ((ModularCurve.IntegralGammaAux.Gamma_le_Gamma1 M).trans hΓ)
-    (hΓ (ModularCurve.P2MKcSepQ.T_mem_Gamma1 M)) g h hh hb
+    (hΓ (ModularCurve.SeparabilityCharP.T_mem_Gamma1 M)) g h hh hb
 
 namespace IntegralFiniteIndex
 

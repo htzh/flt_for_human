@@ -33,8 +33,9 @@ import FLTForHuman.ModularCurve.Period.OrbitNeighbourhood
 import FLTForHuman.ModularForms.Analytic.SlashInvariantResidueSum
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import FLTForHuman.Analysis.Complex.CircleIntegralResidue
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
 import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
+import Mathlib.Analysis.Meromorphic.NormalForm
 
 set_option autoImplicit false
 
@@ -75,7 +76,7 @@ theorem neg_smul_eq (g : SL(2, ℤ)) (z : ℍ) : (-g) • z = g • z := by
 /-- Every element of `Γ ⊔ ⟨-1⟩` acts as an element of `Γ`. -/
 theorem exists_mem_smul_eq {g : SL(2, ℤ)} (hg : g ∈ (Γ ⊔ Subgroup.zpowers (-1 : SL(2, ℤ)) : Subgroup SL(2, ℤ))) :
     ∃ γ ∈ Γ, ∀ z : ℍ, g • z = γ • z := by
-  rcases (P2MKcLEVEL.mem_sup_zpowers_neg_one_iff Γ g).mp hg with h | h
+  rcases (Matrix.SpecialLinearGroup.mem_sup_zpowers_neg_one_iff Γ g).mp hg with h | h
   · exact ⟨g, h, fun _ => rfl⟩
   · refine ⟨-g, h, fun z => ?_⟩
     rw [neg_smul_eq]
@@ -97,7 +98,7 @@ theorem exists_mem_smul_eq_of_sup {x y : ℍ} (h : ∃ g ∈ (Γ ⊔ Subgroup.zp
 /-- The subgroup `⟨-1⟩` of `SL(2, ℤ)` consists of `1` and `-1`. -/
 theorem mem_zpowers_negOne_iff (x : SL(2, ℤ)) :
     x ∈ Subgroup.zpowers (-1 : SL(2, ℤ)) ↔ x = 1 ∨ x = -1 :=
-  ⟨fun h => P2MKcLEVEL.mem_zpowers_neg_one_SL h, by
+  ⟨fun h => Matrix.SpecialLinearGroup.mem_zpowers_neg_one_SL h, by
     rintro (rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _⟩

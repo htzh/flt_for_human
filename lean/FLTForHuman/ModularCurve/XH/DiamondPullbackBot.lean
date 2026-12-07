@@ -26,8 +26,8 @@ prime `p` (row 2 at `ℓ = p`, then transport along `ZMod p → K`).
 
 ## Port deltas
 
-* The pin's `S_` engine lives in `P2MKcDiaBC`; the port drops the pipeline prefix and keeps
-  `KcDiaBC` (root namespace), the same treatment `QExpansionIntegrality.lean` gives `BDFricke`.
+* The pin's `S_` engine lives in `P2MDiamondPullbackBot`; the port drops the pipeline prefix and keeps
+  `DiamondPullbackBot` (root namespace), the same treatment `QExpansionIntegrality.lean` gives `BDFricke`.
 * Everything the proof consumes is the port's, at the pin's statements: row 2's
   `exists_monoidHom_gamma0_algEquiv_qExpFunctionFieldC_zmod` (`XH/ZModDictionary.lean`), the
   base-change dictionary `existsUnique_algEquiv_qExpFunctionFieldC_coe_apply_eq_coeffMap`
@@ -59,7 +59,7 @@ open UpperHalfPlane ModularForm CongruenceSubgroup Function HahnSeries ModularCu
 
 open scoped MatrixGroups ModularForm Manifold
 
-namespace KcDiaBC
+namespace DiamondPullbackBot
 
 universe u
 
@@ -454,9 +454,9 @@ theorem exists_rat (M : ℕ) [NeZero M] (Γ : Subgroup SL(2, ℤ)) (hΓ : Γ = G
 
 end CharZero
 
-end KcDiaBC
+end DiamondPullbackBot
 
-open KcDiaBC in
+open DiamondPullbackBot in
 universe u in
 
 theorem ModularCurve.exists_isDiamondPullbackModL_bot_of_natCast_ne_zero (K : Type u) [Field K] (M : ℕ) [NeZero M] (hM : (M : K) ≠ 0) :
