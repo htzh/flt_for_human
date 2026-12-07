@@ -86,8 +86,8 @@ nothing is transported.
 | `ModularCurve.moduleFinite_and_free_padicInt_tateModule_jH` (327) | A + B arithmetic | **to write:** `Pic0.abelJacobiCard_genus` 113 |
 | `ModularCurve.moduleFinite_padicInt_tateModule_jOne` (283) | A + B arithmetic | same 113 |
 | `AlgebraicCurve.Pic0.freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero` (322) | B | **delivered:** `hasCanonicalDivisor_of_isCurveOver`, `Differential.correspondence_mem_regularDifferentials`, the charted order law, `finite_and_finrank_regularDifferentials_eq_genus`. **to write:** `…_complex` 323, whose own gap is 605 and 193 |
-| `AlgebraicCurve.Place.exists_natCast_dvd_ord_sub_single_sub_single_complex` (126) | B | **to write:** 193 (`(C₁)`) and 871 (`(C₃)`) |
-| `AlgebraicCurve.Pic0.finite_torsion_of_isAlgClosed_of_charZero` (95) | B | **delivered:** `Pic0.finite_torsion_of_forall_primePow`, `natCard_torsion_eq_of_constantFieldExtension`. **to write:** 61 |
+| `AlgebraicCurve.Place.exists_natCast_dvd_ord_sub_single_sub_single_complex` (126) | B | **delivered:** `AlgebraicCurve/Pic0/Divisibility.lean` over `(C₁)` (`ConverseAbel`) and `(C₃)` (`JacobiInversion`); axiom-clean, statement-checked |
+| `AlgebraicCurve.Pic0.finite_torsion_of_isAlgClosed_of_charZero` (95) | B | **delivered:** `AlgebraicCurve/Pic0/FiniteTorsion.lean` — finiteness at `ℂ` from `(C₀)`+`(C₁)`+`periodLattice_finite` (no count, no `(U)`), then the ported descent/extension card equalities; axiom-clean, statement-checked |
 
 The B cells above name only pin-spelled rows, and only those that are already in the tree. The B side
 also holds delivered rows the cells cannot mention, because they are stated in the port's own vocabulary
@@ -188,10 +188,13 @@ pin proof is three calls). `871` is an `A` row of 871 lines: 5/5 premises, but a
 pin's statement with its `spec-pin:` wires, six `have`s
 ([TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §3.4), and the architecture of this section — consumer
 at the pin's statement, everything below it in the uniform vocabulary — is confirmed on the cheapest node.
-**Both rows are now in the tree**, so 126 can be homed: `(C₁)` is `AbelJacobi/ConverseAbel.lean`, `(C₃)`
-is `AbelJacobi/JacobiInversion.lean`. `95`'s bottom is likewise complete (`ForwardAbel`, `ConverseAbel`,
-`PeriodLatticeFinite`), and `322` has gained `599` (`AbelJacobi/FibreSumConstancy.lean`) with
-`509`/`605`/`1340` still owed.
+**Both rows are now in the tree**, and 126 is homed: `(C₁)` is `AbelJacobi/ConverseAbel.lean`, `(C₃)` is
+`AbelJacobi/JacobiInversion.lean`, and the consumer is `AlgebraicCurve/Pic0/Divisibility.lean` (67 lines,
+`spec-pin`-checked, axiom-clean — no `sorryAx`, which the scratch still had). `95`'s bottom was likewise complete (`ForwardAbel`, `ConverseAbel`, `PeriodLatticeFinite`) and it is
+homed too: `AlgebraicCurve/Pic0/FiniteTorsion.lean`, 204 lines, axiom-clean and `1 ok / 0 mismatch`,
+proving finiteness at `ℂ` from `(C₀)`+`(C₁)`+`periodLattice_finite` and then the pin's own
+descent/extension transfer — the count is not touched, so `95` never needed `(U)` or `61`. `322` has
+gained `599` (`AbelJacobi/FibreSumConstancy.lean`) with `509`/`605`/`1340` still owed.
 
 `95` **does not need the count** and should not be routed through it. Its pin proof uses the complex
 count for exactly one thing, `Nat.card ≠ 0`, and then `Nat.finite_of_card_ne_zero`; a *finiteness*
@@ -224,10 +227,12 @@ algebra `109` and `61` ← `33`, `45`, `113`. So side B's critical path is `(C�
   counted by a frontier read. The premise fractions of §3 are the *pin spelling's*; the port spelling is
   the register in `Reserve/AbelJacobi/Uniformization.lean` (38 rows) plus those six modules. Read them
   together; [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §1 has the measurement.
-* **The reserve's `sorry`s are the register, not a backlog**: 31 in `Uniformization.lean` (38 before the
-  criterion landed: seven rows are now one-line aliases of their tree homes, §0.3 and
-  [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §4a) and 15 in `Interface.lean`, all statements of
-  intent, none in any cone.
+* **The reserve's `sorry`s are the register, not a backlog**: 30 in `Uniformization.lean` and 14 in
+  `Interface.lean` (measured as `sorry` tokens in declarations; the files' two further occurrences are
+  docstrings). `Uniformization.lean` was 38 before the criterion landed: seven rows became tree rows in
+  one touch and then left the reserve entirely, together with `AbelJacobiClass`/`divisorOf`/
+  `divisorOf_apply`/`periodLattice_realSpan`/`finite_torsion`
+  ([TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §4a). None of the remaining rows sits in a cone.
 
 ## 6. Reproducing §2–§3
 

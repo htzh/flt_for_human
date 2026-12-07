@@ -313,15 +313,36 @@ The converse-Abel chain below `193` is in the tree too: `553` (`AbelJacobi/Primi
 `175`/`376` (`Analysis/Complex/MeromorphicConstancy.lean`), and on the `(C₀)` side `156`
 (`Analysis/Complex/CircleIntegralOrderNat.lean`), `599`/`323`/`1115` (`AbelJacobi/FibreSumConstancy.lean`),
 `245` (`ForwardAbel`). Third-kind existence and the normalization were already there. The reserve shrank
-in the same touch: seven rows are now one-line aliases of the tree homes
-(`Uniformization.lean`, 38 `sorry`s → 31), so `AbelJacobi.abelJacobi_divisorOf_mem_periodLattice`,
-`…isPrincipal_of_mem_periodLattice`, `…exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`,
-`…abelJacobiClass_eq_zero_iff`, `…periodLattice_finite`, `…periodLattice_free` and
-`…nonempty_pic0_equiv_quotient_periodLattice` are proved.
+in the same touch: its copies of the ported rows are gone — not aliased — so
+`Reserve/AbelJacobi/Uniformization.lean` lost `abelJacobiClass`, `divisorOf`, `divisorOf_apply`,
+`(C₀)`, `(C₁)`, `(C₃)`, `abelJacobiClass_eq_zero_iff`, `periodLattice_finite`, `periodLattice_free`,
+`periodLattice_realSpan` and `(U)`, and what remains there is the register of what is still owed
+(`periodLattice_finrank` and §3–§8; 38 `sorry`s → 31). Nothing in the reserve referred to the deleted
+rows, and every module under `Reserve/AbelJacobi/` still builds.
 
-**What this opens.** `126`'s whole bottom (`(C₁)`, `(C₃)`) is now in the tree, so its row can be homed;
-`95`'s cheap route is unblocked (`(C₀)`, `(C₁)`, `periodLattice_finite`); and `322` gained `599`, with
-`509`/`605`/`1340` (the correspondence proper) still owed.
+**What this opened.** `126` is homed: `AbelJacobi/Pic0/Divisibility.lean` (67 lines) proves the pin's
+row at its statement, `spec-pin`-checked, and — because its two premises are now tree rows — it is
+**axiom-clean** (`[propext, Classical.choice, Quot.sound]`), where the scratch version still carried
+`sorryAx` from the reserve. `95` is homed too: `AlgebraicCurve/Pic0/FiniteTorsion.lean` (204 lines, axiom-clean,
+`1 ok / 0 mismatch`) proves finiteness at `ℂ` from `(C₀)`, `(C₁)` and `periodLattice_finite` — no
+count, no `(U)`, so the fork in §3.4 was right — and then transfers to the consumer's field by the
+pin's own descent/extension card equalities and `Nat.finite_of_card_ne_zero`. The count is needed only
+for the cardinality, i.e. for `327`/`283`. And `322` gained `599`, with `509`/`605`/`1340` (the
+correspondence proper) still owed.
+
+The shared prelude then got its home: `AbelJacobi/ChartReading.lean` (967 lines, unwired, tier 3) now
+carries the `FibreSumProof` block verbatim — same namespace, same names, so every citation resolves
+unchanged — and `FibreSumConstancy` fell from 1,725 to 848 lines, keeping only its three wired headlines.
+That removed 15 `spec/decl_markers.tsv` entries at once (the block is now in an unwired module, so
+nothing in it is diffed) and let the wired module read `3 ok / 0 mismatch / 0 own`. What remains in
+`dedup` is the pin's own file-local prelude, duplicated across `PeriodLatticeSpan`, `PrimitiveChartRule`,
+`Exponentiation`, `PrimitiveAlong` and the rest — 20 clusters, ~190 lines, deliberately kept: the pin's
+`S_` files duplicate those rows themselves, and [refactor.md](../refactor.md) prefers inlining a proof
+step over hoisting it into a shared API.
+
+The reserve followed: `finite_torsion` left it as well (its `ℂ` content is the tree's
+`Pic0.finite_torsion_of_isFunctionField`), so `Uniformization.lean` is at 30 `sorry`s, and its §3 header
+now says the finiteness is not owed there.
 
 **A bundle-level fact the delivery exposed.** The pin states its rows at *two* levels: the abstract
 instance bundle (`[TopologicalSpace (Place ℂ F)] [ChartedSpace …] [IsManifold …] …`) and, in the
