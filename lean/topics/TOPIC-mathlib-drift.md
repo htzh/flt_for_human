@@ -174,3 +174,24 @@ needs.
 - `WeierstrassCurve.baseChange` is a plain **`def`**, so a pin step `rw [E.map_j]` on `(E⁄M).j` needs
   the pin's own `change (E.map (algebraMap k M)).j = _` first; that is the pin's step (FR-0312's
   `def`-vs-`abbrev` family), not drift, and transcribing the `change` is the cure.
+
+### Three `def`-valued carriers measured by SET-HDH order HDH6 (2026-12-06)
+
+The same family as FR-0312's `def`-vs-`abbrev`, but three *different* symptoms of one cause: a
+carrier or a certificate declared with `def` is not reducible at `implicit` transparency, so
+`rw`/`elab` refuse a term that is definitionally right.
+
+- **`Matrix.SpecialLinearGroup` is a `def`** (`{A : Matrix (Fin 2) (Fin 2) ℤ // A.det = 1}`). A pin
+  literal `(⟨A, h⟩ : SL(2, ℤ))` elaborates at the `Subtype`, and a later `rw` at `implicit`
+  transparency then rejects the goal ("target expression is not type-correct under the implicit
+  transparency level"). Cure: spell the coercion once, `(show SL(2, ℤ) from ⟨A, h⟩)`, or reach the
+  membership by `refine CongruenceSubgroup.Gamma0_mem.mpr …` instead of rewriting the literal.
+- **A `Prop`-valued certificate used as an instance *argument* is the same shape.**
+  `HeckeBetaHBarIntegral`/`HeckeAlphaHBarIntegral` are `def`s, so after `set β := …` a goal written
+  `Divisor.correspondence β α hβ hα` (or `Place.fiberAlong β hβ`) is not `isDefEq` to the goal that
+  mentions the unfolded term, and `rw` fails with the same transparency message. Cure: bind the
+  certificate again as a *local* definition, `hβi : β.toRingHom.IsIntegral := hβ`, and use `hβi`;
+  a local `def` is zeta-reducible at every transparency, so the two spellings unify.
+- **`CohCarrier.mem_Gamma0Upper` moved** to `ModularForm.Level.mem_Gamma0Upper` (namespace, not a
+  rename), and the `if`/`dif` family is `ite_eq_left`/`ite_eq_right`/`dite_eq_left`/`dite_eq_right`
+  (already in the table above).

@@ -7979,3 +7979,16 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
 - **cure**: the gate line is `cd tools/deps && python3 dedup.py --within --min-cost 0`, `python3 dedup.py
   --cross`, `python3 port_graph.py --duplicates`.
 - **seen**: 2026-11-30, SET-AF131.
+
+## FR-0384 [build] — a probe that imports the `Mathlib` umbrella costs ~100 s of olean loading per invocation
+
+- **where**: SET-HDH order HDH3, worker's API probing in `lean/tmp/`.
+- **symptom**: every `lake env lean` file carrying `import Mathlib` took ~100 s wall with ~0.5 s user (one
+  probe hit the 60 s shell bound, another ran 1 m 43 s); the same file with specific
+  `FLTForHuman.*` imports runs in ~9 s.
+- **cause**: the umbrella's olean set is the whole library; loading it dominates, and it is paid on
+  *every* edit-loop iteration.
+- **cure**: probe files and module imports list the specific `Mathlib.*`/`FLTForHuman.*` modules they use,
+  never `import Mathlib`. The pin's `S_` files all start with `import Mathlib` — do not copy that line.
+  (A module that genuinely needs the umbrella is a separate conversation; none of SET-HDH's do.)
+- **seen**: 2026-12-06, SET-HDH HDH3.

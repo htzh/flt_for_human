@@ -7,9 +7,13 @@ decomposition of a divisor into a function divisor plus the `mapDomain` of an ex
 the Abel–Jacobi map on `Pic⁰(X_H(M))`, bijective once Abel's theorem at `X_H` is granted in both
 directions.
 
-The one `sorry` is `exists_mapDomain_heckeDivHBar`, the `ℓ`-Hecke row on divisors.
+The `ℓ`-Hecke row on divisors, `exists_mapDomain_heckeDivHBar`, is the pin's
+`ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`
+(`FLTForHuman/ModularCurve/Period/HeckeAbelJacobi.lean`), read in the segment-functional
+spelling of this module.
 -/
 import Reserve.AbelJacobi.Uniformization
+import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
 
 set_option autoImplicit false
 
@@ -403,15 +407,14 @@ theorem exists_abelJacobi_bijective
       simp
     rw [hcvals]
 
-/-- **The `ℓ`-Hecke row on divisors, pending.** For a degree-zero exponent `c` there is an exponent
-`c'` with `mapDomain pt c' = heckeDivHBar α β (mapDomain pt c)`, whose period sum differs from the
-transposed `T_ℓ` (resp. `U_ℓ`) of that of `c` by a period. Owed: the public pin
-`anthropics/fermats-last-theorem@aa2d8b3` proves it in
-`Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_heckeDivHBar_single_pt.lean` and
-`Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf.lean`.
-The analytic engine of the second is already ported, in the `private` block of
-`FLTForHuman/ModularCurve/Period/HeckeStability.lean` (from `periodLatticeOf_gammaH_heckeDiamondStable`),
-so what is owed is the divisor-level tail. -/
+/-- **The `ℓ`-Hecke row on divisors.** For a degree-zero exponent `c` there is an exponent `c'`
+with `mapDomain pt c' = heckeDivHBar α β (mapDomain pt c)`, whose period sum differs from the
+transposed `T_ℓ` of that of `c` by a period.
+
+This is the pin's `ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`
+at `ℓ ∤ M` (its `U_ℓ` clause is not needed here), read through the three abbreviations this module
+works in: `periodSum` is the pin's `aj` (`periodSum_apply` is `rfl`), `segAt τ` is
+`periodAlongOf Γ I τ`, and `ΛH` is `periodLatticeOf Γ_H(M)`. -/
 theorem exists_mapDomain_heckeDivHBar (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime)
     (h0 : ModularCurve.HeckeBetaHDefined M H ℓ)
     (hα : ModularCurve.HeckeAlphaHBarIntegral ℂ M H ℓ)
@@ -426,7 +429,11 @@ theorem exists_mapDomain_heckeDivHBar (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime
             (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) ∧
         ∀ (hℓM : ¬ ℓ ∣ M),
           periodSum c' -
-              (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (periodSum c) ∈ ΛH M H := sorry
+              (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (periodSum c) ∈ ΛH M H := by
+  obtain ⟨c', hc', hT, -⟩ :=
+    ModularCurve.ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf
+      M H D ℓ hℓ h0 hα hβ c hdeg
+  exact ⟨c', hc', fun hℓM => hT hℓM⟩
 
 end Assembly
 

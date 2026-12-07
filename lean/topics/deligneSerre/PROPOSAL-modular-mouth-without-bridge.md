@@ -15,6 +15,43 @@ Companions: [WORKORDER-AJ1-uniformization-closeout.md](WORKORDER-AJ1-uniformizat
 the tree, proved from `(C₀)`/`(C₁)` as explicit hypotheses and from nothing else. §7 records what
 closed, the exact shape of the one open row, and the consequences for §5.
 
+**Update, 2026-12-06: the one open row is ported.**
+`ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`
+is now [WORKORDER-MM1](WORKORDER-MM1-hecke-divisor-period-row.md) /
+`FLTForHuman/ModularCurve/Period/HeckeAbelJacobi.lean` (359 lines, 21 declarations; checker
+`21 ok / 0 mismatch / 0 missing / 0 own`, axioms `[propext, Classical.choice, Quot.sound]`).
+Measured — and the estimate it replaces was widely off, because a pin-line count of the row's own
+two modules (1,899) does not see its transitive cone. **The true cost was over 5,000 lines at the
+time**: the `heckeDivHBar_single_pt` set ([SET-HDH](SET-HDH.md), 22 nodes / 5,008 raw lines / 16
+modules) had to land first, and this row is its 367-line tail.
+
+* the 684-line node is **two blocks**, and 25 of its 47 declarations (≈393 lines) were
+  *already in the port, byte-identical*, as the public `ModularCurve.HeckePeriod` engine of
+  `ModularCurve/Period/HeckeStability.lean` — `port_advise` lists them one by one, and none is
+  restated;
+* the divisor-level tail that was genuinely owed is **21 rows / 359 port lines**;
+* the one row that is neither new nor importable-as-is is `sum_slash_heckeTFamilyH`: the pin
+  declares it in **both** `S_` files (`S_…diamondStable:348` and `S_…heckeDivHBar…:356`), and
+  the port had it once, `private`, in `HeckeStability.lean`. It is **promoted there** rather
+  than copied — one home, at the pin's text, with the row registered `own:` in
+  `spec/decl_markers.tsv` because the pin spells `CuspForm.gammaLift`/`CuspForm.unitOfPrimeNotDvd`
+  where the port homes that block under `CohCarrier`;
+* `Reserve/AbelJacobi/Mouth.lean`'s last `sorry` (`exists_mapDomain_heckeDivHBar`) is closed
+  from it: the three abbreviations the mouth works in are the pin's terms up to definitional
+  equality (`periodSum` is the pin's `aj`, `segAt τ` is `periodAlongOf Γ I τ`, `ΛH` is
+  `periodLatticeOf Γ_H(M)`), so the proof is four lines. `#print axioms` on it is now
+  `[propext, Classical.choice, Quot.sound]` — it had `sorryAx`;
+* `Interface.lean`'s disposition for the pin row moves `.route` → `.stated`, and the note
+  "a decision rather than a derivation" is retracted in place: the pin derives the
+  identification of `heckeDivHBar` with the Hecke correspondence (the coset computation), and
+  no `Path`, `FirstKind` or `periodLattice (XH)` occurs in its proof.
+
+One cost worth recording: the pin carries `synthInstance.maxHeartbeats 1600000` and
+`maxHeartbeats 3200000` on `isCurveOver_xH`. Neither is transcribed — the row's real problem was
+*not* hearts but instance search (`Algebra.IsAlgebraic` on the adjoin), fixed by binding the
+witness (`haveI := Algebra.IsAlgebraic.of_finite _ _`), and the module is silent at the port's
+200 000 cap.
+
 ## 0. The proposal
 
 Three claims, each with its evidence below.
@@ -300,6 +337,13 @@ So the residual work is a port of a proved coset computation plus a thin assembl
 pin's 1,899 lines. Lower bound: the few hundred that the port's existing `heckeMatrix`,
 `card_stabilizer`, `heckeTFamilyH` and `cocycle_inf` may already cover. It is a porting job with a
 blueprint, not an open question in mathematics.
+
+**Correction, 2026-12-06 — those two numbers are not a cost.** 1,899 is the *pin-line count of the
+two modules*, which ignores the transitive cone: closing this row actually took over 5,000 lines,
+because the prerequisites had to land first (the `heckeDivHBar_single_pt` set, 22 nodes / 5,008 raw
+lines, [SET-HDH](SET-HDH.md)) and only then the 367-line tail. Read the update at the top of this
+file for the measured split; the lesson is the one the porting playbook states as its cost model —
+expense is the route's distance, and a pin-line count of the row itself does not see it.
 
 **Consequences for §5.** Point 5 of the owed list is done, and point 4 is the row just described. Point
 3 is sharper than it reads: `CriterionAtXH` currently proves `(C₀)` and `(C₁)` *through the bridge*, so

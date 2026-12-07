@@ -416,16 +416,22 @@ def pin_isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH_disposition : Dispo
 
 open Classical in
 /-- `ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`
-(684, 13 rows): the divisor-level Hecke compatibility of the Abel–Jacobi map — the Hecke divisor
+(684, 47 rows): the divisor-level Hecke compatibility of the Abel–Jacobi map — the Hecke divisor
 of a coefficient family `c` is again `mapDomain D.pt c'`, and its segment functional differs from
-the transposed Hecke operator applied to the segment functional of `c` by a period. No single
-theorem of `Bridge.lean` has this content; it is `abelJacobi_mapDomain_eq` (the dictionary,
-at the level of the maps) together with `abelJacobi_correspondence` (the general identity) at the
-Hecke correspondence, once that correspondence is identified with `heckeDivHBar`. The
-identification is the operator input of `math/032` §1.5, and it is the one step here that is a
-decision rather than a derivation. -/
+the transposed Hecke operator applied to that of `c` by a period.
+
+**Ported, and its content is a theorem of this interface.** The counterpart is
+`AbelJacobi.Mouth.exists_mapDomain_heckeDivHBar`, proved from the port's
+`ComplexPlaceDictionaryOf.heckeDivHBar_single_pt` (the single-point divisor formula) and the
+`ModularCurve.HeckePeriod` engine; see `FLTForHuman/ModularCurve/Period/HeckeAbelJacobi.lean`,
+which carries the pin's own 22-row divisor-level tail. The two clauses the pin states (`T_ℓ` for
+`ℓ ∤ M`, `U_ℓ` for `ℓ ∣ M`) both hold there; the mouth's row needs only the first.
+
+This corrects the earlier note on this entry: the identification of `heckeDivHBar` with the Hecke
+correspondence is *derived* (the pin's coset computation), not chosen, and no `Bridge.lean`
+theorem is involved — the pin's proof has no `Path`, `FirstKind` or `periodLattice (XH)` in it. -/
 def pin_exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf_disposition :
-    Disposition := .route
+    Disposition := .stated
 
 /-- `ComplexPlaceDictionaryOf.exists_meromorphic_meromorphicOrderAt_eq_of_abelJacobi_mem_periodLatticeOf_gammaH`
 (117): analytic sufficiency at `Γ_H` — a `Γ_H`-invariant meromorphic function with nonzero cusp

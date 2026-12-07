@@ -7,6 +7,10 @@
     surjectivity of `gamma0Units`.
   * `CohCarrier.exists_gamma0_lift_dvd`: a lift of a unit of `ZMod M` to `Γ₀(M)` whose lower-left entry
     is divisible by a given prime.
+  * `CohCarrier.gammaH_inf_gamma0_mul_eq_gammaH_comap_unitsMap`: the level dictionary
+    `Γ_H(M) ∩ Γ₀(Mℓ) = Γ_{H.comap unitsMap}(Mℓ)`, the comparison between `Γ_H` at level `M` and at
+    level `Mℓ` that the `q`-expansion field of `X_H` reads
+    (`P2M/Sol/S_CohCarrier_gammaH_inf_gamma0_mul_eq_gammaH_comap_unitsMap.lean`, 35 lines).
   * `CohCarrier.H1_moduleFinite`: `H¹(Γ_H(M), A)` is a finite module over the coefficient ring.
   * `CohCarrier.charInvolution_comp_opFamily`: the character involution of the cohomology commutes with
     every operator of the Hecke family.
@@ -17,7 +21,9 @@
   Transcribed from the pin's proof files (pinned `aa2d8b3`)
   `P2M/Sol/S_CohCarrier_exists_eq_gammaH_of_gamma1_le_of_le_gamma0.lean` (49 lines),
   `S_CohCarrier_index_gammaH_eq_index_gamma0_mul_index.lean` (32),
-  `S_CohCarrier_exists_gamma0_lift_dvd.lean` (25), `S_CohCarrier_H1_moduleFinite.lean` (74),
+  `S_CohCarrier_exists_gamma0_lift_dvd.lean` (25),
+  `S_CohCarrier_gammaH_inf_gamma0_mul_eq_gammaH_comap_unitsMap.lean` (35),
+  `S_CohCarrier_H1_moduleFinite.lean` (74),
   `S_CohCarrier_charInvolution_comp_opFamily.lean` (247) and
   `S_CohCarrier_exists_surjective_doubleCoset_gammaH_zpowers_of_addOrderOf_eq.lean` (252), with the
   statements from the wrappers of the same names.  The pin label namespaces are rectified to word names:
@@ -30,6 +36,8 @@
   spec-pin: P2M/Sol/S_CohCarrier_index_gammaH_eq_index_gamma0_mul_index.lean
   spec-pin: Theorems/Thm_CohCarrier_exists_gamma0_lift_dvd.lean
   spec-pin: P2M/Sol/S_CohCarrier_exists_gamma0_lift_dvd.lean
+  spec-pin: Theorems/Thm_CohCarrier_gammaH_inf_gamma0_mul_eq_gammaH_comap_unitsMap.lean
+  spec-pin: P2M/Sol/S_CohCarrier_gammaH_inf_gamma0_mul_eq_gammaH_comap_unitsMap.lean
   spec-pin: Theorems/Thm_CohCarrier_H1_moduleFinite.lean
   spec-pin: P2M/Sol/S_CohCarrier_H1_moduleFinite.lean
   spec-pin: Theorems/Thm_CohCarrier_charInvolution_comp_opFamily.lean
@@ -158,6 +166,36 @@ theorem CohCarrier.exists_gamma0_lift_dvd (M ℓ : ℕ) [NeZero M] [NeZero ℓ] 
   show (((τ : SL(2, ℤ)) 1 1 : ℤ) : ZMod M) =
     ZMod.castHom hdvd (ZMod M) ((((τ : SL(2, ℤ)) 1 1 : ℤ) : ZMod (ℓ * M)))
   rw [map_intCast]
+
+/-- `Γ_H(M) ∩ Γ₀(Mℓ) = Γ_{H.comap unitsMap}(Mℓ)`: intersecting a level-`M` group with the
+larger level `Mℓ` is the level-`Mℓ` group whose unit set is `H` pulled back along `ZMod Mℓ → ZMod M`.
+-/
+theorem CohCarrier.gammaH_inf_gamma0_mul_eq_gammaH_comap_unitsMap (M ℓ : ℕ) [NeZero M] [NeZero ℓ]
+    (H : Subgroup (ZMod M)ˣ) :
+    CohCarrier.GammaH M H ⊓ CongruenceSubgroup.Gamma0 (M * ℓ) =
+      CohCarrier.GammaH (M * ℓ) (H.comap (ZMod.unitsMap (dvd_mul_right M ℓ))) := by
+  ext A
+  rw [Subgroup.mem_inf, CohCarrier.mem_GammaH_iff, CohCarrier.mem_GammaH_iff]
+  constructor
+  · rintro ⟨⟨hA0, hH⟩, hA0'⟩
+    refine ⟨hA0', ?_⟩
+    rw [Subgroup.mem_comap]
+    convert hH using 1
+    rw [Units.ext_iff, ZMod.unitsMap_val, CohCarrier.val_gamma0Units, CohCarrier.val_gamma0Units]
+    show ZMod.cast (((A 1 1 : ℤ) : ZMod (M * ℓ))) = ((A 1 1 : ℤ) : ZMod M)
+    rw [ZMod.cast_intCast (dvd_mul_right M ℓ)]
+  · rintro ⟨hA0', hH⟩
+    have hA0 : A ∈ CongruenceSubgroup.Gamma0 M := by
+      have h := CongruenceSubgroup.Gamma0_mem.mp hA0'
+      rw [CongruenceSubgroup.Gamma0_mem]
+      rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h ⊢
+      exact (Int.natCast_dvd_natCast.mpr (dvd_mul_right M ℓ)).trans h
+    refine ⟨⟨hA0, ?_⟩, hA0'⟩
+    rw [Subgroup.mem_comap] at hH
+    convert hH using 1
+    rw [Units.ext_iff, ZMod.unitsMap_val, CohCarrier.val_gamma0Units, CohCarrier.val_gamma0Units]
+    show ((A 1 1 : ℤ) : ZMod M) = ZMod.cast (((A 1 1 : ℤ) : ZMod (M * ℓ)))
+    rw [ZMod.cast_intCast (dvd_mul_right M ℓ)]
 
 open Matrix CongruenceSubgroup Matrix.SpecialLinearGroup
 open CohCarrier

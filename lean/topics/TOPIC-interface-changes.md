@@ -45,6 +45,8 @@ pin's concrete copies) keeps an `own:` row: there is nothing to park.
 | `ModularForms/Level` + `Defs/HeckeRepresentatives` | `Definitions/Def_CuspForm_Gamma1HeckeOperators.lean` | `Level.wt`/`lift`/`IsDiamondLift`/`det_mod`/`diamondLinOne`, `HeckeRepresentatives.heckeRep`/`redMatrix`/`heckeRep_mul` |
 | `ModularForms/Analytic/PeterssonCoset` | `Definitions/Def_CuspForm_PeterssonCoset.lean` | `unfold_sum` (general group, canonical fiber) |
 | `ModularForms/Analytic/PeterssonHecke` | `P2M/Sol/S_CuspForm_peterssonOn_hecke_eq_conj_mul_of_hasNebentypus.lean` | `Lam`/`mem_Lam`/`dvd_01_of_mem_Lam`, `gInf`/`sigP`/`gInf_coe`/`sigP_coe`/`gInf_inv_coe`/`not_dvd_n`, `exists_rr_mul_mem`/`rr_mul_rr_inv_mem` |
+| `ModularForms/PhiGenDescends` | `Theorems/Thm_ModularCurve_PhiGen_PhiGenDescends_hasSum_cosetPoly_coeff.lean`, `P2M/Sol/S_ModularCurve_PhiGen_PhiGenDescends_hasSum_cosetPoly_coeff.lean` | `mem_adjoin_jq_of_phiGenDescends` (the realization is inlined in it) |
+| `ModularForms/JqAnalyticModel` | `Theorems/Thm_ModularCurve_hasSum_jNum_qParam.lean`, `P2M/Sol/S_ModularCurve_hasSum_jNum_qParam.lean` | `hasSum_jq_qParam` (`hnum`/`hcoeff` steps) |
 
 Both q-coefficient modules are therefore unwired: the checker no longer diffs them, and
 no `own:` row is involved. The cost is stated rather than hidden — the six statements
@@ -472,3 +474,18 @@ family that was really unported is its consumer
 `WeierstrassCurve.exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j`
 (292 silo, 6 `private` helpers) — a transcription of the pin's `S_` file against ported statements,
 taken by SET-AF125 as its fifth order.
+
+## Entry 11 — two q-expansion application nodes are inlined, not ported row-for-row
+
+**Status: applied earlier (the `PhiGenDescends` and `JqAnalyticModel` modules); recorded
+2026-12-06, when the `heckeDivHBar_single_pt` set's cone read them as unported demand and the
+two together were priced at 516 raw lines.** Neither node is missing: both are covered, and
+`spec/check_port.py` never diffs them because their port modules are unwired by design.
+
+| pin node | pin shape | port shape | home |
+|---|---|---|---|
+| `ModularCurve.PhiGen.PhiGenDescends.hasSum_cosetPoly_coeff` (281 lines, 30 private rows + `hasSum_coeff_of_phiGenDescends` + `solution`) | realize the descended coefficients `c k` by the Hecke translates, then apply T7's headline; the file also copies T7's `RealL` block | the realization is **inlined in the consumer**, so the module's public surface is (`cosetPoly_smul`, `mem_adjoin_jq_of_phiGenDescends`) — both from *other* pin files, whose wires stay in the module header — and T7's `RealL` is imported instead of copied | `ModularForms/PhiGenDescends.lean:144,306` |
+| `ModularCurve.hasSum_jNum_qParam` (235 lines, 20 private rows + `solution`) | the intermediate `q ·` reading of `j(q) = E₄³/Δ`, plus the gluing helpers `qJ`, `Dq`, `cuspFunction_*`, `qExpansion_Dq'`, `periodic_qJ`, `mdiff_qJ`, `isBoundedAtImInfty_qJ` | the whole chain is inlined into one statement as its `hnum` and `hcoeff` steps, with the `qExpansion` bridges to `eisenstein4`/`dedekindEtaUnit` beside it | `ModularForms/JqAnalyticModel.lean:588` |
+
+The pin's `solution` row of each file is the statement the port reads through the inlined
+consumer, so a re-wiring would have to re-pin the whole prelude, not one row.

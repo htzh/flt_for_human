@@ -1,9 +1,10 @@
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+/-
+spec-pin: Theorems/Thm_ModularCurve_inertiaDegAlong_eq_one_laurentBaseChange_qExpFunctionFieldC.lean
+spec-pin: P2M/Sol/S_ModularCurve_inertiaDegAlong_eq_one_laurentBaseChange_qExpFunctionFieldC.lean
+spec-pin: Theorems/Thm_ModularCurve_place_deg_eq_one_laurentBaseChange_qExpFunctionFieldC.lean
+spec-pin: P2M/Sol/S_ModularCurve_place_deg_eq_one_laurentBaseChange_qExpFunctionFieldC.lean
+-/
 import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
 import FLTForHuman.AlgebraicCurve.Genus.Index
 import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
@@ -54,4 +55,3 @@ theorem ModularCurve.inertiaDegAlong_eq_one_laurentBaseChange_qExpFunctionFieldC
     W.inertiaDegAlong φ hφ = 1 :=
   AlgebraicCurve.InertiaOne.inertiaDegAlong_eq_one_of_deg_target_eq_one φ hφ W
     (ModularCurve.place_deg_eq_one_laurentBaseChange_qExpFunctionFieldC L Γ hT F₀ hF W)
-

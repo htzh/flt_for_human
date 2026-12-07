@@ -452,8 +452,10 @@ def heckeTFamilyH (M : ℕ) [NeZero M] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : �
           SL(2, ℤ)) : GL (Fin 2) ℝ) * ModularForm.heckeDiagMatrix ℓ)
     fun j => ModularForm.heckeMatrix ℓ j
 
-/-- The pin source has CuspForm prefix for gammaLift, which is now CohCarrier. -/
-private theorem sum_slash_heckeTFamilyH (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f : ℍ → ℂ) :
+/-- The `T_ℓ` coset sum is `U_ℓ f + f ∣ (ρ · diag ℓ)`, for the pin's `heckeTFamilyH` family; the
+pin source has `CuspForm.` prefixes on `gammaLift`/`unitOfPrimeNotDvd`, which the port homes under
+`CohCarrier`. -/
+theorem sum_slash_heckeTFamilyH (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f : ℍ → ℂ) :
     ∑ o, f ∣[k] heckeTFamilyH M hℓ hℓM o =
       ModularForm.heckeU k ℓ f +
         f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ

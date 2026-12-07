@@ -99,4 +99,24 @@
   Re-wiring a parked module needs `own:` rows back for the declarations whose pin has no
   comparable statement: `ModularFormClass.qCoeff_add'`, `…qCoeff_sub'` and
   `…qCoeff_const_smul'` are the general spellings of the pin's concrete per-file copies.
+
+  ModularForms/PhiGenDescends — the descended coset coefficients. The pin's two public rows
+  (`hasSum_coeff_of_phiGenDescends`, `solution`) are not carried: the realization of the
+  descended coefficients by the Hecke translates is inlined in its consumer, so the module's
+  public surface is the coset polynomial's `SL₂(ℤ)`-invariance and the exported application
+  `mem_adjoin_jq_of_phiGenDescends`, whose wires belong to their own pin files and stay in its
+  header. FLT's file also copies T7's `RealL` block, which the port imports instead
+  (topics/TOPIC-interface-changes.md Entry 11):
+
+    spec-pin: Theorems/Thm_ModularCurve_PhiGen_PhiGenDescends_hasSum_cosetPoly_coeff.lean
+    spec-pin: P2M/Sol/S_ModularCurve_PhiGen_PhiGenDescends_hasSum_cosetPoly_coeff.lean
+
+  ModularForms/JqAnalyticModel — the intermediate `q ·` form of the analytic `j`. The pin's
+  `hasSum_jNum_qParam` file is a private prelude (`solution` included) for the `q ·` reading of
+  `j(q) = E₄³/Δ`; the port inlines that whole chain into `hasSum_jq_qParam` as its `hnum` and
+  `hcoeff` steps, together with the `qExpansion` bridges to `eisenstein4`/`dedekindEtaUnit`
+  (topics/TOPIC-interface-changes.md Entry 11):
+
+    spec-pin: Theorems/Thm_ModularCurve_hasSum_jNum_qParam.lean
+    spec-pin: P2M/Sol/S_ModularCurve_hasSum_jNum_qParam.lean
 -/
