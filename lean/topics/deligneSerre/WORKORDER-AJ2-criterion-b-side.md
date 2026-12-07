@@ -8,32 +8,31 @@ of its §3 — and the work is to prove those statements in the port, not to tra
 The pin supplies the mathematics and the blueprint; the statements and the proofs are ours
 (refactor.md, "Proof Practice").
 
-The routes that were tried for `hC0` and rejected, and the measurements that rejected them, are in
-[TOPIC-residue-theorem-routes](TOPIC-residue-theorem-routes.md). That note is the record of the price
-paid; this order states only the path that survives.
-
 Companions: [math/032](../../../math/032-abel-jacobi-interface.md) (the interface and its vocabulary),
 [AJ1](WORKORDER-AJ1-uniformization-closeout.md) (the demand list and the costing unit),
 [TOPIC-abel-jacobi-port-structure](../TOPIC-abel-jacobi-port-structure.md) §12,
 [aj/PLAN-W3-honest-integral](../aj/PLAN-W3-honest-integral.md) §3 (how a scout reports),
-[TOPIC-residue-theorem-routes](TOPIC-residue-theorem-routes.md) (rejected routes, measurements,
-method). Pin `anthropics/fermats-last-theorem@aa2d8b3`. The standard is [refactor.md](../refactor.md).
+[TOPIC-residue-theorem-routes](TOPIC-residue-theorem-routes.md) (the measurements behind every figure
+in this order, and the method). Pin `anthropics/fermats-last-theorem@aa2d8b3`. The standard is
+[refactor.md](../refactor.md).
 
 ## 0. The plan
 
 1. **The mouth needs two rows**, `hC0` and `hC1` (§1).
-2. **`hC0` is one hypothesis from closed.** It is `PrincipalPeriodSum` (§3.1), and the construction that
-   yields it is the pin's two-level comparison: local constancy of the fibre sum modulo `ΛH`, global
-   constancy on the regular locus, the two level-0 ends, and the inversion symmetry (§3.2). Everything is
-   proved except one bookkeeping row and one analytic hypothesis, `hvan` (§3.3).
-3. **`hvan` has two implementations and only one is priced** (§3.4): porting the pin's `ℍ` residue
-   theorem, measured at ≈2,200–2,600 lines, or reaching it from the port's own residue theorem through
-   four named bridges, of which one — the cusp form to differential map — does not exist at all.
-4. **`hC1` is removed by the torsion dual** (§4). Its two inputs are the count at `X_H` and the
+2. **`hC0` is built on the pin's row, not around it** (§3). The pin's
+   `eventually_abelFibreSumOf_sub_mem_periodLatticeOf` is on the citation path to
+   `fermat_last_theorem` and is the sole input of the pin's Abel theorem, so it is ported; the rows
+   proved here are rows of it. Marginal cost ≈1,700 after reusing ≈600 lines already proved here.
+3. **The residue theorem is the shared prerequisite and is being ported in a separate session**
+   (§3.4). It is the pin's analytic input to that row too, so it is paid once.
+4. **The ends-and-chaining layer is ours and stays** (§3.5): local constancy of the fibre sum is not
+   `AJ(div x) = 0`, and the level-0 ends, the global constancy and the inversion symmetry are what turn
+   one into the other. ≈155 lines remain there.
+5. **`hC1` is removed by the torsion dual** (§4). Its two inputs are the count at `X_H` and the
    dimension equality (§5, half landed).
-5. **The B side is four rows in the port's vocabulary** (§2): forward Abel, converse Abel, Jacobi
-   inversion, the uniformization. `(C₁)`'s exponentiation chain and the `hvan` question carry the cost;
-   `(C₃)` and `(U)` are assembly over material the port has.
+6. **The B side is four rows in the port's vocabulary** (§2): forward Abel, converse Abel, Jacobi
+   inversion, the uniformization. `(C₁)`'s exponentiation chain carries the next wall; `(C₃)` and `(U)`
+   are assembly over material the port has.
 
 ## 1. What the mouth assumes
 
@@ -63,7 +62,7 @@ statements in no cone). §6 removes the mouth's 37 by giving its three abbreviat
 
 | row | statement (port vocabulary) | proof | state |
 |---|---|---|---|
-| `(C₀)` forward Abel | `f ∈ F^×` ⟹ `AJ (div f) ∈ Λ` (`abelJacobi_divisorOf_mem_periodLattice`) | the curve-level residue theorem plus the `AJ`/`periodLattice` bridge | **residue input proved** (place-level `(S)`, §3.5); the bridge is the dictionary, §3.4 |
+| `(C₀)` forward Abel | `f ∈ F^×` ⟹ `AJ (div f) ∈ Λ` (`abelJacobi_divisorOf_mem_periodLattice`) | the curve-level residue theorem plus the `AJ`/`periodLattice` bridge | **residue input proved** (place-level residue sum, §3.6); the bridge is the dictionary, §3.4 |
 | `(C₁)` converse Abel | `AJ D ∈ Λ`, `deg D = 0` ⟹ `D` principal (`isPrincipal_of_mem_periodLattice`) | third kind **proved**, normalise **proved**, exponentiate **owed** | the wall, §2.3 |
 | `(C₃)` Jacobi inversion | every functional is `AJ D` with `deg D = 0`, mod `Λ` (`exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`) | the frame-and-interior argument, as in the ported `addSubgroupClosure_range_periodAlongOf_eq_top` | ≈870 |
 | `(U)` | `Pic⁰ ≅ Dual ⧸ Λ` (`nonempty_pic0_equiv_quotient_periodLattice`) | the assembly over the ported frame and rank | ≈145 |
@@ -96,75 +95,81 @@ is an additive subgroup with an interior, hence everything. The ported modular i
 that pattern, ≈870 written. `(U)` is then the assembly of `(C₀)`, `(C₁)` and `(C₃)` into
 `Pic⁰ ≅ Dual ⧸ Λ`, ≈145.
 
-## 3. `hC0`: the current path
+## 3. `hC0`: port the pin's row, then close with the ends
 
-**3.1 The target.** `AbelJacobi.Mouth.PrincipalPeriodSum D` — for a nonzero function `x` of `X_H(M)`,
-a divisor `Dx` with `Dx = div x`, and any choice of one `ℍ`-point over each place of its support,
+**3.1 The decision.** `hC0` is obtained from the pin's
+`ModularCurve.eventually_abelFibreSumOf_sub_mem_periodLatticeOf` — local constancy of the Abel fibre
+sum modulo `ΛH` — which is **ported**, not bypassed. The reason is a fact about the pin, not a
+preference: that row is cited by exactly one theorem, the pin's Abel theorem
+`abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_card_stabilizer`, and it lies on the shortest
+citation path from `fermat_last_theorem` back down. The port's `hC0` is the same Abel theorem's input
+in the mouth's spelling, so the row is owed either way; building a substitute would leave it owed.
+
+The rows already proved here are rows *of* that comparison, so the port reuses them (§3.3); what this
+order used to call "our packaging" — a finite-level comparison stated with `hvan` as an interface
+hypothesis — is retired in favour of the pin's row, and the ends-and-chaining layer above it (§3.5)
+is kept.
+
+**3.2 The architecture.**
 
 ```text
-∑_{v ∈ Dx.support} Dx v • segAt (τ v)  ∈  ΛH M H
+hC0  ⟸  PrincipalPeriodSum                    the place-weighted divisor sum is a period
+        ⟸  local constancy (the pin's row)     ∀ᶠ t in 𝓝 t₀, S t − S t₀ ∈ ΛH
+            + global constancy                 the regular locus is path connected, chaining
+            + the two level-0 ends              zero part and pole part, weighted by place orders
+            + the inversion symmetry            the fibre of x⁻¹ over t is the fibre of x over 1/t
 ```
 
-`periodSum`-independence of the lift is proved (`periodSum_sub_mem_of_mapDomain_eq`), and the passage
-from `PrincipalPeriodSum` to the mouth's `hC0` is proved (canonical lift). So the whole of `hC0` is
-this one row.
+The first line is the pin's row; the other three are the port's own and are proved. Neither the
+`Path` vocabulary nor a residue theorem enters the mouth's signature.
 
-**3.2 The architecture.** Two levels, never one:
+**3.3 Cost, from the frontier measurement.** `frontier.py --include-leaves` on the pin's row gives a
+cone of 21 nodes / 6,647 lines, of which **11 nodes / 1,908 lines are ported** and **10 nodes /
+4,739 lines are needed**. Of the ten, four (2,388 lines) are the residue theorem and are being ported
+elsewhere (§3.4), and one (86) is ported here in substance under the pin's other spelling. The
+remaining five are:
 
-```text
-PrincipalPeriodSum
-  ⟸  PinLocalComparison            the fibre sum is locally constant mod ΛH
-     + global constancy             the regular locus is path connected, chaining lemma
-     + the two level-0 ends         zero part and pole part, weighted by place orders
-     + the inversion symmetry       the fibre of x⁻¹ over t is the fibre of x over 1/t
-  ⟸  the pin's comparison rows
-     + hvan                         the weighted residue sum over a ball vanishes
-```
+| node | lines | note |
+|---|---|---|
+| `eventually_abelFibreSumOf_sub_mem_periodLatticeOf` itself | 1,547 | ≈600 of it is already proved here as its own rows |
+| `finite_image_orbitRel_meromorphicOrderAt_sub_ne_zero_of_finiteIndex` | 210 | used by this row only |
+| `eventually_forall_exists_smul_mem_of_meromorphicOrderAt_pos` | 297 | used only inside the fibre-sum family |
+| `periodAlongOf_smul_sub_periodAlongOf_eq_periodOf` | 98 | four uses, three outside this family — **land it first, it is free** |
+| one leaf | 113 | in the row's own proof |
 
-The one-level alternative — "the collar integral is `π` times a period" — is not a lemma left unproved;
-it is false, and the two refutations are in the topic note. The comparison is *between two levels*
-because that is what makes the residue theorem unnecessary: the orbifold weight cancels inside the sum,
-which is exactly what a one-level statement cannot do.
+So the marginal cost is **≈1,700**, and the dependency audit behind that number (which premise is
+ported, which has other consumers, which one our own theory makes unnecessary) is
+[TOPIC-residue-theorem-routes](TOPIC-residue-theorem-routes.md) §12.
 
-**3.3 What is proved, and what is left.** All rows are sorry-free with axioms
-`[propext, Classical.choice, Quot.sound]`, verified file by file.
+**3.4 The shared prerequisite: the residue theorem.** The pin discharges the row's analytic input
+through `exists_residue_cuspForm_div_sub` (344 lines) over
+`sum_residue_div_card_stabilizer_eq_zero_of_slashInvariant` (435) and its 1,383-line level-one node,
+with one missing leaf of 226 — 2,388 lines across four nodes at distance 1–3. That work is **in progress
+in a separate session** and is not counted here. It is the same object for the general curve, so it is
+paid once for both `hC0` and `(C₀)`.
+
+**3.5 The layer the pin does not provide, and that this wave does.** Local constancy is *not*
+`AJ(div x) = 0`; the passage between them is the port's, and it is what the four modules and the
+scratch rows below deliver.
 
 | piece | where | state |
 |---|---|---|
 | finite-level vocabulary, the reduction to a single level, `ΛH ≠ ⊤` | `ModularCurve/Period/PeriodSumDivisor.lean` | **landed** |
 | fibre-sum vocabulary and the inversion relation | `ModularCurve/Period/AbelFibreSum.lean` | **landed** |
-| the residue theorem at a function field, and the place-level residue sum of `ω/(x−t)` over the fibre | `AlgebraicCurve/ResidueTheorem/{FromFunctionField,ResidueDivSub}.lean` | **landed** |
-| the pin's comparison, twenty rows: the two circle evaluations, stabiliser invariance, the orbit-stabiliser regrouping (hypothesis eliminated), the transversal row, the per-level assembly, the `2πi` cancellation, the `∀ᶠ` packaging, the orbit-gap row | scratch | proved |
-| critical values finite, regular locus path connected, chaining, the punctured-neighbourhood link | scratch | proved — replaces the pin's 210-line properness argument |
-| the orbifold weight collapse, the level-0 ends, the inversion symmetry (both halves) | scratch | proved |
-| **the multi-place glue** (per place circles, the disjoint union over the zero sets, the recognition as the fibre sum) | — | **owed, ≈50–60** |
-| **the assembly**: the `Finset`/`Int.toNat` split, the `1/t` join, `Assembly.lean` | — | **owed, ≈60–80** |
-| **`hvan`** | — | **the one hypothesis**, §3.4 |
+| the residue theorem at a function field over `ℂ` | `AlgebraicCurve/ResidueTheorem/FromFunctionField.lean` | **landed** |
+| critical values finite, regular locus path connected, chaining, the punctured-neighbourhood link | scratch | proved — the port's own route to finiteness (the divisor of `dx`, `Module.rank ℝ ℂ = 2`), which the chaining consumes; the pin's 210-line properness row is ported separately for its own `∀ᶠ` statement (§3.3) |
+| the orbifold weight collapse `ramification = orbifoldIndexOf`, and the level-0 ends | scratch | proved |
+| the inversion symmetry: `d(1/x) = −x⁻² dx`, hence `ord_v d(1/x) = ord_v dx` at a unit, and `v.evalAt (x⁻¹) = (v.evalAt x)⁻¹` | scratch | proved |
+| the passage from `PrincipalPeriodSum` to the mouth's `hC0` | scratch | proved |
+| **the multi-place glue**, the `Finset`/`Int.toNat` split, the `1/t` join, `Assembly.lean` | — | **owed, ≈155** |
 
-**3.4 `hvan`, and the two ways to buy it.** `hvan` is: for `t` in a ball around a base level, the
-weighted sum of `∮_{C_i} f dz/(x − t)` vanishes. Two implementations, both priced against the pin:
-
-* **the pin's `ℍ` residue theorem.** Measured by following the proof term, not the leaf files:
-  ≈2,200–2,600 lines. The 435-line leaf's `solution` is one call into a 1,383-line node — explicit
-  partition of unity on `𝔽_Γ`, a `dbarR` calculus, a 124-line Green unfolding, a strip computation, a
-  165-line `main` — plus 344 for the instantiation. Two of that node's three analytic inputs are
-  already ported; the missing one is 113 lines. The instantiation also needs `hsimple` (simple zeros
-  only), which at `X_H` requires the finite set of values of `x` at elliptic points.
-* **the port's own residue theorem.** Free at the place level (§3.5) and useless for `hvan` until four
-  bridges exist: a value dictionary `v.evalAt y = realizeOf Γ y τ` (60–150); a fibre dictionary
-  covering every place over `t` (100–250); a differential reading that makes
-  `readDifferential (D.pt τ) θ` agree with the realised form near `τ`, hence gives `x'(σ)`
-  (**250–500** — the value half of `SH ≃ₗ FirstKind`); and a map from cusp forms to Kähler
-  differentials, which **does not exist in the port at all**. The dictionary is the same object `(C₀)`
-  and `(U)` need for the full FLT project, so this money is not wasted — but it is the expensive way to
-  buy `hvan`, and it should be entered from the far end, the cusp form to differential map, because
-  nothing else can even be stated without it.
-
-**3.5 What the place-level residue theorem already gives.** For a nonzero regular differential `ω`, a
+**3.6 What the place-level residue theorem already gives.** For a nonzero regular differential `ω`, a
 function `x` and a value `t`, the residues of `ω/(x − t)` sum to zero over the places of the curve, and
-the sum is carried by the fibre of `x` over `t`. That is the residue core of `(C₀)` and `(U)` at any
-`F`, it retires the pin's 2,501-line curve-level residue-sum chain, and it is landed. What it does not
-give is the ℍ value of a residue, which is what `hvan` needs and what §3.4's fourth bridge would supply.
+the sum is carried by the fibre of `x` over `t`
+(`AlgebraicCurve/ResidueTheorem/ResidueDivSub.lean`). That is the residue core of `(C₀)` and `(U)` at
+any `F`, and it retires the pin's curve-level residue-sum chain for that purpose. It does not replace
+the ℍ residue theorem of §3.4: the dictionary that would identify a `Place`-level residue with its `ℍ`
+value is the object §3.4's fourth bridge names, and it does not exist in the port.
 
 ## 4. `hC1`: the torsion dual
 
@@ -274,7 +279,7 @@ is new port lines (AJ1 §4).
 | wave | content | size |
 |---|---|---|
 | **W0** | §6: dedup, `XH`/`SH`/`ΛH` home + import cut, the instance | small; makes the cone sorry-free |
-| **W1** | `hC0` (§3): the multi-place glue, the assembly, then `hvan` by whichever of §3.4's two routes is bought | **≈110–140** to close everything except `hvan`; `hvan` itself 2,200–2,600 (pin `ℍ`) or the four bridges of §3.4 |
+| **W1** | `hC0` (§3): land `periodAlongOf_smul_sub_periodAlongOf_eq_periodOf`; port the pin's row reusing the rows proved here; then the ends-and-chaining layer's remaining ≈155 | **≈1,700**, of which ≈600 is already done; the residue theorem (§3.4) is counted in the separate session |
 | **W2** | `(C₃)`: the frame-and-interior argument (§2.4) | ≈870 |
 | **W3** | `(C₁)`'s exponentiation chain (§2.3) — the wall | the chain, §2.3 |
 | **W4** | the `(U)` assembly (§2.4, ≈145); then the count at `X_H` (§4.2), §5's three gaps, the torsion dual (§4.1), and the deletion of the mouth's two hypotheses | ≈145 + §5 + §4 |
@@ -286,17 +291,15 @@ hypotheses are removed and the rows are stated where they are proved.
 with no pin row, so it carries no `spec-pin:` and is tier 3, the status
 `CuspFormRegularDifferentials.lean` has. It lands only when sorry-free. Four modules of it are already
 landed (`PeriodSumDivisor`, `AbelFibreSum`, `ResidueTheorem/FromFunctionField`,
-`ResidueTheorem/ResidueDivSub`); the comparison and the assembly land as one module beside them, with
-the descriptive name decided at landing time and no "W1" anywhere in it.
+`ResidueTheorem/ResidueDivSub`); the port of the pin's row lands beside them with its `spec-pin:`
+wire, and the ends-and-chaining layer lands as one descriptive-named module, with no "W1" anywhere in
+it.
 
 ## 8. Risks
 
-**8.1 `hvan` — the only research risk left in W1.** Not a research risk in either implementation, but
-the largest single block: 2,200–2,600 lines ported (with the 1,383-line analytic engine and the
-`hsimple`/elliptic-value prerequisite) or four bridges through the dictionary, of which the cusp form
-to differential map is the value half of `SH ≃ₗ FirstKind` and exists nowhere. The decision is not
-"which is cheaper" but "which is needed anyway": the dictionary is what `(C₀)` and `(U)` need for the
-full FLT project, so the bridge is the way the project eventually pays for it either way.
+**8.1 The residue theorem** (§3.4) is in another session's hands and is the only large block with an
+unknown finish date. It is shared with `(C₀)`, so it is on the critical path twice; if it slips, W1 is
+gated on it while everything else in §3 can proceed.
 
 **8.2 The exponentiation chain** (§2.3) is the order's other wall. The blueprint is 2,453 raw lines;
 the port's `LogBranchAndPrimitiveRoot.lean` and residue layer may bring it in under that, but this is
@@ -316,19 +319,17 @@ retire both.
 
 ```bash
 cd tools/deps
+python3 frontier.py --target ModularCurve.eventually_abelFibreSumOf_sub_mem_periodLatticeOf --include-leaves --top 14
+python3 explore.py ModularCurve.eventually_abelFibreSumOf_sub_mem_periodLatticeOf   # premises, uses, path to the root
 python3 frontier.py --target AlgebraicCurve.abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal --top 6
-python3 frontier.py --target AlgebraicCurve.Divisor.isPrincipal_of_abelJacobiDiv_mem_pathPeriodLattice --top 6
 python3 frontier.py --target AlgebraicCurve.exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice --top 6
 python3 frontier.py --target ModularCurve.genusFF_xHFunctionFieldBar_le_finrank_cuspForm_gammaH_two --top 6
-# the two implementations of `hvan`, priced from `lean/` (hence `../`):
-python3 ../tools/deps/frontier.py --target UpperHalfPlane.levelOne_sum_residue_div_card_stabilizer_eq_zero --include-leaves
-python3 ../tools/deps/frontier.py --target UpperHalfPlane.exists_residue_cuspForm_div_sub --include-leaves
 ```
 
 and the three port-side facts that decide questions in a minute each:
 
 ```bash
-grep -rn "readDifferential" lean/FLTForHuman/ModularCurve/    # 0: the chart never meets τ
+grep -rn "readDifferential" lean/FLTForHuman/ModularCurve/     # 0: the chart never meets tau
 grep -rn "CuspForm" lean/FLTForHuman/ | grep "Ω"              # 0: no differential dictionary
 cd lean && lake env lean FLTForHuman/AlgebraicCurve/ResidueTheorem/ResidueDivSub.lean
 ```

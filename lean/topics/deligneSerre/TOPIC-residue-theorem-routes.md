@@ -374,3 +374,199 @@ first, then the value dictionary, the fibre dictionary and the differential read
 ≈3,900 provided the four together cost ≤1,000 lines. Their measured individual prices (60–150, 100–250,
 250–500, absent) make that plausible but not certain, and the fourth is the one nobody has priced. That
 question, not the choice between two equal accounts, is what §8.1 of the work order now records.
+
+## 12. Dependency audit of the pin's row — and why the FLT version wins
+
+`ModularCurve.eventually_abelFibreSumOf_sub_mem_periodLatticeOf` is on the **shortest citation path to
+`fermat_last_theorem`**: it is cited by exactly one theorem, the pin's Abel theorem
+`abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_card_stabilizer`, which leads to
+`ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`, the Hecke-equivariant
+bijectivity of the Abel–Jacobi map, and so to the main theorem. Our `hC0` is the *port's own* input to
+the same bijectivity, so the two are substitutes for one another at the top — and this is what decides
+the question.
+
+`frontier.py --include-leaves` gives the cone exactly: **21 nodes / 6,647 lines**, of which **11 nodes /
+1,908 lines are ported** and **10 nodes / 4,739 lines are needed** — the 4,739 is the figure the work
+order used to call "porting A's side", so that number *is* this row's frontier. Auditing the ten
+premises one at a time:
+
+| premise | lines | ported | other uses in the project | ours provides |
+|---|---|---|---|---|
+| `Complex.circleIntegral_eq_sum_residue_of_simplePole` | 142 | **yes** | 5, including the general-curve fibre lemma and two `Complex` rows | different form |
+| `Complex.hasDerivAt_circleIntegral_mul_deriv_div_sub` | 169 | **yes** | 4, including the general-curve local lift | different form |
+| `UpperHalfPlane.natCard_stabilizer_dvd_two_mul_of_meromorphicOrderAt_eq` | 243 | **yes** | 4, two of them the pin counterparts of our landed ramification rows | yes |
+| `Matrix.SpecialLinearGroup.mem_sup_zpowers_neg_one_iff` | 71 | **yes** | 8, including the `FullLevel` degree bounds | yes (`mem_pm_iff`) |
+| `ModularCurve.periodAlongOf_apply_eq_sub_of_hasDerivAt` | 86 | **yes** (as `periodAlongOf_eq_sub`) | 3 | yes |
+| `exists_hasEquivariantPrimitiveOf` | — | **yes** | 28 | — |
+| `ModularCurve.periodAlongOf_smul_sub_periodAlongOf_eq_periodOf` | 98 | **no** | 4: Hecke conjugation transport, multiplier untwisting, the pin's Abel theorem, this row | yes, but only as an *unlanded* scratch row |
+| `UpperHalfPlane.eventually_forall_exists_smul_mem_…` (the transversal-selection row) | 297 | no | **2, both inside the fibre-sum family** | yes, replaced by explicit discs |
+| `ModularCurve.finite_image_orbitRel_…` (the fibre-finiteness row) | 210 | no | **1, this row only** | yes, unnecessary at finite level |
+| `UpperHalfPlane.exists_residue_cuspForm_div_sub` (with its subtree: 435, 1,383, 226) | 2,388 | in hand elsewhere | the residue theorem, shared with the general curve | — |
+
+So the test the work order proposed — *does a dependency have uses the project needs and our theory
+cannot supply* — comes out close to empty. Five of the ten are ported; one more we have in substance and
+should land anyway (98 lines, four uses); two are used **only** inside the fibre-sum family, which is
+precisely where our finite-level packaging replaces them; and the residue theorem is being ported
+separately. What our theory cannot supply is nothing that has another consumer.
+
+**The argument for the FLT version is therefore not its dependencies but the row itself, and it is
+decisive.** T1 is the sole input of the pin's Abel theorem and sits on the citation path to the main
+theorem; our `hC0` is a substitute for that input. The two accounts also turn out to be **complementary
+rather than competing**:
+
+* our ported rows (`circle_value`, `circle_value₀`, `sum_Zf_eq` with its hypothesis eliminated, the
+  transversal recognition, the `∀ᶠ` packaging — about 600 lines) *are* rows of the pin's T1, so they are
+  reusable rather than wasted;
+* our machinery (`CritValues`, `ZeroPartIdent`, `InversionSeam`, the chaining lemma — about 520 lines)
+  is what T1 does **not** provide: local constancy of the fibre sum is not `AJ(div x) = 0`, and the ends,
+  the chaining and the `1/t` symmetry are what turn one into the other;
+* the only piece that porting T1 would make redundant is our own packaging of the comparison, about
+  200 lines.
+
+**Recommendation.** Port the FLT row. Marginal cost ≈1,700 (T1's remaining glue after reusing our rows,
+plus the two family-only rows at 210 and 297 and the 113-line leaf), against ≈2,350 if it is paid later,
+and the result is the row the project's citation path actually uses. Keep every one of our rows and keep
+the ends-and-chaining layer: they are the layer above T1 that `hC0` needs either way. Land
+`periodAlongOf_smul_sub_periodAlongOf_eq_periodOf` immediately, since it is free and has four uses.
+
+## 13. The `ℍ` engine, started from the top: wave HS1
+
+The chain of §4 is three nodes deep, and the port enters it at the shallow end:
+`exists_residue_cuspForm_div_sub` (344) → `sum_residue_div_card_stabilizer_eq_zero_of_slashInvariant`
+(435) → `levelOne_sum_residue_div_card_stabilizer_eq_zero` (1,383, plus the 113-line boundary row it
+consumes). Each node is a pin file and is ported whole, and each lands with the *next* one down as its
+single named hypothesis, so the three waves compose to the unconditional theorem with no rework:
+
+* **HS1** — the top node, `FLTForHuman/ModularForms/Analytic/CuspFormResidue.lean`, eleven public
+  engine rows and the headline; its hypothesis is the middle node at its pin statement. It is the row that *produces*
+  the residue function: local expansions of `f/(F − t)` at a simple zero, their uniqueness and
+  transport along an analytic map, the invariance of the residue under the group, its support on the
+  zeros of `F − t`, and the exponential decay of each slash at the cusps.
+* **HS2** — the middle node: the Möbius arithmetic, the orbit/stabilizer regrouping, and the
+  symmetrisation that turns the general-`Γ` residue sum into the `SL(2,ℤ)` one; hypothesis, the
+  level-one row. Its `loc_slash` is HS1's `residue_transport` at `mob`, so the two nodes share one
+  engine rather than the pin's two copies.
+* **HS3** — the level-one row and the boundary row: the explicit partition of unity, the `dbarR`
+  calculus, the Green unfolding and the strip computation; the only genuinely new analytic input is
+  `integral_mul_eq_zero_of_periodic_of_tendsto_atImInfty`.
+
+The split is dependency order, not size order: HS1 states the residue data that HS2 and HS3 consume,
+and its public rows are exactly the prelude the other two would otherwise re-prove. The cost reading
+of §11 is unchanged by starting here: the pin's 2,162 raw lines are ≈2,200–2,600 written, and HS1 is
+344 raw of that.
+
+**Measured before dispatch.** The headline statement and the hypothesis statement both elaborate
+against the port's mathlib (`v4.34.0`), so the node's shape is not at risk: `CuspForm Γ 2` for
+`Γ : Subgroup SL(2, ℤ)` coerces, and the three statements the proof leans on —
+`UpperHalfPlane.deriv_smul` (ℂ-valued), `CuspForm.coe_translate` (now at `SL(2, ℤ)`),
+`UpperHalfPlane.IsZeroAtImInfty.exp_decay_atImInfty` (period `h`, exponent `-2π/h`) — are present.
+`port_advise` finds exactly one substitution in the node
+(`cfad_dslope_analytic` ≡ `CellDissection.LocalCalculus.analyticAt_dslope`, three lines of trivia,
+re-derived rather than imported for a cross-area import's sake).
+
+**HS1, measured — and a scope correction.** `FLTForHuman/ModularForms/Analytic/CuspFormResidue.lean`,
+382 lines: the node's *engine*, 11 of its 15 declarations, each at the pin's statement and each diffed.
+The first landing of this wave also stated the node's headline *conditional on the unported sibling
+row*, registered as an `own:` row; that is withdrawn, and the reason is the record's point.
+
+**The scope error.** "Port `UpperHalfPlane.exists_residue_cuspForm_div_sub`" is the cone of
+`frontier.py --target … --include-leaves`: **five nodes / 2,501 pin lines**, not the 344-line leaf
+alone. The leaf's own proof ends in a call into the node below it, so a port of the leaf that does not
+port the rows below is not a port of the leaf — and a conditional statement of it, blessed as `own:`,
+is a checker *bypass*, not a verification (`own:` is for a statement that is ours; a weakening of the
+pin's is not). The check passed for exactly that reason. The conditional proof body is kept untracked
+in `lean/tmp/hs1/`; the headline is stated at the pin's text, with no added hypothesis, when the rows
+below are ported.
+
+| gate | result (the engine, as landed) |
+|---|---|
+| edit loop, `-DmaxHeartbeats=200000` | silent, exit 0; the cap was never raised and never approached |
+| per-module `lake build` under `flock` | `3087 jobs`, green |
+| `spec/check_port.py` | **7 ok / 0 mismatch / 0 missing / 4 own / 0 kw**; `--strict-markers` clean |
+| `#print axioms`, 11 public declarations | `[propext, Classical.choice, Quot.sound]`, no `sorryAx` |
+| `p2m_`/`cfad_`/`sorry`/`set_option`/line comments | 0 each |
+
+**The engine is public, and no mathematics is duplicated.** Eleven declarations: seven diff `ok`
+against the pin, and four carry a row in the central `spec/decl_markers.tsv` — the pin's private
+`cfad_mob` is promoted at the prefix-stripped name `mob`, so those four statements differ from the
+pin's by those occurrences alone and the rows say exactly that. No in-source `-- pin:` / `-- own:`
+comment anywhere: the wire is the header's `spec-pin:` lines (three of them — the node's wrapper and
+`S_` file, plus the sibling file, whose copy of `residue_unique` the port transcribes, so that public
+row is diffed rather than exempted). The point of keeping the engine public is the next two waves: HS2
+and HS3 import `mob`, `mob_coe`, `analyticAt_mob`, `deriv_mob_ne_zero`, `residue_unique`,
+`residue_transport` instead of re-proving them, and the heart's `loc_slash` becomes one instantiation
+of `residue_transport`.
+
+Seven drift items were hit and fixed in proofs only: `SL_slash`/`SL_slash_apply` spelled in the
+`ModularForm` namespace; `slash_action_eqn_SL''` at `Γ` replacing the pin's `map`-image
+`slash_action_eqn` (which collapses the pin's two-step automorphy calc in both slash lemmas);
+`IsZeroAtImInfty.boundedAtFilter` → `.isBoundedAtImInfty`; `ModularGroup.coe_T_zpow_smul_eq` →
+`modular_T_zpow_smul`; `CuspForm.coe_translate` now at `SL(2, ℤ)`; the pin's redundant
+`haveI : Finite (SL(2,ℤ) ⧸ Γ)` dropped (`[Γ.FiniteIndex]` supplies it, and the `haveI` trips a
+linter the zero-warning gate forbids); and the pin's five-lemma `denom (T ^ m) = 1` chain re-based on
+`coe_T_zpow` + `coe_GL_coe_matrix` + `map_apply_coe`, because the `SL → GL` coercion is
+`toGL ∘ map (Int.castRingHom ℝ)` and not `mapGL ℝ`.
+
+**HS2 landed, measured.** `PeriodicVanishing.lean` (441 lines; the two boundary nodes) and
+`LevelOneResidue.lean` (1,656 lines; the level-one node). Both unconditional, both silent under the low
+cap, both green per module.
+
+| gate | `PeriodicVanishing` | `LevelOneResidue` |
+|---|---|---|
+| `spec/check_port.py` | `9 ok / 0 mismatch / 0 missing / 0 own` | `112 ok / 0 mismatch / 0 missing / 0 own` |
+| edit loop, `-DmaxHeartbeats=200000` | silent | silent |
+| `#print axioms` (all public) | clean | clean |
+
+**The reconciliation the review forced, and why it is the rule working.** The heart's pin text writes
+`mob` as the quotient `num γ z / denom γ z` — a total function — while the landed `mob` was the action
+spelling, which is junk off `ℍ`. That mismatch made the worker state `mob_sub_mob` and `mob_one` as
+private half-plane weakenings and carry a bridge to the quotient, registered with an `own:` row. Two
+things follow, and both are the standard, not a matter of taste: a *function* is written once, so the
+port has one `mob` (the quotient, in `CuspFormResidue`) and the action spelling is derived from it on
+the upper half plane, where the two agree on an open set; and a pin statement is stated at the pin's
+text, so `mob_sub_mob` and `mob_one` are back at their pin statements and diff `ok`, with the bridge and
+its row deleted. Module A's own duplicated adapter (`vadd_ofComplex` against `ofComplex_add_one`) is a
+one-line derivation now. One defect in a landed module surfaced with it: `PointStabilizer`'s stabilizer
+instance was `scoped`, and a scoped instance that cannot be activated from another module is not an
+instance at all — it is plain now (and it states something different from B's top-group
+`finite_stabilizer`, which stays B's own pin row).
+
+The only central rows anywhere in this chain are `CuspFormResidue`'s four, each recording that the pin
+states the declaration at its private `cfad_mob`, promoted as `mob`.
+
+**The cone closed, measured.** `frontier.py --target UpperHalfPlane.exists_residue_cuspForm_div_sub
+--include-leaves` now reports **needed 0 nodes / 0 lines**, `target hops to F = 0` — the `ℍ` residue
+theorem is ported. Five pin nodes, 2,501 lines, four modules:
+
+| node(s) | pin lines | module | checker |
+|---|---|---|---|
+| `intervalIntegral…` (226) + `integral_mul…` (113) | 339 | `PeriodicVanishing.lean` | `9 ok / 0 own / 0 missing` |
+| `levelOne_sum_residue_div_card_stabilizer_eq_zero` | 1,383 | `LevelOneResidue.lean` | `112 ok / 0 own / 0 missing` |
+| `sum_residue_div_card_stabilizer_eq_zero_of_slashInvariant` | 435 | `SlashInvariantResidueSum.lean` | `16 ok / 0 own / 0 missing` |
+| `exists_residue_cuspForm_div_sub` (engine) | 344 | `CuspFormResidue.lean` | `7 ok / 4 own / 0 missing` |
+
+The headline itself is stated in `SlashInvariantResidueSum.lean` (the module that consumes it: the pin's
+import order puts the top node above the sibling, and the engine below), at the wrapper's statement,
+unconditional. The only `own` rows in the whole cone are the four in `CuspFormResidue`, each recording
+one fact — the pin states that declaration at its private `cfad_mob`, which the port promotes as `mob`.
+Everything else is diffed, and every public declaration of the four modules (148 of them) carries axioms
+`[propext, Classical.choice, Quot.sound]` and no `sorryAx`.
+
+Two facts about the chain worth carrying forward. `residue_smul` exists twice in the pin — the
+level-one node's full-group statement and the sibling's Γ-restricted one — and the port keeps both,
+the general above and the special case below, because the import order is the pin's and neither is
+derivable in place; the checker matched the renamed copy at its content tier, so the rename cost no
+marker. And a `scoped` instance that cannot be activated from another module is not an instance: the
+stabiliser finiteness in `PointStabilizer` was one, is plain now, and is what makes
+`Nat.card (stabilizer Γ σ)` meaningful for the subgroups `Γ` of this chain without a local instance.
+
+**The rest of the cone, and who ports it.** HS2 (`WORKORDER-HS2`) takes the three middle nodes in
+dependency order — the two boundary rows (226 + 113, `PeriodicVanishing.lean`) and the level-one row
+(1,383, `LevelOneResidue.lean`, the explicit partition of unity, the `dbarR` calculus, the Green
+unfolding and the strip computation) — and HS3 takes the sibling (435) and then states the headline
+unconditionally. HS2 imports the engine landed here rather than re-proving it: `residue_unique` (whose
+landed spelling is the sibling's, i.e. the heart's), `residue_transport` (so the heart's `loc_slash` is
+one instantiation at `mob`, not a re-proof), `mob` with `mob_coe`, `analyticAt_mob`,
+`deriv_mob_ne_zero`, and the private `analyticAt_dslope`. The Möbius `num`/`denom` arithmetic
+(`num_mul_denom_sub`, `mob_sub_mob`, `tendsto_mob`) lands with HS2, where the pin's second copy of it
+lives.

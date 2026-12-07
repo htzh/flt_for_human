@@ -124,7 +124,7 @@ private theorem finite_stabilizer (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) :
   have := congrArg (fun x : MulAction.stabilizer (𝒮ℒ) τ => ((x : 𝒮ℒ) : GL (Fin 2) ℝ)) h
   exact Subtype.ext (Subtype.ext (Matrix.SpecialLinearGroup.mapGL_injective this))
 
-scoped instance (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) : Finite (MulAction.stabilizer Γ τ) :=
+instance (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) : Finite (MulAction.stabilizer Γ τ) :=
   finite_stabilizer Γ τ
 
 theorem isCyclic_stabilizer (Γ : Subgroup SL(2, ℤ)) (τ : ℍ) :
