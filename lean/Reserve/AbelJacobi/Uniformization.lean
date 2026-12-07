@@ -4,7 +4,7 @@
 A statement-level sketch of the complex-analytic Jacobian layer of a curve, in one
 vocabulary: the period datum, the criterion `principal ↔ period`, the uniformization
 `Pic⁰ ≅ V*/Λ`, its arithmetic consequences, the correspondence layer, the modular
-instance, and the bridge between the two instances.
+instance, and — kept as the record of a retired route — the comparison between the two.
 
 Every theorem below is `sorry`; the four rows of the integral's calculus that the interface
 rests on are proved from the field datum and are consumed, not restated. This module is not
@@ -19,7 +19,8 @@ should take, written to the standard of `lean/topics/refactor.md` —
   Abel–Jacobi map on divisors, the quotient by the lattice, correspondences, the
   segment period of a cusp form — and the theorems are the statements about them;
 * **one vocabulary**: there is one period lattice (`periodLattice`, and `periodLatticeOf`
-  at a modular curve, identified by the bridge of §7), one Abel–Jacobi map (`abelJacobi`),
+  at a modular curve; the two are *not* identified by a hypothesis anywhere in this interface — see
+  §7), one Abel–Jacobi map (`abelJacobi`),
   one criterion (`(C₀)`–`(C₃)` of §2), one correspondence (`Correspondence` of §5). The
   pin's coordinate spellings — `Fin g → ℂ`-valued vectors, the `_complex` twins,
   existentially packaged lattices — are presentations, and appear only as the lemmas
@@ -758,12 +759,16 @@ theorem natCard_torsion_xH (n : ℕ) (hn : n ≠ 0) :
 
 end Modular
 
-/-! ## 7. The bridge between the two instances
+/-! ## 7. The bridge between the two instances — **retired**
 
-The cusp forms of `Γ_H(M)` are the first-kind differentials of `X_H(M)`, and the
-dictionary carries projected segments to path integrals modulo periods. The modular period
-lattice and the Abel–Jacobi map are therefore identified with their curve counterparts. Two
-presentations of one object, not two objects.
+**Retired 2026-12-07; kept as the record.** This section states the comparison between the modular
+period data and an arbitrary curve's: the cusp forms of `Γ_H(M)` are the first-kind differentials of
+`X_H(M)`, and the dictionary would carry projected segments to path integrals modulo periods.
+
+Nothing depends on it. No live route needs the comparison: the modular rows are read in the port's own
+vocabulary (`periodLatticeOf`, `periodAlongOf`, `abelFibreSumOf`) and the `Path` rows in theirs, and the
+statement below has no consumer. It is kept because a future consumer of both spellings may want the
+definition; a docstring that presents it as a live step is stale.
 -/
 
 section Bridge
@@ -784,8 +789,8 @@ def SegmentCompatible {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
       pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) γ =
         ModularCurve.periodAlongOf (CohCarrier.GammaH M H) τ₀ τ₁ f + l f
 
-/-- **The bridge.** There is a differential dictionary with the segment-equals-loop
-identity. Its consequences are equality of the period lattices and identification of the
+/-- **The bridge, retired.** There is a differential dictionary with the segment-equals-loop
+identity. (Kept as the record; no live route consumes it, see the section heading.) Its consequences are equality of the period lattices and identification of the
 Abel–Jacobi maps; lattice equality alone is not a sufficient bridge hypothesis. -/
 theorem exists_segmentCompatible_dual_map_periodLattice_eq
     (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
@@ -801,7 +806,7 @@ end Bridge
 The statements of the pin's rows, at the generality at which the pin states them: over an
 algebraically closed field of characteristic zero, and over `ℂ` where the row is the
 complex twin. The proofs go through the complex case and constant-field descent, which is
-ported; the interface they consume is §2–§7.
+ported; the interface they consume is §2–§8.
 -/
 
 section Consumers

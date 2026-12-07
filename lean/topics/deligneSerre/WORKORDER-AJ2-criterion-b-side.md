@@ -8,7 +8,9 @@ of its §3 — and the work is to prove those statements in the port, not to tra
 The pin supplies the mathematics and the blueprint; the statements and the proofs are ours
 (refactor.md, "Proof Practice").
 
-Companions: [math/032](../../../math/032-abel-jacobi-interface.md) (the interface and its vocabulary),
+Companions: [PLAN-AJ-consumers](../aj/PLAN-consumers.md) (the D–S rows that consume this interface, and
+the measured state of the dependency), [math/032](../../../math/032-abel-jacobi-interface.md) (the
+interface and its vocabulary),
 [AJ1](WORKORDER-AJ1-uniformization-closeout.md) (the demand list and the costing unit),
 [TOPIC-abel-jacobi-port-structure](../TOPIC-abel-jacobi-port-structure.md) §12,
 [aj/PLAN-W3-honest-integral](../aj/PLAN-W3-honest-integral.md) §3 (how a scout reports),
@@ -69,6 +71,16 @@ statements in no cone). §6 removes the mouth's 37 by giving its three abbreviat
 
 Each row is proved once, for an arbitrary `F`, and is then available at any curve by instantiation —
 in particular at `F = XH M H`, which is where the count of §4.2 comes from.
+
+**Correction (2026-12-07): the instantiation at `X_H` is not the route that runs.** "Instantiation" needs
+a comparison between `periodLattice (XH M H)` and `ΛH M H`, and the only construction that would supply one
+is the differential dictionary — the bridge — which is out (§2 of
+[PROPOSAL-modular-mouth-without-bridge.md](PROPOSAL-modular-mouth-without-bridge.md), and the retirement
+recorded there). So the modular consumers are served by the pin's own **`ℍ`-engine** rows at `X_H`
+(`ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`, `…isPrincipal_of_…`),
+proved directly in the modular vocabulary, and the four rows above serve the **general-curve** consumers
+(`AlgebraicCurve.Pic0.*`). The two sets are independent, which is why
+[PLAN-consumers-clearance](PLAN-consumers-clearance.md) dispatches them as separate waves.
 
 **2.3 Converse Abel: two steps are already proved.** `(C₁)` is three steps — a third-kind form, its
 normalisation by the lattice, its exponentiation — and the first two are in the tree:

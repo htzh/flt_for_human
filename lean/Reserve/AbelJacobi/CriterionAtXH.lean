@@ -11,6 +11,11 @@ Four of the five rows carry the curve datum `IsFunctionField ℂ (XH M H)`: it i
 hypothesis, from which the Abel–Jacobi map, the curve's period lattice and the degree of a place are
 defined, and the §7 rows of the interface already carry it. The conjugation row does not: it is a statement
 about `Λ_H` alone.
+**Status: retired 2026-12-07, kept as the record.** This module reads Abel's theorem at `X_H` through the
+bridge's dictionary, so it is only as live as the bridge; nothing depends on it. The modular mouth is
+proved without either (`ModularCurve/Period/AbelJacobiMap.lean`), and the plan for the D–S rows that do
+consume the modular interface is `topics/deligneSerre/PLAN-consumers-clearance.md`. The rows above are
+kept as the record of the route; a docstring that presents them as live is stale.
 -/
 import Reserve.AbelJacobi.Bridge
 

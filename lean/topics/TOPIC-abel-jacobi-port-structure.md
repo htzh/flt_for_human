@@ -1,7 +1,7 @@
 # Two uniformizations of one Jacobian — the port structure of the complex-analytic Jacobian layer
 
-**Status: the settled view (2026-12-04).** This note states the subject and the answer once; it replaces
-the earlier route debate. Every figure is the pin's (`anthropics/fermats-last-theorem@aa2d8b3`) read
+**Status: the settled view (2026-12-04); §7 and §12 revised 2026-12-07.** This note states the subject and
+the answer once; it replaces the earlier route debate. Every figure is the pin's (`anthropics/fermats-last-theorem@aa2d8b3`) read
 through `tools/deps` on the port's `mathlib v4.34.0` tree.
 
 **What has been settled since the first version of this note.**
@@ -222,8 +222,23 @@ retired: the subject was carried as an interface plus its analytic supplier, and
   reciprocity (cell dissection and Stokes), its derived facts, real nondegeneracy, the normalization.
 * **The arithmetic rows** are not routed through the period torus: they belong to `Pic⁰` as an abelian
   variety, with Riemann–Roch supplying `g` and the reciprocity law supplying the Weil pairing. §6.
-* **The A-side** — the modular mouth and its operators — is what remains, and it is where the reserve's
-  `sorry`s are.
+* **The A-side** — the modular mouth and its operators — is what remains. Three things changed on
+  2026-12-07 and they re-price it:
+  * the `ℍ`-level residue theorem landed (`ModularForms/Analytic/CuspFormResidue.lean` and its three
+    companions), which is the analytic input the pin's forward Abel at `X_H` was waiting for;
+  * the **modular mouth is landed**, `sorry`-free, as `ModularCurve/Period/AbelJacobiMap.lean`: the
+    `Path`-free route of [deligneSerre/PROPOSAL-modular-mouth-without-bridge.md](deligneSerre/PROPOSAL-modular-mouth-without-bridge.md),
+    `Pic⁰(X_H) ≅ Dual ⧸ Λ` with `hC0`/`hC1` as hypotheses, and no `Reserve.AbelJacobi.Uniformization`
+    import in its cone. Its `(C₀)`/`(C₁)` hypotheses are now the only thing between it and the pin's
+    capstone;
+  * the fibre-sum constancy node `eventually_abelFibreSumOf_sub_mem_periodLatticeOf` is ported
+    `sorry`-free ([deligneSerre/WORKORDER-AJ2](deligneSerre/WORKORDER-AJ2-criterion-b-side.md) §3). Its
+    assembly into `abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_card_stabilizer` (415 lines,
+    every premise now ported) is the first row of the A-side plan.
+* **The A-side is now measured rather than estimated**:
+  [deligneSerre/PLAN-AJ-consumers.md](aj/PLAN-consumers.md) counts 45 interface obligations in
+  the nine D–S consumers' cones — none held by name, 41,081 lines of closure, 15,419 premise-complete — and
+  prices the two families apart.
 
 ## 8. Module layout
 
@@ -297,12 +312,20 @@ hand, because it normalises instance arguments and so cannot see an added typecl
 
 ## 12. What remains
 
-1. **The A-side analytic engine.** The modular converse uses the third-kind construction on `ℍ`, multiplier
-   killing through parabolic-functional duality, and GAGA. Every reserve row of that engine is `sorry`.
+1. **The A-side interface rows.** `(C₀)`, `(C₁)`, `(C₃)` and `(U)` at `X_H` and at an arbitrary curve.
+   The engine pieces of the modular converse are no longer owed — third kind
+   (`AbelJacobi/ThirdKindExistence.lean`), the normalization, the `ℍ` residue theorem and the fibre-sum
+   constancy row are all proved — so what is left is the assembly and the pin's multiplier family. Which of
+   the two routes to take, and in what order, is
+   [deligneSerre/PLAN-AJ-consumers.md](aj/PLAN-consumers.md) §4/§6.1; the reserve's remaining
+   `sorry`s are the general-curve interface (`Uniformization.lean`, 38) and its obligation ledger
+   (`Interface.lean`, 15), not the engine.
 2. **The correspondence identity at divisor level** and the `XH` bridge: the cusp-form ↔ first-kind
    identification at the modular curve, the one item belonging to neither half.
-3. **The third-kind existence from Riemann–Roch** — the algebraic half of the analytic input, which is what
-   makes the normalization theorem's hypothesis satisfiable.
+3. ~~The third-kind existence from Riemann–Roch~~ — **proved**: `exists_isThirdKind`
+   (`AbelJacobi/ThirdKindExistence.lean`, 488 lines, no `sorry`) built on
+   `exists_ordDifferential_ge_neg_one_and_evalAt_eq_of_degree_eq_zero`; with it the normalization
+   theorem's hypothesis is satisfiable, and `Normalization.lean` discharges it.
 4. **Nothing analytic.** The interface, the surface, the calculus, the frame and the normalization are
    proved; further work on them is maintenance, not mathematics. Two proved-but-unused pieces and one
    deferred refactor are recorded in

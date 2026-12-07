@@ -24,6 +24,10 @@ the mouth would be closed by a transport instead.
 
 **(3) the assembly.** `hC0` from (1) and (2). Its statement is `Path`-free; its proof is not, which
 is allowed here and only here.
+**Status: retired 2026-12-07, kept as the record.** Parked when it was written, and now retired with the
+bridge it is built on: `CurveLatticeRow` and the assembly below consume `SegmentCompatible` on a
+differential dictionary, which no live route supplies. Nothing in `FLTForHuman/` imports this module. The
+plan for what the D–S rows actually need is `topics/deligneSerre/PLAN-consumers-clearance.md`.
 -/
 import FLTForHuman.ModularCurve.Period.AbelJacobiMap
 import Reserve.AbelJacobi.Bridge

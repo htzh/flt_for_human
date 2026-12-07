@@ -1,20 +1,32 @@
 # The remainder, top-down — what the D–S port still owes
 
-**Status: rewritten 2026-12-04.** The route is settled and the prunable complex-analytic subject is ported,
-so the earlier version's "two walls" framing is dead. What remains is the demand's own rows, the one open
-column (`XMult`), the definition layer, and the carried items.
+**Status: rewritten 2026-12-04, A–J sections revised 2026-12-07.** The route is settled and the prunable
+complex-analytic subject is ported, so the earlier version's "two walls" framing is dead. What remains is
+the demand's own rows, the one open column (`XMult`), the definition layer, and the carried items.
+
+Since the rewrite, the Abel–Jacobi side moved twice: the `ℍ`-level residue theorem landed
+(`ModularForms/Analytic/{CuspFormResidue,LevelOneResidue,PeriodicVanishing,SlashInvariantResidueSum}.lean`)
+and the modular mouth is landed `sorry`-free modulo Abel's theorem at `X_H` in two directions
+(`ModularCurve/Period/AbelJacobiMap.lean`, W0 of [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md)). That
+does not make the A–J interface rows ported: §8 now carries the measurement, and
+[PLAN-AJ-consumers](../aj/PLAN-consumers.md) is the plan for them.
 
 Companions: [../PORTING-DeligneSerre.md](../PORTING-DeligneSerre.md) §2/§7 (the frontier and the gates),
 [TOPIC-scoping-a-ds-set.md](TOPIC-scoping-a-ds-set.md) (how a set is cut once a gap is opened),
-[TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) (the settled A–J view).
+[TOPIC-abel-jacobi-port-structure.md](../TOPIC-abel-jacobi-port-structure.md) (the settled A–J view),
+[PLAN-AJ-consumers.md](../aj/PLAN-consumers.md) (the consumers of A–J and the state of that dependency).
 
 Every figure is the pin's (`anthropics/fermats-last-theorem@aa2d8b3`) read through `tools/deps` on the
 port's `mathlib v4.34.0` tree. §5 lists what the instruments do **not** see.
 
 ## 0. What is settled, and what it changed here
 
-* **The prunable analytic subject is ported.** `frontier.py`'s `avoided R` reads **0 nodes / 0 lines**, where
-  it read 44 / 30,570 inside the D–S cone. Nothing in the cone is withheld by it any more.
+* **The prunable subject is still the D–S switch, and the 58-row demand is the reading that applies it.**
+  Everything in this note is the `--ds` reading: 58 nodes / 32,895, with `avoided R` = 140 / 74,620. The
+  plain reading is 144 / 70,608, and its `avoided R` reads 0 only because no prune is applied. The prune
+  remains justified where this note always justified it — one step, whose replacing supply is ported — but
+  it cuts the A–J premises of eight A–J-shaped rows that the pruned demand **keeps** (817, 653, 302, 656,
+  322, 130, 95, 57), so the 58 is not a closed plan; §8 prices what closing D–S still owes there.
 * **The route question is settled**, and not as a contest between two developments: the arithmetic clauses
   have algebraic proofs from `Pic⁰` as an abelian variety, the analytic package is needed for the
   presentation statements and for the criterion, and both are now in the tree.
@@ -210,8 +222,16 @@ overlap, and the genus/ord-census ladder is a premise of the assembly row.
 
 So the remaining work is one decision and two shelves:
 
-1. **The unblocked shelf** — 22 rows / 10,358, cut as sets in the usual way. The A–J interface rows that some
-   of them cite are proved; the reserve's remaining rows are the A-side analytic engine, not the interface.
+1. **The unblocked shelf** — 22 rows / 10,358, cut as sets in the usual way. **Its A–J part is not
+   proved.** Eight A–J-shaped rows sit in this shelf's `--ds` demand (817, 653, 302, 656, 322, 130, 95,
+   57; 3,032 lines) and their A–J premises are cut with the pruned subject — `…abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`
+   (313), `…isPrincipal_of_…` (133), the 415-line assembly — so the pruned demand does not discharge them.
+   [PLAN-consumers](../aj/PLAN-consumers.md) prices that interface path from its nine entry doors: **55
+   obligations, 95 nodes / 41,081 lines of closure, 38 / 15,419 premise-complete**, in two disjoint
+   families (25,482 modular, 15,599 `Path`). The `Path` half is the general-curve supply and is droppable
+   for D–S; the modular half is what the retained capstones need. An earlier revision of this section
+   said those interface rows "are proved"; they are not (0 of 55 are held by name), and the reserve's 53
+   `sorry`s are where they are stated.
 2. **The `XMult` study** (§4.1) — before any port of the column.
 3. **The definition layer** (§6) — small, distributed, and on the path of G12's pairing row and G5.
 

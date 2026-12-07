@@ -1,6 +1,12 @@
 # The modular period bridge: why the modular mouth does not need it
 
-**Status: revised architectural assessment.** The general frame and normalization supplier are proved. The
+**Status: revised architectural assessment; the selected route is landed (2026-12-07).** The modular
+mouth is `ModularCurve/Period/AbelJacobiMap.lean` — `sorry`-free, no `Reserve.AbelJacobi.Uniformization`
+in its cone, Abel's theorem at `X_H` in the two directions as hypotheses — so the bridge analysed here
+is not built, not owed by the mouth, and now retired: its modules are kept in `Reserve/AbelJacobi/` with
+their headers saying so, and no live route uses them. Its obligations survive only for an arbitrary curve's
+`Path`-facing consumers, which are priced in [PLAN-AJ-consumers.md](../aj/PLAN-consumers.md) §3.4/§3.5.
+The general frame and normalization supplier are proved. The
 exact-segment work analyzed below is a correct conditional reduction, but it is **not required for the modular
 uniformization consumer**. The pin already supplies a direct modular route whose mouth is formulated entirely in
 terms of places, divisors, cusp forms and `periodLatticeOf`. The selected architecture is therefore to use that

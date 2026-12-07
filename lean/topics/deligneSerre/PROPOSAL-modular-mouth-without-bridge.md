@@ -1,9 +1,19 @@
 # The modular mouth without the bridge: proposal and evidence
 
-**Status: proposal + interface analysis, 2026-12-03.** This note proposes replacing the reserve's `Path`-
-facing bridge (`SegmentCompatible`, `Φ`, `LatticeIdentified`) by the pin's own route to the modular
-mouth, and records the evidence, the cost, and the one construction that survives from the bridge
-side. It refines §0 of [TOPIC-modular-period-bridge.md](TOPIC-modular-period-bridge.md), which reads the
+**Status: proposal + interface analysis, 2026-12-03; closed 2026-12-07.** This note proposes replacing the
+reserve's `Path`-facing bridge (`SegmentCompatible`, `Φ`, `LatticeIdentified`) by the pin's own route to
+the modular mouth, and records the evidence, the cost, and the one construction that survives from the
+bridge side.
+
+**Outcome.** The proposal was taken, and the mouth is landed: `ModularCurve/Period/AbelJacobiMap.lean`
+(`sorry`-free, axioms `[propext, Classical.choice, Quot.sound]`, no `Reserve.AbelJacobi.Uniformization`
+in its cone) proves the assembly of `Pic⁰(X_H) ≅ Dual ⧸ Λ` with Abel's theorem at `X_H` in the two
+directions kept as hypotheses, together with the `ℓ`-Hecke row on divisors. The `Path`-facing bridge is
+not needed by it: it is retired in place (`Reserve/AbelJacobi/Bridge.lean` and its two dependants, kept as
+the record with their headers saying so), and `Reserve/AbelJacobi/Mouth.lean` — the `Path`-free layer this
+note proposed — is superseded by the tree module, its mathematics being contained in it. What the mouth still lacks is the two directions of Abel at `X_H`; the plan
+for those, and for the D–S rows that consume them, is
+[PLAN-AJ-consumers.md](../aj/PLAN-consumers.md). It refines §0 of [TOPIC-modular-period-bridge.md](TOPIC-modular-period-bridge.md), which reads the
 remaining work as a value-level uniformization dictionary at `Γ_H`; the finding here is that the pin
 never needs that dictionary for the mouth, so the obligation is removable rather than closable.
 
@@ -190,7 +200,10 @@ them, and discharge them from those two modules.
 
 ## 5. The proposal
 
-Delete, or demote to a comment, the whole `Path`-facing bridge:
+**Decision 2026-12-07: retire in place, do not delete.** The three modules below and §7 of
+`Uniformization.lean` stay in `Reserve/AbelJacobi/` — they are mathematics that a later consumer of both
+spellings may want — with their headers marked retired, and no live route uses them. The list is what is
+*out*, not what is to be removed:
 
 * `Reserve/AbelJacobi/Bridge.lean` — all of it: the `SegmentCompatible` plumbing,
   `ChosenPathComparison`, `LoopPeriods`, `LatticeIdentified`, `SegmentPathsProjected`,
@@ -295,9 +308,13 @@ wants `Dual(SH) ⧸ ΛH` directly.
 The `Path`-free assembly of §3 was test-closed as a scaffold and then ported, so the central claim of
 this note is no longer an argument about what the pin must be doing: the mouth exists in the tree,
 proved, as `Reserve/AbelJacobi/Mouth.lean` (module `Reserve.AbelJacobi.Mouth`, namespace
-`AbelJacobi.Mouth`, 20 declarations). It is unconsumed for now, and `Uniformization.lean`,
-`Bridge.lean`, `CriterionAtXH.lean` and `Interface.lean` are deliberately untouched — so §5's
-retirement of the bridge remains a separate decision.
+`AbelJacobi.Mouth`, 20 declarations). **Update 2026-12-07.** The mouth is now in the tree as `ModularCurve/Period/AbelJacobiMap.lean`
+(`sorry`-free, axioms clean, no `Path`, no bridge, no `Reserve` import), and it *is* consumed: it is the
+`(U)`-at-`X_H` row of the pin's capstone. §5's retirement decision has been taken the way §5 asked for it,
+except that the modules stay in `Reserve/` marked retired rather than deleted, and `Reserve/AbelJacobi/Mouth.lean`
+is superseded by the tree module (its mathematics is contained in it). What the mouth still assumes is
+exactly `(C₀)` and `(C₁)` at `X_H`; the plan for those and for the D–S rows that need them is
+[PLAN-consumers-clearance](PLAN-consumers-clearance.md).
 
 **Closed, `sorry`-free, from `(C₀)`/`(C₁)` as explicit hypotheses and from nothing else.** The
 module imports `Uniformization` only — no `Bridge`, no `CriterionAtXH`, no `FirstKind`, no
@@ -366,9 +383,13 @@ what §6 already argues.
 
 ## 8. The remaining scope — and a correction to §6
 
-**Scope decided in [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md), 2026-12-06.** What the mouth still
-assumes is exactly `(C₀)` and `(C₁)` at `X_H`; both are closed once at an arbitrary curve, on the B side,
-and transported through the `Γ_H` dictionary. Measured: the B-side criterion is **11 pin rows / 5 717 raw
+**Scope, revised 2026-12-07.** What the mouth still assumes is exactly `(C₀)` and `(C₁)` at `X_H`.
+
+*Superseded:* the 2026-12-06 scope closed them once at an arbitrary curve and transported them through the
+`Γ_H` dictionary. That transport *is* the bridge, and it is out. The two are therefore proved directly in
+the modular vocabulary, from the pin's `ℍ` engine, and the ℍ side of that engine is already in the tree
+(the residue theorem, the third kind, the normalisation, the fibre-sum constancy node). Rows 313 and 133 of
+[PLAN-consumers-clearance](PLAN-consumers-clearance.md) are the work; §6's `Φ` is not needed for it. Measured: the B-side criterion is **11 pin rows / 5 717 raw
 lines** (of which the 677-line normalization is already in the port under the interface's basis-free
 spelling), where the same two rows at `X_H` on A's side are **5 254 + 24 148**. A's engine therefore stays
 deleted (AJ1 §3), and the only new construction is §6's `Φ`.

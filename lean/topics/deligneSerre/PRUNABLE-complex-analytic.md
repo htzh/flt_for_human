@@ -1,6 +1,19 @@
 # The D-S prunable set — the complex-analytic Jacobian / path-integral / Abel–Jacobi / CellDissection subject
 
 **Status (2026-10-14): recorded; do not schedule this subject off a D-S ready shelf.**
+**Update 2026-12-07: the prune is still the D–S switch, and the switch is not free where it matters.**
+Measured on the current tree: the D–S target needs **58 nodes / 32,895** with `--ds` and **144 / 70,608**
+without it; `ds_prunable.removed` is **44 nodes / 30,570** (the `abelJacobi` / `pathIntegral` /
+`CellDissection` / `pathPeriodLattice` names), and `frontier.py --ds` avoids 140 / 74,620 counting the
+nodes only reachable through it. The prune's justification (§3) is one step, the `freeAlgebra_lift`
+supply, and there the replacing row **is** ported
+(`exists_linearEquiv_tensor_regularDifferentials_x1FunctionFieldBar_cuspForm`, 329 pin lines, in the
+tree). What the switch does **not** do is discharge the eight A–J-shaped rows the pruned demand still
+lists — 817, 653, 302, 656, 322, 130, 95 and 57, 3,032 lines — because *their* A–J premises
+(`ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`, `…isPrincipal_of_…`
+and the 415-line assembly) are inside `R_DS` and are cut with it. So the pruned 58 is not a closed plan:
+closing D–S still owes those interface rows, and they are priced in
+[PLAN-consumers.md](../aj/PLAN-consumers.md).
 
 **Why this file exists.** The Deligne–Serre frontier lists this subject on its ready
 shelf because every node of it is in the target's *closure* — but the D-S column does
@@ -74,7 +87,7 @@ independent supplies for the same job:
 Port the transport, drop the second supply, and the whole subject falls away at a
 **13-node rewiring frontier** (the kept nodes whose proofs directly cite it). The
 scout puts it plainly: "that transport is the bottleneck, not RR itself"
-([deligne-serre-weight-one-scout.md](../../studies/deligne-serre-weight-one-scout.md)
+([deligne-serre-weight-one-scout.md](../../../studies/deligne-serre-weight-one-scout.md)
 §4.2). Note the `24 nodes / 56,383 lines` figure in
 [PORTING-RR.md](../PORTING-RR.md) §3 is the *residue* block
 (`residueTheorem | tateAgreement | residueTrace`), which has since been ported — 0
@@ -135,7 +148,7 @@ PY
 ## 6. Pointers
 
 * the subject's plan: [../algebraicCurve/TOPIC-cell-dissection.md](../algebraicCurve/TOPIC-cell-dissection.md)
-* the route/mechanism: [deligne-serre-weight-one-scout.md](../../studies/deligne-serre-weight-one-scout.md) §4.2
+* the route/mechanism: [deligne-serre-weight-one-scout.md](../../../studies/deligne-serre-weight-one-scout.md) §4.2
 * the prune machinery: `tools/deps/prune.py`, `tools/deps/frontier.py` (`--remove`, `--also`, `--scenario`)
 * the D-S frontier, both readings: [PORTING-DeligneSerre.md](../PORTING-DeligneSerre.md) §2
 

@@ -18,6 +18,17 @@ nodes inside the cone: **44 nodes / 30,570 lines** on the tree of this file's wr
 They are reached by the demanded rows of the cone: the tier rows (817, 327, 283, 126, 322,
 95) and, through them, the rest.
 
+**Status 2026-12-07: the pruned subject is ported.** `frontier.py`'s `avoided R` now reads
+**0 nodes / 0 lines** inside the D–S cone, so the pruned set no longer withholds anything and
+this ledger's role is the one its name already had: the *A–J obligations* the demanded rows
+cite, whatever their provenance. Those obligations are not proved — the `stated` dispositions
+below name theorems of the reserve's interface, and 38 of `Uniformization.lean`'s and 15 of
+this module's declarations are statements with `sorry` bodies. The measured state of the
+obligations (45 of them in the nine consuming rows' cones, none held by name, 41,081 lines of
+closure, 15,419 premise-complete) and the plan for porting them are in
+`topics/deligneSerre/PLAN-AJ-consumers.md`; read a `stated` entry below as "the interface
+states this", never as "the port holds this".
+
 ## Dispositions
 
 * `stated` — the obligation's content is a theorem of the reserve's interface; the docstring
@@ -428,8 +439,7 @@ which carries the pin's own 22-row divisor-level tail. The two clauses the pin s
 `ℓ ∤ M`, `U_ℓ` for `ℓ ∣ M`) both hold there; the mouth's row needs only the first.
 
 This corrects the earlier note on this entry: the identification of `heckeDivHBar` with the Hecke
-correspondence is *derived* (the pin's coset computation), not chosen, and no `Bridge.lean`
-theorem is involved — the pin's proof has no `Path`, `FirstKind` or `periodLattice (XH)` in it. -/
+correspondence is *derived* (the pin's coset computation), not chosen, and no `Bridge.lean` theorem is involved — the pin's proof has no `Path`, `FirstKind` or `periodLattice (XH)` in it. -/
 def pin_exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf_disposition :
     Disposition := .stated
 

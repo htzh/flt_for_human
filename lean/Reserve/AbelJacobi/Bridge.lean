@@ -15,6 +15,14 @@ comparison (`ChosenPathComparison`) together with the membership of the loop per
 (`map_periodLattice_le`); the reverse inclusion is the exact projected-segment identity
 `SegmentPathsProjected`, and `latticeIdentified_iff` says that is exactly what remains of the lattice
 clause of row 26.
+
+**Status: retired 2026-12-07, kept as the record.** Nothing in the port, and nothing in
+`FLTForHuman/`, depends on this module. The modular mouth is proved without it
+(`ModularCurve/Period/AbelJacobiMap.lean`), and the D–S rows that consume the modular interface read it
+through `periodLatticeOf` / `periodAlongOf` directly rather than by identifying the two lattices; the plan
+is `topics/deligneSerre/PLAN-consumers-clearance.md`. The mathematics — the dictionary, its segment
+compatibility, and the lattice comparison — is kept because a future consumer of both spellings may want
+the definitions, and a docstring above that presents the bridge as a live step is stale.
 -/
 import Reserve.AbelJacobi.Uniformization
 

@@ -1,8 +1,18 @@
 # The residue theorem for Abel–Jacobi: the routes that failed, and the one that is left
 
-**Status: assessment, 2026-12-07.** W1 of [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md) is the
-forward direction of Abel's theorem at `X_H(M)` — the mouth's `hC0`, equivalently
-`PrincipalPeriodSum`. It was planned as a *written* `ℍ`-side residue theorem ("Route A, ≈180–270 lines
+**Status: assessment, 2026-12-07; resolved by the port of the pin's own route.** W1 of
+[WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md) is the forward direction of Abel's theorem at `X_H(M)`
+— the mouth's `hC0`, equivalently `PrincipalPeriodSum`.
+
+**Resolution.** The negative results below stand, and the route they leave open was taken: the `ℍ`-level
+residue theorem is ported (`ModularForms/Analytic/CuspFormResidue.lean`, `LevelOneResidue.lean`,
+`PeriodicVanishing.lean`, `SlashInvariantResidueSum.lean`, waves HS1–HS3), and the fibre-sum constancy
+row that consumes it — `eventually_abelFibreSumOf_sub_mem_periodLatticeOf` — is ported `sorry`-free with
+its `hvan` discharged rather than assumed ([`logs/aj2-w1-fibre-constancy.md`](../../logs/aj2-w1-fibre-constancy.md)). The single analytic
+hypothesis this note reduced `hC0` to is therefore proved, and what remains of the forward direction is
+the 415-line assembly
+`ModularCurve.abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_card_stabilizer`, every premise of
+which is now in the tree ([PLAN-AJ-consumers.md](../aj/PLAN-consumers.md) wave A1). It was planned as a *written* `ℍ`-side residue theorem ("Route A, ≈180–270 lines
 left, no research risk"). This note records that Route A's **statement is false**, that the two
 alternative routes were measured and are not affordable, and what the probing did produce: four
 modules landed in `FLTForHuman/`, the whole of `hC0` reduced to a single named analytic hypothesis, and

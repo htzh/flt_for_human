@@ -22,6 +22,31 @@ modular side owes no construction (§0.4). Companions:
 [TOPIC-remainder-top-down.md](TOPIC-remainder-top-down.md) (the demand and the two gates). The standard is
 [../refactor.md](../refactor.md).
 
+**Status 2026-12-07: the bridge is out, W1/W2 are partly landed, W6 is restated and W5 is retired.**
+This order remains the reference for *what a row costs and where its proof comes from* (§1, §4) and for the
+rows to delete rather than prove (§3). The state of the rows:
+
+* **Landed.** §2 W1 row 1 (`exists_isThirdKind`, `AbelJacobi/ThirdKindExistence.lean`), the normalization
+  (`Normalization.lean`), the `ℍ`-level residue theorem
+  (`ModularForms/Analytic/{CuspFormResidue,LevelOneResidue,PeriodicVanishing,SlashInvariantResidueSum}.lean`),
+  the fibre-sum constancy node `eventually_abelFibreSumOf_sub_mem_periodLatticeOf`
+  (`ModularCurve/Period/AbelFibreConstancy.lean`), the Hecke divisor row `exists_mapDomain_eq_heckeDivHBar_…`
+  (`ModularCurve/Period/HeckeAbelJacobi.lean`) — which is W7's own input — and **W7's mouth on the modular
+  side**, `ModularCurve/Period/AbelJacobiMap.lean`: `Pic⁰(X_H) ≅ Dual ⧸ Λ` with `(C₀)`/`(C₁)` as
+  hypotheses. Row 33 is therefore done modulo those two inputs.
+* **Retired: W5, W6 as stated, and rows 26–27.** There is no bridge. The differential dictionary, its
+  segment compatibility and the lattice identification are not needed by any live route; the modules
+  (`Reserve/AbelJacobi/Bridge.lean`, `CriterionAtXH.lean`, `CurveCriterion.lean`) and §7 of
+  `Uniformization.lean` are **kept as the record**, with their headers saying they are retired. W6's rows
+  survive but are proved *directly* — they are the pin's `ComplexPlaceDictionaryOf.*` rows, i.e. rows 313
+  and 133 of [PLAN-consumers-clearance](PLAN-consumers-clearance.md) §1 — not transported through `Φ`.
+* **Still owed from this order.** W1 rows 2–5 (the general-curve `(C₀)`, `(C₁)`, `(C₃)`: three of the four
+  rows of [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md) §2.1), W2 (the lattice and `(U)`), W3 (the
+  arithmetic rows 11–21), W4 (the correspondence rows 22–25) and W7 rows 34–37. §4's projection stands for
+  those waves and loses W5's ≈550 measured plus its one unknown.
+* **§3's deletions stand**, and they are why the modular consumers are served by the pin's `ℍ`-engine rows:
+  the interface's A-route rows at `X_H` are not the port's route.
+
 ## 0. The architecture in five lines
 
 1. The hypothesis is one datum, `IsFunctionField ℂ F`; the surface, its charts, the order dictionary and
