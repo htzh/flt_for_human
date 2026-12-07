@@ -69,7 +69,12 @@ imports of the `Period*`, `Parabolic*` and `ComplexPlaceDictionary*` modules are
 ported inputs.
 -/
 
+import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
+import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
+import FLTForHuman.AlgebraicCurve.AbelJacobi.JacobiInversion
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeFinite
 import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
+import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Normalization
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
@@ -140,17 +145,17 @@ variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
 /-- The Abel–Jacobi map modulo the period lattice. It is well defined on divisor classes
 by `(C₀)`, injective by `(C₁)` and surjective by `(C₃)`. -/
-def abelJacobiClass (P₀ : Place ℂ F) :
+abbrev abelJacobiClass (P₀ : Place ℂ F) :
     Divisor ℂ F →+ (Module.Dual ℂ (FirstKind F) ⧸ periodLattice F) :=
-  (Submodule.mkQ (periodLattice F)).toAddMonoidHom.comp (abelJacobi P₀)
+  AlgebraicCurve.abelJacobiClass P₀
 
 /-- The divisor of a nonzero function, as a divisor of degree zero. The values are
 determined (`v.ord f`), so the choice is immaterial. -/
-def divisorOf (f : F) (hf : f ≠ 0) : Divisor ℂ F :=
-  (HasPrincipalDivisors.exists_divisor f hf).choose
+abbrev divisorOf (f : F) (hf : f ≠ 0) : Divisor ℂ F :=
+  AlgebraicCurve.divisorOf f hf
 
 theorem divisorOf_apply (f : F) (hf : f ≠ 0) (v : Place ℂ F) : divisorOf f hf v = v.ord f :=
-  (HasPrincipalDivisors.exists_divisor f hf).choose_spec.1 v
+  AlgebraicCurve.divisorOf_apply f hf v
 
 /-! ## 2. The interface
 
@@ -161,33 +166,39 @@ directions, the lattice, and surjectivity. -/
 value: the logarithmic derivative of `f` is a third-kind form whose periods are
 multiples of `2πi`. -/
 theorem abelJacobi_divisorOf_mem_periodLattice (P₀ : Place ℂ F) (f : F) (hf : f ≠ 0) :
-    abelJacobi P₀ (divisorOf f hf) ∈ periodLattice F := sorry
+    abelJacobi P₀ (divisorOf f hf) ∈ periodLattice F :=
+  AlgebraicCurve.abelJacobi_divisorOf_mem_periodLattice P₀ f hf
 
 /-- **(C₁) Converse Abel.** A degree-zero divisor whose Abel–Jacobi value is a period is
 principal. Both developments prove this by exponentiating a third-kind form; §4 is the
 surface engine, §6 the `ℍ` engine. -/
 theorem isPrincipal_of_mem_periodLattice (P₀ : Place ℂ F) (D : Divisor ℂ F)
     (hD : Divisor.degree D = 0) (h : abelJacobi P₀ D ∈ periodLattice F) :
-    D.IsPrincipal := sorry
+    D.IsPrincipal :=
+  AlgebraicCurve.isPrincipal_of_mem_periodLattice P₀ D hD h
 
 /-- **(C₃) Surjectivity.** Every functional on the first-kind differentials is the
 Abel–Jacobi value of a degree-zero divisor, modulo the lattice. The proof uses local inversion
 at a frame and the additive-subgroup-with-interior argument (`math/032` §4.4). -/
 theorem exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice (P₀ : Place ℂ F)
     (u : Module.Dual ℂ (FirstKind F)) :
-    ∃ D : Divisor ℂ F, Divisor.degree D = 0 ∧ abelJacobi P₀ D - u ∈ periodLattice F := sorry
+    ∃ D : Divisor ℂ F, Divisor.degree D = 0 ∧ abelJacobi P₀ D - u ∈ periodLattice F :=
+  AlgebraicCurve.exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice P₀ u
 
 /-- **The criterion, on divisor classes**: the kernel of the Abel–Jacobi map on `Pic⁰` is
 trivial, i.e. the map is injective. With **(C₀)** this is `(C₁)`. -/
 theorem abelJacobiClass_eq_zero_iff (P₀ : Place ℂ F) (D : Divisor.degZero (K := ℂ) (F := F)) :
-    abelJacobiClass P₀ D = 0 ↔ Divisor.IsPrincipal (D : Divisor ℂ F) := sorry
+    abelJacobiClass P₀ D = 0 ↔ Divisor.IsPrincipal (D : Divisor ℂ F) :=
+  AlgebraicCurve.abelJacobiClass_eq_zero_iff P₀ D
 
 /-- **(C₂) The lattice is free of finite rank.** -/
-theorem periodLattice_free : Module.Free ℤ (periodLattice F) := sorry
+theorem periodLattice_free : Module.Free ℤ (periodLattice F) :=
+  AlgebraicCurve.periodLattice_free
 
 /-- **(C₂) It is finitely generated.** Kept separate from the rank equation: the latter is
 not by itself a finite-generation assumption for a lattice-algebra consumer. -/
-theorem periodLattice_finite : Module.Finite ℤ (periodLattice F) := sorry
+theorem periodLattice_finite : Module.Finite ℤ (periodLattice F) :=
+  AlgebraicCurve.periodLattice_finite
 
 /-- **(C₂) Its rank is `2g`.** -/
 theorem periodLattice_finrank :
@@ -203,7 +214,8 @@ theorem periodLattice_realSpan :
 
 /-- **(U) The uniformization.** `V*/Λ` is the Jacobian. -/
 theorem nonempty_pic0_equiv_quotient_periodLattice :
-    Nonempty (Pic0 ℂ F ≃+ (Module.Dual ℂ (FirstKind F) ⧸ periodLattice F)) := sorry
+    Nonempty (Pic0 ℂ F ≃+ (Module.Dual ℂ (FirstKind F) ⧸ periodLattice F)) :=
+  AlgebraicCurve.nonempty_pic0_equiv_quotient_periodLattice
 
 /-! ## 3. The arithmetic consequences of the interface
 

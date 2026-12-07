@@ -1,6 +1,6 @@
 # WORKORDER AJ2 — the criterion on the B side, and the mouth at `X_H`
 
-**Status: plan, revised 2026-12-07.** This states the path from here to a `sorry`-free
+**Status: plan, revised 2026-12-07; §2's rows delivered the same day (see §2.1).** This states the path from here to a `sorry`-free
 [`Mouth.lean`](../../Reserve/AbelJacobi/Mouth.lean) and prices it in **new port lines**, the unit of
 [AJ1](WORKORDER-AJ1-uniformization-closeout.md) §4. The B side is the port's Abel–Jacobi interface —
 the six statements of [math/032](../../../math/032-abel-jacobi-interface.md) §1 in the one vocabulary
@@ -64,10 +64,10 @@ statements in no cone). §6 removes the mouth's 37 by giving its three abbreviat
 
 | row | statement (port vocabulary) | proof | state |
 |---|---|---|---|
-| `(C₀)` forward Abel | `f ∈ F^×` ⟹ `AJ (div f) ∈ Λ` (`abelJacobi_divisorOf_mem_periodLattice`) | the curve-level residue theorem plus the `AJ`/`periodLattice` bridge | **residue input proved** (place-level residue sum, §3.6); the bridge is the dictionary, §3.4 |
-| `(C₁)` converse Abel | `AJ D ∈ Λ`, `deg D = 0` ⟹ `D` principal (`isPrincipal_of_mem_periodLattice`) | third kind **proved**, normalise **proved**, exponentiate **owed** | the wall, §2.3 |
-| `(C₃)` Jacobi inversion | every functional is `AJ D` with `deg D = 0`, mod `Λ` (`exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`) | **transcribe the pin's 871** (`exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice`, 5/5 premises ported), then the basis adapter — or the frame-and-interior argument rewritten in the dual | **A ≈696 + ≈30** |
-| `(U)` | `Pic⁰ ≅ Dual ⧸ Λ` (`nonempty_pic0_equiv_quotient_periodLattice`) | the assembly over the ported frame and rank — the pin's own 159-line assembly at the coordinate spelling, read through the adapters | **C ≈127** |
+| `(C₀)` forward Abel | `f ∈ F^×` ⟹ `AJ (div f) ∈ Λ` (`abelJacobi_divisorOf_mem_periodLattice`) | the pin's fibre-sum route (`1115` ← `599`, `323`, `156`) transcribed | **delivered** in `AbelJacobi/ForwardAbel.lean` (+ `FibreSumConstancy`, `CircleIntegralOrderNat`) |
+| `(C₁)` converse Abel | `AJ D ∈ Λ`, `deg D = 0` ⟹ `D` principal (`isPrincipal_of_mem_periodLattice`) | third kind + normalisation (both already in the tree) + the exponentiation chain `82` ← `1129` ← `553`, `771` ← `376` ← `175` | **delivered** in `AbelJacobi/ConverseAbel.lean` (+ `Exponentiation`, `Place/MeroAlgebraic`, `MeromorphicConstancy`); the coordinate `193` is at the port's bundle, §2.3 |
+| `(C₃)` Jacobi inversion | every functional is `AJ D` with `deg D = 0`, mod `Λ` (`exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`) | transcribed the pin's 871, then the basis adapter | **delivered** in `AbelJacobi/JacobiInversion.lean` |
+| `(U)` | `Pic⁰ ≅ Dual ⧸ Λ` (`nonempty_pic0_equiv_quotient_periodLattice`) | the assembly over the criterion's three rows, built directly (not through the pin's 159) | **delivered** in `AbelJacobi/Uniformization.lean`, with `abelJacobiClass` and its kernel row |
 
 The rows are the pin's rows in the other spelling, not a second mathematics: `abelJacobiDiv_apply_basis`
 (`FrameExistence`) and `map_coordinates_periodLattice` (`PeriodLatticeReal`) move a statement between the
@@ -91,7 +91,7 @@ consumers
 (`AlgebraicCurve.Pic0.*`). The two sets are independent, which is why
 [PLAN-consumers-clearance](PLAN-consumers-clearance.md) dispatches them as separate waves.
 
-**2.3 Converse Abel: two steps are already proved.** `(C₁)` is three steps — a third-kind form, its
+**2.3 Converse Abel: two steps are already proved; the third landed 2026-12-07.** `(C₁)` is three steps — a third-kind form, its
 normalisation by the lattice, its exponentiation — and the first two are in the tree:
 
 * **third kind**: `exists_isThirdKind` — four lines, in the reserve
@@ -111,14 +111,23 @@ multiples of `2πi`, produce a function with the given divisor. Its blueprint is
 assembly and the headline (`isPrincipal_of_forall_pathIntegral_eq_two_pi_I_mul`, 82). The chain is
 transcribable: none of the three reaches A's route, and **every** premise of the 1,129-line row is in
 the tree except `isPrimitiveAlong_comp_extChartAt_of_hasDerivAt_readDifferential` (553), so the chain
-is `A`: 82 + 1,129 + 553 + 771 + 376 + 175 = 3,086 raw lines, ≈2,470 port lines, with three of the six
-rows unhomed (553, and the Riemann–Roch pair 376 ←
-`Manifold.exists_forall_eventuallyEq_const_of_meromorphicOrderAt_nonneg` 175). The circle-integral leaf
+is `A`: 82 + 1,129 + 553 + 771 + 376 + 175 = 3,086 raw lines, ≈2,470 port lines — **all six transcribed
+2026-12-07** (`Exponentiation`, `PrimitiveChartRule`, `Place/MeroAlgebraic`, `MeromorphicConstancy`,
+`ConverseAbel`). The circle-integral leaf
 `Complex.circleIntegral_mul_deriv_div_sub_eq_sum_analyticOrderNatAt` (156) is **not** on this chain: it
 is a leaf of `1115` (row 6) and of `1340` (the correspondence). That chain is the
 order's other wall; `Analysis/Complex/LogBranchAndPrimitiveRoot.lean` is already ported and is what
-should bring it in under the blueprint's size. The reserve's own statement of the wall is
-`isPrincipal_of_isThirdKind_period`, still `sorry`.
+should bring it in under the blueprint's size. The reserve's own statement of the wall is `isPrincipal_of_isThirdKind_period`; the criterion's `(C₁)`
+is delivered through `82` instead (§2.1), so that row stays a reserve row with no consumer.
+
+**2.3a The bundle the pin states `193` at.** The pin's `193` takes the abstract instance bundle
+(`[TopologicalSpace (Place ℂ F)] [ChartedSpace …] [IsManifold …] …`), where the uniform vocabulary is not
+even expressible and the only normalization available at that bundle is the pin's `677` (recorded as
+`.stated` in `Interface.lean:184`). The tree's normalization bakes in the surface's
+`@instTopologicalSpace`, so at a free topology it produces `hper` at the wrong `Path` instance (both
+mismatches reproduced). The port therefore keeps the pin-bundle rows whose cone is ported there (`82`,
+`871`, `1129`, `771`) and states `193` at the port's bundle; a pin-bundle `193` would need `677`
+transcribed, which no consumer needs.
 
 **2.4 Jacobi inversion and the uniformization.** `(C₃)` is the same shape as the surjectivity step of
 the mouth, which the port already proves: a period map is a local homeomorphism at a frame, its image

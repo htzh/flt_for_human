@@ -201,6 +201,18 @@ marginal cost is the assembly itself, ≈127 lines, plus the 33-line complex ins
 needs from it is the *lower* bound (`AJ` is onto the `p`-torsion of the torus), which is `(C₃)`'s
 content — so `(C₃)` is needed for 327/283 through the count even if 126 were rerouted.
 
+**Measured for the cheapest consumer.** 126 was closed in scratch (65 lines, untracked, not part of the
+port) over exactly `(C₁)` and `(C₃)` and divisor algebra: one headline at the pin's statement with its
+`spec-pin:` wires, the main line six `have`s, `#print axioms` `[propext, Classical.choice, Quot.sound,
+sorryAx]` with the `sorryAx` only from the two uniform rows. Nothing the consumer needs was inexpressible
+in the uniform vocabulary — the pin's own proof's chart reading (`hF`), its basis `b`, its `finrank`
+argument and its `Nonempty (Place ℂ F)` case split all disappear. So the residual for 126 is
+[WORKORDER-AJ1](WORKORDER-AJ1-uniformization-closeout.md)'s rows 1 and 6 (`(C₃)` and `(C₁)`), not 126's
+node — and it cannot be homed before they land in the tree, because `lean/lakefile.lean` keeps the
+dependency one-way: `Reserve` may import `FLTForHuman`, and `FLTForHuman` must never import `Reserve`
+(the tree has zero such imports). The reserve's interface rows are therefore a *statement* register, not
+something a tree consumer can cite; each of them has to land in the tree before its consumers do.
+
 **95 does not need the count.** Its pin proof uses the complex count
 (`natCard_torsion_prime_eq_pow_genus_complex`, 61) for exactly one thing — `Nat.card ≠ 0` — and then
 `Nat.finite_of_card_ne_zero`. The route is: descent to `K₀`, extension to `ℂ`, the two ported
@@ -281,6 +293,46 @@ then `(C₀)` 245 ← 1115 (or the log-derivative route), then `(U)`: 106 ← 26
 95 forks off before `(U)`: with §3.4's substitution it needs `(C₀)`, `(C₁)` and `periodLattice_finite`
 only, and closes while the count is still in progress. So the count's chain — `159`/`33`, `109`, `61`,
 `45`, `130`, `113` — is a branch for `327`/`283` alone, not a gate on `95` or on `126`/`322`.
+
+## 4a. Delivered (2026-12-07): the criterion, the lattice and `(U)`
+
+The six rows of the `C*` order are in the tree, `sorry`-free, axiom-clean
+(`[propext, Classical.choice, Quot.sound]` on every one), each in its own descriptive module with the
+reserve's statement:
+
+| row | tree home | what it holds |
+|---|---|---|
+| `(C₃)` | `AbelJacobi/JacobiInversion.lean` | pin `871` verbatim, wired, + the basis-free row (own) |
+| `(C₀)` | `AbelJacobi/ForwardAbel.lean` | pin `245` verbatim, wired, + the basis-free row (own) |
+| `(C₁)` | `AbelJacobi/ConverseAbel.lean` | pin `82` verbatim, wired; the coordinate `193` at the port's bundle (own); the basis-free row (own) |
+| `(U)` | `AbelJacobi/Uniformization.lean` | `abelJacobiClass`, `abelJacobiClass_eq_zero_iff`, `Nonempty (Pic0 ≃+ Dual ⧸ Λ)` |
+| `(C₂)` | `AbelJacobi/PeriodLatticeFinite.lean` | `Module.Finite` and `Module.Free` of the lattice, off the frame |
+
+The converse-Abel chain below `193` is in the tree too: `553` (`AbelJacobi/PrimitiveChartRule.lean`),
+`1129` (`AbelJacobi/Exponentiation.lean`), `771` (`Place/MeroAlgebraic.lean`),
+`175`/`376` (`Analysis/Complex/MeromorphicConstancy.lean`), and on the `(C₀)` side `156`
+(`Analysis/Complex/CircleIntegralOrderNat.lean`), `599`/`323`/`1115` (`AbelJacobi/FibreSumConstancy.lean`),
+`245` (`ForwardAbel`). Third-kind existence and the normalization were already there. The reserve shrank
+in the same touch: seven rows are now one-line aliases of the tree homes
+(`Uniformization.lean`, 38 `sorry`s → 31), so `AbelJacobi.abelJacobi_divisorOf_mem_periodLattice`,
+`…isPrincipal_of_mem_periodLattice`, `…exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`,
+`…abelJacobiClass_eq_zero_iff`, `…periodLattice_finite`, `…periodLattice_free` and
+`…nonempty_pic0_equiv_quotient_periodLattice` are proved.
+
+**What this opens.** `126`'s whole bottom (`(C₁)`, `(C₃)`) is now in the tree, so its row can be homed;
+`95`'s cheap route is unblocked (`(C₀)`, `(C₁)`, `periodLattice_finite`); and `322` gained `599`, with
+`509`/`605`/`1340` (the correspondence proper) still owed.
+
+**A bundle-level fact the delivery exposed.** The pin states its rows at *two* levels: the abstract
+instance bundle (`[TopologicalSpace (Place ℂ F)] [ChartedSpace …] [IsManifold …] …`) and, in the
+interface, `IsFunctionField ℂ F`. A pin row at the abstract bundle is transcribable only when its whole
+cone is ported there — true for `871`, `82`, `1129`, `771`; false for `193`, whose proof needs the pin's
+`677`, and the only port home for that row is the *uniform* normalization, whose type bakes in the
+surface's `@instTopologicalSpace` and so cannot be applied at a free topology variable. The reserve
+records the same fact (`Interface.lean:184`, `pin_exists_regular_pathIntegral_sub_eq`, `.stated`). So
+`193` is delivered at the port's bundle and the pin-bundle `193`/`677` pair is not on the route. This
+does not touch the D–S consumers: `126`, `95` and `322` state themselves at `hfg` + `[IsCurveOver]` +
+`[IsAlgClosed] [CharZero]`, with no abstract bundle.
 
 ## 5. Reproduce
 

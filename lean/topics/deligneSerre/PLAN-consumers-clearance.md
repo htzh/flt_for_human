@@ -184,6 +184,15 @@ order's real wall: `82` ← `1129` ← `553`, and `771` ← `376` ← `175` — 
 pin proof is three calls). `871` is an `A` row of 871 lines: 5/5 premises, but a full proof body.
 `322`: `323` ← `605` ← `1340`, `509`, `599` — `(C₁)` only, so this runs beside everything else.
 
+`126` itself is already written, in scratch (65 lines, untracked), over `(C₁)` and `(C₃)` alone — the
+pin's statement with its `spec-pin:` wires, six `have`s
+([TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §3.4), and the architecture of this section — consumer
+at the pin's statement, everything below it in the uniform vocabulary — is confirmed on the cheapest node.
+**Both rows are now in the tree**, so 126 can be homed: `(C₁)` is `AbelJacobi/ConverseAbel.lean`, `(C₃)`
+is `AbelJacobi/JacobiInversion.lean`. `95`'s bottom is likewise complete (`ForwardAbel`, `ConverseAbel`,
+`PeriodLatticeFinite`), and `322` has gained `599` (`AbelJacobi/FibreSumConstancy.lean`) with
+`509`/`605`/`1340` still owed.
+
 `95` **does not need the count** and should not be routed through it. Its pin proof uses the complex
 count for exactly one thing, `Nat.card ≠ 0`, and then `Nat.finite_of_card_ne_zero`; a *finiteness*
 statement at `ℂ` does the same job, and that is the cheap one: `AJ` descends to `Pic⁰` by `(C₀)`, is
@@ -215,9 +224,10 @@ algebra `109` and `61` ← `33`, `45`, `113`. So side B's critical path is `(C�
   counted by a frontier read. The premise fractions of §3 are the *pin spelling's*; the port spelling is
   the register in `Reserve/AbelJacobi/Uniformization.lean` (38 rows) plus those six modules. Read them
   together; [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §1 has the measurement.
-* **The reserve's `sorry`s are the register, not a backlog**: 38 in `Uniformization.lean` and 15 in
-  `Interface.lean`, all statements of intent, none in any cone — with two exceptions that are proved,
-  not placeholders (`exists_isThirdKind`, `exists_regular_sub_period_mem_two_pi_I_mul`, §0.3).
+* **The reserve's `sorry`s are the register, not a backlog**: 31 in `Uniformization.lean` (38 before the
+  criterion landed: seven rows are now one-line aliases of their tree homes, §0.3 and
+  [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md) §4a) and 15 in `Interface.lean`, all statements of
+  intent, none in any cone.
 
 ## 6. Reproducing §2–§3
 
