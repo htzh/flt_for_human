@@ -8351,3 +8351,105 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   `mul_comm (slashAt g σ ↑τ) (conj (slashAt k σ ↑τ))` followed by `rfl` — `ring` does not close it
   because `starRingEnd ℂ` is not a ring-hom atom it can reorder.
 - **seen**: 2026-12-08, WO-DPAIR (landed).
+
+## FR-0404 [tooling] — the coarse definition-gate read over-counts by an order of magnitude
+
+- **where**: scoping a set (`TOPIC-remainder-top-down.md` §9.2), the `Definitions/` gate of each row.
+- **symptom**: checking every declaration of every `Def_*` module a row's `S_` file imports, against the
+  port's last-name index, reports **23 absent** declarations for
+  `S_AlgebraicCurve_Pic0_exists_antisymmWeilPairing` — which reads as "this row cannot be stated".
+- **cause**: the pin's `Definitions/` modules are a *packaging* surface, and the `S_` file uses only a
+  handful of their declarations. The §9.2 gate is "the identifiers the `S_` file **uses** that are
+  declared in a `Def_*` file and have no port declaration"; the coarse read takes the module, not the
+  use. Restricted to uses, the same row is absent of **one** declaration (`pair_pow_eq_one`).
+- **fix**: `lean/tmp/ds1/gate.py` (`python3 lean/tmp/ds1/gate.py <S_ file> <Def_ files…>`) — it reads
+  the pin's statement corpus, keeps the `Def_` declarations whose last name occurs in the `S_` text, and
+  reports those with no port declaration (public or private). Coarse version kept as
+  `gate_coarse.py` for a packaging question, never for a gate. Re-run per row before pricing a set.
+- **seen**: 2026-12-08, SET-DS1 scoping (`build/set_ds1_advise.json`).
+
+## FR-0405 [tooling] — `port_advise`'s `drags` section reads `0 helpers` for every target file
+
+- **where**: `python3 port_advise.py --nodes … --with-defs --json …`, section 4 (`drags`).
+- **symptom**: all 20 target files of the set report `public surface N declarations; same-file closure
+  adds 0 helpers (≈0 lines); 0 already in the port, 0 shared, 0 new`, including files whose pin proofs
+  obviously carry a private prelude (the 767-row `S_` file has ~40 same-file engine declarations).
+- **cause**: not diagnosed; the section is populated from the target files' own declarations and the
+  closure lookup finds nothing when the file is read out of the pin corpus rather than from disk.
+- **fix**: do not price private preludes from `drags`; read the pin `S_` file's declaration list
+  (`python3 lean/spec/statement_db.py file <pin path>` or the `tmp/flt-statements/statements.tsv` rows)
+  and its sections. The `substitutions` and the budget sections are unaffected.
+- **seen**: 2026-12-08, SET-DS1 scoping.
+
+## FR-0406 [tooling] — three tool invocations that fail on the obvious spelling
+
+- **where**: the gates of a work order.
+- **symptom**: `scaffold_audit.py --help` → `FileNotFoundError: '--help'` (it takes a path positionally
+  and has no argument parser); `dedup.py --within <file path>` → `no module matches [...]`; `move_dead.py
+  --dry-run --source <module>` → `error: --source and --target are required`.
+- **cause**: the tools' CLIs differ: `scaffold_audit` is positional-only; `dedup --within` matches a
+  *module path fragment* (`Pic0/WeilPairingAxioms`), not a file path; `move_dead` needs a `--target`
+  even in dry-run.
+- **fix**: the working spellings are
+  `python3 tools/deps/scaffold_audit.py lean/FLTForHuman/<Module>.lean`,
+  `cd tools/deps && python3 dedup.py --within <Area>/<Module>`, and
+  `python3 move_dead.py --dry-run --source ../../lean/FLTForHuman/<Area>/<Module>.lean --target ../../lean/Reserve/<Area>/<Module>Dead.lean`.
+  Work orders should carry these exact commands (SET-DS1's do).
+- **seen**: 2026-12-08, SET-DS1 dispatch.
+
+## FR-0407 [build] — a `lake build` killed by `timeout` deletes `.olean` targets in the shared cone, and the next read blames the source
+
+- **where**: any parallel set whose orders build modules over overlapping cones (SET-DS1: four orders,
+  four agents, one tree).
+- **symptom**: `lake env lean <module>` dies at import time with `object file … /.olean does not exist`
+  for a *changing* set of modules (20 on the union of the four cones: `RiemannRoch.Assembly`,
+  `Tate.Prelude`, `CellDissection.Combinatorics`, `RadialRegion.Engine.*`, `Genus.DegreeIdentity`,
+  `X1/FunctionField`, `Elliptic.TateModule`, `Frobenius.Defs`, …), while `lake/lean` processes are gone
+  and `lake build <the-missing-module>` exits 0 with no output ("up to date"). `.olean.hash`/`.trace`
+  are present next to the missing `.olean`.
+- **cause**: when a module in a build's cascade needs re-elaboration and the command is killed at
+  `timeout`, Lake removes the unfinished target's `.olean` but leaves the `.hash`/`.trace` bookkeeping,
+  so the next `lake build` considers the target built. Four agents building overlapping cascades at
+  once is what puts a re-elaboration in the killed window in the first place (the playbook's "two
+  agents on one tree contend rather than parallelize", §3.5 rule 4, seen from the other side).
+- **fix**: inventory first, then rebuild **one module per command**, in dependency order, each under
+  `timeout 110 flock /tmp/flt.lock lake build <module>`:
+  `lean/tmp/ds1/missing_oleans.py <target modules…>` walks the import closure and prints the missing
+  oleans in post-order (dependencies first). 20 modules took 19 commands and ~4 minutes of build, none
+  over 46 s. Tell every agent in the wave to hold `lake` until the inventory is down to the wave's own
+  new modules. Prevention: one building agent per cone at a time, or accept the contention and expect
+  this recovery.
+- **seen**: 2026-12-08, SET-DS1 (`lean/tmp/ds1/missing_oleans.py`, `build_*.log`).
+
+## FR-0408 [build] — cap Lean's own threads (`LEAN_NUM_THREADS=4`) on this box, and never let several agents compile at once
+
+- **where**: any `lake build` / `lake env lean` on a heavy cone in this sandbox.
+- **symptom**: builds of a ~50–500-module cascade thrash: no single module is slow (each is 5–40 s once its
+  deps exist), but the box spends its time in memory pressure and the commands reach `timeout` with little
+  progress, which then deletes the in-flight targets (FR-0407) and makes the next build worse.
+- **cause**: Lean's default is one thread per core and the machine is shared; with four agents compiling
+  concurrently the process count multiplies the thread count and the working set.
+- **fix**: set `LEAN_NUM_THREADS=4` on the command that owns the build, and make it the **only** build
+  running (tell every agent in the wave to run no lake command meanwhile). One `lake build <all targets of
+  the wave>` with that cap repaired 5,328 jobs in one command; 20 individual repairs before it had kept
+  re-breaking the tree. Corollary for the workflow: **the manager runs every module build**; agents run
+  only `lake env lean` (read-only, no olean writes) for their edit loop.
+- **seen**: 2026-12-08, SET-DS1 (`lean/tmp/ds1/repair_build.log`).
+
+## FR-0409 [instance] [lean] — `rw [map_zero]` at `DivisorialWeilPairingData.toHom 0` is kernel-ill-typed (instance mismatch on the `Pic0` quotient)
+
+- **where**: SET-DS1 row 656, `Pic0/WeilPairingAxioms.lean`, `eq_zero_of_forall_pair_eq_one`
+  (`e.toHom x = e.toHom 0` followed by a pointwise `e.pair x y = e.pair 0 y`).
+- **symptom**: `rw [map_zero]` fails with a kernel error, not a tactic error — Lean reports that the
+  rewrite motive is ill-typed: an `AddSubmonoidClass (AddSubgroup (Pic0 K F)) (Pic0 K F)` instance is
+  picked where `(Divisor.principal ….addSubgroupOf Divisor.degZero).Normal` is expected.
+- **cause**: `Pic0` is a quotient by `(principal).addSubgroupOf degZero`; the `rw` motive abstracts the
+  occurrence of `0` and, while rebuilding it, instance inference for the quotient's `AddCommGroup`
+  picks the `AddSubmonoidClass` path, which is defeq-equal data but not the same instance term. Pre-existing
+  in the port (nothing to do with this row) and reachable only through this motive shape.
+- **fix**: compare the two characters pointwise instead of rewriting the zero: prove
+  `e.pair x y = e.pair 0 y` for all `y` (`pair_zero_left`/`pair_zero_right`) and conclude with
+  `AddChar.ext` on `e.toHom x` and `e.toHom 0`. General rule: do not `rw` a group-law lemma at a
+  `Pic0`-quotient goal; state the pointwise equality and use extensionality for the character.
+- **seen**: 2026-12-08, WO-A (SET-DS1), landed with the workaround; worth a row in
+  [../instance-friction.md](../instance-friction.md) if it recurs.

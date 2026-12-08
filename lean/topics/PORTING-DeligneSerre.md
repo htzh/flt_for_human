@@ -924,6 +924,14 @@ most of those nodes are self-contained against mathlib and show cost 1 in `front
 **converse cone** (`exists_weightOne_cuspForm_tameConductor_of_qCoeff_eq_trace`) is a separate
 subject and a separate effort.
 
+**2026-12-08: the D–S ready shelf is one row.** [deligneSerre/SET-DS1](deligneSerre/SET-DS1.md)
+landed the last five ungated rows of the `--ds` reading (656, 767, 441, 182, 254; four modules, all
+`sorry`-free) and the shelf re-read is
+`ModularCurve.exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH` (926), made ready by the
+Weil-pairing row; the demand reads 46 rows / 29,045 and has no `AlgebraicCurve` row left, the withheld
+block is `817`, and the leaves block is the two `TateCurve`/`XMult` rows. The figures below are the
+earlier (default-reading) measurement and are kept as the record.
+
 **The ready shelf** of §2 read 85 candidates on 2026-10-19 (67 when this note was last
 refreshed), of which 13 are `ModularCurve` and the column's own. The
 step-6 re-read after WORKORDER-F1 put the two `tateCurve_…_nonToricPoint_…` rows (1,343 each) and

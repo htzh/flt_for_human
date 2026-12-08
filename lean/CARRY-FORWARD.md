@@ -2241,3 +2241,30 @@ Two things are carried forward rather than done:
   module's *header* still says it carries the symbol section (it was written when the section was
   empty); the header is one line of prose and the correction is deferred only because editing that file
   rebuilds the whole `CompletedRayL` cone — do it when the cone is next rebuilt for another reason.
+
+### `Def_ModularCurve_QExpCoeffSemilinearAut` — the coefficient-semilinear action, no port home (SET-DS1)
+
+`Definitions/Def_ModularCurve_QExpCoeffSemilinearAut.lean` (271 lines, **35 public declarations**, none
+of them ported as a block): `coeffMap_intSeriesC`, `coeffMap_mem_intFormRatiosC_of_mem`,
+`coeffMap_mem_qExpFunctionFieldC_of_mem`, `coeffMap_mem_qExpFunctionFieldC`, `qExpCoeffRingAut` (+3),
+`qExpCoeffSemilinearAut` (+5), `qExpCoeffSemilinearAutHom` (+2), `eq_qExpCoeffSemilinearAut_smul_of_coeff_eq`,
+`baseAut_eq_of_coeff_eq`, `eq_qExpCoeffSemilinearAut_of_coeff_eq`, `qExpArithFrobC` (+5),
+`eq_qExpArithFrobC_smul_of_coeff_eq`, `eq_qExpArithFrobC_of_coeff_eq`, `x1ArithFrobC` (+4),
+`x1x0ArithFrobC` (+4). It is the coefficientwise Galois action on the `q`-expansion function fields
+(`qExpCoeffRingAut`, `qExpCoeffSemilinearAut`) and its arithmetic-Frobenius instances
+(`qExpArithFrobC`, `x1ArithFrobC`, `x1x0ArithFrobC`), which the pin's `S_` files re-declare locally
+under their own names (`coeffRingAut`, `coeffSemilinearAut`, `arithFrob`).
+
+Two of its rows are already in the port, `private`, with the pin's statements:
+`coeffMap_intSeriesC` (`ModularCurve/Defs/QExpValuationReduction.lean:253`) and
+`coeffMap_mem_qExpFunctionFieldC` (`ModularCurve/Frobenius/QExpModL.lean:63`, named
+`coeffMap_mem` there — the statement is the pin's). Both modules are legacy `PORT_FILES` tier 1, so
+promoting in place is a migration of that module, not a one-line edit.
+
+SET-DS1's row 441/182 (`ModularCurve/Reduction/JHGalois.lean`) therefore transcribes the pin's `S_`
+copies at the pin's names (`FL`, `coeffMap_intSeriesC`, `coeffMap_mem_qExpFunctionFieldC`), which is
+the pin's own duplication. **Price to revive:** write the 35 declarations in one wired module
+(`ModularCurve/Defs/QExpCoeffSemilinearAut.lean`, `spec-pin:` the `Def_` file), cite it from row
+441/182, and retire the two `private` copies and the transcribed S_ copies; ≈271 pin lines, the
+general statements are strictly stronger than the S_ specialisations, and `dedup.py` will flag the
+three-way copies until then.

@@ -215,6 +215,15 @@ graph premise, is some public declaration of that premise reachable from the hom
 and 80 premise edges it reads `problems 0`, and it found D's cycle by construction (the row had to be
 re-homed mid-order). Run it after the first landing of any set with insertions.
 
+**Run the homes check as a script on the *scaffold*, before dispatch.** SET-DS1 wrote its four
+scaffolds, then ran `lean/tmp/ds1/homes_audit.py` (the §4 rule over the port's own import graph: for
+every row, every graph premise, is a public declaration of the premise's module reachable from the
+home?). It found that one order's import list was missing three premise modules — the cotangent
+faithfulness pair (`CorrespondenceFaithful`, `Differential/FreeAlgebraLift`) and
+`Forms/HeckeTLinOneQCoeff` — which are invisible before writing and fatal after. Cheaper than the
+review, and it runs in one command once the homes are in a dict. The same script re-read on the landed
+tree is the §4 verification the recipe asks for.
+
 **A consumer set is priced by its *statements*, and its risk is a premise that is only name-matched.** The
 line budget tells a set with engines apart from a set of consumers, and the two need different instruments.
 SET-AF107 (engines) priced at 7 % "already in the port" and needed the silo and the statement count;

@@ -47,6 +47,24 @@ The demand was measured as **58 rows / 32,895 lines** of pin silo:
 | `CuspForm` | 2 | 855 |
 | `TateCurve` | 2 | 718 |
 
+**2026-12-08 — SET-DS1 landed the last five ungated rows** (656, 767, 441, 182, 254;
+[SET-DS1](SET-DS1.md) §9): the demand now reads **46 rows / 29,045** and `AlgebraicCurve` has no row
+left in it. The current table is read by §9's first command:
+
+| namespace | rows | silo |
+|---|---:|---:|
+| `ModularCurve` | 37 | 25,420 |
+| `WeierstrassCurve` | 2 | 1,035 |
+| `DeligneSerre` | 3 | 1,017 |
+| `CuspForm` | 2 | 855 |
+| `TateCurve` | 2 | 718 |
+
+The split below is the 2026-12-07 measurement and is kept as the record of how the shelf was cut; with
+the five rows landed the ungated half is **17 rows / 8,058**, and one row left the ready shelf into the
+tree by way of it:
+`ModularCurve.exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH` (926) is now the whole
+ready shelf, made ready by `Pic0.exists_antisymmWeilPairing`.
+
 31 of those rows (13,818) cited the prunable subject and 36 (22,537) cite the `TateCurve`/`XMult` column; 9
 rows (3,460) cite both, so the two gates covered the whole demand. With the first gate gone:
 
@@ -216,6 +234,13 @@ With the analytic subject ported and `XMult` still deferred:
 | unblocked by the port of the analytic subject | 22 | 10,358 |
 | still held by `XMult` | 36 | 22,537 |
 
+**2026-12-08.** SET-DS1 took the five rows that were the whole ready shelf of the unblocked half, so
+the figures now read: demand **46 / 29,045**, unblocked **17 / 8,058**, `XMult`-held **36 / 22,537**
+(unchanged — none of the five was gated by the column). The unblocked ready shelf is now the single
+926-line `exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH`, which SET-DS1's Weil-pairing
+row made ready; `817` remains withheld (the ℍ-engine block) and the two `TateCurve` rows remain the
+leaves block.
+
 The unblocked half is ordinary sets now: the 817 branch and its Tate-module and Hecke-algebra companions, the
 criterion rows, and the finite-torsion and `Pic⁰`-divisibility rows. What it does not reach is the head: the
 727-line assembly row, the residual chain `455 → 271 → 291` and the head itself all sit in the `XMult`-held
@@ -223,7 +248,8 @@ overlap, and the genus/ord-census ladder is a premise of the assembly row.
 
 So the remaining work is one decision and two shelves:
 
-1. **The unblocked shelf** — 22 rows / 10,358, cut as sets in the usual way. **Six rows of this demand
+1. **The unblocked shelf** — was 22 rows / 10,358, of which SET-DS1 took five; it is now 17 / 8,058
+   with one ready row (926), cut as sets in the usual way. **Six rows of this demand
    cite Abel–Jacobi, and their proofs are assemblies over delivered material**, not missing mathematics:
    `817`, `327`, `283`, `322`, `126`, `95`. The engines on both sides are in the tree
    (`ModularCurve/Period/*` and `AlgebraicCurve/AbelJacobi/*` + `Pic0/*`), the sides are independent by
@@ -254,14 +280,18 @@ python3 frontier.py --target ModularCurve.moduleFinite_padicInt_tateModule_jOne 
 
 ```python
 """Every figure of §1, §2 and §8.  From the repo root."""
-import json, sys, functools, collections
+import json, sys, functools, collections, subprocess
 sys.path.insert(0, 'tools/deps')
 import frontier
 
 fr = frontier.Frontier(); pay = fr.pay
 n = lambda S: f'{len(S):3d} nodes / {pay.total_lines(S):7d} lines'
 
-dem = [pay.pid(q) for q in json.load(open('tools/deps/build/needed_after_af131.json'))['needed']['names']]
+# The demand is the `--ds` read's needed list.  `build/needed_after_af131.json` is the
+# 2026-11-30 snapshot the figures of §1/§2 were first measured on; regenerate instead:
+raw = subprocess.run(['python3', 'frontier.py', '--ds', '--list', '--json', '--top', '0'],
+                     cwd='tools/deps', capture_output=True, text=True).stdout
+dem = [pay.pid(q) for q in json.loads(raw)['needed']['names']]
 Ds = set(dem)
 print('demand               ', n(dem))
 by_ns = collections.defaultdict(list)
