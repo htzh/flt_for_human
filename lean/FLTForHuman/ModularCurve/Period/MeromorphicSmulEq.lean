@@ -151,7 +151,9 @@ private theorem μ_of_im_pos (g : SL(2, ℤ)) {z : ℂ} (hz : 0 < z.im) :
     μ g z = ((g • (⟨z, hz⟩ : ℍ) : ℍ) : ℂ) := by
   rw [μ, ofComplex_apply_of_im_pos hz]
 
-private theorem hasDerivAt_μ (γ : SL(2, ℤ)) (τ : ℍ) :
+/-- The derivative of the `ℍ`-action composed with the coercion to `ℂ`: `μ γ` has derivative
+`denom γ τ ^ (-2)`. -/
+theorem hasDerivAt_μ (γ : SL(2, ℤ)) (τ : ℍ) :
     HasDerivAt (μ γ) (denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) ↑τ ^ (-2 : ℤ)) ↑τ := by
   set G : GL (Fin 2) ℝ := Matrix.SpecialLinearGroup.mapGL ℝ γ with hG
   have hdet : (G : Matrix (Fin 2) (Fin 2) ℝ).det = 1 := by
@@ -289,25 +291,6 @@ private theorem GSpec.countable_zeroSet : {z : ℂ | 0 < z.im ∧ G z = 0}.Count
 
 omit hG in
 
-private theorem isPreconnected_range_diff_of_countable {e : ℂ → ℂ} (he : Continuous e)
-    (hinj : Function.Injective e) {S : Set ℂ} (hS : S.Countable) :
-    IsPreconnected (range e \ S) := by
-  have h1 : (e ⁻¹' S).Countable := hS.preimage_of_injOn (hinj.injOn)
-  have h2 : IsPathConnected (e ⁻¹' S)ᶜ :=
-    h1.isPathConnected_compl_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)
-  have h3 : IsPathConnected (e '' (e ⁻¹' S)ᶜ) := h2.image' he.continuousOn
-  have h4 : e '' (e ⁻¹' S)ᶜ = range e \ S := by
-    ext z
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨mem_range_self w, hw⟩
-    · rintro ⟨⟨w, rfl⟩, hz⟩
-      exact ⟨w, hz, rfl⟩
-  rw [← h4]
-  exact h3.isConnected.isPreconnected
-
-omit hG in
-
 private theorem upperHalfPlane_eq_range :
     {z : ℂ | 0 < z.im} = range (fun w : ℂ => (w.re : ℂ) + Real.exp w.im * Complex.I) := by
   ext z
@@ -325,7 +308,7 @@ omit hG in
 private theorem isPreconnected_upperHalfPlane_diff {S : Set ℂ} (hS : S.Countable) :
     IsPreconnected ({z : ℂ | 0 < z.im} \ S) := by
   rw [upperHalfPlane_eq_range]
-  refine isPreconnected_range_diff_of_countable (by fun_prop) ?_ hS
+  refine ModularCurve.isPreconnected_range_diff_of_countable (by fun_prop) ?_ hS
   intro w₁ w₂ h
   have hre := congrArg Complex.re h
   have him := congrArg Complex.im h

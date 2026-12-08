@@ -20,12 +20,13 @@ What is *not* in the tree, and is landed here:
   the special case `f = rz Γ y` and `n = ramification τ * ord y`, through
   `ComplexPlaceDictionaryOf.meromorphicOrderAt_realizeOf`).
 
-`rz`, `pres`, `meromorphicAt_rz` and the germ-ring block (`Gm`, `germ`, `φ`, `δ`) are *not* stated
-here: `rz` is `realizeOf Γ · (ofComplex ·)` by definition, `pres` is the port's
-`UnramifiedGamma.exists_pres` under the cast `F₀ = qExpFunctionFieldC ℚ Γ` (four lines), and the
-germ ring would be a second copy of `ModularCurve.LevelN.HolDiff`'s (`Gm`, `germ`, `φ`, `δ`) —
-that engine lives over `𝓕 = codiscreteWithin 𝕌` instead of `𝓝[≠] τ`, so reusing it is a
-generalisation, not an import, and it is left to the row that needs it.
+`rz`, `pres` and `meromorphicAt_rz` are the pin's spellings of rows that already exist: `rz` is
+`realizeOf Γ · (ofComplex ·)` by definition, `pres` is the port's `UnramifiedGamma.exists_pres`
+under the cast `F₀ = qExpFunctionFieldC ℚ Γ`, and `meromorphicAt_rz` is
+`UnramifiedGamma.meromorphicAt_realize`.  The germ-ring block (`Gm`, `germ`, `φ`, `δ`) is not
+stated here either: it is one filter-generic engine, `ModularCurve.GermRing` in
+`ModularCurve/LevelN/Differentials.lean`, instantiated by `HolDiff` at `codiscreteWithin 𝕌` and by
+`Period/RealizeOfDerivResidue.lean` at `𝓝[≠] τ`.
 
 FLT provenance, pinned `aa2d8b3`:
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_realizeOf_mul_deriv_realizeOf_eq_div_add_gammaH.lean>

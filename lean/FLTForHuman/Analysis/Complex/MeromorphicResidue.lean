@@ -95,8 +95,10 @@ private theorem analyticAt_dslope {E : ℂ → ℂ} {a : ℂ} (hE : AnalyticAt �
   exact ⟨_, hp.has_fpower_series_dslope_fslope⟩
 
 /-- Near a point of finite order `n`, the logarithmic derivative of `F` has a simple pole with
-residue `n`. -/
-private theorem logDeriv_simplePole {F E : ℂ → ℂ} {a : ℂ} (hF : MeromorphicAt F a) {n : ℤ}
+residue `n`: `E · F'/F = n · E a / (z - a)` plus an analytic function, for `E` analytic at `a`.
+This is the one home of the local form of a logarithmic derivative; the `realizeOf · deriv` rows
+consume it. -/
+theorem logDeriv_simplePole {F E : ℂ → ℂ} {a : ℂ} (hF : MeromorphicAt F a) {n : ℤ}
     (hn : meromorphicOrderAt F a = (n : WithTop ℤ)) (hE : AnalyticAt ℂ E a) :
     ∃ g : ℂ → ℂ, AnalyticAt ℂ g a ∧
       ∀ᶠ z in 𝓝[≠] a, E z * (deriv F z / F z) = (n : ℂ) * E a / (z - a) + g z := by

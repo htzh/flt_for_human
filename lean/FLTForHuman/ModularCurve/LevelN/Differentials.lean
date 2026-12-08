@@ -64,6 +64,159 @@ open scoped Manifold MatrixGroups ModularForm
 
 namespace ModularCurve
 
+/-! ### The fixed-point germ ring
+
+`realizeOf` is read pointwise, so two field elements that agree near a point `τ` are the same
+there; the ring in which that pointwise calculus lives is the ring of *germs* at `τ`.  Every
+`ℍ`-row of the `realizeOf` cone needs that ring, and they differ only in the filter: `𝓝[≠] τ` for
+a single point, `Filter.codiscreteWithin 𝕌` for the whole half-plane.  It is therefore stated once
+here, over an arbitrary filter `𝓕`; `HolDiff` below instantiates it at `codiscreteWithin 𝕌`.
+
+Three layers: the germ ring `Gm 𝓕` with its `rfl` lemmas; a `Realization` of a `ℂ`-field `K` in it,
+i.e. one function representative per element, compatible with the ring operations and with `deriv`;
+and the `K`-derivation of `K` into the germ ring — the pin's `δ` — together with the identity that
+turns an equality of Kähler differentials into an identity of functions near `𝓕`.  The realisation
+also induces the `K`- and `ℂ`-algebra structures the derivation is stated over, so a consumer
+supplies a realisation and nothing else. -/
+
+namespace GermRing
+
+/-- The ring of germs at `𝓕` of functions `ℂ → ℂ`, indexed by the field `K` realised in it (the
+index carries the module structures of `Realization.derivation`). -/
+def Gm (𝓕 : Filter ℂ) (_K : Type*) : Type := Filter.Germ 𝓕 ℂ
+
+instance instCommRing (𝓕 : Filter ℂ) (_K : Type*) : CommRing (Gm 𝓕 _K) :=
+  inferInstanceAs (CommRing (Filter.Germ 𝓕 ℂ))
+
+/-- The function `f` read as a germ at `𝓕`. -/
+def germ (𝓕 : Filter ℂ) (_K : Type*) (f : ℂ → ℂ) : Gm 𝓕 _K :=
+  ((f : Filter.Germ 𝓕 ℂ) : Gm 𝓕 _K)
+
+theorem germ_eq_iff {𝓕 : Filter ℂ} {K : Type*} {f g : ℂ → ℂ} :
+    germ 𝓕 K f = germ 𝓕 K g ↔ f =ᶠ[𝓕] g :=
+  Filter.Germ.coe_eq
+
+theorem germ_mul (𝓕 : Filter ℂ) (K : Type*) (f g : ℂ → ℂ) :
+    germ 𝓕 K (fun z => f z * g z) = germ 𝓕 K f * germ 𝓕 K g := rfl
+
+theorem germ_add (𝓕 : Filter ℂ) (K : Type*) (f g : ℂ → ℂ) :
+    germ 𝓕 K (fun z => f z + g z) = germ 𝓕 K f + germ 𝓕 K g := rfl
+
+theorem germ_sub (𝓕 : Filter ℂ) (K : Type*) (f g : ℂ → ℂ) :
+    germ 𝓕 K (fun z => f z - g z) = germ 𝓕 K f - germ 𝓕 K g := rfl
+
+theorem germ_zero (𝓕 : Filter ℂ) (K : Type*) : germ 𝓕 K (fun _ => (0 : ℂ)) = 0 := rfl
+
+theorem germ_one (𝓕 : Filter ℂ) (K : Type*) : germ 𝓕 K (fun _ => (1 : ℂ)) = 1 := rfl
+
+theorem germ_surjective (𝓕 : Filter ℂ) (K : Type*) (m : Gm 𝓕 K) :
+    ∃ f : ℂ → ℂ, germ 𝓕 K f = m :=
+  Filter.Germ.inductionOn m fun f => ⟨f, rfl⟩
+
+/-- A realisation of a `ℂ`-field `K` as germs at `𝓕`: one function representative per element,
+compatible with the ring operations and with differentiation.  The `deriv_congr` field says that
+`𝓕` is local enough for `deriv` to respect `𝓕`-equality — the one property of the filter that the
+germ calculus uses. -/
+class Realization (𝓕 : Filter ℂ) (K : Type*) [Field K] [Algebra ℂ K] where
+  /-- The function representing a field element. -/
+  toFun : K → ℂ → ℂ
+  map_one : toFun 1 =ᶠ[𝓕] fun _ => (1 : ℂ)
+  map_zero : toFun 0 =ᶠ[𝓕] fun _ => (0 : ℂ)
+  map_add : ∀ x y : K, toFun (x + y) =ᶠ[𝓕] fun z => toFun x z + toFun y z
+  map_mul : ∀ x y : K, toFun (x * y) =ᶠ[𝓕] fun z => toFun x z * toFun y z
+  map_const : ∀ c : ℂ, toFun (algebraMap ℂ K c) =ᶠ[𝓕] fun _ => c
+  /-- Every element is differentiable in a neighbourhood of `𝓕`. -/
+  differentiable : ∀ x : K, ∀ᶠ z in 𝓕, DifferentiableAt ℂ (toFun x) z
+  /-- `deriv` respects equality almost everywhere along `𝓕`. -/
+  deriv_congr : ∀ {f g : ℂ → ℂ}, f =ᶠ[𝓕] g → deriv f =ᶠ[𝓕] deriv g
+
+namespace Realization
+
+variable {𝓕 : Filter ℂ} {K : Type*} [Field K] [Algebra ℂ K]
+
+/-- The `ℂ`-algebra homomorphism `K →+* Gm 𝓕 K` given by a realisation. -/
+def ringHom (R : Realization 𝓕 K) : K →+* Gm 𝓕 K where
+  toFun x := germ 𝓕 K (R.toFun x)
+  map_one' := by rw [← germ_one 𝓕 K, germ_eq_iff]; exact R.map_one
+  map_zero' := by rw [← germ_zero 𝓕 K, germ_eq_iff]; exact R.map_zero
+  map_add' x y := by rw [← germ_add 𝓕 K, germ_eq_iff]; exact R.map_add x y
+  map_mul' x y := by rw [← germ_mul 𝓕 K, germ_eq_iff]; exact R.map_mul x y
+
+theorem ringHom_apply (R : Realization 𝓕 K) (x : K) :
+    R.ringHom x = germ 𝓕 K (R.toFun x) := rfl
+
+/-- The `K`-algebra structure the realisation induces on the germ ring. -/
+instance instAlgebraK [R : Realization 𝓕 K] : Algebra K (Gm 𝓕 K) := R.ringHom.toAlgebra
+
+/-- The `ℂ`-algebra structure the realisation induces on the germ ring, through `K`. -/
+instance instAlgebraC [R : Realization 𝓕 K] : Algebra ℂ (Gm 𝓕 K) :=
+  (R.ringHom.comp (algebraMap ℂ K)).toAlgebra
+
+instance instIsScalarTower [R : Realization 𝓕 K] : IsScalarTower ℂ K (Gm 𝓕 K) :=
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
+
+/-- The action of `K` on the germ ring is multiplication by the germ of the scalar. -/
+theorem smul_germ_eq [R : Realization 𝓕 K] (y : K) (m : Gm 𝓕 K) :
+    y • m = germ 𝓕 K (R.toFun y) * m := by
+  rw [Algebra.smul_def]
+  rfl
+
+/-- The same for scalars from `ℂ`, through the scalar tower. -/
+theorem smul_germ_eq_C [R : Realization 𝓕 K] (c : ℂ) (m : Gm 𝓕 K) :
+    c • m = germ 𝓕 K (R.toFun (algebraMap ℂ K c)) * m := by
+  rw [Algebra.smul_def, IsScalarTower.algebraMap_apply ℂ K (Gm 𝓕 K)]
+  rfl
+
+/-- The derivation of `K` into its germ ring: the germ of the derivative — the pin's `δ`. -/
+noncomputable def derivation [R : Realization 𝓕 K] : Derivation ℂ K (Gm 𝓕 K) where
+  toFun x := germ 𝓕 K (deriv (R.toFun x))
+  map_add' x y := by
+    rw [← germ_add 𝓕 K, germ_eq_iff]
+    filter_upwards [R.deriv_congr (R.map_add x y), R.differentiable x, R.differentiable y]
+      with z hz hx hy
+    rw [hz, deriv_fun_add hx hy]
+  map_smul' c x := by
+    simp only [RingHom.id_apply]
+    rw [smul_germ_eq_C, ← germ_mul 𝓕 K, germ_eq_iff]
+    have hmul : R.toFun (c • x) =ᶠ[𝓕] fun z => c * R.toFun x z := by
+      rw [Algebra.smul_def]
+      filter_upwards [R.map_mul (algebraMap ℂ K c) x, R.map_const c] with z hz hc
+      rw [hz, hc]
+    filter_upwards [R.deriv_congr hmul, R.map_const c] with z h1 h2
+    rw [h1, deriv_const_mul_field, h2]
+  map_one_eq_zero' := by
+    simp only [LinearMap.coe_mk, AddHom.coe_mk]
+    rw [← germ_zero 𝓕 K, germ_eq_iff]
+    filter_upwards [R.deriv_congr R.map_one] with z hz
+    rw [hz, deriv_const]
+  leibniz' x y := by
+    simp only [LinearMap.coe_mk, AddHom.coe_mk]
+    rw [smul_germ_eq, smul_germ_eq, ← germ_mul 𝓕 K, ← germ_mul 𝓕 K, ← germ_add 𝓕 K, germ_eq_iff]
+    filter_upwards [R.deriv_congr (R.map_mul x y), R.differentiable x, R.differentiable y]
+      with z hz hx hy
+    rw [hz, deriv_fun_mul hx hy]
+    ring
+
+theorem derivation_apply [R : Realization 𝓕 K] (x : K) :
+    derivation (R := R) x = germ 𝓕 K (deriv (R.toFun x)) := rfl
+
+/-- An equality of Kähler differentials `a · dx = c · dπ` reads pointwise near `𝓕` as
+`a · (deriv x) = c · (deriv π)`: apply the `K`-linear lift of the derivation to `D`.  The pin
+states this once per row, as `eventuallyEq_of_smul_D_eq_smul_D`. -/
+theorem smul_D_eq_smul_D_eventuallyEq [R : Realization 𝓕 K] {a x c π : K}
+    (h : a • KaehlerDifferential.D ℂ K x = c • KaehlerDifferential.D ℂ K π) :
+    (fun z => R.toFun a z * deriv (R.toFun x) z) =ᶠ[𝓕]
+      fun z => R.toFun c z * deriv (R.toFun π) z := by
+  have h' := congrArg (Derivation.liftKaehlerDifferential (derivation (R := R))) h
+  rw [map_smul, map_smul, Derivation.liftKaehlerDifferential_comp_D,
+    Derivation.liftKaehlerDifferential_comp_D, derivation_apply, derivation_apply, smul_germ_eq,
+    smul_germ_eq, ← germ_mul 𝓕 K, ← germ_mul 𝓕 K, germ_eq_iff] at h'
+  exact h'
+
+end Realization
+
+end GermRing
+
 namespace LevelN
 
 namespace HolDiff
@@ -339,20 +492,23 @@ section Germs
 variable (K : Type*) [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K]
 
-@[nolint unusedArguments]
-def Gm (_N : ℕ) (_K : Type*) : Type := Filter.Germ 𝓕 ℂ
+/-- The pin's `Gm`: the ring of germs at `𝓕`, the filter-generic `GermRing.Gm`. -/
+abbrev Gm (_N : ℕ) (K : Type*) : Type := GermRing.Gm 𝓕 K
 
-scoped instance instCommRingGm : CommRing (Gm N K) := inferInstanceAs (CommRing (Filter.Germ 𝓕 ℂ))
+scoped instance instCommRingGm : CommRing (Gm N K) := GermRing.instCommRing 𝓕 K
 
-def germ (f : ℂ → ℂ) : Gm N K := ((f : Filter.Germ 𝓕 ℂ) : Gm N K)
-
-omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
-  [IsFractionRing (ring N) K] in
-theorem germ_eq_iff {f g : ℂ → ℂ} : germ N K f = germ N K g ↔ f =ᶠ[𝓕] g := Filter.Germ.coe_eq
+/-- The pin's `germ`: a function read as a germ at `𝓕`. -/
+abbrev germ (f : ℂ → ℂ) : Gm N K := GermRing.germ 𝓕 K f
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
-theorem germ_mul (f g : ℂ → ℂ) : germ N K (fun z => f z * g z) = germ N K f * germ N K g := rfl
+theorem germ_eq_iff {f g : ℂ → ℂ} : germ N K f = germ N K g ↔ f =ᶠ[𝓕] g :=
+  GermRing.germ_eq_iff (K := K)
+
+omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
+  [IsFractionRing (ring N) K] in
+theorem germ_mul (f g : ℂ → ℂ) : germ N K (fun z => f z * g z) = germ N K f * germ N K g :=
+  GermRing.germ_mul 𝓕 K f g
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
@@ -360,7 +516,8 @@ theorem germ_mul' (f g : ℂ → ℂ) : germ N K (f * g) = germ N K f * germ N K
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
-theorem germ_add (f g : ℂ → ℂ) : germ N K (fun z => f z + g z) = germ N K f + germ N K g := rfl
+theorem germ_add (f g : ℂ → ℂ) : germ N K (fun z => f z + g z) = germ N K f + germ N K g :=
+  GermRing.germ_add 𝓕 K f g
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
@@ -368,7 +525,7 @@ theorem germ_add' (f g : ℂ → ℂ) : germ N K (f + g) = germ N K f + germ N K
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
-theorem germ_zero : germ N K (fun _ => (0 : ℂ)) = 0 := rfl
+theorem germ_zero : germ N K (fun _ => (0 : ℂ)) = 0 := GermRing.germ_zero 𝓕 K
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
@@ -376,29 +533,27 @@ theorem germ_zero' : germ N K (0 : ℂ → ℂ) = 0 := rfl
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
-theorem germ_one : germ N K (fun _ => (1 : ℂ)) = 1 := rfl
+theorem germ_one : germ N K (fun _ => (1 : ℂ)) = 1 := GermRing.germ_one 𝓕 K
 
 omit [NeZero N] [Field K] [Algebra ℂ K] [Algebra (ring N) K] [IsScalarTower ℂ (ring N) K]
   [IsFractionRing (ring N) K] in
 theorem germ_surjective (m : Gm N K) : ∃ f : ℂ → ℂ, germ N K f = m :=
-  Filter.Germ.inductionOn m fun f => ⟨f, rfl⟩
+  GermRing.germ_surjective 𝓕 K m
 
-def φ : K →+* Gm N K where
-  toFun k := germ N K (real N K k)
-  map_one' := by
-    rw [← germ_one, germ_eq_iff]
-    have h := real_const N K 1
-    rwa [map_one] at h
-  map_mul' x y := by
-    rw [← germ_mul, germ_eq_iff]
-    exact real_mul N K x y
-  map_zero' := by
-    rw [← germ_zero, germ_eq_iff]
-    have h := real_const N K 0
-    rwa [map_zero] at h
-  map_add' x y := by
-    rw [← germ_add, germ_eq_iff]
-    exact real_add N K x y
+/-- The realisation of `K` in the germ ring at `𝓕`: the representative `real N K`, with the
+operation lemmas of the fraction-field model. -/
+@[instance_reducible]
+def realGerm : GermRing.Realization 𝓕 K where
+  toFun := real N K
+  map_one := by have h := real_const N K 1; rwa [map_one] at h
+  map_zero := by have h := real_const N K 0; rwa [map_zero] at h
+  map_add := real_add N K
+  map_mul := real_mul N K
+  map_const := real_const N K
+  differentiable := eventually_differentiableAt_real N K
+  deriv_congr := fun h => deriv_eventuallyEq_𝓕 h
+
+def φ : K →+* Gm N K := (realGerm N K).ringHom
 
 theorem φ_apply (k : K) : φ N K k = germ N K (real N K k) := rfl
 
@@ -418,40 +573,10 @@ theorem smul_germ_C (c : ℂ) (f : ℂ → ℂ) : c • germ N K f = germ N K (f
   filter_upwards [real_const N K c] with z hz
   rw [hz]
 
-def δ : Derivation ℂ K (Gm N K) where
-  toFun y := germ N K (deriv (real N K y))
-  map_add' x y := by
-    rw [← germ_add, germ_eq_iff]
-    filter_upwards [deriv_eventuallyEq_𝓕 (real_add N K x y),
-      eventually_differentiableAt_real N K x, eventually_differentiableAt_real N K y]
-      with z hz hx hy
-    rw [hz, deriv_fun_add hx hy]
-  map_smul' c x := by
-    simp only [RingHom.id_apply]
-    rw [smul_def_C, ← germ_mul, germ_eq_iff]
-    have h1 : real N K (c • x) =ᶠ[𝓕] fun z => c * real N K x z := by
-      rw [Algebra.smul_def]
-      filter_upwards [real_mul N K (algebraMap ℂ K c) x, real_const N K c] with z hz hc
-      rw [hz, hc]
-    filter_upwards [deriv_eventuallyEq_𝓕 h1, real_const N K c] with z h1 h2
-    rw [h1, h2, deriv_const_mul_field]
-  map_one_eq_zero' := by
-    simp only [LinearMap.coe_mk, AddHom.coe_mk]
-    rw [← germ_zero, germ_eq_iff]
-    have h1 := real_const N K 1
-    rw [map_one] at h1
-    filter_upwards [deriv_eventuallyEq_𝓕 h1] with z hz
-    rw [hz, deriv_const]
-  leibniz' x y := by
-    simp only [LinearMap.coe_mk, AddHom.coe_mk]
-    rw [smul_def_K, smul_def_K, ← germ_mul, ← germ_mul, ← germ_add, germ_eq_iff]
-    filter_upwards [deriv_eventuallyEq_𝓕 (real_mul N K x y),
-      eventually_differentiableAt_real N K x, eventually_differentiableAt_real N K y]
-      with z hz hx hy
-    rw [hz, deriv_fun_mul hx hy]
-    ring
+def δ : Derivation ℂ K (Gm N K) := GermRing.Realization.derivation (R := realGerm N K)
 
-theorem δ_apply (y : K) : δ N K y = germ N K (deriv (real N K y)) := rfl
+theorem δ_apply (y : K) : δ N K y = germ N K (deriv (real N K y)) :=
+  GermRing.Realization.derivation_apply (R := realGerm N K) y
 
 def Φ₀ : Ω[K⁄ℂ] →ₗ[K] Gm N K := (δ N K).liftKaehlerDifferential
 

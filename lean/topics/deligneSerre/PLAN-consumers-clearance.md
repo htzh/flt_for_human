@@ -32,15 +32,39 @@ the B side is [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md).
   publicising would mismatch a wired module, and a `Surface` façade that is already a one-line citation).
   The ℍ-engine part has **reported and is research-only from here**: behind `117` it is **≈2,535 new lines, not 3,500–4,000**, because the `qL`/`Pres`/`realize_*`
   engine is already public in `ModularCurve.UnramifiedGamma` (`X1/JqRamification.lean`) and `realizeG` *is*
-  `realizeOf` (`realizeOf_eq_realizeG := rfl`); **one row needs new mathematics, `281` ≈1,020** — the
+  `realizeOf` (`realizeOf_eq_realizeG := rfl`); **one row needs new mathematics, `281`** — priced here
+  at ≈1,020, **superseded by §5b** (its premise file rests on the pin's ≈3,500-line tiling block — the
+  Riemann bilinear relations for `X_H`, expected ≈1,100–1,600 port lines for the one direction `817`
+  needs) — the
   Petersson lattice pairing `petersson_mem_periodLatticeOf ↔ re periodOf ∈ ℤ` and a unitary-reciprocity
   argument, neither of which has a single hit in the tree. `817` is gated on that theory.
+* **Delivery, 2026-12-08** (§5a–§5d are this round's analysis). Landed: **row `625`** with its headline
+  proved (`Period/RealizeOfDerivResidue.lean`, 377 L, `11 ok / 0 mismatch`; axioms clean) on **one home**
+  for the germ ring — `ModularCurve.GermRing`, filter-generic over `𝓕 : Filter ℂ`, inside
+  `LevelN/Differentials.lean`, with `HolDiff` now its instantiation and `δ` = `Realization.derivation`
+  (that module `150 ok / 0 mismatch`; 24 `own:` markers, one reason: the pin writes the block once per
+  `𝓝[≠] τ` row); the **tiling-independent half of the Petersson pairing** (§5b); and the **residue-prelude
+  hygiene pass** (157 → 12 removable dedup lines, `CriterionC0XH` still `1 ok / 0 mismatch / 0 own`, no
+  consumer rebound). So `1028`'s germ/`δ` block (pin 823–927, ≈105 L) is covered by that one home; what
+  remains there is the q-coordinate place engine, whose `exists_place` analogue exists *privately* in
+  `Period/RealizeTendsto.lean` — the promotion the `1028` round owes. **The rest of the `ℍ` chain is held
+  until the §5c/§5d route decision**: if the torsion-dual route closes, `1028`, `419`, `445`, `495`, `117`
+  and `133` all leave the `817` cone.
 * **Audit of the delivered consumers** (directory-scope `dedup`, since the agents had only run it per
   module): `AlgebraicCurve` reads 304 clusters / 4,596 removable lines, all pre-existing, and **no new
   module appears in any cluster** — the delivered rows do not duplicate ported statements or bodies. The one
   structural exception is not a copy: `Place/EvalAtTrace.lean` had to write its statements unfolded because
   `conductorIdeal`/`fiberCenterPow` are `private` abbrevs in `Place/EvalAtNorm.lean` while their consumer
   rows are public (§7).
+* **The 2026-12-08 audit** (§5a) settled the two questions the rounds above could not: the remaining
+  A-side rows are **not** derivable from the B side (no declaration anywhere relates `ΛH` to
+  `AlgebraicCurve.periodLattice`, so no B criterion instantiates at `X_H` without the retired bridge),
+  and the just-ported `X_H` residue sum is **not** a duplicate (one call into the ported `ℍ` theorem; the
+  dedup sweep reads 0 cross-module clusters over the residue set). It also corrected two prices: `117`
+  and `133` are three-call and two-call assemblies (≈60 and ≈50–100), and `817`'s four stability clauses
+  are the pin's *hypotheses*, so `817` is discharge plus wiring. The dispatch of 2026-12-08 runs the
+  Petersson pairing (`281`'s first premise), row `625` with the one home for the germ/`realizeOf`
+  engine, and the residue-prelude hygiene pass.
 * **The costing lesson of the day**, which the three deferred rounds exist to apply: a pin row's cone must be
   read in the **port's** decomposition, not the pin's. The port re-decomposed the same mathematics into
   subject modules (`ComplexPlaceDictionary*`, `PlaceDictionaryAction`, `GAGAMeroFun`, `JqRamification`,
@@ -243,7 +267,10 @@ clauses. The sides are independent, so the six split into two parallel orders.
   the whole lesson of §7: ≈1,515 of the pin figure is engine that the pin re-proves *per file* and the port
   hosts once, publicly, in `ModularCurve.UnramifiedGamma` — `realizeG` *is* `realizeOf`
   (`realizeOf_eq_realizeG := rfl`), so the pin's 625-lines 28–311 cost zero new lines and zero promotions.
-  Of the ≈2,535, **`281` ≈1,020 is the only genuinely new mathematics**: the Petersson lattice pairing
+  Of the ≈2,535, **`281` ≈1,020 was the only figure taken as genuinely new mathematics — superseded by
+  §5b: the pairing's `bilRe` needs an unported tiling block (pin ≈3,500 lines, expected ≈1,100–1,600
+  port lines for the direction `817` needs), so `281` carries that and the ≈2,535 total does too**:
+  the Petersson lattice pairing
   `petersson_mem_periodLatticeOf ↔ re periodOf ∈ ℤ` (≈124 lines) and the unitary-reciprocity argument of its
   548-line premise. `1028` is ≈515 (a q-coordinate engine plus an `IsBigO` cusp bound, neither in the tree),
   `625` ≈280, `419` ≈110–130 (assembly only — its `exists_ordDifferential_eq_neg_one_of_ne` premise is
@@ -323,6 +350,290 @@ algebra `109` and `61` ← `33`, `45`, `113`. So side B's critical path is `(C�
   `AbelJacobiClass`/`divisorOf`/`divisorOf_apply`/`periodLattice_realSpan`/`finite_torsion` and, with the
   count, `periodLattice_finrank` and five §8 consumer forms. `Interface.lean` now carries a `.ported`
   disposition on 22 entries. None of the remaining rows sits in a cone.
+
+## 5a. The audit of 2026-12-08: the two questions the plan could not answer itself
+
+The three rounds before this one read the side with the port dependency tools, and those tools are
+blind exactly where the remaining work lives (§7). This round re-read the pin's own `S_` files and the
+tree's statements instead, and settled two questions the plan left open.
+
+**Are the remaining A-side rows truly modular facts, or are they the B side in disguise?** They are
+modular, and the proof is an absence. Every B-side criterion is stated on the generic curve
+(`abelJacobiDiv … ∈ pathPeriodLattice b`, `abelJacobi P₀ D ∈ periodLattice F`), while every remaining
+A row is stated on `ΛH = periodLatticeOf Γ_H` (`Submodule ℤ (Dual (CuspForm Γ_H 2))`) or on `ℍ`
+objects (`realizeOf`, `periodAlongOf`, `D.pt`/`D.ramification`, the multiplier, the Petersson
+product). **No declaration in the tree relates the two lattices** — not an identity, not an inclusion,
+not a map: no line mentions `xHFunctionField` and `AlgebraicCurve.periodLattice` together, and nothing
+in `AlgebraicCurve/` mentions `ΛH` or `periodLatticeOf`. Without that identification no B-side
+criterion can be instantiated at `X_H`, so the A rows are not derivable from B "for free"; they are
+derivable only through the bridge the plan retires, which is why they must be written on their own
+terms. Where the A side *does* cite B it cites generic facts about an arbitrary function field
+(`AbelJacobi/ThirdKindExistence.lean:117` for `419`, `differentialCoeff_ne_zero`, the GAGA/`realizeOf`
+rows) — an instantiation at `X_H`'s function field, which is not a bridge. The one genuine
+*content* overlap is the residue theorem: B's `weilOfKaehler_diagonal_eq_zero_of_isFunctionField`
+(`ResidueTheorem/ResidueDivSub.lean`) is the mathematics under the residue-sum row. It is not the same
+statement — the A row's `ω` is an arbitrary `ℍ → ℂ` given only by local principal parts — and reaching
+it from B would need a dictionary lemma (ω ↦ `realizeOf`, residues ↦ `localResidue`, ramification
+weights) that does not exist, so the port's route through the ported `ℍ` theorem is both the pin's and
+the cheaper one. §0.1's "two independent developments" stands.
+
+**Is the just-ported `X_H` residue sum a duplicate?** No. `Period/SumResidueGammaH.lean` (179 L) is a
+faithful port of the pin's 156-line `S_…sum_residue_eq_zero_of_slashInvariant_gammaH` — two glue
+lemmas (`mem_sup_zpowers_neg_one_iff`, `slash_two_neg`) and the row, whose body is **one call** into
+`UpperHalfPlane.sum_residue_div_card_stabilizer_eq_zero_of_slashInvariant` plus the transport
+`two_mul_ramification_eq_card_stabilizer_gammaH`. It has one home in the tree (nothing else states a
+`Place`-indexed `r.sum = 0`), it is wired to both pin files with no `own:` marker, and it is cited by
+nothing yet: it is `445`'s third premise. Measured: `dedup.py` over
+`{SumResidueGammaH, SlashInvariantResidueSum, CuspFormResidue, LevelOneResidue, PeriodicVanishing}`
+reads **2 clusters / 26 L, both intra-module `main` → public headline, 0 cross-module** — the normal
+transcription pattern — and over
+`{MeromorphicSmulEq, JqRamification, MeromorphicLogDeriv, RealizeTendsto, SlashInvariantResidueSum}`
+**2 clusters / 26 L**, the only real one being a 17-line `isPreconnected_range_diff_of_countable` copy
+(`MeromorphicSmulEq:292` / `MeromorphicLogDeriv:212`). The residue *debt* is therefore small and
+independent of `817`: that 17 L, `CriterionC0XH`'s private prelude against `JqRamification` (6 clusters
+/ 35 L), `realizeOf_smul` (30 L, private at `CriterionC0XH:126` vs public at
+`CardStabilizerRamification:53`), the three `hasDerivAt_moeb` copies (18–20 L each), and §7's item 4,
+which still reads **13 clusters / 105 removable lines** between `X1/JqRamification` and
+`ComplexPlaceDictionaryAction` (both public, so a genuine two-home duplicate).
+
+**Two corrections to §2–§4's write graph**, both from the pin's own text:
+
+* `117` and `133` are assemblies, not transpositions. `117`'s `S_` proof is three calls — rows `445`,
+  `814`, `495` — plus two 10-line glued facts about `exp(Φ ∘ ofComplex)`; `133`'s is two calls — `117`
+  and the delivered `219` (`OrdZeroOfRealize`) — plus the delivered `XH/GAGA.lean:65`
+  (`exists_realizeOf_eventuallyEq_of_meromorphic_gammaH`) and `meromorphicOrderAt_realizeOf`. So they
+  cost ≈60 and ≈50–100, and their pin line counts (117, 133) are the *files'* size, not the work.
+* `817`'s four operator clauses are mostly inherited: the pin's `solution` takes `hstT`, `hstU`,
+  `hstD`, `hstC` as **hypotheses** (the Hecke/real-structure stability of `ΛH`), and its conclusion's
+  operator conjuncts are the *equivariances*, whose homes exist (`Period/HeckeAbelJacobi.lean`,
+  `Period/HeckeStability.lean`, `stableT/U/D`). So `817` is discharge plus wiring; the one unmeasured
+  piece is whether each of the four equivariance conjuncts is covered by those two modules, and
+  whether the port passes the four stability clauses as hypotheses (the pin's shape) or supplies them.
+
+**One costing finding the earlier rounds under-priced.** `1028`'s ≈515 rests on a 388-line
+q-coordinate order/place engine (`T`, `Phi`, `nu`, `G`, `H`, `PX`, `exists_place` over
+`Place.exists_of_orderMap`). `Period/RealizeTendsto.lean` already contains that engine privately
+(`orderValuationSubring` 324, `orderPlace` 437, `Lq` 497, `cuspRatio` 519, `exists_chart` 125–203).
+The `ℍ`-engine report priced "promote the prelude" at ≈24 L; the promotable/generalisable block is a
+few hundred lines and serves `625` and `1028` both. Decision taken: **promote it and generalise the
+order/place engine once**, instantiating it in the pin's two coordinate spellings — one home, and the
+`1028` round consumes it instead of re-deriving it.
+
+### 5b. The third correction, and the largest one: the pairing is a Riemann-bilinear-relations block
+
+The 2026-12-08 Petersson round priced `281`'s first premise —
+`petersson_mem_periodLatticeOf_iff_re_periodOf_int_gammaH`, 124 pin lines — at ≈200 new lines,
+counting *that file*. That is §7's mistake inverted: it read the row's `S_` file and not that file's
+premise files. The 124-line file is a one-line `transport` of a **391-line general file**, and that
+file's `bilRe` — the only row relating `pet` to `periodOf`, and the mathematical heart of the pairing
+— is a Stokes identity on the *tiled* fundamental set. Its four inputs and their two premises are
+unported:
+
+| pin row | L | in tree |
+|---|---:|---|
+| `integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeIntegral` | 693 | no |
+| `sum_periodOf_mul_edgeIntegral_eq_zero` | 596 | no |
+| `exists_isParabolicHom_sum_intCast_mul_edgeIntegral_eq_periodOf` | 1,052 | no |
+| `exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParabolicHom` | 810 | no |
+| `gammaFundamentalSet_boundary_sidePairing_of_slash_eq_add` | 267 | no |
+| `FLT.Gamma0FundamentalSet.integral_gammaFundamentalSet_eq_finsum_integral_fd` | 80 | no |
+
+≈3,500 pin lines. **That figure is the pin's, not the port's**, and §7's rule applies here in the
+favourable direction: the analytic core of three of the six pieces is already in the tree.
+`FundamentalDomainStokes`'s `integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt` is Stokes on
+the modular domain `𝒟`, with exactly the shape the 693 row's right-hand side has (two vertical rays and
+the arc); `Analytic/PeterssonCoset` is the coset tiling of the Petersson integral (`pair`,
+`integral_cosum_*`, `pair_self_eq_lintegral`, `pair_eq_relIndex_mul`); `Analytic/PeterssonPairing` is
+the Riesz representation of functionals. What is missing is the **boundary side**: the edge integrals,
+the side pairing, the cancellation of the boundary sums, and the 1,052-line realization of a period
+functional by an integer parabolic hom — the Riemann bilinear relations for `X_H`, tiled. Scouting the
+shapes (in the 693 row `G` is a *parameter* with its own `hG`, not a definition, so the row is a sum of
+per-coset applications of the delivered Stokes) suggests **≈1,100–1,600 port lines** for the `.mp`
+route; that is a measurement for the next round to make, not a claim of this note. Either way `281` is
+not 1,020, and §4's "≈2,535 behind `117`" is wrong by the same factor.
+
+Two things are favourable. **`817` needs only one direction**: `281` consumes `(…).mp` — "the
+Petersson integral is a period ⟹ the real periods are integral" — at a single cusp form, so the
+810-line row is not on the route; the `.mpr` direction is only needed for the full iff. And the round
+landed the tiling-independent half:
+`ModularForms/EichlerShimura/PeterssonPeriodPairing.lean` (202 L — `period_mul_and_parabolic`, the
+absent 58-line `exists_cuspForm_re_period_eq`, `pet`, `measurableSet_gammaFundamentalSet`, `pet_conj`,
+`eq_of_pet_eq`; checker `6 ok / 0 mismatch / 0 own`; axioms clean), plus two promotions in
+`Period/PeriodLatticeBasis` (`exists_isParabolicHom_apply_eq_periodOf`,
+`finrank_parabolicHoms_real_le`), dedup 0 clusters. The round also measured the two other premises of
+`281`: the 548-line unitary-reciprocity file is ≈230 new lines after ~10 promotion-only rows, and the
+273-line constancy file is ≈60–90 new lines after generalising the maximum-modulus argument of
+`Period/PeriodLatticeRank`.
+
+### 5c. Prior work on this block, and why the pin's route is the wrong one to finish
+
+The block is not unconsidered — the A–J side built its analysis *on purpose*, priced it, and then
+declined it. Four stages, all still in the tree and in the notes:
+
+1. **The analytic core was built for these rows.** [PLAN-W1-stokes](../aj/PLAN-W1-stokes.md) §8 names
+   node 7's consumers as exactly `integral_petersson_gammaFundamentalSet_eq_sidePairing` (841) and the
+   winding-pairing row (874); W1 landed the ∂̄/Stokes supplement (2,768 lines in
+   `Analysis/Complex/{Dbar,DbarPompeiu,MeromorphicResidue,CircleIntegralResidue,Pompeiu}` and
+   `ModularForms/FundamentalDomainStokes.lean`), and W2 landed the parabolic-hom lattice
+   (`ParabolicHomsBasis` 974, `ParabolicHomsDetermination` 793) that the `PDZ φ` formulation needs.
+2. **The block was then priced and deliberately not scheduled.**
+   [PLAN-W3-honest-integral](../aj/PLAN-W3-honest-integral.md) §7 splits it: "W4a — the modular
+   computation (survives every decision, 13 nodes / 6,308 lines … ≈3,931, plus the
+   `smoothedFundamental` definition 187)" including the 841 side-pairing row; and "**W4b — A's row-2
+   reciprocity (810, 874, 693 inside the cluster; 1052, 596 outside = 4,025): not scheduled** … Do not
+   open it 'because it is ready'."
+3. **The bridge attempt retired the comparison that would have justified it.** The revised
+   [TOPIC-modular-period-bridge](TOPIC-modular-period-bridge.md) keeps only a conditional reduction;
+   [TOPIC-translation-a-b](../aj/TOPIC-translation-a-b.md) §2 retires fields 5 and 6 (the integrals and
+   the lattices) and says the merged theory needs one **pointwise derivative dictionary** instead.
+4. **The A–J survey re-priced the whole family and called it optional.**
+   [PLAN-consumers](../aj/PLAN-consumers.md) §3.3: the multiplier/Petersson family is *43 nodes /
+   20,400 lines* — `242`, `281`, `548`, `495`, `391`/`124`, `256`, `606`, `814`, `874` and the two
+   integral rows — "**the expensive one, and it is optional**", because `133` has other routes; §6.1
+   recommends the exponentiation chain and [WORKORDER-AJ2](WORKORDER-AJ2-criterion-b-side.md) §4 gives
+   a third: a torsion-dual count, needing only `#Pic0[n] = n^{2g}` at `X_H` and the dimension equality.
+
+**So the D–S plan took the pin's route for `hC1` while the A–J plan had just declared that route
+optional and priced everything else.** That inconsistency is the origin of §5b's 3,500-line surprise:
+§4 above inherits `hC1 = 133`, and `133` is the multiplier family.
+
+**What that leaves, and what the scout then settled** (the paragraph below is kept as written, with its
+one error corrected in place — see §5e for the verdict that supersedes it). Of the two bridge-free
+alternatives, the exponentiation chain is delivered on B *but* needs the period comparison at `X_H` — the
+retired bridge — so it does not serve the modular statement. The torsion-dual route's *statements* are
+free: `Pic0/PeriodCard.exists_addEquiv_quotient_submodule_complex` gives, for any `F` with a transcendental
+generator, `IsCurveOver` and `HasCanonicalDivisor`, `Pic0 ℂ F ≃+ (Fin (genus ℂ F) → ℂ) ⧸ L` with `L`
+free, finite, of rank `2 · genus`, and `natCard_torsion_prime_eq_pow_genus_complex` gives
+`#Pic0[p] = p ^ (2 · genus)`. **It was wrong to call that "not a criterion":** the count's statement
+instantiates freely at `X_H`, but its *proof* runs through the general-curve Abel converse, and the route
+dies on a kernel step no count can reach (§5e). What the route would still have needed: the dimension
+equality `finrank ℂ (S₂ Γ_H) = genus ℂ (X_H)`. 
+
+**The dual half is delivered too, and it is the same material as the `327`/`283` content.** The port's
+p-adic Tate module is exactly this dual: `LinearAlgebra/TorsionQuotientCard`'s
+`natCard_torsionBy_quotient_eq_pow_finrank` (torsion of a quotient by a free finite-rank lattice),
+`Elliptic/TateModuleRankD` (the `d`-generic block), and — at the modular field — `ModularCurve/TateModuleFiniteness`'s
+`card_torsionBy_jH` and `moduleFinite_and_free_padicInt_tateModule_jH`. Delivered, and strictly downstream
+of the count, so it adds nothing to the kernel question (§5e). Note also that the pin's own
+`abelJacobi_injective` calls `133` (`isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH`) — so this route
+was the *port's* proposal, not the pin's.
+
+**Recommendation, superseded by §5e: the scout was run and the route is struck.** §5e records why; the
+fallback is §5b's `.mp` route, and the W4a/W4b split above is its work order.
+
+### 5e. The torsion-dual route, scouted and struck
+
+`lean/tmp/wo-clearance/TORSION/REPORT.md` (with green scratch `CountsAtXH.lean`, `KernelVerdict.lean`).
+Two findings, both machine-checked or read off the proof term:
+
+* **F1 — the count is not criterion-free.** `natCard_torsion_prime_eq_pow_genus_complex`
+  (`Pic0/PeriodCard.lean:83`) is proved from `nonempty_pic0_equiv_quotient_periodLattice`
+  (`AbelJacobi/Uniformization.lean:74`), whose own step is `abelJacobiClass_eq_zero_iff` (`:61`) —
+  i.e. `isPrincipal_of_mem_periodLattice` (`AbelJacobi/ConverseAbel.lean:188`). The count's *statement*
+  instantiates at `X_H`; its *proof* already contains an Abel converse, so the route was never away from
+  one. This corrects the paragraph above and AJ2 §4.2's "the count consumes `(U)`, so not circular" caveat
+  in the other direction: it is circular in the way that matters less, and non-free in the way that matters
+  more.
+* **F2 — every dual is vacuous on the kernel.** For divisible torsion-free `K`, `Hom (ℚ/ℤ, K) = 0` and
+  `Hom (K, ℝ/ℤ) = 0` for every such `K`, including `K ≠ 0`. `KernelVerdict.lean`'s
+  `counts_do_not_imply_injective` exhibits divisible `A`, `B`, a surjective non-injective `v : A ↠ B`,
+  trivial (= equal) `n`-torsion on both sides for every `n`, and a torsion-free kernel — the exact data a
+  cardinality argument has. At torus level the same holds with the count shape `T^{2g} ≅ (ℚ/ℤ)^{2g} ⊕
+  ℚ^{(𝔠)}`: kill a direct summand of the `ℚ`-part. So AJ2 §4.1's last step ("`T K = 0 ⟹ K = 0`") is
+  **false** for the hypotheses the tree has.
+
+What the route reduces to is exactly **one hypothesis**: `Finite (ker AJ)`. With it the scout's
+`injective_of_surjective_of_ker_finite` closes everything in 11 lines (green, axioms clean). But that
+hypothesis is the analytic content itself — `Pic⁰` a compact complex torus and `AJ` a morphism of tori —
+and it is unavailable in the strongest possible way: the tree has **no** `TopologicalSpace`/`CompactSpace`
+instance on `Pic0` and no `Continuous abelJacobi` (0 hits), and the mouth's `AJ` is a
+`Classical.choose` assembly over `exists_decomp` (`AbelJacobiMap.lean:234–236`, `:241–283`), so the
+hypothesis cannot even be *stated* of it without replacing the assembly. That is the same content the pin
+puts behind `S_…:133` — 43 nodes / 20,400 pin lines — which is the point of §5d: the third spelling leads
+back to the same theorem.
+
+By-products, worth keeping: the source count at `X_H` and the target count at `ΛH` both instantiate in two
+lines (green), so the dimension equality's *cheap* direction comes free — `genus ℂ (X_H) ≥ finrank ℂ (S₂ Γ_H)`
+from the two counts, once a consumer wants it; and the field-spelling worry of §5c is a red herring (both
+counts are generic over `ℂ`; `HasCanonicalDivisor` is already an instance at `X_H`). The two gaps that
+remain for that route are `Finite (ker AJ)` and the dimension equality (AJ2 §5's three items).
+
+**Consequence for the order.** There is only one route: the modular spelling of the analytic Abel converse.
+`1028` → `419` → `445` (the `ℍ` engine, with the germ home already delivered) and the boundary/side-pairing
+rows → `bilRe` → `281` → `495` → `117` → `133` → `817`. Both are dispatched as of this round.
+
+### 5f. How much of the prunable set the D–S cone actually needed: 92 %
+
+Measured with §6's own recipe (`R` for the D–S cone, `F` for what the port holds):
+
+| | nodes | lines |
+|---|---:|---:|
+| D–S cone closure | 2,308 | 1,089,430 |
+| **`R` (excludable, in-cone)** | **44** | **30,570** |
+| `R` ported, by name match | 33 | 26,514 (86.7 %) |
+| `R` ported, by content (`677` = `Normalization`'s row, `159` = `PeriodCard`'s `(U)`) | 35 | ≈28,170 (**≈92 %**) |
+| `R` still owed | 9 | ≈2,400 — `242`, `281`, `548`, `495`, `117`, `133`, `267`, `106`, `1031` |
+
+Nineteen of `R`'s twenty largest nodes are in the tree — the cell dissection (3,374), the reciprocity
+(2,388), the ball rows (1,340), the exponentiation chain (1,129), the fibre rows (1,115) — because the
+consumers' own premises are that engine (`322`, `126`, `95`, `327`, `283`). `R` is 10–17 % of each
+B-side consumer's closure and 2 % of `817`'s, and the D–S route needed it. The prune's genuine saving is
+the part **outside** the cone: 161 nodes / 76,687 lines reachable only through the subject, which is the
+RR column's phase 3. The mistake, its four mechanical causes and the rules that would have caught it are
+in [RETRO-analytic-scoping](RETRO-analytic-scoping.md).
+
+### 5d. Why the side keeps circling: one missing identity, in whichever spelling
+
+[math/032](../../../math/032-abel-jacobi-interface.md) is the document that states the whole subject's
+analytic core, and it is right about almost everything — including the two irreducible analytic inputs:
+**positivity of the period pairing** and **Riemann's bilinear relation** ("$`\langle\Omega(\omega),\Omega(\omega')\rangle = 2\pi i\,\mathrm{AJ}(D)(\omega')`$",
+§3.11). Its §3.13 table then splits them by side:
+
+| input | general curve | modular curve |
+|---|---|---|
+| bilinear relation | analytic: Stokes on a cut surface | **absent**: the multiplier is killed by a cusp form's periods instead |
+
+**That "absent" is the load-bearing error, and two paragraphs above it the note says the opposite**:
+"the two inputs — the parabolic-functional duality of §4.3(iii) and the bilinear relation here — **are the
+same statement in two geometries** … they are not one theorem, and this is the one place where the two
+developments use different analysis for one conclusion." It is not a different analysis; it is the same
+identity. On the general side it is ported — `AlgebraicCurve/AbelJacobi/Normalization.lean`'s docstring
+says so verbatim ("this is the step of the converse Abel theorem that uses the lattice, and the one place
+where Riemann's bilinear relation enters"), and `Reciprocity.lean` states it as the pin's reciprocity law.
+On the modular side the same identity is the pin's `I · pet(f,g) = Σ_q conj(periodOf γ_T^q f) · (edge
+integral)` — the block of §5b. §4.6 of the note lists that as owed (§4.3(iii) "the step from a parabolic
+hom to a cusp form realising it", and item 6 "the differential dictionary and quotient uniformization at
+`Γ_H`"), but the table had already filed the modular spelling as "absent", and every later plan inherited
+the table.
+
+**So the mathematics that is missing is one identity of the two period data at `X_H`**, and every route
+to `(C₁)` needs it in some spelling:
+
+| route | the missing identity appears as |
+|---|---|
+| pin multiplier family (`281`/`495`/`117`/`133`) | the Petersson–period identity (Riemann bilinear relation at `X_H`) — §5b |
+| torsion dual (§5c, **struck in §5e**) | kernel finiteness, i.e. that the modular period map is a *morphism of tori of the same dimension* — the same comparison again, confirmed the hard way |
+| exponentiation chain (B's delivered package) | `ΛH = Θ^*(periodLattice (XH))` and `abelJacobi ≡ periodSum mod ΛH` — the lattice half of the retired bridge |
+
+That is why nothing converges: the three routes were priced as three different works, and they are one
+theorem with three spellings, so each wave re-derives the cost of the same object. §5e's scout then
+confirmed it at the third spelling rather than merely predicting it: the torsion route needs
+`Finite (ker AJ)`, which *is* "the modular period map is a morphism of tori", and the tree cannot even
+state it of the existing `Classical.choose` assembly. **The interface claim
+"all the modular facts are at the mouth" is true and vacuous**: the mouth takes `(C₀)` and `(C₁)` as
+hypotheses, so nothing is owed *at the mouth* (math/032 §0.1, §1.5; `TOPIC-modular-period-bridge`), while
+`(C₁)`'s own proof is where the identity lives. Obligations were tracked per pin row and per line count,
+and this content is one theorem spread over five or six rows, so no row's figure ever showed it.
+
+**What that implies for the work order, and it is the one decision the D–S side has not taken:** either
+prove the comparison (the lattice half of math/032 §4.6 item 6 — and then B's delivered reciprocity,
+normalization, third-kind and exponentiation serve the modular criterion, no analytic duplication), or
+prove the identity in the modular spelling (§5b, ≈1,100–1,600 port lines, a second copy of B's
+`Normalization`). The bridge note priced the comparison's *geometric* content — charts, projected paths,
+normalized differential reading — as expensive, and that is what made "retire the bridge" look free; but
+the part `(C₁)` needs is the *lattice* statement, which is a different and possibly much smaller claim.
+Scouting it is cheaper than either full route.
+
 
 ## 6. Reproducing §2–§3
 

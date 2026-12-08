@@ -42,6 +42,27 @@ open Filter Set Metric
 open scoped Topology
 
 namespace ModularCurve
+
+/-- The plane minus a countable set is path connected, hence the image of `e ⁻¹' S` under an
+injective `e` is connected: `range e \ S` is preconnected.  Shared by the two analytic
+integration engines (`WeierstrassIntegration` and `MultiplicativeIntegration`). -/
+theorem isPreconnected_range_diff_of_countable {e : ℂ → ℂ} (he : Continuous e)
+    (hinj : Function.Injective e) {S : Set ℂ} (hS : S.Countable) :
+    IsPreconnected (range e \ S) := by
+  have h1 : (e ⁻¹' S).Countable := hS.preimage_of_injOn (hinj.injOn)
+  have h2 : IsPathConnected (e ⁻¹' S)ᶜ :=
+    h1.isPathConnected_compl_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)
+  have h3 : IsPathConnected (e '' (e ⁻¹' S)ᶜ) := h2.image' he.continuousOn
+  have h4 : e '' (e ⁻¹' S)ᶜ = range e \ S := by
+    ext z
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      exact ⟨mem_range_self w, hw⟩
+    · rintro ⟨⟨w, rfl⟩, hz⟩
+      exact ⟨w, hz, rfl⟩
+  rw [← h4]
+  exact h3.isConnected.isPreconnected
+
 namespace WeierstrassIntegration
 
 private theorem int_eq_zero_of_div_eventuallyEq_analytic {n : ℤ} {a : ℂ} {h : ℂ → ℂ}
@@ -209,22 +230,6 @@ private theorem meromorphicOrderAt_zprod [DecidableEq ℂ] (z : ℂ) :
 
 end Products
 
-private theorem isPreconnected_range_diff_of_countable {e : ℂ → ℂ} (he : Continuous e)
-    (hinj : Function.Injective e) {S : Set ℂ} (hS : S.Countable) :
-    IsPreconnected (range e \ S) := by
-  have h1 : (e ⁻¹' S).Countable := hS.preimage_of_injOn (hinj.injOn)
-  have h2 : IsPathConnected (e ⁻¹' S)ᶜ :=
-    h1.isPathConnected_compl_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)
-  have h3 : IsPathConnected (e '' (e ⁻¹' S)ᶜ) := h2.image' he.continuousOn
-  have h4 : e '' (e ⁻¹' S)ᶜ = range e \ S := by
-    ext z
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨mem_range_self w, hw⟩
-    · rintro ⟨⟨w, rfl⟩, hz⟩
-      exact ⟨w, hz, rfl⟩
-  rw [← h4]
-  exact h3.isConnected.isPreconnected
 
 private theorem isPreconnected_ball_diff_of_countable (c : ℂ) {r : ℝ} (hr : 0 < r) {S : Set ℂ}
     (hS : S.Countable) : IsPreconnected (ball c r \ S) := by

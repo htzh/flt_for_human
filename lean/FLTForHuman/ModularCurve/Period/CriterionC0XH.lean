@@ -19,11 +19,10 @@
   `ModularCurve.ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal`.
   The three rows it cites are the tree's `AbelFibrePrinciple`,
   `exists_modularForm_mul_qExpansion_eq_of_mem_laurentBaseChange_qExpFunctionFieldC`
-  (`X1/CoeffMap`) and `RealizeTendsto`; the generic prelude it shares with its siblings
-  (`qL`, `one_mem_strictPeriods`, `coe_eq_zero_iff`, `qL_ne_zero`, `map_coe_nhdsNE`,
-  `eventually_nhdsNE_coe_iff`, `analyticAt_comp_ofComplex`, `eventually_ne_zero`, `le_SL`,
-  `restrict`, `coe_restrict`) is restated privately here rather than imported, so that the
-  module has exactly one public declaration.
+  (`X1/CoeffMap`) and `RealizeTendsto`; the prelude rows that have a public home
+  (`qL`, `map_coe_nhdsNE`, `eventually_nhdsNE_coe_iff`, `le_SL`, `restrict`,
+  `realizeOf_smul`) are bound to it, and only the rows whose statements differ are
+  restated privately, so that the module has exactly one public declaration.
 
   FLT provenance, pinned `aa2d8b3`:
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal.lean
@@ -49,6 +48,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 
 open UpperHalfPlane Filter
+open ModularCurve.RatioFieldOfGroup
 open scoped MatrixGroups Topology ModularForm
 
 namespace ModularCurve
@@ -56,20 +56,10 @@ namespace AbelNecessityHAssembly
 
 variable {Γ : Subgroup SL(2, ℤ)}
 
-/-- The `q`-expansion of a modular form, as a Laurent series. -/
-private abbrev qL {k : ℤ} (f : ModularForm Γ k) : LaurentSeries ℂ :=
-  ((qExpansion 1 (f : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ)
-
 private theorem one_mem_strictPeriods (hT : ModularGroup.T ∈ Γ) :
     (1 : ℝ) ∈ (Γ : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
   rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem hT]
   exact AddSubgroup.mem_zmultiples _
-
-private theorem coe_eq_zero_iff {k : ℤ} (f : ModularForm Γ k) : (f : ℍ → ℂ) = 0 ↔ f = 0 := by
-  constructor
-  · intro h
-    exact DFunLike.coe_injective (h.trans FunLike.coe_zero.symm)
-  · rintro rfl; rfl
 
 private theorem qL_ne_zero (hT : ModularGroup.T ∈ Γ) {k : ℤ} (f : ModularForm Γ k) (hf : f ≠ 0) :
     qL f ≠ 0 := by
@@ -79,106 +69,35 @@ private theorem qL_ne_zero (hT : ModularGroup.T ∈ Γ) {k : ℤ} (f : ModularFo
   apply (HahnSeries.ofPowerSeries_injective (Γ := ℤ) (R := ℂ))
   simpa [qL] using h
 
-private theorem map_coe_nhdsNE (τ : ℍ) :
-    Filter.map ((↑) : ℍ → ℂ) (𝓝[≠] τ) = 𝓝[≠] (τ : ℂ) := by
-  have h := isOpenEmbedding_coe.map_nhdsWithin_preimage_eq ({(τ : ℂ)}ᶜ) τ
-  have hpre : ((↑) : ℍ → ℂ) ⁻¹' ({(τ : ℂ)}ᶜ : Set ℂ) = ({τ}ᶜ : Set ℍ) := by
-    ext w
-    simp
-  rwa [hpre] at h
-
-private theorem eventually_nhdsNE_coe_iff {p : ℍ → Prop} {τ : ℍ} :
-    (∀ᶠ z in 𝓝[≠] (τ : ℂ), p (ofComplex z)) ↔ ∀ᶠ w in 𝓝[≠] τ, p w := by
-  rw [← map_coe_nhdsNE, Filter.eventually_map]
-  simp only [ofComplex_apply]
-
-private theorem analyticAt_comp_ofComplex {k : ℤ} (f : ModularForm Γ k) (τ : ℍ) :
-    AnalyticAt ℂ (fun z : ℂ => (f : ℍ → ℂ) (ofComplex z)) (τ : ℂ) := by
-  have hf : DifferentiableOn ℂ ((f : ℍ → ℂ) ∘ ofComplex) {z : ℂ | 0 < z.im} :=
-    UpperHalfPlane.mdifferentiable_iff.mp (ModularFormClass.holo f)
-  exact hf.analyticAt (isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos)
-
-private theorem eventually_ne_zero {k : ℤ} (f : ModularForm Γ k) (hf : f ≠ 0) (τ : ℍ) :
-    ∀ᶠ w in 𝓝[≠] τ, (f : ℍ → ℂ) w ≠ 0 := by
-  by_contra hcon
-  have hfr : ∃ᶠ w in 𝓝[≠] τ, (f : ℍ → ℂ) w = 0 := by
-    simpa [Filter.not_eventually] using hcon
-  exact hf ((coe_eq_zero_iff f).mp (eq_zero_of_frequently (ModularFormClass.holo f) hfr))
-
-private theorem eventually_ne_zero_ofComplex {k : ℤ} (f : ModularForm Γ k) (hf : f ≠ 0) (τ : ℍ) :
-    ∀ᶠ z in 𝓝[≠] (τ : ℂ), (f : ℍ → ℂ) (ofComplex z) ≠ 0 :=
-  eventually_nhdsNE_coe_iff.mpr (eventually_ne_zero f hf τ)
-
 private theorem realizeOf_eventuallyEq (hT : ModularGroup.T ∈ Γ) {x : LaurentSeries ℂ} {k : ℤ}
     (g h : ModularForm Γ k) (hh : h ≠ 0) (heq : x * qL h = qL g) (τ : ℍ) :
     (fun z : ℂ => realizeOf Γ x (ofComplex z)) =ᶠ[𝓝[≠] (τ : ℂ)]
       fun z : ℂ => (g : ℍ → ℂ) (ofComplex z) / (h : ℍ → ℂ) (ofComplex z) := by
-  filter_upwards [eventually_ne_zero_ofComplex h hh τ] with z hz
+  filter_upwards [PlaceDictionaryAction.eventually_ne_zero_ofComplex h hh τ] with z hz
   exact realizeOf_eq_div Γ hT g h x heq (ofComplex z) hz
 
 private theorem meromorphicAt_realizeOf (hT : ModularGroup.T ∈ Γ) {x : LaurentSeries ℂ} {k : ℤ}
     (g h : ModularForm Γ k) (hh : h ≠ 0) (heq : x * qL h = qL g) (τ : ℍ) :
     MeromorphicAt (fun z : ℂ => realizeOf Γ x (ofComplex z)) (τ : ℂ) :=
-  ((analyticAt_comp_ofComplex g τ).meromorphicAt.div
-    (analyticAt_comp_ofComplex h τ).meromorphicAt).congr
+  ((PlaceDictionaryAction.analyticAt_comp_ofComplex g τ).meromorphicAt.div
+    (PlaceDictionaryAction.analyticAt_comp_ofComplex h τ).meromorphicAt).congr
       (realizeOf_eventuallyEq hT g h hh heq τ).symm
-
-private theorem realizeOf_smul (hT : ModularGroup.T ∈ Γ) (x : LaurentSeries ℂ) {γ : SL(2, ℤ)}
-    (hγ : γ ∈ Γ) (τ : ℍ) : realizeOf Γ x (γ • τ) = realizeOf Γ x τ := by
-  classical
-  by_cases H : ∃ p : (k : ℤ) × (ModularForm Γ k × ModularForm Γ k),
-      (p.2.2 : ℍ → ℂ) τ ≠ 0 ∧
-        x * ((qExpansion 1 (p.2.2 : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) =
-          ((qExpansion 1 (p.2.1 : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ)
-  · obtain ⟨⟨k, g, h⟩, hτ, heq⟩ := H
-    have hh : (h : ℍ → ℂ) (γ • τ) = denom γ τ ^ k * (h : ℍ → ℂ) τ :=
-      SlashInvariantForm.slash_action_eqn_SL'' h hγ τ
-    have hg : (g : ℍ → ℂ) (γ • τ) = denom γ τ ^ k * (g : ℍ → ℂ) τ :=
-      SlashInvariantForm.slash_action_eqn_SL'' g hγ τ
-    have hd : (denom γ τ : ℂ) ^ k ≠ 0 := zpow_ne_zero _ (denom_ne_zero _ _)
-    have hne : (h : ℍ → ℂ) (γ • τ) ≠ 0 := by
-      rw [hh]; exact mul_ne_zero hd hτ
-    rw [realizeOf_eq_div Γ hT g h x heq _ hne,
-      realizeOf_eq_div Γ hT g h x heq _ hτ, hg, hh, mul_div_mul_left _ _ hd]
-  · have H' : ¬ ∃ p : (k : ℤ) × (ModularForm Γ k × ModularForm Γ k),
-        (p.2.2 : ℍ → ℂ) (γ • τ) ≠ 0 ∧
-          x * ((qExpansion 1 (p.2.2 : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) =
-            ((qExpansion 1 (p.2.1 : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) := by
-      rintro ⟨p, hτ, heq⟩
-      refine H ⟨p, ?_, heq⟩
-      intro h0
-      apply hτ
-      rw [SlashInvariantForm.slash_action_eqn_SL'' p.2.2 hγ τ, h0, mul_zero]
-    rw [realizeOf_of_not Γ x _ H', realizeOf_of_not Γ x _ H]
 
 section JRegular
 
 variable (Γ)
 
-private theorem le_SL : ((Γ : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)) ≤ 𝒮ℒ :=
-  Subgroup.map_le_range _ _
-
-variable {Γ}
-
-private def restrict {F : Type*} [FunLike F ℍ ℂ] {Γ₁ Γ₂ : Subgroup (GL (Fin 2) ℝ)}
-    (hle : Γ₂ ≤ Γ₁) {k : ℤ} (f : F) [ModularFormClass F Γ₁ k] : ModularForm Γ₂ k where
-  toFun := f
-  slash_action_eq' γ hγ := SlashInvariantFormClass.slash_action_eq f γ (hle hγ)
-  holo' := ModularFormClass.holo f
-  bdd_at_cusps' hc := ModularFormClass.bdd_at_cusps f (hc.mono hle)
-
 @[simp] private theorem coe_restrict {F : Type*} [FunLike F ℍ ℂ]
     {Γ₁ Γ₂ : Subgroup (GL (Fin 2) ℝ)} (hle : Γ₂ ≤ Γ₁) {k : ℤ} (f : F)
     [ModularFormClass F Γ₁ k] :
-    ((restrict hle f : ModularForm Γ₂ k) : ℍ → ℂ) = f := rfl
-
-variable (Γ)
+    ((UnramifiedGamma.restrict hle f : ModularForm Γ₂ k) : ℍ → ℂ) = f := rfl
 
 private def G : ModularForm Γ 12 :=
-  restrict (le_SL Γ) (ModularForm.mcast (by decide) (ModularForm.E₄.pow 3))
+  UnramifiedGamma.restrict (UnramifiedGamma.le_SL (Γ := Γ))
+    (ModularForm.mcast (by decide) (ModularForm.E₄.pow 3))
 
 private def HΔ : ModularForm Γ 12 :=
-  restrict (le_SL Γ) CuspForm.discriminant
+  UnramifiedGamma.restrict (UnramifiedGamma.le_SL (Γ := Γ)) CuspForm.discriminant
 
 private theorem coe_G : ((G Γ : ModularForm _ 12) : ℍ → ℂ) =
     ((ModularForm.E₄.pow 3 : ModularForm 𝒮ℒ (3 * 4)) : ℍ → ℂ) := rfl
@@ -189,11 +108,6 @@ private theorem HΔ_apply_ne_zero (z : ℍ) : (HΔ Γ : ℍ → ℂ) z ≠ 0 := 
   rw [coe_HΔ]
   exact ModularForm.discriminant_ne_zero z
 
-private theorem HΔ_ne_zero : HΔ Γ ≠ 0 := by
-  intro h
-  have := congrArg (fun f : ModularForm Γ 12 => (f : ℍ → ℂ) I) h
-  exact HΔ_apply_ne_zero Γ I (by simpa using this)
-
 private theorem qL_G : qL (G Γ) =
     ((qExpansion 1 (ModularForm.E₄ : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) ^ 3 := by
   have h : qExpansion 1 ((G Γ : ModularForm _ 12) : ℍ → ℂ) =
@@ -201,16 +115,14 @@ private theorem qL_G : qL (G Γ) =
     rw [coe_G, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
   rw [qL, h, PowerSeries.coe_pow]
 
-private theorem qL_HΔ : qL (HΔ Γ) =
-    ((qExpansion 1 (CuspForm.discriminant : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) := rfl
-
 private theorem jqModC_mul_qL_HΔ (hT : ModularGroup.T ∈ Γ) :
     jqModC ℂ * qL (HΔ Γ) = qL (G Γ) := by
   rw [jqModC_eq_qExpansion_E4_cube_div_discriminant, qL_G Γ]
-  have h3 : qL (HΔ Γ) =
-      ((qExpansion 1 (CuspForm.discriminant : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) := rfl
-  rw [h3]
-  exact div_mul_cancel₀ _ (qL_ne_zero hT (HΔ Γ) (HΔ_ne_zero Γ))
+  have hH : HΔ Γ ≠ 0 := by
+    intro h
+    have := congrArg (fun f : ModularForm Γ 12 => (f : ℍ → ℂ) I) h
+    exact HΔ_apply_ne_zero Γ I (by simpa using this)
+  exact div_mul_cancel₀ _ (qL_ne_zero hT (HΔ Γ) hH)
 
 private theorem realizeOf_jqModC (hT : ModularGroup.T ∈ Γ) (z : ℍ) :
     realizeOf Γ (jqModC ℂ) z = (G Γ : ℍ → ℂ) z / (HΔ Γ : ℍ → ℂ) z :=
@@ -333,7 +245,8 @@ theorem ModularCurve.ComplexPlaceDictionaryOf.abelJacobi_mem_periodLatticeOf_gam
   refine ModularCurve.abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_card_stabilizer
     (CohCarrier.GammaH M H) c (ModularCurve.realizeOf (CohCarrier.GammaH M H) (x : LaurentSeries ℂ))
     (fun τ => ModularCurve.AbelNecessityHAssembly.meromorphicAt_realizeOf hT g h hh heq τ)
-    (fun γ hγ τ => ModularCurve.AbelNecessityHAssembly.realizeOf_smul hT (x : LaurentSeries ℂ) hγ τ)
+    (fun γ hγ τ => ModularCurve.ComplexPlaceDictionaryOf.CardStabilizerDvd.realizeOf_smul
+      (CohCarrier.GammaH M H) hT (x : LaurentSeries ℂ) hγ τ)
     ?_ ?_
   · intro σ
     exact ModularCurve.exists_tendsto_realizeOf_smul_of_forall_ord_eq_zero

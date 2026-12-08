@@ -38,8 +38,11 @@
   (`exists_basis_parabolicHoms_of_isAddTorsionFree`, `periodMapOf_mem_parabolicHoms`,
   `periodMapOf_apply_eq_periodOf`) plus the general rank bound B4, all from
   `ModularCurve/Period/ParabolicHomsBasis.lean`; `CuspForm.finiteDimensional_of_isArithmetic` comes
-  through with it. Every helper below is `private`, so the statement checker diffs only the
-  headline.
+  through with it. Two rows below are public because they are this file's own pin rows and are
+  reused outside the basis argument — `exists_isParabolicHom_apply_eq_periodOf` and
+  `finrank_parabolicHoms_real_le` (the real form of the rank bound, consumed by
+  `ModularForms/EichlerShimura/PeterssonPeriodPairing.lean`); the remaining helpers are
+  `private`, so the checker diffs the headlines only.
 
   The pin's ~100 `attribute [-instance]` and ~200 `attribute [-simp]` entries — the largest
   instance wall in the subject — are dropped in full (D3): none of them is needed here, and no
@@ -153,7 +156,7 @@ private theorem finite_addMonoidHom_real : Module.Finite ℝ (Additive Γ →+ �
 
 /-- The periods are a parabolic hom: `periodOf Γ` is additive and vanishes on parabolic
 elements. -/
-private theorem exists_isParabolicHom_apply_eq_periodOf :
+theorem exists_isParabolicHom_apply_eq_periodOf :
     ∃ Φ : Additive Γ →+ D, ModularCurve.Period.IsParabolicHom Γ Φ ∧
       ∀ γ : Γ, Φ (Additive.ofMul γ) = ModularCurve.periodOf Γ γ := by
   refine ⟨AddMonoidHom.mk' (fun x => ModularCurve.periodOf Γ (Additive.toMul x)) ?_, ?_,
@@ -172,10 +175,11 @@ private theorem exists_isParabolicHom_apply_eq_periodOf :
     rw [← ModularCurve.periodMapOf_apply_eq_periodOf]
     exact ModularCurve.periodMapOf_mem_parabolicHoms Γ f γ hγ
 
+open CongruenceSubgroup in
 /-- The `Γ(N)`-free rank bound in real form: `parabolicHoms ℝ Γ ℝ` is finite over `ℝ` of rank at
 most `2 · dim_ℂ S₂(Γ)`. -/
-private theorem finrank_parabolicHoms_real_le
-    (hΓ : CongruenceSubgroup.IsCongruenceSubgroup Γ) :
+theorem finrank_parabolicHoms_real_le
+    (hΓ : IsCongruenceSubgroup Γ) :
     Module.Finite ℝ (ModularCurve.Period.parabolicHoms ℝ Γ ℝ) ∧
       Module.finrank ℝ (ModularCurve.Period.parabolicHoms ℝ Γ ℝ) ≤
         2 * Module.finrank ℂ V := by

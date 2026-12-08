@@ -18,40 +18,29 @@ its places under the two Galois actions that the later rows read:
 * `ModularCurve.ComplexPlaceDictionaryOf.arithmeticGalois_complexConjAlgEquiv_smul_pt`
   — conjugation: `arithmeticGalois F₀ complexConjAlgEquiv • D.pt τ = D.pt (J • τ)`.
 
-## The one engine
+## The engine
 
 The pin re-proves the same `qL`/`Pres`/`realize_*` prelude in each of its three `S_`
 files (511 lines of duplication across
 `S_ModularCurve_exists_complexPlaceDictionaryOf.lean`,
 `S_ModularCurve_ComplexPlaceDictionaryOf_ofAlgAut_smul_pt_eq_pt_inv_smul.lean` and
 `S_ModularCurve_ComplexPlaceDictionaryOf_arithmeticGalois_complexConjAlgEquiv_smul_pt.lean`;
-161 lines are the once-cost).  It is written **once** here, in the single private
-namespace `ModularCurve.PlaceDictionaryAction`:
+161 lines are the once-cost).  The engine has **one home**: the `Pres` presentation
+(`Pres.mul`, `Pres.add`, `Pres.const`, `Pres.inv`), the order function `mu` with its
+algebra laws, the separating element and `exists_mu_pos`/`exists_place`, and the
+coefficient-embedding bridge (`map_coe_nhdsNE`, `eventually_nhdsNE_coe_iff`,
+`isBoundedUnder_nhdsNE_coe_iff`, `algebraMap_laurentSeries_eq_C`) are
+`ModularCurve.UnramifiedGamma`'s public rows in
+`ModularCurve/X1/JqRamification.lean`, imported below and read here under `Pres`.
 
-* `Pres` — the presentation of `x : LaurentSeries ℂ` as a ratio `qL g / qL h` of two
-  `q`-expansions of `Γ`-modular forms of one weight (`Pres.mul`, `Pres.add`,
-  `Pres.const`, `Pres.inv` close it under the field operations);
-* the coefficient-embedding bridge `map_coe_nhdsNE`, `eventually_nhdsNE_coe_iff`,
-  `isBoundedUnder_nhdsNE_coe_iff`, `analyticAt_comp_ofComplex`, `coe_eq_zero_iff`,
-  `eventually_ne_zero`, `eventually_ne_zero_ofComplex`,
-  `meromorphicOrderAt_comp_ofComplex_ne_top`;
-* the realizability layer `realize_eventuallyEq`, `meromorphicAt_div`,
-  `meromorphicAt_realize`, `meromorphicOrderAt_realize_eq` and the transport of the
-  ring laws `realize_{mul,add,const,smul,neg,inv}_eventuallyEq`;
-* `CF`/`pres` (the base-changed field and a chosen presentation of each element) and,
-  for the existence row, the order function `mu` with `mu_{mul,add,algebraMap}`,
-  `mu_eq_top_iff`, `mu_ne_top`, `mu_one`, `mu_smul`, `mu_nonneg_iff`, the separating
-  element `X`, `exists_mu_pos` and `exists_place`.
-
-Only the three headlines are public: the engine is the pin's own private prelude, so
-it is transcribed `private` here (the wire then reads exactly the three `Thm_`
-statements, and promoting the engine later is a one-token edit).  The `qL` half of
-the pin's prelude is *not* rewritten: `qL`, `one_mem_strictPeriods`, `qL_ne_zero`,
-`qL_mul`, `qL_add`, `qL_one`, `qL_const`, `one_ne_zero'` and the product closure
-`mul_ne_zero'` are the port's public copies in `ModularCurve.RatioFieldOfGroup`
-(`ModularCurve/X1/CoeffMap.lean`), imported below and used under their pin names —
-one home for the `q`-expansion algebra.  `Pres.inv` and the `realize_*` laws of the
-`Presented` section come from the 684/648 copies, which are identical.
+What this module states itself is what the pin states at a *different*
+statement: the order function `mu` at `realizeOf`, the realizability layer
+(`realize_eventuallyEq`, `meromorphicAt_realize`, `realize_{mul,add,const,smul,neg,inv}_eventuallyEq`),
+`pres`, the separating element `X` with `X_ne_algebraMap`/`X_ne_zero`, and the rows
+`mu_smul`/`mu_nonneg_iff` whose realisability map is `realizeOf Γ x`.  The `qL` half of
+the pin's prelude is *not* rewritten either: it is the port's public copy in
+`ModularCurve.RatioFieldOfGroup` (`ModularCurve/X1/CoeffMap.lean`), imported below and
+used under its pin name.
 
 The pin's `set_option`s (`autoImplicit`, `linter.unusedSectionVars`) and its
 `scoped instance nhdsNE_neBot` are not transcribed: the project sets `autoImplicit`
@@ -84,8 +73,7 @@ Deviations, recorded (none touches a statement):
   existence proof is supplied as the explicit instance argument of the private
   `dictionaryOf`, and the `Fact (IsCusp ∞ Γ)` instance of the conjugation block is a
   `local instance` (`instFactIsCusp`).
-* **Proof-only refactors.**  `Pres.inv`'s inline `h_ne` argument is named
-  `Pres.slash_pres_ne`; `dictionaryOf` is the existence record, so the headline is
+* **Proof-only refactors.**  `dictionaryOf` is the existence record, so the headline is
   `⟨…⟩`.  Deprecated spellings are refreshed (`FunLike.coe_zero`, `FunLike.coe_add`,
   `FunLike.coe_smul` for `ModularForm.coe_zero`/`coe_add`/`IsGLPos.coe_smul`); the
   pin's `@[scoped simp]` on `coe_slashForm` is dropped (its one consumer rewrites
@@ -111,6 +99,7 @@ spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_arithmeticGalois_compl
 -/
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.X1.CoeffMap
+import FLTForHuman.ModularCurve.X1.JqRamification
 import FLTForHuman.ModularCurve.XH.FunctionField
 import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
 import FLTForHuman.ModularCurve.JqIntegralRatios
@@ -130,41 +119,17 @@ open ModularCurve.RatioFieldOfGroup
 
 namespace PlaceDictionaryAction
 
+open ModularCurve.UnramifiedGamma (Pres)
+
 section Engine
 
 variable {Γ : Subgroup SL(2, ℤ)}
 
 /-! ## The presentation of a Laurent series by two `q`-expansions -/
 
-private structure Pres (Γ : Subgroup SL(2, ℤ)) (x : LaurentSeries ℂ) where
-  k : ℤ
-  g : ModularForm Γ k
-  h : ModularForm Γ k
-  h_ne : h ≠ 0
-  eq : x * qL h = qL g
-
 variable [hT : Fact (ModularGroup.T ∈ Γ)]
 
 /-! ## The coefficient embedding of `ℍ` into `ℂ` -/
-
-theorem map_coe_nhdsNE (τ : ℍ) :
-    Filter.map ((↑) : ℍ → ℂ) (𝓝[≠] τ) = 𝓝[≠] (τ : ℂ) := by
-  have h := isOpenEmbedding_coe.map_nhdsWithin_preimage_eq ({(τ : ℂ)}ᶜ) τ
-  have hpre : ((↑) : ℍ → ℂ) ⁻¹' ({(τ : ℂ)}ᶜ : Set ℂ) = ({τ}ᶜ : Set ℍ) := by
-    ext w
-    simp
-  rwa [hpre] at h
-
-theorem eventually_nhdsNE_coe_iff {p : ℍ → Prop} {τ : ℍ} :
-    (∀ᶠ z in 𝓝[≠] (τ : ℂ), p (ofComplex z)) ↔ ∀ᶠ w in 𝓝[≠] τ, p w := by
-  rw [← map_coe_nhdsNE, Filter.eventually_map]
-  simp only [ofComplex_apply]
-
-theorem isBoundedUnder_nhdsNE_coe_iff {u : ℍ → ℝ} {τ : ℍ} :
-    IsBoundedUnder (· ≤ ·) (𝓝[≠] (τ : ℂ)) (fun z : ℂ => u (ofComplex z)) ↔
-      IsBoundedUnder (· ≤ ·) (𝓝[≠] τ) u := by
-  rw [← map_coe_nhdsNE, Filter.isBoundedUnder_map_iff]
-  simp only [Function.comp_def, ofComplex_apply]
 
 omit hT in
 theorem analyticAt_comp_ofComplex {k : ℤ} (f : ModularForm Γ k) (τ : ℍ) :
@@ -192,7 +157,7 @@ theorem eventually_ne_zero {k : ℤ} (f : ModularForm Γ k)
 omit hT in
 theorem eventually_ne_zero_ofComplex {k : ℤ} (f : ModularForm Γ k)
     (hf : f ≠ 0) (τ : ℍ) : ∀ᶠ z in 𝓝[≠] (τ : ℂ), (f : ℍ → ℂ) (ofComplex z) ≠ 0 :=
-  eventually_nhdsNE_coe_iff.mpr (eventually_ne_zero f hf τ)
+  UnramifiedGamma.eventually_nhdsNE_coe_iff.mpr (eventually_ne_zero f hf τ)
 
 omit hT in
 theorem meromorphicOrderAt_comp_ofComplex_ne_top {k : ℤ}
@@ -209,94 +174,20 @@ theorem realize_eventuallyEq {x : LaurentSeries ℂ} (P : Pres Γ x) (τ : ℍ) 
   filter_upwards [eventually_ne_zero_ofComplex P.h P.h_ne τ] with z hz
   exact ModularCurve.realizeOf_eq_div Γ hT.out P.g P.h x P.eq (ofComplex z) hz
 
-omit hT in
-theorem meromorphicAt_div (x : LaurentSeries ℂ) (P : Pres Γ x) (τ : ℍ) :
-    MeromorphicAt (fun z : ℂ => (P.g : ℍ → ℂ) (ofComplex z) / (P.h : ℍ → ℂ) (ofComplex z))
-      (τ : ℂ) :=
-  (analyticAt_comp_ofComplex P.g τ).meromorphicAt.div (analyticAt_comp_ofComplex P.h τ).meromorphicAt
-
 theorem meromorphicAt_realize {x : LaurentSeries ℂ} (P : Pres Γ x) (τ : ℍ) :
     MeromorphicAt (fun z : ℂ => realizeOf Γ x (ofComplex z)) (τ : ℂ) :=
-  (meromorphicAt_div x P τ).congr (realize_eventuallyEq P τ).symm
-
-theorem meromorphicOrderAt_realize_eq {x : LaurentSeries ℂ} (P : Pres Γ x) (τ : ℍ) :
-    ∃ m : ℤ, 0 ≤ m ∧
-      meromorphicOrderAt (fun z : ℂ => (P.h : ℍ → ℂ) (ofComplex z)) (τ : ℂ) = m ∧
-      meromorphicOrderAt (fun z : ℂ => realizeOf Γ x (ofComplex z)) (τ : ℂ) =
-        meromorphicOrderAt (fun z : ℂ => (P.g : ℍ → ℂ) (ofComplex z)) (τ : ℂ) +
-          ((-m : ℤ) : WithTop ℤ) := by
-  have hh := meromorphicOrderAt_comp_ofComplex_ne_top P.h P.h_ne τ
-  obtain ⟨m, hm⟩ := WithTop.ne_top_iff_exists.mp hh
-  have hm0 : 0 ≤ m := by
-    have := (analyticAt_comp_ofComplex P.h τ).meromorphicOrderAt_nonneg
-    rw [← hm] at this
-    exact_mod_cast this
-  refine ⟨m, hm0, hm.symm, ?_⟩
-  rw [meromorphicOrderAt_congr (realize_eventuallyEq P τ)]
-  have hdiv : (fun z : ℂ => (P.g : ℍ → ℂ) (ofComplex z) / (P.h : ℍ → ℂ) (ofComplex z)) =
-      (fun z : ℂ => (P.g : ℍ → ℂ) (ofComplex z)) *
-        (fun z : ℂ => (P.h : ℍ → ℂ) (ofComplex z))⁻¹ := by
-    ext z; simp [div_eq_mul_inv]
-  rw [hdiv, meromorphicOrderAt_mul (analyticAt_comp_ofComplex P.g τ).meromorphicAt
-    (analyticAt_comp_ofComplex P.h τ).meromorphicAt.inv, meromorphicOrderAt_inv, ← hm]
-  rfl
-
-abbrev Pres.mul {x y : LaurentSeries ℂ} (P : Pres Γ x) (Q : Pres Γ y) :
-    Pres Γ (x * y) where
-  k := P.k + Q.k
-  g := P.g.mul Q.g
-  h := P.h.mul Q.h
-  h_ne := mul_ne_zero' hT.out P.h Q.h P.h_ne Q.h_ne
-  eq := by
-    rw [qL_mul hT.out, qL_mul hT.out, ← P.eq, ← Q.eq]; ring
-
-abbrev Pres.add {x y : LaurentSeries ℂ} (P : Pres Γ x) (Q : Pres Γ y) :
-    Pres Γ (x + y) where
-  k := P.k + Q.k
-  g := P.g.mul Q.h + P.h.mul Q.g
-  h := P.h.mul Q.h
-  h_ne := mul_ne_zero' hT.out P.h Q.h P.h_ne Q.h_ne
-  eq := by
-    rw [qL_add hT.out, qL_mul hT.out, qL_mul hT.out, qL_mul hT.out, ← P.eq, ← Q.eq]; ring
-
-theorem algebraMap_laurentSeries_eq_C (c : ℂ) :
-    algebraMap ℂ (LaurentSeries ℂ) c = HahnSeries.C c := by
-  rw [HahnSeries.algebraMap_apply', PowerSeries.algebraMap_eq, HahnSeries.ofPowerSeries_C]
+  (UnramifiedGamma.meromorphicAt_div x P τ).congr (realize_eventuallyEq P τ).symm
 
 omit hT in
 theorem coeffEmb_intSeriesC_eq_qL {k : ℤ} {f : ModularForm Γ k} {p : PowerSeries ℤ}
     (hf : IsIntegralQExp f p) : coeffEmb ℂ (intSeriesC ℚ p) = qL f := by
   rw [RatioFieldOfGroup.coeffEmb_intSeriesC p, RatioFieldOfGroup.intSeriesC_eq_qL hf]
 
-private abbrev Pres.const (c : ℂ) : Pres Γ (algebraMap ℂ (LaurentSeries ℂ) c) where
-  k := 0
-  g := c • (1 : ModularForm Γ 0)
-  h := 1
-  h_ne := one_ne_zero'
-  eq := by
-    rw [qL_one, mul_one, qL_const hT.out]
-
-private theorem Pres.slash_pres_ne {x : LaurentSeries ℂ} (P : Pres Γ x) (hx : x ≠ 0) :
-    P.g ≠ 0 := by
-  intro hg0
-  have heq := P.eq
-  rw [hg0, show qL (0 : ModularForm Γ P.k) = 0 by
-    simp [qL, UpperHalfPlane.qExpansion_zero]] at heq
-  exact (mul_ne_zero hx (qL_ne_zero hT.out P.h P.h_ne)) heq
-
-abbrev Pres.inv {x : LaurentSeries ℂ} (P : Pres Γ x) (hx : x ≠ 0) : Pres Γ x⁻¹ where
-  k := P.k
-  g := P.h
-  h := P.g
-  h_ne := P.slash_pres_ne hx
-  eq := by
-    rw [← P.eq, mul_comm x, mul_comm x⁻¹, mul_assoc, mul_inv_cancel₀ hx, mul_one]
-
 theorem realize_mul_eventuallyEq {x y : LaurentSeries ℂ} (P : Pres Γ x) (Q : Pres Γ y)
     (τ : ℍ) :
     (fun z : ℂ => realizeOf Γ (x * y) (ofComplex z)) =ᶠ[𝓝[≠] (τ : ℂ)]
       (fun z : ℂ => realizeOf Γ x (ofComplex z)) * fun z : ℂ => realizeOf Γ y (ofComplex z) := by
-  filter_upwards [realize_eventuallyEq (P.mul Q) τ, realize_eventuallyEq P τ,
+  filter_upwards [realize_eventuallyEq (P.mul hT.out Q) τ, realize_eventuallyEq P τ,
     realize_eventuallyEq Q τ] with z h1 h2 h3
   rw [Pi.mul_apply, h2, h3, h1]
   rw [ModularForm.coe_mul, ModularForm.coe_mul, Pi.mul_apply, Pi.mul_apply, mul_div_mul_comm]
@@ -305,7 +196,7 @@ theorem realize_add_eventuallyEq {x y : LaurentSeries ℂ} (P : Pres Γ x) (Q : 
     (τ : ℍ) :
     (fun z : ℂ => realizeOf Γ (x + y) (ofComplex z)) =ᶠ[𝓝[≠] (τ : ℂ)]
       (fun z : ℂ => realizeOf Γ x (ofComplex z)) + fun z : ℂ => realizeOf Γ y (ofComplex z) := by
-  filter_upwards [realize_eventuallyEq (P.add Q) τ, realize_eventuallyEq P τ,
+  filter_upwards [realize_eventuallyEq (P.add hT.out Q) τ, realize_eventuallyEq P τ,
     realize_eventuallyEq Q τ, eventually_ne_zero_ofComplex P.h P.h_ne τ,
     eventually_ne_zero_ofComplex Q.h Q.h_ne τ] with z h1 h2 h3 hP hQ
   rw [Pi.add_apply, h2, h3, h1]
@@ -316,7 +207,7 @@ theorem realize_add_eventuallyEq {x y : LaurentSeries ℂ} (P : Pres Γ x) (Q : 
 theorem realize_const_eventuallyEq (c : ℂ) (τ : ℍ) :
     (fun z : ℂ => realizeOf Γ (algebraMap ℂ (LaurentSeries ℂ) c) (ofComplex z)) =ᶠ[𝓝[≠] (τ : ℂ)]
       fun _ => c := by
-  filter_upwards [realize_eventuallyEq (Pres.const (Γ := Γ) c) τ] with z h1
+  filter_upwards [realize_eventuallyEq (Pres.const hT.out c) τ] with z h1
   rw [h1, FunLike.coe_smul, ModularForm.one_coe_eq_one]
   simp
 
@@ -345,7 +236,7 @@ theorem realize_neg_eventuallyEq {x : LaurentSeries ℂ} (P : Pres Γ x) (τ : �
       fun z : ℂ => -realizeOf Γ x (ofComplex z) := by
   have hneg : -x = algebraMap ℂ (LaurentSeries ℂ) (-1) * x := by rw [map_neg, map_one]; ring
   rw [hneg]
-  filter_upwards [realize_mul_eventuallyEq (Pres.const (Γ := Γ) (-1)) P τ,
+  filter_upwards [realize_mul_eventuallyEq (Pres.const hT.out (-1)) P τ,
     realize_const_eventuallyEq (Γ := Γ) (-1) τ] with z h1 h2
   rw [h1, Pi.mul_apply, h2]
   ring
@@ -358,13 +249,13 @@ theorem realize_inv_eventuallyEq {x : LaurentSeries ℂ} (P : Pres Γ x) (τ : �
     filter_upwards [realize_const_eventuallyEq (Γ := Γ) 0 τ] with z hz
     rw [map_zero] at hz
     rw [hz, inv_zero]
-  · filter_upwards [realize_eventuallyEq (P.inv hx) τ, realize_eventuallyEq P τ] with z h1 h2
+  · filter_upwards [realize_eventuallyEq (P.inv hT.out hx) τ, realize_eventuallyEq P τ] with z h1 h2
     rw [h1, h2, inv_div]
 
 /-! ## The base-changed field and a presentation of each of its elements -/
 
 abbrev CF (Γ : Subgroup SL(2, ℤ)) : Type :=
-  ↥(laurentBaseChange ℂ (qExpFunctionFieldC ℚ Γ))
+  UnramifiedGamma.CF Γ
 
 def pres (x : CF Γ) : Pres Γ (x : LaurentSeries ℂ) :=
   let E := exists_modularForm_mul_qExpansion_eq_of_mem_laurentBaseChange_qExpFunctionFieldC_of_T_mem
@@ -381,70 +272,6 @@ theorem meromorphicAt_realize' (x : CF Γ) (τ : ℍ) :
     MeromorphicAt (fun z : ℂ => realizeOf Γ (x : LaurentSeries ℂ) (ofComplex z)) (τ : ℂ) :=
   meromorphicAt_realize (pres x) τ
 
-theorem mu_mul (τ : ℍ) (x y : CF Γ) : mu τ (x * y) = mu τ x + mu τ y := by
-  show meromorphicOrderAt
-      (fun z : ℂ => realizeOf Γ ((x : LaurentSeries ℂ) * (y : LaurentSeries ℂ)) (ofComplex z))
-      (τ : ℂ) = _
-  rw [meromorphicOrderAt_congr (realize_mul_eventuallyEq (pres x) (pres y) τ),
-    meromorphicOrderAt_mul (meromorphicAt_realize' x τ) (meromorphicAt_realize' y τ)]
-  rfl
-
-theorem mu_add (τ : ℍ) (x y : CF Γ) : min (mu τ x) (mu τ y) ≤ mu τ (x + y) := by
-  show _ ≤ meromorphicOrderAt
-      (fun z : ℂ => realizeOf Γ ((x : LaurentSeries ℂ) + (y : LaurentSeries ℂ)) (ofComplex z))
-      (τ : ℂ)
-  rw [meromorphicOrderAt_congr (realize_add_eventuallyEq (pres x) (pres y) τ)]
-  exact meromorphicOrderAt_add (meromorphicAt_realize' x τ) (meromorphicAt_realize' y τ)
-
-theorem mu_algebraMap (τ : ℍ) (c : ℂ) (hc : c ≠ 0) :
-    mu τ (algebraMap ℂ (CF Γ) c) = 0 := by
-  classical
-  show meromorphicOrderAt
-      (fun z : ℂ => realizeOf Γ (algebraMap ℂ (LaurentSeries ℂ) c) (ofComplex z)) (τ : ℂ) = 0
-  rw [meromorphicOrderAt_congr (realize_const_eventuallyEq c τ), meromorphicOrderAt_const]
-  simp [hc]
-
-theorem mu_eq_top_iff (τ : ℍ) (x : CF Γ) : mu τ x = ⊤ ↔ x = 0 := by
-  obtain ⟨m, hm0, hmh, hmu⟩ := meromorphicOrderAt_realize_eq (pres x) τ
-  constructor
-  · intro hx
-    unfold mu at hx
-    rw [hx] at hmu
-    have hg : meromorphicOrderAt (fun z : ℂ => ((pres x).g : ℍ → ℂ) (ofComplex z)) (τ : ℂ) = ⊤ := by
-      rcases WithTop.add_eq_top.mp hmu.symm with h | h
-      · exact h
-      · exact absurd h WithTop.coe_ne_top
-    have hg0 : (pres x).g = 0 := by
-      by_contra hne
-      exact meromorphicOrderAt_comp_ofComplex_ne_top _ hne τ hg
-    have heq := (pres x).eq
-    rw [hg0, show qL (0 : ModularForm Γ (pres x).k) = 0 by
-      simp [qL, UpperHalfPlane.qExpansion_zero]] at heq
-    have hx0 : (x : LaurentSeries ℂ) = 0 :=
-      (mul_eq_zero.mp heq).resolve_right (qL_ne_zero hT.out _ (pres x).h_ne)
-    exact_mod_cast hx0
-  · rintro rfl
-    have heq : (0 : LaurentSeries ℂ) * qL (pres (0 : CF Γ)).h = qL (pres (0 : CF Γ)).g :=
-      (pres (0 : CF Γ)).eq
-    rw [zero_mul] at heq
-    have hg0 : (pres (0 : CF Γ)).g = 0 := by
-      by_contra hne
-      exact qL_ne_zero hT.out _ hne heq.symm
-    unfold mu
-    rw [hmu, hg0]
-    have h0 : meromorphicOrderAt (fun z : ℂ =>
-        ((0 : ModularForm Γ (pres (0 : CF Γ)).k) : ℍ → ℂ)
-          (ofComplex z)) (τ : ℂ) = ⊤ :=
-      meromorphicOrderAt_eq_top_iff.mpr (Filter.Eventually.of_forall fun _ => by simp)
-    rw [h0, top_add]
-
-theorem mu_ne_top (τ : ℍ) {x : CF Γ} (hx : x ≠ 0) : mu τ x ≠ ⊤ :=
-  fun h => hx ((mu_eq_top_iff τ x).mp h)
-
-theorem mu_one (τ : ℍ) : mu τ (1 : CF Γ) = 0 := by
-  rw [← map_one (algebraMap ℂ (CF Γ))]
-  exact mu_algebraMap τ 1 one_ne_zero
-
 def X (Γ : Subgroup SL(2, ℤ)) : CF Γ :=
   ⟨coeffEmb ℂ (jqModC ℚ), coeffEmb_mem_laurentBaseChange ℂ
     (intFormRatiosC_subset ℚ Γ (ModularCurve.jqModC_mem_intFormRatiosC ℚ Γ))⟩
@@ -457,43 +284,16 @@ theorem X_ne_algebraMap (c : ℂ) : X Γ ≠ algebraMap ℂ (CF Γ) c := by
   rw [coeffEmb_coeff, jqModC_rat, coeff_jq_neg_one, map_one] at h1
   have h2 : ((algebraMap ℂ (CF Γ) c : CF Γ) : LaurentSeries ℂ) = algebraMap ℂ (LaurentSeries ℂ) c :=
     rfl
-  rw [h2, algebraMap_laurentSeries_eq_C, HahnSeries.C_apply, HahnSeries.coeff_single_of_ne
-    (by norm_num)] at h1
+  rw [h2, UnramifiedGamma.algebraMap_laurentSeries_eq_C, HahnSeries.C_apply,
+    HahnSeries.coeff_single_of_ne (by norm_num)] at h1
   exact one_ne_zero h1
 
 omit hT in
 theorem X_ne_zero : X Γ ≠ 0 := by
   simpa using X_ne_algebraMap (Γ := Γ) 0
 
-theorem exists_mu_pos (τ : ℍ) : ∃ x : CF Γ, 0 < mu τ x ∧ mu τ x ≠ ⊤ := by
-  have hXt := mu_ne_top τ (X_ne_zero (Γ := Γ))
-  by_cases hneg : mu τ (X Γ) < 0
-  · refine ⟨(X Γ)⁻¹, ?_, mu_ne_top τ (inv_ne_zero (X_ne_zero (Γ := Γ)))⟩
-    have hsum : mu τ (X Γ)⁻¹ + mu τ (X Γ) = 0 := by
-      rw [← mu_mul, inv_mul_cancel₀ (X_ne_zero (Γ := Γ)), mu_one]
-    obtain ⟨m, hm⟩ := WithTop.ne_top_iff_exists.mp hXt
-    obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp (mu_ne_top τ (inv_ne_zero (X_ne_zero (Γ := Γ))))
-    rw [← hm, ← hn, ← WithTop.coe_add, ← WithTop.coe_zero, WithTop.coe_eq_coe] at hsum
-    rw [← hm, ← WithTop.coe_zero, WithTop.coe_lt_coe] at hneg
-    rw [← hn, ← WithTop.coe_zero, WithTop.coe_lt_coe]
-    omega
-  · rw [not_lt] at hneg
-    obtain ⟨c, hc⟩ :=
-      (tendsto_nhds_iff_meromorphicOrderAt_nonneg (meromorphicAt_realize' (X Γ) τ)).mpr hneg
-    refine ⟨X Γ - algebraMap ℂ (CF Γ) c, ?_, mu_ne_top τ (sub_ne_zero.mpr (X_ne_algebraMap c))⟩
-    apply (tendsto_zero_iff_meromorphicOrderAt_pos (meromorphicAt_realize' _ τ)).mp
-    have hlim : Tendsto ((fun z : ℂ => realizeOf Γ ((X Γ : CF Γ) : LaurentSeries ℂ) (ofComplex z)) +
-        fun _ => -c) (𝓝[≠] (τ : ℂ)) (𝓝 0) := by
-      have h__af := hc.add (tendsto_const_nhds (x := -c))
-      simp at h__af
-      exact h__af
-    refine hlim.congr' ?_
-    have hcoe : ((X Γ - algebraMap ℂ (CF Γ) c : CF Γ) : LaurentSeries ℂ) =
-        ((X Γ : CF Γ) : LaurentSeries ℂ) + algebraMap ℂ (LaurentSeries ℂ) (-c) := by
-      rw [map_neg, ← sub_eq_add_neg]; rfl
-    rw [hcoe]
-    exact ((realize_add_eventuallyEq (pres (X Γ)) (Pres.const (Γ := Γ) (-c)) τ).trans
-      (EventuallyEq.rfl.add (realize_const_eventuallyEq (-c) τ))).symm
+theorem exists_mu_pos (τ : ℍ) : ∃ x : CF Γ, 0 < mu τ x ∧ mu τ x ≠ ⊤ :=
+  UnramifiedGamma.exists_mu_pos hT.out τ (X Γ) X_ne_algebraMap
 
 theorem mu_smul (γ : Γ) (τ : ℍ) (x : CF Γ) :
     mu ((γ : SL(2, ℤ)) • τ) x = mu τ x := by
@@ -507,7 +307,7 @@ theorem mu_smul (γ : Γ) (τ : ℍ) (x : CF Γ) :
 theorem mu_nonneg_iff (τ : ℍ) (x : CF Γ) :
     0 ≤ mu τ x ↔
       IsBoundedUnder (· ≤ ·) (𝓝[≠] τ) (fun z : ℍ => ‖realizeOf Γ (x : LaurentSeries ℂ) z‖) := by
-  rw [← isBoundedUnder_nhdsNE_coe_iff, mu,
+  rw [← UnramifiedGamma.isBoundedUnder_nhdsNE_coe_iff, mu,
     ← tendsto_nhds_iff_meromorphicOrderAt_nonneg (meromorphicAt_realize' x τ)]
   constructor
   · rintro ⟨c, hc⟩
@@ -526,8 +326,7 @@ theorem exists_place (τ : ℍ) :
     ∃ (P : AlgebraicCurve.Place ℂ (CF Γ)) (e : ℕ), 0 < e ∧
       (∀ x, x ∈ P.toValuationSubring ↔ 0 ≤ mu τ x) ∧
       ∀ x, x ≠ 0 → mu τ x = (((e : ℤ) * P.ord x : ℤ) : WithTop ℤ) :=
-  AlgebraicCurve.Place.exists_of_orderMap (mu τ) (mu_eq_top_iff τ) (mu_mul τ) (mu_add τ)
-    (fun c hc => mu_algebraMap τ c hc) (exists_mu_pos τ)
+  UnramifiedGamma.exists_place hT.out τ (X Γ) X_ne_algebraMap
 
 end Engine
 
@@ -552,8 +351,8 @@ private theorem tendsto_moeb_nhdsNE (g : GL (Fin 2) ℝ) (τ : ℍ) :
 private theorem eventually_smul_of_eventually {p : ℍ → Prop} (g : GL (Fin 2) ℝ) (τ : ℍ)
     (h : ∀ᶠ z in 𝓝[≠] (((g • τ : ℍ)) : ℂ), p (ofComplex z)) :
     ∀ᶠ z in 𝓝[≠] (τ : ℂ), p (g • ofComplex z) := by
-  rw [eventually_nhdsNE_coe_iff] at h
-  exact (eventually_nhdsNE_coe_iff (p := fun w => p (g • w))).mpr
+  rw [UnramifiedGamma.eventually_nhdsNE_coe_iff] at h
+  exact (UnramifiedGamma.eventually_nhdsNE_coe_iff (p := fun w => p (g • w))).mpr
     ((tendsto_moeb_nhdsNE g τ).eventually h)
 
 private theorem isBoundedUnder_comp_smul_iff (g : GL (Fin 2) ℝ) (u : ℍ → ℝ) (τ : ℍ) :
@@ -952,7 +751,7 @@ theorem smul_pt_eq
     _ ↔ IsBoundedUnder (· ≤ ·) (𝓝[≠] (((γ⁻¹ • τ : ℍ)) : ℂ))
           (fun z : ℂ => ‖realizeOf (CohCarrier.GammaH M H)
             ((y : (laurentBaseChange ℂ (xHFunctionField M H))) : LaurentSeries ℂ) (γ • ofComplex z)‖) :=
-        (isBoundedUnder_nhdsNE_coe_iff
+        (UnramifiedGamma.isBoundedUnder_nhdsNE_coe_iff
           (u := fun w : ℍ => ‖realizeOf (CohCarrier.GammaH M H)
             ((y : (laurentBaseChange ℂ (xHFunctionField M H))) : LaurentSeries ℂ) (γ • w)‖)).symm
     _ ↔ IsBoundedUnder (· ≤ ·) (𝓝[≠] (((γ⁻¹ • τ : ℍ)) : ℂ))
@@ -962,7 +761,7 @@ theorem smul_pt_eq
     _ ↔ IsBoundedUnder (· ≤ ·) (𝓝[≠] (γ⁻¹ • τ))
           (fun w : ℍ => ‖realizeOf (CohCarrier.GammaH M H)
             ((σ y : (laurentBaseChange ℂ (xHFunctionField M H))) : LaurentSeries ℂ) w‖) :=
-        isBoundedUnder_nhdsNE_coe_iff (u := fun w : ℍ => ‖realizeOf (CohCarrier.GammaH M H)
+        UnramifiedGamma.isBoundedUnder_nhdsNE_coe_iff (u := fun w : ℍ => ‖realizeOf (CohCarrier.GammaH M H)
           ((σ y : (laurentBaseChange ℂ (xHFunctionField M H))) : LaurentSeries ℂ) w‖)
 
 end DiamondPlace
@@ -981,7 +780,7 @@ theorem qParam_J_smul (τ : ℍ) :
 
 variable {Γ : Subgroup SL(2, ℤ)} [hT : Fact (ModularGroup.T ∈ Γ)]
 
-local instance instFactIsCusp : Fact (IsCusp OnePoint.infty (Γ : Subgroup (GL (Fin 2) ℝ))) :=
+local instance instFactIsCusp : Fact (_root_.IsCusp OnePoint.infty (Γ : Subgroup (GL (Fin 2) ℝ))) :=
   ⟨(Γ : Subgroup (GL (Fin 2) ℝ)).isCusp_of_mem_strictPeriods one_pos
     (one_mem_strictPeriods hT.out)⟩
 
@@ -1259,14 +1058,14 @@ theorem smul_pt_eq (D : ComplexPlaceDictionaryOf Γ (qExpFunctionFieldC ℚ Γ))
         (isBoundedUnder_comp_smul_iff J _ _).symm
     _ ↔ IsBoundedUnder (· ≤ ·) (𝓝[≠] ((τ : ℍ) : ℂ))
           (fun z : ℂ => ‖realizeOf Γ ((y : CF Γ) : LaurentSeries ℂ) (J • ofComplex z)‖) :=
-        (isBoundedUnder_nhdsNE_coe_iff
+        (UnramifiedGamma.isBoundedUnder_nhdsNE_coe_iff
           (u := fun w : ℍ => ‖realizeOf Γ ((y : CF Γ) : LaurentSeries ℂ) (J • w)‖)).symm
     _ ↔ IsBoundedUnder (· ≤ ·) (𝓝[≠] ((τ : ℍ) : ℂ))
           (fun z : ℂ => ‖realizeOf Γ ((kappa Γ • y : CF Γ) : LaurentSeries ℂ) (ofComplex z)‖) :=
         (isBoundedUnder_congr_of_eventuallyEq hk').symm
     _ ↔ IsBoundedUnder (· ≤ ·) (𝓝[≠] τ)
           (fun w : ℍ => ‖realizeOf Γ ((kappa Γ • y : CF Γ) : LaurentSeries ℂ) w‖) :=
-        isBoundedUnder_nhdsNE_coe_iff
+        UnramifiedGamma.isBoundedUnder_nhdsNE_coe_iff
           (u := fun w : ℍ => ‖realizeOf Γ ((kappa Γ • y : CF Γ) : LaurentSeries ℂ) w‖)
 
 end ConjPlaceTransport

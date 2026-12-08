@@ -36,6 +36,7 @@
   `Prop`-valued, so instance search still finds them).
 -/
 import FLTForHuman.ModularCurve.LevelN.Prelude
+import FLTForHuman.ModularCurve.LevelN.Places
 import FLTForHuman.ModularCurve.JqIntegralRatios
 import Mathlib.FieldTheory.Galois.Infinite
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
@@ -155,23 +156,6 @@ private theorem eq_zero_of_mul_eq_zero {G : ℍ → ℂ} (hG : MDifferentiable �
 private def moeb (g : SL(2, ℤ)) (z : ℂ) : ℂ := ((g • ofComplex z : ℍ) : ℂ)
 private theorem moeb_coe (g : SL(2, ℤ)) (τ : ℍ) : moeb g τ = ((g • τ : ℍ) : ℂ) := by
   simp [moeb, ofComplex_apply]
-private theorem hasDerivAt_moeb (γ : SL(2, ℤ)) (τ : ℍ) :
-    HasDerivAt (moeb γ) (denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) ↑τ ^ (-2 : ℤ)) ↑τ := by
-  set G : GL (Fin 2) ℝ := Matrix.SpecialLinearGroup.mapGL ℝ γ with hG
-  have hdet : (G : Matrix (Fin 2) (Fin 2) ℝ).det = 1 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply, hG, Matrix.SpecialLinearGroup.det_mapGL,
-      Units.val_one]
-  have hpos : (0:ℝ) < (G : Matrix (Fin 2) (Fin 2) ℝ).det := by rw [hdet]; norm_num
-  have h1 := (UpperHalfPlane.hasStrictDerivAt_smul hpos τ).hasDerivAt
-  have h2 : (fun z : ℂ => ((G • ofComplex z : ℍ) : ℂ)) = moeb γ := by
-    funext z
-    rw [moeb, MulAction.compHom_smul_def]
-  rw [h2] at h1
-  (convert h1 using 1; try rfl)
-  rw [hdet]
-  push_cast
-  rw [zpow_neg, one_div]
-  norm_cast
 private theorem deriv_up_smul {γ : SL(2, ℤ)} (hγ : γ ∈ CongruenceSubgroup.Gamma N) {c : ℍ → ℂ}
     (hc : c ∈ ring N) (τ : ℍ) :
     deriv (up c) ↑(γ • τ) * denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) ↑τ ^ (-2 : ℤ) =
@@ -182,7 +166,18 @@ private theorem deriv_up_smul {γ : SL(2, ℤ)} (hγ : γ ∈ CongruenceSubgroup
     exact apply_smul_of_mem N hγ hc _
   have h1 : HasDerivAt (up c ∘ moeb γ)
       (deriv (up c) (moeb γ τ) * denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) ↑τ ^ (-2 : ℤ)) τ := by
-    refine HasDerivAt.comp (τ : ℂ) ?_ (hasDerivAt_moeb γ τ)
+    have hmoeb : HasDerivAt (moeb γ)
+        (denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) ↑τ ^ (-2 : ℤ)) ↑τ := by
+      have hbase : (denom (Matrix.SpecialLinearGroup.mapGL ℝ γ) ↑τ : ℂ)
+          = ((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ) := by
+        simp [denom, Matrix.SpecialLinearGroup.mapGL_coe_matrix]
+      have heq : moeb γ =ᶠ[𝓝 (τ : ℂ)] AnalyticPlaces.moeb γ := by
+        filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds τ.im_pos] with z hz
+        rw [moeb, ofComplex_apply_of_im_pos hz, UpperHalfPlane.coe_specialLinearGroup_apply]
+        simp [AnalyticPlaces.moeb]
+      rw [hbase, zpow_neg]
+      exact (AnalyticPlaces.hasDerivAt_moeb γ τ).congr_of_eventuallyEq heq
+    refine HasDerivAt.comp (τ : ℂ) ?_ hmoeb
     rw [moeb_coe]
     exact (differentiableAt_up N hc (γ • τ)).hasDerivAt
   rw [hinv] at h1

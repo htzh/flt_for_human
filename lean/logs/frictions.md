@@ -7992,3 +7992,264 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   never `import Mathlib`. The pin's `S_` files all start with `import Mathlib` — do not copy that line.
   (A module that genuinely needs the umbrella is a separate conversation; none of SET-HDH's do.)
 - **seen**: 2026-12-06, SET-HDH HDH3.
+
+## FR-0385 [build] — `lake build <one module>` is a ~4 500-module build in this workspace, and killing it at the 2-minute bound deletes the oleans it invalidated
+
+- **where**: WO-A (Petersson/period pairing), `lean/`, needing a fresh olean for one edited module.
+- **symptom**: `lake build FLTForHuman.ModularCurve.Period.PeriodLatticeBasis` printed
+  `[4524/4627]` and was killed at the 2-minute bound; afterwards `lake env lean` failed 11 times with
+  `object file '…/.lake/build/lib/lean/FLTForHuman/…olean' of module … does not exist`.
+- **cause**: two modules carry uncommitted edits (`ModularCurve/LevelN/Differentials.lean`,
+  `ModularCurve/Period/CriterionC0XH.lean`), which leave 15 hub modules out of date.
+  `lake build --no-build <target>` lists only those 15, but building one target rebuilds the hubs and
+  then all their ~4 500 dependents. Lake drops a target's olean when it *starts* that target, so an
+  interrupted build leaves the tree unimportable (the interrupted targets, not the dependents).
+- **cure**: do not `lake build` here. To make an edited module importable, write exactly its olean:
+  `lake env lean -DautoImplicit=false -DmaxHeartbeats=4000000 -o
+  .lake/build/lib/lean/FLTForHuman/<Path>.olean FLTForHuman/<Path>.lean` — 4 000 000 is the
+  lakefile's own `leanOptions` heartbeats, not a raised cap (the 200 000 edit-loop cap is for files
+  you edit). Repair after an interruption is the same command, one module per invocation, in
+  dependency order; the 11 modules deleted on 2026-12-08 were restored that way.
+- **seen**: 2026-12-08, WO-A.
+
+## FR-0386 [pin] — the pairing row is not a 250–350-line port: its engine `bilRe` rests on six unported pin rows
+
+- **where**: WO-A; pin `aa2d8b3`, `P2M/Sol/S_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int.lean`.
+- **symptom**: the order budgeted ~250–350 new lines to reach
+  `petersson_mem_periodLatticeOf_iff_re_periodOf_int`. Its only bridge from `pet` to `periodOf`,
+  `bilRe` (`I * pet k g = PD (re ∘ periodOf · k) (re ∘ periodOf · k) g`), unfolds the Petersson
+  integral along the boundary of `gammaFundamentalSet Γ`, and four imports plus two of *their*
+  imports are absent from the tree: `integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeIntegral`
+  (693 L), `sum_periodOf_mul_edgeIntegral_eq_zero` (596), `exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParabolicHom`
+  (810), `exists_isParabolicHom_sum_intCast_mul_edgeIntegral_eq_periodOf` (1052), and beneath them
+  `gammaFundamentalSet_boundary_sidePairing_of_slash_eq_add` (267) and
+  `FLT.Gamma0FundamentalSet.integral_gammaFundamentalSet_eq_finsum_integral_fd` (80) — ≈3 500 pin
+  lines, none of them importable (`grep -rn "<name>" FLTForHuman` → 0 hits for all six).
+- **cause**: the port carries `ModularForms/Analytic/Petersson.lean` and
+  `EichlerShimura/PeriodOf.lean` as two independent theories; the row that joins them is exactly the
+  boundary tiling, and the definitional layer that states `bilRe` (`gT`, `gS`, `Gp`, `ray`, `arc`,
+  `PD`, `PDZ`) has no other consumer, so it cannot be landed before the tiling either.
+- **cure**: order the six tiling rows as their own block (the `PeterssonPairing`-shaped module that
+  lands them can then add `bilRe`, `bilRe_int` and `solution` in one pass); do not budget the pairing
+  as a 300-line order. The half that *is* independent of the tiling — `exists_cuspForm_re_period_eq`,
+  `pet`/`pet_conj`/`eq_of_pet_eq`/`measurableSet_gammaFundamentalSet`, `period_mul_and_parabolic` —
+  is now in `ModularForms/EichlerShimura/PeterssonPeriodPairing.lean`.
+- **seen**: 2026-12-08, WO-A.
+
+## FR-0387 [checker] — `check_port` diffs the *source text* of a signature, so a namespace-qualified binder type mismatches where `open` makes it the same statement
+
+- **where**: WO-A, promoting `finrank_parabolicHoms_real_le` in `ModularCurve/Period/PeriodLatticeBasis.lean`.
+- **symptom**: `MISMATCH … (direct name)` for the port's
+  `(hΓ : CongruenceSubgroup.IsCongruenceSubgroup Γ)` against the pin's `(hΓ : IsCongruenceSubgroup Γ)`:
+  `statement_db.norm` erases `ModularCurve.` and `AlgebraicCurve.` prefixes but not
+  `CongruenceSubgroup.`, and the pin's file has `open CongruenceSubgroup`.
+- **cause**: the signature hash is text, so the port must spell the binder the way the pin's file does.
+- **cure**: scope the namespace to the declaration with `open CongruenceSubgroup in` — and put it
+  **above** the docstring: `/-- … -/` followed by `open X in theorem` is a parse error
+  (`unexpected token 'open'; expected 'lemma'`).
+- **seen**: 2026-12-08, WO-A.
+
+## FR-0388 [refactor] — deleting a local structure in favour of an imported one: `open Ns (Name)` at namespace scope, not an `abbrev` alias
+
+- **where**: WO-C, item 1, removing `ComplexPlaceDictionaryAction`'s private `structure Pres` in favour
+  of `UnramifiedGamma.Pres` (`X1/JqRamification.lean`).
+- **symptom**: replacing the structure by `abbrev Pres (Γ) (x) := UnramifiedGamma.Pres Γ x` compiles and
+  keeps every use site's *text*, but `check_port` reports `MISMATCH … (direct name)` for the row: the
+  pin's `structure Pres (Γ : …) (x : …) where k : ℤ …` no longer has a matching declaration. Also,
+  `P.mul Q` stops resolving (dot notation sees the `abbrev`, not the structure, and reports "Invalid
+  field notation: Function `Function.const` …").
+- **cause**: the checker diffs declaration statements by name, so *any* replacement declaration named
+  `Pres` at a different shape mismatches; and an `open` placed inside a `section … end` is scoped to
+  that section only, so a top-of-file alias is needed to serve the later sections.
+- **cure**: delete the declaration and put `open ModularCurve.UnramifiedGamma (Pres)` **at namespace
+  scope** (per-name `open` form). The source text `Pres Γ x` then elaborates to the imported structure,
+  dot notation finds `UnramifiedGamma.Pres.mul`, and no declaration named `Pres` exists locally, so the
+  pin row is simply absent from the check (k drops, no mismatch). Its operations (`Pres.mul/add/inv`)
+  take the engine's explicit `(hT : T ∈ Γ)` hypothesis: call sites become `P.mul hT.out Q`.
+- **seen**: 2026-12-08, WO-C.
+
+## FR-0389 [refactor] — importing an engine into a consumer can shadow a *root* name by a same-named row in the consumer's enclosing namespace
+
+- **where**: WO-C, item 1; adding `import FLTForHuman.ModularCurve.X1.JqRamification` to
+  `ComplexPlaceDictionaryAction.lean`.
+- **symptom**: `Fact (IsCusp OnePoint.infty (Γ : Subgroup (GL (Fin 2) ℝ)))` stopped elaborating —
+  "expected `AlgebraicCurve.Place ?m (OnePoint ?m)`" — because `IsCusp` now resolved to
+  `ModularCurve.IsCusp (j : E) (v : Place K E)` from `ModularCurve/Defs/QAdicPlace.lean`, which the new
+  import pulls into the closure, instead of mathlib's root `IsCusp (c : OnePoint ℝ) (𝒢 : Subgroup (GL (Fin 2) ℝ))`.
+- **cause**: unqualified name resolution searches the enclosing namespaces before the root one, so a
+  newly-imported FLT row living in an *outer* namespace beats the root row the file used to see.
+- **cure**: spell `_root_.IsCusp` at the two sites; grep the consumer for other unqualified names whose
+  home moved (here none). Expect this on any rebind that adds an engine import to a module nested under
+  the same top namespace.
+- **seen**: 2026-12-08, WO-C.
+
+## FR-0390 [dedup] — a `shape` cluster can be an `Algebra`-instance difference, and the rebind is then a statement change
+
+- **where**: WO-C; `dedup.py 'LevelN/FieldGalois' 'LevelN/Places'` /
+  `… 'X1/JqRamification'` reports `algebraMap_laurentSeries` (private, 3 L) against
+  `UnramifiedGamma.algebraMap_laurentSeries_eq_C` (public).
+- **symptom**: the two statements print as `algebraMap ℂ (LaurentSeries ℂ) c = HahnSeries.C c`, but
+  rebinding fails: `HahnSeries.C c = (@algebraMap ℂ (LaurentSeries ℂ) … HahnSeries.instAlgebra) c`
+  against `… HahnSeries.powerSeriesAlgebra` — the `Algebra ℂ (LaurentSeries ℂ)` instance differs.
+  The nearest public home, `AlgebraicCurve.Place.LaurentSeriesModel.laurentAlgebraMap_eq_C`, is at
+  `HahnSeries.instAlgebra` too, so it cannot replace the local row either.
+- **cause**: the shape tier ignores instance arguments (documented in `dedup.py`'s header); here the
+  difference is not a section hypothesis but the `Algebra` instance of the statement itself.
+- **cure**: keep the local 3-line row and record it as a false positive. (A same-named, same-shaped row
+  under a *different* instance is not removable by rebinding: that would change the statement.)
+- **seen**: 2026-12-08, WO-C.
+
+## FR-0390 [lean] — `have`-bound instances are not definitionally their value, so a proof-local instance cannot be introduced without a linter warning
+
+- **where**: WO-B, the germ-ring engine (`ModularCurve/LevelN/Differentials.lean`) and its `𝓝[≠] τ`
+  instantiation (`Period/RealizeOfDerivResidue.lean`).
+- **symptom**: the derivation `δ : Derivation ℂ K (Gm 𝓕)` needs `Algebra K (Gm 𝓕)`,
+  `Algebra ℂ (Gm 𝓕)` and `IsScalarTower ℂ K (Gm 𝓕)`.  Building them inside the proof with
+  `have : Algebra K (Gm 𝓕) := (R.ringHom).toAlgebra` makes `rfl` fail on
+  `algebraMap K (Gm 𝓕) x = R.ringHom x` ("`?m = ?m` vs `(algebraMap _ _) x = _`") and on
+  `y • m = germ (R.toFun y) * m`; `letI`/`haveI` *do* make them defeq (the value is inlined) but
+  `linter.style.haveILetI` fires on every one, because the goal is a proposition, and the module gate
+  wants zero warnings (so `set_option linter… false` is not available either).
+- **cause**: `have x : C := v` with `C` a class registers `x` as a local *hypothesis*; the projection
+  `algebraMap` of `x` does not reduce to the projection of `v` for `rfl`/`exact`, only under
+  `letI` (where the value is substituted).
+- **cure**: make the instances *global and inferable from the goal*: `Realization` is a class and `Gm`
+  is indexed by the field, so `instance instAlgebraK [R : Realization 𝓕 K] : Algebra K (Gm 𝓕 K)`
+  (and the `ℂ`/tower companions) are accepted, `rfl` works, and the row needs no instance at all —
+  it passes the realisation `(R := realRz τ)` explicitly.  `derivation`/`smul_D_eq_smul_D_eventuallyEq`
+  then carry `[R : Realization 𝓕 K]` and no other argument.
+- **seen**: 2026-12-08, WO-B.
+
+## FR-0391 [lean] — an `instance` whose type omits a section variable that appears only in its value is rejected ("cannot find synthesization order")
+
+- **where**: WO-B, the row's first attempt at the germ ring instances (`Period/RealizeOfDerivResidue.lean`).
+- **symptom**: `scoped instance algebraCF (τ : ℍ) : Algebra (CF F₀) (GermRing.Gm (𝓝[≠] ↑τ)) := ((realRz Γ τ).ringHom).toAlgebra`
+  errors with "cannot find synthesization order … all remaining arguments have metavariables:
+  `Fact (ModularGroup.T ∈ ?Γ)`, `Fact (?F₀ = qExpFunctionFieldC ℚ ?Γ)`": `Γ` occurs in the value
+  (`realRz Γ τ`) but not in the instance's type, so typeclass synthesis cannot infer it.
+- **cause**: instance arguments must be inferable from the target; a parameter that appears only in
+  the instance's *body* is not.
+- **cure**: index the type by everything the value depends on.  The engine's ring is `Gm 𝓕 K` and its
+  instances are keyed on the class `Realization 𝓕 K` (both `𝓕` and `K` occur in `Algebra K (Gm 𝓕 K)`),
+  so the row declares no instance at all and passes the realisation explicitly.  The pin's
+  `Gm Γ F₀ τ` (dummy `Γ`, `F₀`) is the same fix in its own shape.
+- **seen**: 2026-12-08, WO-B.
+
+## FR-0392 [lean] — `rw` does not unfold a structure projection of a `def`, and `rw [show … from rfl]` is the way through
+
+- **where**: WO-B, `Realization.ringHom_apply` and the row's `rz_sub` (`Period/RealizeOfDerivResidue.lean`).
+- **symptom**: after `rw [Realization.ringHom_apply]` the goal speaks of
+  `Realization.toFun 𝓝 ↑τ (realRz Γ τ) y` while the rewrite rule I wanted to use had `rz Γ y`; `rw`
+  reported "did not find an occurrence of the pattern `Realization.toFun …`", although the two are
+  definitionally equal (`realRz`'s `toFun` is `rz Γ`).
+- **cause**: `rw` matches syntactically, and it does not delta-reduce a projection applied to a `def`.
+- **cure**: insert the definitional equation as an explicit rewrite rule:
+  `rw [show (realRz (Γ := Γ) (F₀ := F₀) τ).toFun = rz Γ from rfl, …]`.  Same shape as FR-0381.
+- **seen**: 2026-12-08, WO-B.
+
+## FR-0393 [checker] — `check_port` is sensitive to a *redundant* type ascription in the conclusion
+
+- **where**: WO-B, `mem_nonunits_of_eventuallyEq` against the pin's line 415.
+- **symptom**: the statement was reported `MISMATCH` although the only difference was the pin's
+  `(y : CF F₀) ∈ (D.pt τ).toValuationSubring.nonunits` against the port's
+  `y ∈ (D.pt τ).toValuationSubring.nonunits` — the ascription is a no-op for the elaborator (both
+  sides have `y : CF F₀`).
+- **cause**: the checker compares normalised *statement text*, and a redundant ascription survives the
+  normalisation.
+- **cure**: transcribe the pin's ascription verbatim (no marker needed, no other change).
+- **seen**: 2026-12-08, WO-B.
+
+## FR-0394 [build] — after any edit to a hub module, materialise its olean with `lake env lean -o`, never `lake build`
+
+- **where**: WO-B, `LevelN/Differentials.lean` (a hub for 15 modules) and the row consuming it.
+- **symptom**: `lake build <hub>` prices the whole dependent cascade (~4 500 modules in this tree at
+  this point), exceeds the two-minute bound, and — because Lake deletes a target's `.olean` when it
+  starts it — leaves oleans missing across the tree (11 were lost in this wave).
+- **cause**: the cascade is the dependent closure, not the module; and the kill leaves the deletion.
+- **cure**: `timeout 115 lake env lean -DautoImplicit=false -DmaxHeartbeats=4000000 -o .lake/build/lib/lean/FLTForHuman/<Path>.olean FLTForHuman/<Path>.lean`
+  — one module per invocation, no `lake build`, no lock needed; the `.olean` is what importers read,
+  and `-DmaxHeartbeats=4000000` is the lakefile's own value.  Consumers then edit-loop with the low
+  (200 000) cap as usual.
+- **seen**: 2026-12-08, WO-B.
+
+## FR-0395 [port] — pin row 1028's cusp engine already has a generic home in `LevelN/CuspVanish`
+
+- **where**: WO-D1028, `P2M/Sol/S_ModularCurve_exists_isBigO_slash_realizeOf_mul_deriv_realizeOf_of_forall_ordDifferential_nonneg.lean`.
+- **finding**: the pin's `T`, `Phi` (as `cf`), `F` (as `realq`), `nu` (as `ν`), `G`, `exists_ν_pos`,
+  `exists_place`, `hasDerivAt_qParam` and the `C`-map place argument are **already public** in
+  `ModularCurve/LevelN/Differentials.lean`, generic over `(N, K, δ : SL(2, ℤ))` — `CuspVanish.cf`,
+  `cf_eq_T`, `cf_qParam`, `cf_mul_of_ne`, `meromorphicAt_cf`, `meromorphicOrderAt_cf_ne_top`,
+  `CuspVanish.G`, `cf_G_zero`, `meromorphicOrderAt_cf_G`, `meromorphicOrderAt_cf_discriminant_pos`,
+  `ν_mul`/`ν_add`/`ν_const`/`ν_eq_top_iff`/`ν_ne_top`, `exists_place`, `tendsto_E4_atImInfty`,
+  `hasDerivAt_qParam`.  The pin's `G`/`H`/`qL_G`/`qL_H`/`PX.eq` are public in
+  `ModularCurve/ComplexPlaceDictionaryPoint.lean` (`G`, `H`, `H_ne_zero`, `qL_G`, `qL_H`,
+  `jqModC_mul_qL_H`), and the pin's `wd = Γ.normalCore.index` is public as
+  `ModularCurve.IntegralFiniteIndex.wd` (`+ wd_pos`).
+- **cause**: the pin re-declares its private prelude per row; the port had already generalised this
+  one twice (interior order in `HolDiff`, cusp order in `CuspVanish`).
+- **cure**: price row 1028 against those, not against the pin's 1 028 lines; the genuinely new
+  content is the `realizeOf`-side realisation on the cusp chart, the derivative chain rule through
+  the chart and the `IsBigO` assembly.
+- **seen**: 2026-12-08, WO-D1028.
+
+## FR-0396 [build] — a `private` def used in a public statement is unnameable, and defeq is the only way in
+
+- **where**: WO-D1028, consuming `RealizeTendsto.CuspLimit.slash_periodic` / `qExpansion_slash_ne_zero`
+  (their statements mention a `private def wd`).
+- **symptom**: `analyticAt_Phi` cannot be *stated* over `(wd Γ : ℝ)` unless the consumer supplies its
+  own name for `Γ.normalCore.index`; the theorems that mention the private name still apply, because
+  `IntegralFiniteIndex.wd` and the private `wd` are both `def`s over `Γ.normalCore.index` and hence
+  defeq.
+- **cause**: `private` hides the *name*, not the *definition*.
+- **cure**: consume a public copy of the same definition (`IntegralFiniteIndex.wd`) and let
+  unification unfold both; promoting the private one only to avoid a defeq is not worth a hub-olean
+  rebuild, and a third public copy of `wd` would be the duplication the order forbids.
+- **seen**: 2026-12-08, WO-D1028.
+
+## FR-0397 [port] — an `_` in a statement argument list breaks `check_port` only if the row is public
+
+- **where**: WO-D1028 (measurement, not landed).
+- **finding**: with a single public headline and every engine row `private`, the checker reading for a
+  1 028-line pin row is `0 ok / 0 mismatch / 0 own` — there is nothing to diff, so the row's
+  faithfulness is carried by the headline's statement alone, and the engine is free to be respelled.
+- **cause**: `check_port` diffs public declarations only.
+- **cure**: for a refactor-phase row, state the headline at the `Theorems/` wrapper's name and
+  statement (that is what consumers arrive by) and keep the pin's engine rows private.
+- **seen**: 2026-12-08, WO-D1028.
+
+## FR-0398 [build] — on row 267 the binding constraint is the 200 000-heartbeat edit cap, not the line count
+
+- **where**: WO-DPAIR, row `gammaFundamentalSet_boundary_sidePairing_of_slash_eq_add` (pin 267 lines).
+- **symptom**: the *statement* elaborates in 4 s (verified with `sorry`), and the 12 private helper
+  lemmas of the row (weight-two slash at `ofComplex`; `denom T = 1`; `slash_smul_T`; `slash_smul_S`,
+  which carries the `z²` of `denom S z = z`; the twist law `twist_slash`; the transversal cocycle
+  `transversal_mem`/`transversal_mul`; `T`/`S` geometry `T_smul_coe`, `S_smul_coe`,
+  `T_smul_ray`, `S_smul_exp`, `exp_mul_I_im_pos`, `ofComplex_coe`, `exp_sq_mul_exp_sub`) are all
+  green at `-DmaxHeartbeats=200000`. But the headline *proof* dies with
+  `(deterministic) timeout at whnf, maximum number of heartbeats (200000)` in the pointwise ray
+  lemma, i.e. in the first place where a whole edge identity is checked.
+- **cause**: every `simp only [hΦ']` / `rw [slash_smul_T]` / `exact twist_slash …` re-unifies terms
+  whose head is `SlashAction.map` for `SL(2, ℤ)` — reached through `monoidHomSlashAction` and
+  `mapGL` — nested under `Quotient.out (ModularGroup.T • q)` and `ofComplex`. The pin's own proof is
+  cheap only because it keeps that expression behind two abbreviations.
+- **cure**: carry the pin's abbreviations (`pairElt R g q`, `tilePull φ σ z`) into the *proof* as
+  `private def`s. The headline stays verbatim (`pairElt` is a `def`, so `rfl`/`show` bridge `c
+  (pairElt Quotient.out ModularGroup.T q)` and the statement's literal matrix product), and every
+  intermediate `have` shrinks by an order of magnitude. Do not raise `maxHeartbeats`: the row fits
+  once the terms are small, and §3.5 forbids carrying the pin's `set_option maxHeartbeats 800000`.
+- **seen**: 2026-12-08, WO-DPAIR (measurement, not landed).
+
+## FR-0399 [cost] — row 596 is row 693's engine with `periodOf` for `conj ∘ periodOf`
+
+- **where**: WO-DPAIR pricing of `sum_periodOf_mul_edgeIntegral_eq_zero` (596 pin lines).
+- **finding**: `S_ModularCurve_sum_periodOf_mul_edgeIntegral_eq_zero.lean` repeats `CuspAnalytics`,
+  `Primitive`, `Tile`, `Edges` and `Pairing` from the 693 row almost verbatim (its `Φh`/`Φh'` are the
+  693 row's `Φt`/`Φt'`, its `cχ` drops the conjugation — `cχ_coe : cχ Γ k γ = periodOf Γ γ k` against
+  the 693 row's `= conj (periodOf Γ γ k)`), and its `solution` (lines 549–596) is the cancellation
+  `I * ∑ periodOf γT · ray + ½ * ∑ periodOf γS · arc = 0`.
+- **cause**: the pin re-derives the same engine per row; the difference between the two headlines is
+  one conjugated factor.
+- **cure**: land 693's engine once (with `cχ` general in whether it conjugates, or as two one-line
+  corollaries), then 596 costs only its own `solution` — roughly 40–60 port lines, not 596. Price it
+  accordingly.
+- **seen**: 2026-12-08, WO-DPAIR (measurement, not landed).

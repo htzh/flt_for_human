@@ -26,12 +26,11 @@ Port notes.
   transcribed; the first pin's `attribute [-simp]` block, its
   `set_option synthInstance.maxHeartbeats 1600000` and its `set_option maxHeartbeats 3200000` are
   not carried either — **no `set_option maxHeartbeats` in this module**.
-* **Not the port's `PlaceDictionaryAction` engine.** `ModularCurve/ComplexPlaceDictionaryAction.lean`
-  carries a parallel copy of the `Pres` / `mu` engine, but its `Pres` is `private`, its realisability
-  map is `realizeOf Γ x` (the pin's is `realizeG x`, `Γ` implicit), and its `exists_mu_pos` /
-  `exists_place` are stated at a fixed `X Γ` instead of the pin's explicit `(X) (hX : ∀ c, X ≠ a c)`
-  pair. `port_advise` matches those rows on the *type* (FR-0266); the arities differ, so the pin's
-  rows are transcribed here rather than imported (a private port declaration is not importable).
+* **The port's `PlaceDictionaryAction` engine.** The `Pres` / `mu` engine has its one home here:
+  `ModularCurve/ComplexPlaceDictionaryAction.lean` imports it and states its own rows only where the
+  pin's statement differs (its realisability map is `realizeOf Γ x` where the pin's is `realizeG x`,
+  `Γ` implicit). It supplies the separating element `X Γ` to `exists_mu_pos` / `exists_place`, which
+  are stated here at the pin's explicit `(X) (hX : ∀ c, X ≠ a c)` pair.
 * **Substitutions used inside the proofs** (the statements are the pins'): `one_mem_strictPeriods`
   takes the port's zmultiples route (`Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem`); the
   v4.34 spellings `FunLike.coe_zero/add/neg/sub/smul`, `dite_eq_left`, `ite_eq_right` replace
