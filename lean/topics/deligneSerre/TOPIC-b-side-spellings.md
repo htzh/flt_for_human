@@ -306,7 +306,7 @@ reserve's statement:
 | `(C₀)` | `AbelJacobi/ForwardAbel.lean` | pin `245` verbatim, wired, + the basis-free row (own) |
 | `(C₁)` | `AbelJacobi/ConverseAbel.lean` | pin `82` verbatim, wired; the coordinate `193` at the port's bundle (own); the basis-free row (own) |
 | `(U)` | `AbelJacobi/Uniformization.lean` | `abelJacobiClass`, `abelJacobiClass_eq_zero_iff`, `Nonempty (Pic0 ≃+ Dual ⧸ Λ)` |
-| `(C₂)` | `AbelJacobi/PeriodLatticeFinite.lean` | `Module.Finite` and `Module.Free` of the lattice, off the frame |
+| `(C₂)` | `AbelJacobi/PeriodLatticeFinite.lean`, `AbelJacobi/PeriodLatticeRank.lean` | `Module.Finite`, `Module.Free`, and `finrank ℤ Λ = 2 * genus` off the frame |
 
 The converse-Abel chain below `193` is in the tree too: `553` (`AbelJacobi/PrimitiveChartRule.lean`),
 `1129` (`AbelJacobi/Exponentiation.lean`), `771` (`Place/MeroAlgebraic.lean`),
@@ -335,14 +335,35 @@ carries the `FibreSumProof` block verbatim — same namespace, same names, so ev
 unchanged — and `FibreSumConstancy` fell from 1,725 to 848 lines, keeping only its three wired headlines.
 That removed 15 `spec/decl_markers.tsv` entries at once (the block is now in an unwired module, so
 nothing in it is diffed) and let the wired module read `3 ok / 0 mismatch / 0 own`. What remains in
-`dedup` is the pin's own file-local prelude, duplicated across `PeriodLatticeSpan`, `PrimitiveChartRule`,
-`Exponentiation`, `PrimitiveAlong` and the rest — 20 clusters, ~190 lines, deliberately kept: the pin's
-`S_` files duplicate those rows themselves, and [refactor.md](../refactor.md) prefers inlining a proof
-step over hoisting it into a shared API.
+`dedup` is **debt, not a design**: 20 clusters / ~190 lines of small private helpers, duplicated across
+`PeriodLatticeSpan`, `PrimitiveChartRule`, `Exponentiation`, `PrimitiveAlong`, `ChartReading`,
+`Reciprocity`, `ReciprocityRaw` and `Surface`. It is an artifact of the porting order — each wave
+transcribed one `S_` file whole, and each `S_` file carries its own file-local prelude — and nobody has
+rebound the copies. The fact that the pin duplicates these rows does not excuse the port: a *private*
+helper is not statement-diffed, so fidelity to the pin imposes nothing on it. Two of the clusters
+(`dCoordFn_mem`, `differentialCoeff_mem`) already have a home in `CellDissection/{LocalCalculus,
+PeriodsResidues}.lean`, and depending on that subject is fine — the pruned set is only a device that stops
+`frontier.py` from porting those nodes on its own, not an import constraint. Four more
+(`infinite_place`, `analyticAt_coordChange`, `isRational`,
+`ordDifferential_nonneg_of_mem_regularDifferentials`) have `Place/` or `Surface` homes already; the rest
+belong in `ChartReading.lean` or should be inlined (< 6 lines each). Rebind, do not copy: that is the
+cleanup owed. One more item is not even a copy-removal but a *specialisation*: the rank-two tail of
+`Elliptic/TateModule.lean` (`finite_torsionBy`, `mulP_surjective`, `proj_surjective`, `basisOfCard`,
+`moduleFinite_and_free`, `finrank = 2`, all under `hcard = (p^n)^2`) is the `d := 2` instance of
+`Elliptic/TateModuleRankD.lean`, whose hypothesis is the same `hcard` with `d` in place of `2`. So that tail
+is one-line citations of the generic block, its statements unchanged, the Galois-action `rep` and the
+coordinate-set API staying where they are.
 
 The reserve followed: `finite_torsion` left it as well (its `ℂ` content is the tree's
 `Pic0.finite_torsion_of_isFunctionField`), so `Uniformization.lean` is at 30 `sorry`s, and its §3 header
 now says the finiteness is not owed there.
+
+**A trap worth recording: the rank is not free from spanning plus finiteness.** `finrank ℤ Λ = 2 * g` does
+**not** follow from "`Λ` is free and spans `Dual ℂ V` over `ℝ`": `ℤ·2 + ℤ·π ⊆ ℝ` is free of rank two and
+`ℝ`-spans a one-dimensional space. What makes it work is having *both* bounds — the frame gives `Λ` as the
+`ℤ`-span of `2 g` periods, so `finrank ℤ Λ ≤ 2 g`, and a `ℤ`-basis of `Λ` spans `Λ` over `ℝ` too
+(`Submodule.span_span_of_tower` with `periodLattice_realSpan`), so `2 g = finrank ℝ (Dual ℂ V) ≤
+finrank ℤ Λ`. Equality follows, and no discreteness argument is needed.
 
 **A bundle-level fact the delivery exposed.** The pin states its rows at *two* levels: the abstract
 instance bundle (`[TopologicalSpace (Place ℂ F)] [ChartedSpace …] [IsManifold …] …`) and, in the

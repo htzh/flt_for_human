@@ -87,30 +87,13 @@ open scoped Manifold ContDiff Topology
 
 namespace AlgebraicCurve
 
+open PrimitiveAlongProof
+
 namespace ExpIntegralProof
 
 section Algebra
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
-
-/-- A nonzero element has nonzero order at only finitely many places, read off the principal
-divisor it generates. -/
-private theorem finite_setOf_not_mem [HasPrincipalDivisors K F] {f : F} (hf0 : f ≠ 0) :
-    {w : Place K F | f ∉ w.toValuationSubring}.Finite := by
-  obtain ⟨D, hD, -⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf0
-  refine (D.support.finite_toSet).subset fun w hw => ?_
-  have h := Place.ord_neg_of_not_mem w hw
-  rw [← hD w] at h
-  simpa [Finsupp.mem_support_iff] using h.ne
-
-/-- The coordinate `dCoordFn` used to read differentials is integral at its own place. -/
-private theorem dCoordFn_mem (v : Place K F) : v.dCoordFn ∈ v.toValuationSubring := by
-  have hne : v.dCoordFn ≠ 0 := by
-    intro h
-    have h1 := Place.ord_dCoordFn v
-    rw [h, Place.ord_zero] at h1
-    exact one_ne_zero h1.symm
-  exact Place.mem_of_ord_nonneg v hne (by rw [Place.ord_dCoordFn]; norm_num)
 
 /-- The coordinate `dCoordFn` does not vanish. -/
 private theorem dCoordFn_ne_zero (v : Place K F) : v.dCoordFn ≠ 0 := by
@@ -118,13 +101,6 @@ private theorem dCoordFn_ne_zero (v : Place K F) : v.dCoordFn ≠ 0 := by
   have h1 := Place.ord_dCoordFn v
   rw [h, Place.ord_zero] at h1
   exact zero_ne_one h1
-
-/-- The coefficient of a form of nonnegative order is integral. -/
-private theorem differentialCoeff_mem_of_ordDifferential_nonneg (v : Place K F) {θ : Ω[F⁄K]}
-    (h : 0 ≤ v.ordDifferential θ) : v.differentialCoeff θ ∈ v.toValuationSubring := by
-  by_cases h0 : v.differentialCoeff θ = 0
-  · rw [h0]; exact zero_mem _
-  · exact Place.mem_of_ord_nonneg v h0 h
 
 /-- The product of the coordinate and the coefficient of a form of order at worst `-1` is
 integral. -/
@@ -171,33 +147,11 @@ section Surface
 variable {F : Type*} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
-/-- The chart at a place. -/
-private abbrev φ (v : Place ℂ F) : PartialEquiv (Place ℂ F) ℂ := extChartAt 𝓘(ℂ, ℂ) v
-
-/-- The image of a place in its own chart. -/
-private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
-
-/-- The punctured neighbourhood of the image of a place, as a filter. -/
-private abbrev pf (w : Place ℂ F) : Filter ℂ := 𝓝[≠] (ctr w)
-
 /-- The hypothesis that the chart at a place reads a function as a meromorphic function of the
 place's order.  One home: `PrimitiveAlongProof.ChartCompatible` (`PrimitiveAlong.lean`). -/
 private abbrev ChartCompatible := PrimitiveAlongProof.ChartCompatible
 
-/-- The chart reading of a constant is that constant. -/
-private theorem chartRead_algebraMap (w : Place ℂ F) (a : ℂ) :
-    w.chartRead (algebraMap ℂ F a) = fun _ => a :=
-  funext fun z => Place.evalAt_algebraMap ((φ w).symm z) a
-
-/-- The chart reading of one is one. -/
-private theorem chartRead_one (w : Place ℂ F) : w.chartRead (1 : F) = 1 :=
-  funext fun z => Place.evalAt_one ((φ w).symm z)
-
 variable [IsCurveOver ℂ F]
-
-omit [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] in
-/-- Every place of a curve over `ℂ` has residue field `ℂ`. -/
-private theorem isRational (w : Place ℂ F) : w.IsRational := Place.isRational_of_isCurveOver w
 
 variable [T2Space (Place ℂ F)]
 
@@ -242,18 +196,6 @@ private theorem eventually_mem_punctured (f : F) (w : Place ℂ F) :
     with u hu
   simpa using hu
 
-/-- The chart reading is multiplicative off the place. -/
-private theorem chartRead_mul (w : Place ℂ F) (f g : F) :
-    w.chartRead (f * g) =ᶠ[pf w] w.chartRead f * w.chartRead g := by
-  filter_upwards [eventually_mem_punctured f w, eventually_mem_punctured g w] with z hf hg
-  exact Place.evalAt_mul _ (isRational _) hf hg
-
-/-- The chart reading is additive off the place. -/
-private theorem chartRead_add (w : Place ℂ F) (f g : F) :
-    w.chartRead (f + g) =ᶠ[pf w] w.chartRead f + w.chartRead g := by
-  filter_upwards [eventually_mem_punctured f w, eventually_mem_punctured g w] with z hf hg
-  exact Place.evalAt_add _ (isRational _) hf hg
-
 /-- The chart reading of an inverse is the inverse of the chart reading off the place. -/
 private theorem chartRead_inv (w : Place ℂ F) {f : F} (hf : f ≠ 0) :
     w.chartRead f⁻¹ =ᶠ[pf w] (w.chartRead f)⁻¹ := by
@@ -262,11 +204,6 @@ private theorem chartRead_inv (w : Place ℂ F) {f : F} (hf : f ≠ 0) :
   filter_upwards [h] with z hz
   rw [Pi.one_apply, Pi.mul_apply] at hz
   exact eq_inv_of_mul_eq_one_left hz.symm
-
-/-- The chart reading of an integral element is analytic at the image of its place. -/
-private theorem analyticAt_chartRead_center (hF : ChartCompatible F) (v : Place ℂ F) {f : F}
-    (hf : f ∈ v.toValuationSubring) : AnalyticAt ℂ (v.chartRead f) (ctr v) :=
-  Place.analyticAt_evalAt_extChartAt_symm_of_mem F hF v hf
 
 omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
 /-- The reading of the coordinate vanishes to first order at the image of the place, so it is
@@ -439,15 +376,18 @@ omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [T2Space (Place ℂ F)] [Conne
 private theorem ordDifferential_nonneg {v : Place ℂ F} (hv : v ∉ X.S) :
     0 ≤ v.ordDifferential X.θ := by
   have hgen : ∀ w : Place ℂ F, w.DCoordGenerates := X.dCoordGenerates
-  refine ReciprocityAssembly.ordDifferential_nonneg_of_evalAt_eq_zero v (isRational v)
+  refine ReciprocityAssembly.ordDifferential_nonneg_of_evalAt_eq_zero v
+    (Place.FiniteCover.Fam.isRational v)
     (X.hθ v) ?_
   rw [X.hres v, X.not_mem_S_iff.1 hv, Int.cast_zero]
 
 omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] in
 /-- Away from the support the coefficient of the form is integral. -/
 private theorem coeff_mem {v : Place ℂ F} (hv : v ∉ X.S) :
-    v.differentialCoeff X.θ ∈ v.toValuationSubring :=
-  differentialCoeff_mem_of_ordDifferential_nonneg v (X.ordDifferential_nonneg hv)
+    v.differentialCoeff X.θ ∈ v.toValuationSubring := by
+  by_cases h0 : v.differentialCoeff X.θ = 0
+  · rw [h0]; exact zero_mem _
+  · exact Place.mem_of_ord_nonneg v h0 (X.ordDifferential_nonneg hv)
 
 omit [ConnectedSpace (Place ℂ F)] in
 /-- A path avoiding the support carries a primitive of the form. -/
@@ -598,7 +538,7 @@ private theorem meromorphicAt_expInt (s : Place ℂ F) :
   set π : F := s.dCoordFn with hπ_def
   set h : F := s.differentialCoeff X.θ with hh_def
   set b : F := h - algebraMap ℂ F (m : ℂ) * π⁻¹ with hb_def
-  have hb : b ∈ s.toValuationSubring := sub_smul_inv_mem s (isRational s) (X.hθ s) (X.hres s)
+  have hb : b ∈ s.toValuationSubring := sub_smul_inv_mem s (Place.FiniteCover.Fam.isRational s) (X.hθ s) (X.hres s)
   set p : ℂ → ℂ := s.chartRead π with hp_def
   set rb : ℂ → ℂ := s.chartRead b with hrb_def
   set R : ℂ → ℂ := s.readDifferential X.θ with hR_def
@@ -820,6 +760,6 @@ theorem AlgebraicCurve.exists_meromorphicOrderAt_eq_of_forall_pathIntegral_eq_tw
     (ExpIntegralProof.eventually_nhdsWithin_compl_not_mem hSfin v)).exists
   let X : ExpIntegralProof.Setup F :=
     { hfg := hfg, hF := hF', D := D, θ := θ, hθ := hθ, hres := hres, hper := hper
-      P₀ := (ExpIntegralProof.φ v).symm z
+      P₀ := (PrimitiveAlongProof.φ v).symm z
       hP₀ := by simpa [Finsupp.mem_support_iff] using hz }
   exact ⟨X.expInt, fun w => X.meromorphicAt_expInt w⟩

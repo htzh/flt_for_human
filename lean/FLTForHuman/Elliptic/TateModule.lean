@@ -3,17 +3,21 @@
 
   `TateModule p M` is the subgroup of `ℕ → M` of the compatible `p`-power torsion sequences;
   the file gives its `ℤ_[p]`-module structure, the projections `proj` and their kernels, the
-  representation `rep` attached to a monoid acting on `M`, the arithmetic of the `p`-power
-  torsion `torsionBy` (`mulP`, `liftFun`, `proj_surjective`), and — under the hypothesis that
-  every torsion level has cardinal `(p ^ n)²` — the rank-two basis `basisOfCard`, freeness and
-  `finrank = 2`.  The tail gives the coordinate-set API of affine points used by the
-  `J₁(M)` dictionary.
+  representation `rep` attached to a monoid acting on `M`, and the arithmetic of the `p`-power
+  torsion `torsionBy` (`mulP`, `liftFun`, `proj_surjective`).  The block in the namespace
+  `RankD` proves, for an arbitrary rank `d`, that the Tate module of a group whose `p ^ n`-torsion
+  has `(p ^ n) ^ d` elements is finite free of rank `d`; the rank-two rows (`basisOfCard`,
+  freeness, `finrank = 2`) are its `d := 2` instance and cite it.  The tail gives the
+  coordinate-set API of affine points used by the `J₁(M)` dictionary.
 
   FLT provenance, pinned `aa2d8b3`:
-  `Definitions/Def_EllipticCurve_TateModule.lean` (883 lines), transcribed whole.
+  `Definitions/Def_EllipticCurve_TateModule.lean` (883 lines), transcribed whole; the rank-`d`
+  block is the one home of the two `S_ModularCurve_moduleFinite…_tateModule` solutions.
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_EllipticCurve_TateModule.lean
 
   spec-pin: Definitions/Def_EllipticCurve_TateModule.lean
+  spec-pin: P2M/Sol/S_ModularCurve_moduleFinite_padicInt_tateModule_jOne.lean
+  spec-pin: P2M/Sol/S_ModularCurve_moduleFinite_and_free_padicInt_tateModule_jH.lean
 
   ## Port deltas
 
@@ -334,11 +338,6 @@ section Counting
 
 variable [Fact p.Prime]
 
-theorem finite_torsionBy (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) :
-    Finite (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) :=
-  Nat.finite_of_card_ne_zero (by
-    rw [hcard n]; exact pow_ne_zero _ (pow_ne_zero _ (Fact.out : p.Prime).ne_zero))
-
 variable (p M) in
 
 def mulP (n : ℕ) : torsionBy ℤ M ((p ^ (n + 1) : ℕ) : ℤ) →+ torsionBy ℤ M ((p ^ n : ℕ) : ℤ) where
@@ -361,28 +360,6 @@ def kerMulPEquiv (n : ℕ) : (mulP p M n).ker ≃ torsionBy ℤ M ((p ^ 1 : ℕ)
     by rw [AddMonoidHom.mem_ker]; exact Subtype.ext (smul_eq_zero_of_mem_torsionBy_one m.2)⟩
   left_inv m := rfl
   right_inv m := rfl
-
-theorem mulP_surjective (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) :
-    Function.Surjective (mulP p M n) := by
-  have := finite_torsionBy hcard (n + 1)
-  have := finite_torsionBy hcard n
-  have hker : Nat.card (mulP p M n).ker = p ^ 2 := by
-    rw [Nat.card_congr (kerMulPEquiv p M n), hcard 1, pow_one]
-  have h := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (mulP p M n).ker
-  rw [hcard (n + 1), Nat.card_congr (QuotientAddGroup.quotientKerEquivRange (mulP p M n)).toEquiv, hker] at h
-  have hrange : Nat.card (mulP p M n).range = Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) := by
-    rw [hcard n]
-    refine Nat.eq_of_mul_eq_mul_right (pow_pos (Fact.out : p.Prime).pos 2) ?_
-    rw [← h]; ring
-  rw [← AddMonoidHom.range_eq_top]
-  exact AddSubgroup.eq_top_of_card_eq _ hrange
-
-theorem exists_smul_eq_of_mem_torsionBy
-    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) {n : ℕ} {m : M}
-    (hm : m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) :
-    ∃ m' ∈ torsionBy ℤ M ((p ^ (n + 1) : ℕ) : ℤ), ((p : ℕ) : ℤ) • m' = m := by
-  obtain ⟨m', hm'⟩ := mulP_surjective hcard n ⟨m, hm⟩
-  exact ⟨m', m'.2, congrArg Subtype.val hm'⟩
 
 noncomputable def liftAux
     (next : (k : ℕ) → torsionBy ℤ M ((p ^ k : ℕ) : ℤ) → torsionBy ℤ M ((p ^ (k + 1) : ℕ) : ℤ))
@@ -440,20 +417,263 @@ theorem liftFun_mem
       · rw [liftFun_of_lt (not_le.mp hk'), liftFun_of_lt (not_le.mp hk), smul_smul, ← Nat.cast_mul,
           ← pow_succ', show n - (k + 1) + 1 = n - k by omega]
 
-theorem proj_surjective (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) :
+namespace RankD
+
+variable {p : ℕ} {M : Type} [AddCommGroup M] [Fact p.Prime] {d : ℕ}
+
+theorem finite_torsionBy
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) (n : ℕ) :
+    Finite (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) :=
+  Nat.finite_of_card_ne_zero (by
+    rw [hcard n]; exact pow_ne_zero _ (pow_ne_zero _ (Fact.out : p.Prime).ne_zero))
+
+theorem mulP_surjective
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) (n : ℕ) :
+    Function.Surjective (mulP p M n) := by
+  have := finite_torsionBy hcard (n + 1)
+  have := finite_torsionBy hcard n
+  have hp : p.Prime := Fact.out
+  have hker : Nat.card (mulP p M n).ker = p ^ d := by
+    rw [Nat.card_congr (kerMulPEquiv p M n), hcard 1, pow_one]
+  have h := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (mulP p M n).ker
+  rw [hcard (n + 1), Nat.card_congr (QuotientAddGroup.quotientKerEquivRange (mulP p M n)).toEquiv,
+    hker] at h
+  have hrange : Nat.card (mulP p M n).range = Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) := by
+    rw [hcard n]
+    refine Nat.eq_of_mul_eq_mul_right (pow_pos hp.pos d) ?_
+    rw [← h, ← mul_pow, ← pow_succ]
+  rw [← AddMonoidHom.range_eq_top]
+  exact AddSubgroup.eq_top_of_card_eq _ hrange
+
+theorem proj_surjective
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) (n : ℕ) :
     ∀ m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ), ∃ x : TateModule p M, proj p M n x = m := by
   intro m hm
   choose next hnext using fun k (m : torsionBy ℤ M ((p ^ k : ℕ) : ℤ)) => mulP_surjective hcard k m
-  refine ⟨⟨liftFun next n ⟨m, hm⟩, liftFun_mem (fun k m => congrArg Subtype.val (hnext k m)) n ⟨m, hm⟩⟩, ?_⟩
+  refine ⟨⟨liftFun next n ⟨m, hm⟩,
+    liftFun_mem (fun k m => congrArg Subtype.val (hnext k m)) n ⟨m, hm⟩⟩, ?_⟩
   rw [proj_apply]
   change liftFun next n ⟨m, hm⟩ n = m
   rw [liftFun_of_le le_rfl, coe_liftAux_congr (Nat.sub_self n)]
   rfl
 
+theorem exists_family_of_card_eq_pow {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]
+    (hV : Nat.card V = p ^ d) :
+    ∃ e : Fin d → V, ∀ a : Fin d → ℤ, ∑ i, a i • e i = 0 → ∀ i, (p : ℤ) ∣ a i := by
+  have hp : p.Prime := Fact.out
+  have hrank : Module.finrank (ZMod p) V = d := by
+    have h := Module.natCard_eq_pow_finrank (K := ZMod p) (V := V)
+    rw [hV, Nat.card_zmod] at h
+    exact (Nat.pow_right_injective hp.two_le h).symm
+  let b := Module.finBasisOfFinrankEq (ZMod p) V hrank
+  refine ⟨b, fun a h i => ?_⟩
+  have h' : ∑ j, (a j : ZMod p) • b j = 0 := by
+    simpa only [Int.cast_smul_eq_zsmul] using h
+  have hli := Fintype.linearIndependent_iff.mp b.linearIndependent (fun j => (a j : ZMod p)) h' i
+  exact (ZMod.intCast_zmod_eq_zero_iff_dvd (a i) p).mp hli
+
+theorem exists_indep_family
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) :
+    ∃ e : Fin d → M, (∀ i, e i ∈ torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ)) ∧
+      ∀ a : Fin d → ℤ, ∑ i, a i • e i = 0 → ∀ i, (p : ℤ) ∣ a i := by
+  have := finite_torsionBy hcard 1
+  have hmod : ∀ m : torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ), p • m = 0 := fun m =>
+    Subtype.ext (by
+      rw [coe_smul_of_tower, ← Nat.cast_smul_eq_nsmul ℤ, Submodule.coe_zero]
+      exact smul_eq_zero_of_mem_torsionBy_one m.2)
+  let _ : Module (ZMod p) (torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ)) := AddCommGroup.zmodModule hmod
+  have h1 : Nat.card (torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ)) = p ^ d := by rw [hcard 1, pow_one]
+  obtain ⟨e, he⟩ := exists_family_of_card_eq_pow (p := p) h1
+  refine ⟨fun i => (e i : M), fun i => (e i).2, fun a ha => he a (Subtype.ext ?_)⟩
+  rw [Submodule.coe_sum, Submodule.coe_zero, ← ha]
+  exact Finset.sum_congr rfl fun i _ => coe_smul_of_tower _ _
+
+omit [Fact p.Prime] in
+theorem dvd_of_rel_apply {x : Fin d → TateModule p M}
+    (h1 : ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i) :
+    ∀ (n : ℕ) (a : Fin d → ℤ), ∑ i, a i • (x i : ℕ → M) n = 0 →
+      ∀ i, ((p ^ n : ℕ) : ℤ) ∣ a i := by
+  intro n
+  induction n with
+  | zero => intro a _ i; simp
+  | succ n ih =>
+    intro a hab
+    have hab1 : ∑ i, a i • (x i : ℕ → M) 1 = 0 := by
+      have key : ∀ i, ((p ^ n : ℕ) : ℤ) • (a i • (x i : ℕ → M) (n + 1)) = a i • (x i : ℕ → M) 1 :=
+        fun i => by
+          rw [smul_comm, ← compat_pow (x i) 1 n, Nat.add_comm 1 n]
+      have := congrArg (((p ^ n : ℕ) : ℤ) • ·) hab
+      simp only [smul_zero, Finset.smul_sum, key] at this
+      exact this
+    have hdvd := h1 a hab1
+    choose a' ha' using hdvd
+    have hab' : ∑ i, a' i • (x i : ℕ → M) n = 0 := by
+      have key : ∀ i, a i • (x i : ℕ → M) (n + 1) = a' i • (x i : ℕ → M) n := fun i => by
+        rw [ha' i, mul_comm, mul_smul, compat]
+      simpa only [key] using hab
+    intro i
+    rw [ha' i, pow_succ', Nat.cast_mul]
+    exact mul_dvd_mul_left _ (ih a' hab' i)
+
+noncomputable def levelMap (x : Fin d → TateModule p M) (n : ℕ) (c : Fin d → ZMod (p ^ n)) :
+    torsionBy ℤ M ((p ^ n : ℕ) : ℤ) :=
+  ⟨∑ i, ((c i).val : ℤ) • (x i : ℕ → M) n,
+    Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (proj_mem_torsionBy n (x i))⟩
+
+theorem levelMap_injective {x : Fin d → TateModule p M}
+    (h1 : ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i) (n : ℕ) :
+    Function.Injective (levelMap x n) := by
+  have : NeZero (p ^ n) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
+  intro c c' h
+  have h' : ∑ i, (((c i).val : ℤ) - (c' i).val) • (x i : ℕ → M) n = 0 := by
+    have := sub_eq_zero.mpr (congrArg Subtype.val h)
+    simp only [levelMap] at this
+    rw [← Finset.sum_sub_distrib] at this
+    simpa only [sub_smul] using this
+  have hdvd := dvd_of_rel_apply h1 n _ h'
+  funext i
+  have := (ZMod.intCast_eq_intCast_iff_dvd_sub ((c' i).val : ℤ) ((c i).val : ℤ) (p ^ n)).mpr
+    (hdvd i)
+  rwa [Int.cast_natCast, Int.cast_natCast, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val,
+    eq_comm] at this
+
+theorem levelMap_bijective
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d)
+    {x : Fin d → TateModule p M}
+    (h1 : ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i) (n : ℕ) :
+    Function.Bijective (levelMap x n) := by
+  have := finite_torsionBy hcard n
+  have : NeZero (p ^ n) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
+  refine (levelMap_injective h1 n).bijective_of_nat_card_le ?_
+  rw [hcard n, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
+
+theorem exists_coeffs
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d)
+    {x : Fin d → TateModule p M}
+    (h1 : ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i) (n : ℕ)
+    {m : M} (hm : m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) :
+    ∃ a : Fin d → ℕ, ∑ i, (a i : ℤ) • (x i : ℕ → M) n = m := by
+  obtain ⟨c, hc⟩ := (levelMap_bijective hcard h1 n).2 ⟨m, hm⟩
+  exact ⟨fun i => (c i).val, congrArg Subtype.val hc⟩
+
+theorem exists_eq_sum_smul
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d)
+    {x : Fin d → TateModule p M}
+    (h1 : ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i)
+    (z : TateModule p M) : ∃ s : Fin d → ℤ_[p], ∑ i, s i • x i = z := by
+  choose a ha using fun n => exists_coeffs hcard h1 n (proj_mem_torsionBy n z)
+  have hcompat : ∀ n i, ((p ^ n : ℕ) : ℤ) ∣ (a (n + 1) i : ℤ) - a n i := fun n =>
+    dvd_of_rel_apply h1 n _ (by
+      rw [Finset.sum_congr rfl fun i _ => sub_smul _ _ ((x i : ℕ → M) n),
+        Finset.sum_sub_distrib, ha n, sub_eq_zero, proj_apply, ← compat z n,
+        ← proj_apply (n + 1) z, ← ha (n + 1), Finset.smul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [smul_comm, compat])
+  have hca : ∀ i k, (p : ℤ) ^ k ∣ (fun k => (a k i : ℤ)) (k + 1) - (fun k => (a k i : ℤ)) k :=
+    fun i k => by rw [← Nat.cast_pow]; exact hcompat k i
+  refine ⟨fun i => PadicInt.ofIntSeq (fun k => (a k i : ℤ))
+      (PadicInt.isCauSeq_padicNorm_of_pow_dvd_sub _ p (hca i)),
+    Subtype.ext (funext fun n => ?_)⟩
+  rw [AddSubmonoidClass.coe_finsetSum, Finset.sum_apply, ← proj_apply n z, ← ha n]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [smul_apply]
+  refine natCast_smul_eq_of_zmod_eq (torsion (x i) n) ?_
+  rw [← toZModPow_eq_appr,
+    PadicInt.toZModPow_ofIntSeq_of_pow_dvd_sub (fun k => (a k i : ℤ)) p (hca i) n, Int.cast_natCast]
+
+theorem exists_family
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) :
+    ∃ x : Fin d → TateModule p M,
+      ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i := by
+  obtain ⟨e, he, h1⟩ := exists_indep_family hcard
+  choose x hx using fun i => proj_surjective hcard 1 (e i) (he i)
+  refine ⟨x, ?_⟩
+  have hx' : ∀ i, (x i : ℕ → M) 1 = e i := fun i => by rw [← proj_apply]; exact hx i
+  simp_rw [hx']
+  exact h1
+
+theorem top_le_span
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d)
+    {x : Fin d → TateModule p M}
+    (h1 : ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i) :
+    ⊤ ≤ span ℤ_[p] (Set.range x) := by
+  rintro z -
+  obtain ⟨s, hs⟩ := exists_eq_sum_smul hcard h1 z
+  rw [← hs]
+  exact Submodule.sum_mem _ fun i _ =>
+    Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
+
+theorem coe_sum_smul_apply (s : Fin d → ℤ_[p]) (x : Fin d → TateModule p M) (n : ℕ) :
+    ((∑ i, s i • x i : TateModule p M) : ℕ → M) n = ∑ i, (((s i).appr n : ℕ) : ℤ) • (x i : ℕ → M) n := by
+  rw [AddSubmonoidClass.coe_finsetSum, Finset.sum_apply]
+  exact Finset.sum_congr rfl fun i _ => smul_apply _ _ _
+
+theorem linearIndependent_family {x : Fin d → TateModule p M}
+    (h1 : ∀ a : Fin d → ℤ, ∑ i, a i • (x i : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i) :
+    LinearIndependent ℤ_[p] x := by
+  refine Fintype.linearIndependent_iff.mpr fun s hs i => ?_
+  have hlev : ∀ n, ((p ^ n : ℕ) : ℤ) ∣ (((s i).appr n : ℕ) : ℤ) := fun n =>
+    dvd_of_rel_apply h1 n (fun j => (((s j).appr n : ℕ) : ℤ)) (by
+      rw [← coe_sum_smul_apply, hs]; rfl) i
+  refine PadicInt.ext_of_toZModPow.mp fun n => ?_
+  rw [map_zero, toZModPow_eq_appr, ZMod.natCast_eq_zero_iff]
+  exact Int.natCast_dvd_natCast.mp (hlev n)
+
+noncomputable def basisOfCard
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) :
+    Module.Basis (Fin d) ℤ_[p] (TateModule p M) :=
+  Module.Basis.mk (v := (exists_family hcard).choose)
+    (linearIndependent_family (exists_family hcard).choose_spec)
+    (top_le_span hcard (exists_family hcard).choose_spec)
+
+theorem moduleFinite_and_free
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) :
+    Module.Finite ℤ_[p] (TateModule p M) ∧ Module.Free ℤ_[p] (TateModule p M) :=
+  ⟨Module.Finite.of_basis (basisOfCard hcard), Module.Free.of_basis (basisOfCard hcard)⟩
+
+theorem finrank_eq
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) :
+    Module.finrank ℤ_[p] (TateModule p M) = d := by
+  rw [Module.finrank_eq_card_basis (basisOfCard hcard), Fintype.card_fin]
+
+theorem moduleFinite
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ d) :
+    Module.Finite ℤ_[p] (TateModule p M) := by
+  classical
+  obtain ⟨x, h1⟩ := exists_family hcard
+  refine Module.finite_def.mpr ⟨Finset.univ.image x, ?_⟩
+  rw [eq_top_iff]
+  rintro z -
+  obtain ⟨s, hs⟩ := exists_eq_sum_smul hcard h1 z
+  rw [← hs, Finset.coe_image, Finset.coe_univ, Set.image_univ]
+  exact Submodule.sum_mem _ fun i _ =>
+    Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
+
+end RankD
+
+theorem finite_torsionBy (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) :
+    Finite (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) :=
+  RankD.finite_torsionBy (d := 2) hcard n
+
+theorem mulP_surjective (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) :
+    Function.Surjective (mulP p M n) :=
+  RankD.mulP_surjective (d := 2) hcard n
+
+theorem exists_smul_eq_of_mem_torsionBy
+    (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) {n : ℕ} {m : M}
+    (hm : m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) :
+    ∃ m' ∈ torsionBy ℤ M ((p ^ (n + 1) : ℕ) : ℤ), ((p : ℕ) : ℤ) • m' = m := by
+  obtain ⟨m', hm'⟩ := mulP_surjective hcard n ⟨m, hm⟩
+  exact ⟨m', m'.2, congrArg Subtype.val hm'⟩
+
+theorem proj_surjective (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) :
+    ∀ m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ), ∃ x : TateModule p M, proj p M n x = m :=
+  RankD.proj_surjective (d := 2) hcard n
+
 theorem range_proj (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) :
     Set.range (proj p M n) = torsionBy ℤ M ((p ^ n : ℕ) : ℤ) := by
   ext m
-  exact ⟨fun ⟨x, hx⟩ => hx ▸ proj_mem_torsionBy n x, fun hm => proj_surjective hcard n m hm⟩
+  exact ⟨fun ⟨x, hx⟩ => hx ▸ proj_mem_torsionBy n x, fun hm => RankD.proj_surjective (d := 2) hcard n m hm⟩
 
 end Counting
 
@@ -461,171 +681,119 @@ section Free
 
 variable [Fact p.Prime]
 
+private theorem sumRel_of_pairRel {V : Type} [AddCommGroup V] {k : ℤ} {x y : V}
+    (h : ∀ a b : ℤ, a • x + b • y = 0 → k ∣ a ∧ k ∣ b) :
+    ∀ a : Fin 2 → ℤ, ∑ i, a i • (![x, y] i : V) = 0 → ∀ i, k ∣ a i := by
+  intro a ha i
+  have h' := h (a 0) (a 1) (by simpa [Fin.sum_univ_two] using ha)
+  fin_cases i
+  · exact h'.1
+  · exact h'.2
+
+private theorem pairRel_of_sumRel {V : Type} [AddCommGroup V] {k : ℤ} {x : Fin 2 → V}
+    (h : ∀ a : Fin 2 → ℤ, ∑ i, a i • x i = 0 → ∀ i, k ∣ a i) :
+    ∀ a b : ℤ, a • x 0 + b • x 1 = 0 → k ∣ a ∧ k ∣ b := by
+  intro a b hab
+  have h' := h ![a, b] (by simpa [Fin.sum_univ_two] using hab)
+  exact ⟨h' 0, h' 1⟩
+
+omit [Fact p.Prime] in
+private theorem vecRel_of_pairRel {x y : TateModule p M}
+    (h : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b) :
+    ∀ a : Fin 2 → ℤ, ∑ i, a i • ((![x, y] i : TateModule p M) : ℕ → M) 1 = 0 → ∀ i, (p : ℤ) ∣ a i := by
+  intro a ha i
+  have h' := h (a 0) (a 1) (by simpa [Fin.sum_univ_two] using ha)
+  fin_cases i
+  · exact h'.1
+  · exact h'.2
+
 theorem exists_pair_of_card_eq_sq {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]
     (hV : Nat.card V = p ^ 2) :
     ∃ v w : V, ∀ a b : ℤ, a • v + b • w = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b := by
-  have hp : p.Prime := Fact.out
-  have hrank : Module.finrank (ZMod p) V = 2 := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod p) (V := V)
-    rw [hV, Nat.card_zmod] at h
-    exact (Nat.pow_right_injective hp.two_le h).symm
-  let b := Module.finBasisOfFinrankEq (ZMod p) V hrank
-  refine ⟨b 0, b 1, fun a c h => ?_⟩
-  rw [← Int.cast_smul_eq_zsmul (ZMod p) a, ← Int.cast_smul_eq_zsmul (ZMod p) c] at h
-  have hli := (Fintype.linearIndependent_iff.mp b.linearIndependent) ![(a : ZMod p), (c : ZMod p)]
-    (by rw [Fin.sum_univ_two]; exact h)
-  exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd a p).mp (hli 0), (ZMod.intCast_zmod_eq_zero_iff_dvd c p).mp (hli 1)⟩
+  obtain ⟨e, he⟩ := RankD.exists_family_of_card_eq_pow (d := 2) hV
+  exact ⟨e 0, e 1, pairRel_of_sumRel he⟩
 
 theorem exists_indep_pair_torsionBy_one
     (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) :
     ∃ e₁ ∈ torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ), ∃ e₂ ∈ torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ),
       ∀ a b : ℤ, a • e₁ + b • e₂ = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b := by
-  have := finite_torsionBy hcard 1
-  have hmod : ∀ m : torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ), p • m = 0 := fun m =>
-    Subtype.ext (by
-      rw [coe_smul_of_tower, ← Nat.cast_smul_eq_nsmul ℤ, Submodule.coe_zero]
-      exact smul_eq_zero_of_mem_torsionBy_one m.2)
-  let : Module (ZMod p) (torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ)) := AddCommGroup.zmodModule hmod
-  have h1 : Nat.card (torsionBy ℤ M ((p ^ 1 : ℕ) : ℤ)) = p ^ 2 := by rw [hcard 1, pow_one]
-  obtain ⟨v, w, h⟩ := exists_pair_of_card_eq_sq (p := p) h1
-  refine ⟨v, v.2, w, w.2, fun a b hab => h a b (Subtype.ext ?_)⟩
-  rw [Submodule.coe_add, coe_smul_of_tower, coe_smul_of_tower, Submodule.coe_zero]
-  exact hab
+  obtain ⟨e, he, h1⟩ := RankD.exists_indep_family (d := 2) hcard
+  exact ⟨e 0, he 0, e 1, he 1, pairRel_of_sumRel h1⟩
 
 omit [Fact p.Prime] in
-
 theorem dvd_of_rel_apply {x y : TateModule p M}
     (h1 : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b) :
     ∀ (n : ℕ) (a b : ℤ), a • (x : ℕ → M) n + b • (y : ℕ → M) n = 0 →
       ((p ^ n : ℕ) : ℤ) ∣ a ∧ ((p ^ n : ℕ) : ℤ) ∣ b := by
-  intro n
-  induction n with
-  | zero => intro a b _; simp
-  | succ n ih =>
-    intro a b hab
-
-    have hab1 : a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 := by
-      have := congrArg (((p ^ n : ℕ) : ℤ) • ·) hab
-      simpa only [smul_add, smul_zero, smul_comm _ a, smul_comm _ b, Nat.add_comm n 1 ▸ compat_pow x 1 n,
-        Nat.add_comm n 1 ▸ compat_pow y 1 n] using this
-    obtain ⟨⟨a', rfl⟩, ⟨b', rfl⟩⟩ := h1 a b hab1
-
-    have hab' : a' • (x : ℕ → M) n + b' • (y : ℕ → M) n = 0 := by
-      rw [mul_comm, mul_smul, mul_comm, mul_smul, compat, compat] at hab
-      exact hab
-    obtain ⟨ha, hb⟩ := ih a' b' hab'
-    rw [pow_succ', Nat.cast_mul]
-    exact ⟨mul_dvd_mul_left _ ha, mul_dvd_mul_left _ hb⟩
+  intro n a b hab
+  have h := RankD.dvd_of_rel_apply (vecRel_of_pairRel h1) n ![a, b] (by simpa [Fin.sum_univ_two] using hab)
+  exact ⟨by simpa using h 0, by simpa using h 1⟩
 
 noncomputable def levelMap (x y : TateModule p M) (n : ℕ) (c : ZMod (p ^ n) × ZMod (p ^ n)) :
     torsionBy ℤ M ((p ^ n : ℕ) : ℤ) :=
-  ⟨(c.1.val : ℤ) • (x : ℕ → M) n + (c.2.val : ℤ) • (y : ℕ → M) n, by
-    rw [mem_torsionBy_iff, smul_add, smul_comm _ (c.1.val : ℤ), torsion, smul_comm _ (c.2.val : ℤ), torsion,
-      smul_zero, smul_zero, add_zero]⟩
+  RankD.levelMap ![x, y] n ![c.1, c.2]
 
 theorem levelMap_injective {x y : TateModule p M}
     (h1 : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b) (n : ℕ) :
     Function.Injective (levelMap x y n) := by
-  have : NeZero (p ^ n) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
-  rintro ⟨a, b⟩ ⟨a', b'⟩ h
-  have h' : ((a.val : ℤ) - a'.val) • (x : ℕ → M) n + ((b.val : ℤ) - b'.val) • (y : ℕ → M) n = 0 := by
-    have := sub_eq_zero.mpr (congrArg Subtype.val h)
-    simp only [levelMap] at this
-    rw [← this, sub_smul, sub_smul]
-    abel
-  obtain ⟨ha, hb⟩ := dvd_of_rel_apply h1 n _ _ h'
-  have key : ∀ {u v : ZMod (p ^ n)}, ((p ^ n : ℕ) : ℤ) ∣ (u.val : ℤ) - v.val → u = v := fun {u v} huv => by
-    have := (ZMod.intCast_eq_intCast_iff_dvd_sub (v.val : ℤ) (u.val : ℤ) (p ^ n)).mpr huv
-    rwa [Int.cast_natCast, Int.cast_natCast, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, eq_comm] at this
-  exact Prod.ext (key ha) (key hb)
+  intro c c' h
+  have h' : (![c.1, c.2] : Fin 2 → ZMod (p ^ n)) = ![c'.1, c'.2] :=
+    RankD.levelMap_injective (vecRel_of_pairRel h1) n h
+  exact Prod.ext (by simpa using congrFun h' 0) (by simpa using congrFun h' 1)
 
 theorem levelMap_bijective (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2)
     {x y : TateModule p M}
     (h1 : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b) (n : ℕ) :
     Function.Bijective (levelMap x y n) := by
-  have := finite_torsionBy hcard n
-  refine (levelMap_injective h1 n).bijective_of_nat_card_le ?_
-  rw [hcard n, Nat.card_prod, Nat.card_zmod, sq]
+  refine ⟨levelMap_injective h1 n, fun m => ?_⟩
+  obtain ⟨c, hc⟩ := (RankD.levelMap_bijective (d := 2) hcard (vecRel_of_pairRel h1) n).2 m
+  have hc' : (![c 0, c 1] : Fin 2 → ZMod (p ^ n)) = c := by
+    funext i
+    fin_cases i <;> simp
+  exact ⟨(c 0, c 1), by
+    rw [show levelMap x y n (c 0, c 1) = RankD.levelMap ![x, y] n ![c 0, c 1] from rfl, hc', hc]⟩
 
 theorem exists_eq_levelMap (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2)
     {x y : TateModule p M}
     (h1 : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b) (n : ℕ)
     {m : M} (hm : m ∈ torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) :
     ∃ a b : ℕ, (a : ℤ) • (x : ℕ → M) n + (b : ℤ) • (y : ℕ → M) n = m := by
-  obtain ⟨⟨a, b⟩, h⟩ := (levelMap_bijective hcard h1 n).2 ⟨m, hm⟩
-  exact ⟨a.val, b.val, congrArg Subtype.val h⟩
+  obtain ⟨a, ha⟩ := RankD.exists_coeffs (d := 2) hcard (vecRel_of_pairRel h1) n hm
+  exact ⟨a 0, a 1, by simpa [Fin.sum_univ_two] using ha⟩
 
 theorem linearIndependent_pair {x y : TateModule p M}
     (h1 : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b) :
-    LinearIndependent ℤ_[p] ![x, y] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have hlev : ∀ n, ((p ^ n : ℕ) : ℤ) ∣ (s.appr n : ℤ) ∧ ((p ^ n : ℕ) : ℤ) ∣ (t.appr n : ℤ) := fun n =>
-    dvd_of_rel_apply h1 n _ _ (by
-      have := congrArg (fun z : TateModule p M => (z : ℕ → M) n) hst
-      simpa only [coe_add, Pi.add_apply, smul_apply, coe_zero, Pi.zero_apply] using this)
-  have key : ∀ {u : ℤ_[p]}, (∀ n, ((p ^ n : ℕ) : ℤ) ∣ (u.appr n : ℤ)) → u = 0 := fun {u} hu =>
-    PadicInt.ext_of_toZModPow.mp fun n => by
-      rw [map_zero, toZModPow_eq_appr, ZMod.natCast_eq_zero_iff]
-      exact Int.natCast_dvd_natCast.mp (hu n)
-  exact ⟨key fun n => (hlev n).1, key fun n => (hlev n).2⟩
+    LinearIndependent ℤ_[p] ![x, y] :=
+  RankD.linearIndependent_family (vecRel_of_pairRel h1)
 
 theorem mem_span_pair (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2)
     {x y : TateModule p M}
     (h1 : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b)
     (z : TateModule p M) : ∃ s t : ℤ_[p], s • x + t • y = z := by
-  choose a b hab using fun n => exists_eq_levelMap hcard h1 n (proj_mem_torsionBy n z)
-
-  have hcompat : ∀ n, ((p ^ n : ℕ) : ℤ) ∣ (a (n + 1) : ℤ) - a n ∧ ((p ^ n : ℕ) : ℤ) ∣ (b (n + 1) : ℤ) - b n :=
-    fun n => dvd_of_rel_apply h1 n _ _ (by
-      rw [sub_smul, sub_smul, sub_add_sub_comm, hab n, sub_eq_zero, proj_apply, ← compat z n,
-        ← proj_apply (n + 1) z, ← hab (n + 1), smul_add, smul_comm _ (a (n + 1) : ℤ),
-        smul_comm _ (b (n + 1) : ℤ), compat, compat])
-  have hca : ∀ i, (p : ℤ) ^ i ∣ (fun i => (a i : ℤ)) (i + 1) - (fun i => (a i : ℤ)) i := fun i => by
-    rw [← Nat.cast_pow]; exact (hcompat i).1
-  have hcb : ∀ i, (p : ℤ) ^ i ∣ (fun i => (b i : ℤ)) (i + 1) - (fun i => (b i : ℤ)) i := fun i => by
-    rw [← Nat.cast_pow]; exact (hcompat i).2
-  refine ⟨PadicInt.ofIntSeq (fun i => (a i : ℤ)) (PadicInt.isCauSeq_padicNorm_of_pow_dvd_sub _ p hca),
-    PadicInt.ofIntSeq (fun i => (b i : ℤ)) (PadicInt.isCauSeq_padicNorm_of_pow_dvd_sub _ p hcb),
-    Subtype.ext (funext fun n => ?_)⟩
-  rw [coe_add, Pi.add_apply, smul_apply, smul_apply, ← proj_apply n z, ← hab n]
-  congr 1
-  · refine natCast_smul_eq_of_zmod_eq (torsion x n) ?_
-    rw [← toZModPow_eq_appr, PadicInt.toZModPow_ofIntSeq_of_pow_dvd_sub (fun i => (a i : ℤ)) p hca n,
-      Int.cast_natCast]
-  · refine natCast_smul_eq_of_zmod_eq (torsion y n) ?_
-    rw [← toZModPow_eq_appr, PadicInt.toZModPow_ofIntSeq_of_pow_dvd_sub (fun i => (b i : ℤ)) p hcb n,
-      Int.cast_natCast]
+  obtain ⟨s, hs⟩ := RankD.exists_eq_sum_smul (d := 2) hcard (vecRel_of_pairRel h1) z
+  exact ⟨s 0, s 1, by simpa [Fin.sum_univ_two] using hs⟩
 
 theorem exists_pair (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) :
     ∃ x y : TateModule p M,
       ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b := by
-  obtain ⟨e₁, he₁, e₂, he₂, h1⟩ := exists_indep_pair_torsionBy_one hcard
-  obtain ⟨x, hx⟩ := proj_surjective hcard 1 e₁ he₁
-  obtain ⟨y, hy⟩ := proj_surjective hcard 1 e₂ he₂
-  rw [proj_apply] at hx hy
-  exact ⟨x, y, by rw [hx, hy]; exact h1⟩
+  obtain ⟨x, hx⟩ := RankD.exists_family (d := 2) hcard
+  exact ⟨x 0, x 1, pairRel_of_sumRel hx⟩
 
 theorem top_le_span_pair (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2)
     {x y : TateModule p M}
     (h1 : ∀ a b : ℤ, a • (x : ℕ → M) 1 + b • (y : ℕ → M) 1 = 0 → (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b) :
-    ⊤ ≤ span ℤ_[p] (Set.range ![x, y]) := by
-  intro z _
-  obtain ⟨s, t, hst⟩ := mem_span_pair hcard h1 z
-  rw [Matrix.range_cons_cons_empty, Submodule.mem_span_pair]
-  exact ⟨s, t, hst⟩
+    ⊤ ≤ span ℤ_[p] (Set.range ![x, y]) :=
+  RankD.top_le_span (d := 2) hcard (vecRel_of_pairRel h1)
 
 noncomputable def basisOfCard (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) :
     Module.Basis (Fin 2) ℤ_[p] (TateModule p M) :=
-  Module.Basis.mk (v := ![(exists_pair hcard).choose, (exists_pair hcard).choose_spec.choose])
-    (linearIndependent_pair (exists_pair hcard).choose_spec.choose_spec)
-    (top_le_span_pair hcard (exists_pair hcard).choose_spec.choose_spec)
+  RankD.basisOfCard (d := 2) hcard
 
 theorem basisOfCard_rel_one (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2)
     (a b : ℤ) (h : a • ((basisOfCard hcard 0 : TateModule p M) : ℕ → M) 1 +
       b • ((basisOfCard hcard 1 : TateModule p M) : ℕ → M) 1 = 0) : (p : ℤ) ∣ a ∧ (p : ℤ) ∣ b := by
-  rw [basisOfCard, Module.Basis.coe_mk] at h
-  exact (exists_pair hcard).choose_spec.choose_spec a b h
+  rw [basisOfCard, RankD.basisOfCard, Module.Basis.coe_mk] at h
+  exact pairRel_of_sumRel (RankD.exists_family hcard).choose_spec a b h
 
 theorem dvd_of_rel_basisOfCard_apply
     (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) (n : ℕ) (a b : ℤ)
@@ -643,15 +811,15 @@ theorem exists_eq_smul_basisOfCard_apply
 
 theorem free (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) :
     Module.Free ℤ_[p] (TateModule p M) :=
-  Module.Free.of_basis (basisOfCard hcard)
+  (RankD.moduleFinite_and_free (d := 2) hcard).2
 
 theorem finite (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) :
     Module.Finite ℤ_[p] (TateModule p M) :=
-  Module.Finite.of_basis (basisOfCard hcard)
+  (RankD.moduleFinite_and_free (d := 2) hcard).1
 
 theorem finrank_eq_two (hcard : ∀ n : ℕ, Nat.card (torsionBy ℤ M ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ 2) :
-    Module.finrank ℤ_[p] (TateModule p M) = 2 := by
-  rw [Module.finrank_eq_card_basis (basisOfCard hcard), Fintype.card_fin]
+    Module.finrank ℤ_[p] (TateModule p M) = 2 :=
+  RankD.finrank_eq (d := 2) hcard
 
 end Free
 

@@ -66,18 +66,14 @@ open scoped Manifold ContDiff Topology
 
 namespace AlgebraicCurve
 
+open PrimitiveAlongProof
+
 namespace ChartPrimitiveRuleProof
 
 section Surface
 
 variable {F : Type*} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
-
-/-- The chart at a place. -/
-private abbrev φ (v : Place ℂ F) : PartialEquiv (Place ℂ F) ℂ := extChartAt 𝓘(ℂ, ℂ) v
-
-/-- The image of a place in its own chart. -/
-private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
 
 /-- The hypothesis that the chart at a place reads a function as a meromorphic function of the
 place's order.  One home: `PrimitiveAlongProof.ChartCompatible` (`PrimitiveAlong.lean`). -/
@@ -100,93 +96,6 @@ private theorem eventually_mem_chart (v : Place ℂ F) {f : F}
 
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 
-/-- The chart reading of an element integral at a place is differentiable at the image of any
-place in the chart's source. -/
-private theorem differentiableAt_chartRead_of_mem (hF : ChartCompatible F) {u v : Place ℂ F}
-    (hu : u ∈ (φ v).source) {f : F} (hf : f ∈ u.toValuationSubring) :
-    DifferentiableAt ℂ (v.chartRead f) (φ v u) := by
-  have hy : φ v u ∈ (φ v).target := (φ v).map_source hu
-  have hu' : (φ v).symm (φ v u) ∈ (φ u).source := by
-    rw [(φ v).left_inv hu]
-    exact mem_extChartAt_source u
-  have h1 : AnalyticAt ℂ (u.chartRead f) ((φ u ∘ (φ v).symm) (φ v u)) := by
-    have hcoe : (φ u ∘ (φ v).symm) (φ v u) = ctr u := by
-      simp only [Function.comp_apply]
-      rw [(φ v).left_inv hu]
-    rw [hcoe]
-    exact Place.analyticAt_evalAt_extChartAt_symm_of_mem F hF u hf
-  have h2 : AnalyticAt ℂ (φ u ∘ (φ v).symm) (φ v u) :=
-    Place.analyticAt_coordChange v u u hu (mem_extChartAt_source u)
-  have h3 : AnalyticAt ℂ (u.chartRead f ∘ (φ u ∘ (φ v).symm)) (φ v u) := h1.comp h2
-  have heq : v.chartRead f =ᶠ[𝓝 (φ v u)] (u.chartRead f ∘ (φ u ∘ (φ v).symm)) := by
-    filter_upwards [(continuousAt_extChartAt_symm'' hy).preimage_mem_nhds
-      (extChartAt_source_mem_nhds' hu')] with z hz
-    simp only [Place.chartRead_apply, Function.comp_apply]
-    rw [(φ u).left_inv hz]
-  exact (h3.congr heq.symm).differentiableAt
-
-omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
-/-- The coordinate change from the chart at one place to the chart at another is analytic at
-every point of the domain where both charts are defined. -/
-private theorem analyticAt_coordChange {v w : Place ℂ F} {ζ : ℂ}
-    (hζ : ζ ∈ (φ w).target) (hs : (φ w).symm ζ ∈ (φ v).source) :
-    AnalyticAt ℂ (φ v ∘ (φ w).symm) ζ := by
-  have h := Place.analyticAt_coordChange w v ((φ w).symm ζ) ((φ w).map_target hζ) hs
-  rwa [(φ w).right_inv hζ] at h
-
-omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-/-- **The reading of a differential in the germ of a chart does not depend on which coordinate
-generates it**, in the form the port's `Place/ReadDifferential.lean` proves it. -/
-private theorem readDifferential_eventuallyEq (hfg : ∃ x : F, Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
-    (hF : ChartCompatible F) (w v : Place ℂ F) [w.DCoordGenerates] [v.DCoordGenerates]
-    {η : Ω[F⁄ℂ]}
-    (hh : v.differentialCoeff η ∈ w.toValuationSubring)
-    (hπ : v.dCoordFn ∈ w.toValuationSubring) :
-    w.readDifferential η =ᶠ[𝓝 (ctr w)]
-      w.chartRead (v.differentialCoeff η) * deriv (w.chartRead v.dCoordFn) := by
-  have hη : v.differentialCoeff η • KaehlerDifferential.D ℂ F v.dCoordFn = η := by
-    rw [← v.dCoord_eq_D_dCoordFn, v.differentialCoeff_smul_dCoord]
-  have h := (Place.readDifferential_smul_D_eventuallyEq_chartRead_mul_deriv F hfg hF w hπ
-    (v.differentialCoeff η)).2 hh
-  rwa [hη] at h
-
-/-- The chain rule for the reading of a differential across a change of charts. -/
-private theorem readDifferential_change (hfg : ∃ x : F, Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
-    (hF : ChartCompatible F) {v w : Place ℂ F}
-    [w.DCoordGenerates] [v.DCoordGenerates] {η : Ω[F⁄ℂ]} (hw : w ∈ (φ v).source)
-    (hh : v.differentialCoeff η ∈ w.toValuationSubring)
-    (hπ : v.dCoordFn ∈ w.toValuationSubring) :
-    w.readDifferential η =ᶠ[𝓝 (ctr w)] fun z =>
-      v.readDifferential η (φ v ((φ w).symm z)) * deriv (φ v ∘ (φ w).symm) z := by
-  refine (readDifferential_eventuallyEq hfg hF w v hh hπ).trans ?_
-  have hw' : (φ w).symm (ctr w) ∈ (φ v).source := by rw [extChartAt_to_inv]; exact hw
-  have hsrc : ∀ᶠ z in 𝓝 (ctr w), (φ w).symm z ∈ (φ v).source :=
-    (continuousAt_extChartAt_symm'' (mem_extChartAt_target w)).preimage_mem_nhds
-      (extChartAt_source_mem_nhds' hw')
-  have hπ' : ∀ᶠ z in 𝓝 (ctr w), v.dCoordFn ∈ ((φ w).symm z).toValuationSubring :=
-    eventually_mem_chart w hπ
-  have htgt : ∀ᶠ z in 𝓝 (ctr w), z ∈ (φ w).target := extChartAt_target_mem_nhds w
-  filter_upwards [hsrc, hπ'.eventually_nhds, htgt, hsrc.eventually_nhds] with z hz hπz hzt hsz
-  have hcomp : w.chartRead v.dCoordFn =ᶠ[𝓝 z] (v.chartRead v.dCoordFn ∘ (φ v ∘ (φ w).symm)) := by
-    filter_upwards [hsz] with z' hz'
-    simp only [Place.chartRead_apply, Function.comp_apply]
-    rw [(φ v).left_inv hz']
-  have hτ : AnalyticAt ℂ (φ v ∘ (φ w).symm) z := analyticAt_coordChange hzt hz
-  have hread : DifferentiableAt ℂ (v.chartRead v.dCoordFn) ((φ v ∘ (φ w).symm) z) :=
-    differentiableAt_chartRead_of_mem hF hz hπz.self_of_nhds
-  have hderiv : deriv (w.chartRead v.dCoordFn) z =
-      deriv (v.chartRead v.dCoordFn) ((φ v ∘ (φ w).symm) z) * deriv (φ v ∘ (φ w).symm) z := by
-    rw [hcomp.deriv_eq]
-    exact (hread.hasDerivAt.comp z hτ.differentiableAt.hasDerivAt).deriv
-  have hread' : w.chartRead (v.differentialCoeff η) z
-      = v.chartRead (v.differentialCoeff η) (φ v ((φ w).symm z)) := by
-    simp only [Place.chartRead_apply]
-    rw [(φ v).left_inv hz]
-  rw [Pi.mul_apply, hderiv, hread', Place.readDifferential_apply]
-  simp only [Function.comp_apply]
-  ring
 
 end Surface
 
@@ -233,35 +142,35 @@ theorem AlgebraicCurve.isPrimitiveAlong_comp_extChartAt_of_hasDerivAt_readDiffer
 
   set w : Place ℂ F := γ t₀ with hw_def
   have hwU : w ∈ U := hγ t₀
-  have hwsrc : w ∈ (ChartPrimitiveRuleProof.φ v).source := hUv hwU
+  have hwsrc : w ∈ (PrimitiveAlongProof.φ v).source := hUv hwU
   have hhw : w.differentialCoeff η ∈ w.toValuationSubring := by
     by_cases h0 : w.differentialCoeff η = 0
     · rw [h0]; exact zero_mem _
     · exact Place.mem_of_ord_nonneg w h0 (hηU w hwU)
-  refine ⟨Φ ∘ (ChartPrimitiveRuleProof.φ v ∘ (ChartPrimitiveRuleProof.φ w).symm), ?_, ?_⟩
+  refine ⟨Φ ∘ (PrimitiveAlongProof.φ v ∘ (PrimitiveAlongProof.φ w).symm), ?_, ?_⟩
   ·
-    have hchg := ChartPrimitiveRuleProof.readDifferential_change hfg hF' (v := v) (w := w)
-      hwsrc (hcoeff w hwU) (hunif w hwU)
-    have hzt : ∀ᶠ z in 𝓝 (ChartPrimitiveRuleProof.ctr w),
-        z ∈ (ChartPrimitiveRuleProof.φ w).target := extChartAt_target_mem_nhds _
-    have hzU : ∀ᶠ z in 𝓝 (ChartPrimitiveRuleProof.ctr w),
-        (ChartPrimitiveRuleProof.φ w).symm z ∈ U := by
+    have hchg := PrimitiveAlongProof.readDifferential_change hF' (v := v) (w := w)
+      hwsrc hhw (hcoeff w hwU) (hunif w hwU)
+    have hzt : ∀ᶠ z in 𝓝 (PrimitiveAlongProof.ctr w),
+        z ∈ (PrimitiveAlongProof.φ w).target := extChartAt_target_mem_nhds _
+    have hzU : ∀ᶠ z in 𝓝 (PrimitiveAlongProof.ctr w),
+        (PrimitiveAlongProof.φ w).symm z ∈ U := by
       refine (continuousAt_extChartAt_symm w).preimage_mem_nhds (hU.mem_nhds ?_)
       rw [extChartAt_to_inv]
       exact hwU
     filter_upwards [hchg, hzt, hzU] with z hz hzt hzU
-    have hzs : (ChartPrimitiveRuleProof.φ w).symm z ∈ (ChartPrimitiveRuleProof.φ v).source :=
+    have hzs : (PrimitiveAlongProof.φ w).symm z ∈ (PrimitiveAlongProof.φ v).source :=
       hUv hzU
     have hd := (hΦ _ hzU).comp z
-      (ChartPrimitiveRuleProof.analyticAt_coordChange hzt hzs).differentiableAt.hasDerivAt
+      (PrimitiveAlongProof.analyticAt_transition v w hzt hzs).differentiableAt.hasDerivAt
     rw [hz]
     exact hd
   ·
-    have hmem : ∀ᶠ t in 𝓝 t₀, γ t ∈ (ChartPrimitiveRuleProof.φ w).source :=
+    have hmem : ∀ᶠ t in 𝓝 t₀, γ t ∈ (PrimitiveAlongProof.φ w).source :=
       Filter.Tendsto.eventually (γ.continuous.continuousAt (x := t₀))
         (extChartAt_source_mem_nhds (I := 𝓘(ℂ, ℂ)) w)
     filter_upwards [hmem] with t ht
-    show Φ (ChartPrimitiveRuleProof.φ v (γ t)) =
-      Φ (ChartPrimitiveRuleProof.φ v ((ChartPrimitiveRuleProof.φ w).symm
-        (ChartPrimitiveRuleProof.φ w (γ t))))
-    rw [(ChartPrimitiveRuleProof.φ w).left_inv ht]
+    show Φ (PrimitiveAlongProof.φ v (γ t)) =
+      Φ (PrimitiveAlongProof.φ v ((PrimitiveAlongProof.φ w).symm
+        (PrimitiveAlongProof.φ w (γ t))))
+    rw [(PrimitiveAlongProof.φ w).left_inv ht]

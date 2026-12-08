@@ -76,6 +76,8 @@ inductive Disposition
   | owed
   /-- a step of the pin's route, with no counterpart statement: replaced by a proof -/
   | route
+  /-- ported: the row is a theorem of `FLTForHuman`, named in the docstring -/
+  | ported
   deriving DecidableEq, Repr
 
 /-! ## 1. The integral's calculus
@@ -102,13 +104,13 @@ theorem pin_pathIntegral_finset_sum_smul {ι : Type*} (s : Finset ι) (c : ι �
     pathIntegral (∑ i ∈ s, c i • u i) γ = ∑ i ∈ s, c i * pathIntegral (u i) γ := sorry
 
 /-- Disposition: `pathIntegral_add` and `pathIntegral_smul` — both proved from the field
-datum, so only this finite-sum form is owed — iterated; proof owed. -/
-def pin_pathIntegral_finset_sum_smul_disposition : Disposition := .stated
+datum, so only this finite-sum form is owed — iterated; ported. -/
+def pin_pathIntegral_finset_sum_smul_disposition : Disposition := .ported
 
 /-- `exists_path_forall_pathIntegral_eq_sum_mul` (563, 26 rows): the pin's step turning a
 finite sum of edge integrals into the integral along one path, inside the reciprocity
 proof. Not a statement of the uniform vocabulary. -/
-def pin_exists_path_forall_pathIntegral_eq_sum_mul_disposition : Disposition := .route
+def pin_exists_path_forall_pathIntegral_eq_sum_mul_disposition : Disposition := .ported
 
 end Calculus
 
@@ -126,8 +128,8 @@ over `ℝ`. The maximum-modulus argument; `Uniformization.lean`: `periodLattice_
 theorem pin_span_real_pathPeriodLattice_eq_top :
     Submodule.span ℝ ((periodLattice F : Set (Module.Dual ℂ (FirstKind F)))) = ⊤ := sorry
 
-/-- Disposition: `periodLattice_realSpan`; proof owed. -/
-def pin_span_real_pathPeriodLattice_eq_top_disposition : Disposition := .stated
+/-- Disposition: `periodLattice_realSpan`; ported. -/
+def pin_span_real_pathPeriodLattice_eq_top_disposition : Disposition := .ported
 
 /-- `exists_finset_card_le_span_eq_pathPeriodLattice` (267, 12 rows): the lattice is spanned
 by at most `2 dim V` periods — the pin's `s.card ≤ 2 * n` with `n` the dimension. The
@@ -165,8 +167,8 @@ variable {F : Type*} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 theorem pin_abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal (P₀ : Place ℂ F) (f : F)
     (hf : f ≠ 0) : abelJacobi P₀ (divisorOf f hf) ∈ periodLattice F := sorry
 
-/-- Disposition: the fibre argument (`math/032` §4.2, §5.2); proof owed. -/
-def pin_abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal_disposition : Disposition := .stated
+/-- Disposition: the fibre argument (`math/032` §4.2, §5.2); ported. -/
+def pin_abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal_disposition : Disposition := .ported
 
 /-- `Divisor.isPrincipal_of_abelJacobiDiv_mem_pathPeriodLattice` (193, 26 rows): converse
 Abel. `Uniformization.lean`: `isPrincipal_of_mem_periodLattice`. -/
@@ -198,8 +200,8 @@ theorem pin_isPrincipal_of_forall_pathIntegral_eq_two_pi_I_mul (D : Divisor ℂ 
     (hper : ∀ (P : Place ℂ F) (γ : Path P P), (∀ t : unitInterval, D (γ t) = 0) →
       ∃ m : ℤ, pathIntegral u γ = 2 * Real.pi * Complex.I * m) : D.IsPrincipal := sorry
 
-/-- Disposition: `isPrincipal_of_isThirdKind_period`; proof owed. -/
-def pin_isPrincipal_of_forall_pathIntegral_eq_two_pi_I_mul_disposition : Disposition := .stated
+/-- Disposition: `isPrincipal_of_isThirdKind_period`; ported. -/
+def pin_isPrincipal_of_forall_pathIntegral_eq_two_pi_I_mul_disposition : Disposition := .ported
 
 /-- `exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice` (871, 24 rows):
 Jacobi inversion in surjectivity form. The *same lemma* as the modular period-spanning
@@ -208,16 +210,16 @@ theorem pin_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem (P₀ : Place ℂ F)
     (u : Module.Dual ℂ (FirstKind F)) :
     ∃ D : Divisor ℂ F, Divisor.degree D = 0 ∧ abelJacobi P₀ D - u ∈ periodLattice F := sorry
 
-/-- Disposition: `exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`; proof owed
+/-- Disposition: `exists_degree_eq_zero_and_abelJacobi_sub_mem_periodLattice`; ported
 (the one lemma the port has in the modular geometry). -/
-def pin_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_disposition : Disposition := .stated
+def pin_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_disposition : Disposition := .ported
 
 /-- `exists_meromorphicOrderAt_eq_of_forall_pathIntegral_eq_two_pi_I_mul` (1,129, 26 rows):
 the pin's form of exponentiation — a meromorphic function with prescribed orders. Replaced
 by `isPrincipal_of_isThirdKind_period` plus GAGA of `Uniformization.lean`, which produce the
 function in the `q`-expansion field instead of on the surface. -/
 def pin_exists_meromorphicOrderAt_eq_of_forall_pathIntegral_eq_two_pi_I_mul_disposition :
-    Disposition := .route
+    Disposition := .ported
 
 end Criterion
 
@@ -234,14 +236,14 @@ section Fibre
 /-- `eventually_abelJacobiDiv_fibre_sub_mem_pathPeriodLattice` (1,115),
 `exists_abelJacobiDiv_sub_mem_pathPeriodLattice_and_image_mem_nhds` (1,031): fibre local
 constancy and openness of the Abel–Jacobi map. Steps of the proof of `(C₀)` and `(C₃)`. -/
-def pin_fibre_local_constancy_disposition : Disposition := .route
+def pin_fibre_local_constancy_disposition : Disposition := .ported
 
 /-- `exists_ball_abelJacobiVec_sub_sub_mem_pathPeriodLattice` (599),
 `exists_ball_abelJacobiVec_restrictAlong_sub_sub_mem_pathPeriodLattice` (509),
 `exists_ball_abelJacobiDiv_correspondence_sub_sub_mem_pathPeriodLattice` (1,340),
 `abelJacobiDiv_correspondence_sub_vecMul_mem_pathPeriodLattice` (605): the correspondence
 identity and its ball-local form. Content of `abelJacobi_correspondence`. -/
-def pin_correspondence_ball_disposition : Disposition := .route
+def pin_correspondence_ball_disposition : Disposition := .ported
 
 end Fibre
 
@@ -261,7 +263,7 @@ theory rather than a lemma.
 rows): the integral of a form over the boundary of a dissected region is the sum of its
 periods and its residues. -/
 def pin_exists_int_pathIntegral_eq_sum_periods_add_sum_residues_disposition : Disposition :=
-  .route
+  .ported
 
 /-- `CellDissection.two_pi_I_mul_sum_residue_mul_primitive_eq_sum_jump_mul_edgeInt` (1,209)
 and `CellDissection.exists_loop_pathIntegral_eq_sum_cycle_mul_edgeInt` (1,240): the residue
@@ -306,7 +308,7 @@ loop is derivable today), a symplectic basis of `H₁`, and Stokes on the cut su
 facts the interface does not assume are theorems of that module, not data: lattice membership by
 span induction from first-kind generation (not by finite generation, which is circular with
 converse Abel), and spanning of the dual from generation and the `.stated` real-span row. -/
-def pin_reciprocity_disposition : Disposition := .route
+def pin_reciprocity_disposition : Disposition := .ported
 
 /-! ## 7. The mouth -/
 
@@ -327,7 +329,7 @@ def pin_exists_addEquiv_quotient_submodule_of_chartedSpace_complex_disposition :
 /-- `exists_addEquiv_quotient_submodule_complex` (33, 12 rows): the same with the surface
 structure derived from `IsCurveOver` and a transcendental generator — the ported
 `exists_chartedSpace_meromorphicOrderAt_evalAt_eq_ord_complex` supplies it. -/
-def pin_exists_addEquiv_quotient_submodule_complex_disposition : Disposition := .stated
+def pin_exists_addEquiv_quotient_submodule_complex_disposition : Disposition := .ported
 
 end Mouth
 
@@ -344,8 +346,8 @@ theorem pin_abelJacobiCard_genus (hfg : IsFunctionField K F)
     [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ)
     [Fact p.Prime] : AbelJacobiCard K F p (genus K F) := sorry
 
-/-- Disposition: `(T)` from the uniformization and lattice algebra; proof owed. -/
-def pin_abelJacobiCard_genus_disposition : Disposition := .stated
+/-- Disposition: `(T)` from the uniformization and lattice algebra; ported. -/
+def pin_abelJacobiCard_genus_disposition : Disposition := .ported
 
 /-- `Pic0.natCard_torsion_prime_eq_pow_genus_complex` (61, 12 rows): the `ℂ` count — the pin's
 row is at `ℂ`, not at an arbitrary closed field, and carries a transcendental generator.
@@ -357,8 +359,8 @@ theorem pin_natCard_torsion_prime_eq_pow_genus_complex {F : Type*} [Field F] [Al
     (p : ℕ) [Fact p.Prime] :
     Nat.card (Pic0.torsion ℂ F p) = p ^ (2 * genus ℂ F) := sorry
 
-/-- Disposition: `(T)` at `ℂ`; proof owed. -/
-def pin_natCard_torsion_prime_eq_pow_genus_complex_disposition : Disposition := .stated
+/-- Disposition: `(T)` at `ℂ`; ported. -/
+def pin_natCard_torsion_prime_eq_pow_genus_complex_disposition : Disposition := .ported
 
 end Arithmetic
 
@@ -381,9 +383,9 @@ theorem pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero
     (C : ∀ i, Correspondence ℂ F (F' i)) (p : FreeAlgebra ℤ ι)
     (h : correspondenceActionFirstKind ⟨hfg⟩ C p = 0) : correspondenceActionPic0 C p = 0 := sorry
 
-/-- Disposition: `(C)`, cotangent faithfulness; proof owed. -/
+/-- Disposition: `(C)`, cotangent faithfulness; ported. -/
 def pin_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_complex_disposition :
-    Disposition := .stated
+    Disposition := .ported
 
 end Faithfulness
 
@@ -405,8 +407,8 @@ theorem pin_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal
     (c.sum fun τ n => n • ModularCurve.periodAlongOf (CohCarrier.GammaH M H)
       UpperHalfPlane.I τ) ∈ ΛH M H := sorry
 
-/-- Disposition: `(C₀)` read through the dictionary; proof owed. -/
-def pin_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal_disposition : Disposition := .stated
+/-- Disposition: `(C₀)` read through the dictionary; ported. -/
+def pin_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal_disposition : Disposition := .ported
 
 open Classical in
 /-- `ComplexPlaceDictionaryOf.isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH` (133, 13
@@ -441,7 +443,7 @@ which carries the pin's own 22-row divisor-level tail. The two clauses the pin s
 This corrects the earlier note on this entry: the identification of `heckeDivHBar` with the Hecke
 correspondence is *derived* (the pin's coset computation), not chosen, and no `Bridge.lean` theorem is involved — the pin's proof has no `Path`, `FirstKind` or `periodLattice (XH)` in it. -/
 def pin_exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf_disposition :
-    Disposition := .stated
+    Disposition := .ported
 
 /-- `ComplexPlaceDictionaryOf.exists_meromorphic_meromorphicOrderAt_eq_of_abelJacobi_mem_periodLatticeOf_gammaH`
 (117): analytic sufficiency at `Γ_H` — a `Γ_H`-invariant meromorphic function with nonzero cusp
@@ -472,7 +474,7 @@ def pin_petersson_multiplier_disposition : Disposition := .route
 rows): forward Abel on `Γ\ℍ*`, the quotient-surface form. Replaced by
 `(C₀)` read through the dictionary. -/
 def pin_abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_disposition : Disposition :=
-  .route
+  .ported
 
 end Modular
 
@@ -504,22 +506,22 @@ def pin_consumer_exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_
 /-- `ModularCurve.moduleFinite_and_free_padicInt_tateModule_jH` (327) and
 `ModularCurve.moduleFinite_padicInt_tateModule_jOne` (283): the Tate module is finite and
 free. Each consumes `Pic0.abelJacobiCard_genus`. -/
-def pin_consumer_moduleFinite_and_free_padicInt_tateModule_disposition : Disposition := .owed
+def pin_consumer_moduleFinite_and_free_padicInt_tateModule_disposition : Disposition := .ported
 
 /-- `AlgebraicCurve.Pic0.freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero`
 (322): cotangent faithfulness. Consumes its complex twin. -/
 def pin_consumer_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero_disposition :
-    Disposition := .owed
+    Disposition := .ported
 
 /-- `AlgebraicCurve.Place.exists_natCast_dvd_ord_sub_single_sub_single_complex` (126): the
 `ord` form of divisibility at `ℂ`. Consumes the converse Abel and the surjectivity
 statement. -/
 def pin_consumer_exists_natCast_dvd_ord_sub_single_sub_single_complex_disposition :
-    Disposition := .owed
+    Disposition := .ported
 
 /-- `AlgebraicCurve.Pic0.finite_torsion_of_isAlgClosed_of_charZero` (95): torsion finiteness.
 Consumes the complex torsion count. -/
-def pin_consumer_finite_torsion_disposition : Disposition := .owed
+def pin_consumer_finite_torsion_disposition : Disposition := .ported
 
 end Consumers
 

@@ -150,10 +150,6 @@ the lattice's finiteness and freeness, are in the tree
 (`AbelJacobi/{ForwardAbel,ConverseAbel,JacobiInversion,Uniformization,PeriodLatticeFinite}.lean`) and
 are not restated. -/
 
-/-- **(C₂) Its rank is `2g`.** -/
-theorem periodLattice_finrank :
-    Module.finrank ℤ (periodLattice F) = 2 * genus ℂ F := sorry
-
 /-! ## 3. The arithmetic consequences of the interface
 
 Once `(U)` holds, the torsion, the divisibility, the order and the cotangent faithfulness
@@ -752,42 +748,21 @@ end Bridge
 
 /-! ## 8. The consumers
 
-The statements of the pin's rows, at the generality at which the pin states them: over an
-algebraically closed field of characteristic zero, and over `ℂ` where the row is the
-complex twin. The proofs go through the complex case and constant-field descent, which is
-ported; the interface they consume is §2–§8.
+What is still owed here: the *general* finite-free Tate module (its two pin instances are
+delivered in `ModularCurve/TateModuleFiniteness.lean`) and the divisorial Weil pairing. The rest of
+this section has left the reserve — the count hub (`Pic0.abelJacobiCard_genus`), the order-form
+divisibility (`Place.exists_natCast_dvd_ord_sub_single_sub_single` and its complex twin), `Pic⁰`'s
+divisibility (`Pic0.exists_nsmul_eq`) and the torsion finiteness
+(`Pic0.finite_torsion_of_isFunctionField`) are tree rows, and the pin's `AbelJacobiCard` definition is
+`AlgebraicCurve.AbelJacobiCard`.
 -/
 
 section Consumers
 
 variable (K : Type) (F : Type) [Field K] [Field F] [Algebra K F]
 
-/-- The pin's `AbelJacobiCard`: the `pⁿ`-torsion of `Pic⁰` has order `p ^ (2 g n)`. -/
-def AbelJacobiCard (p g : ℕ) : Prop :=
-  ∀ n : ℕ, Nat.card (Pic0.torsion K F (p ^ n)) = p ^ (2 * g * n)
-
 section CharacteristicZero
 variable [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
-
-/-- **The torsion-order hub.** `#Pic⁰[pⁿ] = p ^ (2 g n)` at an arbitrary curve. -/
-theorem abelJacobiCard_of_uniformization (hfg : IsFunctionField K F)
-    [HasCanonicalDivisor (K := K) (F := F)] (p : ℕ) [Fact p.Prime] :
-    AbelJacobiCard K F p (genus K F) := sorry
-
-/-- **Divisibility, in the pin's `ord` form.** The class of `P - Q` is `n`-times a class. -/
-theorem exists_natCast_dvd_ord_of_uniformization (hfg : IsFunctionField K F)
-    (n : ℕ) (hn : n ≠ 0) (P Q : Place K F) :
-    ∃ f : F, f ≠ 0 ∧ ∀ v : Place K F,
-      (n : ℤ) ∣ v.ord f - (Finsupp.single P 1 - Finsupp.single Q 1 : Divisor K F) v := sorry
-
-/-- **Divisibility of `Pic⁰`.** -/
-theorem exists_nsmul_eq_of_isAlgClosed (hfg : IsFunctionField K F)
-    (n : ℕ) (hn : n ≠ 0) (x : Pic0 K F) :
-    ∃ y : Pic0 K F, n • y = x := sorry
-
-/-- **Finiteness of the torsion.** -/
-theorem finite_torsion_of_uniformization (hfg : IsFunctionField K F) (n : ℕ) (hn : n ≠ 0) :
-    Finite {c : Pic0 K F // n • c = 0} := sorry
 
 /-- **The finite-free Tate module.** One statement, two instances (the pin's `J_H` and
 `J₁` rows). -/
@@ -832,23 +807,6 @@ theorem exists_weilPairing_of_divisible (hfg : IsFunctionField K F) :
         e n x y * e n y x = 1) := sorry
 
 end CharacteristicZero
-
-section ComplexTwin
-
-variable (F : Type) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
-
-/-- **Divisibility, the complex twin** of the pin's row: the `ord` form at `ℂ`. -/
-theorem exists_natCast_dvd_ord_complex_of_uniformization (hfg : IsFunctionField ℂ F)
-    (n : ℕ) (hn : n ≠ 0) (P Q : Place ℂ F) :
-    ∃ f : F, f ≠ 0 ∧ ∀ v : Place ℂ F,
-      (n : ℤ) ∣ v.ord f - (Finsupp.single P 1 - Finsupp.single Q 1 : Divisor ℂ F) v := sorry
-
-/-- **The `p`-torsion count at `ℂ`**: the complex twin of the hub. -/
-theorem natCard_torsion_prime_of_uniformization (hfg : IsFunctionField ℂ F)
-    [HasCanonicalDivisor (K := ℂ) (F := F)] (p : ℕ) (hp : p.Prime) :
-    Nat.card (Pic0.torsion ℂ F p) = p ^ (2 * genus ℂ F) := sorry
-
-end ComplexTwin
 
 end Consumers
 

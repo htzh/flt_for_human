@@ -19,8 +19,10 @@ The rows of this module:
 -/
 
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
 import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
 import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
 import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
@@ -59,6 +61,7 @@ set_option linter.unusedSectionVars false
 noncomputable section
 
 open AlgebraicCurve Filter Set KaehlerDifferential IntermediateField
+open PrimitiveAlongProof SpanRealProof
 open scoped Manifold ContDiff Topology
 
 namespace AlgebraicCurve
@@ -76,14 +79,6 @@ private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
 /-! ## The chart reading and its change of charts -/
 
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
-
-/-- The places at which a function is integral form an open set. -/
-theorem isOpen_setOf_mem (f : F) : IsOpen {w : Place ℂ F | f ∈ w.toValuationSubring} := by
-  rcases eq_or_ne f 0 with h0 | h0
-  · rw [h0]
-    simp only [zero_mem]
-    exact isOpen_univ
-  · exact Place.isOpen_setOf_mem_toValuationSubring h0
 
 /-- Reading a function in one chart and then in another: near the image of a common point of the
 two sources the two readings agree. -/
@@ -289,18 +284,6 @@ theorem exists_ball (hF : PrimitiveAlongProof.ChartCompatible F)
   obtain ⟨Φ, hΦ⟩ := hdiff.isExactOn_ball
   exact ⟨Φ, hΦ⟩
 
-/-- The straight segment in a chart, read as a function of the parameter. -/
-private def seg (P : Place ℂ F) (z : ℂ) (t : unitInterval) : ℂ :=
-  ctr P + ((t : ℝ) : ℂ) * (z - ctr P)
-
-private theorem seg_zero (P : Place ℂ F) (z : ℂ) : seg P z 0 = ctr P := by simp [seg]
-
-private theorem seg_one (P : Place ℂ F) (z : ℂ) : seg P z 1 = z := by simp [seg]
-
-private theorem continuous_seg (P : Place ℂ F) (z : ℂ) : Continuous (seg P z) := by
-  unfold seg
-  fun_prop
-
 /-- The straight segment towards a point of the chart stays in the ball. -/
 theorem line_mem_ball (P : Place ℂ F) {r : ℝ} {z : ℂ}
     (hz : z ∈ Metric.ball (extChartAt 𝓘(ℂ, ℂ) P P) r) (t : unitInterval) :
@@ -330,10 +313,10 @@ def segPath (P : Place ℂ F) {r : ℝ}
       fun t => hr (line_mem_ball P hz t)
   source' := by
     show (extChartAt 𝓘(ℂ, ℂ) P).symm (seg P z 0) = P
-    rw [seg_zero, extChartAt_to_inv]
+    rw [show seg P z 0 = ctr P by simp [seg], extChartAt_to_inv]
   target' := by
     show (extChartAt 𝓘(ℂ, ℂ) P).symm (seg P z 1) = (extChartAt 𝓘(ℂ, ℂ) P).symm z
-    rw [seg_one]
+    rw [show seg P z 1 = z by simp [seg]]
 
 theorem segPath_apply (P : Place ℂ F) {r : ℝ}
     (hr : Metric.ball (extChartAt 𝓘(ℂ, ℂ) P P) r ⊆ (extChartAt 𝓘(ℂ, ℂ) P).target) {z : ℂ}
@@ -404,7 +387,7 @@ theorem pathIntegral_segPath (hF : PrimitiveAlongProof.ChartCompatible F)
     pathIntegral η (segPath P hr hz) = Φ z - Φ (ctr P) := by
   rw [pathIntegral_eq hη (isPrimitiveAlong_segPath hF hfg hgen P hr hgood hΦ hz)]
   show Φ (seg P z 1) - Φ (seg P z 0) = _
-  rw [seg_one, seg_zero]
+  rw [show seg P z 1 = z by simp [seg], show seg P z 0 = ctr P by simp [seg]]
 
 /-- **The local lift of the Abel–Jacobi map.**  On a ball of the chart at a place, the
 Abel–Jacobi vector minus a vector of primitives is a period. -/
@@ -448,13 +431,6 @@ theorem chartRead_center (P : Place ℂ F) (f : F) :
     P.chartRead f (extChartAt 𝓘(ℂ, ℂ) P P) = P.evalAt f := by
   rw [Place.chartRead_apply, extChartAt_to_inv]
 
-/-- A curve has infinitely many places. -/
-theorem infinite_place (P₀ : Place ℂ F) : Infinite (Place ℂ F) := by
-  have h1 : ((extChartAt 𝓘(ℂ, ℂ) P₀).target).Infinite :=
-    infinite_of_mem_nhds (extChartAt 𝓘(ℂ, ℂ) P₀ P₀) (extChartAt_target_mem_nhds P₀)
-  have h2 : ((extChartAt 𝓘(ℂ, ℂ) P₀).symm '' (extChartAt 𝓘(ℂ, ℂ) P₀).target).Infinite :=
-    h1.image (extChartAt 𝓘(ℂ, ℂ) P₀).symm.injOn
-  exact Set.infinite_univ_iff.1 (h2.mono (Set.subset_univ _))
 
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
@@ -589,7 +565,7 @@ theorem D_ne_zero (hF : PrimitiveAlongProof.ChartCompatible F)
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (P₀ : Place ℂ F) {f : F} (hfc : ∀ a : ℂ, f ≠ algebraMap ℂ F a) :
     KaehlerDifferential.D ℂ F f ≠ 0 := by
-  have hinf : Infinite (Place ℂ F) := infinite_place P₀
+  have hinf : Infinite (Place ℂ F) := ReciprocityAssembly.infinite_place P₀
   have hf0 : f ≠ 0 := fun h0 => hfc 0 (by rw [h0, map_zero])
   have hfin : {w : Place ℂ F | f ∉ w.toValuationSubring}.Finite :=
     (Place.ConnectedOfCharted.finite_setOf_ord_ne_zero (K := ℂ) hf0).subset fun w hw =>

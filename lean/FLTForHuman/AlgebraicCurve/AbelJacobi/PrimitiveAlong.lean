@@ -55,7 +55,9 @@ import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
 import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
 import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
 import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
 import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+import FLTForHuman.AlgebraicCurve.Place.FiniteCover
 import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
 import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Calculus.MeanValue
@@ -86,7 +88,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
 /-- A nonzero element has nonzero order at only finitely many places, read off the
 principal divisor it generates. -/
-private theorem finite_setOf_not_mem [HasPrincipalDivisors K F] {f : F} (hf0 : f ≠ 0) :
+theorem finite_setOf_not_mem [HasPrincipalDivisors K F] {f : F} (hf0 : f ≠ 0) :
     {w : Place K F | f ∉ w.toValuationSubring}.Finite := by
   obtain ⟨D, hD, -⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf0
   refine (D.support.finite_toSet).subset fun w hw => ?_
@@ -95,7 +97,7 @@ private theorem finite_setOf_not_mem [HasPrincipalDivisors K F] {f : F} (hf0 : f
   simpa [Finsupp.mem_support_iff] using h.ne
 
 /-- The coordinate `dCoordFn` used to read differentials is integral at its own place. -/
-private theorem dCoordFn_mem (v : Place K F) : v.dCoordFn ∈ v.toValuationSubring := by
+theorem dCoordFn_mem (v : Place K F) : v.dCoordFn ∈ v.toValuationSubring := by
   have hne : v.dCoordFn ≠ 0 := by
     intro h
     have h1 := Place.ord_dCoordFn v
@@ -121,10 +123,10 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
 /-- The chart at a place. -/
-private abbrev φ (v : Place ℂ F) : PartialEquiv (Place ℂ F) ℂ := extChartAt 𝓘(ℂ, ℂ) v
+abbrev φ (v : Place ℂ F) : PartialEquiv (Place ℂ F) ℂ := extChartAt 𝓘(ℂ, ℂ) v
 
 /-- The image of a place in its own chart. -/
-private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
+abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
 
 /-- The hypothesis that the chart at a place reads a function as a meromorphic
 function of the place's order.  Public: this is the one home of the hypothesis; the pin states it
@@ -141,27 +143,18 @@ def ChartCompatible (F : Type*) [Field F] [Algebra ℂ F]
 
 variable [IsCurveOver ℂ F]
 
-omit [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] in
-/-- Every place of a curve over `ℂ` has residue field `ℂ`. -/
-private theorem isRational (w : Place ℂ F) : w.IsRational := Place.isRational_of_isCurveOver w
-
 variable [T2Space (Place ℂ F)]
 
 omit [ChartedSpace ℂ (Place ℂ F)] in
-/-- The places where an element is integral form an open set. -/
-private theorem isOpen_setOf_mem (f : F) :
+/-- The places where an element is integral form an open set.  Public: the one home of the
+row, cited by the chart-reading modules of `AbelJacobi`. -/
+theorem isOpen_setOf_mem (f : F) :
     IsOpen {w : Place ℂ F | f ∈ w.toValuationSubring} := by
   by_cases hf0 : f = 0
-  · have huniv : {w : Place ℂ F | f ∈ w.toValuationSubring} = univ :=
-      eq_univ_of_forall fun w => by
-        rw [hf0]
-        exact zero_mem w.toValuationSubring
-    rw [huniv]
+  · rw [hf0]
+    simp only [zero_mem]
     exact isOpen_univ
-  · have h := (finite_setOf_not_mem (K := ℂ) hf0).isClosed.isOpen_compl
-    convert h using 1
-    ext w
-    simp
+  · exact Place.isOpen_setOf_mem_toValuationSubring hf0
 
 omit [ChartedSpace ℂ (Place ℂ F)] in
 /-- Integrality is a neighbourhood condition. -/
@@ -217,22 +210,20 @@ private theorem eventually_eventually_of_punctured {c : ℂ} {P : ℂ → Prop}
   exact h1 h2
 
 /-- The chart reading of an integral element is analytic at the image of its place. -/
-private theorem analyticAt_chartRead_center (hF : ChartCompatible F) (v : Place ℂ F) {f : F}
+theorem analyticAt_chartRead_center (hF : ChartCompatible F) (v : Place ℂ F) {f : F}
     (hf : f ∈ v.toValuationSubring) : AnalyticAt ℂ (v.chartRead f) (ctr v) :=
   Place.analyticAt_evalAt_extChartAt_symm_of_mem F hF v hf
 
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 
 omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
-/-- The change of charts is analytic, being the transition map of the `C^ω` atlas. -/
-private theorem analyticAt_transition (u v : Place ℂ F) {y : ℂ} (hy : y ∈ (φ v).target)
+/-- The change of charts is analytic, being the transition map of the `C^ω` atlas.  Public: it is
+the port's chart spelling of `Place.analyticAt_coordChange`, and the one home of it for the
+chart-reading preludes of `PrimitiveChartRule.lean` and `PeriodLatticeSpan.lean`. -/
+theorem analyticAt_transition (u v : Place ℂ F) {y : ℂ} (hy : y ∈ (φ v).target)
     (hu : (φ v).symm y ∈ (φ u).source) : AnalyticAt ℂ (φ u ∘ (φ v).symm) y := by
-  have hcd := contDiffOn_ext_coord_change (I := 𝓘(ℂ, ℂ)) (n := ω) u v
-  have hsrc : ((φ v).symm ≫ φ u).source ∈ 𝓝 y := by
-    rw [PartialEquiv.trans_source, PartialEquiv.symm_source]
-    refine Filter.inter_mem (extChartAt_target_mem_nhds' hy) ?_
-    exact (continuousAt_extChartAt_symm'' hy).preimage_mem_nhds (extChartAt_source_mem_nhds' hu)
-  exact (hcd.contDiffAt hsrc).analyticAt
+  have h := Place.analyticAt_coordChange v u ((φ v).symm y) ((φ v).map_target hy) hu
+  rwa [(φ v).right_inv hy] at h
 
 omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The chart readings in two charts agree on the nose where both are defined. -/
@@ -317,13 +308,13 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
 /-- The punctured neighbourhood of the image of a place, as a filter. -/
-private abbrev pf (w : Place ℂ F) : Filter ℂ := 𝓝[≠] (ctr w)
+abbrev pf (w : Place ℂ F) : Filter ℂ := 𝓝[≠] (ctr w)
 
-private theorem chartRead_algebraMap (w : Place ℂ F) (a : ℂ) :
+theorem chartRead_algebraMap (w : Place ℂ F) (a : ℂ) :
     w.chartRead (algebraMap ℂ F a) = fun _ => a :=
   funext fun _ => Place.evalAt_algebraMap _ a
 
-private theorem chartRead_one (w : Place ℂ F) : w.chartRead (1 : F) = 1 :=
+theorem chartRead_one (w : Place ℂ F) : w.chartRead (1 : F) = 1 :=
   funext fun _ => Place.evalAt_one _
 
 private theorem chartRead_zero (w : Place ℂ F) : w.chartRead (0 : F) = 0 :=
@@ -331,15 +322,15 @@ private theorem chartRead_zero (w : Place ℂ F) : w.chartRead (0 : F) = 0 :=
 
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 
-private theorem chartRead_mul (w : Place ℂ F) (f g : F) :
+theorem chartRead_mul (w : Place ℂ F) (f g : F) :
     w.chartRead (f * g) =ᶠ[pf w] w.chartRead f * w.chartRead g := by
   filter_upwards [eventually_mem_punctured f w, eventually_mem_punctured g w] with z hf hg
-  exact Place.evalAt_mul _ (isRational _) hf hg
+  exact Place.evalAt_mul _ (Place.FiniteCover.Fam.isRational _) hf hg
 
-private theorem chartRead_add (w : Place ℂ F) (f g : F) :
+theorem chartRead_add (w : Place ℂ F) (f g : F) :
     w.chartRead (f + g) =ᶠ[pf w] w.chartRead f + w.chartRead g := by
   filter_upwards [eventually_mem_punctured f w, eventually_mem_punctured g w] with z hf hg
-  exact Place.evalAt_add _ (isRational _) hf hg
+  exact Place.evalAt_add _ (Place.FiniteCover.Fam.isRational _) hf hg
 
 /-- The chart reading as a ring homomorphism into the germ of functions at the place. -/
 private def readHom (w : Place ℂ F) : F →+* Germ (pf w) ℂ where
@@ -475,7 +466,7 @@ private theorem readDifferential_eventuallyEq (hF : ChartCompatible F) (w v : Pl
       (analyticAt_chartRead_center hF w hπ).deriv).continuousAt
 
 /-- The chain rule for the reading of a differential across a change of charts. -/
-private theorem readDifferential_change (hF : ChartCompatible F) {v w : Place ℂ F}
+theorem readDifferential_change (hF : ChartCompatible F) {v w : Place ℂ F}
     [w.DCoordGenerates] [v.DCoordGenerates] {η : Ω[F⁄ℂ]} (hw : w ∈ (φ v).source)
     (hhw : w.differentialCoeff η ∈ w.toValuationSubring)
     (hh : v.differentialCoeff η ∈ w.toValuationSubring)

@@ -5,10 +5,11 @@ Divisors, principal divisors and `Pic0`, after FLT's
 
 `Pic0.torsion` and `Pic0.mem_torsion` are ported (pin lines 244–247): the
 `SemilinearAut` action on the torsion of `Pic0`, and the `ZMod n`-module and
-`torsionRep` built on it, are stated over them.  The pin's `AbelJacobiCard`
-statement (line 252) is not ported — it is the statement of the unported Abel–Jacobi
-card node, not a definition this module owns.  `Pic` (the pin's line 221) is a general
-curve object and lives here beside `Pic0`.
+`torsionRep` built on it, are stated over them.  The pin's `AbelJacobiCard` (line 252)
+is the *statement* of the Abel–Jacobi card node, so it is a definition this module owns
+and it lives here beside `Pic0.torsion`; its proof is the unported card node and is not
+owed here.  `Pic` (the pin's line 221) is a general curve object and lives here beside
+`Pic0`.
 
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_AlgebraicCurve_DivisorClassGroup.lean
@@ -109,6 +110,11 @@ theorem mem_torsion {n : ℕ} {x : Pic0 K F} : x ∈ torsion K F n ↔ (n : ℤ)
   Submodule.mem_torsionBy_iff _ _
 
 end Pic0
+
+/-- Pin `AbelJacobiCard` (`Definitions/Def_AlgebraicCurve_DivisorClassGroup.lean:252`): the order
+of the `pⁿ`-torsion of `Pic⁰` is `p ^ (2 g n)`. -/
+def AbelJacobiCard (p : ℕ) (g : ℕ) : Prop :=
+  ∀ n : ℕ, Nat.card (Pic0.torsion K F (p ^ n)) = p ^ (2 * g * n)
 
 abbrev Pic : Type _ := Divisor K F ⧸ Divisor.principal (K := K) (F := F)
 
