@@ -8253,3 +8253,101 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   corollaries), then 596 costs only its own `solution` — roughly 40–60 port lines, not 596. Price it
   accordingly.
 - **seen**: 2026-12-08, WO-DPAIR (measurement, not landed).
+
+## FR-0398 [port] — a lambda-valued `abbrev` and `Subgroup.map`-spelled coercions block `rw` at `instances` transparency
+
+- **where**: WO-D1028, `RealizeDerivSlashDecay.lean` (the `Psi`/`nu_y_neg`/`slash_eventuallyEq` block).
+- **symptom**: `rw [div_eq_mul_inv]` / `rw [meromorphicOrderAt_mul …]` fails with "Did not find an
+  occurrence of the pattern" (plus the note "the target expression is not type-correct under the
+  `implicit` transparency level"), although the term is there up to defeq.  Two causes: (a) an
+  `abbrev` whose body is a **lambda** (`fun q => f q / g q`) hides the rewrite pattern
+  `f / g`; (b) rewriting a *field* of a structure whose projection also fixes an implicit argument
+  (`rw [h : (P).g = G]` inside `Phi Γ (P).g σ` leaves `Phi Γ P.k G` and `P.k` no longer reduces
+  syntactically to the expected `12`).
+- **cause**: `rw` matches at `instances` transparency, below the delta/defeq freedom that the
+  elaborator has.
+- **cure**: (a) state the abbreviation at the `Pi` operation (`f / g`, not a lambda), so the
+  pattern is present verbatim; (b) never rewrite a projection into a statement — restate the
+  hypothesis at the target's own spelling (`have h : F … =ᶠ Phi Γ (G Γ) σ / Phi Γ (H Γ) σ := …`)
+  and rewrite with that.
+- **seen**: 2026-12-08, WO-D1028.
+
+## FR-0400 [port] — row 693 splits cleanly in two: the analytic engine (portable) and the LHS leg (measure transport)
+
+- **where**: WO-DPAIR, row `integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeIntegral`
+  (693 pin lines). Not landed; the engine is green in scratch, the LHS leg is not.
+- **finding**: the pin's 693 decomposes as prelude 64 + `CuspAnalytics` 119 + `Primitive` 87 +
+  `Tile` 121 + `Edges` 49 + `Pairing` 79 + `LHS` 112 + `solution` 34. The first five sections
+  (376 lines) port green and reuse almost nothing new: `CuspFormClass.exp_decay_atImInfty'` +
+  `CuspFormClass.exists_bound` give `tr_decay`; `UpperHalfPlane.ResidueTrace.hasDerivAt_mob`,
+  `ofComplex_mob`, `im_mob_pos` and `UpperHalfPlane.mdifferentiable_iff` give the chain rule and
+  differentiability; `Complex.integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt`
+  (the landed W1 node 7) makes `tile_identity` a five-line instantiation. What is genuinely new
+  there is only the conjugate-group arithmetic (`IsArithmetic` for
+  `toConjAct (↑σ)⁻¹ • Γ`) and the ℝ-linear `v ↦ a·v + b·conj v` calculus.
+- **cause**: for the *translated* form the port must supply
+  `[Γ'.IsArithmetic]` by hand — `toConjAct` is opaque, so `simpa` cannot cross the
+  `mapGL ℝ σ` / `↑σ` spelling difference but `exact` can (`simp only [...] at h; exact h`).
+  `open scoped Pointwise` is what makes `toConjAct g⁻¹ • Γ` elaborate at all.
+- **remaining**: (i) `setIntegral_fd_mul_im_sq`, the `ℍ → ℂ` transport
+  `∫_𝒟 H·im² = ∫_fdC H ∘ ofComplex` (`UpperHalfPlane.volume_def` +
+  `setIntegral_withDensity_eq_setIntegral_smul` with an `ℝ≥0` weight; the residual friction is the
+  `ℝ≥0`-division measurability, which wants `fun_prop`, and the `NNReal`-smul rewrite); (ii) the
+  pointwise `petersson_slash_SL` step of `lhs_unfold` (`petersson 2 k g (σ • τ)` versus
+  `slashAt g σ ↑τ * conj (slashAt k σ ↑τ) * im²`); (iii) the headline `solution`, whose final
+  `linear_combination (1/2)*e1s + (I/2)*e2 - (1/4)*e3` needs the three sum identities `e1s`, `e2`,
+  `e3`. (i)–(iii) share no mathematics: (i) is measure theory, (ii)–(iii) are arithmetic on the two
+  delivered boundary rows.
+- **cure for the next order**: take the scratch `lean/tmp/wo-clearance/DPAIR/m693.lean` as the
+  starting point — the 376 analytic lines there are gated (green, no `sorry`) and should not be
+  rewritten; land the module with the engine plus (i)–(iii), and price the remainder as measure
+  transport + bookkeeping, not analysis.
+- **seen**: 2026-12-08, WO-DPAIR (engine green in scratch, row not landed).
+
+## FR-0401 [port] — the two shared abbreviations of the boundary rows are now public, on purpose
+
+- **where**: WO-DPAIR, `ModularForms/Analytic/GammaFundamentalSetBoundary.lean`.
+- **finding**: the pin defines the weight-two slash read at a point of `ℂ` twice — row 267's
+  `tilePull` and row 693's `slashC` — and the coset cocycle `pairElt` inline in both rows.
+  Keeping two private copies would make `dedup.py --min-cost 0` report a duplicate cluster, which
+  is exactly the machine check the order uses for "no duplicate mathematics".
+- **cure**: one public home for each (`ModularCurve.slashAt`, `ModularCurve.pairElt`) plus the
+  public bridge `slashAt_apply_div` (the pin's `tilePull_eq_div` and `slashC_eq_slash` are the same
+  statement); row 693 imports them. The three declarations carry `own:` markers in
+  `spec/decl_markers.tsv`; the row's headline still reads `1 ok, 0 mismatch, 0 missing`.
+- **seen**: 2026-12-08, WO-DPAIR (landed).
+
+## FR-0402 [port] — the ℍ→ℂ transport of row 693 wants a *named* `ℝ≥0` weight, not an inline one
+
+- **where**: WO-DPAIR, `ModularCurve/Analytic/PeterssonBoundaryUnfolding.lean`,
+  `setIntegral_fd_mul_im_sq` (`∫_𝒟 H · im² = ∫_fdC H ∘ ofComplex`).
+- **symptom**: the pin writes the weight inline as `(1 / NNReal.mk z.im h) ^ 2` and feeds it to
+  `setIntegral_withDensity_eq_setIntegral_smul`. In this port that leaves two goals unresolved:
+  `MeasurableDiv₂ ℝ≥0` / `MeasurableInv ℝ≥0` are not synthesised, and `NNReal.smul_def` does not
+  match `↑(wt τ) • x` (its own pattern is `↑↑r • x`).
+- **cause**: `volume_def`'s weight is an `ℝ≥0`-division, and `ℝ≥0` has neither `MeasurableDiv₂` nor
+  `MeasurableInv` registered, so `fun_prop`/`measurable_const.div`/`.inv` all fail; and the
+  `ℝ≥0`-smul on `ℂ` needs two rewrites (`NNReal.smul_def` then `Complex.real_smul`) rather than one.
+- **cure**: name the weight (`private def wt (z : ℍ) : ℝ≥0 := ⟨z.im⁻¹ ^ 2, _⟩` — the *constructor*,
+  so no `ℝ≥0` arithmetic appears at all), prove `Measurable wt` by `Measurable.subtype_mk` from the
+  `ℝ`-valued `z.im⁻¹ ^ 2`, and bridge `volume_def` to `withDensity (↑ ∘ wt)` by
+  `NNReal.coe_injective` + `push_cast` + `one_div, inv_pow`. Then the `ℝ≥0`-smul is
+  `NNReal.smul_def` followed by `Complex.real_smul`, and `field_simp` closes the pointwise step.
+  Naming the weight also keeps the terms small enough for the cap.
+- **seen**: 2026-12-08, WO-DPAIR (landed).
+
+## FR-0403 [port] — `petersson_slash_SL` needs the *slash* spelling on both sides, not the quotient one
+
+- **where**: WO-DPAIR, `PeterssonBoundaryUnfolding.lhs_unfold`.
+- **symptom**: rewriting `petersson 2 k g (σ • τ)` by `petersson_slash_SL` gives
+  `conj ((k ∣[2] σ) τ) * (g ∣[2] σ) τ * im²`; rewriting the right-hand side by
+  `slashAt_apply_div` gives the quotient form, and the two no longer meet — the `denom` factors
+  appear on one side only.
+- **cause**: `slashAt_apply_div` is a bridge *between* spellings, so applying it on one side only
+  breaks the match; and `ring` will not see through `starRingEnd ℂ` atoms to reorder them.
+- **cure**: rewrite `(f ∣[2] σ) τ` to `slashAt f σ ↑τ` on **both** sides (via
+  `rw [slashAt, UpperHalfPlane.ofComplex_apply]`), never `slashAt_apply_div`; the two sides are then
+  the same product up to commutativity, which wants an explicit
+  `mul_comm (slashAt g σ ↑τ) (conj (slashAt k σ ↑τ))` followed by `rfl` — `ring` does not close it
+  because `starRingEnd ℂ` is not a ring-hom atom it can reorder.
+- **seen**: 2026-12-08, WO-DPAIR (landed).
