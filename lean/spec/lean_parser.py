@@ -8,9 +8,9 @@ helpers (`promoted_key`, `strip_pin_prefix`, `same_kind`) and their tables.
 
 It used to live inside `spec/old_check_stmts.py`.  The legacy checker is now a
 consumer, not the owner: it imports these names (see the top of that file) so its
-frozen behaviour is unchanged, while `spec/statement_db.py` and
-`spec/check_port.py` -- and the tools in `tools/deps/` -- import this module
-directly instead of loading the legacy registry.
+frozen behaviour is unchanged, while `spec/statement_db.py`, `spec/check_port.py`
+and `spec/kb/kb.py` import this module directly instead of loading the legacy
+registry.
 
 One behaviour is corrected relative to the old copy: an `end` now closes as many
 *n namespace components* as its dotted name carries (`end A.B` closes two), and

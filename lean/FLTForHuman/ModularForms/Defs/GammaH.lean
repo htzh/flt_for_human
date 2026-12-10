@@ -28,9 +28,13 @@
   proofs are adapted only for mathlib `v4.34.0` (`if_pos`/`if_neg` →
   `ite_eq_left`/`ite_eq_right` and similar). The one placement divergence is
   deliberate: the pin spreads these across four modules and re-inlines them into
-  every consumer; here they have one home. The lower-right character itself
-  (`Gamma0_d_mul_a`, `gamma0Units`, `val_gamma0Units`) is defined in
-  `ModularForm.Level` and re-stated here under the pin's names.
+  every consumer; here they have one home.
+
+  No re-exports. The pin's character block — `Gamma0_d_mul_a`, `gamma0Units`,
+  `val_gamma0Units` — has one home, `ModularForms/Level/Gamma0Units.lean`, under
+  the pin's own names and in `namespace CohCarrier`; this module imports it and
+  declares nothing of it again. So there is no port-level alias in front of the
+  character: `gamma0Units` here names the definition.
 
   spec-pin: Definitions/Def_CohCarrier_Level.lean
   spec-pin: Definitions/Def_CohCarrier_Inst.lean
@@ -60,21 +64,6 @@ namespace CohCarrier
 section Level
 
 variable (M : ℕ)
-
-/-- Inside `Γ₀(M)`, the lower-right entry is the inverse of the upper-left one
-modulo `M`. -/
-theorem Gamma0_d_mul_a (γ : Gamma0 M) :
-    ((γ.1 1 1 : ℤ) : ZMod M) * ((γ.1 0 0 : ℤ) : ZMod M) = 1 :=
-  ModularForm.Level.Gamma0_d_mul_a M γ
-
-/-- The lower-right entry of a `Γ₀(M)`-matrix, as a unit of `ZMod M`: the character whose
-kernel is `Γ₁(M)`. -/
-abbrev gamma0Units : Gamma0 M →* (ZMod M)ˣ :=
-  ModularForm.Level.gamma0Units M
-
-@[simp]
-theorem val_gamma0Units (γ : Gamma0 M) : (gamma0Units M γ : ZMod M) = Gamma0Map M γ :=
-  ModularForm.Level.val_gamma0Units M γ
 
 /-- `Γ_H(M)`: the elements of `Γ₀(M)` whose lower-right entry lies in `H`. -/
 def GammaH (H : Subgroup (ZMod M)ˣ) : Subgroup SL(2, ℤ) :=

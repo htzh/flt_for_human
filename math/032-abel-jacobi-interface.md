@@ -48,14 +48,16 @@ Inputs: [the A–J port structure](../lean/topics/TOPIC-abel-jacobi-port-structu
    in the fibre parameter modulo periods, hence constant. The divisor-level form of the correspondence
    identity is the change-of-variables adjunction — pull the form back along the map, sum over the fibres —
    and is new to the tree on both sides too. The converse is where the two developments part, and each
-   rests on one existence theorem and one identity — a third-kind form, and, on the general side only,
-   **Riemann's bilinear relation**. Counted by kind rather than by side, the list is four items:
+   rests on one existence theorem and one identity — a third-kind form, and **Riemann's bilinear
+   relation**, stated against a different pairing on each side. Counted by kind rather than by side, the
+   list is four items:
    third-kind existence (algebraic on the general side — Riemann–Roch and the vanishing of the residue
    sum; analytic on the modular side, where it is the multiplier construction); positivity of the period
    pairing (analytic on both sides, and the same maximum-modulus argument); the bilinear relation
-   (analytic, general side only); and generation of the period lattice by loops (topological, general
-   side only). So the analytic core is *two* statements — positivity and the bilinear relation — plus
-   one that is analytic on one side and algebraic on the other, not two developments (§3.13).
+   (analytic on both sides, in two spellings — §3.14); and generation of the period lattice by loops
+   (topological, general side only). So the analytic core is *two* statements — positivity and the
+   bilinear relation — shared by both sides, plus one that is analytic on one side and algebraic on the
+   other, not two developments (§3.13, §3.14).
 6. **The sharpest finding of the trace**: the modular side's *surjectivity* result (the segment periods
    span the dual) and the general side's *Jacobi inversion* use **the same proof pattern** — a period
    map is a local homeomorphism, and an additive subgroup of a finite-dimensional real vector space
@@ -512,17 +514,64 @@ Written as a table, with the two sides of the subject side by side:
 |---|---|---|
 | third-kind existence | algebraic: Riemann–Roch, the residue sum being the only obstruction | analytic: the multiplier construction on `ℍ` |
 | positivity of the period pairing | analytic: maximum modulus | analytic: maximum modulus (the same argument) |
-| bilinear relation | analytic: Stokes on a cut surface | absent: the multiplier is killed by a cusp form's periods instead |
+| bilinear relation | analytic: the reciprocity law on a cut surface | analytic: the same identity, as the Petersson–period pairing on the tiled fundamental domain (§3.14) |
 | generation of `Λ` by loops | topological: a frame of loops | not wanted: the periods are segment integrals |
 
-The table is the mathematical content of "the two routes are not two developments": two rows are shared
-(one of them analytic with the same proof on both sides, one algebraic on one side and analytic on the
-other), and the two rows that are general-side-only are exactly the ones no algebraic argument reaches.
+The table is the mathematical content of "the two routes are not two developments": three rows are shared
+(two of them analytic, with the same argument on both sides, and the third algebraic on one side and
+analytic on the other), and the one row that is general-side-only is the one no algebraic argument reaches.
 
 **Excluded on purpose.** Charts as interface objects (they are how §5 proves things); the dissection
 (likewise, and only for constructing `ω_D`); the residue theorem as a statement about `Pic⁰`; the genus
 formula except where a consumer literally says `2g`; and any Hecke action on a non-modular curve — there
 is none, and inventing one would be a mathematical error, not a generalization.
+
+### 3.14 Correction (2026-12-08): the bilinear relation is on both sides
+
+§3.13's table used to file the bilinear relation as *general-side only, absent on the modular side*,
+because "the multiplier is killed by a cusp form's periods instead". **That classification is wrong, and
+it is the one place this note misled the port.**
+
+The two are one identity. On the general side it is §3.11's
+
+```
+⟨Ω(ω), Ω(ω′)⟩ = 2πi · AJ(D)(ω′)
+```
+
+— the reciprocity law of the pin, stated on a cut surface. On the modular side the same identity reads,
+for `f` a cusp form of weight two and `g` a cusp form against which the Petersson integral is taken,
+
+```
+I · pet(f, g) = I/2 · Σ_q (conj periodOf Γ (γ_T q) f) · (edge integral of g on the ray −1/2 + iy)
+               + 1/4 · Σ_q (conj periodOf Γ (γ_S q) f) · (edge integral of g on the arc)
+```
+
+i.e. the Petersson pairing of `f` is a `periodOf`-weighted sum of the boundary edges of the tiled
+fundamental set. "Killing the multiplier with a cusp form's periods" *is* this: to exhibit the `f` whose
+periods kill the multiplier one must first know that `f ↦ I·pet(f, ·)` lands in the period lattice's
+dual exactly on the integral characters, and that statement is the displayed identity. There is no
+second analytic input on the modular side; there is one input, spelled twice.
+
+Three consequences, and they are why this correction matters rather than being a footnote.
+
+1. **The analytic core is one development.** §0.5's count is unaffected in arithmetic — two statements,
+   positivity and the bilinear relation — but they are now shared by both sides in the strong sense: the
+   ported instance of the second is `AlgebraicCurve/AbelJacobi/Normalization.lean` (whose own docstring
+   says it is "the one place where Riemann's bilinear relation enters"), and the modular instance is the
+   displayed identity, which is not ported.
+2. **The modular spelling is the same computation, not a chart comparison.** §4.3(iii) — the
+   parabolic-functional duality — is the identity, and the part of §4.6 item 6 that `(C₁)` uses, the
+   normalized reading of the differential along the boundary segments, is the same Stokes computation.
+   Neither needs the geometric dictionary that §4.6 prices as expensive.
+3. **The rest of item 6 is a different obligation.** §4.1(d)'s `Λ_Γ = Θ^*(Λ)` and the quotient charts are
+   what `(U)` *at `X_Γ`* needs, i.e. what makes `(M)` an instance of `(U)`; `(C₁)` is proved from the
+   identity and never compares the two lattices. The two must be priced separately, which is the
+   distinction this correction exists to keep.
+
+The ported half of the identity's input is real: Stokes on the modular domain `𝒟`, the coset tiling of
+the fundamental set, the Petersson pairing's nondegeneracy, and the coset tiling of the Petersson
+integral are all in the tree. What is missing is the boundary bookkeeping that turns them into the two
+displayed lines.
 
 ## 4. The trace on the modular side
 
@@ -610,6 +659,13 @@ has the lattice that duality rests on — a `ℤ`-basis of the parabolic homs, t
 a cusp form is one, and the rank bound (`ModularCurve/Period/ParabolicHomsBasis.lean`) — but not the step
 from a parabolic hom to a cusp form realising it, which is where this item's work sits.
 
+**That step is the bilinear relation (§3.14), not a separate input.** Realising a parabolic hom by the
+periods of an actual cusp form is the displayed identity of §3.14: `I · pet(f, g)` as a `periodOf`-weighted
+sum of the boundary edges of the tiled fundamental domain. So this item is not a third analytic
+requirement on the modular side — it is the second one, and its proof is one Stokes computation on the
+tiled fundamental domain, whose analytic inputs (Stokes on `𝒟`, the coset tiling, the Petersson
+nondegeneracy) are ported.
+
 **(iv) Descend (GAGA for `X_Γ`).** A `Γ`-invariant meromorphic `F` on `ℍ` with controlled cusp behaviour is
 the realisation of an element of `F`: invariance plus cusp growth gives a finite-tailed `q`-expansion,
 which lies in the field by construction. *Not ported.*
@@ -696,6 +752,13 @@ fibre argument of §4.2 read through the dictionary, and it is the cheap half. I
 analytic uniformization package rather than bookkeeping: the quotient charts, projected paths and
 normalized differential reading are its content. Item 7 is one identity —
 §5.4 — plus one bookkeeping step, over a bijection that exists as a map of sets.
+
+**Two qualifications of that list (§3.14).** Inside items 1–4, item (iii) is not a separate requirement:
+it is the second analytic input of §3.13 in its modular spelling, the identity
+`I·pet(f,g) = Σ periodOf · (edge integrals)`, and its proof is that one Stokes computation. And item 6 is
+what `(U)` *at `X_Γ`* would need, i.e. what makes `(M)` an instance of `(U)`; the criterion `(C₁)` does
+not need it, because `(C₁)` is proved from the identity directly and never compares the two lattices. The
+two must be priced separately: item 6 is `Λ_Γ = Θ^*(Λ)` plus the charts, and it is not on the `(C₁)` route.
 
 ## 5. The trace on the general side
 

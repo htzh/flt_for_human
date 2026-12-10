@@ -11,6 +11,12 @@ question. The first pass of this study ran on the then-pinned grammar `f309609`;
 as study 001, so the parser comparison is apples to apples, but the absolute
 numbers are not comparable to study 001's sample (see §1).
 
+Follow-up: [004 — fln-parse on the ported modules](004-fln-parse-on-the-fltforhuman-port.md)
+(2026-12-09) runs the new exact Lean 4 parser over the same tree. Its 55.1%
+statement coverage is the *exact-grammar* counterpart to this study's 7.0% statements with
+a parse error (tree-sitter is permissive and recovers locally); §7 of 004 explains why the
+two numbers are not comparable.
+
 ## Verdict
 
 **Yes, and now for two separate reasons: the port dropped the pin's scaffolding,

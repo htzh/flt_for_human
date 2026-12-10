@@ -20,8 +20,10 @@
     `slashLinOfMemGamma0`, `slash_eq_slash_of_isDiamondLift`, `diamondLinOne` (and
     the `@[simp]`/corollary companions).
   * `Definitions/Def_CohCarrier_Level.lean:111–154` — `Gamma0_d_mul_a`, `gamma0Units`,
-    `val_gamma0Units`: the lower-right entry as a unit of `ZMod N`, whose values form
-    the group that the `d`-character takes in.
+    `val_gamma0Units`. That whole block now lives in `ModularForms/Level/Gamma0Units.lean`,
+    which this module imports: it is upstream of both the level/diamond layer (this file's
+    `isUnit_dd`) and the `Γ_H` layer, so the pin's names sit on the definition instead of on
+    a re-export. Nothing of it is left here.
 
   Statements are transcribed verbatim from the pin (the checker is textual); the
   proofs are adapted only for mathlib `v4.34.0`. The pin spreads the group layer
@@ -36,6 +38,7 @@ import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.LinearCombination
+import FLTForHuman.ModularForms.Level.Gamma0Units
 
 set_option autoImplicit false
 
@@ -141,37 +144,6 @@ theorem mem_Gamma1_of_d_eq_one {γ : SL(2, ℤ)} (hγ : γ ∈ CongruenceSubgrou
 
 end reps
 
-section Character
-
-variable (M : ℕ)
-
-/-- The upper-left entry inverts the lower-right one modulo `M` inside `Γ₀(M)`: the lower-left
-entry vanishes, so the determinant reads `(0 0) * (1 1) = 1`. -/
-theorem Gamma0_d_mul_a (γ : Gamma0 M) :
-    ((γ.1 1 1 : ℤ) : ZMod M) * ((γ.1 0 0 : ℤ) : ZMod M) = 1 := by
-  simpa [mul_comm] using det_mod (N := M) (γ : SL(2, ℤ)) γ.2
-
-/-- The lower-right entry of a `Γ₀(M)`-matrix as a unit of `ZMod M`: the character whose kernel
-is `Γ₁(M)` and which makes `⟨d⟩` a group element. -/
-def gamma0Units : Gamma0 M →* (ZMod M)ˣ where
-  toFun γ :=
-    { val := Gamma0Map M γ
-      inv := ((γ.1 0 0 : ℤ) : ZMod M)
-      val_inv := Gamma0_d_mul_a M γ
-      inv_val := det_mod (N := M) (γ : SL(2, ℤ)) γ.2 }
-  map_one' := by ext; simp
-  map_mul' γ δ := by ext; exact map_mul (Gamma0Map M) γ δ
-
-@[simp] theorem val_gamma0Units (γ : Gamma0 M) : (gamma0Units M γ : ZMod M) = Gamma0Map M γ :=
-  rfl
-
-/-- The inverse of the lower-right character is the upper-left entry (`Gamma0_d_mul_a`). -/
-@[simp] theorem inv_gamma0Units (γ : Gamma0 M) :
-    (((gamma0Units M γ)⁻¹ : (ZMod M)ˣ) : ZMod M) = ((γ.1 0 0 : ℤ) : ZMod M) :=
-  rfl
-
-end Character
-
 section isUnit_d
 
 variable {N : ℕ}
@@ -179,7 +151,7 @@ variable {N : ℕ}
 /-- The character value of a `Γ₀(N)`-matrix is a unit: it is the value of `gamma0Units`. -/
 theorem isUnit_dd {γ : SL(2, ℤ)} (hγ : γ ∈ CongruenceSubgroup.Gamma0 N) :
     IsUnit (dd (N := N) γ) :=
-  (gamma0Units N ⟨γ, hγ⟩).isUnit
+  (CohCarrier.gamma0Units N ⟨γ, hγ⟩).isUnit
 
 /-- `isUnit_dd` read on the entry that `dd` names. -/
 theorem isUnit_d {γ : SL(2, ℤ)} (hγ : γ ∈ CongruenceSubgroup.Gamma0 N) :

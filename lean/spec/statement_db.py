@@ -4,10 +4,10 @@
 Why this file exists
 --------------------
 The pinned FLT tree is 1.1 GB of Lean in 60,478 files.  Its prebuilt docs-site data
-(`html/data/{meta,edges,ddecl,titles,shard}.js`, read by the unpublished
-`tools/deps/fltdata.py`) indexes only the *graph*: 29,511 theorem nodes and the
-33,391 declarations of the 1,450 `Definitions/` modules.  `ddecl.js` carries
-`(name, module, line, kind)` and no text, so for a `Theorems/Thm_*.lean` wrapper or a
+(`html/data/{meta,edges,ddecl,titles,shard}.js`) indexes only the *graph*: 29,511
+theorem nodes and the 33,391 declarations of the 1,450 `Definitions/` modules.
+`ddecl.js` carries `(name, module, line, kind)` and no text, so for a
+`Theorems/Thm_*.lean` wrapper or a
 `P2M/Sol/S_*.lean` silo -- 59,000 of the 60,478 files -- fltdata knows nothing at
 all, and for everything it does know it cannot show the statement.  That is why
 agents still grep the 1.1 GB tree to read a signature.

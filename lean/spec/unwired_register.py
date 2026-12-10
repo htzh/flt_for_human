@@ -35,9 +35,7 @@ file for the signature, and the manager wires that module (or that declaration) 
 demand.
 
 This file is published: it lives next to the checker it reads, and it depends on
-nothing outside this directory except the pin clone.  (The same provenance read
-also backs `registry()`, the pin<->port map the unpublished `tools/deps/` node
-walkers consult; they load this file, not a copy of it.)  The register it writes
+nothing outside this directory except the pin clone.  The register it writes
 is generated data and is git-ignored.
 
 The pin side is read from the statement corpus (`spec/statement_db.py`,
@@ -138,9 +136,9 @@ def scan_declarations(text: str) -> list[dict]:
     """(name, kind, line, private) for every declaration, with its line number.
 
     Uses the checker's own `DECL_RE`/`ENCLOSE_RE`, so the register and the
-    checker cannot disagree about *which* declarations exist -- the older
-    `tools/deps/port_graph.py` scanner could (it sees `protected`/`inductive`,
-    which the checker does not, and that mismatch forced a fallback path).
+    checker cannot disagree about *which* declarations exist -- an earlier,
+    separate scanner could, because it saw `protected`/`inductive`, which the
+    checker does not, and that mismatch forced a fallback path.
 
     Only the frame stack differs from `raw_declarations`: this walk is
     line-oriented because a declaration's *line* is what attaches a `-- pin:`
