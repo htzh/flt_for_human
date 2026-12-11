@@ -141,7 +141,7 @@ lemma one_mem_strictPeriods :
 
 lemma hasSum_qCoeff (f : CuspForm (CongruenceSubgroup.Gamma1 M) k) (τ : ℍ) :
     HasSum (fun m ↦ qCoeff f m * 𝕢 1 τ ^ m) (f τ) := by
-  have : Fact (_root_.IsCusp OnePoint.infty (CongruenceSubgroup.Gamma1 M : Subgroup (GL (Fin 2) ℝ))) :=
+  have : Fact (IsCusp OnePoint.infty (CongruenceSubgroup.Gamma1 M : Subgroup (GL (Fin 2) ℝ))) :=
     ⟨Subgroup.isCusp_of_mem_strictPeriods one_pos one_mem_strictPeriods⟩
   have := hasSum_qExpansion one_pos
     (SlashInvariantFormClass.periodic_comp_ofComplex f one_mem_strictPeriods)

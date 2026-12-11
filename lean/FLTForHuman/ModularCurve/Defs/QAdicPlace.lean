@@ -365,7 +365,7 @@ def cuspInftyFull : Place ℚ (modularFunctionFieldFull N) :=
 
 end RationalTwin
 
-section IsCusp
+namespace Cusp
 
 variable {K : Type*} {E : Type*} [Field K] [Field E] [Algebra K E]
 
@@ -374,7 +374,9 @@ def IsCusp (j : E) (v : Place K E) : Prop :=
 
 theorem isCusp_iff (j : E) (v : Place K E) : IsCusp j v ↔ j ∉ v.toValuationSubring := Iff.rfl
 
-end IsCusp
+end Cusp
+
+open Cusp
 
 theorem isCusp_qInftyPlaceBar {F : IntermediateField L (LaurentSeries L)} (h : ∃ j : F, (qSeriesBar L F j).order = -1)
     {j : F} (hj : (qSeriesBar L F j).order = -1) : IsCusp j (qInftyPlaceBar L F h) :=

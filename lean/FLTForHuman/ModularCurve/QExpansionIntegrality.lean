@@ -73,7 +73,7 @@ theorem GammaH_bot_le_Gamma1 : CohCarrier.GammaH N ⊥ ≤ Gamma1 N := by
     simpa [CohCarrier.gamma0Units, Gamma0Map] using h
   have ha : ((A 0 0 : ℤ) : ZMod N) = 1 := by
     have h := congrArg (fun u : (ZMod N)ˣ => ((u⁻¹ : (ZMod N)ˣ) : ZMod N)) hH
-    simpa [CohCarrier.gamma0Units] using h
+    simpa only [CohCarrier.inv_gamma0Units, inv_one, Units.val_one] using h
   exact (Gamma1_mem N A).mpr ⟨ha, hd, Gamma0_mem.mp hA0⟩
 
 theorem T_mem_GammaH_bot : ModularGroup.T ∈ CohCarrier.GammaH N ⊥ := by

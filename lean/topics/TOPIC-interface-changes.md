@@ -57,6 +57,37 @@ future re-wiring knows what to re-pin.
 `ModularForms/Analytic/PeterssonCoset` is unwired for `unfold_sum` alone; re-wiring gives that one
 declaration an `own:` row.
 
+## Name drift
+
+A port declaration can keep the pin's statement and still be reachable under a different
+*full* name. Neither checker reports that: `spec/check_port.py` matches on the statement
+with the last name as one of its tiers, and `spec/old_check_stmts.py` indexes the pin by
+bare last name. So the drift is recorded here — no unpinning is involved, the module keeps
+its `spec-pin:` lines, and its verdicts stay `ok`.
+
+| pin name | port name | why | recipe for the pin's shape |
+|---|---|---|---|
+| `ModularCurve.IsCusp` | `ModularCurve.Cusp.IsCusp` | a bare `IsCusp` inside `namespace ModularCurve` bound the port's valuation-subring predicate rather than mathlib's `IsCusp` (a cusp of a `OnePoint`/subgroup pair), so cone files had to write `_root_.IsCusp` for mathlib's | `open ModularCurve.Cusp` — or `open Cusp` under `namespace ModularCurve` — then write the pin's bare `IsCusp` |
+| `ModularCurve.isCusp_iff` | `ModularCurve.Cusp.isCusp_iff` | declared in the same section, so it moved with the definition | same |
+
+Both statements are the pin's verbatim and `isCusp_iff` is still `Iff.rfl`; only the
+namespace segment is new. The port home is `ModularCurve/Defs/QAdicPlace.lean`, the pin's
+[`Definitions/Def_ModularCurve_QAdicPlace.lean`](https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_QAdicPlace.lean#L356-L360)
+at `aa2d8b3` lines 356–360. The module predates the wire protocol and is diffed by
+`spec/old_check_stmts.py`, which is exactly the checker the drift is invisible to.
+
+The eleven port statements that mention the predicate keep the pin's text — five in
+`Defs/QAdicPlace.lean` itself, three in each analytic consumer. Each of the three files
+opens `ModularCurve.Cusp` so the statement is written the pin's bare `IsCusp` and never
+`Cusp.IsCusp`: a qualified spelling is different statement text, and the wire would go
+`MISMATCH` over a rename.
+
+Bridges: none needed. The two notions are unrelated, so a file wanting mathlib's writes
+plain `IsCusp` — which is why five `_root_.IsCusp` sites could drop the qualification — and
+a file wanting the port's opens `ModularCurve.Cusp`. A file needing both opens the namespace
+and writes `_root_.IsCusp` for mathlib's; none does today. If a self-describing spelling is
+ever wanted, add `Cusp.IsCuspPlace` as an `abbrev` at its user — never a second definition.
+
 ## Entry 1 — `hF` replaces the three regularity conditions
 
 **Status: applied, and `QCoeff` is unpinned (pins parked, see above), so the layer is

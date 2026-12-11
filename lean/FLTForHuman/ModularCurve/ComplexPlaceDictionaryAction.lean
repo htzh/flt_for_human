@@ -780,7 +780,7 @@ theorem qParam_J_smul (τ : ℍ) :
 
 variable {Γ : Subgroup SL(2, ℤ)} [hT : Fact (ModularGroup.T ∈ Γ)]
 
-local instance instFactIsCusp : Fact (_root_.IsCusp OnePoint.infty (Γ : Subgroup (GL (Fin 2) ℝ))) :=
+local instance instFactIsCusp : Fact (IsCusp OnePoint.infty (Γ : Subgroup (GL (Fin 2) ℝ))) :=
   ⟨(Γ : Subgroup (GL (Fin 2) ℝ)).isCusp_of_mem_strictPeriods one_pos
     (one_mem_strictPeriods hT.out)⟩
 

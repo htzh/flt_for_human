@@ -48,6 +48,7 @@ open scoped Polynomial
 
 namespace ModularCurve
 
+open Cusp
 
 /-- `coeffEmb L jq = jqModC L` is imported (`Defs/JqCoeff.lean`'s
 `coeffEmb_jq`, its one home since 2026-10-25; this file carried a `private` twin).

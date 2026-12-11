@@ -115,7 +115,7 @@ theorem slash_mdiff (g : ModularForm (Γ : Subgroup (GL (Fin 2) ℝ)) k) (σ : S
 
 theorem slash_bddAtImInfty (g : ModularForm (Γ : Subgroup (GL (Fin 2) ℝ)) k) (σ : SL(2, ℤ)) :
     IsBoundedAtImInfty (⇑g ∣[k] σ) := by
-  have hFact : Fact (_root_.IsCusp ∞ (ConjAct.toConjAct ((σ : GL (Fin 2) ℝ))⁻¹ •
+  have hFact : Fact (IsCusp ∞ (ConjAct.toConjAct ((σ : GL (Fin 2) ℝ))⁻¹ •
       ((Γ : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)))) :=
     ⟨Subgroup.isCusp_of_mem_strictPeriods (wd_pos Γ) (natCast_mem_strictPeriods_translate Γ σ)⟩
   have h := ModularFormClass.bdd_at_infty
@@ -960,7 +960,7 @@ private theorem presJ1 : Ratio.PresJ :=
   exists_modularForm_mul_qExpansion_eq_coeffEmb_qExpand_jq 1 1 (dvd_refl 1)
 
 private theorem reindexN (N : ℕ) [NeZero N] : Ratio.Reindex N := fun k f n => by
-  have hc : Fact (_root_.IsCusp OnePoint.infty Ratio.Γ1top) :=
+  have hc : Fact (IsCusp OnePoint.infty Ratio.Γ1top) :=
     ⟨Subgroup.isCusp_of_mem_strictPeriods one_pos Ratio.one_mem_strictPeriods_levelOne⟩
   exact CuspLimit.qExpansion_natCast_coeff N
     (SlashInvariantFormClass.periodic_comp_ofComplex f Ratio.one_mem_strictPeriods_levelOne)

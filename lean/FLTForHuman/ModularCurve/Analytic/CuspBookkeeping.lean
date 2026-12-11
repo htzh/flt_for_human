@@ -27,6 +27,8 @@ open HahnSeries AlgebraicCurve
 
 namespace ModularCurve
 
+open Cusp
+
 section Helpers
 
 /-- `coeffEmb` preserves the order. The pin's wrapper `order_coeffEmb` is M4
