@@ -20,6 +20,7 @@ the tree does not yet have them:
 import FLTForHuman.ModularCurve.Period.AbelJacobiMap
 import FLTForHuman.ModularCurve.Period.CriterionC0XH
 import FLTForHuman.ModularCurve.Period.HeckeStability
+import FLTForHuman.ModularCurve.XH.HeckeInputs
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
 import FLTForHuman.ModularCurve.XH.HeckeOperator
 import FLTForHuman.ModularCurve.XH.Operators
@@ -57,6 +58,81 @@ theorem isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH
 
 end ComplexPlaceDictionaryOf
 namespace ModularUniformization
+
+/-! ## Named predicates for the Abel–Jacobi interface -/
+
+/-- The conjugation pairing on cusp-form duals: `φ'` is the conjugate partner of `φ`
+when it is `-conj` on the `J`-conjugate cusp form. -/
+def IsConjPartner (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (φ φ' : Module.Dual ℂ (SH M H)) : Prop :=
+  ∀ f g : SH M H,
+    (∀ τ : UpperHalfPlane, g τ = starRingEnd ℂ (f (UpperHalfPlane.J • τ))) →
+      φ' g = -starRingEnd ℂ (φ f)
+
+/-- The `q`-expansion condition characterizing a diamond automorphism of `X_H(M)` over `ℂ`. -/
+def IsDiamondAutXH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (d : (ZMod M)ˣ) (σ : XH M H ≃ₐ[ℂ] XH M H) : Prop :=
+  ∀ (k : ℤ) (f g : ModularForm (CohCarrier.GammaH M H : Subgroup (GL (Fin 2) ℝ)) k)
+      (pf pg : PowerSeries ℤ) (hf : ModularCurve.IsIntegralQExp f pf)
+      (hg : ModularCurve.IsIntegralQExp g pg) (hg0 : ModularCurve.intSeriesC ℚ pg ≠ 0)
+      (γ : SL(2, ℤ)),
+      γ ∈ CongruenceSubgroup.Gamma0 M → ((γ 0 0 : ℤ) : ZMod M) = (d : ZMod M) →
+      ((σ ⟨ModularCurve.coeffEmb ℂ (ModularCurve.intSeriesC ℚ pf / ModularCurve.intSeriesC ℚ pg),
+            ModularCurve.coeffEmb_mem_laurentBaseChange ℂ
+              (ModularCurve.div_mem_qExpFunctionFieldC f g hf hg hg0)⟩ :
+          XH M H) : LaurentSeries ℂ) *
+          HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 (⇑g ∣[k] (γ : GL (Fin 2) ℝ))) =
+        HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 (⇑f ∣[k] (γ : GL (Fin 2) ℝ)))
+
+/-- The type of the Abel–Jacobi map `Pic⁰(X_H(M)) → Dual ℂ (S₂(Γ_H(M))) ⧸ Λ_H`. -/
+abbrev XHAbelJacobiMap (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : Type :=
+  Pic0 ℂ (XH M H) →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H)
+
+/-- `v` is equivariant for the `T_ℓ` operators (`ℓ ∤ M`). -/
+def IsAbelJacobiHeckeTEquivariant (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (v : XHAbelJacobiMap M H) : Prop :=
+  ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (z : Pic0 ℂ (XH M H)) (φ : Module.Dual ℂ (SH M H)),
+    v z = Submodule.Quotient.mk φ →
+    v ((have : NeZero ℓ := ⟨hℓ.ne_zero⟩; ModularCurve.heckeOperatorHAlong ℂ M H ℓ) z) =
+      Submodule.Quotient.mk ((CuspForm.heckeTLinH 2 hℓ hℓM).dualMap φ)
+
+/-- `v` is equivariant for the `U_q` operators (`q ∣ M`). -/
+def IsAbelJacobiHeckeUEquivariant (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (v : XHAbelJacobiMap M H) : Prop :=
+  ∀ (q : ℕ) (hq : q.Prime), q ∣ M →
+    ∀ (z : Pic0 ℂ (XH M H)) (φ : Module.Dual ℂ (SH M H)),
+      v z = Submodule.Quotient.mk φ →
+      v ((have : NeZero q := ⟨hq.ne_zero⟩; ModularCurve.heckeOperatorHAlong ℂ M H q) z) =
+        Submodule.Quotient.mk ((CuspForm.heckeULinH 2 q).dualMap φ)
+
+/-- `v` is equivariant for the diamond operators. -/
+def IsAbelJacobiDiamondEquivariant (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (v : XHAbelJacobiMap M H) : Prop :=
+  ∀ (d : (ZMod M)ˣ) (σ : XH M H ≃ₐ[ℂ] XH M H),
+    IsDiamondAutXH M H d σ →
+    ∀ (z : Pic0 ℂ (XH M H)) (φ : Module.Dual ℂ (SH M H)),
+      v z = Submodule.Quotient.mk φ →
+      v (AlgebraicCurve.SemilinearAut.ofAlgAut σ • z) =
+        Submodule.Quotient.mk ((CuspForm.diamondLinH 2 d).dualMap φ)
+
+/-- `v` is equivariant for complex conjugation. -/
+def IsAbelJacobiConjEquivariant (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (v : XHAbelJacobiMap M H) : Prop :=
+  ∀ (z : Pic0 ℂ (XH M H)) (φ φ' : Module.Dual ℂ (SH M H)),
+    IsConjPartner M H φ φ' →
+    v z = Submodule.Quotient.mk φ →
+    v (complexConjAlgEquiv • z) = Submodule.Quotient.mk φ'
+
+/-- The full Abel–Jacobi interface for `X_H(M)`: bijectivity and compatibility with the
+`T_ℓ`, `U_q`, diamond and complex-conjugation actions. -/
+def IsAbelJacobiUniformization (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (v : XHAbelJacobiMap M H) : Prop :=
+  Function.Bijective v ∧
+    IsAbelJacobiHeckeTEquivariant M H v ∧
+    IsAbelJacobiHeckeUEquivariant M H v ∧
+    IsAbelJacobiDiamondEquivariant M H v ∧
+    IsAbelJacobiConjEquivariant M H v
 
 section Main
 
@@ -158,20 +234,15 @@ end PeriodIdentities
 section ConjHelpers
 
 
-private def IsPartner (φ φ' : Module.Dual ℂ SH) : Prop :=
-  ∀ f g : SH,
-    (∀ τ : UpperHalfPlane, g τ = starRingEnd ℂ (f (UpperHalfPlane.J • τ))) →
-      φ' g = -starRingEnd ℂ (φ f)
-
-omit [NeZero M] in
-private theorem IsPartner.sub {φ φ' ψ ψ' : Module.Dual ℂ SH} (h₁ : IsPartner φ φ')
-    (h₂ : IsPartner ψ ψ') : IsPartner (φ - ψ) (φ' - ψ') := by
+private theorem isConjPartner_sub {φ φ' ψ ψ' : Module.Dual ℂ SH}
+    (h₁ : IsConjPartner M H φ φ') (h₂ : IsConjPartner M H ψ ψ') :
+    IsConjPartner M H (φ - ψ) (φ' - ψ') := by
   intro f g hfg
   rw [LinearMap.sub_apply, LinearMap.sub_apply, h₁ f g hfg, h₂ f g hfg, map_sub]
   ring
 
-private theorem isPartner_periodSum_mapDomain_J (c : UpperHalfPlane →₀ ℤ) :
-    IsPartner (ModularCurve.PeriodSum.periodSum (M := M) (H := H) c)
+private theorem isConjPartner_periodSum_mapDomain_J (c : UpperHalfPlane →₀ ℤ) :
+    IsConjPartner M H (ModularCurve.PeriodSum.periodSum (M := M) (H := H) c)
       (ModularCurve.PeriodSum.periodSum (M := M) (H := H)
         (Finsupp.mapDomain (fun τ => UpperHalfPlane.J • τ) c)) := by
   classical
@@ -189,6 +260,72 @@ private theorem isPartner_periodSum_mapDomain_J (c : UpperHalfPlane →₀ ℤ) 
   rw [zsmul_eq_mul, zsmul_eq_mul, map_mul, map_intCast, mul_neg]
 
 end ConjHelpers
+
+/-! ## Conjugation stability of the period lattice (kept local) -/
+
+section ConjugationStability
+
+private def conjCusp (f : SH) : SH :=
+  CuspForm.ConjInvolution.conjOf (CohCarrier.GammaH M H)
+    (fun _γ hγ => CohCarrier.jConjSL_mem_GammaH M H hγ) f
+
+omit [NeZero M] in
+private theorem conjCusp_apply (f : SH) (τ : UpperHalfPlane) :
+    conjCusp f τ = starRingEnd ℂ (f (UpperHalfPlane.J • τ)) :=
+  CuspForm.ConjInvolution.conjOf_apply (CohCarrier.GammaH M H)
+    (fun _γ hγ => CohCarrier.jConjSL_mem_GammaH M H hγ) f τ
+
+omit [NeZero M] in
+private theorem conjCusp_involutive (f : SH) :
+    ∀ τ : UpperHalfPlane, f τ = starRingEnd ℂ (conjCusp f (UpperHalfPlane.J • τ)) := by
+  intro τ
+  rw [conjCusp_apply, ModularCurve.PlaceDictionaryAction.ConjPlaceTransport.J_smul_J_smul,
+    Complex.conj_conj]
+
+omit [NeZero M] in
+private theorem exists_conjDual_mem (u : Module.Dual ℂ SH) (hu : u ∈ Λ) :
+    ∃ v ∈ Λ, ∀ g : SH, v g = -starRingEnd ℂ (u (conjCusp g)) := by
+  induction hu using Submodule.span_induction with
+  | mem x hx =>
+      obtain ⟨γ, rfl⟩ := hx
+      exact ⟨ModularCurve.periodOf Γ (CohCarrier.jConjGammaH M H γ),
+        Submodule.subset_span (Set.mem_range_self _),
+        fun g => CohCarrier.EichlerShimuraGammaH.periodOf_jConj M H g (conjCusp g)
+          (conjCusp_apply g) γ⟩
+  | zero => exact ⟨0, Submodule.zero_mem _, fun g => by simp⟩
+  | add x y hx hy ihx ihy =>
+      obtain ⟨vx, hvx, hx'⟩ := ihx
+      obtain ⟨vy, hvy, hy'⟩ := ihy
+      refine ⟨vx + vy, Submodule.add_mem _ hvx hvy, fun g => ?_⟩
+      rw [LinearMap.add_apply, hx' g, hy' g]
+      simp only [LinearMap.add_apply, map_add]
+      ring
+  | smul a x hx ih =>
+      obtain ⟨vx, hvx, hx'⟩ := ih
+      refine ⟨a • vx, Submodule.smul_mem _ a hvx, fun g => ?_⟩
+      have hInt : starRingEnd ℂ (a : ℂ) = (a : ℂ) := by
+        rw [show (a : ℂ) = ((a : ℝ) : ℂ) from by push_cast; ring, Complex.conj_ofReal]
+      have e1 : (a • vx) g = (a : ℂ) * vx g := by
+        rw [LinearMap.smul_apply, ← Int.cast_smul_eq_zsmul ℂ a (vx g), smul_eq_mul]
+      have e2 : (a • x) (conjCusp g) = (a : ℂ) * x (conjCusp g) := by
+        rw [LinearMap.smul_apply, ← Int.cast_smul_eq_zsmul ℂ a (x (conjCusp g)), smul_eq_mul]
+      rw [e1, e2, hx' g, map_mul, hInt]
+      ring
+
+omit [NeZero M] in
+private theorem mem_periodLatticeOf_of_forall_eq_neg_conj
+    (u u' : Module.Dual ℂ SH)
+    (hconj : ∀ f g : SH,
+      (∀ τ : UpperHalfPlane, g τ = starRingEnd ℂ (f (UpperHalfPlane.J • τ))) →
+        u' g = -starRingEnd ℂ (u f))
+    (hu : u ∈ Λ) : u' ∈ Λ := by
+  obtain ⟨v, hv, hveq⟩ := exists_conjDual_mem u hu
+  have huv : u' = v := LinearMap.ext fun g => by
+    rw [hconj (conjCusp g) g (conjCusp_involutive g), hveq g]
+  rw [huv]
+  exact hv
+
+end ConjugationStability
 
 /-! ## The Abel–Jacobi map on `Pic⁰(X_H)` -/
 
@@ -423,6 +560,10 @@ end SurjAndTransport
 section HeckeEquiv
 
 
+/-- `abelJacobi` is equivariant for the Hecke correspondence `heckePic0HBar`,
+given `hst` (stability of `Λ` under the dual Hecke action) and `hcomp` (the
+divisor-level Hecke period-compatibility row, i.e. the Eichler–Shimura/Hecke
+period compatibility). -/
 private theorem abelJacobi_heckePic0HBar
     (D : ModularCurve.ComplexPlaceDictionaryOf Γ (ModularCurve.xHFunctionField M H))
     {ℓ : ℕ} [NeZero ℓ]
@@ -435,7 +576,7 @@ private theorem abelJacobi_heckePic0HBar
     (hN : NormFormulaAlong ℂ (ModularCurve.heckeAlphaHBar ℂ M H ℓ) hfin)
     (Tdual : Module.Dual ℂ SH →ₗ[ℂ] Module.Dual ℂ SH)
     (hst : ∀ v ∈ Λ, Tdual v ∈ Λ)
-    (hcard : ∀ c : UpperHalfPlane →₀ ℤ,
+    (hcomp : ∀ c : UpperHalfPlane →₀ ℤ,
       Divisor.degree (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) = 0 →
       ∃ c' : UpperHalfPlane →₀ ℤ,
         Finsupp.mapDomain D.pt c' =
@@ -455,7 +596,7 @@ private theorem abelJacobi_heckePic0HBar
   have hdeg := degree_mapDomain_lift_eq_zero D (E := (E : Divisor ℂ (XH M H))) E.2
   have hprin : ModularCurve.heckeDivHBar hα hβ Dx ∈ Divisor.principal (K := ℂ) (F := XH M H) :=
     Divisor.correspondence_mem_principal _ _ hβ hα hfin hN hprinx
-  obtain ⟨c', hc', hmem⟩ := hcard (lift D (E : Divisor ℂ (XH M H))) hdeg
+  obtain ⟨c', hc', hmem⟩ := hcomp (lift D (E : Divisor ℂ (XH M H))) hdeg
   rw [hE, map_add, map_add, ajClass_eq_zero_of_mem_principal D hprin, zero_add, ← hc',
     ajClass_mapDomain]
   rw [ajClass_apply, ajClassFun, Submodule.Quotient.eq] at hz
@@ -512,17 +653,7 @@ private theorem abelJacobi_diamond
     (hstD : ∀ (d : (ZMod M)ˣ), ∀ v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H),
       (CuspForm.diamondLinH 2 d).dualMap v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H))
     (d : (ZMod M)ˣ) (σ : XH M H ≃ₐ[ℂ] XH M H)
-    (hσ : ∀ (k : ℤ) (f g : ModularForm (CohCarrier.GammaH M H : Subgroup (GL (Fin 2) ℝ)) k)
-        (pf pg : PowerSeries ℤ) (hf : ModularCurve.IsIntegralQExp f pf)
-        (hg : ModularCurve.IsIntegralQExp g pg) (hg0 : ModularCurve.intSeriesC ℚ pg ≠ 0)
-        (γ : SL(2, ℤ)),
-        γ ∈ CongruenceSubgroup.Gamma0 M → ((γ 0 0 : ℤ) : ZMod M) = (d : ZMod M) →
-        ((σ ⟨ModularCurve.coeffEmb ℂ (ModularCurve.intSeriesC ℚ pf / ModularCurve.intSeriesC ℚ pg),
-              ModularCurve.coeffEmb_mem_laurentBaseChange ℂ
-                (ModularCurve.div_mem_qExpFunctionFieldC f g hf hg hg0)⟩ : XH M H) :
-              LaurentSeries ℂ) *
-            HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 (⇑g ∣[k] (γ : GL (Fin 2) ℝ))) =
-          HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 (⇑f ∣[k] (γ : GL (Fin 2) ℝ))))
+    (hσ : IsDiamondAutXH M H d σ)
     (z : Pic0 ℂ (XH M H)) (φ : Module.Dual ℂ (SH))
     (hz : abelJacobi D z = Submodule.Quotient.mk (p := Λ) φ) :
     abelJacobi D (AlgebraicCurve.SemilinearAut.ofAlgAut σ • z) =
@@ -553,14 +684,8 @@ private theorem abelJacobi_diamond
 
 private theorem abelJacobi_conj
     (D : ModularCurve.ComplexPlaceDictionaryOf Γ (ModularCurve.xHFunctionField M H))
-    (hstC : ∀ (φ φ' : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2)),
-      (∀ f g : CuspForm (CohCarrier.GammaH M H) 2,
-        (∀ τ : UpperHalfPlane, g τ = (starRingEnd ℂ) (f (UpperHalfPlane.J • τ))) →
-          φ' g = -(starRingEnd ℂ) (φ f)) →
-      φ ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H) →
-        φ' ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H))
     (z : Pic0 ℂ (XH M H)) (φ φ' : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2))
-    (hφ : IsPartner (M := M) (H := H) φ φ')
+    (hφ : IsConjPartner M H φ φ')
     (hz : abelJacobi D z = Submodule.Quotient.mk (p := Λ) φ) :
     abelJacobi D (complexConjAlgEquiv • z) = Submodule.Quotient.mk (p := Λ) φ' := by
   have htr : ∀ τ : UpperHalfPlane,
@@ -575,8 +700,9 @@ private theorem abelJacobi_conj
       complexConjAlgEquiv) (fun τ => UpperHalfPlane.J • τ) htr E]
   rw [abelJacobi_mk, ajClass_apply, ajClassFun, Submodule.Quotient.eq] at hz
   rw [Submodule.Quotient.eq]
-  exact hstC _ _ ((isPartner_periodSum_mapDomain_J (M := M) (H := H)
-    (lift D (E : Divisor ℂ (XH M H)))).sub hφ) hz
+  exact mem_periodLatticeOf_of_forall_eq_neg_conj _ _
+    (isConjPartner_sub (isConjPartner_periodSum_mapDomain_J
+      (lift D (E : Divisor ℂ (XH M H)))) hφ) hz
 
 end DiamondConj
 
@@ -584,69 +710,40 @@ end Main
 
 section FinalTheorem
 
+/-- The modular Abel–Jacobi theorem for `X_H(M)` over `ℂ`.
+
+The map
+`abelJacobi : Pic⁰(X_H(M)) → Dual ℂ (S₂(Γ_H(M))) ⧸ Λ_H`
+is bijective and intertwines the algebraic Hecke operators with the transpose
+`T_ℓ`, `U_q`, diamond and complex-conjugation operators on cusp forms.
+
+This is the analytic-uniformization interface supplying the complex
+`Pic⁰` presentation of `X_H(M)` to:
+* `ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf`
+* `ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf_complexConjugation`
+
+The former is the consumer on the Deligne–Serre weight-one modularity-lifting
+cone (at `H = ⊥`). The Hecke-input and period-lattice stability hypotheses are
+no longer assumptions of this statement: they are supplied by
+`ModularCurve.heckeInputsHAlong`, `ModularCurve.periodLatticeOf_gammaH_heckeDiamondStable`
+and the private conjugation-stability lemma above (copied from
+`Reserve/AbelJacobi/CriterionAtXH.lean` so that this module does not import the
+retired bridge interface, which contains unproved statements). -/
 theorem exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf
-    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (hinC : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime), have : NeZero ℓ := ⟨hℓ.ne_zero⟩;
-      ModularCurve.HeckeInputsHAlong ℂ M H ℓ)
-    (hstT : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M), ∀ v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H),
-      (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H))
-    (hstU : ∀ (q : ℕ), q.Prime → q ∣ M → ∀ v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H),
-      (CuspForm.heckeULinH 2 q).dualMap v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H))
-    (hstD : ∀ (d : (ZMod M)ˣ), ∀ v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H),
-      (CuspForm.diamondLinH 2 d).dualMap v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H))
-    (hstC : ∀ (φ φ' : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2)),
-      (∀ f g : CuspForm (CohCarrier.GammaH M H) 2,
-        (∀ τ : UpperHalfPlane, g τ = (starRingEnd ℂ) (f (UpperHalfPlane.J • τ))) →
-          φ' g = -(starRingEnd ℂ) (φ f)) →
-      φ ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H) →
-        φ' ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H)) :
-    ∃ v : Pic0 ℂ ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)) →+
-        (Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2) ⧸ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H)),
-      Function.Bijective v ∧
-      (∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
-          (z : Pic0 ℂ ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)))
-          (φ : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2)),
-        v z = Submodule.Quotient.mk φ →
-        v ((have : NeZero ℓ := ⟨hℓ.ne_zero⟩; ModularCurve.heckeOperatorHAlong ℂ M H ℓ) z) =
-          Submodule.Quotient.mk ((CuspForm.heckeTLinH 2 hℓ hℓM).dualMap φ)) ∧
-      (∀ (q : ℕ) (hq : q.Prime), q ∣ M →
-          ∀ (z : Pic0 ℂ ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)))
-          (φ : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2)),
-        v z = Submodule.Quotient.mk φ →
-        v ((have : NeZero q := ⟨hq.ne_zero⟩; ModularCurve.heckeOperatorHAlong ℂ M H q) z) =
-          Submodule.Quotient.mk ((CuspForm.heckeULinH 2 q).dualMap φ)) ∧
-      (∀ (d : (ZMod M)ˣ)
-          (σ : ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)) ≃ₐ[ℂ]
-            ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H))),
-        (∀ (k : ℤ) (f g : ModularForm (CohCarrier.GammaH M H : Subgroup (GL (Fin 2) ℝ)) k)
-            (pf pg : PowerSeries ℤ) (hf : ModularCurve.IsIntegralQExp f pf)
-            (hg : ModularCurve.IsIntegralQExp g pg) (hg0 : ModularCurve.intSeriesC ℚ pg ≠ 0)
-            (γ : SL(2, ℤ)),
-            γ ∈ CongruenceSubgroup.Gamma0 M → ((γ 0 0 : ℤ) : ZMod M) = (d : ZMod M) →
-            ((σ ⟨ModularCurve.coeffEmb ℂ (ModularCurve.intSeriesC ℚ pf / ModularCurve.intSeriesC ℚ pg),
-                  ModularCurve.coeffEmb_mem_laurentBaseChange ℂ
-                    (ModularCurve.div_mem_qExpFunctionFieldC f g hf hg hg0)⟩ :
-                ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H))) : LaurentSeries ℂ) *
-                HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 (⇑g ∣[k] (γ : GL (Fin 2) ℝ))) =
-              HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 (⇑f ∣[k] (γ : GL (Fin 2) ℝ)))) →
-        ∀ (z : Pic0 ℂ ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)))
-          (φ : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2)),
-          v z = Submodule.Quotient.mk φ →
-          v (AlgebraicCurve.SemilinearAut.ofAlgAut σ • z) =
-            Submodule.Quotient.mk ((CuspForm.diamondLinH 2 d).dualMap φ)) ∧
-      ∀ (z : Pic0 ℂ ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)))
-        (φ φ' : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2)),
-        (∀ f g : CuspForm (CohCarrier.GammaH M H) 2,
-          (∀ τ : UpperHalfPlane, g τ = (starRingEnd ℂ) (f (UpperHalfPlane.J • τ))) →
-            φ' g = -(starRingEnd ℂ) (φ f)) →
-        v z = Submodule.Quotient.mk φ →
-        v (complexConjAlgEquiv • z) = Submodule.Quotient.mk φ' := by
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    ∃ v : XHAbelJacobiMap M H, IsAbelJacobiUniformization M H v := by
   obtain ⟨D⟩ := ModularCurve.exists_complexPlaceDictionaryOf (CohCarrier.GammaH M H)
     (CohCarrier.translation_mem_GammaH M H) (ModularCurve.xHFunctionField M H) rfl
-  refine ⟨abelJacobi D, ⟨abelJacobi_injective D, abelJacobi_surjective D⟩, ?_, ?_, ?_, ?_⟩
-  · intro ℓ hℓ hℓM z φ hz
+  obtain ⟨hstT, hstU, hstD⟩ :=
+    ModularCurve.periodLatticeOf_gammaH_heckeDiamondStable M H
+  refine ⟨abelJacobi D, ?_⟩
+  unfold IsAbelJacobiUniformization
+  refine ⟨⟨abelJacobi_injective D, abelJacobi_surjective D⟩, ?_, ?_, ?_, ?_⟩
+  · unfold IsAbelJacobiHeckeTEquivariant
+    intro ℓ hℓ hℓM z φ hz
     have : NeZero ℓ := ⟨hℓ.ne_zero⟩
-    obtain ⟨h0, hα, hβ, hP, hfin, hFI, hN⟩ := hinC ℓ hℓ
+    obtain ⟨h0, hα, hβ, hP, hfin, hFI, hN⟩ :=
+      ModularCurve.heckeInputsHAlong ℂ M H ℓ
     have : HasPrincipalDivisors ℂ (ModularCurve.laurentBaseChange ℂ
         (ModularCurve.xHTopFunctionFieldC ℚ M H (M * ℓ))) := hP
     show abelJacobi D (ModularCurve.heckeOperatorHAlong ℂ M H ℓ z) = _
@@ -658,9 +755,11 @@ theorem exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_
         M H D ℓ hℓ h0 hα hβ c hc
     refine ⟨c', hc', ?_⟩
     simpa only [ModularCurve.PeriodSum.periodSum_apply] using hT hℓM
-  · intro q hq hqM z φ hz
+  · unfold IsAbelJacobiHeckeUEquivariant
+    intro q hq hqM z φ hz
     have : NeZero q := ⟨hq.ne_zero⟩
-    obtain ⟨h0, hα, hβ, hP, hfin, hFI, hN⟩ := hinC q hq
+    obtain ⟨h0, hα, hβ, hP, hfin, hFI, hN⟩ :=
+      ModularCurve.heckeInputsHAlong ℂ M H q
     have : HasPrincipalDivisors ℂ (ModularCurve.laurentBaseChange ℂ
         (ModularCurve.xHTopFunctionFieldC ℚ M H (M * q))) := hP
     show abelJacobi D (ModularCurve.heckeOperatorHAlong ℂ M H q z) = _
@@ -672,15 +771,26 @@ theorem exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_
         M H D q hq h0 hα hβ c hc
     refine ⟨c', hc', ?_⟩
     simpa only [ModularCurve.PeriodSum.periodSum_apply] using hU hqM
-  · intro d σ hσ z φ hz
+  · unfold IsAbelJacobiDiamondEquivariant
+    intro d σ hσ z φ hz
     exact abelJacobi_diamond D hstD d σ hσ z φ hz
-  · intro z φ φ' hφ hz
-    exact abelJacobi_conj D hstC z φ φ' hφ hz
+  · unfold IsAbelJacobiConjEquivariant
+    intro z φ φ' hφ hz
+    exact abelJacobi_conj D z φ φ' hφ hz
 
 end FinalTheorem
 
 end ModularUniformization
 
-export ModularUniformization (exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf)
+export ModularUniformization (
+  IsConjPartner
+  IsDiamondAutXH
+  XHAbelJacobiMap
+  IsAbelJacobiHeckeTEquivariant
+  IsAbelJacobiHeckeUEquivariant
+  IsAbelJacobiDiamondEquivariant
+  IsAbelJacobiConjEquivariant
+  IsAbelJacobiUniformization
+  exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf)
 
 end ModularCurve
