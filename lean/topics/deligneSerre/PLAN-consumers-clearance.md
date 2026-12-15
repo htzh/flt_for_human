@@ -10,6 +10,17 @@ the first two readings of the remaining work were both wrong in the same way —
 decomposition while the port had re-decomposed the mathematics into subject modules. The per-row history of
 the B side is [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md).
 
+**Scope of the RBR round (2026-12-15).** [WORKORDER-RBR-A-side](WORKORDER-RBR-A-side.md) measures the
+next phase against the current tree. With Reserve excluded and exact names (`frontier.py --frontier names
+--port-root lean/FLTForHuman`), the `Reserve/AbelJacobi/ModularUniformization.lean` sorry still needs 38
+rows / 16,566 raw pin lines. The landed `267` and `693` have taken the A-side Riemann bilinear block to
+eight remaining rows (`596`, `810`, `1052`, `452`, `391`, `124`, `194`, `80`, plus adapters), priced there
+at ≈1,800–2,300 new port lines. That block is necessary but not sufficient: with it simulated as landed,
+`frontier.py` still leaves 28 rows / 12,491 raw pin lines (26 / 11,627 after `419`/`445`) — the W4a
+smoothing/local-model/orbit computation, the W4b residual `874`, the multiplier/unitary chain `281`←`548`
+etc., and the small `495`/`117`/`133` assemblies. The work order records the row-by-row split, the reuse
+against `LevelOneResidue`/`ResidueTrace`/`PeterssonBoundaryUnfolding`, and the comparison-route alternative.
+
 **Current status (end of 2026-12-07).**
 
 * **Five of the six consumers are in the tree**, `sorry`-free, axiom-clean and statement-checked: `126`
