@@ -81,23 +81,35 @@ small adaptation, not a wholesale import of `KirovDolbeault`.
   but the closed-ball condition is cheap and is needed by later cutoff or
   analytic arguments.
 
+**Chosen convention (design decision).**  The `toFiniteCover : FiniteCover X`
+of a `ChartDiskCover` is the **inner** cover `V_i ≔ chartDisk (center i)
+(innerRadius i)`.  The outer disks `U_i` are stored separately for analytic
+extension.  This matters for Tier 3: since `V_i ⋐ U_i`, a holomorphic function
+on `U_i` (or `U_i ∩ U_j`) restricts automatically to a bounded holomorphic
+function on `V_i` (or `V_i ∩ V_j`) by compactness of the closure of the inner
+disk inside the outer one.  That makes the Banach-space comparison in
+`CechMontel.lean` essentially trivial.  The outer/inner role must be kept
+consistent in `ShortExactOnCover` and in any code that uses the cover index.
+
 A convenient structure has fields along the following lines:
 
-* `toFiniteCover : FiniteCover X`;
+* `toFiniteCover : FiniteCover X` (the inner cover `V_i`);
 * `center : Fin n → X`;
 * `outerRadius innerRadius : Fin n → ℝ` with
   `0 < innerRadius i < outerRadius i`;
-* `outerDisk_eq : U i = chart-source ∩ chart⁻¹(ball (chart (center i))
-  (outerRadius i))`;
-* `innerDisk_eq` for the corresponding inner disk `V i`;
+* `innerDisk_eq : toFiniteCover.U i = chart-source ∩ chart⁻¹(ball
+  (chart (center i)) (innerRadius i))`;
+* `outerDisk_eq` for the outer disk `U i` with `outerRadius i`;
 * `closedBall_outer_subset_target`;
-* `inner_covers : ⨆ i, V i = ⊤`.
+* `inner_covers` (already the cover condition of `toFiniteCover`, or recorded
+  explicitly if the structure is later refactored).
 
-It should be explicit whether the `FiniteCover` used by `SixTerm` is the outer
-cover `U_i` or the inner cover `V_i`.  The inner cover is the one that
-survives shrinking and is the natural one to cover `X` in compactness
-arguments; the outer disks provide room for analytic extension.  Recording both
-covers explicitly avoids later confusion.
+Note for implementation: the current first-pass `ChartDiskCover.lean` stores
+the outer cover as `toFiniteCover` and keeps `innerDisk` separately; the
+design decision above means that when wiring the analytic/Banach layers either
+use `innerDisk` everywhere as the working cover or expose an
+`innerFiniteCover`/swap the fields.  The mathematical convention is that the
+working `FiniteCover` is the inner one.
 
 ### 2.2 Existence
 
@@ -208,6 +220,11 @@ finite support.  For `D = 0`, the support is empty and the sections are simply
 the holomorphic functions on `U`; hence `O_X(0)` is the existing
 `holomorphicSheaf`.
 
+For formalization, state the local extension predicate with Mathlib's
+`AnalyticAt ℂ` on planar disks, in the chart coordinates of `ψ_P`.  This keeps
+the condition in the well-developed one-variable complex-analysis API rather
+than in a new manifold-level meromorphic-function API.
+
 The `AbSheaf` structure is assembled from:
 
 * pointwise addition and complex scalar multiplication;
@@ -252,9 +269,13 @@ The exactness proof on an arbitrary open `U` is local:
   holomorphic function
   `(z - ψ_P(P))^{D(P)+1} f(ψ_P⁻¹(z))` vanishes at the center, so dividing by
   one factor `z - ψ_P(P)` gives the holomorphic extension required for
-  `O_X(D)`.  This elementary analytic division lemma (a holomorphic function
-  on a disk vanishing at the center is divisible by `z - center`) should be
-  isolated once and used for both the set-theoretic and module statements.
+  `O_X(D)`.  State this using Mathlib's `AnalyticAt ℂ` and the existing planar
+  division/removable-singularity lemmas (`AnalyticAt.div_sub_of_eq_zero` and
+  the removable-singularity theorem such as
+  `Complex.analyticAt_of_differentiable_on_punctured_nhds_of_bounded`; verify
+  the exact names against the current Mathlib).  In planar coordinates this is
+  a few lines, and the same lemma serves both the set-theoretic and module
+  statements.
 
 For `epi_cover`, use an isolated chart `U_P` from `exists_isolatingWithin`
 around `P` whose closure/other support points are controlled.  The lift of
@@ -325,8 +346,12 @@ on Čech cochains is enough for finite-dimensionality of `H¹`.
 ### 5.1 The Čech/Montel route
 
 Fix a chart-disk cover `𝒰` with outer disks `U_i` and concentric inner disks
-`V_i` (`V_i ⋐ U_i`) from the Tier 1 radii.  Introduce Banach spaces of bounded
-holomorphic cochains on the outer and inner covers:
+`V_i` (`V_i ⋐ U_i`) from the Tier 1 radii.  Per §2.1 the working
+`toFiniteCover` is the inner cover; the outer disks are the extension domains.
+Because `V_i ⋐ U_i`, restrictions from outer to inner disk intersections are
+automatically bounded by compactness, which is the main simplification in the
+Banach comparison below.  Introduce Banach spaces of bounded holomorphic
+cochains on the outer and inner covers:
 
 * `B⁰(𝒰)`, `B¹(𝒰)` on the outer disks and their intersections;
 * `B⁰(𝒱)`, `B¹(𝒱)` on the inner disks and their intersections;
@@ -375,40 +400,41 @@ Some of these are available in Mathlib or in the Kirov vendor material
 catalogued in `Existing.md`; the port should take only the minimal lemmas
 needed for the above chain.
 
-### 5.2 Cover independence: isolating refinements
+### 5.2 Cover independence: Leray for a single chart-disk cover
 
-The cover `𝒰_S` from `exists_isolatingWithin` depends on the finite set
-`S = {P_1, …, P_{g+1}}`.  Therefore the finite-dimensionality statement for a
-single fixed cover is not enough; one needs
+**Chosen route (design decision).**  Use Leray's theorem for a single
+chart-disk cover rather than constructing general Čech refinement homotopy
+inverses.  Every non-empty finite intersection of inner disks is contained in
+the chart source of any one of its member disks (since inner disks are
+contained in their outer disks, which are contained in the chart source).
+Hence such an intersection is, in that chart, an open subset of `ℂ`—a planar
+open set—and is acyclic for `O_X`.  Equivalently, one may use
+Dolbeault/`∂̄`-acyclicity on chart intersections via Kirov's existing disk
+solver if that is the shortest formal route; the point is that only the local
+disk/intersection acyclicity is needed, not the full Čech–Dolbeault comparison.
+
+Consequently, `Ȟ¹(𝒱, O_X) ≅ H¹(X, O_X)` holds for every `ChartDiskCover 𝒱`,
+and in particular
 
 ```text
 dim_ℂ Ȟ¹(𝒰_S, O_X) = dim_ℂ Ȟ¹(𝒰₀, O_X)
 ```
 
-for an isolating refinement `𝒰_S` of a fixed chart-disk cover `𝒰₀`.
+immediately for every pair of chart-disk covers, including the isolating cover
+`𝒰_S` and a fixed `𝒰₀`.  Under this decision the refinement property of
+`exists_isolatingWithin` is no longer needed for cover independence, though it
+remains useful for controlling isolated disks and for any later analytic
+extension argument.
 
-The plan is:
-
-1. Fix a chart-disk cover `𝒰₀` and define
-   `g := dim_ℂ Ȟ¹(𝒰₀, O_X)`, finite by §5.1.
-2. For any finite `S`, construct `𝒰_S` with `exists_isolatingWithin` so that
-   every chart of `𝒰_S` lies inside a chart of `𝒰₀` and the points of `S` are
-   isolated.  (This is the refinement variant of Tier 2; the local shrinking
-   lemma inside the members of `𝒰₀` gives it.)
-3. Prove invariance of `Ȟ¹(·, O_X)` under this refinement.  Two possible
-   formalizations are:
-   * a direct Čech refinement map
-     `Ȟ¹(𝒰₀, O_X) → Ȟ¹(𝒰_S, O_X)` together with a homotopy inverse, using a
-     common refinement and the standard partition-of-unity/acyclicity
-     argument;
-   * Leray's theorem in the relevant finite-cover form: every intersection of
-     chart disks is Stein/acyclic for `O_X`, so the Čech cohomology of a
-     chart-disk cover computes sheaf cohomology and is independent of the
-     cover.
-   At present `Sheaves.lean` has no refinement map and no cover-independence
-   theorem; this is a genuine missing layer and should be assigned explicitly
-   in a `CechRefinement`/`CoverIndependence` module rather than hidden inside
-   the Riemann-existence proof.
+Implementation-wise, `Sheaves.lean` currently has only the finite-cover Čech
+groups, not sheaf cohomology or a Leray comparison theorem.  The missing
+declaration is a Leray theorem for chart-disk covers (or a direct proof that
+two chart-disk covers have the same finite-dimensional `Ȟ¹` via acyclicity of
+the finite intersections).  The right-hand side `H¹(X, O_X)` also needs to be
+instantiated in our project (for example by defining it as the common value
+of the Leray-computed Čech groups, or by porting the relevant sheaf-cohomology
+comparison).  This is a small, explicit module (`CechRefinement.lean` /
+`CoverIndependence.lean`), not a reason to port the full Dolbeault comparison.
 
 ### 5.3 From finite-dimensionality to meromorphic functions
 
@@ -437,10 +463,37 @@ and to construct the function field; the exact linear-algebra formulation for
 separation should be written in `RiemannExistence.lean` once the sheaf and
 finiteness layers are in place.
 
-The exact statement of `H⁰(X, O_X) ≅ ℂ` also needs to be established for a
-compact connected Riemann surface (the maximum-modulus principle), or supplied
-as an explicit analytic prerequisite if it is deferred.  It is used implicitly
-when reading the exact sequence above.
+**Design decision for `H⁰(X, O_X) ≅ ℂ`.**  Prove this directly from Mathlib's
+maximum-modulus principle, in the form
+`Complex.norm_eq_on_closedBall_of_isMaxOn` (verify the exact current name and
+hypotheses).  On a compact connected `X`, `|f|` attains its global maximum at
+some `x₀ ∈ X`.  In a chart disk around `x₀`, the chart reading of `f` is
+holomorphic and attains a maximum at the center; the maximum-modulus principle
+makes it locally constant.  The set where `f` is locally constant (or where
+it agrees with its value at `x₀`) is open and closed, so by
+`ConnectedSpace X` it is all of `X`; hence `f` is globally constant.
+
+### 5.4 Reusing the `Place ℂ F` algebraic theory
+
+**Design decision (design decision for the final bridge).**  Do not rebuild
+the algebraic function-field theory.  Once the meromorphic functions on `X`
+have been organized into the field `MeroField X` and the field structure is in
+place, instantiate `IsFunctionField ℂ (MeroField X)` directly on it and prove
+the comparison/homeomorphism
+
+```text
+X ≃ₜ Place ℂ (MeroField X).
+```
+
+This automatically transports all existing algebraic Riemann–Roch and
+Jacobian theorems for `Place ℂ F` to `X`.  The analytic work is therefore:
+
+* produce enough meromorphic functions (nonconstant and separating points);
+* construct the field `MeroField X`;
+* establish the place comparison `X ≃ₜ Place ℂ (MeroField X)`.
+
+The existing `Place ℂ F` development remains the algebraic output side; it is
+not used as an assumption about the input surface `X`.
 
 ## 6. What Tier 1/Tier 2 do and do not give
 
@@ -492,8 +545,10 @@ A minimal sequence of modules, keeping each layer independent:
    * Schwartz finite-cokernel lemma;
    * `finiteDimensional_cechH1` for a fixed chart-disk cover.
 4. `CechRefinement.lean` / `CoverIndependence.lean`
-   * explicit refinement map or Leray theorem;
-   * `dim_ℂ Ȟ¹(𝒰_S, O_X) = g` for isolating refinements of a fixed cover.
+   * Leray theorem for chart-disk covers (using planar acyclicity of finite
+     inner-disk intersections; optionally the minimal Kirov disk solver);
+   * `dim_ℂ Ȟ¹(𝒰_S, O_X) = dim_ℂ Ȟ¹(𝒰₀, O_X) = g` for chart-disk covers,
+     including isolating ones.
 5. `RiemannExistence.lean`
    * target statements for nonconstant meromorphic functions, separation, and
      the final function field/`Place ℂ F` bridge;
@@ -507,25 +562,61 @@ cover and sheaf layers.  Building `ChartDiskCover.lean` and the analytic
 axiom-free Riemann-existence theorem does require the uniform `H¹` bound and
 the cover-independence theorem.
 
-## 8. Open conceptual points to settle before formalization
+## 8. Resolved design decisions and remaining details
 
-* Exact definition of the local holomorphic-extension predicate for `O_X(D)`
-  in Lean (via chart readings, `AnalyticAt`, or `MDifferentiableAt`), and the
-  precise analytic division lemma needed for exactness.
-* Whether to use the outer or inner cover as `ShortExactOnCover`'s cover, and
-  the exact fields of `ChartDiskCover` (two covers vs one cover plus
-  shrinkable radii).
-* The API for isolating covers: `exists_isolating` versus a bundled
-  `IsolatingChartDiskCover`, and the exact refinement property needed later.
-* The Banach-space model in Tier 3: bounded holomorphic cochains versus all
-  holomorphic cochains, and how the quotient identifies with the existing
-  `CechH1`.
-* The shortest route to cover independence: explicit Čech refinement
-  homotopy versus a finite-cover Leray theorem for `O_X` on chart disks.
-* The analytic proof of `H⁰(X, O_X) = ℂ` on a compact connected Riemann
-  surface, and its placement relative to the sheaf layer.
-* The exact final statement of Riemann existence: existence of enough
-  meromorphic functions, field generation, and the comparison/isomorphism with
-  `Place ℂ F`, including whether the `Place ℂ F` side should be developed on a
-  separately defined function field `F` or reused from the existing algebraic
-  library.
+The five biggest design choices in the earlier draft are now settled as
+follows.
+
+1. **Outer vs. inner cover.**  Use the inner cover `V_i` as
+   `toFiniteCover : FiniteCover X`.  Since `V_i ⋐ U_i`, restriction of a
+   holomorphic function from an outer disk (or an outer intersection) to the
+   corresponding inner disk (or intersection) is automatically bounded by
+   compactness of the closed inner disk in the outer one.  This is what makes
+   the Banach-space comparison in `CechMontel.lean` straightforward.  The
+   outer disks remain stored for analytic extension and for the local
+   shrinking arguments.
+2. **Local holomorphic extension and division.**  State both using Mathlib's
+   `AnalyticAt ℂ` on planar chart disks.  Use the existing planar lemmas
+   `AnalyticAt.div_sub_of_eq_zero` and the removable-singularity lemma (for
+   example `Complex.analyticAt_of_differentiable_on_punctured_nhds_of_bounded`)
+   to divide a holomorphic function on a disk by `z - c` when it vanishes at
+   `c`.  This is a few lines in chart coordinates and avoids a new
+   meromorphic-germ API.
+3. **Shortest route to cover independence.**  Use Leray's theorem for a single
+   chart-disk cover.  Non-empty finite intersections of inner disks are
+   contained in a chart source (hence are planar open subsets) and are acyclic
+   for `O_X`; this may be proved directly or via Kirov's disk `∂̄` solver.  Then
+   `Ȟ¹(𝒱, O_X) ≅ H¹(X, O_X)` for every `ChartDiskCover 𝒱`, so
+   `dim_ℂ Ȟ¹(𝒰_S, O_X) = dim_ℂ Ȟ¹(𝒰₀, O_X)` follows immediately for the
+   fixed cover and the isolating cover.  No general Čech refinement homotopy
+   inverse is needed.
+4. **`H⁰(X, O_X) ≅ ℂ`.**  Prove it directly from Mathlib's maximum-modulus
+   principle (`Complex.norm_eq_on_closedBall_of_isMaxOn`): on compact connected
+   `X`, `|f|` attains a global maximum; in a chart disk the chart reading is
+   locally constant by the maximum-modulus principle, and by `ConnectedSpace`
+   the set where `f` equals its value at a maximum point is clopen, hence
+   all of `X`.
+5. **Reusing `Place ℂ F`.**  Do not rebuild algebraic function-field theory.
+   Build the field `MeroField X` from the constructed meromorphic functions,
+   instantiate `IsFunctionField ℂ (MeroField X)`, and prove
+   `X ≃ₜ Place ℂ (MeroField X)`.  This transports the existing `Place ℂ F`
+   Riemann–Roch and Jacobian results to `X`.
+
+Remaining implementation details (not unresolved conceptual choices):
+
+* The exact formal definition of the local holomorphic-extension predicate in
+  `O_X(D)` (chart reading + `AnalyticAt ℂ`), and the precise Mathlib names for
+  the planar division/removable-singularity lemmas in the current version.
+* The exact API by which `O_X(D)` and `ShortExactOnCover` use the inner cover
+  as `toFiniteCover` while the outer disks remain available for extension.
+* The Lean instantiation of the Leray statement and of the target
+  `H¹(X, O_X)` (for example as the common value of the chart-disk Čech groups),
+  plus the choice between proving disk-intersection acyclicity directly and
+  using the minimal Kirov disk solver.
+* The bounded-holomorphic-cochain Banach-space model and the comparison of its
+  quotient with the existing `CechH1` type.
+* The exact final statement of `MeroField X`, its field structure,
+  `IsFunctionField ℂ (MeroField X)`, and the homeomorphism/biholomorphism
+  `X ≃ₜ Place ℂ (MeroField X)`.
+* The `H⁰` maximum-principle proof in the exact manifold/charted-space API of
+  the current project.
