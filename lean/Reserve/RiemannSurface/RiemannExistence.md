@@ -357,146 +357,177 @@ The two divisors repeatedly used are:
 * `D_S = ∑_{k=1}^{g+1} P_k` for producing a nonconstant meromorphic function;
 * `D_S + Q` for separation and for further function-field construction.
 
-## 5. Tier 3: finite-dimensional Čech `H¹` and cover independence
+## 5. Tier 3: bounded Čech `H¹` and the cover bound
 
 For Riemann existence on an arbitrary compact `X`, the multi-point exact
-sequence alone is not enough: one must know that
-`dim_ℂ Ȟ¹(𝒰_S, O_X)` is finite and bounded by a number `g` independent of the
-isolating points.  This is the role of Tier 3.
+sequence alone is not enough: one needs a finite-dimensional bound on the
+relevant Čech `H¹` that does not grow with the isolating cover.  The first
+draft of this section proposed two heavy layers that can both be eliminated:
 
-Kirov's full Tier 3 compares Čech and Dolbeault cohomology.  For the present
-plan we can avoid the Dolbeault half: a Forster §14.9-style Banach-space argument
-on Čech cochains is enough for finite-dimensionality of `H¹`.
+* a comparison between the ordinary finite-cover `CechH1` and a bounded
+  sup-norm Čech model (Forster §12.4);
+* abstract sheaf cohomology `H¹(X, O_X)` and a general Leray theorem for all
+  finite intersections (Forster §14.6 and the sheaf-cohomology comparison).
 
-### 5.1 The Čech/Montel route
+The revised plan avoids both.  It uses **bounded Čech cohomology** as the
+finite-dimensional control object, and only a common-refinement upper bound
+between two chart-disk covers.  No abstract sheaf cohomology is needed.
 
-Fix a chart-disk cover `𝒰` with outer disks `U_i` and concentric inner disks
-`V_i` (`V_i ⋐ U_i`) from the Tier 1 radii.  Per §2.1 the working
-`toFiniteCover` is the inner cover; the outer disks are the extension domains.
-Because `V_i ⋐ U_i`, restrictions from outer to inner disk intersections are
-automatically bounded by compactness, which is the main simplification in the
-Banach comparison below.  Introduce Banach spaces of bounded holomorphic
-cochains on the outer and inner covers:
+A precise point about the six-term sequence: `SixTerm.lean` and `AnalyticOD.lean`
+use the ordinary finite-cover `CechH1` of the analytic sheaf.  We do not prove
+that this ordinary `CechH1` equals bounded Čech cohomology.  Instead, bounded
+cohomology supplies a finite-dimensional subspace of the ordinary `CechH1`
+which contains the image of the principal-parts connecting map; that is all
+the dimension argument needs.  Specifically, let
 
-* `B⁰(𝒰)`, `B¹(𝒰)` on the outer disks and their intersections;
-* `B⁰(𝒱)`, `B¹(𝒱)` on the inner disks and their intersections;
+```text
+j_𝒰 : Ȟ¹_bdd(𝒰, O_X) → Ȟ¹(𝒰, O_X)
+```
 
-with sup norms.  Let `Z¹(𝒰)` and `Z¹(𝒱)` denote the bounded
-holomorphic `1`-cocycles in `B¹(𝒰)` and `B¹(𝒱)`.  The planned argument is:
+be the natural map induced by the inclusion of bounded cocycles into all
+holomorphic cocycles (bounded coboundaries are ordinary coboundaries).  We only
+need an upper bound on `dim (range j_𝒰)`, not injectivity or surjectivity of
+`j_𝒰`.
 
-1. The restriction map
-   `ρ : Z¹(𝒰) → Z¹(𝒱)` is compact by Montel's theorem on the concentric
-   disks `V_i ⋐ U_i` (normal families of bounded holomorphic functions).
-2. Using Leray acyclicity on the disks `U_i` (the disk cover is acyclic for
-   holomorphic functions; no Dolbeault comparison is required here), the sum
-   map
-   `Φ : B⁰(𝒱) ⊕ Z¹(𝒰) → Z¹(𝒱)`, `(u, w) ↦ δ⁰ u + ρ w`,
+### 5.1 Bounded cohomology on a chart-disk cover
+
+Work with one `ChartDiskCover 𝒰`: outer disks `U_i`, inner disks
+`V_i ⋐ U_i` (the working `innerFiniteCover`), and optionally a third
+concentric radius `W_i ⋐ V_i ⋐ U_i` when a shrinking step is convenient.
+Because `V_i ⋐ U_i`, every holomorphic function on `U_i` (or `U_i ∩ U_j`)
+restricts automatically to a bounded holomorphic function on `V_i` (or
+`V_i ∩ V_j`) by compactness of the closure of the inner disk.  Thus the
+outer-to-inner restriction of cochains is already bounded; one does not need
+to prove that every unbounded cocycle is bounded up to a coboundary.
+
+Define bounded holomorphic Čech cochains and cocycles on the inner (or
+concentric) cover: `B⁰_bdd`, `B¹_bdd`, `Z¹_bdd`, and
+
+```text
+Ȟ¹_bdd(𝒰, O_X) := Z¹_bdd / δ⁰ B⁰_bdd.
+```
+
+The abstract Banach-space/Montel/Schwartz machinery already built in
+`CechMontel.lean` (`BddHol`, `Coboundaries`, `finiteDimensional_supH1`,
+`finiteDimensional_h1_of_leray_compact`) can be reused.  The concrete remaining
+task is to instantiate the bounded complex from `ChartDiskCover` and prove its
+`leray` field using only single-disk/planar vanishing of `O_X` (the disk
+`U_i` is biholomorphic to a planar disk, so the induced cover on `U_i` is
+acyclic).  The Forster §12.4 comparison `CechH1 (holomorphicSheaf) 𝒰 ≃ₗ[ℂ]
+cob.supH1` is no longer needed and is dropped from the critical path.
+
+The proof of finite-dimensionality of `Ȟ¹_bdd(𝒰, O_X)` is the
+Forster §14.9 Čech/Montel argument:
+
+1. The restriction map `ρ : Z¹_bdd(𝒰) → Z¹_bdd(𝒱)` between outer/inner
+   bounded cocycles is compact by Montel's theorem on the concentric disks
+   `V_i ⋐ U_i`.
+2. Using single-disk acyclicity (planar disk vanishing, or the minimal Kirov
+   disk `∂̄` solver if that is shorter), the sum map
+   `Φ : B⁰_bdd(𝒱) ⊕ Z¹_bdd(𝒰) → Z¹_bdd(𝒱)`, `(u, w) ↦ δ⁰ u + ρ w`,
    is surjective.
-3. The map
-   `Ψ : B⁰(𝒱) ⊕ Z¹(𝒰) → Z¹(𝒱)`, `(u, w) ↦ ρ w`,
-   is compact because the first component is zero and `ρ` is compact.
-4. Schwartz's lemma (a compact perturbation of a surjective continuous linear
-   map between Banach spaces has finite-dimensional cokernel) applied to
-   `Φ` and `Ψ` shows that
-   `coker(Φ - Ψ)` is finite-dimensional.  Since
-   `(Φ - Ψ)(u, w) = δ⁰ u`, this cokernel is
-   `Z¹(𝒱) / δ⁰ B⁰(𝒱)`, which is the Čech `H¹` on the inner cover.
-   Hence `Ȟ¹(𝒱, O_X)` is finite-dimensional.
+3. `Ψ : B⁰_bdd(𝒱) ⊕ Z¹_bdd(𝒰) → Z¹_bdd(𝒱)`, `(u, w) ↦ ρ w`, is compact.
+4. Schwartz's lemma on `Φ` and `Ψ` makes
+   `coker(Φ - Ψ) = Z¹_bdd(𝒱)/δ⁰ B⁰_bdd(𝒱)` finite-dimensional.
 
-The precise Banach-space model and the comparison between bounded
-holomorphic cochains and all holomorphic Čech cochains need to be checked
-during formalization.  In particular, one must make sure the sup norms and the
-boundedness conditions are the correct ones for Forster's argument, and that
-the quotient `Z¹(𝒱)/δ⁰ B⁰(𝒱)` is the same as the `CechH1` quotient used in
-`Sheaves.lean`.  These are isolated lemmas, not a reason to port Dolbeault
-theory.
+Thus `Ȟ¹_bdd(𝒰, O_X)` is finite-dimensional for every chart-disk cover `𝒰`.
+The needed analytic ingredients are now only: bounded holomorphic Banach
+spaces, Montel compactness, single-disk planar vanishing of `H¹(O)`, and the
+Schwartz finite-cokernel lemma.  The bounded-model details (sup norms and the
+identification of the concrete quotient with the abstract `Coboundaries`
+quotient) still need to be checked in Lean, but there is no bounded-versus-
+unbounded comparison layer.
 
-The needed analytic ingredients are therefore:
+### 5.2 Upper bound under isolating refinements; no abstract `H¹(X, O_X)`
 
-* existence and basic properties of the Banach spaces of bounded holomorphic
-  functions on planar disks and intersections;
-* Montel's compactness theorem in this form;
-* the disk-acyclicity/Leray statement for `O_X` on chart disks;
-* Schwartz's finite-cokernel lemma for compact perturbations of surjections;
-* the comparison of bounded cocycles with the explicit finite-cover Čech
-  groups.
-
-Some of these are available in Mathlib or in the Kirov vendor material
-catalogued in `Existing.md`; the port should take only the minimal lemmas
-needed for the above chain.
-
-### 5.2 Cover independence: Leray for a single chart-disk cover
-
-**Chosen route (design decision).**  Use Leray's theorem for a single
-chart-disk cover rather than constructing general Čech refinement homotopy
-inverses.  Every non-empty finite intersection of inner disks is contained in
-the chart source of any one of its member disks (since inner disks are
-contained in their outer disks, which are contained in the chart source).
-Hence such an intersection is, in that chart, an open subset of `ℂ`—a planar
-open set—and is acyclic for `O_X`.  Equivalently, one may use
-Dolbeault/`∂̄`-acyclicity on chart intersections via Kirov's existing disk
-solver if that is the shortest formal route; the point is that only the local
-disk/intersection acyclicity is needed, not the full Čech–Dolbeault comparison.
-
-Consequently, `Ȟ¹(𝒱, O_X) ≅ H¹(X, O_X)` holds for every `ChartDiskCover 𝒱`,
-and in particular
+Fix a base `ChartDiskCover 𝒰₀` once and for all, and set
 
 ```text
-dim_ℂ Ȟ¹(𝒰_S, O_X) = dim_ℂ Ȟ¹(𝒰₀, O_X)
+g := finrank_ℂ Ȟ¹_bdd(𝒰₀, O_X) < ∞.
 ```
 
-immediately for every pair of chart-disk covers, including the isolating cover
-`𝒰_S` and a fixed `𝒰₀`.  Under this decision the refinement property of
-`exists_isolatingWithin` is no longer needed for cover independence, though it
-remains useful for controlling isolated disks and for any later analytic
-extension argument.
-
-Implementation-wise, `Sheaves.lean` currently has only the finite-cover Čech
-groups, not sheaf cohomology or a Leray comparison theorem.  The missing
-declaration is a Leray theorem for chart-disk covers (or a direct proof that
-two chart-disk covers have the same finite-dimensional `Ȟ¹` via acyclicity of
-the finite intersections).  The right-hand side `H¹(X, O_X)` also needs to be
-instantiated in our project (for example by defining it as the common value
-of the Leray-computed Čech groups, or by porting the relevant sheaf-cohomology
-comparison).  This is a small, explicit module (`CechRefinement.lean` /
-`CoverIndependence.lean`), not a reason to port the full Dolbeault comparison.
-
-### 5.3 From finite-dimensionality to meromorphic functions
-
-Once `g` is defined and cover-independent, take `S` of cardinality `g+1`.
-The multi-point short exact sequence on `𝒰_S`, together with the standard
-identification of degree-zero groups with global sections, gives
+For a finite set `S` of `g+1` points, use the refinement version of Tier 2
+(`exists_isolatingWithin`) to construct an isolating `ChartDiskCover 𝒰_S`
+whose charts all lie inside some chart of `𝒰₀`.  The key bound is only an
+inequality:
 
 ```text
-0 → H⁰(X, O_X) → H⁰(X, O_X(D_S)) → H⁰(X, ⊕_{P∈S} ℂ_P)
-  → H¹(X, O_X) → H¹(X, O_X(D_S)) → ...
+finrank_ℂ Ȟ¹_bdd(𝒰_S, O_X) ≤ g.
 ```
 
-The middle target `H⁰(X, ⊕_{P∈S} ℂ_P)` has complex dimension `g+1`, while
-`H¹(X, O_X)` has dimension `g`.  Hence the connecting map from the
-`(g+1)`-dimensional principal-parts space to `H¹(X, O_X)` has a nonzero
-kernel.  By exactness, that kernel is the image of
-`H⁰(X, O_X(D_S))`; therefore there is a global section `f` of `O_X(D_S)`
-with a nonzero principal part at at least one `P ∈ S`.  Such an `f` is a
-nonconstant meromorphic function on `X`.
+No abstract sheaf cohomology `H¹(X, O_X)` and no Leray theorem for arbitrary
+finite intersections are needed.  The route is:
 
-This is the analytic heart of Riemann existence: with `g+1` prescribed
-points, one cannot avoid a linear relation in `H¹(O_X)`, and the relation
-produces a nonconstant meromorphic function.  The same sequence with
-`D_S + Q` is intended to supply the extra freedom needed to separate points
-and to construct the function field; the exact linear-algebra formulation for
-separation should be written in `RiemannExistence.lean` once the sheaf and
-finiteness layers are in place.
+1. For each disk `U_i` of the base cover `𝒰₀`, the induced cover `𝒰_S` on
+   `U_i` consists of open subsets of the planar disk `U_i`; every finite
+   intersection of such subsets is an open subset of a planar disk, hence
+   acyclic for holomorphic functions.  Therefore `Ȟ¹(𝒰_S|U_i, O_X) = 0` by
+   the planar single-disk Mittag-Leffler/`∂̄` lemma (optionally using Kirov's
+   minimal disk solver).
+2. The elementary 25-line Čech cocycle argument then shows that every cocycle
+   on `𝒰_S` is cohomologous to the pullback of a cocycle on `𝒰₀`, i.e. the
+   refinement pullback on bounded cohomology is surjective (or at least the
+   induced map has image containing every class on `𝒰_S`).  This gives the
+   desired upper bound `dim Ȟ¹_bdd(𝒰_S) ≤ dim Ȱ¹_bdd(𝒰₀) = g`.
 
-**Design decision for `H⁰(X, O_X) ≅ ℂ`.**  Prove this directly from Mathlib's
-maximum-modulus principle, in the form
-`Complex.norm_eq_on_closedBall_of_isMaxOn` (verify the exact current name and
-hypotheses).  On a compact connected `X`, `|f|` attains its global maximum at
-some `x₀ ∈ X`.  In a chart disk around `x₀`, the chart reading of `f` is
-holomorphic and attains a maximum at the center; the maximum-modulus principle
-makes it locally constant.  The set where `f` is locally constant (or where
-it agrees with its value at `x₀`) is open and closed, so by
-`ConnectedSpace X` it is all of `X`; hence `f` is globally constant.
+Only this **upper-bound/surjectivity** direction is used.  We do not need (and
+should not assert without suitable acyclicity hypotheses) that an arbitrary
+refinement pullback is injective; for our argument the inequality is enough.
+The bounded version of this refinement lemma is a small explicit Čech
+calculation; the analytic input is only local vanishing on a single disk
+`U_i ∈ 𝒰₀`, not sheaf cohomology or intersections of disks across charts.
+
+### 5.3 From the bounded rank bound to meromorphic functions
+
+Let `S` have cardinality `g+1`, and use the multi-point short exact sequence
+on `𝒰_S` (with inner cover).  To apply rank-nullity, use the `ℂ`-linear
+six-term exact sequence: the additive exactness from `SixTerm.lean` must be
+paired with the `ℂ`-module structures on the analytic sheaf groups and the
+linear versions of `cechH0Map`, `cechH1Map`, and `connectingHom` (the generic
+linear-sheaf pattern in `EulerCharacteristic.lean` can be reused).  We obtain
+
+```text
+0 → H⁰(O_X) → H⁰(O_X(D_S)) → ⊕_{P∈S} ℂ_P → Ȟ¹(O_X)
+  → Ȟ¹(O_X(D_S)) → ...
+```
+
+where the `Ȟ¹` groups are the ordinary finite-cover `CechH1` of
+`AnalyticOD.lean`.  The middle principal-parts group has dimension `g+1`.
+Let `K_S := range(j_{𝒰_S})` be the image of bounded cohomology in the
+ordinary `CechH1(O_X)`; by the previous subsections,
+
+```text
+dim K_S ≤ finrank Ȟ¹_bdd(𝒰_S) ≤ g.
+```
+
+The connecting cocycle of a principal-part vector `(c_P)_{P∈S}` is bounded:
+on the isolated chart `V_P` it is represented by the single-chart section
+`c_P · (z - ψ_P(P))^{-1}` (or the corresponding `D(P)+1` power in the general
+sequence), and on an overlap `V_P ∩ V_j` with `j ≠ P`, the point `P` is not in
+the closure of `V_j` because `V_j ⋐ U_j` and the outer chart `U_j` avoids all
+isolated points.  Hence `(z - ψ_P(P))^{-1}` is bounded on every such overlap;
+all overlaps not involving `P` give zero.  Therefore the connecting map
+
+```text
+δ_S : ⊕_{P∈S} ℂ_P → Ȟ¹(O_X)
+```
+
+lands inside `K_S`.  Its image has dimension at most `g`, while its domain has
+dimension `g+1`; hence `δ_S` has a nonzero kernel.  By exactness, every
+nonzero kernel element is the image of a section `f ∈ H⁰(O_X(D_S))` whose
+principal-part vector is nonzero.  Such an `f` is a nonconstant meromorphic
+function on `X`.
+
+This argument never computes the full dimension of the ordinary `CechH1`, and
+never compares bounded and unbounded Čech cohomology: the bounded model merely
+furnishes the finite-dimensional subspace `K_S` containing the connecting
+image.  The same sequence with `D_S + Q` is intended to supply point
+separation along the same rank-bound pattern; the exact linear-algebra
+formulation for separation is to be written in `RiemannExistence.lean`.
+
+The `H⁰(X, O_X) ≅ ℂ` result (proved in `CechMontel.lean` by maximum modulus)
+is not needed for the above kernel-dimension count, but it is useful for the
+later field/`Place ℂ F` bridge; see §5.4 and §8.4.
 
 ### 5.4 Reusing the `Place ℂ F` algebraic theory
 
@@ -563,17 +594,18 @@ A minimal sequence of modules, keeping each layer independent:
    * inclusion and principal-part maps, `ShortExactOnCover` for
      `O_X(D) → O_X(D+P)` and for the multi-point sequence;
    * the local analytic division lemma.
-3. `CechMontel.lean` (name provisional)
-   * Banach spaces of bounded holomorphic cochains;
-   * Montel compactness and restriction compactness;
-   * disk acyclicity/Leray input;
-   * Schwartz finite-cokernel lemma;
-   * `finiteDimensional_cechH1` for a fixed chart-disk cover.
-4. `CechRefinement.lean` / `CoverIndependence.lean`
-   * Leray theorem for chart-disk covers (using planar acyclicity of finite
-     inner-disk intersections; optionally the minimal Kirov disk solver);
-   * `dim_ℂ Ȟ¹(𝒰_S, O_X) = dim_ℂ Ȟ¹(𝒰₀, O_X) = g` for chart-disk covers,
-     including isolating ones.
+3. `CechMontel.lean` (already has the abstract Schwartz/Montel/BddHol
+   results) plus the concrete bounded-complex instantiation:
+   * instantiate the bounded holomorphic Čech cochains/cocycles from a
+     `ChartDiskCover` (three concentric radii if useful);
+   * prove the concrete `leray` field by single-disk planar vanishing;
+   * prove finite-dimensionality of `Ȟ¹_bdd(𝒰, O_X)` for a fixed cover;
+   * do NOT prove `CechH1 ≃ cob.supH1` or abstract sheaf cohomology.
+4. `CechBound.lean` / `CoverBound.lean`
+   * refinement pullback on bounded cohomology;
+   * local single-disk vanishing ⇒ the upper bound
+     `finrank Ȟ¹_bdd(𝒰_S, O_X) ≤ g` for `exists_isolatingWithin`
+     refinements of a fixed `𝒰₀` (surjectivity/upper-bound direction only).
 5. `RiemannExistence.lean`
    * target statements for nonconstant meromorphic functions, separation, and
      the final function field/`Place ℂ F` bridge;
@@ -607,14 +639,19 @@ follows.
    to divide a holomorphic function on a disk by `z - c` when it vanishes at
    `c`.  This is a few lines in chart coordinates and avoids a new
    meromorphic-germ API.
-3. **Shortest route to cover independence.**  Use Leray's theorem for a single
-   chart-disk cover.  Non-empty finite intersections of inner disks are
-   contained in a chart source (hence are planar open subsets) and are acyclic
-   for `O_X`; this may be proved directly or via Kirov's disk `∂̄` solver.  Then
-   `Ȟ¹(𝒱, O_X) ≅ H¹(X, O_X)` for every `ChartDiskCover 𝒱`, so
-   `dim_ℂ Ȟ¹(𝒰_S, O_X) = dim_ℂ Ȟ¹(𝒰₀, O_X)` follows immediately for the
-   fixed cover and the isolating cover.  No general Čech refinement homotopy
-   inverse is needed.
+3. **Shortest route to cover independence.**  Avoid abstract sheaf
+   cohomology `H¹(X, O_X)`, full Leray for arbitrary intersections, and any
+   comparison between bounded and unbounded Čech cohomology.  Use bounded
+   Čech cohomology `Ȟ¹_bdd` directly: fix a base chart-disk cover `𝒰₀` with
+   `g := finrank ℂ Ȟ¹_bdd(𝒰₀, O_X) < ∞`; for an isolating refinement
+   `𝒰_S` (via `exists_isolatingWithin`) prove the single-disk local vanishing
+   on each disk of `𝒰₀`, which gives the refinement upper bound
+   `finrank ℂ Ȟ¹_bdd(𝒰_S, O_X) ≤ g` (surjectivity/upper-bound direction only;
+   no general injectivity of refinement pullbacks is asserted).  The ordinary
+   `CechH1` is used only as the ambient codomain of the six-term sequence; its
+   finite-dimensional subspace `K_S = range(Ȟ¹_bdd(𝒰_S) → Ȟ¹(𝒰_S))` contains
+   the connecting image because the isolated-chart connecting cocycles are
+   bounded, and `dim K_S ≤ g` suffices for the rank argument.
 4. **`H⁰(X, O_X) ≅ ℂ`.**  Prove it directly from Mathlib's maximum-modulus
    principle (`Complex.norm_eq_on_closedBall_of_isMaxOn`): on compact connected
    `X`, `|f|` attains a global maximum; in a chart disk the chart reading is
@@ -636,14 +673,27 @@ Remaining implementation details (not unresolved conceptual choices):
   lemmas in the current version.
 * The exact API by which `O_X(D)` and `ShortExactOnCover` use the inner cover
   as `toFiniteCover` while the outer disks remain available for extension.
-* The Lean instantiation of the Leray statement and of the target
-  `H¹(X, O_X)` (for example as the common value of the chart-disk Čech groups),
-  plus the choice between proving disk-intersection acyclicity directly and
-  using the minimal Kirov disk solver.
-* The bounded-holomorphic-cochain Banach-space model and the comparison of its
-  quotient with the existing `CechH1` type.
+* The concrete bounded-holomorphic Čech model from `ChartDiskCover`, the proof
+  of its single-disk planar vanishing/`leray` field, and the finite-dimensional
+  bounded cohomology `Ȟ¹_bdd` (no comparison with unbounded `CechH1`).
+* The bounded refinement map and the single-disk-vanishing upper bound
+  `finrank Ȟ¹_bdd(𝒰_S) ≤ g` (using the refinement `exists_isolatingWithin`),
+  and the boundedness of the isolated-chart connecting cocycles.
+* The `ℂ`-linear version of the six-term sequence for the analytic sheaves
+  (module structures and linear `cechH0Map`/`cechH1Map`/`connectingHom`) needed
+  for the rank-nullity argument.
 * The exact final statement of `MeroField X`, its field structure,
   `IsFunctionField ℂ (MeroField X)`, and the homeomorphism/biholomorphism
   `X ≃ₜ Place ℂ (MeroField X)`.
 * The `H⁰` maximum-principle proof in the exact manifold/charted-space API of
   the current project.
+
+**Presentation convention for the unfinished analytic inputs.**  While the
+concrete Tier 3 Leray/comparison theorems are still being ported, the final
+`RiemannExistence.lean` statements should not be cluttered with
+`ChartDiskLerayModel`/`CechH1LerayModel` or finrank hypotheses.  Instead,
+isolate the missing analytic facts as clearly marked temporary theorem
+declarations proved by explicit `sorry` in one section of the file, state them
+with the exact intended final hypotheses, and prove the Riemann-existence
+theorems cleanly from those mocks.  This keeps the main proof readable and
+makes the remaining analytic obligations visible and easy to replace later.
