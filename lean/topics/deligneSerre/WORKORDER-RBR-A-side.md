@@ -1,9 +1,11 @@
 # WORKORDER — the A-side Riemann bilinear block, and what else stands before the `(C₁)` sorry
 
-**Status: scoping note, 2026-12-15.** Target: remove the single `sorry` in
+**Status: RBR phase and first post-RBR dispatch complete (2026-12-15); remaining chain handed off
+below (§4–§6).** Target: remove the single `sorry` in
 `Reserve/AbelJacobi/ModularUniformization.lean`, i.e. the pin row
 `ModularCurve.ComplexPlaceDictionaryOf.isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH`
-(`133`), by porting the A-side Riemann bilinear block behind `281`'s first premise.
+(`133`), by porting the A-side Riemann bilinear block behind `281`'s first premise, then the
+multiplier/unitary chain.
 Pin `anthropics/fermats-last-theorem@aa2d8b3`; port `mathlib v4.34.0`.
 
 Companions: [PLAN-consumers-clearance](PLAN-consumers-clearance.md) §5b–§5e and §7 (the
@@ -237,3 +239,212 @@ Reading traps confirmed in this scoping round:
   `FLTForHuman` alone silently indexes `0 modules` because the tree lives under `lean/`.
 * `port_advise`'s `drags` section is blind to pin private preludes (FR-0405); use the
   `substitutions`/`factor`/`residue` sections (or `twin_scan`'s prelude counts) instead.
+
+## 4. Delivered status (2026-12-15)
+
+### 4.1 RBR phase — complete, reviewed
+
+All target rows of §1 are ported/proved (row 86 remains the existing
+`ModularCurve.periodAlongOf_eq_sub`, recorded in `Reserve/ModularCurve/Period/PinRecord.lean`).
+
+New modules under `FLTForHuman/`:
+
+* `ModularForms/EichlerShimura/CoeffCocyclesSL2Z.lean` (535) — row 452.
+* `ModularCurve/Period/PeriodLatticeNegOne.lean` (243) — row 194.
+* `ModularCurve/Period/RealParabolicRank.lean` (32) — row 290 adapter.
+* `ModularCurve/Analytic/RiemannBilinear.lean` (328) — row 596; imports the shared engine.
+* `ModularCurve/Analytic/RiemannBilinearIntegrality.lean` (690) — row 810.
+* `ModularCurve/Analytic/RiemannBilinearPeriodOf.lean` (700) — row 1052.
+* `ModularForms/EichlerShimura/RiemannBilinearPairing.lean` (243) — row 391.
+* `ModularForms/EichlerShimura/RiemannBilinearGammaH.lean` (130) — row 124.
+
+Existing module edited: `ModularCurve/Analytic/PeterssonBoundaryUnfolding.lean` (805). Row 80 is
+now public as `FLT.Gamma0FundamentalSet.integral_gammaFundamentalSet_eq_finsum_integral_fd`;
+`measurableSet_smul_fd`, `measurePreserving_smul`, `setIntegral_smul_fd`, `aedisjoint_tiles`, and
+the shared tiled-boundary engine (`fdC`, `Ubox`, `measurableSet_fdC`, `isOpen_Ubox`,
+`im_gt_of_mem_fdC`, `fdC_subset_Ubox`, `im_pos_of_mem_Ubox`, `sqrt3_div_two_gt`, `ray_mem_Ubox`,
+`decay_weaken`, `V`, `D`, `D_apply`, `norm_D_le`, `continuous_D`, `I_smul_D_sub`,
+`integrableOn_ray`, `intervalIntegrable_arc`, `slashAt_decay`, `deriv_slashAt_decay`,
+`differentiableOn_slashAt`, `hasDerivAt_slashAt`, `continuousOn_slashAt`, `hasDerivAt_V`,
+`continuousOn_V`, `V_bound`) are public; `RiemannBilinear.lean` and
+`RiemannBilinearIntegrality.lean` import it rather than copying the engine. `spec/decl_markers.tsv`
+has 25 `own:` rows for deliberately respelled promoted helpers; the target headlines are exact pin
+statements with no marker. `logs/frictions.md` has `FR-0410`.
+
+### 4.2 First post-RBR dispatch — complete, reviewed
+
+Rows 419, 445, 509, 410, 405, 704, 384, 332, 265, 91 are ported/proved. New modules under
+`FLTForHuman/`:
+
+* `ModularCurve/Period/ResidueAssembly.lean` (688) — rows 419 and 445.
+* `ModularCurve/Analytic/SmoothedFundamental.lean` (435) — `Def_ModularCurve_SmoothedFundamental`
+  fragment (`puCut`, `puCut` lemmas, `ModularCurve.smoothedFundamental`,
+  `smoothedFundamental_nonneg`, `smoothedFundamental_eq_sum`) and row 509.
+* `Analysis/Complex/LocalModelPairing.lean` (424) — row 410.
+* `ModularCurve/Period/MeromorphicOrder.lean` (113) — row 91 (`OrderFiniteProof` engine shared).
+* `ModularCurve/Period/ParabolicCharExpansion.lean` (417) — row 384.
+* `ModularCurve/Period/UnitaryMultiplierConstancy.lean` (283) — row 265.
+* `ModularCurve/Period/SlashOrder.lean` (171) — shared Möbius/order/slash engine for 405/332/704.
+* `ModularCurve/Period/EllipticOrder.lean` (224) — row 405.
+* `ModularCurve/Period/OrbitReps.lean` (211) — row 332.
+* `ModularCurve/Period/DegreeZero.lean` (541) — row 704.
+
+Gate readings at handoff: all ten wired modules `50 ok / 0 mismatch / 0 missing / 0 own / 0 kw`;
+RBR modules also green; `#print axioms` clean on all public declarations; `dedup.py` 0 duplicate
+clusters in both batches; all imports narrow; no `sorry`/`axiom`/`native_decide`, no module
+`maxHeartbeats`, no `Reserve` imports; `logs/frictions.md` has `FR-0411`. No marker entries were
+needed for this batch.
+
+## 5. Remaining cone and dependency order
+
+With §4 landed, `frontier.py --target
+ModularCurve.ComplexPlaceDictionaryOf.isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH
+--frontier names --port-root lean/FLTForHuman` reads **18 rows / 8,527 raw pin lines** including
+the target `133` (17 rows / 8,394 lines before the target). The dependency layers are:
+
+```text
+layer 1 (6 rows, 4,340 lines)
+  1215, 841, 796, 604, 478, 406
+layer 2 (1 row, 239)
+  depends on 1215 and 406
+layer 3 (1 row, 874)
+  depends on 841, 239, 478
+layer 4 (1 row, 606)
+  depends on 796, 478, 874 (and landed 405, 704, 91)
+layer 5 (1 row, 275)
+  depends on 606 (and landed 91, 405, 332, 704)
+layer 6 (1 row, 256)
+  depends on 275 (and delivered PeriodLatticeBoundary)
+layer 7 (1 row, 121)
+  depends on 256, 604 (and landed 391)
+layer 8 (1 row, 242)
+  depends on 121 (and landed 194)
+layer 9 (1 row, 548)
+  depends on 242 and 445 (landed ResidueAssembly; also delivered 814)
+layer 10 (1 row, 281)
+  depends on 548 and 265 (landed UnitaryMultiplierConstancy; landed 124)
+layer 11 (1 row, 495)
+  depends on 281
+layer 12 (1 row, 117)
+  depends on 495 and 445 (landed ResidueAssembly; delivered 814, primitives)
+layer 13 (target, 133)
+  depends on 117 and the delivered 219/GAGA/place rows
+```
+
+Recommended parallel dispatch: **two simultaneous orders** — the W4a/winding order
+(`1215`, `841`, `478`, `406`, then `239` → `874`) and the multiplier-leaves order (`796`, `604`).
+Then one serial order for the tail `606` → `275` → `256` → `121` → `242` → `548` → `281` → `495` →
+`117` → `133`. If only one agent is available, the same order can be done sequentially in that
+order; the only cross-order waits are `606` on `874` (from the W4a/winding order) and the tail's
+uses of `445` and `265` (already landed).
+
+### 5.1 Row-by-row brief
+
+All pin sources are under `P2M/Sol/S_<stem>.lean` with the matching statement wrapper
+`Theorems/Thm_<stem>.lean` in `anthropics/fermats-last-theorem@aa2d8b3`. The pin clone is at
+`/home/haitao/proj/fermats-last-theorem`; raw URLs use
+`https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/P2M/Sol/<file>`.
+
+| row | pin lines | pin source stem | remaining deps | landed reuse and suggested home | scope notes / rough new port lines |
+|---|---:|---|---|---|---|
+| `1215` `ModularCurve.exists_invariant_localModel_dbarLogDeriv_eq_sum_finsum_translate_of_finiteIndex` | 1,215 | `ModularCurve_exists_invariant_localModel_dbarLogDeriv_eq_sum_finsum_translate_of_finiteIndex` | none | `Analysis/Complex/LocalModelPairing.lean` (410), `ModularCurve/Analytic/SmoothedFundamental.lean` (509/defs), `Analysis/Complex/{Dbar,Pompeiu,MeromorphicResidue}.lean`, `ModularForms/Analytic/LevelOneResidue.lean`; suggested home `ModularCurve/Analytic/InvariantLocalModel.lean` | largest remaining row; assemble local models over orbifold representatives and translates; preserve low-cap discipline; ≈800–1,000 |
+| `841` `ModularCurve.integral_dbar_mul_cuspForm_gammaFundamentalSet_eq_sidePairing` | 841 | `ModularCurve_integral_dbar_mul_cuspForm_gammaFundamentalSet_eq_sidePairing` | none | public row 80 in `PeterssonBoundaryUnfolding`, `gammaFundamentalSet_boundary_sidePairing_of_slash_eq_add` (`GammaFundamentalSetBoundary.lean`), public tiled engine (`Φt`, `fdC`, `slashAt`, measure transport); suggested home `ModularCurve/Analytic/SidePairingIntegral.lean` | ∂̄/Stokes identity over the fundamental set reducing to the side pairing; do not duplicate the public engine; ≈500–650 |
+| `796` `ModularCurve.exists_invariant_untwist_of_multiplier_eq_exp_periodOf` | 796 | `ModularCurve_exists_invariant_untwist_of_multiplier_eq_exp_periodOf` | none | `ModularCurve/Period/MeromorphicOrder.lean` (91), delivered `ExistsEquivariantPrimitive.lean` (`exists_hasEquivariantPrimitiveOf`), `periodAlongOf_smul_sub_periodAlongOf_eq_periodOf`; suggested home `ModularCurve/Period/UntwistInvariant.lean` | construct the invariant untwisted function `Φ` and its local/order properties; ≈450–550 |
+| `604` `ModularCurve.exists_cuspForm_multiplier_eq_exp_periodOf_of_norm_eq_one` | 604 | `ModularCurve_exists_cuspForm_multiplier_eq_exp_periodOf_of_norm_eq_one` | none | `ModularCurve/Period/ParabolicCharExpansion.lean` (384), `RealParabolicRank.lean` (290), RBR `RiemannBilinearPairing.lean` (391), delivered `PeterssonPeriodPairing.lean`, `PeriodRealStructureOf` in `PeriodLatticeBasis.lean`, `ParabolicHoms*.lean`; suggested home `ModularCurve/Period/CuspFormMultiplier.lean` | the pin file carries a large duplicated preamble; unique main is the cusp-form realization via `ParabolicCharExpansion` + `exists_cuspForm_re_period_eq`; ≈80–150 |
+| `478` `FLT.Gamma0FundamentalSet.tendsto_integral_mul_smoothedFundamental` | 478 | `FLT_Gamma0FundamentalSet_tendsto_integral_mul_smoothedFundamental` | none | public row 80, `SmoothedFundamental.lean` (509/defs), `AutomorphicForm/UpperHalfPlane/Gamma0FundamentalSet.lean`, `ModularFundamentalDomain.lean`; suggested home `ModularCurve/Analytic/SmoothedFundamentalIntegral.lean` | approximate identity limit of the smoothed integral; reuse the partition-of-unity API; ≈250–350 |
+| `406` `ModularCurve.tendsto_integral_mul_smoothedFundamental_mul_finsum_translate` | 406 | `ModularCurve_tendsto_integral_mul_smoothedFundamental_mul_finsum_translate` | none | `SmoothedFundamental.lean` (defs/509), delivered `Gamma0FundamentalSet`; suggested home same `SmoothedFundamentalIntegral.lean` or `ModularCurve/Analytic/SmoothedIntegralTransport.lean` | integral against the translate sum; ≈200–300 |
+| `239` `ModularCurve.exists_invariant_localModel_tendsto_integral_dbarLogDeriv_smoothedFundamental_periodAlongOf` | 239 | `ModularCurve_exists_invariant_localModel_tendsto_integral_dbarLogDeriv_smoothedFundamental_periodAlongOf` | `1215`, `406` | landed `509`, `410`, `86`; suggested home `ModularCurve/Analytic/WindingPairing.lean` | combine the invariant local model with the smoothed integral limit; ≈180–250 |
+| `874` `ModularCurve.exists_mem_periodLatticeOf_tendsto_windingPairing_smoothedFundamental` | 874 | `ModularCurve_exists_mem_periodLatticeOf_tendsto_windingPairing_smoothedFundamental` | `841`, `239`, `478` | landed `509`, `810` (`RiemannBilinearIntegrality.lean`), `86`; suggested home `ModularCurve/Analytic/WindingPairing.lean` | the winding-pairing/period-lattice membership theorem; ≈550–700 |
+| `606` `ModularCurve.exists_mem_periodLatticeOf_sum_periodAlongOf_add_petersson_eq_of_multiplier_eq_exp` | 606 | `ModularCurve_exists_mem_periodLatticeOf_sum_periodAlongOf_add_petersson_eq_of_multiplier_eq_exp` | `796`, `478`, `874` | landed `91`, `405`, `704`, `SmoothedFundamental`, `Analysis/Complex/{Pompeiu,MeromorphicResidue}.lean`, `ExistsEquivariantPrimitive.lean`; suggested home `ModularCurve/Period/MultiplierPeriod.lean` | the smoothed period-plus-Petersson membership; depends on the W4a/winding output; ≈350–500 |
+| `275` `ModularCurve.exists_chain_periodAlongOf_add_petersson_eq_zero_of_multiplier_eq_exp` | 275 | `ModularCurve_exists_chain_periodAlongOf_add_petersson_eq_zero_of_multiplier_eq_exp` | `606` | landed `91`, `405`, `332`, `704`, `DegreeZero.lean`, `OrbitReps.lean`; suggested home `ModularCurve/Period/ChainPeriod.lean` | orbit-representative chain of period sums; ≈200–300 |
+| `256` `ModularCurve.periodAlongOf_add_petersson_mem_periodLatticeOf_of_multiplier_eq_exp` | 256 | `ModularCurve_periodAlongOf_add_petersson_mem_periodLatticeOf_of_multiplier_eq_exp` | `275` | delivered `ModularCurve/Period/PeriodLatticeBoundary.lean` (`sum_periodAlongOf_mem_periodLatticeOf_of_boundary_eq_zero`); suggested home `ModularCurve/Period/PeriodPeterssonLattice.lean` | boundary decomposition into period sums; ≈150–220 |
+| `121` `ModularCurve.multiplier_eq_exp_of_periodAlongOf_add_petersson_mem_periodLatticeOf` | 121 | `ModularCurve_multiplier_eq_exp_of_periodAlongOf_add_petersson_mem_periodLatticeOf` | `256`, `604` | landed RBR `391` (`RiemannBilinearPairing.lean`), `PeterssonPeriodPairing.lean`; suggested home `ModularCurve/Period/MultiplierExpPeriod.lean` | identify the multiplier from the period+Petersson identity; ≈80–120 |
+| `242` `ModularCurve.ComplexPlaceDictionaryOf.multiplier_eq_exp_of_abelJacobi_add_petersson_eq_zero_gammaH` | 242 | `ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_exp_of_abelJacobi_add_petersson_eq_zero_gammaH` | `121` | landed RBR `194` (`PeriodLatticeNegOne.lean`); suggested home `ModularCurve/Period/MultiplierGammaH.lean` | gammaH bundle/adapter over the general multiplier row; ≈150–220 |
+| `548` `ModularCurve.ComplexPlaceDictionaryOf.exists_norm_multiplier_eq_one_and_abelJacobi_add_petersson_mem_periodLatticeOf_gammaH` | 548 | `ModularCurve_ComplexPlaceDictionaryOf_exists_norm_multiplier_eq_one_and_abelJacobi_add_petersson_mem_periodLatticeOf_gammaH` | `242` | landed 445 (`ResidueAssembly.lean`), `MeromorphicSmulEq.lean` (814), `PeterssonPeriodPairing.lean`, `PeriodRealStructureOf`; suggested home `ModularCurve/Period/NormMultiplierPetersson.lean` | unitary twist/reference function and Petersson condition; pin preamble is largely delivered; ≈200–300 |
+| `281` `ModularCurve.ComplexPlaceDictionaryOf.multiplier_eq_one_of_norm_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH` | 281 | `ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_one_of_norm_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH` | `548` | landed `265` (`UnitaryMultiplierConstancy.lean`), RBR `124` (`RiemannBilinearGammaH.lean`); suggested home `ModularCurve/Period/MultiplierCriterion.lean` | the converse-Abel multiplier criterion; unique `UnitaryReciprocityH` engine; ≈180–250 |
+| `495` `ModularCurve.ComplexPlaceDictionaryOf.exists_cuspForm_mul_exp_periodOf_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH` | 495 | `ModularCurve_ComplexPlaceDictionaryOf_exists_cuspForm_mul_exp_periodOf_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH` | `281` | landed `219`, `UnitaryMultiplierConstancy`, `ParabolicCharExpansion`; suggested home `ModularCurve/Period/CuspFormKillsMultiplier.lean` | kill the multiplier by a cusp form; duplicated preamble can import the delivered rows; ≈150–220 |
+| `117` `ModularCurve.ComplexPlaceDictionaryOf.exists_meromorphic_meromorphicOrderAt_eq_of_abelJacobi_mem_periodLatticeOf_gammaH` | 117 | `ModularCurve_ComplexPlaceDictionaryOf_exists_meromorphic_meromorphicOrderAt_eq_of_abelJacobi_mem_periodLatticeOf_gammaH` | `495` | landed `445`, `814` (`MeromorphicSmulEq.lean`), `ExistsEquivariantPrimitive.lean`; suggested home `ModularCurve/Period/AbelSufficiency.lean` | multiply by `exp (primitive of f)` as in the pin; ≈50–80 |
+| `133` `ModularCurve.ComplexPlaceDictionaryOf.isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH` | 133 | `ModularCurve_ComplexPlaceDictionaryOf_isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH` | `117` | landed `219` (`OrdZeroOfRealize.lean` plus premises), `exists_realizeOf_eventuallyEq_of_meromorphic_gammaH` (GAGA), `meromorphicOrderAt_realizeOf`, `exists_pt_eq_of_mem`, `jqModC_mem_intFormRatiosC`; suggested home `ModularCurve/Period/CriterionC1XH.lean` | final assembly; after it lands, replace the `sorry` in `Reserve/AbelJacobi/ModularUniformization.lean` with a one-line citation to the tree theorem (Reserve may import the tree; the tree must never import Reserve); optionally discharge `hC1` in `ModularCurve/Period/AbelJacobiMap.lean` if wanted; ≈50–80 |
+
+The new-port line figures above are working estimates, not caps; use `port_advise.py --nodes …`
+and `twin_scan.py` against the current tree for each row before writing. In particular, the rows
+from `604` through `133` carry large duplicated pin preambles that are already in the tree under
+`PeriodRealStructureOf` / `PeterssonPeriodPairing` / `ExistsEquivariantPrimitive` /
+`MeromorphicSmulEq` / `SmoothedFundamental`; do not copy them.
+
+## 6. Dispatch instructions for the new session
+
+### 6.1 Ordering and parallel split
+
+* **Wave A (can start immediately; two parallel agents on disjoint modules):**
+  1. **W4a/winding order:** `1215`, `841`, `478`, `406`, then `239` → `874`. The first four are
+     independent; `239` waits on `1215`/`406`; `874` waits on `841`/`239`/`478`. Suggested new
+     homes: `ModularCurve/Analytic/InvariantLocalModel.lean`,
+     `SidePairingIntegral.lean`, `SmoothedFundamentalIntegral.lean`, `WindingPairing.lean`.
+     `841` and `478` must import the public row 80 and the promoted tiled engine from
+     `PeterssonBoundaryUnfolding.lean`; `874` imports `RiemannBilinearIntegrality.lean` for row 810
+     and `SmoothedFundamental.lean` for 509.
+  2. **Multiplier-leaves order:** `796`, `604`. `796` imports `MeromorphicOrder.lean` (91); `604`
+     imports `ParabolicCharExpansion.lean` (384), `RealParabolicRank.lean` (290),
+     `RiemannBilinearPairing.lean` (391) and the delivered pairing/parabolic-hom rows. These two
+     have no dependency on Wave A; after they land, this agent should stop and report (it must not
+     start `606`, which waits for `874`).
+* **Wave B (after Wave A's `874` and the multiplier-leaves order (`796`, `604`) are landed): one serial tail order:**
+  `606` → `275` → `256` → `121` → `242` → `548` → `281` → `495` → `117` → `133`. Suggested new
+  homes: `ModularCurve/Period/{MultiplierPeriod,ChainPeriod,PeriodPeterssonLattice,MultiplierExpPeriod,MultiplierGammaH,NormMultiplierPetersson,MultiplierCriterion,CuspFormKillsMultiplier,AbelSufficiency,CriterionC1XH}.lean`
+  (subject names may move to `ModularCurve/Analytic/` where the row is analytic). `548` uses the
+  landed `ResidueAssembly.lean` (445); `281` uses `UnitaryMultiplierConstancy.lean` (265) and
+  `RiemannBilinearGammaH.lean` (124); final `133` uses `117` plus the delivered 219/GAGA/place rows.
+* **Closing step:** the tree `133` lands in its new tree module, then edit
+  `Reserve/AbelJacobi/ModularUniformization.lean` only to replace the `sorry` with a one-line
+  citation to the tree theorem (check it still compiles; Reserve may import `FLTForHuman`, never the
+  reverse). Do not change the tree's `AbelJacobiMap.lean` unless the `hC1` hypothesis is to be
+  discharged there too; either is acceptable, the required deliverable is the tree `133` plus the
+  Reserve file `sorry`-free.
+
+### 6.2 Agent authorization and collaboration rules
+
+* The new session is the manager. Agents dispatched from this order are porting proof bodies; they
+  **must not spawn further subagents**. If a row needs manager-side work (promoting an existing
+  `private` block to remove duplication, adding a missing definition fragment, or a small hub
+  edit), the agent may do it itself for its own scope after consulting
+  `lean/topics/instructions.md` — but it must not edit a file being edited by another concurrent
+  agent; report a blocker instead. Keep one home per statement; do not duplicate the promoted
+  engine or the smoothed/local-model machinery.
+* **Build discipline is absolute** (see the §1.2 gates and `lean/porting-playbook.md` §3.5):
+  * Edit loop: `timeout 110 flock /tmp/flt.lock lake env lean -DautoImplicit=false -DmaxHeartbeats=200000 <file>`.
+  * Never measure a build-time blow-up: no heartbeat ladders, cap bisection, timing tables. A
+    declaration exceeding the 200000 cap is an instance-inference defect to diagnose with
+    `set_option trace.Meta.synthInstance true` / `diagnostics true` and fix/restructure. Never add
+    `set_option maxHeartbeats`; never raise the cap.
+  * No whole-tree `lake build`; one module per command if a module build is needed; log under the
+    git-ignored scratch/log area (`lean/tmp/wo-rest/`). All commands finish well under two minutes.
+  * If two agents are active, both must wrap `lake`/`lean` invocations in `flock /tmp/flt.lock` so
+    builds serialize and do not damage the tree.
+* **Imports:** use only narrow, specific mathlib imports; never `import Mathlib` in a library
+  module. New modules must not import `Reserve`.
+* **Statement checking:** new pin-wired modules declare `spec-pin:` lines to their `S_` and
+  `Theorems/Thm_` sources. `spec/decl_markers.tsv` entries are **only** for genuinely changed
+  signatures/spellings — `private` → public promotions need no marker (the checker matches public
+  statements against the wire). Run `python3 spec/check_port.py <module>` on every touched/new wired
+  module and report `ok / mismatch / missing / own`; fix warnings; `#print axioms` on every public
+  headline must be `[propext, Classical.choice, Quot.sound]`; `dedup.py` on the touched modules
+  should read 0 clusters (or name each survivor); append a tagged friction entry to
+  `lean/logs/frictions.md` only for reusable issues.
+* **No `sorry`, `axiom`, `native_decide`, or module `maxHeartbeats`.** Public API stays public;
+  helpers may be `private`. Do not commit/push.
+
+### 6.3 Final gates for the new session
+
+1. Each new/touched module silent at `-DmaxHeartbeats=200000` with no warnings; targeted
+   olean builds one module per command where needed.
+2. `spec/check_port.py` green on all new/touched wired modules (0 mismatch / 0 missing; `own` only
+   documented deliberate respellings).
+3. `#print axioms` clean on every public headline in the new modules and on the final `133`.
+4. `dedup.py` over the new modules reads 0 new duplicate clusters; no copied tiled-boundary,
+   smoothed-fundamental, local-model, or multiplier engine.
+5. No broad `import Mathlib`, no `Reserve` import from tree code, no tree-wide `lake build`.
+6. `Reserve/AbelJacobi/ModularUniformization.lean` has no `sorry` in the `(C₁)` statement and its
+   `#print axioms` is clean (or the statement cites the tree theorem whose axioms are clean).
+7. Report per row: ported / blocked / home; checker, axioms, dedup readings; any promotions or hub
+   edits; friction entries.

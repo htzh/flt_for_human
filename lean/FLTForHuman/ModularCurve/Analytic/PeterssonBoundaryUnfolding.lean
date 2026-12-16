@@ -17,7 +17,7 @@
   * the cusp-form analytics — exponential decay of `slashAt g σ` and of its derivative, from
     `CuspFormClass.exp_decay_atImInfty'`, `CuspFormClass.exists_bound` and Cauchy's estimate
     `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`;
-  * the primitive transport `prim U σ` and its chain rule, from `UpperHalfPlane.ResidueTrace`'s
+  * the primitive transport `V U σ` and its chain rule, from `UpperHalfPlane.ResidueTrace`'s
     `mob`, `hasDerivAt_mob`, `ofComplex_mob`, `im_mob_pos` and `UpperHalfPlane.mdifferentiable_iff`;
   * the area identity `tile_identity`, a five-line instantiation of
     `Complex.integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt` (the landed Green's
@@ -38,6 +38,8 @@
   <https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_ModularCurve_integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeIntegral.lean>
   spec-pin: Theorems/Thm_ModularCurve_integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeIntegral.lean
   spec-pin: P2M/Sol/S_ModularCurve_integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeIntegral.lean
+  spec-pin: Theorems/Thm_FLT_Gamma0FundamentalSet_integral_gammaFundamentalSet_eq_finsum_integral_fd.lean
+  spec-pin: P2M/Sol/S_FLT_Gamma0FundamentalSet_integral_gammaFundamentalSet_eq_finsum_integral_fd.lean
 -/
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
 import FLTForHuman.ModularForms.Analytic.GammaFundamentalSetBoundary
@@ -69,21 +71,21 @@ private instance isArith (σ : SL(2, ℤ)) :
   exact h
 
 /-- The modular fundamental domain as a region of `ℂ`, in the shape the Green identity uses. -/
-private def fdC : Set ℂ := {z : ℂ | |z.re| ≤ 1 / 2 ∧ 1 ≤ ‖z‖ ∧ 0 < z.im}
+def fdC : Set ℂ := {z : ℂ | |z.re| ≤ 1 / 2 ∧ 1 ≤ ‖z‖ ∧ 0 < z.im}
 
 /-- The open box above the unit circle in which the boundary data is bounded. -/
-private def boxC : Set ℂ := {z : ℂ | 1 / 2 < z.im ∧ |z.re| < 1}
+def Ubox : Set ℂ := {z : ℂ | 1 / 2 < z.im ∧ |z.re| < 1}
 
-private lemma measurableSet_fdC : MeasurableSet fdC :=
+lemma measurableSet_fdC : MeasurableSet fdC :=
   (measurableSet_le (continuous_abs.comp Complex.continuous_re).measurable measurable_const).inter
     ((measurableSet_le measurable_const continuous_norm.measurable).inter
       (measurableSet_lt measurable_const Complex.continuous_im.measurable))
 
-private lemma isOpen_boxC : IsOpen boxC :=
+lemma isOpen_Ubox : IsOpen Ubox :=
   (isOpen_lt continuous_const Complex.continuous_im).inter
     (isOpen_lt (continuous_abs.comp Complex.continuous_re) continuous_const)
 
-private lemma im_gt_of_mem_fdC {z : ℂ} (hz : z ∈ fdC) : 1 / 2 < z.im := by
+lemma im_gt_of_mem_fdC {z : ℂ} (hz : z ∈ fdC) : 1 / 2 < z.im := by
   obtain ⟨hre, hn, _⟩ := hz
   have h1 : 1 ≤ z.re * z.re + z.im * z.im := by
     have h := Complex.normSq_eq_norm_sq z
@@ -94,20 +96,20 @@ private lemma im_gt_of_mem_fdC {z : ℂ} (hz : z ∈ fdC) : 1 / 2 < z.im := by
     nlinarith
   nlinarith
 
-private lemma fdC_subset_boxC : fdC ⊆ boxC :=
+lemma fdC_subset_Ubox : fdC ⊆ Ubox :=
   fun _ hz => ⟨im_gt_of_mem_fdC hz, by have := hz.1; beta_reduce at this ⊢; linarith⟩
 
-private lemma im_pos_of_mem_boxC {z : ℂ} (hz : z ∈ boxC) : 0 < z.im := by
+lemma im_pos_of_mem_Ubox {z : ℂ} (hz : z ∈ Ubox) : 0 < z.im := by
   have := hz.1; linarith
 
-private lemma sqrt3_div_two_gt : (1 : ℝ) / 2 < Real.sqrt 3 / 2 := by
+lemma sqrt3_div_two_gt : (1 : ℝ) / 2 < Real.sqrt 3 / 2 := by
   have h : (1 : ℝ) < Real.sqrt 3 := by
     rw [show (1 : ℝ) = Real.sqrt 1 by simp]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   linarith
 
-private lemma ray_mem_boxC {y : ℝ} (hy : y ∈ Set.Ioi (Real.sqrt 3 / 2)) :
-    (-(1 / 2) + y * Complex.I : ℂ) ∈ boxC := by
+lemma ray_mem_Ubox {y : ℝ} (hy : y ∈ Set.Ioi (Real.sqrt 3 / 2)) :
+    (-(1 / 2) + y * Complex.I : ℂ) ∈ Ubox := by
   refine ⟨?_, ?_⟩
   · show 1 / 2 < (-(1 / 2) + y * Complex.I : ℂ).im
     simpa using sqrt3_div_two_gt.trans hy
@@ -160,7 +162,7 @@ private lemma tr_decay (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {a : ℝ} (ha : 0 <
                 gcongr; exact Real.one_le_exp hge
       _ ≤ _ := by gcongr; exact le_max_right _ _
 
-private lemma slashAt_decay (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {a : ℝ} (ha : 0 < a) :
+lemma slashAt_decay (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {a : ℝ} (ha : 0 < a) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ z : ℂ, a ≤ z.im →
       ‖slashAt f σ z‖ ≤ C * Real.exp (-c * z.im) := by
   obtain ⟨c, hc, C, hC0, hC⟩ := tr_decay f σ ha
@@ -174,23 +176,23 @@ private lemma slashAt_decay (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {a : ℝ} (ha 
   rwa [slashAt_eq_translate, Function.comp_apply]
 
 omit [Γ.FiniteIndex] in
-private lemma differentiableOn_slashAt (f : CuspForm Γ 2) (σ : SL(2, ℤ)) :
+lemma differentiableOn_slashAt (f : CuspForm Γ 2) (σ : SL(2, ℤ)) :
     DifferentiableOn ℂ (slashAt f σ) {z : ℂ | 0 < z.im} := by
   rw [slashAt_eq_translate]
   exact UpperHalfPlane.mdifferentiable_iff.mp (CuspFormClass.holo _)
 
 omit [Γ.FiniteIndex] in
-private lemma hasDerivAt_slashAt (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {z : ℂ} (hz : 0 < z.im) :
+lemma hasDerivAt_slashAt (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt (slashAt f σ) (deriv (slashAt f σ) z) z :=
   ((differentiableOn_slashAt f σ).differentiableAt
     (isOpen_upperHalfPlaneSet.mem_nhds hz)).hasDerivAt
 
 omit [Γ.FiniteIndex] in
-private lemma continuousOn_slashAt (f : CuspForm Γ 2) (σ : SL(2, ℤ)) :
+lemma continuousOn_slashAt (f : CuspForm Γ 2) (σ : SL(2, ℤ)) :
     ContinuousOn (slashAt f σ) {z : ℂ | 0 < z.im} :=
   (differentiableOn_slashAt f σ).continuousOn
 
-private lemma decay_weaken {φ : ℂ → ℂ} {a c δ C : ℝ} (hC : 0 ≤ C) (hδ : δ ≤ c) (ha : 0 ≤ a)
+lemma decay_weaken {φ : ℂ → ℂ} {a c δ C : ℝ} (hC : 0 ≤ C) (hδ : δ ≤ c) (ha : 0 ≤ a)
     (h : ∀ z : ℂ, a ≤ z.im → ‖φ z‖ ≤ C * Real.exp (-c * z.im)) :
     ∀ z : ℂ, a ≤ z.im → ‖φ z‖ ≤ C * Real.exp (-δ * z.im) := by
   intro z hz
@@ -198,7 +200,7 @@ private lemma decay_weaken {φ : ℂ → ℂ} {a c δ C : ℝ} (hC : 0 ≤ C) (h
   gcongr
   nlinarith [ha.trans hz]
 
-private lemma deriv_slashAt_decay (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {a : ℝ} (ha : 0 < a) :
+lemma deriv_slashAt_decay (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {a : ℝ} (ha : 0 < a) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ z : ℂ, a ≤ z.im →
       ‖deriv (slashAt f σ) z‖ ≤ C * Real.exp (-c * z.im) := by
   have ha2 : 0 < a / 2 := by linarith
@@ -231,7 +233,7 @@ private lemma deriv_slashAt_decay (f : CuspForm Γ 2) (σ : SL(2, ℤ)) {a : ℝ
   ring
 
 /-- The primitive `U` transported by `σ`. -/
-private def prim (U : ℍ → ℂ) (σ : SL(2, ℤ)) (z : ℂ) : ℂ := U (σ • ofComplex z)
+def V (U : ℍ → ℂ) (σ : SL(2, ℤ)) (z : ℂ) : ℂ := U (σ • ofComplex z)
 
 private lemma coe_smul_ofComplex (σ : SL(2, ℤ)) {z : ℂ} (hz : 0 < z.im) :
     ((σ • ofComplex z : ℍ) : ℂ) = CuspFormResidue.mob σ z := by
@@ -240,16 +242,16 @@ private lemma coe_smul_ofComplex (σ : SL(2, ℤ)) {z : ℂ} (hz : 0 < z.im) :
     UpperHalfPlane.ofComplex_apply_of_im_pos (UpperHalfPlane.ResidueTrace.im_mob_pos σ hz)]
 
 private lemma prim_eventuallyEq (U : ℍ → ℂ) (σ : SL(2, ℤ)) {z : ℂ} (hz : 0 < z.im) :
-    prim U σ =ᶠ[𝓝 z] (U ∘ ofComplex) ∘ CuspFormResidue.mob σ := by
+    V U σ =ᶠ[𝓝 z] (U ∘ ofComplex) ∘ CuspFormResidue.mob σ := by
   filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds hz] with w hw
   show U (σ • ofComplex w) = (U ∘ ofComplex) (CuspFormResidue.mob σ w)
   rw [Function.comp_apply]
   have hw' : (ofComplex w : ℍ) = ⟨w, hw⟩ := UpperHalfPlane.ofComplex_apply_of_im_pos hw
   rw [hw', ← UpperHalfPlane.ResidueTrace.ofComplex_mob σ hw]
 
-private lemma hasDerivAt_prim (k : ℍ → ℂ) {U : ℍ → ℂ}
+lemma hasDerivAt_V (k : ℍ → ℂ) {U : ℍ → ℂ}
     (hU : ∀ τ : ℍ, HasDerivAt (U ∘ ofComplex) (k τ) ↑τ) (σ : SL(2, ℤ)) {z : ℂ} (hz : 0 < z.im) :
-    HasDerivAt (prim U σ) (slashAt k σ z) z := by
+    HasDerivAt (V U σ) (slashAt k σ z) z := by
   have h1 : HasDerivAt (U ∘ ofComplex) (k (σ • ofComplex z)) (CuspFormResidue.mob σ z) := by
     have := hU (σ • ofComplex z)
     rwa [coe_smul_ofComplex σ hz] at this
@@ -260,15 +262,15 @@ private lemma hasDerivAt_prim (k : ℍ → ℂ) {U : ℍ → ℂ}
     rw [UpperHalfPlane.ofComplex_apply_of_im_pos hz]
   rw [slashAt, ModularForm.SL_slash_apply, hzc, zpow_neg, zpow_ofNat]
 
-private lemma continuousOn_prim (k : ℍ → ℂ) {U : ℍ → ℂ}
+lemma continuousOn_V (k : ℍ → ℂ) {U : ℍ → ℂ}
     (hU : ∀ τ : ℍ, HasDerivAt (U ∘ ofComplex) (k τ) ↑τ) (σ : SL(2, ℤ)) :
-    ContinuousOn (prim U σ) {z : ℂ | 0 < z.im} :=
-  fun _ hz => (hasDerivAt_prim k hU σ hz).continuousAt.continuousWithinAt
+    ContinuousOn (V U σ) {z : ℂ | 0 < z.im} :=
+  fun _ hz => (hasDerivAt_V k hU σ hz).continuousAt.continuousWithinAt
 
-private lemma prim_bound (k : ℍ → ℂ) {U : ℍ → ℂ}
+lemma V_bound (k : ℍ → ℂ) {U : ℍ → ℂ}
     (hU : ∀ τ : ℍ, HasDerivAt (U ∘ ofComplex) (k τ) ↑τ) (σ : SL(2, ℤ))
     (hL : ∃ L : ℂ, Tendsto (fun w : ℍ => U (σ • w)) atImInfty (𝓝 L)) :
-    ∃ C, ∀ z : ℂ, 1 / 2 ≤ z.im → |z.re| ≤ 1 → ‖prim U σ z‖ ≤ C := by
+    ∃ C, ∀ z : ℂ, 1 / 2 ≤ z.im → |z.re| ≤ 1 → ‖V U σ z‖ ≤ C := by
   obtain ⟨L, hL⟩ := hL
   have hev : ∀ᶠ w : ℍ in atImInfty, ‖U (σ • w)‖ ≤ ‖L‖ + 1 := by
     have := hL.norm.eventually (gt_mem_nhds (lt_add_one ‖L‖))
@@ -284,7 +286,7 @@ private lemma prim_bound (k : ℍ → ℂ) {U : ℍ → ℂ}
     have := (Complex.mem_reProdIm.mp hz).2.1
     show 0 < z.im
     linarith
-  obtain ⟨C₁, hC₁⟩ := hK.exists_bound_of_continuousOn ((continuousOn_prim k hU σ).mono hsub)
+  obtain ⟨C₁, hC₁⟩ := hK.exists_bound_of_continuousOn ((continuousOn_V k hU σ).mono hsub)
   refine ⟨max C₁ (‖L‖ + 1), fun z hz hre => ?_⟩
   have hz0 : 0 < z.im := by linarith
   rcases le_or_gt z.im M with h | h
@@ -303,23 +305,23 @@ section Deriv
 variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
 
 /-- The `ℝ`-linear map `v ↦ a * v + b * conj v`. -/
-private def D (a b : ℂ) : ℂ →L[ℝ] ℂ :=
+def D (a b : ℂ) : ℂ →L[ℝ] ℂ :=
   a • ContinuousLinearMap.id ℝ ℂ + b • (Complex.conjCLE : ℂ →L[ℝ] ℂ)
 
-private lemma D_apply (a b v : ℂ) : D a b v = a * v + b * conj v := by
+lemma D_apply (a b v : ℂ) : D a b v = a * v + b * conj v := by
   simp [D]
 
-private lemma norm_D_le (a b : ℂ) : ‖D a b‖ ≤ ‖a‖ + ‖b‖ := by
+lemma norm_D_le (a b : ℂ) : ‖D a b‖ ≤ ‖a‖ + ‖b‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
   rw [D_apply, add_mul]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
   · rw [norm_mul]
   · rw [norm_mul, Complex.norm_conj]
 
-private lemma continuous_D : Continuous fun p : ℂ × ℂ => D p.1 p.2 :=
+lemma continuous_D : Continuous fun p : ℂ × ℂ => D p.1 p.2 :=
   (continuous_fst.smul continuous_const).add (continuous_snd.smul continuous_const)
 
-private lemma I_smul_D_sub (a b : ℂ) : Complex.I • D a b 1 - D a b Complex.I = 2 * Complex.I * b := by
+lemma I_smul_D_sub (a b : ℂ) : Complex.I • D a b 1 - D a b Complex.I = 2 * Complex.I * b := by
   simp only [D_apply, smul_eq_mul, map_one, Complex.conj_I]
   ring
 
@@ -337,18 +339,18 @@ private lemma hasFDerivAt_conj_mul {V G : ℂ → ℂ} {z K G' : ℂ} (hV : HasD
 
 /-- The integrand of the Petersson area integral: the primitive's conjugate against the slash of
 the cusp form. -/
-private def Φt (U g : ℍ → ℂ) (σ : SL(2, ℤ)) (z : ℂ) : ℂ := conj (prim U σ z) * slashAt g σ z
+private def Φt (U g : ℍ → ℂ) (σ : SL(2, ℤ)) (z : ℂ) : ℂ := conj (V U σ z) * slashAt g σ z
 
 /-- Its real derivative. -/
 private def Φt' (U k g : ℍ → ℂ) (σ : SL(2, ℤ)) (z : ℂ) : ℂ →L[ℝ] ℂ :=
-  D (conj (prim U σ z) * deriv (slashAt g σ) z) (slashAt g σ z * conj (slashAt k σ z))
+  D (conj (V U σ z) * deriv (slashAt g σ) z) (slashAt g σ z * conj (slashAt k σ z))
 
 omit [Γ.FiniteIndex] in
 private lemma hasFDerivAt_Φt {U k : ℍ → ℂ}
     (hU : ∀ τ : ℍ, HasDerivAt (U ∘ ofComplex) (k τ) ↑τ) (g : CuspForm Γ 2) (σ : SL(2, ℤ))
     {z : ℂ} (hz : 0 < z.im) :
     HasFDerivAt (Φt U g σ) (Φt' U k g σ z) z :=
-  hasFDerivAt_conj_mul (hasDerivAt_prim k hU σ hz) (hasDerivAt_slashAt g σ hz)
+  hasFDerivAt_conj_mul (hasDerivAt_V k hU σ hz) (hasDerivAt_slashAt g σ hz)
 
 omit [Γ.FiniteIndex] in
 private lemma continuousOn_deriv_slashAt (g : CuspForm Γ 2) (σ : SL(2, ℤ)) :
@@ -359,37 +361,37 @@ omit [Γ.FiniteIndex] in
 private lemma continuousOn_Φt {U k : ℍ → ℂ}
     (hU : ∀ τ : ℍ, HasDerivAt (U ∘ ofComplex) (k τ) ↑τ) (g : CuspForm Γ 2) (σ : SL(2, ℤ)) :
     ContinuousOn (Φt U g σ) {z : ℂ | 0 < z.im} :=
-  (Complex.continuous_conj.comp_continuousOn' (continuousOn_prim k hU σ)).mul
+  (Complex.continuous_conj.comp_continuousOn' (continuousOn_V k hU σ)).mul
     (continuousOn_slashAt g σ)
 
 omit [Γ.FiniteIndex] in
 private lemma continuousOn_Φt' (k g : CuspForm Γ 2) {U : ℍ → ℂ}
     (hU : ∀ τ : ℍ, HasDerivAt (U ∘ ofComplex) (k τ) ↑τ) (σ : SL(2, ℤ)) :
     ContinuousOn (Φt' U k g σ) {z : ℂ | 0 < z.im} := by
-  have h1 : ContinuousOn (fun z => conj (prim U σ z)) {z : ℂ | 0 < z.im} :=
-    Complex.continuous_conj.comp_continuousOn' (continuousOn_prim k hU σ)
+  have h1 : ContinuousOn (fun z => conj (V U σ z)) {z : ℂ | 0 < z.im} :=
+    Complex.continuous_conj.comp_continuousOn' (continuousOn_V k hU σ)
   have h2 : ContinuousOn (fun z => conj (slashAt k σ z)) {z : ℂ | 0 < z.im} :=
     Complex.continuous_conj.comp_continuousOn' (continuousOn_slashAt k σ)
-  have ha : ContinuousOn (fun z => conj (prim U σ z) * deriv (slashAt g σ) z) {z : ℂ | 0 < z.im} :=
+  have ha : ContinuousOn (fun z => conj (V U σ z) * deriv (slashAt g σ) z) {z : ℂ | 0 < z.im} :=
     h1.mul (continuousOn_deriv_slashAt g σ)
   have hb : ContinuousOn (fun z => slashAt g σ z * conj (slashAt k σ z)) {z : ℂ | 0 < z.im} :=
     (continuousOn_slashAt g σ).mul h2
   have hp := ha.prodMk hb
   have e : Φt' U k g σ = (fun p : ℂ × ℂ => D p.1 p.2) ∘ fun z =>
-      (conj (prim U σ z) * deriv (slashAt g σ) z, slashAt g σ z * conj (slashAt k σ z)) := rfl
+      (conj (V U σ z) * deriv (slashAt g σ) z, slashAt g σ z * conj (slashAt k σ z)) := rfl
   rw [e]
   exact continuous_D.comp_continuousOn hp
 
 private lemma Φt_bounds (k g : CuspForm Γ 2) {U : ℍ → ℂ}
     (hU : HasEquivariantPrimitiveOf Γ k U) (σ : SL(2, ℤ)) :
     ∃ δ > 0,
-      (∃ C : ℝ, ∀ z ∈ boxC, ‖Φt U g σ z‖ ≤ C * Real.exp (-δ * z.im)) ∧
-      (∃ C : ℝ, ∀ z ∈ boxC, ‖Φt' U k g σ z‖ ≤ C * Real.exp (-δ * z.im)) := by
+      (∃ C : ℝ, ∀ z ∈ Ubox, ‖Φt U g σ z‖ ≤ C * Real.exp (-δ * z.im)) ∧
+      (∃ C : ℝ, ∀ z ∈ Ubox, ‖Φt' U k g σ z‖ ≤ C * Real.exp (-δ * z.im)) := by
   have h2 : (0 : ℝ) < 1 / 2 := by norm_num
   obtain ⟨c₁, hc₁, C₁, hC₁0, hC₁⟩ := slashAt_decay g σ h2
   obtain ⟨c₂, hc₂, C₂, hC₂0, hC₂⟩ := deriv_slashAt_decay g σ h2
   obtain ⟨c₃, hc₃, C₃, hC₃0, hC₃⟩ := slashAt_decay k σ h2
-  obtain ⟨CV, hCV⟩ := prim_bound k hU.1 σ (hU.2.2.2 σ)
+  obtain ⟨CV, hCV⟩ := V_bound k hU.1 σ (hU.2.2.2 σ)
   set δ := min c₁ (min c₂ c₃) with hδ
   have hδ₁ : δ ≤ c₁ := min_le_left _ _
   have hδ₂ : δ ≤ c₂ := (min_le_right _ _).trans (min_le_left _ _)
@@ -429,28 +431,28 @@ private lemma tile_identity (k g : CuspForm Γ 2) {U : ℍ → ℂ}
           Φt U g σ (Complex.exp (θ * Complex.I)) * (Complex.I * Complex.exp (θ * Complex.I)) := by
   obtain ⟨δ, hδ, hΦ, hΦ'⟩ := Φt_bounds k g hU σ
   have hE := Complex.integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt (Φt U g σ)
-    (Φt' U k g σ) boxC δ hδ isOpen_boxC fdC_subset_boxC
-    (fun z hz => hasFDerivAt_Φt hU.1 g σ (im_pos_of_mem_boxC hz))
-    ((continuousOn_Φt' k g hU.1 σ).mono fun z hz => im_pos_of_mem_boxC hz) hΦ hΦ'
+    (Φt' U k g σ) Ubox δ hδ isOpen_Ubox fdC_subset_Ubox
+    (fun z hz => hasFDerivAt_Φt hU.1 g σ (im_pos_of_mem_Ubox hz))
+    ((continuousOn_Φt' k g hU.1 σ).mono fun z hz => im_pos_of_mem_Ubox hz) hΦ hΦ'
   rw [← hE]
   refine setIntegral_congr_fun measurableSet_fdC fun z _ => ?_
   simp only [Φt']
   rw [I_smul_D_sub]
 
-private lemma integrableOn_ray {F : ℂ → ℂ} (hc : ContinuousOn F {z : ℂ | 0 < z.im}) {C δ : ℝ}
-    (hδ : 0 < δ) (hb : ∀ z ∈ boxC, ‖F z‖ ≤ C * Real.exp (-δ * z.im)) :
+lemma integrableOn_ray {F : ℂ → ℂ} (hc : ContinuousOn F {z : ℂ | 0 < z.im}) {C δ : ℝ}
+    (hδ : 0 < δ) (hb : ∀ z ∈ Ubox, ‖F z‖ ≤ C * Real.exp (-δ * z.im)) :
     IntegrableOn (fun y : ℝ => F (-(1 / 2) + y * Complex.I)) (Set.Ioi (Real.sqrt 3 / 2)) := by
   have hpath : Continuous fun y : ℝ => (-(1 / 2) + y * Complex.I : ℂ) := by fun_prop
   have hcont : ContinuousOn (fun y : ℝ => F (-(1 / 2) + y * Complex.I))
       (Set.Ioi (Real.sqrt 3 / 2)) :=
-    hc.comp hpath.continuousOn fun y hy => im_pos_of_mem_boxC (ray_mem_boxC hy)
+    hc.comp hpath.continuousOn fun y hy => im_pos_of_mem_Ubox (ray_mem_Ubox hy)
   refine Integrable.mono' ((exp_neg_integrableOn_Ioi _ hδ).const_mul C)
     (hcont.aestronglyMeasurable measurableSet_Ioi) ?_
   refine ae_restrict_of_forall_mem measurableSet_Ioi fun y hy => ?_
-  have := hb _ (ray_mem_boxC hy)
+  have := hb _ (ray_mem_Ubox hy)
   simpa using this
 
-private lemma intervalIntegrable_arc {F : ℂ → ℂ} (hc : ContinuousOn F {z : ℂ | 0 < z.im}) :
+lemma intervalIntegrable_arc {F : ℂ → ℂ} (hc : ContinuousOn F {z : ℂ | 0 < z.im}) :
     IntervalIntegrable (fun θ : ℝ => F (Complex.exp (↑θ * Complex.I)) *
       (Complex.I * Complex.exp (↑θ * Complex.I))) volume (Real.pi / 3) (2 * Real.pi / 3) := by
   refine ContinuousOn.intervalIntegrable ?_
@@ -508,7 +510,7 @@ omit [Γ.FiniteIndex] in
 private lemma Φt_eq {U : ℍ → ℂ} (σ : SL(2, ℤ)) (z : ℂ) :
     Φt U g σ z = conj (U (σ • ofComplex z)) * g (σ • ofComplex z) /
       denom (σ : GL (Fin 2) ℝ) (ofComplex z) ^ 2 := by
-  rw [Φt, prim, slashAt_apply_div, mul_div_assoc]
+  rw [Φt, V, slashAt_apply_div, mul_div_assoc]
 
 variable [Fintype (SL(2, ℤ) ⧸ Γ)]
 
@@ -628,10 +630,10 @@ private lemma integrableOn_petersson (k g : CuspForm Γ 2) :
     (FLT.Gamma0FundamentalSet.volume_gammaFundamentalSet_lt_top Γ).ne hc.aestronglyMeasurable
     (Filter.Eventually.of_forall hC)
 
-private lemma measurableSet_smul_fd (γ : SL(2, ℤ)) : MeasurableSet (γ • (𝒟 : Set ℍ)) :=
+lemma measurableSet_smul_fd (γ : SL(2, ℤ)) : MeasurableSet (γ • (𝒟 : Set ℍ)) :=
   (ModularGroup.isClosed_fd.smul γ).measurableSet
 
-private lemma measurePreserving_smul (γ : SL(2, ℤ)) :
+lemma measurePreserving_smul (γ : SL(2, ℤ)) :
     MeasurePreserving (fun w : ℍ => γ • w) volume volume := by
   have hemb : MeasurableEmbedding (fun w : ℍ => γ • w) :=
     (Homeomorph.smul γ (α := ℍ)).measurableEmbedding
@@ -640,7 +642,7 @@ private lemma measurePreserving_smul (γ : SL(2, ℤ)) :
     rw [Measure.map_apply hemb.measurable hs, Set.preimage_smul,
       FLT.HyperbolicMeasure.volume_smul_sl2z]⟩
 
-private lemma setIntegral_smul_fd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma setIntegral_smul_fd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (γ : SL(2, ℤ)) (f : ℍ → E) :
     ∫ u in γ • (𝒟 : Set ℍ), f u = ∫ w in (𝒟 : Set ℍ), f (γ • w) := by
   rw [← Set.image_smul]
@@ -648,7 +650,7 @@ private lemma setIntegral_smul_fd {E : Type*} [NormedAddCommGroup E] [NormedSpac
     (Homeomorph.smul γ (α := ℍ)).measurableEmbedding f _
 
 omit [Γ.FiniteIndex] [Fintype (SL(2, ℤ) ⧸ Γ)] in
-private lemma aedisjoint_tiles (hneg : (-1 : SL(2, ℤ)) ∈ Γ) {q q' : SL(2, ℤ) ⧸ Γ}
+lemma aedisjoint_tiles (hneg : (-1 : SL(2, ℤ)) ∈ Γ) {q q' : SL(2, ℤ) ⧸ Γ}
     (hqq' : q ≠ q') :
     AEDisjoint volume ((Quotient.out q)⁻¹ • (𝒟 : Set ℍ)) ((Quotient.out q')⁻¹ • (𝒟 : Set ℍ)) := by
   set a := (Quotient.out q : SL(2, ℤ)) with ha
@@ -784,3 +786,20 @@ theorem integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeInte
 end Headline
 
 end ModularCurve
+
+namespace FLT.Gamma0FundamentalSet
+
+/-- The integral over `gammaFundamentalSet Γ` of an integrable function unfolds as a finite sum
+over the cosets of `Γ` of the integrals over the modular fundamental domain `𝒟`, transported by
+the inverse representatives. -/
+theorem integral_gammaFundamentalSet_eq_finsum_integral_fd
+    {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex] (hΓ : (-1 : SL(2, ℤ)) ∈ Γ)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : ℍ → E) (hf : IntegrableOn f (FLT.Gamma0FundamentalSet.gammaFundamentalSet Γ)) :
+    ∫ τ in FLT.Gamma0FundamentalSet.gammaFundamentalSet Γ, f τ =
+      ∑ᶠ q : SL(2, ℤ) ⧸ Γ, ∫ τ in ModularGroup.fd, f ((Quotient.out q)⁻¹ • τ) := by
+  have : Fintype (SL(2, ℤ) ⧸ Γ) := Subgroup.fintypeQuotientOfFiniteIndex
+  rw [finsum_eq_sum_of_fintype]
+  exact ModularCurve.integral_gammaFundamentalSet_eq_sum_fd hΓ f hf
+
+end FLT.Gamma0FundamentalSet

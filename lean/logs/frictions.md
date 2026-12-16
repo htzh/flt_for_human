@@ -8453,3 +8453,25 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   `Pic0`-quotient goal; state the pointwise equality and use extensionality for the character.
 - **seen**: 2026-12-08, WO-A (SET-DS1), landed with the workaround; worth a row in
   [../instance-friction.md](../instance-friction.md) if it recurs.
+
+## FR-0410 [lean] — `SL(2, ℤ)` is a reducible subtype, so an anonymous matrix constructor inside `rw [SpecialLinearGroup.coe_mul]` can elaborate as `{A // A.det = 1}`
+
+- **where**: RBR row `ModularCurve.exists_isParabolicHom_sum_intCast_mul_edgeIntegral_eq_periodOf`, helper `exists_conj_apply_one_zero_eq_zero` (`RiemannBilinearPeriodOf.lean`).
+- **symptom**: after `refine ⟨⟨!![p, -v; r, u], proof⟩, ?_⟩`, rewriting `Matrix.SpecialLinearGroup.coe_mul` failed with “did not find `↑(?A * ?B)`” and an implicit-transparency error that the constructor had type `{ A // A.det = 1 }` rather than `SL(2, ℤ)`.
+- **cause**: `Matrix.SpecialLinearGroup` is a `def` reducing to the subtype `{A // A.det = 1}`; the ascription/refinement unfolded it during elaboration of the matrix product.
+- **fix**: name the element with its type before refining (`let M : SL(2, ℤ) := ⟨..., ...⟩; refine ⟨M, ?_⟩`), then rewrite with `M` in scope; no `change` is needed once `M` is a local with the group type.
+- **seen**: 2026-12-15, WO-RBR-A-side.
+
+## FR-0411 [mathlib] [lean] — `Circle` is `Submonoid.unitSphere ℂ` in v4.34; build its points with `simp [Submonoid.unitSphere]`
+
+- **where**: any port of a pin that constructs a `Circle` element from a complex number of norm one
+  (`⟨χ γ, mem_sphere_zero_iff_norm.2 (hunit γ)⟩`), e.g. `ModularCurve/Period/ParabolicCharExpansion.lean`.
+- **symptom**: `mem_sphere_zero_iff_norm.2 (hunit γ)` fails to elaborate as the second component of
+  `Circle` (expected `χ γ ∈ Submonoid.unitSphere ℂ`, got `Metric.sphere 0 1`); the product coercion
+  `↑(⟨a, _⟩ * ⟨b, _⟩)` also does not simplify by `Circle.coe_mul` at implicit transparency.
+- **cause**: in v4.34 `Circle` is the subtype of the submonoid `Submonoid.unitSphere ℂ`, whose carrier
+  is `sphere 0 1`; the membership proof needs the submonoid unfolding, and the coercion of the subtype
+  product is definitionally the product of the coerced entries.
+- **fix**: construct with `⟨χ γ, by simp [Submonoid.unitSphere, hunit γ]⟩`; prove the product law by
+  `apply Subtype.ext; change χ (γ * δ) = χ γ * χ δ; exact hmul γ δ` (or `simpa` after `change`).
+- **seen**: 2026-12-15, WO-NEXT (row 384).
