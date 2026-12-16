@@ -1,8 +1,10 @@
 # WORKORDER — the A-side Riemann bilinear block, and what else stands before the `(C₁)` sorry
 
-**Status: RBR phase and first post-RBR dispatch complete (2026-12-15); remaining chain handed off
-below (§4–§6).** Target: remove the single `sorry` in
-`Reserve/AbelJacobi/ModularUniformization.lean`, i.e. the pin row
+**Status: complete (2026-12-15).** All remaining rows of the cone are ported; the `(C₁)`
+`sorry` is gone and the modular mouth module now lives in the tree as
+`ModularCurve/Period/ModularUniformization.lean` (the former `Reserve/AbelJacobi/` copy is
+removed). `frontier.py` reads target `133` as ported (0 remaining rows). Target: remove the
+single `sorry` in the modular mouth module, i.e. the pin row
 `ModularCurve.ComplexPlaceDictionaryOf.isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH`
 (`133`), by porting the A-side Riemann bilinear block behind `281`'s first premise, then the
 multiplier/unitary chain.
@@ -294,6 +296,51 @@ RBR modules also green; `#print axioms` clean on all public declarations; `dedup
 clusters in both batches; all imports narrow; no `sorry`/`axiom`/`native_decide`, no module
 `maxHeartbeats`, no `Reserve` imports; `logs/frictions.md` has `FR-0411`. No marker entries were
 needed for this batch.
+
+### 4.3 Final tail and modular-mouth move — complete, reviewed (2026-12-15)
+
+Rows `1215`, `841`, `478`, `406`, `239`, `874` (W4a/winding), `796`, `604` (multiplier leaves),
+`606`, `275`, `256`, `121`, `242` (tail block A), and `548`, `281`, `495`, `117`, `133` (tail
+block B) are ported. New modules under `FLTForHuman/`:
+
+* `ModularCurve/Analytic/UnfoldingPrelude.lean` (253) — shared W4a `sm`/`dsm`/`∂̄` prelude
+  (pinned to row 1215).
+* `ModularCurve/Analytic/InvariantLocalModel.lean` (1009) — row 1215.
+* `ModularCurve/Analytic/SidePairingIntegral.lean` (556) — row 841.
+* `ModularCurve/Analytic/SmoothedFundamentalIntegral.lean` (749) — rows 478 and 406.
+* `ModularCurve/Analytic/WindingPairing.lean` (905) — rows 239 and 874.
+* `ModularCurve/Period/UntwistInvariant.lean` (694) — row 796.
+* `ModularCurve/Period/CuspFormMultiplier.lean` (358) — row 604.
+* `ModularCurve/Period/MultiplierPeriod.lean` (506) — row 606.
+* `ModularCurve/Period/ChainPeriod.lean` (255) — row 275.
+* `ModularCurve/Period/PeriodPeterssonLattice.lean` (213) — row 256.
+* `ModularCurve/Period/MultiplierExpPeriod.lean` (142) — row 121.
+* `ModularCurve/Period/MultiplierGammaH.lean` (212) — row 242.
+* `ModularCurve/Period/NormMultiplierPetersson.lean` (282) — row 548.
+* `ModularCurve/Period/MultiplierCriterion.lean` (285) — row 281.
+* `ModularCurve/Period/CuspFormKillsMultiplier.lean` (76) — row 495.
+* `ModularCurve/Period/AbelSufficiency.lean` (131) — row 117.
+* `ModularCurve/Period/CriterionC1XH.lean` (135) — row 133 (`(C₁)` closed).
+* `ModularCurve/Period/ModularUniformization.lean` (moved from
+  `Reserve/AbelJacobi/ModularUniformization.lean`, 865) — the modular mouth, wired to its
+  `Thm_`/`S_` sources: the pin's exact statement
+  `ModularCurve.exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf`
+  is checked `ok`, and its closed form `exists_abelJacobiUniformization` discharges the pin's
+  Hecke-input and lattice-stability hypotheses.
+
+Manager-side edits: `PeterssonBoundaryUnfolding.lean` promotions for rows 841/606 (including the
+single public `SmoothedReciprocityOf.integrableOn_petersson`, now imported by `MultiplierPeriod`);
+`PeriodLatticeBoundary.lean` promoted to `spec-pin` wiring and removed from the legacy checker
+list; `spec/decl_markers.tsv` has the nine documented `own:` entries of the mouth's named
+predicates/closed form and `NormMultiplierPetersson`'s `exists_unitary_with_cuspForm`;
+`logs/frictions.md` has `FR-0412`–`FR-0416`. Final gates: all 20 checked modules
+`133 ok / 0 mismatch / 0 missing / 19 own / 0 kw`; `#print axioms` clean on all public headlines
+(moved mouth declarations included); `dedup.py` over the 20 modules reports one named surviving
+2-line body coincidence (`WindingPairing.kC` vs the private `UntwistInvariant.FC`
+`fun z => F (ofComplex z)`), no duplicated engine; no `sorry`/`axiom`/`native_decide`, no module
+`maxHeartbeats`, no `import Mathlib`, no `Reserve` imports from tree code; `frontier.py` reads
+the target as ported (0 remaining rows). The `Reserve` mouth file is deleted; no module imports
+its old path.
 
 ## 5. Remaining cone and dependency order
 

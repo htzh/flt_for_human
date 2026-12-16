@@ -12,8 +12,11 @@ the B side is [TOPIC-b-side-spellings](TOPIC-b-side-spellings.md).
 
 **Scope of the RBR round (2026-12-15).** [WORKORDER-RBR-A-side](WORKORDER-RBR-A-side.md) measures the
 next phase against the current tree. With Reserve excluded and exact names (`frontier.py --frontier names
---port-root lean/FLTForHuman`), the `Reserve/AbelJacobi/ModularUniformization.lean` sorry still needs 38
-rows / 16,566 raw pin lines. The landed `267` and `693` have taken the A-side Riemann bilinear block to
+--port-root lean/FLTForHuman`), the modular mouth module (then isolated in
+`Reserve/AbelJacobi/ModularUniformization.lean`, now moved into the tree as
+`ModularCurve/Period/ModularUniformization.lean`) still needed 38 rows / 16,566 raw pin lines at
+that reading. The round completed on 2026-12-15 with 0 rows remaining (see
+[WORKORDER-RBR-A-side](WORKORDER-RBR-A-side.md) §4.3). The landed `267` and `693` have taken the A-side Riemann bilinear block to
 eight remaining rows (`596`, `810`, `1052`, `452`, `391`, `124`, `194`, `80`, plus adapters), priced there
 at ≈1,800–2,300 new port lines. That block is necessary but not sufficient: with it simulated as landed,
 `frontier.py` still leaves 28 rows / 12,491 raw pin lines (26 / 11,627 after `419`/`445`) — the W4a

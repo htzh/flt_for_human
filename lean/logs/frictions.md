@@ -8475,3 +8475,78 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
 - **fix**: construct with `⟨χ γ, by simp [Submonoid.unitSphere, hunit γ]⟩`; prove the product law by
   `apply Subtype.ext; change χ (γ * δ) = χ γ * χ δ; exact hmul γ δ` (or `simpa` after `change`).
 - **seen**: 2026-12-15, WO-NEXT (row 384).
+
+## FR-0412 [lean] — the pin's `exists_cuspForm_multiplier_eq_exp_periodOf_of_norm_eq_one` preamble is not all in the tree: `PointStabilizer` only exposes the invariant multiplier case
+
+- **where**: row 604, `ModularCurve/Period/CuspFormMultiplier.lean`; the pin's `KbMultiplierExpOf`
+  preamble (`multiplier_eq_denom_zpow`, `exists_smul_eq_self_of_trace_sq_lt_four`,
+  `multiplier_eq_one_of_trace_sq_lt`, `multiplier_eq_one_of_trace_sq`).
+- **symptom**: `port_advise` reports only 19 of the 36 preamble declarations as already present;
+  the tree has the Möbius/denominator engine (`PointStabilizer`), the parabolic classification
+  (`ModularGroup.exists_eq_conj_T_zpow_of_trace_sq_eq_four`) and the invariant-case order cocycle
+  (`StabilizerDvdTwoMulOrder.chi_zpow_eq_one`), but no public general-multiplier analogue of
+  `multiplier_eq_denom_zpow` and no fixed-point lemma for `trace² < 4`.
+- **fix used**: the module imports the existing engine/classification and carries the missing
+  general-multiplier elliptic/parabolic helpers as `private` (≈250 lines, including a transcribed
+  fixed-point construction; row 604 landed at 350 lines, above the 80–150 estimate which assumed
+  these helpers were already in the tree). Later multiplier-chain rows (`121`, `242`, `548`, …)
+  that see the same preamble can reuse this module's headline; if they need the helpers public,
+  promote them here once instead of re-deriving.
+- **seen**: 2026-12-15, WO-RBR-A-side (rows 796, 604).
+
+## FR-0413 [lean] [port] — the W4a pin rows repeat the same `sm`/`dsm`/`∂̄` prelude privately
+
+- **where**: rows 1215, 841, 478, 406, 239, 874 (`ModularCurve/Analytic/{InvariantLocalModel,
+  SidePairingIntegral, SmoothedFundamentalIntegral, WindingPairing}.lean`).
+- **symptom**: each pin's `S_` file opens with its own `sm`/`dsm`/`hasDerivAt_sm`/`sm_inj`/
+  `im_smul_le_max`/`finite_moving`/`∂̄`-calculus block; transcribed privately per row, `dedup.py
+  --tier shape` reports ~17 cross-module clusters even though the actual geometric engines
+  (`LocalModelPairing`, the tiled boundary, `smoothedFundamental`) are already imported.
+- **fix used**: the common block is homed once in
+  `ModularCurve/Analytic/UnfoldingPrelude.lean` under the pin's own
+  `ModularCurve.DivisorFunctionOf` namespace (spec-pinned to row 1215's `S_`/`Thm_` sources, 36
+  statements all matching); consumers `open ModularCurve.DivisorFunctionOf`. When a module also
+  opens `Complex` and uses `∂̄`, write `open Complex hiding dbar` (otherwise `dbar` is ambiguous
+  between `Complex.dbar` and `DivisorFunctionOf.dbar`). The tree's existing
+  `Complex.continuous_mul_of_tsupport_subset`/`integrable_mul_of_tsupport_subset` replace the
+  copied `ℂ → ℂ` support wrappers, and `ModularCurve.g_smul` (`RiemannBilinear`) replaces the
+  copied `g_smul`.
+- **seen**: 2026-12-15, WO-RBR-A-side (W4a/winding order).
+
+## FR-0414 [lean] [check_port] — promoting a pin `private` helper whose statement was written with the file's `variable`s can mismatch the pin's text
+
+- **where**: promoting `ModularCurve.KbMultiplierExpOf.multiplier_eq_one_of_trace_sq` in
+  `ModularCurve/Period/CuspFormMultiplier.lean` for the multiplier tail (rows 548/281).
+- **symptom**: after removing `private`, `check_port.py` reported `MISMATCH (direct name)`:
+  the port statement printed `{Γ : Subgroup SL(2, ℤ)} {F : ℍ → ℂ} {χ : Γ → ℂ} (…)` while the
+  pin's wrapper had the same three binders only as section `variable`s, so the checker saw an
+  extra explicit binder block.
+- **cause**: the port had moved the theorem out of the pin's `section Multiplier` and redeclared
+  the section variables as explicit theorem binders, which is definitionally identical but textually
+  different to `check_port.py`.
+- **fix**: put the theorem back inside the section with `variable {Γ} {F} {χ}` and drop the
+  explicit binders; keep `conj_T_zpow_smul` private if only the same-file proof uses it.
+- **seen**: 2026-12-15, WO-RBR-A-side (row 548).
+
+## FR-0415 [lean] [port] — a pin helper that existentially hides an auxiliary datum cannot serve a consumer needing that datum
+
+- **where**: row 548 `exists_unitary` in `ModularCurve/Period/NormMultiplierPetersson.lean`
+  and row 495 in `CuspFormKillsMultiplier.lean`.
+- **symptom**: row 495's pin body re-runs the primitive twist inline because it must return the
+  twisting cusp form `f₁` in its own conclusion; the pin's `exists_unitary` only returns `F₁, χ₁`.
+  Importing `exists_unitary` alone leaves the witness unrecoverable, while copying its ~80-line
+  body would duplicate the engine.
+- **fix**: in the same module (`NormMultiplierPetersson.lean`), prove a wrapper
+  `exists_unitary_with_cuspForm` with the same inputs returning `(F₁, χ₁, f₁)` plus the multiplier
+  relation, derive the exact pin `exists_unitary` from it, and register the wrapper in
+  `spec/decl_markers.tsv` as `own:`. Row 495 imports the wrapper and calls row 281 on the twist.
+- **seen**: 2026-12-15, WO-RBR-A-side (rows 495, 548).
+
+## FR-0416 [mathlib] — two deprecated names still used by the pin's multiplier/criterion sources
+
+- **where**: rows 281 and 133 (`MultiplierCriterion.lean`, `CriterionC1XH.lean`).
+- **symptom**: warnings at `-DautoImplicit=false` from the pin's text:
+  `Set.mem_setOf_eq` (“Use `Set.mem_ofPred_eq`”) and `Finsupp.mapDomain_notin_range`
+  (“Use `Finsupp.mapDomain_of_notMem_range`”).
+- **fix**: substitute the current names; both take the same arguments.
+- **seen**: 2026-12-15, WO-RBR-A-side (rows 281, 133).

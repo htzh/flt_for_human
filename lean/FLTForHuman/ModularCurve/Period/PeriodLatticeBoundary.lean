@@ -26,6 +26,11 @@
   References (public mirror, pinned):
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_sum_periodAlongOf_mem_periodLatticeOf_of_boundary_eq_zero.lean>,
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_sum_periodAlongOf_mem_periodLatticeOf_of_boundary_eq_zero.lean>
+
+  **Wiring.**
+
+  spec-pin: Theorems/Thm_ModularCurve_sum_periodAlongOf_mem_periodLatticeOf_of_boundary_eq_zero.lean
+  spec-pin: P2M/Sol/S_ModularCurve_sum_periodAlongOf_mem_periodLatticeOf_of_boundary_eq_zero.lean
 -/
 import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
 
@@ -74,17 +79,17 @@ section Reps
 
 open Classical
 
-private def orbInd (Γ : Subgroup SL(2, ℤ)) (τ x : ℍ) : ℤ :=
+def orbInd (Γ : Subgroup SL(2, ℤ)) (τ x : ℍ) : ℤ :=
   if ∃ γ : Γ, (γ : SL(2, ℤ)) • x = τ then 1 else 0
 
-private theorem ite_eq_mul_orbInd (τ x : ℍ) (m : ℤ) :
+theorem ite_eq_mul_orbInd (τ x : ℍ) (m : ℤ) :
     (if ∃ γ : Γ, (γ : SL(2, ℤ)) • x = τ then m else 0) = m * orbInd Γ τ x := by
   unfold orbInd; split_ifs <;> simp
 
-private def qo (Γ : Subgroup SL(2, ℤ)) (x : ℍ) : Quotient (MulAction.orbitRel Γ ℍ) :=
+def qo (Γ : Subgroup SL(2, ℤ)) (x : ℍ) : Quotient (MulAction.orbitRel Γ ℍ) :=
   Quotient.mk (MulAction.orbitRel Γ ℍ) x
 
-private theorem orbInd_eq_one_iff (τ x : ℍ) : orbInd Γ τ x = 1 ↔ qo Γ τ = qo Γ x := by
+theorem orbInd_eq_one_iff (τ x : ℍ) : orbInd Γ τ x = 1 ↔ qo Γ τ = qo Γ x := by
   unfold orbInd qo
   rw [Quotient.eq, MulAction.orbitRel_apply, MulAction.mem_orbit_iff]
   constructor
@@ -97,7 +102,7 @@ private theorem orbInd_eq_one_iff (τ x : ℍ) : orbInd Γ τ x = 1 ↔ qo Γ τ
   · rintro ⟨γ, hγ⟩
     rw [ite_eq_left ⟨γ, hγ⟩]
 
-private theorem orbInd_eq_ite (τ x : ℍ) : orbInd Γ τ x = if qo Γ τ = qo Γ x then 1 else 0 := by
+theorem orbInd_eq_ite (τ x : ℍ) : orbInd Γ τ x = if qo Γ τ = qo Γ x then 1 else 0 := by
   by_cases h : qo Γ τ = qo Γ x
   · rw [ite_eq_left h]; exact (orbInd_eq_one_iff τ x).2 h
   · rw [ite_eq_right h]
@@ -121,7 +126,7 @@ private theorem P_sub_P_rep_mem [Γ.FiniteIndex] (x : ℍ) :
     rw [neg_sub]; rfl]
   exact Submodule.neg_mem _ (P_smul_sub_P_mem γ x)
 
-private def reps (Γ : Subgroup SL(2, ℤ)) (S : Finset ℍ) : Finset ℍ := (S.image (qo Γ)).image Quotient.out
+def reps (Γ : Subgroup SL(2, ℤ)) (S : Finset ℍ) : Finset ℍ := (S.image (qo Γ)).image Quotient.out
 
 private theorem sum_reps_orbInd_smul {S : Finset ℍ} {x : ℍ} (hx : x ∈ S) :
     ∑ r ∈ reps Γ S, orbInd Γ r x • P Γ r = P Γ (rep Γ x) := by

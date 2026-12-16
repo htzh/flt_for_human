@@ -359,10 +359,10 @@ a different analytic identity.
   `exists_abelJacobi_bijective` from `hC0` and `hC1`, with the Hecke divisor row
   `exists_mapDomain_heckeDivHBar`. `(C₀)` is in
   [`CriterionC0XH.lean`](../../FLTForHuman/ModularCurve/Period/CriterionC0XH.lean).
-  The reserve module
-  [`ModularUniformization.lean`](../../Reserve/AbelJacobi/ModularUniformization.lean) isolates
-  the full `817` statement and has a single `sorry` for `(C₁)`
-  (`isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH`).
+  The full `817` statement and `(C₁)`
+  (`isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH`) are now closed in the tree module
+  [`ModularUniformization.lean`](../../FLTForHuman/ModularCurve/Period/ModularUniformization.lean),
+  formerly isolated in `Reserve/AbelJacobi/`.
 * General curve Abel–Jacobi (side B) is delivered, including the converse and period lattice.
   `ModularCurve/TateModuleFiniteness.lean` proves finite/free Tate modules for `J_H` and `J_1`
   using the generic torsion count, and

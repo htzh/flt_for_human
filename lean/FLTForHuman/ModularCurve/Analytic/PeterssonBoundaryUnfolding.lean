@@ -551,11 +551,11 @@ section LHS
 variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex] [Fintype (SL(2, ℤ) ⧸ Γ)]
 
 omit [Γ.FiniteIndex] [Fintype (SL(2, ℤ) ⧸ Γ)] in
-private lemma measurableSet_fd : MeasurableSet (ModularGroup.fd : Set ℍ) :=
+lemma measurableSet_fd : MeasurableSet ModularGroup.fd :=
   ModularGroup.isClosed_fd.measurableSet
 
 omit [Γ.FiniteIndex] [Fintype (SL(2, ℤ) ⧸ Γ)] in
-private lemma preimage_fdC : UpperHalfPlane.coe ⁻¹' fdC = ModularGroup.fd := by
+lemma preimage_fdC : UpperHalfPlane.coe ⁻¹' fdC = ModularGroup.fd := by
   ext τ
   simp only [fdC, Set.mem_preimage, Set.mem_ofPred_eq, ModularGroup.fd, UpperHalfPlane.coe_im,
     UpperHalfPlane.coe_re]
@@ -563,7 +563,7 @@ private lemma preimage_fdC : UpperHalfPlane.coe ⁻¹' fdC = ModularGroup.fd := 
   exact ⟨fun h => ⟨h.2.1, h.1⟩, fun h => ⟨h.2, h.1, τ.im_pos⟩⟩
 
 omit [Γ.FiniteIndex] [Fintype (SL(2, ℤ) ⧸ Γ)] in
-private lemma fdC_subset_range : fdC ⊆ Set.range UpperHalfPlane.coe := by
+lemma fdC_subset_range : fdC ⊆ Set.range UpperHalfPlane.coe := by
   rw [UpperHalfPlane.range_coe]; exact fun z hz => hz.2.2
 
 omit [Γ.FiniteIndex] [Fintype (SL(2, ℤ) ⧸ Γ)] in
@@ -592,7 +592,7 @@ private lemma volume_eq_withDensity :
   rw [one_div, inv_pow]
 
 omit [Γ.FiniteIndex] [Fintype (SL(2, ℤ) ⧸ Γ)] in
-private lemma setIntegral_fd_mul_im_sq (H : ℍ → ℂ) :
+lemma setIntegral_fd_mul_im_sq (H : ℍ → ℂ) :
     ∫ τ in ModularGroup.fd, H τ * ((τ.im : ℝ) : ℂ) ^ 2 = ∫ z in fdC, H (ofComplex z) := by
   have mp : MeasurePreserving UpperHalfPlane.coe (volume.comap UpperHalfPlane.coe)
       (volume.restrict (Set.range UpperHalfPlane.coe)) :=
@@ -618,8 +618,14 @@ private lemma setIntegral_fd_mul_im_sq (H : ℍ → ℂ) :
     _ = ∫ z in fdC, H (ofComplex z) := by
         rw [Measure.restrict_restrict measurableSet_fdC, Set.inter_eq_left.mpr fdC_subset_range]
 
+namespace SmoothedReciprocityOf
+
+section
+
+variable (k g : CuspForm Γ 2)
+
 omit [Fintype (SL(2, ℤ) ⧸ Γ)] in
-private lemma integrableOn_petersson (k g : CuspForm Γ 2) :
+theorem integrableOn_petersson :
     IntegrableOn (UpperHalfPlane.petersson 2 k g)
       (FLT.Gamma0FundamentalSet.gammaFundamentalSet Γ) := by
   obtain ⟨C, hC⟩ := CuspFormClass.petersson_bounded_left 2 _ k g
@@ -629,6 +635,10 @@ private lemma integrableOn_petersson (k g : CuspForm Γ 2) :
   exact Measure.integrableOn_of_bounded
     (FLT.Gamma0FundamentalSet.volume_gammaFundamentalSet_lt_top Γ).ne hc.aestronglyMeasurable
     (Filter.Eventually.of_forall hC)
+
+end
+
+end SmoothedReciprocityOf
 
 lemma measurableSet_smul_fd (γ : SL(2, ℤ)) : MeasurableSet (γ • (𝒟 : Set ℍ)) :=
   (ModularGroup.isClosed_fd.smul γ).measurableSet
@@ -688,7 +698,7 @@ private lemma lhs_unfold (hneg : (-1 : SL(2, ℤ)) ∈ Γ) (k g : CuspForm Γ 2)
     ∫ τ in FLT.Gamma0FundamentalSet.gammaFundamentalSet Γ, UpperHalfPlane.petersson 2 k g τ =
       ∑ q : SL(2, ℤ) ⧸ Γ,
         ∫ z in fdC, slashAt g (Quotient.out q)⁻¹ z * conj (slashAt k (Quotient.out q)⁻¹ z) := by
-  rw [integral_gammaFundamentalSet_eq_sum_fd hneg _ (integrableOn_petersson k g)]
+  rw [integral_gammaFundamentalSet_eq_sum_fd hneg _ (SmoothedReciprocityOf.integrableOn_petersson k g)]
   refine Finset.sum_congr rfl fun q _ => ?_
   set σ : SL(2, ℤ) := (Quotient.out q)⁻¹ with hσ
   calc ∫ τ in ModularGroup.fd, UpperHalfPlane.petersson 2 k g (σ • τ)

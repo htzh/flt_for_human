@@ -4737,7 +4737,9 @@ PORT_FILES = [
     "FLTForHuman/ModularCurve/Analytic/PeterssonPairing.lean",
     # --- WORKORDER-D2 (`topics/modularCurve/WORKORDER-D2-period-map.md`): the period-map
     # modules, matched against their `Theorems/` wrappers appended to `SOURCES` above.
-    "FLTForHuman/ModularCurve/Period/PeriodLatticeBoundary.lean",
+    # MIGRATED 2026-12-15: `PeriodLatticeBoundary.lean` carries its own `spec-pin:` lines over
+    # its `Thm_`/`S_` sources and is owned by `spec/check_port.py`. Its `SOURCES` rows stay.
+    # Do not re-list it here.
     "FLTForHuman/ModularCurve/Period/QExpansionDerivative.lean",
     # --- WORKORDER-D2, node completion (whole-node rule, playbook §2.3): the remainder of
     # `Def_ModularCurve_QExpansionDiff.lean` — its `QExpansionDiff` and `TraceDiff` halves —
