@@ -208,6 +208,24 @@ abbrev U (𝒟 : ChartDiskCover X) : Fin 𝒟.n → Opens X := 𝒟.toFiniteCove
 theorem outer_covers (𝒟 : ChartDiskCover X) : (⨆ i, 𝒟.U i) = ⊤ :=
   𝒟.toFiniteCover.covers
 
+/-- The **inner** disks packaged as a `FiniteCover`.  Per the design convention, this is
+the working finite cover for the analytic layers (`AnalyticOD`, `CechMontel`); the stored
+`toFiniteCover` of this first-pass structure is the outer cover, and `innerFiniteCover`
+exposes the shrunk cover `V_i` for those layers. -/
+def innerFiniteCover (𝒟 : ChartDiskCover X) : FiniteCover X where
+  n := 𝒟.n
+  U := 𝒟.innerDisk
+  covers := 𝒟.inner_covers
+
+/-- An explicit name for the outer cover stored in `toFiniteCover`. -/
+abbrev outerFiniteCover (𝒟 : ChartDiskCover X) : FiniteCover X := 𝒟.toFiniteCover
+
+@[simp] lemma innerFiniteCover_n (𝒟 : ChartDiskCover X) :
+    𝒟.innerFiniteCover.n = 𝒟.n := rfl
+
+@[simp] lemma innerFiniteCover_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+    𝒟.innerFiniteCover.U i = 𝒟.innerDisk i := rfl
+
 @[simp] lemma coe_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     ((𝒟.U i : Opens X) : Set X) = chartDisk (𝒟.center i) (𝒟.outerRadius i) := by
   rw [show 𝒟.U i = 𝒟.toFiniteCover.U i from rfl, 𝒟.outerDisk_eq i]

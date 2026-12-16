@@ -211,6 +211,31 @@ extension predicate should be stated on a neighborhood of the chart center in
 chart is not needed if the chart is fixed by the charted-space structure, but
 the statement should be formulated so that it is local in `X`.
 
+**Required public interface for the transport bridge.**  `AnalyticOD.lean`
+should expose a public local order function
+
+```text
+analyticOrd f P : ℤ
+```
+
+giving the vanishing/pole order of `f` at `P` in the canonical extended chart
+`extChartAt 𝓘(ℂ) P` (negative at poles, positive at zeros).  The section
+condition of `O_X(D)` should be stated directly in the uniform bound form
+
+```text
+f = 0 ∨ ∀ P ∈ U, -D P ≤ analyticOrd f P
+```
+
+(if the section carrier is functions on `U \ supp D`, define `analyticOrd`
+using the chart reading on a punctured neighborhood/meromorphic order so that
+the formula still makes sense at support points).  Then, once
+`RiemannExistence.lean` proves that `analyticOrd` agrees with `Place.ord` on
+`Place ℂ (MeroField X)`, the comparison between the analytic divisor sheaf and
+`SixTerm.divisorSheaf D` reduces to `rfl`/`simp` rewriting rather than a
+separate analytic-order dictionary.  The corresponding order lemmas
+(additivity, negation, zero, scalar multiplication where needed) should be
+public and simp-friendly.
+
 ### 4.1 Why this avoids `MeroField`/germ quotients
 
 No equivalence classes of meromorphic germs and no field of meromorphic
@@ -604,9 +629,11 @@ follows.
 
 Remaining implementation details (not unresolved conceptual choices):
 
-* The exact formal definition of the local holomorphic-extension predicate in
-  `O_X(D)` (chart reading + `AnalyticAt ℂ`), and the precise Mathlib names for
-  the planar division/removable-singularity lemmas in the current version.
+* The exact formal definition of `analyticOrd` and the local
+  holomorphic-extension predicate in `O_X(D)` (chart reading + `AnalyticAt ℂ`),
+  the uniform bound statement `f = 0 ∨ ∀ P ∈ U, -D P ≤ analyticOrd f P`, and
+  the precise Mathlib names for the planar division/removable-singularity
+  lemmas in the current version.
 * The exact API by which `O_X(D)` and `ShortExactOnCover` use the inner cover
   as `toFiniteCover` while the outer disks remain available for extension.
 * The Lean instantiation of the Leray statement and of the target
