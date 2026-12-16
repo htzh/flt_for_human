@@ -31,8 +31,8 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_invariant_untwist_of_multiplier_eq_exp_periodOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_invariant_untwist_of_multiplier_eq_exp_periodOf.lean
 -/
-import FLTForHuman.ModularCurve.Period.MeromorphicOrder
-import FLTForHuman.ModularCurve.Period.SlashOrder
+import Reserve.ModularCurve.Period.MeromorphicOrder
+import Reserve.ModularCurve.Period.SlashOrder
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Meromorphic.Order

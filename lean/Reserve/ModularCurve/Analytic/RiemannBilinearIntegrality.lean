@@ -12,7 +12,7 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParabolicHom.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParabolicHom.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.RiemannBilinear
+import Reserve.ModularCurve.Analytic.RiemannBilinear
 
 set_option autoImplicit false
 

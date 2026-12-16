@@ -40,13 +40,13 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_mem_periodLatticeOf_sum_periodAlongOf_add_petersson_eq_of_multiplier_eq_exp.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_mem_periodLatticeOf_sum_periodAlongOf_add_petersson_eq_of_multiplier_eq_exp.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.WindingPairing
-import FLTForHuman.ModularCurve.Analytic.SmoothedFundamental
-import FLTForHuman.ModularCurve.Analytic.SmoothedFundamentalIntegral
-import FLTForHuman.ModularCurve.Period.UntwistInvariant
-import FLTForHuman.ModularCurve.Period.MeromorphicOrder
-import FLTForHuman.ModularCurve.Period.EllipticOrder
-import FLTForHuman.ModularCurve.Period.DegreeZero
+import Reserve.ModularCurve.Analytic.WindingPairing
+import Reserve.ModularCurve.Analytic.SmoothedFundamental
+import Reserve.ModularCurve.Analytic.SmoothedFundamentalIntegral
+import Reserve.ModularCurve.Period.UntwistInvariant
+import Reserve.ModularCurve.Period.MeromorphicOrder
+import Reserve.ModularCurve.Period.EllipticOrder
+import Reserve.ModularCurve.Period.DegreeZero
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.Analysis.Complex.Dbar

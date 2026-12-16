@@ -30,8 +30,8 @@
   spec-pin: P2M/Sol/S_ModularCurve_tendsto_integral_mul_smoothedFundamental_mul_finsum_translate.lean
 -/
 import FLTForHuman.ModularCurve.Analytic.PeterssonBoundaryUnfolding
-import FLTForHuman.ModularCurve.Analytic.UnfoldingPrelude
-import FLTForHuman.ModularCurve.Analytic.SmoothedFundamental
+import Reserve.ModularCurve.Analytic.UnfoldingPrelude
+import Reserve.ModularCurve.Analytic.SmoothedFundamental
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
 
 set_option autoImplicit false

@@ -20,8 +20,8 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_invariant_localModel_dbarLogDeriv_eq_sum_finsum_translate_of_finiteIndex.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_invariant_localModel_dbarLogDeriv_eq_sum_finsum_translate_of_finiteIndex.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.UnfoldingPrelude
-import FLTForHuman.Analysis.Complex.LocalModelPairing
+import Reserve.ModularCurve.Analytic.UnfoldingPrelude
+import Reserve.Analysis.Complex.LocalModelPairing
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

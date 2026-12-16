@@ -15,7 +15,7 @@ imported from the tree:
   (`ModularCurve/Period/CriterionC0XH.lean`);
 * `(C₁)` is the tree theorem
   `ModularCurve.ComplexPlaceDictionaryOf.isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH`
-  (`ModularCurve/Period/CriterionC1XH.lean`).
+  (`ModularCurve/Period/PeriodDictionary.lean`).
 
 The named predicates `IsConjPartner`, `IsDiamondAutXH`, `XHAbelJacobiMap`,
 `IsAbelJacobiHeckeTEquivariant`, `IsAbelJacobiHeckeUEquivariant`,
@@ -34,7 +34,7 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_bijective_heckeEquivariant_addMonoidHom_
 -/
 import FLTForHuman.ModularCurve.Period.AbelJacobiMap
 import FLTForHuman.ModularCurve.Period.CriterionC0XH
-import FLTForHuman.ModularCurve.Period.CriterionC1XH
+import FLTForHuman.ModularCurve.Period.PeriodDictionary
 import FLTForHuman.ModularCurve.Period.HeckeStability
 import FLTForHuman.ModularCurve.XH.HeckeInputs
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction

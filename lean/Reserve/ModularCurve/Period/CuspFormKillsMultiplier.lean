@@ -23,8 +23,8 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_cuspForm_mul_exp_periodOf_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_cuspForm_mul_exp_periodOf_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
 -/
-import FLTForHuman.ModularCurve.Period.MultiplierCriterion
-import FLTForHuman.ModularCurve.Period.NormMultiplierPetersson
+import Reserve.ModularCurve.Period.MultiplierCriterion
+import Reserve.ModularCurve.Period.NormMultiplierPetersson
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

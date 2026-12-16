@@ -21,12 +21,12 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_mem_periodLatticeOf_tendsto_windingPairing_smoothedFundamental.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_mem_periodLatticeOf_tendsto_windingPairing_smoothedFundamental.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.InvariantLocalModel
-import FLTForHuman.ModularCurve.Analytic.UnfoldingPrelude
-import FLTForHuman.ModularCurve.Analytic.SmoothedFundamentalIntegral
+import Reserve.ModularCurve.Analytic.InvariantLocalModel
+import Reserve.ModularCurve.Analytic.UnfoldingPrelude
+import Reserve.ModularCurve.Analytic.SmoothedFundamentalIntegral
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularCurve.Analytic.SidePairingIntegral
-import FLTForHuman.ModularCurve.Analytic.RiemannBilinearIntegrality
+import Reserve.ModularCurve.Analytic.SidePairingIntegral
+import Reserve.ModularCurve.Analytic.RiemannBilinearIntegrality
 import FLTForHuman.ModularCurve.Period.ParabolicHomsDetermination
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
 import FLTForHuman.Analysis.Complex.MeromorphicResidue

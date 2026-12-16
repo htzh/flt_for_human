@@ -881,3 +881,126 @@ The plan is therefore a local analytic dictionary plus an algebraic differential
 with the global Hodge theorem supplied by the general converse Abel theorem. The place surface
 already has its compact Riemann surface charts; the bridge is the holomorphy of `π` into those
 charts and the pullback identity of `Φ`, not a second uniformization of the curve.
+
+## 6. Confirmation of the plan
+
+The constructions and identities of §4 are valid as stated, with one normalization adjustment in
+Goal A/C. The bridge route of §3.3 therefore works mathematically, and §2.5's expectation is
+confirmed: the modular converse Abel theorem follows from the dictionary and the general
+converse Abel theorem without reproving a modular Riemann bilinear/Petersson relation or a
+multiplier chain. The Hodge-theoretic input is still the general converse Abel theorem; what is
+removed is its modular re-derivation.
+
+### 6.1 Goal A: the differential dictionary
+
+The dictionary `Φ : S₂(Γ_H(M)) ≃ H⁰(X_H(M), Ω¹)` exists as planned. Its construction is by the
+`q`-expansion dictionary at level `Γ_H(M)`: a weight-two cusp form is matched to a holomorphic
+differential of the `X_H(M)` function field by its `q`-expansion, using the `Γ₁(M)` basis and the
+`Γ_H(M)` regularity step over `ℚ̄`, together with the constant-field-extension theorem for regular
+differentials. No dimension equality or Riemann–Roch count is needed for the dictionary itself.
+The explicit description in the `t = j` coordinate holds:
+
+```text
+Φ(f) = x · Dj,      x · θ(j) = q(f),      θ = q d/dq.
+```
+
+The general nonconstant-`t` Rankin–Cohen formula of §4.1 is not needed for the dictionary; the
+`t = j` description above is sufficient and agrees with the construction.
+
+**Normalization correction.** The `q`-expanded dictionary above is normalized so that its
+`q`-expansion coordinate is `f`. Since `d/dτ = 2πi q d/dq = 2πi θ`, its pullback along `π` is
+
+```text
+π^*(Φ(f)) = 2πi · f dτ,
+```
+
+not `f dτ`. The period-normalized dictionary is the scalar multiple
+
+```text
+Φ_per(f) = (2πi)⁻¹ · Φ(f),
+```
+
+and it satisfies the pullback identity of §3.3 (D1) exactly:
+
+```text
+π^*(Φ_per(f)) = f dτ.
+```
+
+The factor `2πi` is the only adjustment to the original plan; it is forced by the convention
+`θ = q d/dq` in the algebraic function field versus `d/dτ` in the analytic model.
+
+### 6.2 Goal B: value compatibility and holomorphy of `π`
+
+The value-level compatibility of §3.4.4 is valid. For `v = π(τ)` and `x` regular at `v`,
+
+```text
+x_an(τ) = eval_v(x).
+```
+
+Mathematically, the proof is the local-ring argument at the valuation ring: the integral closure
+of the modular-forms ring in the function field is a Dedekind domain with fraction field `F`;
+localizing at the centre prime of `v` writes `x` as a quotient of integral elements with
+denominator a unit at `v`; every integral element is a modular form divided by a power of the
+discriminant, whose denominator is non-vanishing on `ℍ`. Combining the numerators and
+denominators gives a quotient with denominator non-vanishing at `τ`, and the uniqueness of the
+`ℂ`-algebra residue map on the valuation ring identifies the place value with the analytic value.
+
+Consequently the local-parameter chart coordinate
+
+```text
+τ ↦ t_v(π(τ)) = eval_{π(τ)}(t_v)
+```
+
+is analytic near `τ₀`, vanishes at `τ₀`, and has zero of order `e_{τ₀}`. The chart-source
+membership and local branch identity `π(τ) = chart_v^{-1}(t_v(π(τ)))` follow near `τ₀`, so `π`
+is holomorphic into the existing compact Riemann surface `X_alg`; away from elliptic points it
+is a local biholomorphism, and at an elliptic point it has local model `z ↦ z^{e_{τ₀}}` up to
+an analytic unit. The fibres of `π` on `ℍ` are the `Γ`-orbits as expected, and projected
+segments are paths. This resolves the obstacles recorded in §3.4.4 and §3.4.5.
+
+### 6.3 Goal C: the pullback and projected-segment identity
+
+For the period-normalized dictionary `Φ_per`, the local pullback law
+
+```text
+π^*(Φ_per(f)) = f dτ
+```
+
+holds on `ℍ`, in the intrinsic chart-centered form of §3.3 (D1) with the chain-rule factor
+`d(t_v ∘ π)/dτ`. At an elliptic point this factor vanishes to order `e_{τ₀} - 1`, and the
+chart coefficient of `Φ_per(f)` compensates; the differential statement needs no division by a
+vanishing derivative. Equivalently, the unnormalized `q`-expansion dictionary satisfies the same
+law with `2πi f dτ`.
+
+The change-of-variables/path-integral identity then gives, for the projected path
+`σ = π ∘ segment(τ₀, τ₁)`,
+
+```text
+∫_σ Φ_per(f) = ∫_{τ₀}^{τ₁} f(τ) dτ
+```
+
+for every weight-two cusp form `f`, with no period correction and no cusp extension. In
+particular the basepoint segment identity (`τ₀ = I`) holds exactly. The exactness is what the
+minimal converse-Abel argument needs.
+
+### 6.4 Goal D: the modular converse Abel theorem
+
+The minimal bridge of §3.3 suffices, as planned. Let `c : ℍ → ℤ` be finitely supported with
+`deg(Σ_τ c(τ) π(τ)) = 0` and
+
+```text
+per_c(f) = Σ_τ c(τ) · per(I, τ)(f) ∈ Λ_Γ.
+```
+
+Using the exact projected segments from `I`, the curve Abel–Jacobi functional of the divisor
+maps under `Φ_per` to `per_c`. Writing `per_c = Σ_γ n_γ per(I, γ·I)` with `n_γ ∈ ℤ`, each
+`σ_{γ·I}` is a loop at `π(I)` because `π(γ·I) = π(I)`; the resulting `ℤ`-linear combination of
+loop periods lies in the curve's period lattice, and injectivity of `Φ_per` identifies it with
+the Abel–Jacobi functional of the divisor. The general converse Abel theorem then makes the
+divisor principal.
+
+Thus the modular converse Abel theorem is proved from the dictionary and the general converse
+Abel theorem alone. No loop-period comparison, no reverse lattice inclusion, no cusp extension,
+and no modular Riemann bilinear/Petersson or multiplier chain is needed for this criterion. The
+optional full-dictionary items of §4.5 (cusp extension, covering/full lattice comparison,
+compactified divisors) remain separate and are not required for Goal D.

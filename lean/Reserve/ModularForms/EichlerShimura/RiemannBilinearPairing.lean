@@ -13,9 +13,9 @@
   spec-pin: P2M/Sol/S_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int.lean
 -/
 import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
-import FLTForHuman.ModularCurve.Analytic.RiemannBilinear
-import FLTForHuman.ModularCurve.Analytic.RiemannBilinearIntegrality
-import FLTForHuman.ModularCurve.Analytic.RiemannBilinearPeriodOf
+import Reserve.ModularCurve.Analytic.RiemannBilinear
+import Reserve.ModularCurve.Analytic.RiemannBilinearIntegrality
+import Reserve.ModularCurve.Analytic.RiemannBilinearPeriodOf
 
 set_option autoImplicit false
 

@@ -32,7 +32,7 @@
   spec-pin: Theorems/Thm_ModularCurve_periodAlongOf_add_petersson_mem_periodLatticeOf_of_multiplier_eq_exp.lean
   spec-pin: P2M/Sol/S_ModularCurve_periodAlongOf_add_petersson_mem_periodLatticeOf_of_multiplier_eq_exp.lean
 -/
-import FLTForHuman.ModularCurve.Period.ChainPeriod
+import Reserve.ModularCurve.Period.ChainPeriod
 import FLTForHuman.ModularCurve.Period.PeriodLatticeBoundary
 
 set_option autoImplicit false

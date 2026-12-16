@@ -31,9 +31,9 @@
   spec-pin: Theorems/Thm_ModularCurve_multiplier_eq_exp_of_periodAlongOf_add_petersson_mem_periodLatticeOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_multiplier_eq_exp_of_periodAlongOf_add_petersson_mem_periodLatticeOf.lean
 -/
-import FLTForHuman.ModularCurve.Period.PeriodPeterssonLattice
-import FLTForHuman.ModularCurve.Period.CuspFormMultiplier
-import FLTForHuman.ModularForms.EichlerShimura.RiemannBilinearPairing
+import Reserve.ModularCurve.Period.PeriodPeterssonLattice
+import Reserve.ModularCurve.Period.CuspFormMultiplier
+import Reserve.ModularForms.EichlerShimura.RiemannBilinearPairing
 import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
 import Mathlib.NumberTheory.ModularForms.Bounds
 import Mathlib.NumberTheory.ModularForms.Petersson

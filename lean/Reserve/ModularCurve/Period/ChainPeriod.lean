@@ -30,11 +30,11 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_chain_periodAlongOf_add_petersson_eq_zero_of_multiplier_eq_exp.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_chain_periodAlongOf_add_petersson_eq_zero_of_multiplier_eq_exp.lean
 -/
-import FLTForHuman.ModularCurve.Period.MultiplierPeriod
-import FLTForHuman.ModularCurve.Period.MeromorphicOrder
-import FLTForHuman.ModularCurve.Period.EllipticOrder
-import FLTForHuman.ModularCurve.Period.OrbitReps
-import FLTForHuman.ModularCurve.Period.DegreeZero
+import Reserve.ModularCurve.Period.MultiplierPeriod
+import Reserve.ModularCurve.Period.MeromorphicOrder
+import Reserve.ModularCurve.Period.EllipticOrder
+import Reserve.ModularCurve.Period.OrbitReps
+import Reserve.ModularCurve.Period.DegreeZero
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
