@@ -256,15 +256,17 @@ lemma mdifferentiable_subtype_val (U : Opens X) :
     (differentiableWithinAt_localInvariantProp (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)))
       |>.liftProp_subtype_val (fun y => differentiableWithinAt_id) U x
 
-/-- Holomorphic functions on an open set form an additive subgroup of all functions. -/
-def holoAddSubgroup (U : Opens X) : AddSubgroup (U → ℂ) where
+/-- Holomorphic functions on an open set form a complex submodule of all functions. -/
+def holoSubmodule (U : Opens X) : Submodule ℂ (U → ℂ) where
   carrier := { f | MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f }
   zero_mem' := mdifferentiable_const
   add_mem' := fun hf hg => hf.add hg
-  neg_mem' := fun hf => hf.neg
+  smul_mem' := fun c f hf => by
+    change MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fun x : U => c * f x)
+    exact (mdifferentiable_const (c := c)).mul hf
 
-/-- The additive group of holomorphic functions on an open set. -/
-abbrev Holo (U : Opens X) : Type := ↥(holoAddSubgroup (X := X) U)
+/-- The complex vector space of holomorphic functions on an open set. -/
+abbrev Holo (U : Opens X) : Type := ↥(holoSubmodule (X := X) U)
 
 /-- Restriction of holomorphic functions along an inclusion of open sets. -/
 noncomputable def holoRes {U V : Opens X} (h : V ≤ U) :
