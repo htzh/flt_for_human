@@ -225,32 +225,32 @@ private lemma exists_preimage_of_mem_ker (hSes : ShortExactOnCover 𝒰 ι π)
   simpa using h
 
 /-- Choose a preimage under `ι` of a section known to lie in the kernel of `π`. -/
-private noncomputable def preimageOfKernel (hSes : ShortExactOnCover 𝒰 ι π)
+noncomputable def preimageOfKernel (hSes : ShortExactOnCover 𝒰 ι π)
     (U : Opens X) (s : ℱ.sections U) (hs : s ∈ (π.app U).ker) :
     ℱ'.sections U :=
   Classical.choose (exists_preimage_of_mem_ker 𝒰 ι π hSes U s hs)
 
 /-- The chosen preimage maps back to the original section. -/
-private lemma preimageOfKernel_spec (hSes : ShortExactOnCover 𝒰 ι π)
+lemma preimageOfKernel_spec (hSes : ShortExactOnCover 𝒰 ι π)
     (U : Opens X) (s : ℱ.sections U) (hs : s ∈ (π.app U).ker) :
     ι.app U (preimageOfKernel 𝒰 ι π hSes U s hs) = s :=
   Classical.choose_spec (exists_preimage_of_mem_ker 𝒰 ι π hSes U s hs)
 
 /-- A choice of lift of a `0`-cocycle of `ℱ''` to a `0`-cochain of `ℱ`, using
 surjectivity of `π` on each cover member. -/
-private noncomputable def liftCochain (hSes : ShortExactOnCover 𝒰 ι π)
+noncomputable def liftCochain (hSes : ShortExactOnCover 𝒰 ι π)
     (h : CechH0 ℱ'' 𝒰) : Cochain0 ℱ 𝒰 :=
   fun i => Classical.choose (hSes.epi_cover i (h.1 i))
 
 /-- The chosen lift maps to the original cocycle. -/
-private lemma liftCochain_spec (hSes : ShortExactOnCover 𝒰 ι π)
+lemma liftCochain_spec (hSes : ShortExactOnCover 𝒰 ι π)
     (h : CechH0 ℱ'' 𝒰) (i : Fin 𝒰.n) :
     π.app (𝒰.U i) (liftCochain 𝒰 ι π hSes h i) = h.1 i := by
   unfold liftCochain
   exact Classical.choose_spec (hSes.epi_cover i (h.1 i))
 
 /-- The chosen lift as a `0`-cochain map. -/
-private lemma cochain0Map_liftCochain (hSes : ShortExactOnCover 𝒰 ι π)
+lemma cochain0Map_liftCochain (hSes : ShortExactOnCover 𝒰 ι π)
     (h : CechH0 ℱ'' 𝒰) :
     cochain0Map π 𝒰 (liftCochain 𝒰 ι π hSes h) = h.1 := by
   funext i
@@ -268,7 +268,7 @@ private lemma delta_lift_mem_ker (_hSes : ShortExactOnCover 𝒰 ι π)
   simpa [cochain1Map, cechDelta0, AddMonoidHom.mem_ker] using h
 
 /-- The local preimage under `ι` of `δ⁰ c` on an overlap. -/
-private noncomputable def connectingCochainOfLift (hSes : ShortExactOnCover 𝒰 ι π)
+noncomputable def connectingCochainOfLift (hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} (c : Cochain0 ℱ 𝒰)
     (hc : cochain0Map π 𝒰 c = h.1) (i j : Fin 𝒰.n) :
     ℱ'.sections (𝒰.U i ⊓ 𝒰.U j) :=
@@ -276,7 +276,7 @@ private noncomputable def connectingCochainOfLift (hSes : ShortExactOnCover 𝒰
     (delta_lift_mem_ker 𝒰 ι π hSes hc i j)
 
 /-- The local preimage maps to `δ⁰ c`. -/
-private lemma connectingCochainOfLift_spec (hSes : ShortExactOnCover 𝒰 ι π)
+lemma connectingCochainOfLift_spec (hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} (c : Cochain0 ℱ 𝒰)
     (hc : cochain0Map π 𝒰 c = h.1) (i j : Fin 𝒰.n) :
     ι.app (𝒰.U i ⊓ 𝒰.U j) (connectingCochainOfLift 𝒰 ι π hSes c hc i j) =
@@ -284,7 +284,7 @@ private lemma connectingCochainOfLift_spec (hSes : ShortExactOnCover 𝒰 ι π)
   preimageOfKernel_spec 𝒰 ι π hSes _ _ _
 
 /-- The local preimages form a `1`-cocycle. -/
-private lemma connectingCochainOfLift_cocycle (hSes : ShortExactOnCover 𝒰 ι π)
+lemma connectingCochainOfLift_cocycle (hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} (c : Cochain0 ℱ 𝒰)
     (hc : cochain0Map π 𝒰 c = h.1) :
     cechDelta1 ℱ' 𝒰 (connectingCochainOfLift 𝒰 ι π hSes c hc) = 0 := by
@@ -306,14 +306,14 @@ private lemma connectingCochainOfLift_cocycle (hSes : ShortExactOnCover 𝒰 ι 
   simp
 
 /-- The cocycle produced from a lift, as an element of `Z¹(𝒰, ℱ')`. -/
-private noncomputable def connectingCocycleOfLift (hSes : ShortExactOnCover 𝒰 ι π)
+noncomputable def connectingCocycleOfLift (hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} (c : Cochain0 ℱ 𝒰)
     (hc : cochain0Map π 𝒰 c = h.1) : (cechDelta1 ℱ' 𝒰).ker :=
   ⟨connectingCochainOfLift 𝒰 ι π hSes c hc,
     connectingCochainOfLift_cocycle 𝒰 ι π hSes c hc⟩
 
 /-- The cocycle produced from a lift satisfies `ι z = δ⁰ c`. -/
-private lemma connectingCocycleOfLift_spec (hSes : ShortExactOnCover 𝒰 ι π)
+lemma connectingCocycleOfLift_spec (hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} (c : Cochain0 ℱ 𝒰)
     (hc : cochain0Map π 𝒰 c = h.1) (i j : Fin 𝒰.n) :
     ι.app (𝒰.U i ⊓ 𝒰.U j)
@@ -322,13 +322,13 @@ private lemma connectingCocycleOfLift_spec (hSes : ShortExactOnCover 𝒰 ι π)
   connectingCochainOfLift_spec 𝒰 ι π hSes c hc i j
 
 /-- The class in `H¹(𝒰, ℱ')` associated with a lift. -/
-private noncomputable def connectingClassOfLift (hSes : ShortExactOnCover 𝒰 ι π)
+noncomputable def connectingClassOfLift (hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} (c : Cochain0 ℱ 𝒰)
     (hc : cochain0Map π 𝒰 c = h.1) : CechH1 ℱ' 𝒰 :=
   QuotientAddGroup.mk (connectingCocycleOfLift 𝒰 ι π hSes c hc)
 
 /-- Two lifts of the same cocycle determine the same class in `H¹(𝒰, ℱ')`. -/
-private lemma connectingClassOfLift_eq_of_lift (hSes : ShortExactOnCover 𝒰 ι π)
+lemma connectingClassOfLift_eq_of_lift (hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} {c c' : Cochain0 ℱ 𝒰}
     (hc : cochain0Map π 𝒰 c = h.1)
     (hc' : cochain0Map π 𝒰 c' = h.1) :
@@ -377,7 +377,7 @@ private lemma connectingClassOfLift_eq_of_lift (hSes : ShortExactOnCover 𝒰 ι
   rw [map_sub]
 
 /-- The class associated with lifts is additive. -/
-private lemma connectingClassOfLift_add (hSes : ShortExactOnCover 𝒰 ι π)
+lemma connectingClassOfLift_add (hSes : ShortExactOnCover 𝒰 ι π)
     {h k : CechH0 ℱ'' 𝒰} {c d : Cochain0 ℱ 𝒰}
     (hc : cochain0Map π 𝒰 c = h.1)
     (hd : cochain0Map π 𝒰 d = k.1)
@@ -403,7 +403,7 @@ private lemma connectingClassOfLift_add (hSes : ShortExactOnCover 𝒰 ι π)
   exact (QuotientAddGroup.mk' (coboundarySubgroup ℱ' 𝒰)).map_add _ _
 
 /-- The class associated with the zero lift is zero. -/
-private lemma connectingClassOfLift_zero (hSes : ShortExactOnCover 𝒰 ι π)
+lemma connectingClassOfLift_zero (hSes : ShortExactOnCover 𝒰 ι π)
     (hc : cochain0Map π 𝒰 (0 : Cochain0 ℱ 𝒰) =
       (0 : CechH0 ℱ'' 𝒰).1) :
     connectingClassOfLift 𝒰 ι π hSes (0 : Cochain0 ℱ 𝒰) hc = 0 := by
@@ -1106,8 +1106,27 @@ noncomputable def skyscraperSubgroup (P : Place ℂ F) (U : Opens (Place ℂ F))
 abbrev skyscraperSections (P : Place ℂ F) (U : Opens (Place ℂ F)) : Type :=
   ↥(skyscraperSubgroup P U)
 
+/-- The complex scalar multiplication on the skyscraper sections. -/
+noncomputable instance skyscraperSMul (P : Place ℂ F) (U : Opens (Place ℂ F)) :
+    SMul ℂ (skyscraperSections P U) where
+  smul c x := ⟨c * x.1, by
+    intro hnot
+    have hx := x.2 hnot
+    simp [hx]⟩
+
+/-- The complex vector space structure on the skyscraper sections. -/
+noncomputable instance skyscraperModule (P : Place ℂ F) (U : Opens (Place ℂ F)) :
+    Module ℂ (skyscraperSections P U) :=
+  Function.Injective.module ℂ (skyscraperSubgroup P U).subtype
+    (AddSubgroup.subtype_injective _) (by intro c x; rfl)
+
+@[simp]
+lemma skyscraperSMul_val (P : Place ℂ F) (U : Opens (Place ℂ F)) (c : ℂ)
+    (x : skyscraperSections P U) :
+    ((c • x : skyscraperSections P U) : ℂ) = c * x.1 := rfl
+
 /-- The underlying function of the restriction map for the skyscraper sheaf. -/
-private noncomputable def skyscraperResFun (P : Place ℂ F) {U V : Opens (Place ℂ F)}
+noncomputable def skyscraperResFun (P : Place ℂ F) {U V : Opens (Place ℂ F)}
     (_h : V ≤ U) (s : skyscraperSections P U) : skyscraperSections P V := by
   classical
   by_cases hV : P ∈ V
@@ -1128,6 +1147,16 @@ noncomputable def skyscraperRes (P : Place ℂ F) {U V : Opens (Place ℂ F)} (h
     classical
     unfold skyscraperResFun
     by_cases hV : P ∈ V <;> simp [hV]
+
+/-- The restriction maps of the skyscraper sheaf are complex linear. -/
+lemma skyscraperRes_smul (P : Place ℂ F) {U V : Opens (Place ℂ F)} (h : V ≤ U)
+    (c : ℂ) (s : skyscraperSections P U) :
+    skyscraperRes P h (c • s) = c • skyscraperRes P h s := by
+  apply Subtype.ext
+  classical
+  change (skyscraperResFun P h (c • s)).1 = c * (skyscraperResFun P h s).1
+  unfold skyscraperResFun
+  by_cases hV : P ∈ V <;> simp [hV, skyscraperSMul_val]
 
 /-- Separation for the skyscraper sheaf. -/
 private lemma skyscraperSections_locality (P : Place ℂ F) {U : Opens (Place ℂ F)}
@@ -1342,6 +1371,41 @@ noncomputable def principalPartHom (D : Divisor ℂ F) (P : Place ℂ F) :
       unfold skyscraperResFun
       rw [dite_eq_right hV]
 
+
+/-- Evaluation of a scalar multiple of a divisor-sheaf section. -/
+lemma divisorSections_smul_apply (D : Divisor ℂ F) (U : Opens (Place ℂ F))
+    (c : ℂ) (s : divisorSections D U) (q : U) :
+    (c • s).1 q = c • (s.1 q) := rfl
+
+/-- The principal-part map is complex linear. -/
+lemma principalPartHom_smul (D : Divisor ℂ F) (P : Place ℂ F)
+    (U : Opens (Place ℂ F)) (c : ℂ) (s : divisorSections (D + pointDivisor P) U) :
+    (principalPartHom D P).app U (c • s) = c • ((principalPartHom D P).app U s) := by
+  classical
+  by_cases hP : P ∈ U
+  · apply Subtype.ext
+    change (principalPartValue D P U (c • s)).1 =
+      c * (principalPartValue D P U s).1
+    rw [principalPartValue_of_mem D P U (c • s) hP,
+      principalPartValue_of_mem D P U s hP]
+    have hsmul : (c • s).1 ⟨P, hP⟩ = algebraMap ℂ F c * s.1 ⟨P, hP⟩ := by
+      rw [divisorSections_smul_apply, Algebra.smul_def]
+    rw [hsmul, mul_assoc]
+    have hint : s.1 ⟨P, hP⟩ * localParam P ^ ((D + pointDivisor P) P) ∈
+        P.toValuationSubring := by
+      by_cases h0 : s.1 ⟨P, hP⟩ * localParam P ^ ((D + pointDivisor P) P) = 0
+      · rw [h0]
+        exact P.toValuationSubring.zero_mem
+      · exact P.mem_of_ord_nonneg h0 (ord_mul_localParam_pow_nonneg D P U s hP)
+    rw [Place.evalAt_mul P (Place.isRational_of_isCurveOver P) (P.algebraMap_mem' c) hint,
+      Place.evalAt_algebraMap]
+  · apply Subtype.ext
+    change (principalPartValue D P U (c • s)).1 =
+      c * (principalPartValue D P U s).1
+    rw [principalPartValue_of_not_mem D P U (c • s) hP,
+      principalPartValue_of_not_mem D P U s hP]
+    change (0 : ℂ) = c * 0
+    simp
 
 /-- A section of `O_X(D)` gives a product with the local parameter power of strictly
 positive order at `P`, hence zero residue at `P`. -/
@@ -1656,6 +1720,119 @@ theorem divisorShortExactOnCover (D : Divisor ℂ F) (P : Place ℂ F) :
   mono U := divisorInclHom_injective D P U
   exact_mid U := principalPartHom_exact_mid D P U
   epi_cover := principalPartHom_epi_cover D P
+
+/-- The support of `n • pointDivisor P`, after removing `P`, is empty. -/
+lemma support_nsmul_pointDivisor_erase (n : ℕ) (P : Place ℂ F) :
+    (n • pointDivisor P).support.erase P = ∅ := by
+  classical
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro q hq
+  rw [Finset.mem_erase] at hq
+  obtain ⟨hqP, hqs⟩ := hq
+  rw [Finsupp.mem_support_iff] at hqs
+  apply hqs
+  simp [pointDivisor, hqP]
+
+/-- A principal-part cover independent of the divisor: the distinguished chart is
+`goodOpen 0 P` and every other chart avoids `P`.  It works for every `D` whose support
+is contained in `{P}`, in particular for all multiples `n • pointDivisor P`. -/
+noncomputable def fixedPrincipalCover (P : Place ℂ F) : FiniteCover (Place ℂ F) where
+  n := (baseCover 0 P).n + 1
+  U := fun i => Fin.cases (goodOpen 0 P)
+    (fun j => (baseCover 0 P).U j ⊓ puncturedOpen P) i
+  covers := by
+    apply le_antisymm le_top
+    intro q _
+    by_cases hqP : q = P
+    · subst q
+      refine Opens.mem_iSup.mpr ⟨0, ?_⟩
+      change P ∈ goodOpen 0 P
+      exact mem_goodOpen 0 P
+    · have hqV : q ∈ (⨆ j, (baseCover 0 P).U j) := by
+        rw [(baseCover 0 P).covers]
+        trivial
+      obtain ⟨j, hqj⟩ := Opens.mem_iSup.mp hqV
+      refine Opens.mem_iSup.mpr ⟨j.succ, ?_⟩
+      change q ∈ (baseCover 0 P).U j ⊓ puncturedOpen P
+      exact ⟨hqj, by simp [puncturedOpen, hqP]⟩
+
+/-- The distinguished chart of the fixed cover contains `P`. -/
+lemma mem_fixedPrincipalCover_zero (P : Place ℂ F) :
+    P ∈ (fixedPrincipalCover P).U ⟨0, Nat.succ_pos _⟩ :=
+  mem_goodOpen 0 P
+
+/-- Every other chart of the fixed cover avoids `P`. -/
+lemma not_mem_fixedPrincipalCover_succ (P : Place ℂ F) (j : Fin (baseCover 0 P).n) :
+    P ∉ (fixedPrincipalCover P).U j.succ := by
+  change P ∉ (baseCover 0 P).U j ⊓ puncturedOpen P
+  intro h
+  exact h.2 rfl
+
+/-- The distinguished chart of `principalCover D P` contains `P`. -/
+lemma mem_principalCover_zero (D : Divisor ℂ F) (P : Place ℂ F) :
+    P ∈ (principalCover D P).U ⟨0, Nat.succ_pos _⟩ :=
+  mem_goodOpen D P
+
+/-- Every other chart of `principalCover D P` avoids `P`. -/
+lemma not_mem_principalCover_succ (D : Divisor ℂ F) (P : Place ℂ F)
+    (j : Fin (baseCover D P).n) :
+    P ∉ (principalCover D P).U j.succ := by
+  change P ∉ (baseCover D P).U j ⊓ puncturedOpen P
+  intro h
+  exact h.2 rfl
+
+/-- Any non-distinguished chart of the fixed cover avoids `P`. -/
+lemma not_mem_fixedPrincipalCover_of_ne_zero (P : Place ℂ F)
+    {i : Fin (fixedPrincipalCover P).n} (hi : i ≠ ⟨0, Nat.succ_pos _⟩) :
+    P ∉ (fixedPrincipalCover P).U i := by
+  have h0eq : (0 : Fin ((baseCover 0 P).n + 1)) = ⟨0, Nat.succ_pos _⟩ := by
+    ext
+    rfl
+  have h : i ≠ (0 : Fin ((baseCover 0 P).n + 1)) := fun h0 => hi (h0.trans h0eq)
+  rcases Fin.exists_succ_eq_of_ne_zero h with ⟨j, hj⟩
+  rw [← hj]
+  exact not_mem_fixedPrincipalCover_succ P j
+
+/-- Any non-distinguished chart of `principalCover D P` avoids `P`. -/
+lemma not_mem_principalCover_of_ne_zero (D : Divisor ℂ F) (P : Place ℂ F)
+    {i : Fin (principalCover D P).n} (hi : i ≠ ⟨0, Nat.succ_pos _⟩) :
+    P ∉ (principalCover D P).U i := by
+  have h0eq : (0 : Fin ((baseCover D P).n + 1)) = ⟨0, Nat.succ_pos _⟩ := by
+    ext
+    rfl
+  have h : i ≠ (0 : Fin ((baseCover D P).n + 1)) := fun h0 => hi (h0.trans h0eq)
+  rcases Fin.exists_succ_eq_of_ne_zero h with ⟨j, hj⟩
+  rw [← hj]
+  exact not_mem_principalCover_succ D P j
+
+/-- The divisor sequence is short exact on the fixed cover as soon as the support of
+`D` is contained in `{P}`. -/
+theorem divisorShortExactOnFixedCover (D : Divisor ℂ F) (P : Place ℂ F)
+    (hD : D.support.erase P = ∅) :
+    ShortExactOnCover (fixedPrincipalCover P) (divisorInclHom D P) (principalPartHom D P) where
+  mono U := divisorInclHom_injective D P U
+  exact_mid U := principalPartHom_exact_mid D P U
+  epi_cover := by
+    intro i
+    refine Fin.cases ?_ ?_ i
+    · change Function.Surjective ((principalPartHom D P).app (goodOpen 0 P))
+      have hgood : goodOpen D P = goodOpen 0 P := by
+        unfold goodOpen
+        simp [hD]
+      rw [← hgood]
+      exact principalPartHom_surjective_goodOpen D P
+    · intro j
+      change Function.Surjective ((principalPartHom D P).app
+        ((baseCover 0 P).U j ⊓ puncturedOpen P))
+      apply principalPartHom_surjective_not_mem D P
+      intro hmem
+      exact hmem.2 rfl
+
+/-- For multiples of a point divisor, the fixed cover is a principal-part cover. -/
+theorem divisorShortExactOnFixedCover_nsmul (n : ℕ) (P : Place ℂ F) :
+    ShortExactOnCover (fixedPrincipalCover P)
+      (divisorInclHom (n • pointDivisor P) P) (principalPartHom (n • pointDivisor P) P) :=
+  divisorShortExactOnFixedCover (n • pointDivisor P) P (support_nsmul_pointDivisor_erase n P)
 
 /-- The six-term exact sequence for `0 → O_X(D) → O_X(D + P) → ℂ_P → 0`. -/
 theorem divisorSixTermExactSeq (D : Divisor ℂ F) (P : Place ℂ F) :
