@@ -31,10 +31,10 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_norm_multiplier_eq_one_and_abelJacobi_add_petersson_mem_periodLatticeOf_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_norm_multiplier_eq_one_and_abelJacobi_add_petersson_mem_periodLatticeOf_gammaH.lean
 -/
-import Reserve.ModularCurve.Period.ResidueAssembly
+import Reserve.ModularConverseAbel.ModularCurve.Period.ResidueAssembly
 import FLTForHuman.ModularCurve.Period.MeromorphicSmulEq
-import Reserve.ModularCurve.Period.MultiplierGammaH
-import Reserve.ModularCurve.Period.CuspFormMultiplier
+import Reserve.ModularConverseAbel.ModularCurve.Period.MultiplierGammaH
+import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormMultiplier
 import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import FLTForHuman.ModularCurve.Analytic.PeterssonPairing

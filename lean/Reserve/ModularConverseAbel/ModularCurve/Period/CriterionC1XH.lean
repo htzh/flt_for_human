@@ -24,7 +24,7 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
 -/
-import Reserve.ModularCurve.Period.AbelSufficiency
+import Reserve.ModularConverseAbel.ModularCurve.Period.AbelSufficiency
 import FLTForHuman.ModularCurve.Period.OrdZeroOfRealize
 import FLTForHuman.ModularCurve.XH.GAGA
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint

@@ -11,8 +11,8 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_isParabolicHom_sum_intCast_mul_edgeIntegral_eq_periodOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_isParabolicHom_sum_intCast_mul_edgeIntegral_eq_periodOf.lean
 -/
-import Reserve.ModularCurve.Analytic.RiemannBilinearIntegrality
-import Reserve.ModularForms.EichlerShimura.CoeffCocyclesSL2Z
+import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearIntegrality
+import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.CoeffCocyclesSL2Z
 
 set_option autoImplicit false
 

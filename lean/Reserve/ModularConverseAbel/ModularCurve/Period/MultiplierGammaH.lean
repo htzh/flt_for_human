@@ -34,8 +34,8 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_exp_of_abelJacobi_add_petersson_eq_zero_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_exp_of_abelJacobi_add_petersson_eq_zero_gammaH.lean
 -/
-import Reserve.ModularCurve.Period.MultiplierExpPeriod
-import Reserve.ModularCurve.Period.PeriodLatticeNegOne
+import Reserve.ModularConverseAbel.ModularCurve.Period.MultiplierExpPeriod
+import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodLatticeNegOne
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
 import FLTForHuman.ModularCurve.RamificationGammaH

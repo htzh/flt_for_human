@@ -29,9 +29,9 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_one_of_norm_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_one_of_norm_eq_one_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
 -/
-import Reserve.ModularCurve.Period.NormMultiplierPetersson
-import Reserve.ModularCurve.Period.UnitaryMultiplierConstancy
-import Reserve.ModularForms.EichlerShimura.RiemannBilinearGammaH
+import Reserve.ModularConverseAbel.ModularCurve.Period.NormMultiplierPetersson
+import Reserve.ModularConverseAbel.ModularCurve.Period.UnitaryMultiplierConstancy
+import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.RiemannBilinearGammaH
 import Mathlib.Analysis.Meromorphic.NormalForm
 import Mathlib.Analysis.Meromorphic.Order
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic

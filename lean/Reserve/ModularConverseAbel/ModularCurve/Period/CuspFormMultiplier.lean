@@ -38,9 +38,9 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_cuspForm_multiplier_eq_exp_periodOf_of_norm_eq_one.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_cuspForm_multiplier_eq_exp_periodOf_of_norm_eq_one.lean
 -/
-import Reserve.ModularCurve.Period.ParabolicCharExpansion
+import Reserve.ModularConverseAbel.ModularCurve.Period.ParabolicCharExpansion
 import FLTForHuman.ModularCurve.Period.ParabolicHoms
-import Reserve.ModularCurve.Period.RealParabolicRank
+import Reserve.ModularConverseAbel.ModularCurve.Period.RealParabolicRank
 import FLTForHuman.ModularForms.Analytic.PointStabilizer
 import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
 import Mathlib.Analysis.Meromorphic.Order
