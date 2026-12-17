@@ -17,6 +17,8 @@ function-field and cohomological material that carries the same objects.
 - `jacobian-challenge` — `mrdouglasny/jacobian-challenge`; paths are relative to the
   repository root. Entries under `Jacobians/Vendor/` and `vendor/` are vendored material
   inside that repository.
+- `Reserve` — the workspace reserve tree in `lean/Reserve/`; cited only for retired bridge
+  records and status notes, not as a source for the `FLTForHuman` port.
 - `X` is a compact connected complex 1-manifold, i.e. a type with the appropriate
   `TopologicalSpace`, `ChartedSpace ℂ X`, `IsManifold 𝓘(ℂ) ω X`, `T2Space`,
   `CompactSpace`, and `ConnectedSpace` instances. There is no single bundled
@@ -31,7 +33,9 @@ function-field and cohomological material that carries the same objects.
   forms/genus/line-integral code, while the full Kirov–Dolbeault port used by Layer 3 is
   `vendor/kirov-dolbeault-port/KirovDolbeault/` (imported as `KirovDolbeault`).
   `vendor/kirov-jacobian-claude-dolbeault/` is a near-duplicate of that port; citations
-  use the canonical port where possible.
+  use the canonical port where possible.  Where the two vendored trees disagree (for
+  example on the status of the period-lattice/Hodge obligations), the canonical port's
+  current statement is quoted unless a historical `sorry` is explicitly being recorded.
 
 ## Riemann-surface foundations and function-field objects
 
@@ -619,7 +623,115 @@ function-field and cohomological material that carries the same objects.
 
 ## Harmonic forms and Hodge theory
 
-No declarations were found for harmonic representatives, Hodge decomposition, or Hodge theory in Jacobian-challenge, Mathlib, FLTForHuman, or the FLT pin. See Gap notes.
+### jacobian-challenge
+
+No declarations for harmonic forms, a Hodge star, the Hodge Laplacian, Hodge decomposition,
+harmonic representatives, elliptic regularity for a Hodge Laplacian, or an analytic
+resolvent/Green operator for the Hodge Laplacian were found in `Jacobians/` or either
+Kirov port.  The available material is either Hodge-adjacent smooth-form analysis or
+statements that *assume* Hodge-theoretic input.
+
+- **`SmoothCFunctions` / `SmoothCOneForms` / `dbar` / `dbarL` / `OneFormsZeroOne` /
+  `DolbeaultH01`** (`abbrev`/`def`, Kirov port): smooth real-`C^∞` ℂ-valued functions,
+  smooth real-linear ℂ-valued 1-forms, the intrinsic `∂̄`, the `(0,1)`-submodule, and the
+  Dolbeault cokernel.  These are the analytic substrate on which a Hodge theory could be
+  built, but there is no Hodge star, metric, or inner product on forms here.  Source:
+  `vendor/kirov-dolbeault-port/KirovDolbeault/Dolbeault/RealForms.lean:34`, `:49`;
+  `DolbeaultH01.lean:58`; `DolbeaultComparison.lean:139`, `:179`.  The port also notes
+  that `DolbeaultH01` is constructed only as a real vector space, not a `Module ℂ`.
+  Source: `DolbeaultComparison.lean:202`.
+- **`SerreDualityData` / `serre_eq` / `arithmeticGenus`** (`structure`/`theorem`, Kirov
+  port): the Forster §17 residue-pairing package, its dimension consequence
+  `h¹(D) = l(K-D)`, and the `D = 0` genus equality.  The file header states explicitly that
+  this is the direct Forster §17 route with “no Dolbeault comparison and no Hodge
+  symmetry”; harmonic forms first appear in §19 and are not used here.  Source:
+  `vendor/kirov-dolbeault-port/KirovDolbeault/Dolbeault/SerreDualityPairing.lean:15-18`,
+  `:67`, `:88`, `:109`.
+- **`exists_serreDualityData_cover`** (`theorem`, Kirov port): existence of a cover
+  carrying `SerreDualityData`, i.e. Serre duality is obtained from the residue-pairing
+  route rather than from a Hodge theorem.  Source:
+  `vendor/kirov-dolbeault-port/KirovDolbeault/Dolbeault/KeystonePackaging.lean:242`.
+- **`SerreDuality`** (`theorem`s, Kirov port): the finite-dimensional core of §17.6/§17.9.
+  Its file header states that the §17.9 surjectivity argument bottoms out in pure
+  finite-dimensional linear algebra — “no harmonic forms, no Weyl's lemma, no elliptic
+  regularity.”  Source:
+  `vendor/kirov-dolbeault-port/KirovDolbeault/Dolbeault/SerreDuality.lean:6-7`.
+- **`AX_PeriodCycleBasis` / `PeriodCycleBasis` R2** (`axiom`/`structure` field, main): the
+  only explicit Hodge input in the main development.  R2 is a Hodge-positivity field on an
+  arc-level period matrix, equivalently `i ∫_X η ∧ η̄ > 0`; its truth is discussed via the
+  Hodge norm, but no Hodge decomposition or harmonic-form theorem is constructed.  Source:
+  `Jacobians/Axioms/PeriodCycleBasis.lean:55`, `:222-225`, `:237`.
+- **`AX_RiemannBilinear`** (`theorem`, main): derives the symmetric period matrix and the
+  Siegel upper-half-space point from `AX_PeriodCycleBasis` via R1/R2, so its Hodge content
+  is inherited from the R2 axiom.  Source: `Jacobians/Axioms/RiemannBilinear.lean:78`.
+- **Canonical Kirov `Dissection.lean` / `PeriodLattice.lean`**: the period-lattice
+  discreteness/full-rank instances are derived from `exists_periodLattice_realBasis`,
+  which is proved modulo the isolated surface-topology input `exists_canonicalDissection`;
+  the analysis uses Riemann's cut-surface and Green's theorem, and the file header
+  explicitly says “no Hodge/de Rham.”  Source:
+  `vendor/kirov-dolbeault-port/KirovDolbeault/Dissection.lean:14-29`, `:107`;
+  `PeriodLattice.lean:36-41`, `:855-874`.
+- **Older `vendor/kirov-jacobian-claude` `PeriodLattice.lean`**: the older near-duplicate
+  still labels `DiscreteTopology`/`IsZLattice` as consequences of Hodge decomposition and
+  leaves them with `sorry` (`:690`, `:696`).  This is historical vendor material; the
+  canonical port's current status is the dissection route above.
+- **`GenusSphereBackward.lean`** (`theorem` remarks, Kirov port): records the missing
+  homotopy invariance/de Rham input as the “de Rham / Hodge wall” (`:46-49`).  This is a
+  gap marker, not a Hodge construction.
+
+### Mathlib / FLTForHuman / FLT pin
+
+- **Mathlib**: has harmonic *functions* on `ℂ` (mean-value property, Poisson formula,
+  analyticity of harmonic functions: `Mathlib/Analysis/Complex/Harmonic/*`), harmonic
+  functions on inner-product spaces (`Mathlib/Analysis/InnerProductSpace/Harmonic/*`), and
+  a Laplacian on Schwartz functions and tempered distributions
+  (`Mathlib/Analysis/Distribution/SchwartzSpace/Deriv.lean`,
+  `Mathlib/Analysis/Distribution/TemperedDistribution.lean`).  It does not have a Hodge
+  star, a Hodge Laplacian on manifold forms, Hodge decomposition, harmonic representatives
+  for de Rham/Dolbeault cohomology, or elliptic regularity on a manifold.
+- **FLTForHuman period-lattice, dissection, and Abel–Jacobi**: FLTForHuman has
+  `Complex.dbar`, Pompeiu/residue analysis, algebraic function-field differentials, and the
+  `Place ℂ F` period-lattice and dissection package (`AlgebraicCurve/AbelJacobi/PeriodLattice*`
+  with `periodLattice_finite`, `periodLattice_finrank`, `periodLattice_realSpan`;
+  `AlgebraicCurve/CellDissection` with `CellDissection` and
+  `AlgebraicCurve.exists_cellDissection`).  It also has both the generic Abel–Jacobi
+  presentation (`AlgebraicCurve/AbelJacobi/Surface.lean`, `Uniformization.lean`) and the
+  modular Abel–Jacobi/uniformization (`ModularCurve/Period/AbelJacobiMap.lean`,
+  `ModularUniformization.lean`), including the period-normalized dictionary and
+  projected-segment identity.
+- **Missing full Abel–Jacobi bridge**: what is not in the port is the full bridge between the
+  generic and modular Abel–Jacobi presentations — the identification of the curve's
+  `periodLattice` with the modular `periodLatticeOf`/`ΛH` and control of all loop periods and
+  arbitrary paths.  The retired scaffold `lean/Reserve/AbelJacobi/Bridge.lean` is unused and
+  contains incorrect bridge statements, so it is not a reliable formal statement of the
+  comparison; `math/032-abel-jacobi-interface.md` §0, §3.3, §5.1 records that the full
+  bridge / general converse-Abel comparison is Hodge-theoretic (period-subspace
+  Lagrangian/positivity, Riemann bilinear relations, exponential sequence/Hodge
+  decomposition).  The port's modular mouth is proved directly through the minimal dictionary
+  (`periodNormalizedEquiv` and the projected-segment identity), not through the full bridge.
+- **FLTForHuman / FLT pin Hodge absence**: FLTForHuman still has no Hodge star, harmonic-form
+  space, or Dolbeault/Hodge complex on `Place ℂ F`.  The FLT pin has no harmonic forms or
+  Hodge theory; its `IsRiemannForm` is an abelian-scheme polarisation predicate, not a
+  Riemann-surface Hodge star or intersection form.
+
+### What a Hodge development would add
+
+A genuine Hodge route to Serre duality would need, on top of the existing Dolbeault
+machinery: (1) a Hodge star and global `L²` inner product on 1-forms; (2) Sobolev/weak
+formulations for the Hodge Laplacian; (3) elliptic regularity or an equivalent
+Weyl/Green-operator theorem; (4) Hodge decomposition and the harmonic-representative
+theorem; (5) the identification of harmonic `(1,0)`-forms with holomorphic 1-forms and the
+Hodge symmetry; and (6) for full Serre duality for `O_X(D)`, a twisted version or an
+additional Poincaré-duality argument.  None of these six layers is present in
+jacobian-challenge, Mathlib, FLTForHuman, or the FLT pin.  The missing full Abel–Jacobi
+bridge in FLTForHuman is another Hodge-theoretic input, distinct from the port's
+already-present period-lattice/dissection package and direct modular Abel–Jacobi proof.
+
+This is also why the canonical Kirov port does not use Hodge theory: its Serre duality is
+the Forster §17 residue pairing, and its period-lattice/dissection material uses
+cut-surface and Green's-theorem arguments.  The Hodge input still assumed in the main
+jacobian-challenge development is localized in the R2 field of `AX_PeriodCycleBasis` and
+its `AX_RiemannBilinear` consequence.
 
 ## Genus, homology, intersection form, periods, period matrices
 
@@ -662,6 +774,10 @@ No declarations were found for harmonic representatives, Hodge decomposition, or
   Source: `FLTForHuman/AlgebraicCurve/CellDissection/PeriodsResidues.lean:2763-2821`.
 - **CellDissection.euler_count_grid** (`theorem`): Euler-count formula for grid cell dissections.
   Source: `FLTForHuman/AlgebraicCurve/CellDissection/Combinatorics.lean:1644-1675`.
+- **AlgebraicCurve.exists_cellDissection** (`theorem`): existence of a `CellDissection` of the
+  charted place surface from a curve/function-field datum and the chart/meromorphy
+  compatibility hypotheses. Source:
+  `FLTForHuman/AlgebraicCurve/CellDissection/Assembly.lean:747`.
 - **CellDissection** (`structure`, pin): pin cell decomposition of the complex place surface.
   Source: `FLT@aa2d8b3:Definitions/Def_AlgebraicCurve_CellDissection.lean:79-132`.
 - **IsRiemannForm** (`def`, pin): predicate for a Riemann form on a polarised abelian scheme,
@@ -695,6 +811,12 @@ No declarations were found for harmonic representatives, Hodge decomposition, or
   Source: `FLTForHuman/AlgebraicCurve/AbelJacobi/Surface.lean:170-178`.
 - **periodLattice** (`def`): the `ℤ`-span of periods of first-kind differentials along loops.
   Source: `FLTForHuman/AlgebraicCurve/AbelJacobi/Surface.lean:180-184`.
+- **`periodLattice_finite` / `periodLattice_free` / `periodLattice_finrank` /
+  `periodLattice_realSpan`** (`theorem`s): the port's `periodLattice F` is finitely generated,
+  free as a `ℤ`-module, of rank `2 * genus ℂ F`, and spans `Dual ℂ (FirstKind F)` over `ℝ`;
+  `AlgebraicCurve.span_real_pathPeriodLattice_eq_top` is the coordinate real-span statement.
+  Sources: `FLTForHuman/AlgebraicCurve/AbelJacobi/PeriodLatticeFinite.lean:29`, `:52`;
+  `PeriodLatticeRank.lean:36`; `PeriodLatticeReal.lean:67`; `PeriodLatticeSpan.lean:671`.
 - **abelJacobiPoint** (`def`): the Abel–Jacobi value of a point, a functional on first-kind
   differentials obtained by integrating along a path from `P₀`. Source:
   `FLTForHuman/AlgebraicCurve/AbelJacobi/Surface.lean:186-188`.
@@ -729,6 +851,43 @@ No declarations were found for harmonic representatives, Hodge decomposition, or
 - **nonempty_pic0_equiv_quotient_periodLattice** (`theorem`): the Jacobian uniformization
   `Pic0 ℂ F ≃+ (Dual ℂ (FirstKind) ⧸ periodLattice)`. Source:
   `FLTForHuman/AlgebraicCurve/AbelJacobi/Uniformization.lean:74-119`.
+- **`periodAlongOf` / `periodLatticeOf` / `periodMapOf` / `ΛH`** (`def`/`abbrev`): the modular
+  period vocabulary: the segment period `∫_{τ₀}^{τ₁} f dτ` of a weight-two cusp form, the
+  period lattice of cusp forms, the period map, and the subgroup `ΛH` of `Dual ℂ (SH M H)`.
+  Sources: `FLTForHuman/ModularForms/EichlerShimura/PeriodOf.lean:79`, `:222`, `:236`;
+  `FLTForHuman/ModularCurve/XH/Curve.lean:44`.
+- **`periodNormalizedEquiv` / `segmentPathsProjected_periodDictionary` /
+  `latticeSurjective_periodDictionary` / `pathIntegral_projectedSegment_periodDictionary`**
+  (`def`/`theorem`s): the `(2πi)⁻¹`-normalized cusp-form/first-kind dictionary and its exact
+  projected-segment integral identity along the complex-place dictionary; this is the port's
+  minimal modular bridge.  Sources:
+  `FLTForHuman/ModularCurve/Period/PeriodDictionary.lean:43`, `:132`, `:140`, `:149`.
+- **`isPrincipal_of_mem_periodLattice_of_periodDictionary` /
+  `isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH`** (`theorem`s): modular converse-Abel
+  criterion: a degree-zero divisor whose modular period sum lies in `periodLatticeOf` is
+  principal, via the period-normalized dictionary and projected-segment identity.  Sources:
+  `FLTForHuman/ModularCurve/Period/PeriodDictionary.lean:161`, `:180`.
+- **`periodAlongOf_eq_periodSum` / `periodSum_sub_mem_periodLattice_of_decomp` /
+  `exists_abelJacobi_bijective`** (`theorem`s): the modular Abel–Jacobi map
+  `Pic⁰(X_H(M)) → Dual ℂ (SH M H) ⧸ ΛH`; `periodAlongOf_eq_periodSum` and
+  `periodSum_sub_mem_periodLattice_of_decomp` are the forward Abel period-sum identities, and
+  `exists_abelJacobi_bijective` is bijectivity under the two analytic inputs `hC0`, `hC1`
+  (Abel's theorem at `X_H(M)` in both directions).  Sources:
+  `FLTForHuman/ModularCurve/Period/AbelJacobiMap.lean:69`, `:197`, `:218`.
+- **`exists_abelJacobiUniformization` /
+  `exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf`**
+  (`theorem`s): the unconditional modular Abel–Jacobi uniformization with its
+  Hecke/diamond/conjugation equivariance, and the pin's explicit wrapper statement; the strong
+  theorem discharges the Hecke-input and period-lattice-stability hypotheses.  Sources:
+  `FLTForHuman/ModularCurve/Period/ModularUniformization.lean:730`, `:798`;
+  `FLTForHuman/ModularCurve/Period/HeckeAbelJacobi.lean:93` (`aj`).
+- **Generic–modular bridge status**: the port has both the generic Abel–Jacobi presentation and
+  the modular Abel–Jacobi/uniformization above, but not the full bridge comparing the two
+  period lattices and all paths/loops.  The retired scaffold
+  `lean/Reserve/AbelJacobi/Bridge.lean` is unused and has incorrect bridge statements;
+  `math/032-abel-jacobi-interface.md` §0, §3.3, §5.1 explains that the full bridge / general
+  converse-Abel comparison is Hodge-theoretic, while
+  the minimal dictionary suffices for the modular criterion and is the route used by the port.
 - **WeierstrassCurve.AbelTheorem** (`class`): for a Weierstrass model, degree-zero divisors are
   principal iff their divisor sum in `W.Point` is zero. Source:
   `FLTForHuman/WeierstrassCurve/GenusOnePlaceGate.lean:130-135`.
@@ -886,8 +1045,9 @@ No declarations were found for harmonic representatives, Hodge decomposition, or
 
 The following are gaps or qualifications that span the catalogued sources.
 
-- **Analytic Riemann–Roch and analytic Serre duality.** Jacobian-challenge has the Kirov–Dolbeault analytic route to Riemann–Roch and Serre duality (see entries above), but several headline inputs remain axioms or conditional. Mathlib, FLTForHuman and the FLT pin have no analytic Riemann–Roch or analytic Serre duality; their Riemann–Roch/Serre material is algebraic function-field/adelic (or, in Mathlib, absent).
-- **Harmonic forms / Hodge theory.** No harmonic representatives, Hodge decomposition, Hodge Laplacian, or analytic resolvent of the ∂̄-Laplacian in any catalogue. In jacobian-challenge, “Hodge positivity” appears only as the R2 period-matrix positivity field of `PeriodCycleBasis`/`AX_RiemannBilinear`. In the FLT pin, `IsRiemannForm` is an abelian-scheme polarisation predicate, not an intersection form on a Riemann surface.
+- **Analytic Riemann–Roch and analytic Serre duality.** Jacobian-challenge has the Kirov–Dolbeault analytic route.  The canonical Kirov port's dedicated Serre duality is the PDE-free Forster §17 residue pairing (`SerreDualityData`, `exists_serreDualityData_cover`), not a Hodge-decomposition argument; its `SerreDuality.lean` records the finite-dimensional core and explicitly avoids harmonic forms, Weyl's lemma, and elliptic regularity.  Some surrounding geometric/period inputs remain axioms or conditional (notably `AX_PeriodCycleBasis` and its R2 Hodge-positivity field).  Mathlib, FLTForHuman and the FLT pin have no analytic Riemann–Roch or analytic Serre duality; their Riemann–Roch/Serre material is algebraic function-field/adelic (or, in Mathlib, absent).
+- **Harmonic forms / Hodge theory.** No harmonic representatives, Hodge star, Hodge decomposition, Hodge Laplacian, elliptic regularity, or analytic resolvent/Green operator for the ∂̄-/Hodge Laplacian was found in any catalogue.  In jacobian-challenge, Hodge-adjacent smooth forms and ∂̄ exist (`SmoothCOneForms`, `dbarL`, `OneFormsZeroOne`, `DolbeaultH01`, and the Čech–Dolbeault comparison), but no Hodge star or `L²` metric on forms is defined; “Hodge positivity” appears only as the R2 field of `PeriodCycleBasis`/`AX_RiemannBilinear`, which is an axiom.  The canonical Kirov port deliberately avoids Hodge in its Serre duality (Forster §17 residue pairing) and in its period-lattice/dissection material (cut-surface plus Green's theorem); the older `vendor/kirov-jacobian-claude` `PeriodLattice.lean` still has `sorry` comments invoking Hodge decomposition.  Mathlib has planar harmonic functions and Schwartz/distribution Laplacians, but no Hodge decomposition on manifolds.  In the FLT pin, `IsRiemannForm` is an abelian-scheme polarisation predicate, not an intersection form or Hodge star on a Riemann surface.  FLTForHuman already has the period-lattice/dissection package and both generic and modular Abel–Jacobi, but no harmonic forms/Hodge theory; its missing full bridge between the generic and modular Abel–Jacobi presentations is Hodge-theoretic (see below).
+- **Abel–Jacobi bridge (generic vs modular).** FLTForHuman proves the generic Abel–Jacobi/period-lattice uniformization and the modular Abel–Jacobi uniformization through the period-normalized dictionary, but not the full bridge identifying the curve's `periodLattice` with the modular `periodLatticeOf`/`ΛH` and controlling arbitrary paths and loop periods.  The retired `lean/Reserve/AbelJacobi/Bridge.lean` is unused and contains incorrect bridge statements; in `math/032-abel-jacobi-interface.md` the full bridge / general converse-Abel comparison is Hodge-theoretic, while the modular criterion needs only the minimal dictionary.
 - **De Rham / Dolbeault complexes.** Jacobian-challenge has the Dolbeault complex, `∂̄`, `H^{0,1}`, and Čech–Dolbeault comparison, but no de Rham cohomology complex/theorem. Mathlib has the exterior derivative on normed spaces and abstract sheaf cohomology, but no de Rham complex of a Riemann surface. FLTForHuman has ∂̄/Pompeiu/residue analysis but no Dolbeault complex on `Place ℂ F`.
 - **Analytic sheaf cohomology on `Place ℂ F`.** Absent. Mathlib's site-level sheaf cohomology and its long exact sequence/Mayer–Vietoris API are category-theoretic and were excluded by scope. The pin/port Čech `H¹` is the algebraic two-chart/adelic Čech complex, not sheaf cohomology of the complex place surface. Jacobian-challenge has analytic `O(D)` sections, germs, Čech `H¹`, and `H^{0,1}` for an abstract compact Riemann surface.
 - **Lüroth and Weierstrass semigroups.** Mathlib has Lüroth's theorem (`RatFunc.Luroth`) but no Lüroth semigroup or Weierstrass semigroup of places. No such semigroup material was found in Jacobian-challenge, FLTForHuman, or the FLT pin.

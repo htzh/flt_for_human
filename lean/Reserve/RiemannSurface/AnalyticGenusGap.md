@@ -8,10 +8,13 @@ finrank ℂ (CechH1 (analyticODSheaf 0) (fixedChartDiskCover X).innerFiniteCover
   ≤ AlgebraicCurve.genus ℂ (MeroField X)
 ```
 
-The goal is to avoid porting the full Dolbeault/Cartan-B or Serre-duality
-machinery.  The rank computation in §2 below is already supported by
-`AnalyticRR.lean`; the analytic surjectivity step in §3 is the remaining
-formalization obligation.
+The goal of this note is to avoid porting the full Dolbeault/Cartan-B or
+Serre-duality machinery here.  The work is split into three items: the
+principal-parts rank computation, refinement injectivity/cover independence,
+and principal-part surjectivity.  The first two are implemented in
+`AnalyticGenusSupport.lean`.  The third is deferred: it is to be derived later
+from the planned Serre-duality (vanishing) theorem rather than proved
+separately by Runge/`∂̄`-with-pole.
 
 ## 1. The missing statement in context
 
@@ -193,24 +196,59 @@ In every case, the missing analytic input is the same: a principal-part
 approximation (Runge/`∂̄` with a controlled pole) statement on `X` minus a finite
 set, or equivalently surjectivity of `δ`.
 
-## 4. Suggested implementation order
+The principal-parts rank computation and the cover-independence step are
+implemented in `AnalyticGenusSupport.lean`; this note keeps the analytic
+surjectivity/vanishing input deferred.  These two steps are useful and cheap,
+but they do not by themselves prove the upper bound: the rank computation gives
+`rank δ = g_alg` (hence only the already-proved lower bound), and cover
+independence only transfers the unknown dimension between covers.
 
-1. Formalize the principal-parts map `δ` and the rank computation
-   `rank δ = g_alg` from `odSectionLinearEquivRiemannRochSpace` and
-   `riemannRoch_mapDivisor`; this is purely algebraic/Čech bookkeeping once the
-   localized short exact sequence on an isolating cover is applied.
-2. Prove Forster 12.4 refinement injectivity on `CechH1` for `analyticODSheaf 0`
-   (using `AbSheaf` gluing/locality; the reference argument in Kirov's port needs
-   no acyclicity), and combine it with the existing refinement surjectivity to get
-   cover independence of the chart-disk `H¹`.
-3. Prove the principal-part approximation statement (Runge/`∂̄` with a pole):
-   every holomorphic cocycle on the inner cover is cohomologous to a finite
-   principal-part cocycle.  This is equivalent to surjectivity of `δ`.
-4. Combine steps 1–3 to obtain the missing bound and rewrite
-   `analyticGenus_eq_genus_of_finrank_le` as a theorem with no hypotheses.  Then
-   the conditional results `analytic_riemannRoch_analyticGenus` and
+Once Serre duality is available in the form
+`finrank CechH1(analyticODSheaf D) = ell (K - mapDivisor D)` (or just the
+vanishing `CechH1(analyticODSheaf D) = 0` for `deg D > 2 * g_alg - 2`), the
+principal-part surjectivity needed here follows automatically from exactness
+and the rank computation, so no separate Runge/`∂̄`-with-pole theorem is
+planned.  The planned analytic Serre-duality route (holomorphic 1-forms, the
+planar Weyl lemma, and the injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)`) is recorded in
+`SerreDuality.md`.
+
+## 4. Implementation order and current status
+
+The work is organized as follows.  Steps 1 and 2 are implemented in
+`AnalyticGenusSupport.lean`; step 3 is deferred to the planned Serre-duality
+line.
+
+1. **Principal-parts rank (step 1, implemented).**  The principal-parts map `δ`
+   for a finite set of isolated points, and the rank computation
+   `finrank (range δ) = g_alg` for `2 * g_alg < |S|`, are proved in
+   `AnalyticGenusSupport.lean`
+   (`finrank_range_multiPointConnectingHom_eq_genus`,
+   `finrank_range_multiPointConnectingHomOfIsolating_eq_genus`, and
+   `exists_isolatingRefinement_principalParts_rank_eq_genus`).  The proof uses
+   the localized six-term sequence, `odSectionLinearEquivRiemannRochSpace`,
+   `riemannRoch_mapDivisor`, and rank-nullity.
+2. **Refinement injectivity and cover independence (step 2, implemented).**
+   Forster 12.4 refinement injectivity on ordinary `CechH1` for an arbitrary
+   `AbSheaf` is proved from the gluing/locality axioms alone
+   (`CoverRefinement.refineH1Linear_injective`), and combined with the existing
+   refinement surjectivity to obtain cover independence of the chart-disk `H¹`
+   (`finrank_cechH1_analyticODZero_eq_of_chartDiskCover`,
+   `analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`).  Thus
+   `analyticGenus` is independent of the chosen chart-disk cover and rank
+   computations transfer between refinements.
+3. **Principal-part surjectivity (step 3, deferred).**  The Runge/`∂̄`-with-pole
+   statement is not being proved independently.  It will be obtained as a
+   corollary of the planned Serre-duality/vanishing theorem: once
+   `finrank CechH1(analyticODSheaf D) = ell (K - mapDivisor D)` (or merely
+   `CechH1(analyticODSheaf D) = 0` for `deg D > 2 * g_alg - 2`) is available,
+   exactness of the principal-parts sequence together with step 1 gives
+   surjectivity of `δ`.
+4. **Discharge the conditional statements.**  After step 3, the missing bound
+   follows and `analyticGenus_eq_genus_of_finrank_le` can be restated without
+   hypotheses; then `analytic_riemannRoch_analyticGenus` and
    `analyticWeierstrassGaps_card_eq_analyticGenus` become unconditional.
 
-Until step 2 or step 3 is complete, the exact missing hypothesis remains isolated
-in `analyticGenus_eq_genus_of_finrank_le` and `analyticGenus_eq_genus_of_le`, with
-no `sorry` and no unproved global assumption elsewhere in the development.
+Until the Serre-duality input lands, steps 1 and 2 reduce the gap but do not close
+it: the exact missing hypothesis remains isolated in
+`analyticGenus_eq_genus_of_finrank_le` and `analyticGenus_eq_genus_of_le`, with no
+`sorry` and no unproved global assumption elsewhere in the development.

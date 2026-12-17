@@ -23,7 +23,10 @@ separation has been carried through in practice:
    `IsFunctionField ℂ (MeroField X)`, identified the analytic and place orders, and proved
    the comparison homeomorphism `X ≃ₜ Place ℂ (MeroField X)`;
 7. `AnalyticRR` transported divisors, sections, Riemann–Roch, and Weierstrass gaps across
-   the comparison.
+   the comparison;
+8. `AnalyticGenusSupport` supplied ordinary refinement injectivity/cover independence,
+   the principal-parts connecting map, and its rank computation `rank δ = g_alg`,
+   deferring only the principal-part surjectivity/Serre-duality input.
 
 The earlier questions (abstract sheaf cohomology vs. bounded Čech, Dolbeault porting,
 whether to build a meromorphic-function sheaf) have been settled by the choices now in the
@@ -70,6 +73,12 @@ bridge, and transport theorems depend only on the standard Lean axioms `propext`
   transport (`analyticWeierstrassGaps_card_eq_genus`,
   `isAnalyticHyperelliptic_iff_weierstrass`,
   `isAnalyticHyperelliptic_iff_exists_gap_two`).
+* `AnalyticGenusSupport`: Forster 12.4 refinement injectivity on ordinary Čech `H¹`
+  (`CoverRefinement.refineH1Linear_injective`), cover independence of the chart-disk
+  `H¹` and of `analyticGenus`
+  (`analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`), and the
+  principal-parts connecting map with `rank δ = g_alg`
+  (`finrank_range_multiPointConnectingHom_eq_genus`).
 
 ### Proved conditionally / remaining gap
 
@@ -113,9 +122,11 @@ assumption is used elsewhere.
 | `MeroField.lean` | Field `MeroField X`, `orderAt`, `evalAtPoint`, `IsFunctionField`, `toPlace` | complete |
 | `MeroFieldBridge.lean` | Order/evaluation dictionaries, `ramificationIndex_eq_one`, `toPlaceHomeomorph`, chart compatibility | complete |
 | `AnalyticRR.lean` | Divisor/section transport, analytic Riemann–Roch transport, Weierstrass/hyperelliptic transport, conditional genus identification | complete except the reverse genus inequality |
+| `AnalyticGenusSupport.lean` | Ordinary refinement injectivity/cover independence, principal-parts map and rank computation | complete |
 | `Covering.lean` | Definition-level `UniversalCover` and deck-transformation packaging | definitions only; existence not addressed |
 | `RiemannExistence.md` | Full design/implementation note, historical and conceptual discussion | current; keep up to date with the code |
 | `AnalyticGenusGap.md` | Route for closing the reverse genus inequality without full Cartan B | roadmap |
+| `SerreDuality.md` | Plan for analytic Serre duality via holomorphic 1-forms and the planar Weyl lemma | plan |
 | `Existing.md` | Catalogue of available Mathlib / FLTForHuman / FLT / Kirov material | reference |
 
 ## 3. Remaining work
@@ -123,30 +134,26 @@ assumption is used elsewhere.
 ### 3.1 Critical path: close the analytic genus upper bound
 
 The only remaining obligation in the Riemann-existence critical path is the bound in §1.
-`AnalyticGenusGap.md` records the suggested route in detail.  In short:
+`AnalyticGenusGap.md` records the route in detail.  Steps 1 and 2 of that route are now
+implemented in `AnalyticGenusSupport.lean`:
 
-1. **Principal-parts rank computation.**  On an isolating chart-disk cover, define the
-   principal-parts map `δ : ℂ^N → CechH1 (analyticODSheaf 0) 𝒱` from finite points (or a
-   high-order point divisor).  The localized six-term sequence, together with
-   `odSectionLinearEquivRiemannRochSpace` and `riemannRoch_mapDivisor`, gives
-   `rank δ = g_alg` for large `N`.
-2. **Cover comparison.**  Prove refinement injectivity on ordinary Čech `H¹` for
-   `analyticODSheaf 0` (Forster 12.4, using sheaf gluing), and combine it with the
-   already-proved refinement surjectivity to obtain cover independence on chart-disk
-   covers.  This makes the rank computation on an isolating refinement apply to the fixed
-   cover as well.
-3. **Principal-part surjectivity.**  Prove the Runge/`∂̄`-with-pole statement that every
-   holomorphic cocycle on an inner chart-disk cover is cohomologous to a finite
-   principal-part cocycle at finitely many points (equivalently, surjectivity of `δ`).
-   The planar `∂̄`-solver and the existing Schwartz compactness argument are available;
-   the remaining input is the noncompact Runge/approximation step.
-4. **Discharge the conditional statements.**  Replace the hypothesis of
-   `analyticGenus_eq_genus_of_finrank_le` by the resulting theorem, then make
-   `analytic_riemannRoch_analyticGenus` and
+1. **Principal-parts rank computation (done).**  On an isolating chart-disk cover, the
+   principal-parts connecting map `δ` has `rank δ = g_alg` for a large finite point set
+   (`finrank_range_multiPointConnectingHom_eq_genus`).
+2. **Cover comparison (done).**  Refinement injectivity on ordinary Čech `H¹`
+   (`CoverRefinement.refineH1Linear_injective`) and cover independence of the chart-disk
+   `H¹` are proved, including
+   `analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`.
+3. **Principal-part surjectivity (deferred).**  This is not being proved independently by
+   Runge/`∂̄`-with-pole; it is planned as a corollary of the Serre-duality/vanishing
+   theorem, which will also give the missing upper bound.
+4. **Discharge the conditional statements.**  Once the Serre-duality input lands, replace
+   the hypothesis of `analyticGenus_eq_genus_of_finrank_le` by the resulting theorem, then
+   make `analytic_riemannRoch_analyticGenus` and
    `analyticWeierstrassGaps_card_eq_analyticGenus` unconditional.
 
-Until Steps 1–3 are complete, keep the conditional statements honest and do not introduce
-`sorry`, new axioms, or unproved assumptions.
+Until the Serre-duality input lands, keep the conditional statements honest and do not
+introduce `sorry`, new axioms, or unproved assumptions.
 
 ### 3.2 Other programme items (not on the current critical path)
 

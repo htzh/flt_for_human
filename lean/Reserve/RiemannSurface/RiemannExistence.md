@@ -62,11 +62,15 @@ complete module table):
   `toPlaceHomeomorph : X ≃ₜ Place ℂ (MeroField X)`.
 * `AnalyticRR.lean`: the transport of divisors, global sections, Riemann–Roch,
   and Weierstrass gaps across `toPlaceEquiv`.
+* `AnalyticGenusSupport.lean`: ordinary refinement injectivity/cover independence
+  for chart-disk `H¹`, together with the principal-parts connecting map and its
+  rank computation `rank δ = g_alg`.
 * `Covering.lean`: definition-level `UniversalCover` and deck-transformation
   packaging (existence is not addressed).
 * Documentation: `RiemannExistence.md` (this note), `PLAN.md` (current status and
-  remaining work), `AnalyticGenusGap.md` (route for the one remaining bound), and
-  `Existing.md` (catalogue of available material).
+  remaining work), `AnalyticGenusGap.md` (route for the one remaining bound),
+  `SerreDuality.md` (planned analytic Serre-duality route via holomorphic 1-forms and
+  the planar Weyl lemma), and `Existing.md` (catalogue of available material).
 
 Two distinctions remain important when reading the earlier sections.
 
@@ -1055,9 +1059,16 @@ The exact missing hypothesis is isolated in
 `analyticGenus_eq_finrank_cechH1_ODZero` records the unconditional
 identification of `analyticGenus X` with the fixed-cover `CechH1` dimension,
 so the missing input is precisely the upper bound in the displayed form.
-The suggested route for closing it (principal-parts rank on an isolating cover,
-Forster 12.4 refinement injectivity/cover independence, and Runge/`∂̄`-with-pole
-principal-part surjectivity) is recorded in `AnalyticGenusGap.md`.
+`AnalyticGenusSupport.lean` now implements the first two parts of the route in
+`AnalyticGenusGap.md`: Forster 12.4 refinement injectivity and cover
+independence of the chart-disk `H¹` (`CoverRefinement.refineH1Linear_injective`,
+`analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`), and the
+principal-parts connecting map with its rank computation `rank δ = g_alg`.
+The remaining principal-part surjectivity step is deferred to the planned
+Serre-duality/vanishing theorem (see `AnalyticGenusGap.md` §3–§4).  The planned
+analytic Serre-duality route, aimed at the injection
+`(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` together with the algebraic bound on `H⁰(X, Ω¹_X)`, is
+recorded in `SerreDuality.md`.
 
 ### 10.4 Verification
 
