@@ -1543,12 +1543,346 @@ lemma reflCast_conj {X : Type*} [TopologicalSpace X] {x₀ a b : X}
   rw [Path.Homotopic.Quotient.refl_trans]
   exact Path.Homotopic.Quotient.trans_refl B
 
-/-- If the fibres are countable, the universal cover of a second-countable manifold is
-second countable. -/
-theorem carrierSecondCountable [SecondCountableTopology X]
-    [hcount : ∀ x : X, Countable (Path.Homotopic.Quotient x₀ x)] :
+lemma quotient_cast_trans {X : Type*} [TopologicalSpace X] {a b c a' b' c' : X}
+    (p : Path.Homotopic.Quotient a b) (q : Path.Homotopic.Quotient b c)
+    (hx : a' = a) (hy : b' = b) (hz : c' = c) :
+    (p.trans q).cast hx hz = (p.cast hx hy).trans (q.cast hy hz) := by
+  induction p using Path.Homotopic.Quotient.ind with
+  | mk p =>
+    induction q using Path.Homotopic.Quotient.ind with
+    | mk q =>
+      rw [← Path.Homotopic.Quotient.mk_trans (P₀ := p) (P₁ := q),
+        ← Path.Homotopic.Quotient.mk_cast (P := p.trans q) (hx := hx) (hy := hz),
+        ← Path.Homotopic.Quotient.mk_cast (P := p) (hx := hx) (hy := hy),
+        ← Path.Homotopic.Quotient.mk_cast (P := q) (hx := hy) (hy := hz),
+        ← Path.Homotopic.Quotient.mk_trans (P₀ := p.cast hx hy) (P₁ := q.cast hy hz)]
+      exact congrArg Path.Homotopic.Quotient.mk (Path.cast_trans p q hx hy hz)
+
+lemma mk_const_trans_left_path {X : Type*} [TopologicalSpace X] {x a b : X}
+    (h : x = a) (q : Path a b) (A : Path x a) (hA : ∀ t, A t = x) :
+    Path.Homotopic.Quotient.mk (A.trans q) =
+      Path.Homotopic.Quotient.mk (q.cast h rfl) := by
+  have hpath : A.trans q = (Path.refl x).trans (q.cast h rfl) := by
+    apply Path.ext
+    funext t
+    rw [Path.trans_apply, Path.trans_apply]
+    split_ifs with ht
+    · rw [hA]; rfl
+    · rfl
+  rw [hpath, Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_refl,
+    Path.Homotopic.Quotient.refl_trans]
+
+lemma mk_const_trans_left {X : Type*} [TopologicalSpace X] {x a b : X}
+    (h : x = a) (q : Path.Homotopic.Quotient a b) (A : Path x a) (hA : ∀ t, A t = x) :
+    (Path.Homotopic.Quotient.mk A).trans q = q.cast h rfl := by
+  induction q using Path.Homotopic.Quotient.ind with
+  | mk q =>
+    rw [← Path.Homotopic.Quotient.mk_trans]
+    exact mk_const_trans_left_path h q A hA
+
+lemma mk_trans_const_right_path {X : Type*} [TopologicalSpace X] {a b y : X}
+    (h : y = b) (q : Path a b) (B : Path b y) (hB : ∀ t, B t = y) :
+    Path.Homotopic.Quotient.mk (q.trans B) =
+      Path.Homotopic.Quotient.mk (q.cast rfl h) := by
+  have hpath : q.trans B = (q.cast rfl h).trans (Path.refl y) := by
+    apply Path.ext
+    funext t
+    rw [Path.trans_apply, Path.trans_apply]
+    split_ifs with ht
+    · rfl
+    · rw [hB]; rfl
+  rw [hpath, Path.Homotopic.Quotient.mk_trans, Path.Homotopic.Quotient.mk_refl,
+    Path.Homotopic.Quotient.trans_refl]
+
+lemma mk_trans_const_right {X : Type*} [TopologicalSpace X] {a b y : X}
+    (h : y = b) (q : Path.Homotopic.Quotient a b) (B : Path b y) (hB : ∀ t, B t = y) :
+    q.trans (Path.Homotopic.Quotient.mk B) = q.cast rfl h := by
+  induction q using Path.Homotopic.Quotient.ind with
+  | mk q =>
+    rw [← Path.Homotopic.Quotient.mk_trans]
+    exact mk_trans_const_right_path h q B hB
+
+lemma concatQFin_congr {X : Type*} [TopologicalSpace X] (N : ℕ) (v : Fin (N + 1) → X)
+    (F G : ∀ k : Fin N, Path.Homotopic.Quotient (v k.castSucc) (v k.succ))
+    (h : ∀ k, F k = G k) :
+    concatQFin N v F = concatQFin N v G := by
+  induction N with
+  | zero => rfl
+  | succ N ih =>
+    rw [concatQFin, concatQFin]
+    rw [ih (fun j : Fin (N + 1) => v j.castSucc)
+      (fun k : Fin N => F k.castSucc) (fun k : Fin N => G k.castSucc)
+      (fun k => h k.castSucc), h (Fin.last N)]
+
+theorem countable_pathHomotopicQuotient [SecondCountableTopology X] (x : X) :
+    Countable (Path.Homotopic.Quotient x₀ x) := by
+  classical
+  haveI : LocallyPathConnectedSpace ℂ := inferInstance
+  haveI : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
+  obtain ⟨ι, hιc, D, hDopen, hDchart, hDcover⟩ :=
+    exists_countable_chartDisk_cover (X := X)
+  haveI : Countable ι := hιc
+  choose c r hr hclosed hDeq using hDchart
+  obtain ⟨V, hVc, hVdense, hx₀V⟩ := exists_countable_dense_with_base (X := X) (x₀ := x₀)
+  haveI : Countable V := hVc.to_subtype
+  let vertex : (M : ℕ) → (Fin M → V) → Fin (M + 2) → X :=
+    fun M u => Fin.cons x₀ (Fin.snoc (fun k : Fin M => (u k : X)) x)
+  let ChainData := Σ M : ℕ, (Fin M → V) × (Fin (M + 1) → ι)
+  haveI : Countable ChainData := inferInstance
+  let Good : ChainData → Prop := fun data =>
+    ∀ k : Fin (data.1 + 1),
+      vertex data.1 data.2.1 k.castSucc ∈ D (data.2.2 k) ∧
+      vertex data.1 data.2.1 k.succ ∈ D (data.2.2 k)
+  have hD_path : ∀ {i : ι} {a b : X}, a ∈ D i → b ∈ D i →
+      ∃ p : Path a b, Set.range p ⊆ D i := by
+    intro i a b ha hb
+    have ha' : a ∈ chartDisk (c i) (r i) := by rwa [← hDeq i]
+    have hb' : b ∈ chartDisk (c i) (r i) := by rwa [← hDeq i]
+    obtain ⟨p, hp⟩ := exists_path_in_chartDisk (c i) (r i) (hclosed i) ha' hb'
+    refine ⟨p, ?_⟩
+    rw [hDeq i]
+    exact hp
+  let chainClass : {data : ChainData // Good data} → Path.Homotopic.Quotient x₀ x := by
+    rintro ⟨⟨M, u, d⟩, hv⟩
+    let w := vertex M u
+    have hseg : ∀ k : Fin (M + 1), ∃ p : Path (w k.castSucc) (w k.succ),
+        Set.range p ⊆ D (d k) := fun k => hD_path (hv k).1 (hv k).2
+    let q := concatQFin (M + 1) w (fun k =>
+      Path.Homotopic.Quotient.mk (Classical.choose (hseg k)))
+    exact q.cast (by simp [w, vertex]) (by simp [w, vertex])
+  -- test surjectivity construction
+  have hsurj : Function.Surjective chainClass := by
+    intro q
+    obtain ⟨γ, rfl⟩ := Path.Homotopic.Quotient.mk_surjective q
+    obtain ⟨N, t, d0, hNpos, ht0, htN, htmono, hsegD⟩ :=
+      exists_path_partition hDopen hDcover γ
+    obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := by
+      exact ⟨N - 1, by omega⟩
+    let tv : Fin (M + 2) → unitInterval := fun k => t (k : ℕ)
+    let p : Fin (M + 2) → X := fun k => γ (tv k)
+    have hp0 : p 0 = x₀ := by simp [p, tv, ht0, γ.source]
+    have hplast : p (Fin.last (M + 1)) = x := by simp [p, tv, htN, γ.target]
+    have hmem_of_seg : ∀ (k : ℕ) (hk : k < M + 1) {s : unitInterval},
+        s ∈ Set.Icc (t k) (t (k + 1)) → γ s ∈ D (d0 k) := by
+      intro k hk s hs
+      have h := hsegD k hk
+      rw [Path.range_subpath_of_le γ (t k) (t (k + 1))
+        (htmono (Nat.le_succ k))] at h
+      exact h ⟨s, hs, rfl⟩
+    let O : Fin M → Set X := fun j =>
+      D (d0 (j : ℕ)) ∩ D (d0 ((j : ℕ) + 1))
+    have hpO : ∀ j : Fin M, p (j.castSucc.succ) ∈ O j := by
+      intro j
+      constructor
+      · apply hmem_of_seg (j : ℕ) (by omega) (s := t ((j : ℕ) + 1))
+        exact ⟨htmono (Nat.le_succ (j : ℕ)), le_rfl⟩
+      · apply hmem_of_seg ((j : ℕ) + 1) (by omega) (s := t ((j : ℕ) + 1))
+        exact ⟨le_rfl, htmono (Nat.le_succ ((j : ℕ) + 1))⟩
+    have hex : ∀ j : Fin M, ∃ v : V,
+        (v : X) ∈ pathComponentIn (O j) (p (j.castSucc.succ)) := by
+      intro j
+      have hOopen : IsOpen (O j) := (hDopen _).inter (hDopen _)
+      have hCne : (pathComponentIn (O j) (p (j.castSucc.succ))).Nonempty :=
+        ⟨p (j.castSucc.succ), mem_pathComponentIn_self (hpO j)⟩
+      obtain ⟨v, hvV, hvC⟩ := hVdense.exists_mem_open (hOopen.pathComponentIn _) hCne
+      exact ⟨⟨v, hvV⟩, hvC⟩
+    let u : Fin M → V := fun j => Classical.choose (hex j)
+    have huC : ∀ j : Fin M, (u j : X) ∈ pathComponentIn (O j) (p (j.castSucc.succ)) :=
+      fun j => Classical.choose_spec (hex j)
+    let d : Fin (M + 1) → ι := fun k => d0 (k : ℕ)
+    let w : Fin (M + 2) → X := vertex M u
+    have hw0 : w 0 = x₀ := by simp [w, vertex]
+    have hwlast : w (Fin.last (M + 1)) = x := by simp [w, vertex]
+    have hgood : Good ⟨M, u, d⟩ := by
+      intro k
+      constructor
+      · -- left endpoint
+        refine Fin.cases ?_ ?_ k
+        · have h := hmem_of_seg 0 (by omega) (s := t 0)
+            ⟨le_rfl, htmono (Nat.le_succ 0)⟩
+          simpa [w, vertex, d, ht0, γ.source] using h
+        · intro j
+          have hu : (u j : X) ∈ D (d0 ((j : ℕ) + 1)) := (huC j).target_mem.2
+          simpa [w, vertex, d] using hu
+      · -- right endpoint
+        refine Fin.lastCases ?_ ?_ k
+        · have h := hmem_of_seg M (by omega) (s := t (M + 1))
+            ⟨htmono (Nat.le_succ M), le_rfl⟩
+          simpa [w, vertex, d, htN, γ.target] using h
+        · intro j
+          have hu : (u j : X) ∈ D (d0 (j : ℕ)) := (huC j).target_mem.1
+          simpa [w, vertex, d] using hu
+    let B : ∀ k : Fin (M + 1), Path (w k.castSucc) (w k.succ) :=
+      fun k => Classical.choose (hD_path (hgood k).1 (hgood k).2)
+    have hB_range : ∀ k : Fin (M + 1), Set.range (B k) ⊆ D (d k) :=
+      fun k => Classical.choose_spec (hD_path (hgood k).1 (hgood k).2)
+    let A0 : Path (p 0) (w 0) := (Path.refl x₀).cast hp0 hw0
+    let Alast : Path (p (Fin.last (M + 1))) (w (Fin.last (M + 1))) :=
+      (Path.refl x).cast hplast hwlast
+    let Ainner : ∀ j : Fin M, Path (p (j.castSucc.succ)) (w (j.castSucc.succ)) :=
+      fun j => ((huC j).somePath).cast rfl (by simp [w, vertex])
+    let A : ∀ k : Fin (M + 2), Path (p k) (w k) :=
+      Fin.cases A0 (fun j => Fin.lastCases Alast (fun i => Ainner i) j)
+    have hA_inner_range : ∀ j : Fin M,
+        Set.range (A (j.castSucc.succ)) ⊆ O j := by
+      intro j
+      have hAeq : A (j.castSucc.succ) = Ainner j := by simp [A]
+      rw [hAeq]
+      rintro y ⟨s, rfl⟩
+      exact (huC j).somePath_mem s
+    have hA0_range : Set.range (A 0) ⊆ D (d 0) := by
+      have hAeq : A 0 = A0 := by simp [A]
+      rw [hAeq]
+      have hx0 : x₀ ∈ D (d 0) := by
+        simpa [d, ht0, γ.source] using
+          (hmem_of_seg 0 (by omega) (s := t 0) ⟨le_rfl, htmono (Nat.le_succ 0)⟩)
+      rintro y ⟨s, rfl⟩
+      exact hx0
+    have hAlast_range : Set.range (A (Fin.last (M + 1))) ⊆ D (d (Fin.last M)) := by
+      have hAeq : A (Fin.last (M + 1)) = Alast := by
+        change A ((Fin.last M).succ) = Alast
+        simp only [A, Fin.cases_succ, Fin.lastCases_last]
+      rw [hAeq]
+      have hxM : x ∈ D (d (Fin.last M)) := by
+        simpa [d, htN, γ.target] using
+          (hmem_of_seg M (by omega) (s := t (M + 1)) ⟨htmono (Nat.le_succ M), le_rfl⟩)
+      rintro y ⟨s, rfl⟩
+      exact hxM
+    have hA_left_range : ∀ k : Fin (M + 1),
+        Set.range (A k.castSucc) ⊆ D (d k) := by
+      intro k
+      refine Fin.cases ?_ ?_ k
+      · simpa [d] using hA0_range
+      · intro j
+        have h := hA_inner_range j
+        simpa [d] using h.trans Set.inter_subset_right
+    have hA_right_range : ∀ k : Fin (M + 1),
+        Set.range (A k.succ) ⊆ D (d k) := by
+      intro k
+      refine Fin.lastCases ?_ ?_ k
+      · simpa [d] using hAlast_range
+      · intro j
+        have h := hA_inner_range j
+        simpa [d] using h.trans Set.inter_subset_left
+    let F : ∀ k : Fin (M + 1),
+        Path.Homotopic.Quotient (p k.castSucc) (p k.succ) :=
+      fun k => Path.Homotopic.Quotient.mk
+        ((A k.castSucc).trans ((B k).trans (A k.succ).symm))
+    have hF_eq : ∀ k : Fin (M + 1),
+        Path.Homotopic.Quotient.mk (γ.subpath (tv k.castSucc) (tv k.succ)) = F k := by
+      intro k
+      refine mk_eq_of_chartDisk (c (d k)) (r (d k)) (hclosed (d k)) _ _ ?_ ?_
+      · rw [← hDeq (d k)]
+        simpa [tv, d] using hsegD (k : ℕ) (by omega)
+      · rw [← hDeq (d k)]
+        have h1 := hA_left_range k
+        have h2 := hB_range k
+        have h3 := hA_right_range k
+        rw [Path.trans_range, Path.trans_range, Path.symm_range]
+        exact Set.union_subset h1 (Set.union_subset h2 h3)
+    let qP : Path.Homotopic.Quotient (p 0) (p (Fin.last (M + 1))) :=
+      concatQFin (M + 1) p (fun k =>
+        Path.Homotopic.Quotient.mk (γ.subpath (tv k.castSucc) (tv k.succ)))
+    let qB : Path.Homotopic.Quotient (w 0) (w (Fin.last (M + 1))) :=
+      concatQFin (M + 1) w (fun k => Path.Homotopic.Quotient.mk (B k))
+    have hsub := concatQFin_subpath (M + 1) γ tv
+    have hqP : qP = (Path.Homotopic.Quotient.mk γ).cast hp0 hplast := by
+      rw [show qP = Path.Homotopic.Quotient.mk (γ.subpath (tv 0) (tv (Fin.last (M + 1)))) from hsub]
+      rw [← Path.Homotopic.Quotient.mk_cast]
+      congr 1
+      apply Path.ext
+      funext t
+      simp [Path.subpath, tv, ht0, htN, Set.Icc.convexComb_zero_one, Path.cast_coe]
+    have hFcongr := concatQFin_congr (M + 1) p
+      (fun k => Path.Homotopic.Quotient.mk (γ.subpath (tv k.castSucc) (tv k.succ))) F hF_eq
+    have hconj := concatQFin_conj (M + 1) p w A B
+    have hqP_conj : qP = (Path.Homotopic.Quotient.mk (A 0)).trans
+        (qB.trans (Path.Homotopic.Quotient.symm (Path.Homotopic.Quotient.mk (A (Fin.last (M + 1)))))) := by
+      rw [show qP = concatQFin (M + 1) p F from by
+        rw [← hFcongr]]
+      simpa [F, qB] using hconj
+    have hA0eq : A 0 = A0 := by simp [A]
+    have hAlasteq : A (Fin.last (M + 1)) = Alast := by
+      change A ((Fin.last M).succ) = Alast
+      simp only [A, Fin.cases_succ, Fin.lastCases_last]
+    let R : Path.Homotopic.Quotient (p 0) (p (Fin.last (M + 1))) :=
+      (Path.Homotopic.Quotient.mk A0).trans
+        (qB.trans (Path.Homotopic.Quotient.symm (Path.Homotopic.Quotient.mk Alast)))
+    have hqP_conj' : qP = R := by
+      simpa [R, hA0eq, hAlasteq] using hqP_conj
+    have hrel : (Path.Homotopic.Quotient.mk γ).cast hp0 hplast = R := by
+      rw [← hqP]
+      exact hqP_conj'
+    let A' : Path x₀ (w 0) := A0.cast hp0.symm rfl
+    let B' : Path (w (Fin.last (M + 1))) x :=
+      (Alast.symm).cast rfl hplast.symm
+    have hA'_val : ∀ t, A' t = x₀ := by
+      intro t
+      change (A0.cast hp0.symm rfl) t = x₀
+      rfl
+    have hB'_val : ∀ t, B' t = x := by
+      intro t
+      change ((Alast.symm).cast rfl hplast.symm) t = x
+      rfl
+    have hRcast : R.cast hp0.symm hplast.symm =
+        (Path.Homotopic.Quotient.mk A').trans
+          (qB.trans (Path.Homotopic.Quotient.mk B')) := by
+      dsimp only [R]
+      rw [quotient_cast_trans (Path.Homotopic.Quotient.mk A0)
+        (qB.trans (Path.Homotopic.Quotient.symm (Path.Homotopic.Quotient.mk Alast)))
+        hp0.symm rfl hplast.symm]
+      have hAcast : (Path.Homotopic.Quotient.mk A0).cast hp0.symm rfl =
+          Path.Homotopic.Quotient.mk A' := by
+        change (Path.Homotopic.Quotient.mk A0).cast hp0.symm rfl =
+          Path.Homotopic.Quotient.mk (A0.cast hp0.symm rfl)
+        exact (Path.Homotopic.Quotient.mk_cast A0 hp0.symm rfl).symm
+      have hSecond : (qB.trans
+            (Path.Homotopic.Quotient.symm (Path.Homotopic.Quotient.mk Alast))).cast
+              rfl hplast.symm =
+          qB.trans (Path.Homotopic.Quotient.mk B') := by
+        rw [quotient_cast_trans qB
+          (Path.Homotopic.Quotient.symm (Path.Homotopic.Quotient.mk Alast))
+          rfl rfl hplast.symm]
+        rw [Path.Homotopic.Quotient.cast_rfl_rfl]
+        rfl
+      rw [hAcast, hSecond]
+    have hcancel : (Path.Homotopic.Quotient.mk A').trans
+        (qB.trans (Path.Homotopic.Quotient.mk B')) =
+        qB.cast hw0.symm hwlast.symm := by
+      rw [← Path.Homotopic.Quotient.trans_assoc (Path.Homotopic.Quotient.mk A') qB
+          (Path.Homotopic.Quotient.mk B'),
+        mk_const_trans_left hw0.symm qB A' hA'_val,
+        mk_trans_const_right hwlast.symm (qB.cast hw0.symm rfl) B' hB'_val,
+        Path.Homotopic.Quotient.cast_cast]
+    have hleftcast : ((Path.Homotopic.Quotient.mk γ).cast hp0 hplast).cast
+        hp0.symm hplast.symm = Path.Homotopic.Quotient.mk γ := by
+      rw [Path.Homotopic.Quotient.cast_cast]
+      rw [show hp0.symm.trans hp0 = rfl from Subsingleton.elim _ _,
+        show hplast.symm.trans hplast = rfl from Subsingleton.elim _ _,
+        Path.Homotopic.Quotient.cast_rfl_rfl]
+    have hmkγ : Path.Homotopic.Quotient.mk γ = qB.cast hw0.symm hwlast.symm := by
+      calc
+        Path.Homotopic.Quotient.mk γ =
+            ((Path.Homotopic.Quotient.mk γ).cast hp0 hplast).cast
+              hp0.symm hplast.symm := hleftcast.symm
+        _ = R.cast hp0.symm hplast.symm :=
+          congrArg (fun z => z.cast hp0.symm hplast.symm) hrel
+        _ = (Path.Homotopic.Quotient.mk A').trans
+              (qB.trans (Path.Homotopic.Quotient.mk B')) := hRcast
+        _ = qB.cast hw0.symm hwlast.symm := hcancel
+    have hchain : chainClass ⟨⟨M, u, d⟩, hgood⟩ =
+        qB.cast hw0.symm hwlast.symm := by
+      dsimp only [chainClass, qB, B]
+    refine ⟨⟨⟨M, u, d⟩, hgood⟩, ?_⟩
+    rw [hchain, ← hmkγ]
+  exact hsurj.countable
+
+/-- The universal cover of a second-countable manifold is second countable. -/
+theorem carrierSecondCountable [SecondCountableTopology X] :
     SecondCountableTopology (Carrier X x₀) := by
   classical
+  haveI : ∀ x : X, Countable (Path.Homotopic.Quotient x₀ x) :=
+    fun x => countable_pathHomotopicQuotient (x₀ := x₀) x
   let Uc : X → Set X := fun x => chartDisk x (baseDiskRadius x)
   have hUc_open : ∀ x, IsOpen (Uc x) := fun x => isOpen_chartDisk x (baseDiskRadius x)
   have hUc_mem : ∀ x, x ∈ Uc x := fun x =>

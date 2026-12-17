@@ -1,8 +1,8 @@
-# Survey: Milnor-style uniformization and the six-module plan
+# Survey: uniformization and the six-module plan
 
 This note records a survey of the proposed elementary proof of the Uniformization Theorem
-for compact Riemann surfaces, following the spirit of Milnor's treatment and using
-Perron/Green-function methods rather than L²/Sobolev/distribution theory.  The survey
+for compact Riemann surfaces, using Perron/Green-function methods rather than
+L²/Sobolev/distribution theory.  The survey
 ignores bibliographic ordering; it checks the mathematical content and Lean/Mathlib
 support for the proposed module decomposition.
 
@@ -58,6 +58,59 @@ pulled-back atlas makes the projection locally biholomorphic.  The statement tha
 a `ChartDiskCover` are evenly covered is mathematically reasonable because disks are
 simply connected once the covering map exists.  The main missing Mathlib piece is the
 universal-cover existence construction itself.
+
+**Status in the repository (after the second-countability work).**  `UniversalCover.lean`
+now compiles and proves the existence theorem `exists_universalCover` for connected complex
+manifolds, together with:
+
+* `proj_continuous`, `proj_isOpenMap`, and `isCoveringMap_proj`;
+* `carrierT2Space`, `carrierPathConnected`, and `carrierSimplyConnected`;
+* the pulled-back complex atlas (`carrierChartedSpace`, `carrierIsManifold`) and
+  `proj_mdifferentiable`;
+* `carrierSecondCountable`, now unconditional under `[SecondCountableTopology X]` (the
+  former explicit fibre-countability hypothesis is gone).
+
+What remains in this direction is not existence of the cover but the deck-transformation/
+quotient packaging and the analytic uniformization of the cover (disk/plane/sphere).  The
+construction works without second countability; second countability of the total space is
+the extra theorem needed when the base is second countable.
+
+#### 1.1.1 Hard-earned insight: counting path-homotopy classes
+
+Proving `Countable (Path.Homotopic.Quotient x₀ x)` by subdividing `[0, 1]` into `Fin N` equal
+pieces is a trap: it forces dependent `Fin (N + 1)` casts, subpath boundary re-indexing, and
+path-concatenation associativity bookkeeping.  Two subtler mathematical traps also appear:
+
+* **Dyadic bisection still has an endpoint-mismatch problem.**  Splitting two paths at the
+  midpoint gives halves with different midpoint values, so they cannot be compared
+  relative-endpointwise without moving subdivision vertices along paths.
+* **A disk sequence alone need not determine a class.**  If adjacent chart-disk
+  intersections are disconnected, choosing junction points in different path components
+  can change the homotopy class by a loop in the union of the two disks.  One must record
+  path-component information, or work with dense vertices that already encode it.
+
+The working proof in `UniversalCover.lean` avoids both issues as follows:
+
+1. Use `exists_path_partition` to split a path into chart-disk pieces, avoiding manual
+   `Fin (N + 1)` boundary arithmetic.
+2. Take a countable dense set `V` containing the basepoint (`exists_countable_dense_with_base`)
+   and move every subdivision point to a point of `V` in the same **path component** of the
+   relevant intersection, using `pathComponentIn`, `IsOpen.pathComponentIn`,
+   `Dense.exists_mem_open`, and `JoinedIn.somePath`.
+3. Index the resulting combinatorial datum by the countable sigma type
+   `(M : ℕ) × (Fin M → V) × (Fin (M + 1) → ι)`, where the first `Fin` entries are dense
+   interior vertices and the second are chart-disk indices.
+4. Compare the original path with the canonical quotient concatenation using the existing
+   `concatQFin_conj` telescoping lemma, together with small quotient-cast/cancellation
+   lemmas added in the file (`quotient_cast_trans`, `mk_const_trans_left`,
+   `mk_trans_const_right`).
+
+The resulting theorem is `countable_pathHomotopicQuotient`, and it is what discharges the
+old hypothesis in `carrierSecondCountable`.  The proof is longer than the optimistic
+“~80 lines” estimate, but it is local, reusable, and avoids the dependent `Fin`-reindexing
+pain.  The lesson for the remaining Riemann-surface modules is that countable-invariant
+arguments in Lean should go through existing quotient-groupoid algebra and explicit
+combinatorial data types, not through raw `Fin` subdivision of paths.
 
 ### 1.2 DiskPoisson.lean
 
@@ -227,13 +280,15 @@ uniformization.
 
 ## 2. Overall assessment
 
-* The six-module decomposition is a reasonable **long-term roadmap** for a Milnor-style
+* The six-module decomposition is a reasonable **long-term roadmap** for an elementary
   proof without L²/Sobolev/distribution theory.
 * It is **not** a survey of already-available Mathlib infrastructure: only the planar
   Poisson kernel/circle-average/harmonic API, basic covering-map/lifting API, and removable
   singularity/local-uniform-limit results are already present.
 * The main missing bricks are:
-  * universal-cover construction and lifted Riemann-surface structure;
+  * universal-cover construction and lifted Riemann-surface structure (now landed in
+    `UniversalCover.lean`; remaining: deck-transformation/quotient packaging and analytic
+    uniformization of the cover);
   * disk Dirichlet solver with boundary convergence and Harnack;
   * subharmonic functions and Poisson modification;
   * Perron’s theorem and comparison argument;
@@ -254,9 +309,11 @@ The proposed order is mathematically sensible in the following sense:
 2. `Perron.lean` and `GreenFunction.lean` then depend on the disk/Harnack/subharmonic
    layer and on `SimplyConnectedSpace`.
 3. `UniversalCover.lean` and `Uniformization.lean` wire the topological cover, exhaustion,
-   and classification into the final theorem.  `UniversalCover.lean` is independent of the
-   planar analytic modules but has no Mathlib universal-cover existence construction; it
-   should be surveyed/designed carefully before promising the final quotient theorem.
+   and classification into the final theorem.  `UniversalCover.lean` is now independent of
+   the planar analytic modules and its existence, covering, simple-connectivity, analytic,
+   and second-countability layers are in place; the remaining topological piece is the
+   deck-transformation/quotient packaging, while `Uniformization.lean` still needs the
+   exhaustion and classification analytic steps.
 
 For a first prototype after the Serre assembly, `DiskPoisson.lean` is the lowest-risk
 entry point because its Mathlib building blocks already exist.  `UniversalCover.lean` is
@@ -278,6 +335,10 @@ and topology of the path-homotopy quotient cover still have to be built.
   `Mathlib/Analysis/InnerProductSpace/Harmonic/Basic.lean`.
 * `UpperSemicontinuousOn` — `Mathlib/Topology/Semicontinuity/Defs.lean`.
 * `Path.Homotopic.Quotient` — `Mathlib/Topology/Homotopy/Path.lean`.
+* `Path.Homotopic.Quotient.cast`, `mk_cast`, `cast_cast`, `cast_rfl_rfl` — endpoint
+  transport for path-homotopy classes, used in the second-countability proof.
+* `pathComponentIn`, `JoinedIn.somePath`, `Dense.exists_mem_open` — the path-component and
+  dense-vertex machinery used to round subdivision points.
 * `IsCoveringMap`, `IsEvenlyCovered`, `IsCoveringMapOn` —
   `Mathlib/Topology/Covering/Basic.lean`.
 * Covering path/homotopy lifting — `Mathlib/Topology/Homotopy/Lifting.lean`.
@@ -328,3 +389,9 @@ and topology of the path-homotopy quotient cover still have to be built.
    `InnerProductSpace.HarmonicOnNhd` is the harmonic-on-inner-product-space API, and
    `Complex.differentiableOn_update_limUnder_of_bddAbove` is the removable-singularity
    theorem.
+6. **Countability of path-homotopy fibres.**  Do not try to prove
+   `Countable (Path.Homotopic.Quotient x₀ x)` by `Fin N` or dyadic subdivision alone.  Use a
+   countable dense set to pick subdivision vertices inside the correct path components of
+   chart-disk intersections, then compare via the existing `concatQFin_conj` telescoping
+   lemma.  This is now implemented as `countable_pathHomotopicQuotient` in
+   `UniversalCover.lean`, and `carrierSecondCountable` no longer assumes fibre countability.
