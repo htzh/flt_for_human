@@ -175,8 +175,12 @@ Two implementation points are worth recording:
    `AnalyticAt.harmonicAt_re` (needs an import of
    `Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions`).
 
-Still to add to `DiskPoisson.lean`: boundary convergence as `w → boundary`, the kernel-peaking
-estimate, Harnack's inequality/theorem, and the locally-uniform-limit-harmonic statement.
+**Status.** The remaining obligations are now landed in `DiskPoisson.lean`:
+`poissonKernel_le_of_dist_ge`, `tendsto_diskPoissonIntegral_boundary`, `poissonKernel_bounds`,
+`harnack_inequality`, and `harmonicOnNhd_of_tendstoLocallyUniformlyOn`.  The locally-uniform-limit
+step restricts to a closed disk and its compact boundary sphere, uses local uniform convergence to
+obtain uniform convergence on the sphere, reproduces each harmonic `F n` by its Poisson integral
+on the open disk, and identifies the limit by uniqueness of limits (no holomorphic lift needed).
 
 ### 1.3 Subharmonic.lean
 
