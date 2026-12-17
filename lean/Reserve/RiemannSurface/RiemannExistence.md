@@ -736,3 +736,51 @@ be replaced later by the concrete Tier 3 theorem using the `CechH1LerayModel` /
 `ChartDiskLerayModel` interface in `CechMontel.lean` (disk acyclicity and the comparison
 with the bounded-holomorphic sup-norm model).  The main theorems are stated unconditionally
 and depend on `sorryAx` only through these two mocks.
+
+### Implementation note: `BddHolo.lean` and `CechBound.lean`
+
+The intrinsic bounded-holomorphic-on-manifold layer is now complete in `BddHolo.lean`:
+
+* chart reading is an isometric linear equivalence `chartIsometry` with norm lemmas
+  `norm_toPlanar_le`, `le_norm_toPlanar`, `norm_toPlanar`, `norm_ofPlanar`;
+* `BddHolo.completeSpace` proves completeness for any open set inside a chart source;
+* `BddHolo.restrictCLM_isCompactOperator` proves Montel compactness of restriction for a
+  relatively compact open inclusion `closure V ⊆ U` inside a chart source (via the planar
+  compact operator `BddHol.isCompactOperator_restrictOpenCLM_of_compact`).
+
+`CechBound.lean` provides the concrete bounded-Čech API on the inner cover
+`𝒟.innerFiniteCover`:
+
+* `BddCochain0/1/2`, `delta0`, `delta1`, `Z1Bdd`, `deltaBdd`, `H1Bdd`;
+* the outer bounded cocycle space `BddCochain1Outer`, `delta1Outer`, `Z1BddOuter`, the
+  restriction `rhoBddOuter : Z1BddOuter 𝒟 →L Z1Bdd 𝒟`, and its compactness
+  `rhoBddOuter_compact`;
+* the bounded Leray predicate `BddLeraySurj 𝒟` and
+  `finiteDimensional_H1Bdd_of_leray : BddLeraySurj 𝒟 → FiniteDimensional ℂ (H1Bdd 𝒟)`
+  (Forster–Schwartz applied to the concrete complex);
+* the natural map `jBdd : H1Bdd 𝒟 → CechH1 (holomorphicSheaf) 𝒟.innerFiniteCover`, with
+  `class_mem_range_jBdd_of_bounded_cocycle` (every ordinary cocycle class represented by a
+  bounded cocycle lies in `range jBdd`),
+  `connectingClassOfLift_eq_jBdd_of_bounded_rep` (the connecting-cocycle template),
+  `finiteDimensional_range_jBdd`, and `finrank_range_jBdd_le`;
+* `planar_cousin_on_innerDisk`: single-disk planar vanishing on each inner chart disk by
+  `PlanarCousin.planar_cousin_split`;
+* `BddRefinement`, the bounded refinement pullback `refineH1Bdd`, the bridge
+  `exists_bddRefinement_isolatingWithin` (using `exists_isolatingWithin` on the inner
+  cover), and the conditional upper bound
+  `finrank_H1Bdd_le_of_refinement_surjective`.
+
+Remaining analytic obligations before the two mocks can be removed:
+
+1. discharge `BddLeraySurj` for a fixed chart-disk cover (bounded Leray extension: every
+   bounded inner cocycle is a bounded inner coboundary plus the restriction of a bounded
+   outer cocycle), or replace it by the analytic proof that constructs the outer cocycle
+   (Forster §14.6/§14.9);
+2. for the isolating refinement `𝒰_S`, prove surjectivity of `refineH1Bdd` (only the
+   upper-bound direction is needed) from the single-disk planar vanishing; the elementary
+   Čech cocycle argument is purely algebraic once the local bounded splittings are
+   available;
+3. exhibit the isolated-chart connecting cocycles as bounded holomorphic cocycles so that
+   their classes lie in `range jBdd` (use `connectingClassOfLift_eq_jBdd_of_bounded_rep` or
+   `class_mem_range_jBdd_of_bounded_cocycle`), then run the rank argument on
+   `range jBdd`.
