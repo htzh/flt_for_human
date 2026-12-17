@@ -148,6 +148,17 @@ supremum engine for the Dirichlet problem/Green function.
 exists when the family is non-empty, and use local harmonic conjugates to construct
 `Φ = exp(-G - i G*)` mapping a simply connected surface to the disk.
 
+**Adopted sign/support convention (correction carried into implementation).**
+
+Work on a relatively compact open domain `Ω ⋐ X` with `p₀ ∈ Ω`.  Define a
+`GreenFamily Ω p₀` to consist of subharmonic functions `u ≤ 0` on `Ω \ {p₀}` that vanish
+outside a compact subset of `Ω` (equivalently, `limsup` at `∂Ω` is `≤ 0`) and satisfy
+`u(z) - log ‖z‖ ≤ C` near `p₀` in a chart centered at `p₀`.  Then
+`G_Ω = - sSup (GreenFamily Ω p₀)` is positive on `Ω \ {p₀}` and has
+`G_Ω(z) + log ‖z‖` bounded near the pole.  For the global surface use
+`G_X = sup_n G_{Ω_n}` over an exhaustion.  This is the convention under which
+`Φ = exp(-G - i G*)` maps into the unit disk.
+
 **Mathlib support and gaps.**
 
 * `Complex.log` exists.
@@ -158,27 +169,14 @@ exists when the family is non-empty, and use local harmonic conjugates to constr
 * There is no Green-function theory, harmonic-conjugate monodromy package, or general
   uniformizer construction in Mathlib.
 
-**Mathematical corrections needed.**
+**Remaining mathematical obligations.**
 
-* **Sign/convention issue in `GreenFamily`.**  As stated, `u ≤ 0` on `X \ {p₀}` together
-  with `u(z) + log ‖z‖` bounded near `p₀` is inconsistent with the usual logarithmic
-  singularity: if `u = -G` is the negative of a positive Green function, then near `p₀`
-  one has `u(z) ~ log ‖z‖`, so `u(z) - log ‖z‖` is bounded, not `u(z) + log ‖z‖`.
-  Conversely, if `G ≥ 0` has `G(z) + log ‖z‖` bounded, then the Perron family should use
-  `u ≥ 0` (or define `G = - sSup` of negative functions).  The sign conventions for
-  `G`, `sSup`, and `Φ = exp(-G - i G*)` must be made consistent.
-* **Compactly supported subharmonic functions.**  A nonzero subharmonic function on a
-  connected domain cannot have compact support and be bounded above by `0` with zero
-  outside the support (maximum principle).  The intended family is likely a family of
-  functions on a relatively compact subdomain extended by `0` to `X`, or functions with a
-  prescribed logarithmic pole and boundary behavior.  This definition needs to be stated
-  precisely; as written, “compact support on `X \ {p₀}`” is dangerous.
 * `exists_greenFunction (when GreenFamily is nonempty)` is only a conditional statement;
   actual existence of the Green function for the domains used in `Uniformization.lean`
   must be proved separately.
 * The claim that `Φ` is a biholomorphism onto the punctured disk needs the properness/
   boundary/degree-one argument, not only local single-valuedness of `exp`.  The period
-  around `p₀` has the expected `±2πi` value only after fixing the sign convention, and the
+  around `p₀` has the expected `±2πi` value after fixing the sign convention, and the
   statement “zero around all other loops since `SimplyConnectedSpace X`” needs the
   corresponding fundamental-group/primitive argument on `X \ {p₀}`.
 
@@ -193,29 +191,39 @@ uniformization.
 
 * There is no Riemann-surface Uniformization Theorem or Riemann-mapping theorem in
   Mathlib.  (The Mathlib category-theory “Uniformization” file is unrelated.)
-* There is no holomorphic **Montel normal-families theorem** or **Koebe distortion
-  theorem** in Mathlib.  Mathlib’s `MontelSpace` is a locally convex functional-analytic
-  notion, not Montel’s theorem for holomorphic functions.  The Kirov vendor has Montel
-  compactness for holomorphic 1-forms, but that is not a ready-made normal-families theorem
-  for arbitrary holomorphic maps.
-* The compact case cannot be obtained from `AnalyticRR` alone: the Serre/genus equality
-  gives the analytic/algebraic genus, but one still needs the genus-zero classification
-  `X ≅ ℙ¹` (or an equivalent degree-one map/projective-line theorem).  The jacobian-challenge
-  catalogue has a genus-zero/sphere theorem, but it is not automatically available in the
-  Reserve development.  Simple connectivity also needs to be related to the analytic genus
-  or topological genus; this is not immediate from the current `AnalyticRR` statements
-  alone.
+* There is no ready-made holomorphic **Montel normal-families theorem** or **Koebe
+  distortion theorem** in Mathlib.  Mathlib’s `MontelSpace` is a locally convex
+  functional-analytic notion, not Montel’s theorem for holomorphic functions.  However,
+  the Reserve already has `CechMontel.lean`, which derives scalar Montel compactness from
+  the Cauchy derivative estimate
+  `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le` and
+  `BoundedContinuousFunction.arzela_ascoli`; `BddHolo.lean` transports this intrinsically
+  to Riemann surfaces.  This can be adapted for normal families of holomorphic maps.  The
+  Koebe distortion estimates still have to be proved.
+* The compact case needs more than the genus equality alone.  The new Serre assembly gives
+  `finrank HoloOneForm = genus`.  For compact simply connected `X`, one still needs the
+  step from simple connectivity to `g = 0`: either prove that every holomorphic 1-form on
+  simply connected `X` has a global holomorphic primitive (hence is zero because
+  holomorphic functions on compact connected `X` are constant), or prove a bridge from
+  `H¹(X, ℤ) = 0` to the analytic genus.  The first route can use the constant-on-compact
+  theorem in `CechMontel.lean`; the topological/analytic genus bridge is not currently
+  packaged in Reserve.  Once `g = 0`, Riemann–Roch on `D = P` gives `ell(P) = 2`, hence a
+  nonconstant meromorphic function with a single simple pole and a degree-one map
+  `X → ℙ¹`; the degree-one/biholomorphism step still needs its standard proof/port.
 * The exhaustion theorem `exists_exhaustion_chartDisks` (non-compact connected Riemann
   surface as a nested union of relatively compact simply connected domains) is standard but
-  not present in Mathlib/Reserve; the “fill compact complementary components” argument needs
-  proof.
+  not present in Mathlib/Reserve.  A constructive route is to take finite unions of
+  overlapping coordinate disks from the atlas, filling compact complementary components so
+  that each step remains simply connected; every boundary point then lies on the boundary
+  circle of some disk, giving the exterior-disk barrier `Re(...)`.
 * The statement “`∂Ω_n ≠ ∅` implies every `Ω_n` has a Green’s function (barrier at a
-  boundary point)” is too quick: one must construct a Perron barrier (or choose the
-  exhaustion so that boundary points are regular), and irregular boundary points cannot be
-  ignored in a general theorem.
-* The dichotomy `sup R_n < ∞` versus `R_n → ∞`, and the use of Koebe distortion/Montel
-  normal families to obtain a local uniform limit `X ≃ ℂ`, are significant analytic steps
-  not supplied by Mathlib.
+  boundary point)” is too quick for arbitrary exhaustions: irregular boundary points cannot
+  be ignored.  The constructive disk-union exhaustion above is the intended fix; its
+  barrier and regularity claims still need formal proof.
+* The dichotomy `sup R_n < ∞` versus `R_n → ∞`, and the use of Koebe distortion/normal
+  families to obtain a local uniform limit `X ≃ ℂ`, are significant analytic steps; the
+  compactness side can be adapted from `CechMontel.lean`, while the Koebe estimates remain
+  new.
 
 ## 2. Overall assessment
 
@@ -230,8 +238,8 @@ uniformization.
   * subharmonic functions and Poisson modification;
   * Perron’s theorem and comparison argument;
   * consistent Green-family/Green-function construction and the disk uniformizer proof;
-  * exhaustion, barriers, compact genus-zero classification, Montel normal families, and
-    Koebe distortion.
+  * exhaustion, barriers, compact genus-zero classification, normal families (adaptable
+    from the existing `CechMontel`/Arzelà–Ascoli layer), and Koebe distortion.
 * The route still avoids Sobolev spaces, distributions, and L² theory, but it does not
   avoid measure-theoretic circle averages or substantial complex analysis.
 
@@ -279,6 +287,11 @@ and topology of the path-homotopy quotient cover still have to be built.
   `Mathlib/Analysis/Complex/LocallyUniformLimit.lean`.
 * `DifferentiableOn.isExactOn_ball` —
   `Mathlib/Analysis/Complex/HasPrimitives.lean`.
+* `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le` —
+  `Mathlib/Analysis/Complex/Liouville.lean`.
+* `BoundedContinuousFunction.arzela_ascoli` — Mathlib Arzelà–Ascoli compactness;
+  already used in `lean/Reserve/RiemannSurface/CechMontel.lean` for scalar Montel
+  compactness.
 
 ## 5. References in the tracked notes
 
@@ -290,3 +303,28 @@ and topology of the path-homotopy quotient cover still have to be built.
   uniformization status.
 * `math/032-abel-jacobi-interface.md` — full Abel–Jacobi bridge and its Hodge-theoretic
   content.
+
+## 6. Corrections carried into the implementation plan
+
+1. **Green function sign/support.**  Use the positive Green function convention
+   `G_Ω = - sSup (GreenFamily Ω p₀)` on relatively compact `Ω ⋐ X` with `p₀ ∈ Ω`, where
+   `u ≤ 0`, `u(z) - log ‖z‖ ≤ C` near `p₀`, and `u` vanishes outside a compact subset of
+   `Ω` (or has `limsup ≤ 0` at `∂Ω`).  This replaces the inconsistent original
+   `u(z) + log ‖z‖` condition and the impossible “compact support in `X \ {p₀}`” wording.
+2. **Exhaustion boundaries.**  Build the exhaustion explicitly from finite unions of
+   overlapping coordinate disks and fill compact complementary components.  Boundary
+   points then lie on disk boundary circles, where an explicit exterior-disk barrier can
+   be used instead of assuming arbitrary boundary regularity.
+3. **Normal families without a Mathlib Montel theorem.**  Use the Cauchy derivative
+   estimate (`Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`) to get equicontinuity,
+   `BoundedContinuousFunction.arzela_ascoli` for sequential compactness, and
+   `TendstoLocallyUniformlyOn.differentiableOn` to keep the limit holomorphic; the
+   existing `CechMontel.lean`/`BddHolo.lean` scalar Montel layer is the model.
+4. **Compact genus-zero case.**  Use the new genus theorem together with either a
+   primitive-of-holomorphic-1-forms argument or a topological/analytic genus bridge to get
+   `g = 0` for compact simply connected `X`; then Riemann–Roch at a point gives
+   `ell(P) = 2`, hence a degree-one map to `ℙ¹` and the genus-zero classification.
+5. **Exact API names.**  `poissonKernel` is root-namespace,
+   `InnerProductSpace.HarmonicOnNhd` is the harmonic-on-inner-product-space API, and
+   `Complex.differentiableOn_update_limUnder_of_bddAbove` is the removable-singularity
+   theorem.
