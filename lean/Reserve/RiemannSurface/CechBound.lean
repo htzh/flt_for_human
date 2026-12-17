@@ -1451,4 +1451,144 @@ theorem finrank_H1Bdd_le_of_refinement [CompactSpace X]
 
 end RefinementExtensionApplications
 
+/-! ## Closed range of the bounded coboundary and normed `H1Bdd`
+
+Following `SerreDuality.md` §6.3: finite-dimensionality of `H1Bdd` gives a finite-dimensional
+algebraic complement `W` to the coboundary range `M`.  Quotienting the cochain space by the
+kernel of `δ⁰` makes `(δ⁰, inclusion of W)` a continuous linear bijection onto `Z1Bdd 𝒟`;
+the Banach open mapping theorem then identifies `M` as the image of a closed subspace under a
+homeomorphism, hence `M` is closed. -/
+
+/-- The range of the bounded coboundary is closed on a compact chart-disk cover. -/
+theorem isClosed_range_deltaBdd [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    IsClosed (LinearMap.range (deltaBdd 𝒟).toLinearMap : Set (Z1Bdd 𝒟)) := by
+  set M : Submodule ℂ (Z1Bdd 𝒟) := LinearMap.range (deltaBdd 𝒟).toLinearMap
+  haveI : FiniteDimensional ℂ (H1Bdd 𝒟) := finiteDimensional_H1Bdd_chartDisk 𝒟
+  obtain ⟨W, hW⟩ := Submodule.exists_isCompl M
+  haveI : FiniteDimensional ℂ W :=
+    (Submodule.quotientEquivOfIsCompl M W hW).finiteDimensional
+  set K : Submodule ℂ (BddCochain0 𝒟) := (deltaBdd 𝒟).ker
+  have hKclosed : IsClosed (K : Set (BddCochain0 𝒟)) := (deltaBdd 𝒟).isClosed_ker
+  haveI : CompleteSpace (BddCochain0 𝒟 ⧸ K) := inferInstance
+  have hWclosed : IsClosed (W : Set (Z1Bdd 𝒟)) := W.closed_of_finiteDimensional
+  haveI : CompleteSpace W := hWclosed.completeSpace_coe
+  let δbar : (BddCochain0 𝒟 ⧸ K) →L[ℂ] Z1Bdd 𝒟 :=
+    K.liftQL (deltaBdd 𝒟) (le_rfl)
+  have hδbar_range : δbar.range = M := by
+    change LinearMap.range (K.liftQ (deltaBdd 𝒟).toLinearMap le_rfl) = M
+    rw [Submodule.range_liftQ]
+  have hδbar_ker : δbar.ker = ⊥ := by
+    change LinearMap.ker (K.liftQ (deltaBdd 𝒟).toLinearMap le_rfl) = ⊥
+    rw [Submodule.ker_liftQ]
+    have hKker : K = LinearMap.ker (deltaBdd 𝒟).toLinearMap := rfl
+    rw [← hKker]
+    exact Submodule.mkQ_map_self K
+  let T : (BddCochain0 𝒟 ⧸ K) × W →L[ℂ] Z1Bdd 𝒟 :=
+    δbar.coprod W.subtypeL
+  have hT_range : T.range = ⊤ := by
+    change (δbar.coprod W.subtypeL).range = ⊤
+    rw [ContinuousLinearMap.range_coprod, hδbar_range]
+    have hWrange : W.subtypeL.range = W := by
+      change W.subtype.range = W
+      exact Submodule.range_subtype W
+    rw [hWrange, hW.sup_eq_top]
+  have hT_ker : T.ker = ⊥ := by
+    rw [Submodule.eq_bot_iff]
+    rintro ⟨q, w⟩ hq
+    have hzero : δbar q + (w : Z1Bdd 𝒟) = 0 := by
+      simpa [T, Submodule.liftQL_apply] using hq
+    have hwM : (w : Z1Bdd 𝒟) ∈ M := by
+      have hneg : -(w : Z1Bdd 𝒟) ∈ M := by
+        rw [← hδbar_range]
+        refine ⟨q, ?_⟩
+        exact eq_neg_of_add_eq_zero_left hzero
+      simpa using M.neg_mem hneg
+    have hw0 : w = 0 := by
+      have hwbot : (w : Z1Bdd 𝒟) ∈ (⊥ : Submodule ℂ (Z1Bdd 𝒟)) := by
+        rw [← hW.disjoint.eq_bot]
+        exact ⟨hwM, w.2⟩
+      exact Subtype.ext (by simpa using hwbot)
+    subst hw0
+    have hq0 : δbar q = 0 := by simpa using hzero
+    have hqbot : q ∈ (⊥ : Submodule ℂ (BddCochain0 𝒟 ⧸ K)) := by
+      rw [← hδbar_ker]
+      exact hq0
+    have hqzero : q = 0 := by simpa using hqbot
+    exact Prod.ext hqzero rfl
+  have hT_inj : Function.Injective T := by
+    intro x y hxy
+    have hmem : x - y ∈ T.ker := by
+      change T (x - y) = 0
+      rw [show T (x - y) = T x - T y from
+        (T : (BddCochain0 𝒟 ⧸ K) × W →ₗ[ℂ] Z1Bdd 𝒟).map_sub x y, hxy, sub_self]
+    rw [hT_ker] at hmem
+    have hsub : x - y = 0 := by simpa using hmem
+    exact sub_eq_zero.mp hsub
+  have hT_surj : Function.Surjective T := by
+    intro y
+    have hy : y ∈ T.range := by
+      rw [hT_range]
+      trivial
+    rcases hy with ⟨x, rfl⟩
+    exact ⟨x, rfl⟩
+  have hT_open : IsOpenMap T := by
+    have h := ContinuousLinearMap.isOpenMap (𝕜 := ℂ) (𝕜' := ℂ)
+      (σ := RingHom.id ℂ) (σ' := RingHom.id ℂ)
+      (E := (BddCochain0 𝒟 ⧸ K) × W) (F := Z1Bdd 𝒟)
+      (f := T) hT_surj
+    simpa using h
+  let S : Set ((BddCochain0 𝒟 ⧸ K) × W) := Set.univ ×ˢ ({0} : Set W)
+  have hSclosed : IsClosed S := isClosed_univ.prod isClosed_singleton
+  have hImage : T '' S = (M : Set (Z1Bdd 𝒟)) := by
+    ext x
+    constructor
+    · rintro ⟨⟨q, w⟩, ⟨-, hw⟩, rfl⟩
+      have hw0 : w = 0 := Set.mem_singleton_iff.mp hw
+      subst hw0
+      have heq : T (q, (0 : W)) = δbar q := by
+        simp [T]
+      rw [heq, ← hδbar_range]
+      exact ⟨q, rfl⟩
+    · intro hx
+      rw [← hδbar_range] at hx
+      rcases hx with ⟨q, hq⟩
+      refine ⟨(q, 0), ⟨Set.mem_univ _, rfl⟩, ?_⟩
+      have heq : T (q, (0 : W)) = δbar q := by
+        simp [T]
+      rw [heq]
+      simpa using hq
+  have hcompl : (T '' S)ᶜ = T '' Sᶜ := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨y, rfl⟩ := hT_surj x
+      refine ⟨y, ?_, rfl⟩
+      intro hy
+      exact hx ⟨y, hy, rfl⟩
+    · rintro ⟨y, hy, rfl⟩ hx
+      rcases hx with ⟨z, hz, hzy⟩
+      have hzy' : z = y := hT_inj hzy
+      subst hzy'
+      exact hy hz
+  have hImage_closed : IsClosed (T '' S) := by
+    rw [← isOpen_compl_iff, hcompl]
+    exact hT_open Sᶜ (isOpen_compl_iff.mpr hSclosed)
+  simpa [hImage, M] using hImage_closed
+
+/-- The quotient normed group structure on bounded Čech `H¹`. -/
+noncomputable instance h1BddNormedAddCommGroup [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    NormedAddCommGroup (H1Bdd 𝒟) := by
+  haveI : IsClosed (LinearMap.range (deltaBdd 𝒟).toLinearMap : Set (Z1Bdd 𝒟)) :=
+    isClosed_range_deltaBdd 𝒟
+  exact Submodule.Quotient.normedAddCommGroup (M := Z1Bdd 𝒟)
+    (S := LinearMap.range (deltaBdd 𝒟).toLinearMap)
+
+/-- The quotient normed space structure on bounded Čech `H¹`. -/
+noncomputable instance h1BddNormedSpace [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    NormedSpace ℂ (H1Bdd 𝒟) := by
+  haveI : IsClosed (LinearMap.range (deltaBdd 𝒟).toLinearMap : Set (Z1Bdd 𝒟)) :=
+    isClosed_range_deltaBdd 𝒟
+  exact Submodule.Quotient.normedSpace (𝕜 := ℂ) (M := Z1Bdd 𝒟)
+    (S := LinearMap.range (deltaBdd 𝒟).toLinearMap)
+
 end RiemannSurface.CechBound
