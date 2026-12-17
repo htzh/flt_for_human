@@ -304,6 +304,41 @@ outside a compact subset of `Ω` (equivalently, `limsup` at `∂Ω` is `≤ 0`) 
   statement “zero around all other loops since `SimplyConnectedSpace X`” needs the
   corresponding fundamental-group/primitive argument on `X \ {p₀}`.
 
+**Status after the first implementation pass (`GreenFunction.lean`).**
+
+`GreenFunction.lean` compiles (single-file check) with no `sorry`/`admit`.  Landed in
+Stage 1:
+
+* `GreenFamily Ω p₀ r₀` with its projections, `GreenFamily.max_mem`,
+  `GreenFamily.poissonModify_mem`, `GreenFamily.bddAbove_local`, the one-sided
+  `pole_upper_bound`/`pole_lower_bound`, and
+  `exists_compact_support_of_isCompact_closure`;
+* `greenPerronFamily` and `greenFunction`, with `greenFunction_harmonicOn`,
+  `greenFunction_nonneg`, `greenFunction_add_poleHarm_bounded`,
+  `greenFunction_pos_local`, `continuousAt_greenFunction`,
+  `subharmonicOn_neg_greenFunction`, and `greenFunction_pos` (the last under
+  `chartDisk p₀ r₀ ⊆ Ω` and `IsPreconnected (Ω \ {p₀})`).
+
+Two conventions were adjusted to keep the family nonempty and the pole expansion usable:
+the pole radius `r₀` is an explicit parameter of `GreenFamily`/`greenFunction`, and the
+support condition is `∀ p ∉ Ω, u p = 0` (for relatively compact `Ω` this gives compact
+support in `closure Ω`); the literal condition
+`∃ K ⊆ Ω, IsCompact K ∧ ∀ p ∉ K, u p = 0` is incompatible with `u ≤ 0` being subharmonic
+and having a nontrivial logarithmic pole.  The pole bound is stored in the
+radius-absorbed two-sided form
+`|u p - log ‖e₀ p - e₀ p₀‖| ≤ -log r₀` on `chartDisk p₀ r₀ \ {p₀}`, which implies the
+requested one-sided bound and gives boundedness of `G + log ‖e₀ · - e₀ p₀‖`.
+
+Stage 2 is partial: `exists_holomorphic_re_eq_on_ball`, `exists_local_holomorphic_lift`,
+`local_holomorphic_lift_unique`, and the conditional
+`exists_near_pole_holomorphic_lift_of_extension` plus
+`localUniformizer`/`norm_localUniformizer` are proved.  The remaining gaps are: the
+unconditional removable extension of `G + log ‖e₀ · - e₀ p₀‖` across `p₀`; the global
+monodromy/coboundary gluing of `Φ` on `Ω \ {p₀}` (the planned continuation uses the global
+holomorphic 1-form `2∂G` and the locally constant `ℂ^×`-cocycle on `Ω`, which is a
+coboundary on simply connected `Ω`); and the Stage 3 boundary-decay, properness and
+degree-one/biholomorphism argument.  No unsupported axioms were added.
+
 ### 1.6 Uniformization.lean
 
 **Mathematical content.** Prove the three-model classification: compact simply connected
