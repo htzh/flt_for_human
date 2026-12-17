@@ -20,15 +20,18 @@ What is built here:
 * the bounded refinement pullback for a refinement of chart-disk covers, together with the
   conditional upper bound `finrank H1Bdd(fine) ≤ finrank H1Bdd(base)`.
 
-The only analytic input not discharged here is the bounded Leray surjectivity witness
-`BddLeraySurj` (equivalently the existence of a bounded holomorphic outer cocycle `x` and a
-bounded inner 0-cochain `η` with `s = δ⁰η + ρx` for every bounded inner cocycle `s`), and
-its refinement-local version.  Those are the remaining Tier 3 analytic obligations; neither
-`CechH1 ≃ supH1` nor any Dolbeault/Kirov import is used.
+The bounded Leray surjectivity witness `BddLeraySurj` is now proved for every chart-disk
+cover via `CoverBound.unified_bdd_refinement_extension` and the outer-radius enlargement
+`exists_outerRadius_closedBall_subset_target`.  The same unified lemma gives surjectivity
+of `refineH1Bdd` for every `BddRefinement` of chart-disk covers, and the unbounded version
+in `CoverBound` gives surjectivity (and together with a boundary argument, injectivity) of
+`jBdd`; thus the bounded and ordinary holomorphic Čech `H¹` on a chart-disk cover are
+isomorphic.  No Dolbeault/Kirov import or abstract sheaf cohomology comparison is used.
 -/
 
 import Reserve.RiemannSurface.BddHolo
 import Reserve.RiemannSurface.PlanarCousin
+import Reserve.RiemannSurface.CoverBound
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -937,5 +940,515 @@ theorem finrank_H1Bdd_le_of_leray_and_refinement_surjective
     Module.finrank ℂ (H1Bdd 𝒟₁) ≤ Module.finrank ℂ (H1Bdd 𝒟₀) := by
   haveI : FiniteDimensional ℂ (H1Bdd 𝒟₀) := finiteDimensional_H1Bdd_of_leray 𝒟₀ hL
   exact finrank_H1Bdd_le_of_refinement_surjective ρ hsurj
+
+
+/-! ## Bridging to the unified refinement–extension lemma -/
+
+section RefinementExtensionApplications
+
+open RiemannSurface.CoverBound
+
+/-- Pointwise evaluation of the bounded Čech differential `δ¹`. -/
+lemma bddDelta1_eval {n : ℕ} (U : Fin n → Opens X)
+    (s : ∀ i j, BddHolo (X := X) (U i ⊓ U j)) (i j k : Fin n)
+    {x : X} (hi : x ∈ U i) (hj : x ∈ U j) (hk : x ∈ U k) :
+    (bddDelta1 U s i j k).1.1
+        ⟨x, mem_inf_mk (mem_inf_mk hi hj) hk⟩ =
+      (s j k).1.1 ⟨x, mem_inf_mk hj hk⟩ -
+        (s i k).1.1 ⟨x, mem_inf_mk hi hk⟩ +
+        (s i j).1.1 ⟨x, mem_inf_mk hi hj⟩ := by
+  rfl
+
+/-- Pointwise evaluation of `δ¹` at a point of the triple intersection. -/
+lemma bddDelta1_eval_at {n : ℕ} (U : Fin n → Opens X)
+    (s : ∀ i j, BddHolo (X := X) (U i ⊓ U j)) (i j k : Fin n)
+    (x : ↥((U i ⊓ U j) ⊓ U k)) :
+    (bddDelta1 U s i j k).1.1 x =
+      (s j k).1.1 ⟨x.1, mem_inf_mk (mem_inf_right (mem_inf_left x.2)) (mem_inf_right x.2)⟩ -
+        (s i k).1.1 ⟨x.1, mem_inf_mk (mem_inf_left (mem_inf_left x.2)) (mem_inf_right x.2)⟩ +
+        (s i j).1.1 ⟨x.1, mem_inf_mk (mem_inf_left (mem_inf_left x.2))
+          (mem_inf_right (mem_inf_left x.2))⟩ := by
+  rfl
+
+/-- The pointwise cocycle predicate agrees with `δ¹ = 0`. -/
+theorem isBddCocycle_iff_delta1_eq_zero {n : ℕ} (U : Fin n → Opens X)
+    (s : ∀ i j, BddHolo (X := X) (U i ⊓ U j)) :
+    IsBddCocycle U s ↔ bddDelta1 U s = 0 := by
+  constructor
+  · intro hs
+    ext i j k
+    apply Subtype.ext
+    apply Subtype.ext
+    funext x
+    have hi : x.1 ∈ U i := mem_inf_left (mem_inf_left x.2)
+    have hj : x.1 ∈ U j := mem_inf_right (mem_inf_left x.2)
+    have hk : x.1 ∈ U k := mem_inf_right x.2
+    have h := hs i j k x.1 hi hj hk
+    change (bddDelta1 U s i j k).1.1 x = 0
+    rw [bddDelta1_eval_at]
+    simpa using h
+  · intro hs i j k x hi hj hk
+    have hsijk : bddDelta1 U s i j k = 0 := by
+      simpa using congrFun (congrFun (congrFun hs i) j) k
+    have hval := congrArg
+      (fun f : BddHolo (X := X) ((U i ⊓ U j) ⊓ U k) =>
+        f.1.1 ⟨x, mem_inf_mk (mem_inf_mk hi hj) hk⟩) hsijk
+    have hzero : (0 : BddHolo (X := X) ((U i ⊓ U j) ⊓ U k)).1.1
+        ⟨x, mem_inf_mk (mem_inf_mk hi hj) hk⟩ = 0 := rfl
+    rw [hzero] at hval
+    simpa [bddDelta1_eval_at] using hval
+
+
+/-- **Bounded Leray surjectivity for every chart-disk cover.**  Enlarge the outer
+radii using `exists_outerRadius_closedBall_subset_target` and apply the unified lemma
+on the three concentric levels `inner ⋐ outer ⋐ enlarged outer`. -/
+theorem bddLeraySurj_of_chartDiskCover [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    BddLeraySurj 𝒟 := by
+  classical
+  have hRext : ∀ k : Fin 𝒟.n, ∃ R', 𝒟.outerRadius k < R' ∧
+      Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center k) (𝒟.center k)) R' ⊆
+        (extChartAt 𝓘(ℂ) (𝒟.center k)).target := by
+    intro k
+    exact exists_outerRadius_closedBall_subset_target (𝒟.center k)
+      (𝒟.outerRadius_pos k) (𝒟.closedBall_outer_subset_target k)
+  choose Rext hRext_gt hRext_target using hRext
+  let D : ChartDiskThreeLevel X :=
+    { n := 𝒟.n
+      center := 𝒟.center
+      midRadius := 𝒟.outerRadius
+      outerRadius := Rext
+      mid_pos := 𝒟.outerRadius_pos
+      mid_lt_outer := hRext_gt
+      outer_closedBall_subset_target := hRext_target }
+  have hDmid : ∀ k : Fin 𝒟.n, D.midDisk k = 𝒟.U k := by
+    intro k
+    exact (𝒟.outerDisk_eq k).symm
+  have hWsub : ∀ α : Fin 𝒟.n, 𝒟.innerDisk α ≤ D.midDisk α := by
+    intro α
+    rw [hDmid α]
+    exact 𝒟.inner_subset_outer α
+  intro z
+  have hzc : IsBddCocycle (fun α => 𝒟.innerDisk α) z.1 :=
+    (isBddCocycle_iff_delta1_eq_zero (fun α => 𝒟.innerDisk α) z.1).mpr z.2
+  obtain ⟨u, w, hw, hdecomp⟩ :=
+    unified_bdd_refinement_extension (X := X) (m := 𝒟.n)
+      (W := fun α => 𝒟.innerDisk α) (D := D) (τ := fun α => α)
+      𝒟.inner_covers hWsub (fun α => isCompact_closure_innerDisk 𝒟 α) z.1 hzc
+  -- Transport `w` from the chart-disk description to the outer cover of `𝒟`.
+  let wO : BddCochain1Outer 𝒟 := fun i j =>
+    BddHolo.congr (by rw [hDmid i, hDmid j]) (w i j)
+  have hwO_cocycle : IsBddCocycle (fun i => 𝒟.U i) wO := by
+    intro i j k x hxi hxj hxk
+    have hxiD : x ∈ D.midDisk i := by rw [hDmid i]; exact hxi
+    have hxjD : x ∈ D.midDisk j := by rw [hDmid j]; exact hxj
+    have hxkD : x ∈ D.midDisk k := by rw [hDmid k]; exact hxk
+    have hwi := hw i j k x hxiD hxjD hxkD
+    have hjk : (wO j k).1.1 ⟨x, mem_inf_mk hxj hxk⟩ =
+        (w j k).1.1 ⟨x, mem_inf_mk hxjD hxkD⟩ := by
+      dsimp [wO]
+      rw [BddHolo.congr_apply]
+    have hik : (wO i k).1.1 ⟨x, mem_inf_mk hxi hxk⟩ =
+        (w i k).1.1 ⟨x, mem_inf_mk hxiD hxkD⟩ := by
+      dsimp [wO]
+      rw [BddHolo.congr_apply]
+    have hij : (wO i j).1.1 ⟨x, mem_inf_mk hxi hxj⟩ =
+        (w i j).1.1 ⟨x, mem_inf_mk hxiD hxjD⟩ := by
+      dsimp [wO]
+      rw [BddHolo.congr_apply]
+    rw [hjk, hik, hij]
+    exact hwi
+  let s : Z1BddOuter 𝒟 :=
+    ⟨wO, (isBddCocycle_iff_delta1_eq_zero (fun i => 𝒟.U i) wO).mp hwO_cocycle⟩
+  refine ⟨(u, s), ?_⟩
+  apply Subtype.ext
+  funext i j
+  apply Subtype.ext
+  apply holo_ext_pointwise
+  intro x hx
+  -- Evaluate both sides at `x ∈ innerDisk i ⊓ innerDisk j`.
+  have hdec := congrArg
+    (fun f : BddHolo (X := X) (𝒟.innerDisk i ⊓ 𝒟.innerDisk j) =>
+      f.1.1 ⟨x, hx⟩) (hdecomp i j)
+  -- Pointwise evaluation of the left-hand side.
+  have hLval : ((deltaBdd 𝒟 u + rhoBddOuter 𝒟 s).1 i j).1.1 ⟨x, hx⟩ =
+      (BddHolo.restrict (X := X) inf_le_right (u j)).1.1 ⟨x, hx⟩ -
+      (BddHolo.restrict (X := X) inf_le_left (u i)).1.1 ⟨x, hx⟩ +
+      (BddHolo.restrict (X := X)
+        (innerInter_le_outerInter 𝒟 i j) (wO i j)).1.1 ⟨x, hx⟩ := rfl
+  -- The transported outer cocycle agrees with the chart-disk cocycle on inner overlaps.
+  have hw_eq : (BddHolo.restrict (X := X)
+        (innerInter_le_outerInter 𝒟 i j) (wO i j)).1.1 ⟨x, hx⟩ =
+      (BddHolo.restrict (X := X)
+        (inf_le_inf (hWsub i) (hWsub j)) (w i j)).1.1 ⟨x, hx⟩ := by
+    dsimp [wO]
+    rw [BddHolo.congr_apply]
+  have hdec' : (z.1 i j).1.1 ⟨x, hx⟩ =
+      (BddHolo.restrict (X := X) inf_le_right (u j)).1.1 ⟨x, hx⟩ -
+      (BddHolo.restrict (X := X) inf_le_left (u i)).1.1 ⟨x, hx⟩ +
+      (BddHolo.restrict (X := X)
+        (inf_le_inf (hWsub i) (hWsub j)) (w i j)).1.1 ⟨x, hx⟩ := by
+    have h := hdec
+    change (z.1 i j).1.1 ⟨x, hx⟩ =
+      (BddHolo.restrict (X := X) inf_le_right (u j)).1.1 ⟨x, hx⟩ -
+      (BddHolo.restrict (X := X) inf_le_left (u i)).1.1 ⟨x, hx⟩ +
+      (BddHolo.restrict (X := X)
+        (inf_le_inf (hWsub i) (hWsub j)) (w i j)).1.1 ⟨x, hx⟩ at h
+    exact h
+  rw [hLval, hw_eq]
+  exact hdec'.symm
+
+
+/-- **Refinement–extension for bounded Čech cohomology.**  For any refinement
+`ρ : 𝒟₀ ← 𝒟₁` of chart-disk covers, the bounded pullback
+`Ȟ¹_bdd(𝒟₀) → Ȟ¹_bdd(𝒟₁)` is surjective.  This is the unified lemma with the refining
+cover `W` = inner cover of `𝒟₁`, the middle level = inner cover of `𝒟₀`, and the outer
+level = outer cover of `𝒟₀`. -/
+theorem surjective_refineH1Bdd [CompactSpace X]
+    {𝒟₀ 𝒟₁ : ChartDiskCover X} (ρ : BddRefinement 𝒟₀ 𝒟₁) :
+    Function.Surjective ρ.refineH1Bdd := by
+  classical
+  let D : ChartDiskThreeLevel X :=
+    { n := 𝒟₀.n
+      center := 𝒟₀.center
+      midRadius := 𝒟₀.innerRadius
+      outerRadius := 𝒟₀.outerRadius
+      mid_pos := 𝒟₀.innerRadius_pos
+      mid_lt_outer := 𝒟₀.innerRadius_lt_outerRadius
+      outer_closedBall_subset_target := 𝒟₀.closedBall_outer_subset_target }
+  have hDmid : ∀ k : Fin 𝒟₀.n, D.midDisk k = 𝒟₀.innerDisk k := by
+    intro k
+    exact (𝒟₀.innerDisk_eq k).symm
+  have hWsub : ∀ α : Fin 𝒟₁.n, 𝒟₁.innerDisk α ≤ D.midDisk (ρ.r α) := by
+    intro α
+    rw [hDmid (ρ.r α)]
+    exact ρ.hsub α
+  intro q
+  induction q using QuotientAddGroup.induction_on with
+  | H z =>
+    have hzc : IsBddCocycle (fun α => 𝒟₁.innerDisk α) z.1 :=
+      (isBddCocycle_iff_delta1_eq_zero (fun α => 𝒟₁.innerDisk α) z.1).mpr z.2
+    obtain ⟨u, w, hw, hdecomp⟩ :=
+      unified_bdd_refinement_extension (X := X) (m := 𝒟₁.n)
+        (W := fun α => 𝒟₁.innerDisk α) (D := D) (τ := ρ.r)
+        𝒟₁.inner_covers hWsub (fun α => isCompact_closure_innerDisk 𝒟₁ α) z.1 hzc
+    -- Transport the middle-level cocycle to the inner cover of `𝒟₀`.
+    let wBase : ∀ i j,
+        BddHolo (X := X) (𝒟₀.innerDisk i ⊓ 𝒟₀.innerDisk j) :=
+      fun i j => BddHolo.congr (by rw [hDmid i, hDmid j]) (w i j)
+    have hwBase_cocycle : IsBddCocycle (fun i => 𝒟₀.innerDisk i) wBase := by
+      intro i j k x hxi hxj hxk
+      have hxiD : x ∈ D.midDisk i := by rw [hDmid i]; exact hxi
+      have hxjD : x ∈ D.midDisk j := by rw [hDmid j]; exact hxj
+      have hxkD : x ∈ D.midDisk k := by rw [hDmid k]; exact hxk
+      have hwi := hw i j k x hxiD hxjD hxkD
+      have hjk : (wBase j k).1.1 ⟨x, mem_inf_mk hxj hxk⟩ =
+          (w j k).1.1 ⟨x, mem_inf_mk hxjD hxkD⟩ := by
+        dsimp [wBase]
+        rw [BddHolo.congr_apply]
+      have hik : (wBase i k).1.1 ⟨x, mem_inf_mk hxi hxk⟩ =
+          (w i k).1.1 ⟨x, mem_inf_mk hxiD hxkD⟩ := by
+        dsimp [wBase]
+        rw [BddHolo.congr_apply]
+      have hij : (wBase i j).1.1 ⟨x, mem_inf_mk hxi hxj⟩ =
+          (w i j).1.1 ⟨x, mem_inf_mk hxiD hxjD⟩ := by
+        dsimp [wBase]
+        rw [BddHolo.congr_apply]
+      rw [hjk, hik, hij]
+      exact hwi
+    let wZ : Z1Bdd 𝒟₀ :=
+      ⟨wBase, (isBddCocycle_iff_delta1_eq_zero (fun i => 𝒟₀.innerDisk i) wBase).mp hwBase_cocycle⟩
+    -- The unified decomposition says `z = δ⁰ u + refine(wZ)`.
+    have hz_eq : z = deltaBdd 𝒟₁ u + ρ.refineZ1Bdd wZ := by
+      apply Subtype.ext
+      funext α β
+      have hdec := hdecomp α β
+      -- Compare the restricted `w` term with `refine(wZ)` pointwise on `W_α ∩ W_β`.
+      have hw_restrict :
+          BddHolo.restrict (X := X)
+              (inf_le_inf (hWsub α) (hWsub β)) (w (ρ.r α) (ρ.r β)) =
+            BddHolo.restrict (X := X)
+              (inf_le_inf (ρ.hsub α) (ρ.hsub β))
+              (wBase (ρ.r α) (ρ.r β)) := by
+        apply Subtype.ext
+        apply holo_ext_pointwise
+        intro x hx
+        dsimp [wBase]
+        rw [BddHolo.congr_apply]
+      rw [hdec, hw_restrict]
+      rfl
+    refine ⟨h1BddMk 𝒟₀ wZ, ?_⟩
+    rw [BddRefinement.refineH1Bdd_mk]
+    apply QuotientAddGroup.eq_iff_sub_mem.mpr
+    refine ⟨-u, ?_⟩
+    -- `refine(wZ) - z = δ⁰ (-u)` in `Z1Bdd 𝒟₁`.
+    have hsub : z - ρ.refineZ1Bdd wZ = deltaBdd 𝒟₁ u := by
+      rw [hz_eq]
+      abel
+    rw [map_neg]
+    have hneg : ρ.refineZ1Bdd wZ - z = -deltaBdd 𝒟₁ u := by
+      rw [← hsub]
+      abel
+    exact hneg.symm
+
+
+/-- Pointwise cocycle condition for an ordinary holomorphic `1`-cocycle on the inner cover. -/
+lemma isHoloCocycle_of_cechDelta1_eq_zero (𝒟 : ChartDiskCover X)
+    (z : Cochain1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)
+    (hz : cechDelta1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover z = 0) :
+    IsHoloCocycle (fun α => 𝒟.innerDisk α) (fun α β => z α β) := by
+  intro α β γ x hxα hxβ hxγ
+  have h := congrFun (congrFun (congrFun hz α) β) γ
+  have hval := congrArg
+    (fun f : Holo (X := X)
+      ((((𝒟.innerFiniteCover.U α ⊓ 𝒟.innerFiniteCover.U β) ⊓
+        𝒟.innerFiniteCover.U γ) : Opens X)) => f.1
+      ⟨x, mem_inf_mk (mem_inf_mk hxα hxβ) hxγ⟩) h
+  change (holoRes (X := X)
+        (le_inf (inf_le_left.trans inf_le_right) inf_le_right) (z β γ)).1
+        ⟨x, mem_inf_mk (mem_inf_mk hxα hxβ) hxγ⟩ -
+      (holoRes (X := X)
+        (le_inf (inf_le_left.trans inf_le_left) inf_le_right) (z α γ)).1
+        ⟨x, mem_inf_mk (mem_inf_mk hxα hxβ) hxγ⟩ +
+      (holoRes (X := X) inf_le_left (z α β)).1
+        ⟨x, mem_inf_mk (mem_inf_mk hxα hxβ) hxγ⟩ = 0 at hval
+  change (z β γ).1 ⟨x, mem_inf_mk hxβ hxγ⟩ -
+      (z α γ).1 ⟨x, mem_inf_mk hxα hxγ⟩ +
+      (z α β).1 ⟨x, mem_inf_mk hxα hxβ⟩ = 0 at hval
+  exact hval
+
+/-- **Surjectivity of `jBdd`.**  Every ordinary holomorphic Čech cocycle class on the
+inner cover is represented by a bounded cocycle.  Use the unbounded unified lemma with
+the three concentric levels `inner ⋐ outer ⋐ enlarged outer` to split the cocycle into
+an ordinary coboundary plus a cocycle bounded on the inner cover. -/
+theorem jBdd_surjective [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    Function.Surjective (jBdd 𝒟) := by
+  classical
+  have hRext : ∀ k : Fin 𝒟.n, ∃ R', 𝒟.outerRadius k < R' ∧
+      Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center k) (𝒟.center k)) R' ⊆
+        (extChartAt 𝓘(ℂ) (𝒟.center k)).target := by
+    intro k
+    exact exists_outerRadius_closedBall_subset_target (𝒟.center k)
+      (𝒟.outerRadius_pos k) (𝒟.closedBall_outer_subset_target k)
+  choose Rext hRext_gt hRext_target using hRext
+  let D : ChartDiskThreeLevel X :=
+    { n := 𝒟.n
+      center := 𝒟.center
+      midRadius := 𝒟.outerRadius
+      outerRadius := Rext
+      mid_pos := 𝒟.outerRadius_pos
+      mid_lt_outer := hRext_gt
+      outer_closedBall_subset_target := hRext_target }
+  have hDmid : ∀ k : Fin 𝒟.n, D.midDisk k = 𝒟.U k := by
+    intro k
+    exact (𝒟.outerDisk_eq k).symm
+  have hWsub : ∀ α : Fin 𝒟.n, 𝒟.innerDisk α ≤ D.midDisk α := by
+    intro α
+    rw [hDmid α]
+    exact 𝒟.inner_subset_outer α
+  intro q
+  induction q using QuotientAddGroup.induction_on with
+  | H z =>
+    have hzHolo : IsHoloCocycle (fun α => 𝒟.innerDisk α)
+        (fun α β => z.1 α β) :=
+      isHoloCocycle_of_cechDelta1_eq_zero 𝒟 z.1 z.2
+    obtain ⟨u, w, hw, hdecomp⟩ :=
+      unified_holo_refinement_extension (X := X) (m := 𝒟.n)
+        (W := fun α => 𝒟.innerDisk α) (D := D) (τ := fun α => α)
+        𝒟.inner_covers hWsub (fun α β => z.1 α β) hzHolo
+    -- Transport the outer cocycle to the outer cover of `𝒟`.
+    let wO : BddCochain1Outer 𝒟 := fun i j =>
+      BddHolo.congr (by rw [hDmid i, hDmid j]) (w i j)
+    have hwO_cocycle : IsBddCocycle (fun i => 𝒟.U i) wO := by
+      intro i j k x hxi hxj hxk
+      have hxiD : x ∈ D.midDisk i := by rw [hDmid i]; exact hxi
+      have hxjD : x ∈ D.midDisk j := by rw [hDmid j]; exact hxj
+      have hxkD : x ∈ D.midDisk k := by rw [hDmid k]; exact hxk
+      have hwi := hw i j k x hxiD hxjD hxkD
+      have hjk : (wO j k).1.1 ⟨x, mem_inf_mk hxj hxk⟩ =
+          (w j k).1.1 ⟨x, mem_inf_mk hxjD hxkD⟩ := by
+        dsimp [wO]
+        rw [BddHolo.congr_apply]
+      have hik : (wO i k).1.1 ⟨x, mem_inf_mk hxi hxk⟩ =
+          (w i k).1.1 ⟨x, mem_inf_mk hxiD hxkD⟩ := by
+        dsimp [wO]
+        rw [BddHolo.congr_apply]
+      have hij : (wO i j).1.1 ⟨x, mem_inf_mk hxi hxj⟩ =
+          (w i j).1.1 ⟨x, mem_inf_mk hxiD hxjD⟩ := by
+        dsimp [wO]
+        rw [BddHolo.congr_apply]
+      rw [hjk, hik, hij]
+      exact hwi
+    let s : Z1BddOuter 𝒟 :=
+      ⟨wO, (isBddCocycle_iff_delta1_eq_zero (fun i => 𝒟.U i) wO).mp hwO_cocycle⟩
+    let wInnerZ : Z1Bdd 𝒟 := rhoBddOuter 𝒟 s
+    refine ⟨h1BddMk 𝒟 wInnerZ, ?_⟩
+    rw [jBdd_mk]
+    -- Move `z` to the Euler-characteristic kernel type (definitionally the same).
+    let zE : ↥(RiemannSurface.EulerCharacteristic.cechDelta1Linear
+        (ℱ := holomorphicSheaf (X := X)) 𝒟.innerFiniteCover).ker := ⟨z.1, z.2⟩
+    have hz_mk : (QuotientAddGroup.mk z : CechH1
+        (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) =
+        QuotientAddGroup.mk zE := rfl
+    rw [hz_mk]
+    -- Show the ordinary cocycle class of `z` equals that of the bounded inner cocycle.
+    apply (Submodule.Quotient.eq
+      (p := RiemannSurface.EulerCharacteristic.coboundarySubmodule
+        (ℱ := holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)).mpr
+    change ∃ c : Cochain0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover,
+      cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover c =
+        (bddZ1ToCechZ1 𝒟 wInnerZ - zE).1
+    refine ⟨fun α => -u α, ?_⟩
+    -- Decomposition of the ordinary cocycle: `z = δ⁰ u + rho(wO)`.
+    have hz_decomp : z.1 =
+        cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover
+          (fun α => u α) +
+        bddCochain1ToHolo 𝒟 (rhoCochain 𝒟 wO) := by
+      funext α β
+      have hterm : ∀ α β,
+          holoRes (X := X) (inf_le_inf (hWsub α) (hWsub β)) (w α β).toHolo =
+            bddCochain1ToHolo 𝒟 (rhoCochain 𝒟 wO) α β := by
+        intro α β
+        apply Subtype.ext
+        funext x
+        change (holoRes (X := X)
+            (inf_le_inf (hWsub α) (hWsub β)) (w α β).toHolo).1 x =
+          (bddCochain1ToHolo 𝒟 (rhoCochain 𝒟 wO) α β).1 x
+        rw [holoRes_apply_value]
+        change (w α β).1.1 ⟨x.1, _⟩ =
+          (rhoCochain 𝒟 wO α β).toHolo.1 x
+        rw [rhoCochain_apply]
+        change (w α β).1.1 ⟨x.1, _⟩ =
+          (BddHolo.restrict (X := X) (innerInter_le_outerInter 𝒟 α β)
+            (wO α β)).1.1 x
+        rw [BddHolo.restrict_apply]
+        dsimp [wO]
+        rw [BddHolo.congr_apply]
+      have h := hdecomp α β
+      rw [h, hterm α β]
+      rfl
+    -- Finish the quotient comparison.
+    have hsubC : (bddZ1ToCechZ1 𝒟 wInnerZ - zE).1 =
+        -(cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover
+          (fun α => u α)) := by
+      change (bddCochain1ToHolo 𝒟
+        (rhoCochain 𝒟 wO)) - z.1 = _
+      rw [hz_decomp]
+      abel
+    rw [hsubC]
+    change cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover
+        (-(fun α => u α)) =
+      -(cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover
+        (fun α => u α))
+    exact map_neg (cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)
+      (fun α => u α)
+
+
+/-- **Injectivity of `jBdd`.**  A bounded cocycle which is an ordinary coboundary is a
+bounded coboundary: its ordinary primitive is a holomorphic `0`-cochain with bounded
+differences, hence is bounded by the finite-cover boundary argument. -/
+theorem jBdd_injective [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    Function.Injective (jBdd 𝒟) := by
+  classical
+  have hker : ∀ y : H1Bdd 𝒟, jBdd 𝒟 y = 0 → y = 0 := by
+    intro y hy0
+    induction y using Submodule.Quotient.induction_on with
+    | _ z =>
+      have hz0 : jBdd 𝒟 (h1BddMk 𝒟 z) = 0 := hy0
+      rw [jBdd_mk] at hz0
+      -- Extract an ordinary holomorphic primitive `c` of the bounded cocycle `z`.
+      have hzE : (QuotientAddGroup.mk (bddZ1ToCechZ1 𝒟 z) : CechH1
+          (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) = 0 := hz0
+      have hmem : (bddZ1ToCechZ1 𝒟 z) ∈
+          RiemannSurface.EulerCharacteristic.coboundarySubmodule
+            (ℱ := holomorphicSheaf (X := X)) 𝒟.innerFiniteCover := by
+        have hzE' : (Submodule.Quotient.mk
+            (p := RiemannSurface.EulerCharacteristic.coboundarySubmodule
+              (ℱ := holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)
+            (bddZ1ToCechZ1 𝒟 z)) = 0 := hzE
+        exact (Submodule.Quotient.mk_eq_zero (p :=
+          RiemannSurface.EulerCharacteristic.coboundarySubmodule
+            (ℱ := holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)).mp hzE' 
+      rcases hmem with ⟨c, hc⟩
+      -- The ordinary primitive `c` has bounded differences (equal to `z`), hence is bounded.
+      let uHolo : ∀ α : Fin 𝒟.n, Holo (X := X) (𝒟.innerDisk α) := fun α => c α
+      have hdelta : ∀ α β,
+          cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover c α β =
+            bddToHolo (X := X) (z.1 α β) := by
+        intro α β
+        have h := congrFun (congrFun hc α) β
+        change cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover c α β =
+          bddToHolo (X := X) (z.1 α β) at h
+        exact h
+      have hdiff : ∀ α β : Fin 𝒟.n, ∃ C,
+          ∀ x (hxα : x ∈ 𝒟.innerDisk α) (hxβ : x ∈ 𝒟.innerDisk β),
+            ‖(uHolo β).1 ⟨x, hxβ⟩ - (uHolo α).1 ⟨x, hxα⟩‖ ≤ C := by
+        intro α β
+        refine ⟨‖z.1 α β‖, ?_⟩
+        intro x hxα hxβ
+        have hpt := congrArg
+          (fun f : Holo (X := X) (𝒟.innerDisk α ⊓ 𝒟.innerDisk β) =>
+            f.1 ⟨x, mem_inf_mk hxα hxβ⟩) (hdelta α β)
+        have hpt' : (uHolo β).1 ⟨x, hxβ⟩ - (uHolo α).1 ⟨x, hxα⟩ =
+            (z.1 α β).1.1 ⟨x, mem_inf_mk hxα hxβ⟩ := by
+          change (uHolo β).1 ⟨x, hxβ⟩ - (uHolo α).1 ⟨x, hxα⟩ =
+            (bddToHolo (X := X) (z.1 α β)).1 ⟨x, mem_inf_mk hxα hxβ⟩ at hpt
+          exact hpt
+        rw [hpt']
+        exact BddHolo.norm_toFun_le (z.1 α β) ⟨x, mem_inf_mk hxα hxβ⟩
+      have hbdd_u := bounded_of_bounded_differences (fun α => 𝒟.innerDisk α)
+        𝒟.inner_covers (fun α => isCompact_closure_innerDisk 𝒟 α) uHolo hdiff
+      choose Cu hCu using hbdd_u
+      let uBdd : BddCochain0 𝒟 := fun α =>
+        bddHoloOfHoloBounded (uHolo α) ⟨Cu α, fun x => hCu α x.1 x.2⟩
+      -- `z = δ⁰ uBdd`, so the class of `z` is zero.
+      have hz_delta : z = deltaBdd 𝒟 uBdd := by
+        apply Subtype.ext
+        funext α β
+        apply Subtype.ext
+        have h := hdelta α β
+        change bddToHolo (X := X) (z.1 α β) =
+          cechDelta0 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover c α β
+        exact h.symm
+      have hzclass : (h1BddMk 𝒟 z : H1Bdd 𝒟) = 0 := by
+        rw [h1BddMk_eq]
+        rw [Submodule.Quotient.mk_eq_zero]
+        exact ⟨uBdd, hz_delta.symm⟩
+      exact hzclass
+  intro y₁ y₂ hy
+  exact sub_eq_zero.mp (hker (y₁ - y₂) (by rw [map_sub, hy, sub_self]))
+
+/-- Finiteness of bounded Čech cohomology on every chart-disk cover. -/
+theorem finiteDimensional_H1Bdd_chartDisk [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    FiniteDimensional ℂ (H1Bdd 𝒟) :=
+  finiteDimensional_H1Bdd_of_leray 𝒟 (bddLeraySurj_of_chartDiskCover 𝒟)
+
+/-- Finiteness of ordinary holomorphic Čech cohomology on every chart-disk cover. -/
+theorem finiteDimensional_cechH1_holomorphic [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    FiniteDimensional ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) := by
+  haveI := finiteDimensional_H1Bdd_chartDisk 𝒟
+  exact FiniteDimensional.of_surjective (jBdd 𝒟) (jBdd_surjective 𝒟)
+
+/-- The natural map `jBdd` identifies bounded and ordinary holomorphic Čech `H¹` for every
+chart-disk cover. -/
+theorem jBdd_bijective [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    Function.Bijective (jBdd 𝒟) :=
+  ⟨jBdd_injective 𝒟, jBdd_surjective 𝒟⟩
+
+/-- The dimension of ordinary holomorphic Čech `H¹` equals that of bounded Čech `H¹`. -/
+theorem finrank_cechH1_eq_finrank_H1Bdd [CompactSpace X] (𝒟 : ChartDiskCover X) :
+    Module.finrank ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) =
+      Module.finrank ℂ (H1Bdd 𝒟) := by
+  haveI := finiteDimensional_H1Bdd_chartDisk 𝒟
+  haveI := finiteDimensional_cechH1_holomorphic 𝒟
+  exact (LinearEquiv.ofBijective (jBdd 𝒟) (jBdd_bijective 𝒟)).symm.finrank_eq
+
+/-- Refinement upper bound for bounded Čech cohomology of any chart-disk refinement. -/
+theorem finrank_H1Bdd_le_of_refinement [CompactSpace X]
+    {𝒟₀ 𝒟₁ : ChartDiskCover X} (ρ : BddRefinement 𝒟₀ 𝒟₁) :
+    Module.finrank ℂ (H1Bdd 𝒟₁) ≤ Module.finrank ℂ (H1Bdd 𝒟₀) :=
+  finrank_H1Bdd_le_of_leray_and_refinement_surjective ρ
+    (bddLeraySurj_of_chartDiskCover 𝒟₀) (surjective_refineH1Bdd ρ)
+
+end RefinementExtensionApplications
 
 end RiemannSurface.CechBound

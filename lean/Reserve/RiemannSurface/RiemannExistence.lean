@@ -6,17 +6,20 @@ connected T2 complex manifold `X : Type` (the Riemann-surface target), using the
 analytic divisor sheaves of `AnalyticOD.lean` and the conditional Tier 3 Leray interface of
 `CechMontel.lean`.
 
-The missing analytic input (disk acyclicity / comparison of the concrete Čech `H¹` with the
-bounded-holomorphic sup-norm model) is isolated in the clearly marked temporary mock section
-`Temporarily mocked analytic inputs (sorry)`: there, the two concrete finiteness /
-cover-independence theorems are stated in their intended final, unconditional form with
-`by sorry`.  The main Riemann-existence theorems below are stated **unconditionally**
-(apart from the standard compact, T2, connected, charted, analytic-manifold assumptions on
-`X`) and their proofs use those mocks openly.  No `admit` or new axiom is used; the only
-remaining `sorry`s are the two mocked declarations in that section.
+The analytic input is supplied by the bounded Čech cohomology layer of
+`CechBound.lean` and `CoverBound.lean`: the bounded Leray surjectivity and the unified
+bounded refinement–extension lemma give finite-dimensionality of `H¹_bdd` on every
+chart-disk cover, surjectivity of refinement pullbacks, and an isomorphism between the
+bounded and ordinary holomorphic Čech `H¹` on a fixed chart-disk cover.  The genus
+`analyticGenus X` is defined as the dimension of `H¹_bdd` on a fixed chart-disk cover;
+for isolating refinements of that cover the refinement upper bound supplies the
+`g`-dimensional bound needed in the rank argument.  The main Riemann-existence theorems
+below are stated **unconditionally** (apart from the standard compact, T2, connected,
+charted, analytic-manifold assumptions on `X`) and no `sorry` or new axiom is used.
 -/
 
 import Reserve.RiemannSurface.CechMontel
+import Reserve.RiemannSurface.CechBound
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -29,6 +32,7 @@ namespace RiemannSurface.AnalyticOD
 
 open RiemannSurface.Sheaf
 open RiemannSurface.SixTerm
+open RiemannSurface.CechBound
 
 variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
@@ -693,21 +697,9 @@ lemma finiteDimensional_cechH1_add_point (D : AnalyticDivisor X) (P : X) (𝒰 :
 
 end FiniteDimensionality
 
-/-! ## Temporarily mocked analytic inputs (sorry)
+/-! ## Genus and finiteness of holomorphic Čech `H¹` -/
 
-The declarations in this section are the *only* `sorry`s in the file.  They isolate the
-missing Tier 3 analytic inputs (the concrete disk-acyclicity/comparison content that the
-conditional `CechH1LerayModel` interface in `CechMontel.lean` was designed to supply).
-Each mocked theorem is stated in its intended final, unconditional form; a future task
-should replace `by sorry` by a proof (or derive it from a concrete `ChartDiskLerayModel`).
-
-* `finiteDimensional_cechH1_concrete`: for every chart-disk cover `𝒟`, the concrete
-  Čech `H¹(X, O_X)` on `𝒟.innerFiniteCover` is finite-dimensional.
-* `finrank_cechH1_concrete_eq_genus`: its dimension is the cover-independent genus
-  `analyticGenus X`.
--/
-
-section TemporaryMocks
+section AnalyticGenus
 
 variable [CompactSpace X] [ConnectedSpace X]
 
@@ -715,25 +707,15 @@ variable [CompactSpace X] [ConnectedSpace X]
 noncomputable def fixedChartDiskCover : ChartDiskCover X :=
   Classical.choose (exists_chartDiskCover (X := X))
 
-/-- The common genus `dim_ℂ H¹(X, O_X)`, defined using the fixed chart-disk cover. -/
+/-- The common genus `dim_ℂ H¹_bdd(X, O_X)`, defined using the fixed chart-disk cover. -/
 noncomputable def analyticGenus : ℕ :=
-  Module.finrank ℂ (CechH1 (holomorphicSheaf (X := X))
-    (fixedChartDiskCover (X := X)).innerFiniteCover)
+  Module.finrank ℂ (H1Bdd (fixedChartDiskCover (X := X)))
 
-/-- **TEMPORARY MOCK.** Intended final statement: concrete finiteness of
-`Čech H¹(X, O_X)` on the inner cover of every chart-disk cover.  This is the Tier 3
-Leray/disk-acyclicity + comparison input left conditional in `CechMontel.lean`. -/
+/-- Concrete finiteness of ordinary holomorphic Čech `H¹` on every chart-disk cover,
+transported from bounded Čech cohomology through the isomorphism `jBdd`. -/
 theorem finiteDimensional_cechH1_concrete (𝒟 : ChartDiskCover X) :
-    FiniteDimensional ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) := by
-  sorry
-
-/-- **TEMPORARY MOCK.** Intended final statement: cover independence of
-`dim_ℂ Ȟ¹(𝒟.innerFiniteCover, O_X)`, i.e. its equality with the genus `analyticGenus X`.
-This is the Leray/cover-independence theorem for chart-disk covers. -/
-theorem finrank_cechH1_concrete_eq_genus (𝒟 : ChartDiskCover X) :
-    Module.finrank ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) =
-      analyticGenus (X := X) := by
-  sorry
+    FiniteDimensional ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) :=
+  RiemannSurface.CechBound.finiteDimensional_cechH1_holomorphic 𝒟
 
 lemma finiteDimensional_cechH1_ODZero (𝒟 : ChartDiskCover X) :
     FiniteDimensional ℂ (CechH1 (analyticODSheaf (0 : AnalyticDivisor X))
@@ -741,13 +723,21 @@ lemma finiteDimensional_cechH1_ODZero (𝒟 : ChartDiskCover X) :
   haveI := finiteDimensional_cechH1_concrete (X := X) 𝒟
   exact (cechH1ODZeroLinearEquiv (X := X) (𝒰 := 𝒟.innerFiniteCover)).symm.finiteDimensional
 
-lemma finrank_cechH1_ODZero_eq_genus (𝒟 : ChartDiskCover X) :
+/-- Finite-dimensionality of `H¹` on a cover refining the fixed chart-disk cover, with
+dimension bounded by the genus. -/
+lemma finrank_cechH1_ODZero_le_genus
+    {𝒟 : ChartDiskCover X} (ρ : RiemannSurface.CechBound.BddRefinement
+      (fixedChartDiskCover (X := X)) 𝒟) :
     Module.finrank ℂ (CechH1 (analyticODSheaf (0 : AnalyticDivisor X))
-      𝒟.innerFiniteCover) = analyticGenus (X := X) := by
+      𝒟.innerFiniteCover) ≤ analyticGenus (X := X) := by
+  haveI := finiteDimensional_cechH1_concrete (X := X) 𝒟
+  haveI := RiemannSurface.CechBound.finiteDimensional_H1Bdd_chartDisk
+    (fixedChartDiskCover (X := X))
   rw [(cechH1ODZeroLinearEquiv (X := X) (𝒰 := 𝒟.innerFiniteCover)).finrank_eq]
-  exact finrank_cechH1_concrete_eq_genus (X := X) 𝒟
+  rw [RiemannSurface.CechBound.finrank_cechH1_eq_finrank_H1Bdd]
+  exact RiemannSurface.CechBound.finrank_H1Bdd_le_of_refinement ρ
 
-end TemporaryMocks
+end AnalyticGenus
 
 /-! ## Infinitude of a nonempty complex manifold and finite subsets of prescribed size -/
 
@@ -921,7 +911,24 @@ theorem exists_nonzero_principal_part_section
       (principalPartValueAt (0 + sumPointDivisor S) (P : X) (⊤ : Opens X) s).1 ≠ 0 := by
   classical
   let E : AnalyticDivisor X := 0 + sumPointDivisor S
-  obtain ⟨𝒟, hSes⟩ := exists_multiPointShortExactOnCover (X := X) S
+  -- Choose an isolating cover that refines the fixed chart-disk cover, so that the
+  -- refinement upper bound controls its bounded Čech `H¹` by `analyticGenus`.
+  obtain ⟨𝒟, idx, ρ, hidx, hcenter, hUsub, hwithin, hUdisj, hVdisj,
+      hnonimage, hinner⟩ :=
+    RiemannSurface.CechBound.exists_bddRefinement_isolatingWithin
+      (fixedChartDiskCover (X := X)) S (fun _ => Set.univ)
+      (fun _ => isOpen_univ) (fun _ => Set.mem_univ _)
+  have hSes : RiemannSurface.SixTerm.ShortExactOnCover 𝒟.innerFiniteCover
+      (multiPointInclHom (X := X) S) (multiPointPrincipalPartHom (X := X) S) := by
+    refine RiemannSurface.AnalyticOD.shortExactOnCover_of_isolating_multi
+      (D := 0) (S := S) (𝒟 := 𝒟) (T := S) (fun P => P.2) idx hidx
+      hcenter hUdisj hnonimage ?_
+    intro Q hQ
+    rw [Finset.mem_coe, Finsupp.mem_support_iff] at hQ
+    by_contra hQS
+    apply hQ
+    rw [Finsupp.add_apply, Finsupp.zero_apply, zero_add, sumPointDivisor_apply,
+      ite_eq_right hQS]
   let 𝒰 : FiniteCover X := 𝒟.innerFiniteCover
   haveI hfinHolo : FiniteDimensional ℂ
       (CechH1 (holomorphicSheaf (X := X)) 𝒰) :=
@@ -945,13 +952,13 @@ theorem exists_nonzero_principal_part_section
   have hdimSource : Module.finrank ℂ (CechH0 (multiSkyscraperSheaf (X := X) S) 𝒰) =
       analyticGenus (X := X) + 1 := by
     rw [finrank_cechH0_multiSkyscraper (X := X) (𝒰 := 𝒰) S, hS]
-  have hdimTarget : Module.finrank ℂ
-      (CechH1 (analyticODSheaf (0 : AnalyticDivisor X)) 𝒰) = analyticGenus (X := X) :=
-    finrank_cechH1_ODZero_eq_genus (X := X) 𝒟
+  have hdimTargetLe : Module.finrank ℂ
+      (CechH1 (analyticODSheaf (0 : AnalyticDivisor X)) 𝒰) ≤ analyticGenus (X := X) :=
+    finrank_cechH1_ODZero_le_genus (X := X) ρ
   have hlt : Module.finrank ℂ
         (CechH1 (analyticODSheaf (0 : AnalyticDivisor X)) 𝒰) <
       Module.finrank ℂ (CechH0 (multiSkyscraperSheaf (X := X) S) 𝒰) := by
-    rw [hdimSource, hdimTarget]
+    rw [hdimSource]
     omega
   obtain ⟨c, hcne, hc0⟩ := exists_ne_zero_mem_ker_of_finrank_lt δ hlt
   have hExact : Function.Exact (cechH0Map π 𝒰) (connectingHom 𝒰 ι π hSes) :=
@@ -1121,16 +1128,11 @@ theorem exists_meromorphic_function_pole_at (P : X) :
     have hzero : (0 : ℕ) • pointDivisor P = (0 : AnalyticDivisor X) := by simp
     rw [hzero]
     exact finrank_cechH0_ODZero (X := X) (𝒰 := 𝒰)
-  have hh0 : hh 0 = analyticGenus (X := X) := by
-    dsimp [hh]
-    have hzero : (0 : ℕ) • pointDivisor P = (0 : AnalyticDivisor X) := by simp
-    rw [hzero]
-    exact finrank_cechH1_ODZero_eq_genus (X := X) 𝒟
   have hformula : ∀ n : ℕ,
-      (l n : ℤ) = 1 + (n : ℤ) - (analyticGenus (X := X) : ℤ) + (hh n : ℤ) := by
+      (l n : ℤ) = 1 + (n : ℤ) - (hh 0 : ℤ) + (hh n : ℤ) := by
     intro n
     induction n with
-    | zero => rw [hl0, hh0]; ring
+    | zero => rw [hl0]; ring
     | succ n ih =>
       haveI hH0source : FiniteDimensional ℂ
           (CechH0 (analyticODSheaf (n • pointDivisor P)) 𝒰) := (hfin n).2
@@ -1171,9 +1173,9 @@ theorem exists_meromorphic_function_pole_at (P : X) :
       rw [hsk] at he
       have he' : (l (n + 1) : ℤ) - (l n : ℤ) + (hh n : ℤ) - (hh (n + 1) : ℤ) = 1 := by
         simpa [l, hh] using he
-      have ih' : (l n : ℤ) = 1 + (n : ℤ) - (analyticGenus (X := X) : ℤ) + (hh n : ℤ) := ih
+      have ih' : (l n : ℤ) = 1 + (n : ℤ) - (hh 0 : ℤ) + (hh n : ℤ) := ih
       omega
-  let N : ℕ := analyticGenus (X := X) + 1
+  let N : ℕ := hh 0 + 1
   have hNl : (l N : ℤ) = 2 + (hh N : ℤ) := by
     have h := hformula N
     dsimp [N] at h ⊢

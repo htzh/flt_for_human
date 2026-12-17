@@ -475,22 +475,46 @@ The proof is the Forster cocycle argument powered by the already-proved
    automatically bounded on `V_i ∩ V_j`; hence `w ∈ Z¹_bdd(V)` without any
    norm estimates inside the planar solver.
 4. Set `u_α := -b_{τ(α),α}` on `W_α`.  On `W_α ∩ W_β` one has
-   `δ⁰u + τ*w = z`.  Boundedness of `u_α` on `W_α` follows from the
-   finite-cover boundary argument: `δ⁰u = z - τ*w` is bounded on overlaps,
-   every boundary point of `W_α` lies in some other `W_β` (so `u_β` is
-   holomorphic near it), and interior compact subsets of `W_α` are bounded
-   by continuity; this uses relative compactness of `W_α`.  This endpoint
-   boundedness argument should be written explicitly in Lean.
+   `δ⁰u + τ*w = z`.  Boundedness of `u_α` on `W_α` is genuine and must be
+   proved explicitly.  The boundary argument uses the relative compactness of
+   `W_α`:
+   * `K_α := closure W_α` is compact and contained in the outer disk of `W`;
+   * since `{W_β}` covers `X`, every `x ∈ K_α` lies in some `W_{β(x)}`;
+   * choose an open neighborhood `N_x ∋ x` with `closure N_x ⊆ W_{β(x)}`
+     (regularity/T2 plus local compactness);
+   * by compactness of `K_α`, finitely many `N_{x_1}, …, N_{x_m}` cover
+     `K_α`, hence `W_α`;
+   * on `W_α ∩ N_{x_k}`, the identity `u_α = z_{α,β(x_k)} + u_{β(x_k)}`
+     gives a uniform bound: `z_{α,β(x_k)}` is bounded because `z` is a
+     bounded cocycle, and `u_{β(x_k)} = -b_{τ(β(x_k)), β(x_k)}` is
+     holomorphic on `W_{β(x_k)}`, hence bounded on the compact
+     `closure N_{x_k} ⊆ W_{β(x_k)}`;
+   * taking the maximum over the finitely many `k` bounds `u_α` on all of
+     `W_α`.
 
-**Application to `BddLeraySurj`.**  Take `W` to be the inner cover of `𝒟`,
-`V` to be the outer cover of `𝒟`, and `U` to be one further concentric
-enlargement of the outer cover inside the chart targets (available from the
-closed-ball-in-target condition and
-`exists_outerRadius_closedBall_subset_target`).  Then the lemma gives exactly
-`BddLeraySurj 𝒟`: every bounded inner cocycle is a bounded inner coboundary
-plus the restriction of a bounded outer cocycle.  (This three-level reading is
-the correct match for the current `BddLeraySurj` definition, where the output
-cocycle lives on the outer cover.)
+   (When the planar splitting can be applied on an outer enlargement of `W`
+   where the cocycle is already available, one can instead arrange for
+   `b_{τ(α),α}` to be holomorphic on a neighborhood of `closure W_α`, making
+   boundedness immediate by compactness.  The boundary argument above is the
+   version that does not require extending `z` to any larger cover and is the
+   one to formalize first.)
+
+**Application to `BddLeraySurj` (three concentric levels).**  The current
+`BddLeraySurj` expects the output cocycle to be bounded on the **outer** disks
+of `𝒟`, so the unified lemma needs an outer step above `𝒟`'s outer disks:
+* Level 1 (innermost): `W_i = innerDisk i` (radius `r_i`);
+* Level 2 (middle): `V_i = outerDisk i` (radius `R_i`);
+* Level 3 (enlarged outer): `U_i = chartDisk (center i) R'_i` with
+  `R_i < R'_i` and `closedBall (chart (center i)) R'_i ⊆ chart target`,
+  constructed via `exists_outerRadius_closedBall_subset_target`.
+
+Apply the planar splitting on disks `U''_i` with
+`V_i ⋐ U''_i ⋐ U_i`; this produces a holomorphic cocycle `w_{ij}` on
+`U''_i ∩ U''_j`.  Since `closure(V_i ∩ V_j) ⊆ U''_i ∩ U''_j` is compact,
+restricting `w_{ij}` to `V_i ∩ V_j` automatically lands in `Z¹_bddOuter 𝒟`.
+Then the unified lemma gives exactly `BddLeraySurj 𝒟`: every bounded inner
+cocycle is a bounded inner coboundary plus the restriction of a bounded outer
+cocycle.
 
 **Application to isolating refinement.**  Fix a base `ChartDiskCover 𝒰₀`.
 For an isolating refinement `𝒰_S` from `exists_isolatingWithin` (with every
@@ -563,17 +587,17 @@ The `H⁰(X, O_X) ≅ ℂ` result (proved in `CechMontel.lean` by maximum modulu
 is not needed for the above kernel-dimension count, but it is useful for the
 later field/`Place ℂ F` bridge; see §5.4 and §8.4.
 
-**Implementation plan for removing the two mocks.**  Once the unified lemma is
-proved, define `analyticGenus X := finrank ℂ (H1Bdd (Classical.arbitrary
-(ChartDiskCover X)))` (equivalently the fixed chart-disk cover).  In the
-rank argument, restrict the codomain of `connectingHom` to
-`K_S := range (jBdd 𝒰_S)` using `LinearMap.codRestrict`, and apply
-`finrank_range_jBdd_le` together with the refinement upper bound to obtain
-`finrank K_S ≤ analyticGenus X < |S|`; then use the rank-nullity identity
-`finrank_range_add_finrank_ker` (or the corresponding linear-map rank formula).
-This removes the old mocks `finiteDimensional_cechH1_concrete` and
-`finrank_cechH1_concrete_eq_genus` from `RiemannExistence.lean`; the main
-theorems then depend only on the bounded-Čech/unified-lemma API.
+**Implementation of the rank argument.**  The unified lemma is implemented as
+`CoverBound.unified_bdd_refinement_extension`.  The natural map
+`jBdd : H1Bdd 𝒟 → CechH1 (holomorphicSheaf) 𝒟.innerFiniteCover` is proved to be a
+bijection (`CechBound.jBdd_bijective`), and the two mocked theorems are removed:
+`analyticGenus X` is defined as `finrank ℂ (H1Bdd (fixedChartDiskCover X))`, while
+`finiteDimensional_cechH1_concrete` is proved from the bijection.  In Main theorem 1
+the isolating cover is chosen as a `BddRefinement` of the fixed cover via
+`exists_bddRefinement_isolatingWithin`, so the refinement upper bound gives
+`finrank CechH1(O_X) ≤ analyticGenus X`; the `g+1` point rank argument then produces
+the nonzero kernel element.  This uses the bounded-Čech/unified-lemma API only;
+no codomain restriction to `K_S` is needed once `jBdd` is known to be bijective.
 
 ### 5.4 Reusing the `Place ℂ F` algebraic theory
 
@@ -596,6 +620,28 @@ Jacobian theorems for `Place ℂ F` to `X`.  The analytic work is therefore:
 
 The existing `Place ℂ F` development remains the algebraic output side; it is
 not used as an assumption about the input surface `X`.
+
+**Implementation status (`MeroField.lean`).**  The field `MeroField X` is now
+constructed as total meromorphic functions `MeroFun X` modulo equality of germs
+at every point (`meroSetoid`); pointwise operations turn it into a `Field` and a
+`ℂ`-algebra (`constRingHom`).  `orderAt : X → MeroField X → WithTop ℤ` is the
+analytic order and has the multiplicative/additive/inverse laws and the
+dictionary with sections of `O_X(D)` (`orderAt_sectionClass_of_not_mem_support`,
+`orderAt_sectionClass_nonneg_of_ne`,
+`orderAt_lt_zero_of_principalPartValueAt_ne_zero`).  Analytic continuation
+gives `evalAtPoint`.  Using the analytic dimension bound
+(`Manifold.exists_ne_zero_and_sum_mul_eventuallyEq_zero_of_degree_lt_card`)
+to prove that any `m+1` elements are linearly dependent over `ℂ(x)`, the field
+is proved to satisfy `AlgebraicCurve.IsFunctionField ℂ (MeroField X)`
+(`MeroField.isFunctionField`).  The point-to-place map `toPlace : X →
+Place ℂ (MeroField X)` is constructed from the valuation subring of functions of
+nonnegative order at `P`; it is proved injective, surjective and hence bijective
+(`toPlace_bijective`), and its order-sign dictionary is
+`placeAt_mem_iff` / `placeAt_ord_neg_iff`.  The full comparison is completed in
+`MeroFieldBridge.lean` (see §9): the analytic and place orders are identified, the
+evaluation dictionaries are proved, and `toPlaceHomeomorph` is the comparison
+homeomorphism `X ≃ₜ Place ℂ (MeroField X)`, with chart compatibility
+`toPlace_chart_analyticAt`.
 
 ## 6. What Tier 1/Tier 2 do and do not give
 
@@ -710,90 +756,123 @@ follows.
    `X ≃ₜ Place ℂ (MeroField X)`.  This transports the existing `Place ℂ F`
    Riemann–Roch and Jacobian results to `X`.
 
-Remaining implementation details (not unresolved conceptual choices):
+Implementation details (resolved or remaining):
 
-* The exact formal definition of `analyticOrd` and the local
-  holomorphic-extension predicate in `O_X(D)` (chart reading + `AnalyticAt ℂ`),
-  the uniform bound statement `f = 0 ∨ ∀ P ∈ U, -D P ≤ analyticOrd f P`, and
-  the precise Mathlib names for the planar division/removable-singularity
-  lemmas in the current version.
-* The exact API by which `O_X(D)` and `ShortExactOnCover` use the inner cover
-  as `toFiniteCover` while the outer disks remain available for extension.
-* The unified bounded refinement-extension lemma (one theorem for both
-  `BddLeraySurj` and surjectivity of `refineH1Bdd`), including the explicit
-  finite-cover boundary argument for boundedness of the `0`-cochain `u`.
-  The concrete bounded-Čech model, `rhoBddOuter_compact`, and
-  `planar_cousin_on_innerDisk` are already in `CechBound.lean`; the remaining
-  proof is this lemma and the three-level cover application to `BddLeraySurj`.
-* The boundedness of the isolated-chart connecting cocycles (finite case split
-  on the isolated/non-isolated indices; the only nonempty overlap case is
-  bounded by `IsCompact.exists_bound_of_continuousOn` on the compact closure).
-  The template `connectingClassOfLift_eq_jBdd_of_bounded_rep` and the
-  `O_X(0) ↔ holomorphicSheaf` transport are ready.
-* Replacing the mock-based dimension argument by
-  `analyticGenus X := finrank H1Bdd` and the `K_S = range jBdd` rank argument
-  (`LinearMap.codRestrict`, `finrank_range_jBdd_le`, rank-nullity).
-* The `ℂ`-linear version of the six-term sequence for the analytic sheaves
-  (module structures and linear `cechH0Map`/`cechH1Map`/`connectingHom`) needed
-  for the rank-nullity argument.
-* The exact final statement of `MeroField X`, its field structure,
-  `IsFunctionField ℂ (MeroField X)`, and the homeomorphism/biholomorphism
-  `X ≃ₜ Place ℂ (MeroField X)`.
-* The `H⁰` maximum-principle proof in the exact manifold/charted-space API of
-  the current project.
-
-**Presentation convention for the unfinished analytic inputs.**  While the
-concrete Tier 3 Leray/comparison theorems are still being ported, the final
-`RiemannExistence.lean` statements should not be cluttered with
-`ChartDiskLerayModel`/`CechH1LerayModel` or finrank hypotheses.  Instead,
-isolate the missing analytic facts as clearly marked temporary theorem
-declarations proved by explicit `sorry` in one section of the file, state them
-with the exact intended final hypotheses, and prove the Riemann-existence
-theorems cleanly from those mocks.  This keeps the main proof readable and
-makes the remaining analytic obligations visible and easy to replace later.
+* **Resolved.**  The formal definition of `analyticOrd` and the local
+  holomorphic-extension predicate in `O_X(D)` are in `AnalyticOD.lean`; the
+  planar division/removable-singularity lemmas are instantiated there.
+* **Resolved.**  The API by which `O_X(D)` and `ShortExactOnCover` use the
+  inner cover as `toFiniteCover` while the outer disks remain available for
+  extension is in `AnalyticOD.lean`.
+* **Resolved.**  The unified bounded refinement-extension lemma is
+  `CoverBound.unified_bdd_refinement_extension`; the finite-cover boundary
+  argument for boundedness of `u` is
+  `CoverBound.bounded_of_bounded_differences`; the three-level application to
+  `BddLeraySurj` is `CechBound.bddLeraySurj_of_chartDiskCover`.
+* **Resolved differently.**  Instead of bounding isolated-chart connecting
+  cocycles directly, the development proves that
+  `jBdd : H1Bdd 𝒟 → CechH1(holomorphicSheaf) 𝒟.innerFiniteCover` is a
+  bijection (`CechBound.jBdd_bijective`).  This identifies the finite-dimensional
+  bounded model with the ordinary Čech `H¹` on every chart-disk cover and
+  removes the need for a separate connecting-cocycle boundedness lemma.  The
+  older templates `connectingClassOfLift_eq_jBdd_of_bounded_rep` and
+  `class_mem_range_jBdd_of_bounded_cocycle` remain available.
+* **Resolved.**  The mock-based dimension argument is replaced by
+  `analyticGenus X := finrank (H1Bdd (fixedChartDiskCover X))`; Main theorem 1
+  uses an isolating `BddRefinement` of the fixed cover and the refinement upper
+  bound `CechBound.finrank_H1Bdd_le_of_refinement`.
+* **Resolved.**  The complex-linear version of the six-term sequence for the
+  analytic sheaves is in `EulerCharacteristic.lean` and is used in
+  `RiemannExistence.lean`.
+* **Resolved.**  The maximum-principle proof of `H⁰(X, O_X) ≅ ℂ` is in
+  `CechMontel.lean`.
+* **Resolved in `MeroField.lean`.**  The field `MeroField X`, its `ℂ`-algebra
+  structure, the analytic order and evaluation API, and
+  `IsFunctionField ℂ (MeroField X)` are constructed and proved without `sorry`.
+  The point-to-place map `toPlace : X → Place ℂ (MeroField X)` is proved
+  bijective with the order-sign dictionary.
+* **Resolved in `MeroFieldBridge.lean`.**  The comparison homeomorphism
+  `toPlaceHomeomorph : X ≃ₜ Place ℂ (MeroField X)` and the chart compatibility
+  `toPlace_chart_analyticAt` (analytic with nonzero derivative in the canonical charts)
+  are proved.  The key inputs are the exact order dictionary
+  `orderAtInt_eq_placeAt_ord` / `orderAt_eq_placeAt_ord`, the evaluation dictionary
+  `placeAt_evalAt_eq_evalAtPoint`, and the theorem `ramificationIndex_eq_one`: the
+  analytic order differs from the place order by a positive integer ramification
+  index, and the analytic dimension lower bound for `O_X(kP)` together with the
+  algebraic Riemann–Roch bound `ell(nP) ≤ n+1` force that index to be one at every
+  point.
 
 ## 9. Implementation status of `RiemannExistence.lean`
 
-`lean/Reserve/RiemannSurface/RiemannExistence.lean` now contains:
+All previously mocked analytic inputs are now discharged, and
+`lean/Reserve/RiemannSurface/RiemannExistence.lean` contains no `sorry`, `admit`,
+new axiom, `opaque`, `unsafe`, `implemented_by`, or `native_decide`.  The main
+theorems depend only on the standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`).
+
+`RiemannExistence.lean` now contains:
 
 * complex-linear structures on the analytic sections `ODSection D U`, on the generic
   skyscraper sheaves, and linearity of the divisor inclusions and principal-part maps;
 * the complex-linear comparison `O_X(0) ≃ O_X` (hence linear equivalences on Čech `H⁰`
   and `H¹`), plus `H⁰(O_X) ≅ ℂ`, `dim H⁰(ℂ_S) = |S|`, finite-dimensionality of `H⁰(O_X(D))`,
   and propagation of finite-dimensional `H¹` along one-point sequences;
+* the genus definition `analyticGenus X := finrank ℂ (H1Bdd (fixedChartDiskCover X))`
+  using bounded Čech cohomology, and the proved theorem
+  `finiteDimensional_cechH1_concrete` for every chart-disk cover;
+* the upper bound `finrank_cechH1_ODZero_le_genus` for any chart-disk cover refining
+  the fixed cover;
 * **Main theorem 1** (`exists_nonzero_principal_part_section` and
   `exists_nonconstant_meromorphic_function`): for `|S| = g + 1` points there is a section
   of `O_X(D_S)` with nonzero principal part at some `P ∈ S`; its total function is
-  nonconstant.  The proof is the `g + 1` point six-term dimension count;
+  nonconstant.  The isolating cover for `S` is built as an isolating refinement of the
+  fixed chart-disk cover, and the proof uses the `g + 1` point six-term dimension count
+  together with the refinement upper bound;
 * **Main theorem 2** (`exists_meromorphic_function_pole_at`,
   `exists_separating_meromorphic_function`): for every `P` there is `n > 0` and a section
   of `O_X(nP)` with a nonzero principal part at `P` (a meromorphic function whose only
   possible pole is `P`); for `P ≠ Q` such a function is holomorphic at `Q`, giving point
-  separation.  The proof iterates the one-point sequence and Euler step `g + 1` times on a
-  fixed isolating cover around `P`.
+  separation.  The proof iterates the one-point sequence and the Euler step `g' + 1`
+  times on a cover isolating `P` (where `g'` is the finite dimension of `H¹` for that
+  cover, so no cover-independence statement is required).
 
-The field/`Place ℂ F` bridge (Priority 3) was not attempted; no `MeroField X` or
-`IsFunctionField` construction is added here.
+### Analytic input now proved in `CoverBound.lean` and `CechBound.lean`
 
-### Temporary mocks
+The unified bounded refinement–extension lemma is implemented in `CoverBound.lean`:
 
-The only `sorry`s in the file are the two explicitly marked declarations in the isolated
-section `Temporarily mocked analytic inputs (sorry)`:
+* `CoverBound.unified_bdd_refinement_extension`: for a finite open cover `W` refining
+  the middle level of a three-level chart-disk cover via `τ`, with
+  `closure W_α ⊆ midDisk (τ α)`, every bounded cocycle `z` on `W` splits as
+  `z = δ⁰u + τ*w` with `u` bounded on `W` and `w` bounded on the middle level.  The
+  proof uses `PlanarCousin.planar_cousin_split` on each outer chart disk, glues the
+  resulting cocycle with `holo_glue`, and proves boundedness of `u` by the finite-cover
+  boundary argument `CoverBound.bounded_of_bounded_differences`;
+* `CoverBound.unified_holo_refinement_extension`: the unbounded-input version, which
+  produces a *bounded* middle-level cocycle for every holomorphic cocycle on `W` and is
+  used to prove surjectivity of the bounded-to-ordinary comparison `jBdd`.
 
-* `finiteDimensional_cechH1_concrete (𝒟 : ChartDiskCover X) :
-  FiniteDimensional ℂ (CechH1 (holomorphicSheaf) 𝒟.innerFiniteCover)`;
-* `finrank_cechH1_concrete_eq_genus (𝒟 : ChartDiskCover X) :
-  Module.finrank ℂ (CechH1 (holomorphicSheaf) 𝒟.innerFiniteCover) = analyticGenus X`,
+`CechBound.lean` now proves:
 
-where `analyticGenus X` is the finrank on a fixed chart-disk cover.  These are intended to
-be replaced later by the concrete Tier 3 theorem using the `CechH1LerayModel` /
-`ChartDiskLerayModel` interface in `CechMontel.lean` (disk acyclicity and the comparison
-with the bounded-holomorphic sup-norm model).  The main theorems are stated unconditionally
-and depend on `sorryAx` only through these two mocks.
+* `bddLeraySurj_of_chartDiskCover`: bounded Leray surjectivity for every chart-disk
+  cover (three concentric levels via `exists_outerRadius_closedBall_subset_target`);
+* `finiteDimensional_H1Bdd_chartDisk`: finite-dimensionality of `H1Bdd` for every
+  chart-disk cover;
+* `surjective_refineH1Bdd` and `finrank_H1Bdd_le_of_refinement`: surjectivity and the
+  dimension upper bound for every `BddRefinement` of chart-disk covers;
+* `jBdd_surjective` and `jBdd_injective` (hence `jBdd_bijective`): the natural map
+  from bounded to ordinary holomorphic Čech `H¹` on a chart-disk cover is an
+  isomorphism; injectivity uses the boundary argument on an ordinary primitive whose
+  differences are bounded;
+* `finiteDimensional_cechH1_holomorphic` and
+  `finrank_cechH1_eq_finrank_H1Bdd`.
 
-### Implementation note: `BddHolo.lean` and `CechBound.lean`
+The older API (`BddCochain0/1/2`, `Z1Bdd`, `H1Bdd`, `BddLeraySurj`,
+`rhoBddOuter_compact`, `jBdd`, `class_mem_range_jBdd_of_bounded_cocycle`,
+`connectingClassOfLift_eq_jBdd_of_bounded_rep`, `planar_cousin_on_innerDisk`,
+`BddRefinement`, `refineH1Bdd`, `exists_bddRefinement_isolatingWithin`) remains in
+`CechBound.lean` and is used by the new proofs.
 
-The intrinsic bounded-holomorphic-on-manifold layer is now complete in `BddHolo.lean`:
+`BddHolo.lean` supplies the intrinsic bounded-holomorphic-on-manifold layer:
 
 * chart reading is an isometric linear equivalence `chartIsometry` with norm lemmas
   `norm_toPlanar_le`, `le_norm_toPlanar`, `norm_toPlanar`, `norm_ofPlanar`;
@@ -802,39 +881,27 @@ The intrinsic bounded-holomorphic-on-manifold layer is now complete in `BddHolo.
   relatively compact open inclusion `closure V ⊆ U` inside a chart source (via the planar
   compact operator `BddHol.isCompactOperator_restrictOpenCLM_of_compact`).
 
-`CechBound.lean` provides the concrete bounded-Čech API on the inner cover
-`𝒟.innerFiniteCover`:
+### Remaining work
 
-* `BddCochain0/1/2`, `delta0`, `delta1`, `Z1Bdd`, `deltaBdd`, `H1Bdd`;
-* the outer bounded cocycle space `BddCochain1Outer`, `delta1Outer`, `Z1BddOuter`, the
-  restriction `rhoBddOuter : Z1BddOuter 𝒟 →L Z1Bdd 𝒟`, and its compactness
-  `rhoBddOuter_compact`;
-* the bounded Leray predicate `BddLeraySurj 𝒟` and
-  `finiteDimensional_H1Bdd_of_leray : BddLeraySurj 𝒟 → FiniteDimensional ℂ (H1Bdd 𝒟)`
-  (Forster–Schwartz applied to the concrete complex);
-* the natural map `jBdd : H1Bdd 𝒟 → CechH1 (holomorphicSheaf) 𝒟.innerFiniteCover`, with
-  `class_mem_range_jBdd_of_bounded_cocycle` (every ordinary cocycle class represented by a
-  bounded cocycle lies in `range jBdd`),
-  `connectingClassOfLift_eq_jBdd_of_bounded_rep` (the connecting-cocycle template),
-  `finiteDimensional_range_jBdd`, and `finrank_range_jBdd_le`;
-* `planar_cousin_on_innerDisk`: single-disk planar vanishing on each inner chart disk by
-  `PlanarCousin.planar_cousin_split`;
-* `BddRefinement`, the bounded refinement pullback `refineH1Bdd`, the bridge
-  `exists_bddRefinement_isolatingWithin` (using `exists_isolatingWithin` on the inner
-  cover), and the conditional upper bound
-  `finrank_H1Bdd_le_of_refinement_surjective`.
+No analytic-topological gap remains in the §5.4 comparison.  The remaining work for
+this bridge was completed in `lean/Reserve/RiemannSurface/MeroFieldBridge.lean`:
 
-Remaining analytic obligations before the two mocks can be removed:
+* the exact order dictionary `orderAtInt_eq_placeAt_ord` and
+  `orderAt_eq_placeAt_ord` (analytic order equals place order), obtained from the
+  proportional comparison `orderAtInt_eq_ramificationIndex_mul_ord`;
+* the proof `ramificationIndex_eq_one` that every local ramification index is one,
+  using the analytic lower bound `finrank_ODSection_nsmul_pointDivisor_ge`, the
+  injection `sectionClassLinearMap` into the algebraic Riemann–Roch space, and the
+  Riemann–Roch upper bound `finrank_ODSection_ramification_mul_le`;
+* the evaluation dictionary `placeAt_evalAt_eq_evalAtPoint`, identifying place
+  evaluation with analytic evaluation for regular functions, and the analytic reading
+  lemma `exists_open_evalAtPoint_eq_analytic`;
+* continuity of the inverse comparison map `continuous_toPlaceEquiv_symm` and hence
+  the homeomorphism `toPlaceHomeomorph : X ≃ₜ Place ℂ (MeroField X)` (with
+  `continuous_toPlace` and `toPlaceEquiv`);
+* the chart compatibility theorem `toPlace_chart_analyticAt`, showing that the
+  comparison is analytic with nonzero derivative in the canonical charts (so it is a
+  biholomorphism as well as a homeomorphism).
 
-1. discharge `BddLeraySurj` for a fixed chart-disk cover (bounded Leray extension: every
-   bounded inner cocycle is a bounded inner coboundary plus the restriction of a bounded
-   outer cocycle), or replace it by the analytic proof that constructs the outer cocycle
-   (Forster §14.6/§14.9);
-2. for the isolating refinement `𝒰_S`, prove surjectivity of `refineH1Bdd` (only the
-   upper-bound direction is needed) from the single-disk planar vanishing; the elementary
-   Čech cocycle argument is purely algebraic once the local bounded splittings are
-   available;
-3. exhibit the isolated-chart connecting cocycles as bounded holomorphic cocycles so that
-   their classes lie in `range jBdd` (use `connectingClassOfLift_eq_jBdd_of_bounded_rep` or
-   `class_mem_range_jBdd_of_bounded_cocycle`), then run the rank argument on
-   `range jBdd`.
+All main declarations in `MeroFieldBridge.lean` are axiom-clean; the only axioms used
+are the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`.
