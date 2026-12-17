@@ -149,6 +149,35 @@ inequality are new.  The phrase “without measure theory” should be interpret
 “without Sobolev spaces, L² theory, or distributions”; `Real.circleAverage` itself is
 measure-theoretic.
 
+**Landed first layer in the repository.**  `DiskPoisson.lean` now contains the foundational
+definition and the first analytic identities:
+
+* `diskPoissonIntegral c R f w = circleAverage (fun z => poissonKernel c w z * f z) c R`;
+* `diskPoissonIntegral_eq_self` — reproduction for functions harmonic on `ball c R` and
+  continuous on `closedBall c R`;
+* `diskPoissonIntegral_const` and `diskPoissonIntegral_nonneg`;
+* `harmonicOnNhd_diskPoissonIntegral`;
+* `exists_holomorphic_re_eq_diskPoissonIntegral`.
+
+Two implementation points are worth recording:
+
+1. The reproduction lemma should go through
+   `InnerProductSpace.HarmonicContOnCl.mk_ball` and
+   `HarmonicContOnCl.circleAverage_poissonKernel_smul`, rather than applying
+   `HarmonicOnNhd.circleAverage_poissonKernel_smul` directly: the Mathlib harmonic formula in
+   the latter form wants harmonicity on the **closed** disk, while the natural hypothesis here
+   is harmonicity on the open disk plus continuity on the closed disk.
+2. Harmonicity and the holomorphic lift are proved together via the complex Herglotz–Riesz
+   integral `diskHerglotzIntegral`, whose real part is the Poisson integral.  Translating the
+   center to `0` with `circleAverage_map_add_const` lets one use Mathlib's
+   `analyticOnNhd_circleAverage_herglotzRieszKernel_smul` and
+   `re_circleAverage_herglotzRieszKernel_smul`; harmonicity then follows from
+   `AnalyticAt.harmonicAt_re` (needs an import of
+   `Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions`).
+
+Still to add to `DiskPoisson.lean`: boundary convergence as `w → boundary`, the kernel-peaking
+estimate, Harnack's inequality/theorem, and the locally-uniform-limit-harmonic statement.
+
 ### 1.3 Subharmonic.lean
 
 **Mathematical content.** Define subharmonic functions on a domain/on `X` via upper
@@ -395,3 +424,7 @@ and topology of the path-homotopy quotient cover still have to be built.
    chart-disk intersections, then compare via the existing `concatQFin_conj` telescoping
    lemma.  This is now implemented as `countable_pathHomotopicQuotient` in
    `UniversalCover.lean`, and `carrierSecondCountable` no longer assumes fibre countability.
+7. **DiskPoisson reproduction and holomorphic lift.**  Use `HarmonicContOnCl.mk_ball` for the
+   Poisson reproduction formula on an open disk with continuous boundary values, and use the
+   complex Herglotz–Riesz integral for both harmonicity of the disk Poisson integral and the
+   holomorphic lift `exists_holomorphic_re_eq_diskPoissonIntegral` (`DiskPoisson.lean`).
