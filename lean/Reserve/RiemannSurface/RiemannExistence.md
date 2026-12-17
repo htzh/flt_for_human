@@ -436,46 +436,80 @@ spaces, Montel compactness, single-disk planar vanishing of `H¹(O)`, and the
 Schwartz finite-cokernel lemma.  The bounded-model details (sup norms and the
 identification of the concrete quotient with the abstract `Coboundaries`
 quotient) still need to be checked in Lean, but there is no bounded-versus-
-unbounded comparison layer.
+unbounded comparison layer.  The current concrete API is in `CechBound.lean`
+(`H1Bdd`, `BddLeraySurj`, `rhoBddOuter_compact`, `refineH1Bdd`,
+`planar_cousin_on_innerDisk`).
 
-### 5.2 Upper bound under isolating refinements; no abstract `H¹(X, O_X)`
+### 5.2 Unified bounded refinement-extension lemma
 
-Fix a base `ChartDiskCover 𝒰₀` once and for all, and set
+Both remaining analytic obligations — `BddLeraySurj 𝒟` and surjectivity of
+`refineH1Bdd` for an isolating refinement — are the same theorem.  State one
+**unified bounded refinement-extension lemma**:
+
+> Let `W = {W_α}` be a finite open cover refining a chart-disk cover
+> `U = {U_i}` via `τ : α ↦ i` with `W_α ⊆ V_{τ(α)}`, where
+> `V = {V_i}` is a concentric inner shrinking of `U` (`V_i ⋐ U_i`), with
+> `closure W_α` compact and contained in `V_{τ(α)}` (as holds for inner
+> disks of our chart-disk covers and their isolating refinements).  Then for
+> every bounded cocycle `z ∈ Z¹_bdd(W)` there exist a bounded `0`-cochain
+> `u ∈ B⁰_bdd(W)` and a bounded cocycle `w ∈ Z¹_bdd(V)` such that
+>
+> ```text
+> z = δ⁰ u + τ* w.
+> ```
+
+The proof is the Forster cocycle argument powered by the already-proved
+`PlanarCousin.planar_cousin_split` / `planar_cousin_on_innerDisk`:
+
+1. On each disk `U_i`, restrict `z` to the induced cover
+   `{W_α ∩ U_i}` and apply the planar single-disk splitting (on a slightly
+   shrunk disk `U'_i` with `V_i ⋐ U'_i ⋐ U_i`) to obtain holomorphic
+   `b_{i,α}` on `W_α ∩ U'_i` with `b_{i,β} - b_{i,α} = z_{αβ}` on
+   `W_α ∩ W_β ∩ U'_i`.
+2. On `U'_i ∩ U'_j`, define `w_{ij}` locally on
+   `W_α ∩ U'_i ∩ U'_j` by `b_{j,α} - b_{i,α}`.  The cocycle identity for
+   `z` makes these agree on `W_α ∩ W_β`, so holomorphic sheaf gluing gives a
+   holomorphic function `w_{ij}` on `U'_i ∩ U'_j`; the same identities give
+   the cocycle equation for `w`.
+3. Since `closure(V_i ∩ V_j) ⊆ U'_i ∩ U'_j` is compact, `w_{ij}` is
+   automatically bounded on `V_i ∩ V_j`; hence `w ∈ Z¹_bdd(V)` without any
+   norm estimates inside the planar solver.
+4. Set `u_α := -b_{τ(α),α}` on `W_α`.  On `W_α ∩ W_β` one has
+   `δ⁰u + τ*w = z`.  Boundedness of `u_α` on `W_α` follows from the
+   finite-cover boundary argument: `δ⁰u = z - τ*w` is bounded on overlaps,
+   every boundary point of `W_α` lies in some other `W_β` (so `u_β` is
+   holomorphic near it), and interior compact subsets of `W_α` are bounded
+   by continuity; this uses relative compactness of `W_α`.  This endpoint
+   boundedness argument should be written explicitly in Lean.
+
+**Application to `BddLeraySurj`.**  Take `W` to be the inner cover of `𝒟`,
+`V` to be the outer cover of `𝒟`, and `U` to be one further concentric
+enlargement of the outer cover inside the chart targets (available from the
+closed-ball-in-target condition and
+`exists_outerRadius_closedBall_subset_target`).  Then the lemma gives exactly
+`BddLeraySurj 𝒟`: every bounded inner cocycle is a bounded inner coboundary
+plus the restriction of a bounded outer cocycle.  (This three-level reading is
+the correct match for the current `BddLeraySurj` definition, where the output
+cocycle lives on the outer cover.)
+
+**Application to isolating refinement.**  Fix a base `ChartDiskCover 𝒰₀`.
+For an isolating refinement `𝒰_S` from `exists_isolatingWithin` (with every
+inner disk of `𝒰_S` inside an inner disk of `𝒰₀`), take `W` = inner cover of
+`𝒰_S`, `V` = inner cover of `𝒰₀`, and `U` = outer cover of `𝒰₀`.  The
+lemma shows that every bounded cocycle `z` on `𝒰_S` satisfies
+`[z] = refineH1Bdd([w])`, so the bounded refinement map is surjective and
+hence
 
 ```text
-g := finrank_ℂ Ȟ¹_bdd(𝒰₀, O_X) < ∞.
+finrank_ℂ Ȟ¹_bdd(𝒰_S, O_X) ≤ finrank_ℂ Ȱ¹_bdd(𝒰₀, O_X) = g.
 ```
-
-For a finite set `S` of `g+1` points, use the refinement version of Tier 2
-(`exists_isolatingWithin`) to construct an isolating `ChartDiskCover 𝒰_S`
-whose charts all lie inside some chart of `𝒰₀`.  The key bound is only an
-inequality:
-
-```text
-finrank_ℂ Ȟ¹_bdd(𝒰_S, O_X) ≤ g.
-```
-
-No abstract sheaf cohomology `H¹(X, O_X)` and no Leray theorem for arbitrary
-finite intersections are needed.  The route is:
-
-1. For each disk `U_i` of the base cover `𝒰₀`, the induced cover `𝒰_S` on
-   `U_i` consists of open subsets of the planar disk `U_i`; every finite
-   intersection of such subsets is an open subset of a planar disk, hence
-   acyclic for holomorphic functions.  Therefore `Ȟ¹(𝒰_S|U_i, O_X) = 0` by
-   the planar single-disk Mittag-Leffler/`∂̄` lemma (optionally using Kirov's
-   minimal disk solver).
-2. The elementary 25-line Čech cocycle argument then shows that every cocycle
-   on `𝒰_S` is cohomologous to the pullback of a cocycle on `𝒰₀`, i.e. the
-   refinement pullback on bounded cohomology is surjective (or at least the
-   induced map has image containing every class on `𝒰_S`).  This gives the
-   desired upper bound `dim Ȟ¹_bdd(𝒰_S) ≤ dim Ȱ¹_bdd(𝒰₀) = g`.
 
 Only this **upper-bound/surjectivity** direction is used.  We do not need (and
 should not assert without suitable acyclicity hypotheses) that an arbitrary
 refinement pullback is injective; for our argument the inequality is enough.
-The bounded version of this refinement lemma is a small explicit Čech
-calculation; the analytic input is only local vanishing on a single disk
-`U_i ∈ 𝒰₀`, not sheaf cohomology or intersections of disks across charts.
+No abstract sheaf cohomology `H¹(X, O_X)` and no Leray theorem for arbitrary
+finite intersections are needed.  The only analytic input is the planar
+single-disk splitting (`PlanarCousin`), not the Bott–Tu/Dolbeault global solve.
 
 ### 5.3 From the bounded rank bound to meromorphic functions
 
@@ -528,6 +562,18 @@ formulation for separation is to be written in `RiemannExistence.lean`.
 The `H⁰(X, O_X) ≅ ℂ` result (proved in `CechMontel.lean` by maximum modulus)
 is not needed for the above kernel-dimension count, but it is useful for the
 later field/`Place ℂ F` bridge; see §5.4 and §8.4.
+
+**Implementation plan for removing the two mocks.**  Once the unified lemma is
+proved, define `analyticGenus X := finrank ℂ (H1Bdd (Classical.arbitrary
+(ChartDiskCover X)))` (equivalently the fixed chart-disk cover).  In the
+rank argument, restrict the codomain of `connectingHom` to
+`K_S := range (jBdd 𝒰_S)` using `LinearMap.codRestrict`, and apply
+`finrank_range_jBdd_le` together with the refinement upper bound to obtain
+`finrank K_S ≤ analyticGenus X < |S|`; then use the rank-nullity identity
+`finrank_range_add_finrank_ker` (or the corresponding linear-map rank formula).
+This removes the old mocks `finiteDimensional_cechH1_concrete` and
+`finrank_cechH1_concrete_eq_genus` from `RiemannExistence.lean`; the main
+theorems then depend only on the bounded-Čech/unified-lemma API.
 
 ### 5.4 Reusing the `Place ℂ F` algebraic theory
 
@@ -673,12 +719,20 @@ Remaining implementation details (not unresolved conceptual choices):
   lemmas in the current version.
 * The exact API by which `O_X(D)` and `ShortExactOnCover` use the inner cover
   as `toFiniteCover` while the outer disks remain available for extension.
-* The concrete bounded-holomorphic Čech model from `ChartDiskCover`, the proof
-  of its single-disk planar vanishing/`leray` field, and the finite-dimensional
-  bounded cohomology `Ȟ¹_bdd` (no comparison with unbounded `CechH1`).
-* The bounded refinement map and the single-disk-vanishing upper bound
-  `finrank Ȟ¹_bdd(𝒰_S) ≤ g` (using the refinement `exists_isolatingWithin`),
-  and the boundedness of the isolated-chart connecting cocycles.
+* The unified bounded refinement-extension lemma (one theorem for both
+  `BddLeraySurj` and surjectivity of `refineH1Bdd`), including the explicit
+  finite-cover boundary argument for boundedness of the `0`-cochain `u`.
+  The concrete bounded-Čech model, `rhoBddOuter_compact`, and
+  `planar_cousin_on_innerDisk` are already in `CechBound.lean`; the remaining
+  proof is this lemma and the three-level cover application to `BddLeraySurj`.
+* The boundedness of the isolated-chart connecting cocycles (finite case split
+  on the isolated/non-isolated indices; the only nonempty overlap case is
+  bounded by `IsCompact.exists_bound_of_continuousOn` on the compact closure).
+  The template `connectingClassOfLift_eq_jBdd_of_bounded_rep` and the
+  `O_X(0) ↔ holomorphicSheaf` transport are ready.
+* Replacing the mock-based dimension argument by
+  `analyticGenus X := finrank H1Bdd` and the `K_S = range jBdd` rank argument
+  (`LinearMap.codRestrict`, `finrank_range_jBdd_le`, rank-nullity).
 * The `ℂ`-linear version of the six-term sequence for the analytic sheaves
   (module structures and linear `cechH0Map`/`cechH1Map`/`connectingHom`) needed
   for the rank-nullity argument.
