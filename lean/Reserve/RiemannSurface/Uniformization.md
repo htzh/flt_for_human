@@ -241,6 +241,31 @@ supremum engine for the Dirichlet problem/Green function.
   “non-empty, locally bounded above, closed under max/Poisson modification” family is only
   the abstract supremum engine, not yet a Dirichlet solution.
 
+**Status (landed declarations).** `Perron.lean` now compiles without `sorry`.  It provides
+canonical chart disks (`chartDisk`, `isOpen_chartDisk`, `center_mem_chartDisk`,
+`extChartAt_symm_mem_chartDisk`, `exists_radius_disk_subset`), the chart-compatible
+subharmonicity predicate `SubharmonicOnCharts` (with `SubharmonicOnCharts.toSubharmonicOn`),
+and the surface Poisson modification `poissonModifySurface` with agreement
+(`poissonModifySurface_of_mem`, `poissonModifySurface_of_not_mem`,
+`poissonModifySurface_eq_self_on_sphere`), domination (`le_poissonModifySurface`),
+harmonicity in the `p₀` chart (`poissonModifySurface_harmonicOnNhd_ball`), upper
+semicontinuity (`poissonModifySurface_upperSemicontinuousOn`), and preservation of
+chart-compatible subharmonicity (`poissonModifySurface_subharmonicOnCharts`).  The Perron
+layer defines `perronFunction`, `PerronFamily`, a maximizing sequence
+(`PerronFamily.exists_maximizing_sequence`), the harmonic limit of Poisson-modified
+cumulative maxima (`PerronFamily.exists_harmonic_limit`), the ball version
+`perron_harmonicOn_of_lt`, and the main canonical-chart statement `perron_harmonicOn`.
+The key design point is that the existing local `SubharmonicOn` definition does not by
+itself give planar subharmonicity on every chart ball without a holomorphic
+chart-change theorem for subharmonicity; `PerronFamily` therefore carries both the
+`SubharmonicOn` field and the stronger `SubharmonicOnCharts` field used by the Poisson
+modification closure.  The preservation theorem also uses a planar harmonic-replacement
+lemma (`SubharmonicOnPlanar.of_harmonic_replace`) and harmonicity under holomorphic chart
+transitions, assuming `T2Space X` and `IsManifold 𝓘(ℂ) ω X`.  The Perron comparison step
+combines the previous maximizing sequence with a maximizing sequence at the new point via
+cumulative maxima, then applies the planar strong maximum principle to the nonnegative
+harmonic difference.
+
 ### 1.5 GreenFunction.lean
 
 **Mathematical content.** Define the Green family at a pole `p₀`, prove the Green function
