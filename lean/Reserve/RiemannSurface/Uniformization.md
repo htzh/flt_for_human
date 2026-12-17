@@ -202,6 +202,19 @@ construct Poisson modifications of subharmonic functions on balls.
 solver in `DiskPoisson.lean`; the upper-semicontinuity preservation and circle-average
 inequality are the main bookkeeping.
 
+**Status.** The finite-valued real layer is landed in `Subharmonic.lean`: it defines
+`SubharmonicOnPlanar` on open subsets of `ℂ` and `SubharmonicOn` on a complex manifold via
+canonical charts, proves monotonicity and closure under `max`, addition, and nonnegative scalar
+multiplication, and establishes the strong maximum principle on connected open sets (planar and
+surface versions).  The upper-semicontinuous disk Poisson integral `diskPoissonIntegralUSC` is
+defined via the infimum over continuous majorants (equivalently the decreasing sup-convolution
+envelope), with `harmonicOnNhd_diskPoissonIntegralUSC` and boundary upper-semicontinuity.  The
+Poisson modification `poissonModify` comes with its agreement lemmas, domination
+(`le_poissonModify`), upper semicontinuity
+(`poissonModify_upperSemicontinuousOn`), harmonicity on the open ball
+(`poissonModify_harmonicOnNhd_ball`), and preservation of subharmonicity
+(`poissonModify_subharmonicOnPlanar`).  These declarations compile without `sorry`.
+
 ### 1.4 Perron.lean
 
 **Mathematical content.** Define a Perron family (non-empty, locally bounded above, closed
