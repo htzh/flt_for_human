@@ -697,3 +697,42 @@ declarations proved by explicit `sorry` in one section of the file, state them
 with the exact intended final hypotheses, and prove the Riemann-existence
 theorems cleanly from those mocks.  This keeps the main proof readable and
 makes the remaining analytic obligations visible and easy to replace later.
+
+## 9. Implementation status of `RiemannExistence.lean`
+
+`lean/Reserve/RiemannSurface/RiemannExistence.lean` now contains:
+
+* complex-linear structures on the analytic sections `ODSection D U`, on the generic
+  skyscraper sheaves, and linearity of the divisor inclusions and principal-part maps;
+* the complex-linear comparison `O_X(0) ≃ O_X` (hence linear equivalences on Čech `H⁰`
+  and `H¹`), plus `H⁰(O_X) ≅ ℂ`, `dim H⁰(ℂ_S) = |S|`, finite-dimensionality of `H⁰(O_X(D))`,
+  and propagation of finite-dimensional `H¹` along one-point sequences;
+* **Main theorem 1** (`exists_nonzero_principal_part_section` and
+  `exists_nonconstant_meromorphic_function`): for `|S| = g + 1` points there is a section
+  of `O_X(D_S)` with nonzero principal part at some `P ∈ S`; its total function is
+  nonconstant.  The proof is the `g + 1` point six-term dimension count;
+* **Main theorem 2** (`exists_meromorphic_function_pole_at`,
+  `exists_separating_meromorphic_function`): for every `P` there is `n > 0` and a section
+  of `O_X(nP)` with a nonzero principal part at `P` (a meromorphic function whose only
+  possible pole is `P`); for `P ≠ Q` such a function is holomorphic at `Q`, giving point
+  separation.  The proof iterates the one-point sequence and Euler step `g + 1` times on a
+  fixed isolating cover around `P`.
+
+The field/`Place ℂ F` bridge (Priority 3) was not attempted; no `MeroField X` or
+`IsFunctionField` construction is added here.
+
+### Temporary mocks
+
+The only `sorry`s in the file are the two explicitly marked declarations in the isolated
+section `Temporarily mocked analytic inputs (sorry)`:
+
+* `finiteDimensional_cechH1_concrete (𝒟 : ChartDiskCover X) :
+  FiniteDimensional ℂ (CechH1 (holomorphicSheaf) 𝒟.innerFiniteCover)`;
+* `finrank_cechH1_concrete_eq_genus (𝒟 : ChartDiskCover X) :
+  Module.finrank ℂ (CechH1 (holomorphicSheaf) 𝒟.innerFiniteCover) = analyticGenus X`,
+
+where `analyticGenus X` is the finrank on a fixed chart-disk cover.  These are intended to
+be replaced later by the concrete Tier 3 theorem using the `CechH1LerayModel` /
+`ChartDiskLerayModel` interface in `CechMontel.lean` (disk acyclicity and the comparison
+with the bounded-holomorphic sup-norm model).  The main theorems are stated unconditionally
+and depend on `sorryAx` only through these two mocks.
