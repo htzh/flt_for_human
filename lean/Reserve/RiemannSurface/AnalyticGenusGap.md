@@ -1,0 +1,216 @@
+# Closing the analytic genus upper bound without full Cartan B
+
+This note records a route for discharging the remaining fixed-cover upper bound in
+the analytic-to-algebraic transport of `RiemannExistence.md` §10:
+
+```text
+finrank ℂ (CechH1 (analyticODSheaf 0) (fixedChartDiskCover X).innerFiniteCover)
+  ≤ AlgebraicCurve.genus ℂ (MeroField X)
+```
+
+The goal is to avoid porting the full Dolbeault/Cartan-B or Serre-duality
+machinery.  The rank computation in §2 below is already supported by
+`AnalyticRR.lean`; the analytic surjectivity step in §3 is the remaining
+formalization obligation.
+
+## 1. The missing statement in context
+
+`AnalyticRR.lean` proves the reverse inequality
+
+```text
+algebraicGenus_le_analyticGenus :
+  AlgebraicCurve.genus ℂ (MeroField X) ≤ analyticGenus X
+```
+
+and identifies `analyticGenus X` with the dimension of the fixed-cover Čech `H¹` of
+`analyticODSheaf 0`:
+
+```text
+analyticGenus_eq_finrank_cechH1_ODZero.
+```
+
+The exact remaining hypothesis is isolated in
+
+```text
+analyticGenus_eq_genus_of_finrank_le :
+  finrank ℂ (CechH1 (analyticODSheaf 0)
+    (fixedChartDiskCover X).innerFiniteCover) ≤
+      AlgebraicCurve.genus ℂ (MeroField X) →
+  analyticGenus X = AlgebraicCurve.genus ℂ (MeroField X)
+```
+
+and in `analyticGenus_eq_genus_of_le`.  The conditional forms
+`analytic_riemannRoch_analyticGenus` and
+`analyticWeierstrassGaps_card_eq_analyticGenus` depend only on this missing
+bound.  No `sorry` or unproved global assumption is used elsewhere.
+
+## 2. Principal-parts map and its rank
+
+### 2.1 Functions with prescribed high pole order
+
+Choose one base point `p_0` in a chart disk `U_1` with local coordinate
+`z : U_1 ≃ Δ`, `z(p_0) = 0` (one base point per connected component; here `X`
+is connected).  Algebraic Riemann–Roch on `MeroField X` gives, for every
+`k > 2 * g_alg` (indeed whenever `k > 2 * g_alg - 2`),
+
+```text
+ell (k • pointDivisor (placeAt p_0))
+  - ell ((k - 1) • pointDivisor (placeAt p_0)) = 1.
+```
+
+Translating through `mapDivisor` and the order dictionary yields a nonzero
+meromorphic function `f_k ∈ MeroField X` that is holomorphic on `X \ {p_0}` and
+has a pole of exact order `k` at `p_0` (with leading term `z^{-k}` in the chart
+`z`).  These functions are the algebraic input to the Runge/`∂̄`-with-pole
+approximation step below.  They can be used either as a sequence of test
+functions or to build the finite principal-parts cocycle at one point of
+increasing pole order.
+
+### 2.2 Principal-parts map
+
+Let `𝒱 = {V_1, …, V_m}` be a finite chart-disk cover (in practice, an isolating
+refinement of the fixed cover for a finite set of points).  Choose distinct points
+`p_1, …, p_N` in a chart disk with local coordinate `z` centered at a base point,
+so that the functions `1 / (z - z(p_k))` are holomorphic on every relevant pairwise
+overlap (for example because each `p_k` lies in a chart whose outer disk avoids the
+other charts, as provided by `exists_isolating`).  Define the principal-parts map
+
+```text
+δ : ℂ^N → CechH1 (analyticODSheaf 0) 𝒱
+```
+
+by sending `(a_1, …, a_N)` to the Čech 1-cocycle supported on the distinguished
+chart, with overlap component `Σ_k a_k / (z - z(p_k))`.
+
+For `D = Σ_k pointDivisor p_k`, the localized one-point/multi-point short exact
+sequence gives
+
+```text
+0 → H⁰(O_X) → H⁰(O_X(D)) → ℂ^N → H¹(O_X) → …
+```
+
+with `δ` as the connecting map.  Using
+`odSectionLinearEquivRiemannRochSpace` and the transported algebraic
+Riemann–Roch formula `riemannRoch_mapDivisor`, for `N > 2 * g_alg` one obtains
+
+```text
+dim ker δ = ell(mapDivisor D) - ell(0) = (N + 1 - g_alg) - 1 = N - g_alg,
+```
+
+and hence, by rank-nullity,
+
+```text
+rank δ = g_alg.
+```
+
+Equivalently, `odSectionLinearEquivRiemannRochSpace` identifies the liftable
+principal-parts vectors `ker δ` with `riemannRochSpace (mapDivisor D) / ℂ`, and
+algebraic Riemann–Roch computes their dimension.  Thus `rank δ = g_alg` is already
+a consequence of the existing transport module.  The existing theorem
+`algebraicGenus_le_analyticGenus` is the corresponding lower bound, obtained by
+combining this rank computation on an isolating refinement with the refinement
+upper bound `finrank_cechH1_ODZero_le_genus`.
+
+## 3. What still has to be shown
+
+To conclude the reverse inequality it is enough to prove one of the following
+equivalent statements for a cover whose `H¹` dimension is known to agree with
+`analyticGenus X`.
+
+1. **Surjectivity of `δ`.**  Every class in `CechH1 (analyticODSheaf 0) 𝒱` is
+   represented by a principal-part cocycle `Σ_k a_k / (z - z(p_k))`.  Together
+   with `rank δ = g_alg` this gives
+   `finrank ℂ (CechH1 (analyticODSheaf 0) 𝒱) = g_alg`.
+2. **Vanishing for a large positive divisor.**  For an isolating cover around a
+   point `P`, the Euler step and `finrank_ODSection_eq_ell_mapDivisor` reduce the
+   upper bound to `CechH1 (analyticODSheaf (n • pointDivisor P)) 𝒱 = 0` for some
+   (equivalently all sufficiently large) `n`; algebraically this is the statement
+   `ell(K - nP) = 0`.  This is the Čech form of Serre vanishing/duality.
+3. **Cover independence.**  If the refinement pullback
+   `CechH1 (analyticODSheaf 0) (fixed cover) → CechH1 (analyticODSheaf 0) 𝒱` is
+   injective for an isolating refinement (Forster 12.4, using only the sheaf
+   gluing axioms), then its already-proved surjectivity on chart-disk covers
+   upgrades to an isomorphism, and the rank computation on `𝒱` gives the fixed
+   cover dimension as well.
+
+### Analytic routes for surjectivity of `δ`
+
+* **Smooth trivialization + `∂̄`-solver with a pole.**  Use a smooth partition of
+  unity subordinate to the cover to write a holomorphic cocycle
+  `c_{ij} = ψ_j - ψ_i` with smooth `ψ_i`.  The forms `∂̄ψ_i` glue to a global
+  smooth `(0,1)`-form `η` because `∂̄ c_{ij} = 0`.  Solve `∂̄ u = η` on the
+  complement of the chosen base point (with the prescribed pole/Runge behavior at
+  that point) using the planar `∂̄`-solver already ported in `PlanarDbar*`.  Then
+  `ψ_i - u` is holomorphic away from the pole, and the pole part is the desired
+  rational principal-part cocycle.  This route isolates the noncompact
+  Runge/approximation input precisely.
+* **Schwartz compact-operator alternative.**  Let `B¹(𝒰) ⊆ Z¹(𝒰)` be the
+  coboundaries of a larger outer cover `𝒰` (with `V_i ⋐ U_i`).  The restriction
+  map `r : Z¹(𝒰) → Z¹(𝒱)` is compact by Montel/Cauchy estimates on the relatively
+  compact disks `V_i ⋐ U_i`; the map
+
+  ```text
+  Φ : Z¹(𝒰) ⊕ C⁰(𝒱) → Z¹(𝒱),    (c, b) ↦ r(c) + δ⁰ b
+  ```
+
+  is surjective, so Schwartz's lemma yields finite-dimensionality of
+  `H¹(𝒱, O_X)` and surjectivity of the outer-to-inner restriction map.  In the
+  current development this compactness and surjectivity are already formalized:
+  `CechBound.rhoBddOuter_compact`, `bddLeraySurj_of_chartDiskCover`,
+  `surjective_refineH1Bdd`, and `jBdd_bijective` supply the bounded/ordinary
+  chart-disk version.  This Schwartz step alone gives finiteness and refinement
+  surjectivity; it does **not** by itself identify every class with a
+  principal-part cocycle at finitely many points.  The remaining analytic content
+  for (1) is the principal-part surjectivity (Runge/`∂̄`-with-pole) step above.
+
+### Details of the reduction and cover bookkeeping
+
+The rank computation in §2 is meaningful on a chart-disk cover on which the
+localized divisor sequence for `D = Σ_k pointDivisor p_k` is short exact.  The
+existing isolating-cover construction (`exists_isolating`) provides such a cover
+with the required avoidance of the other outer charts.  For the fixed cover one
+needs one of the cover-comparison bridges listed in §3:
+
+* If Forster 12.4 refinement injectivity is formalized, then for an isolating
+  refinement `𝒱` of the fixed cover the ordinary Čech pullback is injective; the
+  existing bounded/ordinary refinement surjectivity (`surjective_refineH1Bdd`
+  together with `jBdd_bijective`) makes it an isomorphism.  Hence
+  `finrank CechH1(fixed) = finrank CechH1(𝒱)`, and surjectivity of `δ` on `𝒱`
+  gives the desired upper bound.
+* Alternatively, one may work on a single isolating refinement from the start and
+  prove directly that its `H¹` dimension is at most `analyticGenus X` (the
+  existing `finrank_cechH1_ODZero_le_genus` gives the inequality in the reverse
+  direction, so equality would follow once the refinement-injectivity/cover
+  independence step is supplied).
+* The smooth trivialization/`∂̄` route does not require a separate choice of
+  `N` points if one works with the one-point divisor `k • pointDivisor p_0`:
+  the principal-parts space is then the finite-dimensional jet space at `p_0`,
+  and `f_k` supplies the algebraic high-order directions.  The distinct-point
+  formulation in §2 is the version used in the suggested Step 4 and is
+  combinatorially cleaner for the Čech cocycle supported on one chart.
+
+In every case, the missing analytic input is the same: a principal-part
+approximation (Runge/`∂̄` with a controlled pole) statement on `X` minus a finite
+set, or equivalently surjectivity of `δ`.
+
+## 4. Suggested implementation order
+
+1. Formalize the principal-parts map `δ` and the rank computation
+   `rank δ = g_alg` from `odSectionLinearEquivRiemannRochSpace` and
+   `riemannRoch_mapDivisor`; this is purely algebraic/Čech bookkeeping once the
+   localized short exact sequence on an isolating cover is applied.
+2. Prove Forster 12.4 refinement injectivity on `CechH1` for `analyticODSheaf 0`
+   (using `AbSheaf` gluing/locality; the reference argument in Kirov's port needs
+   no acyclicity), and combine it with the existing refinement surjectivity to get
+   cover independence of the chart-disk `H¹`.
+3. Prove the principal-part approximation statement (Runge/`∂̄` with a pole):
+   every holomorphic cocycle on the inner cover is cohomologous to a finite
+   principal-part cocycle.  This is equivalent to surjectivity of `δ`.
+4. Combine steps 1–3 to obtain the missing bound and rewrite
+   `analyticGenus_eq_genus_of_finrank_le` as a theorem with no hypotheses.  Then
+   the conditional results `analytic_riemannRoch_analyticGenus` and
+   `analyticWeierstrassGaps_card_eq_analyticGenus` become unconditional.
+
+Until step 2 or step 3 is complete, the exact missing hypothesis remains isolated
+in `analyticGenus_eq_genus_of_finrank_le` and `analyticGenus_eq_genus_of_le`, with
+no `sorry` and no unproved global assumption elsewhere in the development.

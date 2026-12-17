@@ -1,26 +1,30 @@
-# Riemann existence: foundation plan and design notes
+# Riemann existence: design notes and implementation status
 
-This note records the plan and the conceptual constraints for proving Riemann
-existence for an **arbitrary compact Riemann surface** `X`.  It is a design note,
-not a completed proof.  The existing `Place ℂ F` development is useful as an
-output model, but it is not the input: `Place ℂ F` already assumes
-`IsFunctionField ℂ F`, which is part of what Riemann existence has to produce.
+This note records the design and current implementation of Riemann existence for an
+**arbitrary compact Riemann surface** `X`.  It began as a design note; the analytic
+foundations, the analytic-to-algebraic bridge, and the Riemann--Roch/Weierstrass
+transport are now implemented and axiom-clean in
+`lean/Reserve/RiemannSurface/`.  The only remaining gap in the critical path is the
+fixed-cover analytic genus upper bound described in §10.3 and
+`AnalyticGenusGap.md`.
 
-The intended output of the programme is a one-variable function field of
-meromorphic functions on `X` and the analytic-to-algebraic bridge identifying
-`X` with the corresponding place space `Place ℂ F`.  The first analytic
-milestones are:
+The existing `Place ℂ F` development is used as the algebraic output model, not as
+an input: `Place ℂ F` assumes `IsFunctionField ℂ F`, which is produced here by
+`MeroField.isFunctionField`.  The main milestones are:
 
-* enough meromorphic functions to be nonconstant;
-* enough meromorphic functions to separate any two distinct points of `X`;
-* the resulting function field, and the comparison with `Place ℂ F`.
-
-Before that bridge can be stated, the analytic sheaves and the finiteness of
-Čech `H¹` have to be built on an arbitrary `X`.
+* enough meromorphic functions to be nonconstant (`exists_nonconstant_meromorphic_function`);
+* enough meromorphic functions to separate any two distinct points of `X`
+  (`exists_separating_meromorphic_function`);
+* the resulting function field `MeroField X`, the proof
+  `IsFunctionField ℂ (MeroField X)`, and the comparison homeomorphism
+  `toPlaceHomeomorph : X ≃ₜ Place ℂ (MeroField X)`;
+* the transport of divisors, sections, Riemann--Roch, and Weierstrass gaps across
+  that comparison (`AnalyticRR.lean`).
 
 ## 1. Current assets and their scope
 
-The following layers already exist in `lean/Reserve/RiemannSurface/`:
+The following layers exist in `lean/Reserve/RiemannSurface/` (see `PLAN.md` for a
+complete module table):
 
 * `Sheaves.lean`: `AbSheaf`, `FiniteCover`, finite-cover Čech cochains and
   `CechH0`/`CechH1`, the analytic sheaf `holomorphicSheaf : AbSheaf X`, and the
@@ -33,83 +37,99 @@ The following layers already exist in `lean/Reserve/RiemannSurface/`:
 * `LineBundles.lean`: holomorphic line bundles on a fixed cover, `SectionSpace`,
   divisor bundle data on `Place ℂ F`, and the comparison map with
   `riemannRochSpace D`.
-* `EulerCharacteristic.lean`: the Euler-characteristic step and the Čech
-  dimension calculation for the divisor sequence, with finite-dimensionality of
-  the relevant Čech `H¹` groups isolated as hypotheses.
-* `Weierstrass.lean`: Weierstrass semigroups and gaps; the unconditional gap
-  count uses existing Riemann–Roch machinery, while the Euler-step version
-  retains the Čech `H¹` hypotheses.
+* `EulerCharacteristic.lean`: linear sheaf/Čech structures, the Euler-characteristic
+  step, and the Čech dimension calculation for the divisor sequence; the relevant
+  Čech `H¹` finiteness hypotheses remain explicit where stated.
+* `Weierstrass.lean`: algebraic Weierstrass semigroups and gaps on `Place ℂ F`;
+  the unconditional gap count uses algebraic Riemann–Roch, while the Euler-step
+  version retains the Čech `H¹` hypotheses.
+* `ChartDiskCover.lean`: Tier 1/Tier 2 finite chart-disk covers, local shrinking,
+  `exists_isolating`, and `exists_isolatingWithin` refinements.
+* `AnalyticOD.lean`: point-supported analytic divisors, `analyticOrd` /
+  `analyticOrdInt`, the sections `ODSection D U`, `analyticODSheaf D`, the generic
+  skyscraper sheaves, and the analytic principal-part sequences.
+* `PlanarDbar*.lean` and `PlanarCousin.lean`: local/planar `∂̄`-solvability,
+  planar disk acyclicity, and planar Cousin splitting.
+* `BddHolo.lean`, `CechMontel.lean`, `CoverBound.lean`, `CechBound.lean`: the
+  bounded holomorphic Banach-space layer, Montel compactness, the abstract
+  Schwartz finite-cokernel theorem, the unified bounded refinement-extension
+  lemma, and the concrete bounded Čech complex on chart-disk covers.
+* `RiemannExistence.lean`: the analytic existence/separation theorems, the
+  definition `analyticGenus`, and the comparison `jBdd` facts.
+* `MeroField.lean` and `MeroFieldBridge.lean`: the field `MeroField X`, its order
+  and evaluation APIs, `IsFunctionField ℂ (MeroField X)`, the places, the exact
+  order dictionary, and the comparison homeomorphism
+  `toPlaceHomeomorph : X ≃ₜ Place ℂ (MeroField X)`.
+* `AnalyticRR.lean`: the transport of divisors, global sections, Riemann–Roch,
+  and Weierstrass gaps across `toPlaceEquiv`.
+* `Covering.lean`: definition-level `UniversalCover` and deck-transformation
+  packaging (existence is not addressed).
+* Documentation: `RiemannExistence.md` (this note), `PLAN.md` (current status and
+  remaining work), `AnalyticGenusGap.md` (route for the one remaining bound), and
+  `Existing.md` (catalogue of available material).
 
-Two distinctions are important throughout.
+Two distinctions remain important when reading the earlier sections.
 
 1. `Sheaves.holomorphicSheaf` is the analytic sheaf of holomorphic functions on
-   open subsets of `X`.  The current `SixTerm.divisorSheaf D` is instead the
-   **algebraic** model: locally constant `F`-valued functions on `Place ℂ F`
-   with the pointwise divisor bound.  It is exactly what is needed for
-   `riemannRochSpace D`, but it is not an analytic sheaf `O_X(D)` on an
-   arbitrary compact Riemann surface `X`.
+   open subsets of `X`.  `SixTerm.divisorSheaf D` is instead the **algebraic**
+   model: locally constant `F`-valued functions on `Place ℂ F` with the pointwise
+   divisor bound.  The generic analytic sheaf on an arbitrary `X` is
+   `AnalyticOD.analyticODSheaf D`, built separately.
 2. `LineBundles.SectionSpace` is the space of holomorphic sections of a line
-   bundle on a **fixed finite cover**.  It is not yet an `AbSheaf X` of
-   sections over all open sets.
+   bundle on a **fixed finite cover**; it is not an `AbSheaf X` of sections over
+   all open sets.  The all-open-sets analytic sheaf is `analyticODSheaf D`.
 
-The chart-disk cover and the analytic `O_X(D)` layer in this plan are aimed at
-the second, generic-`X` side.
+The chart-disk cover and `AnalyticOD` live on the generic-`X` side; the
+`Place ℂ F` divisor sheaf and `LineBundles` provide the algebraic output side.
 
 ## 2. Tier 1: `ChartDiskCover`
 
 The Kirov material catalogued in `Existing.md` contains `ChartDiskCover` and a
-compactness construction of a finite chart-disk cover.  The planned port is a
-small adaptation, not a wholesale import of `KirovDolbeault`.
+compactness construction of a finite chart-disk cover.  The port is a small
+adaptation, not a wholesale import of `KirovDolbeault`.
 
 ### 2.1 Representation choices
 
-* Use the project's `FiniteCover X`, whose index type is `Fin n`, rather than
-  Kirov's abstract finite index type.  A `ChartDiskCover` should either extend
-  `FiniteCover X` directly or carry `toFiniteCover : FiniteCover X` together
-  with the chart data.  Downstream `SixTerm` code already expects `Fin n`.
-* Do **not** store arbitrary chart maps `φ_i : U_i → ℂ` as independent data.
-  Store the centers as points `center : Fin n → X`, and use the canonical chart
-  `chartAt ℂ (center i)` (or `extChartAt 𝓘(ℂ) (center i)`) restricted to
-  `U i`.  The complex center `c_i` is then the chart coordinate of
-  `center i`.  This avoids proving compatibility between an extra `φ_i` and
-  Mathlib's charted-space structure, and it reuses existing `Holo`/
-  `extChartAt` lemmas.
-* Use the project's model `𝓘(ℂ)`, not Kirov's sometimes-used `𝓘(ℝ, ℂ)`, and
-  verify the relevant `extChartAt` lemmas against the current Mathlib.
-* Include the condition that the closed outer coordinate ball lies inside the
-  chart target.  Tier 1/2 themselves only need the open ball inside the chart,
-  but the closed-ball condition is cheap and is needed by later cutoff or
+* The implementation uses the project's `FiniteCover X`, whose index type is
+  `Fin n`, rather than Kirov's abstract finite index type; `ChartDiskCover`
+  carries `toFiniteCover : FiniteCover X` together with the chart data.
+  Downstream `SixTerm` code expects `Fin n`.
+* The structure does **not** store arbitrary chart maps `φ_i : U_i → ℂ` as
+  independent data.  It stores the centers as points `center : Fin n → X` and
+  uses the canonical chart `extChartAt 𝓘(ℂ) (center i)` restricted to `U i`.
+  The complex center `c_i` is the chart coordinate of `center i`.  This avoids
+  proving compatibility between an extra `φ_i` and Mathlib's charted-space
+  structure, and reuses existing `Holo`/`extChartAt` lemmas.
+* The model is `𝓘(ℂ)`, not Kirov's sometimes-used `𝓘(ℝ, ℂ)`; the relevant
+  `extChartAt` lemmas are proved against the current Mathlib.
+* The condition that the closed outer coordinate ball lies inside the chart
+  target is included.  Tier 1/2 themselves only need the open ball inside the
+  chart, but the closed-ball condition is cheap and is used by later cutoff and
   analytic arguments.
 
-**Chosen convention (design decision).**  The `toFiniteCover : FiniteCover X`
-of a `ChartDiskCover` is the **inner** cover `V_i ≔ chartDisk (center i)
-(innerRadius i)`.  The outer disks `U_i` are stored separately for analytic
-extension.  This matters for Tier 3: since `V_i ⋐ U_i`, a holomorphic function
-on `U_i` (or `U_i ∩ U_j`) restricts automatically to a bounded holomorphic
-function on `V_i` (or `V_i ∩ V_j`) by compactness of the closure of the inner
-disk inside the outer one.  That makes the Banach-space comparison in
-`CechMontel.lean` essentially trivial.  The outer/inner role must be kept
-consistent in `ShortExactOnCover` and in any code that uses the cover index.
+**Current convention in `ChartDiskCover.lean`.**  The structure stores the
+**outer** cover as `toFiniteCover : FiniteCover X` (with `outerRadius`) and the
+concentric **inner** disks as `innerDisk` (with `innerRadius`); the working inner
+cover is exposed as `innerFiniteCover`, whose `U i` is `innerDisk i`.  Thus
+`𝒟.U i` denotes the outer disk while `𝒟.innerFiniteCover.U i` (also written
+`𝒟.innerDisk i`) denotes the inner disk.  The analytic and Čech layers use the
+inner cover as the working cover, and the outer disks provide the relatively
+compact enlargement `V_i ⋐ U_i` used by the bounded-Čech and refinement arguments.
 
-A convenient structure has fields along the following lines:
+The structure has fields:
 
-* `toFiniteCover : FiniteCover X` (the inner cover `V_i`);
+* `toFiniteCover : FiniteCover X` (the outer cover `U_i`);
 * `center : Fin n → X`;
-* `outerRadius innerRadius : Fin n → ℝ` with
-  `0 < innerRadius i < outerRadius i`;
-* `innerDisk_eq : toFiniteCover.U i = chart-source ∩ chart⁻¹(ball
-  (chart (center i)) (innerRadius i))`;
-* `outerDisk_eq` for the outer disk `U i` with `outerRadius i`;
+* `outerRadius innerRadius : Fin n → ℝ` with `0 < innerRadius i < outerRadius i`;
+* `innerDisk : Fin n → Opens X` and `innerDisk_eq` saying it is the coordinate
+  disk of radius `innerRadius i`;
+* `outerDisk_eq` for outer disks of radius `outerRadius i`;
 * `closedBall_outer_subset_target`;
-* `inner_covers` (already the cover condition of `toFiniteCover`, or recorded
-  explicitly if the structure is later refactored).
+* `inner_covers : (⨆ i, innerDisk i) = ⊤`.
 
-Note for implementation: the current first-pass `ChartDiskCover.lean` stores
-the outer cover as `toFiniteCover` and keeps `innerDisk` separately; the
-design decision above means that when wiring the analytic/Banach layers either
-use `innerDisk` everywhere as the working cover or expose an
-`innerFiniteCover`/swap the fields.  The mathematical convention is that the
-working `FiniteCover` is the inner one.
+The mathematical convention remains that the working cover for cohomology is the
+inner one; `innerFiniteCover` is the concrete `FiniteCover` passed to `SixTerm`,
+`AnalyticOD`, `CechBound`, and the main theorems.
 
 ### 2.2 Existence
 
@@ -137,29 +157,24 @@ simply-connectedness claims; those belong to a later analytic layer.
 
 A bare `ChartDiskCover.isolating (S : Finset X)` cannot return only a
 `ChartDiskCover`, because the result must remember which charts isolate which
-points of `S`.  The API should expose at least:
+points of `S`.  The implemented API exposes at least:
 
 * an injection `idx : S → ι`;
 * `center (idx P) = P` for `P ∈ S`;
 * pairwise disjointness of the isolated outer disks `U (idx P)` for distinct
   `P ∈ S`;
-* avoidance: every other chart satisfies `P ∉ U i` for all `P ∈ S` (or the
-  corresponding statement for the inner disks; the exact property should be
-  stated once and reused);
+* avoidance: every other chart satisfies `P ∉ U i` for all `P ∈ S`;
 * the inner disks still cover `X`.
 
-Two variants are useful:
+Two variants are implemented:
 
 * `exists_isolating (S)` for a standalone isolating cover;
-* `exists_isolatingWithin (𝒰₀) (S)` or a version with allowed open
-  neighborhoods `W P ∋ P`.  The latter is required for two reasons.  First, the
-  eventual Tier 3 cover-independence argument needs the isolating cover to
-  refine a fixed cover `𝒰₀` (every new chart lies inside some chart of
-  `𝒰₀`).  Second, an algebraic shortcut using a global local parameter `t_P`
-  needs the isolated chart around `P` to lie inside the `goodOpen D P`-type
-  neighborhood of `P`; the analytic chart-coordinate construction below only
-  needs the chart itself to avoid the other support points, but a general
-  `within` variant costs little and keeps both routes available.
+* `exists_isolatingWithin (𝒰₀) (S)` with allowed open neighborhoods
+  `W P ∋ P`.  The latter is used for two reasons: the Tier 3 refinement needs
+  the isolating cover to refine a fixed cover `𝒰₀`, and isolation inside a
+  prescribed neighborhood keeps the analytic chart-coordinate constructions
+  away from the other support points.  The `within` variant also keeps
+  algebraic local-parameter routes available.
 
 The construction combines the following ingredients:
 
@@ -182,9 +197,9 @@ A `Finset` stores distinct points.  For the immediate sequence
 divisors with multiple poles at one point are needed later, use a `Finsupp` of
 natural numbers or a multiplicities function, not a bare `Finset`.
 
-Tier 1 + Tier 2 supply the geometric cover input.  They do **not** by
-themselves define the analytic sheaves or prove the multi-point short exact
-sequence; that is the next layer.
+Tier 1 + Tier 2 supply the geometric cover input.  They do **not** by themselves
+define the analytic sheaves or prove the multi-point short exact sequence; that
+later layer is implemented in `AnalyticOD.lean` (§4 below).
 
 ## 4. The analytic `O_X(D)` layer without a meromorphic-function sheaf
 
@@ -211,30 +226,24 @@ extension predicate should be stated on a neighborhood of the chart center in
 chart is not needed if the chart is fixed by the charted-space structure, but
 the statement should be formulated so that it is local in `X`.
 
-**Required public interface for the transport bridge.**  `AnalyticOD.lean`
-should expose a public local order function
-
-```text
-analyticOrd f P : ℤ
-```
-
-giving the vanishing/pole order of `f` at `P` in the canonical extended chart
-`extChartAt 𝓘(ℂ) P` (negative at poles, positive at zeros).  The section
-condition of `O_X(D)` should be stated directly in the uniform bound form
+**Public order interface for the transport bridge (implemented).**
+`AnalyticOD.lean` exposes `analyticOrd f P : WithTop ℤ` (and its integer
+concretization `analyticOrdInt f P : ℤ`) giving the vanishing/pole order of `f` at
+`P` in the canonical extended chart `extChartAt 𝓘(ℂ) P` (negative at poles,
+positive at zeros, `⊤` for a locally vanishing function).  The section condition
+of `O_X(D)` is stated in the uniform bound form
 
 ```text
 f = 0 ∨ ∀ P ∈ U, -D P ≤ analyticOrd f P
 ```
 
-(if the section carrier is functions on `U \ supp D`, define `analyticOrd`
-using the chart reading on a punctured neighborhood/meromorphic order so that
-the formula still makes sense at support points).  Then, once
-`RiemannExistence.lean` proves that `analyticOrd` agrees with `Place.ord` on
-`Place ℂ (MeroField X)`, the comparison between the analytic divisor sheaf and
-`SixTerm.divisorSheaf D` reduces to `rfl`/`simp` rewriting rather than a
-separate analytic-order dictionary.  The corresponding order lemmas
-(additivity, negation, zero, scalar multiplication where needed) should be
-public and simp-friendly.
+(this is the `bound` field of `ODSection D U`).  The order dictionary with
+`Place.ord` on `Place ℂ (MeroField X)` is proved in `MeroFieldBridge.lean` as
+`orderAtInt_eq_placeAt_ord` / `orderAt_eq_placeAt_ord`; the `MeroField` class
+order of a meromorphic function is `orderAt` (with integer form `orderAtInt`).
+The comparison between the analytic divisor transport and the algebraic
+`riemannRochSpace` is proved in `AnalyticRR.lean` via
+`odSectionLinearEquivRiemannRochSpace`.
 
 ### 4.1 Why this avoids `MeroField`/germ quotients
 
@@ -262,7 +271,10 @@ The `AbSheaf` structure is assembled from:
   center by continuity/identity of holomorphic functions.
 
 This is deliberately much lighter than porting `MGerm`, `OmegaD`, and the
-meromorphic-function quotient machinery.
+meromorphic-function quotient machinery.  The field `MeroField X` is built later
+(`MeroField.lean`) from global meromorphic functions for the final algebraic
+comparison; it is not needed to define the analytic sheaf `analyticODSheaf D` or its
+short exact sequences.
 
 ### 4.2 The point short exact sequence
 
@@ -294,13 +306,11 @@ The exactness proof on an arbitrary open `U` is local:
   holomorphic function
   `(z - ψ_P(P))^{D(P)+1} f(ψ_P⁻¹(z))` vanishes at the center, so dividing by
   one factor `z - ψ_P(P)` gives the holomorphic extension required for
-  `O_X(D)`.  State this using Mathlib's `AnalyticAt ℂ` and the existing planar
-  division/removable-singularity lemmas (`AnalyticAt.div_sub_of_eq_zero` and
-  the removable-singularity theorem such as
-  `Complex.analyticAt_of_differentiable_on_punctured_nhds_of_bounded`; verify
-  the exact names against the current Mathlib).  In planar coordinates this is
-  a few lines, and the same lemma serves both the set-theoretic and module
-  statements.
+  `O_X(D)`.  This is stated using Mathlib's `AnalyticAt ℂ` and the planar
+  division/removable-singularity API in chart coordinates (`AnalyticOD.lean`);
+  the same lemma serves both the set-theoretic and module statements.  The
+  point and multi-point sequences, their exactness, and the linear-sheaf
+  structures are implemented in `AnalyticOD.lean` and `EulerCharacteristic.lean`.
 
 For `epi_cover`, use an isolated chart `U_P` from `exists_isolatingWithin`
 around `P` whose closure/other support points are controlled.  The lift of
@@ -332,22 +342,23 @@ skyscraper sheaf
 ℂ_S : AbSheaf X,    sections U = ∏ P : S, (skyscraper at P over U).
 ```
 
-The existing single-point skyscraper construction is independent of
-`Place ℂ F` except for its current namespace and can be generalized or
-duplicated for arbitrary `X`.  On an isolating cover for `S`, the sequence
+The generic single-point and finite-product skyscraper sheaves are implemented in
+`AnalyticOD.lean` as `skyscraperSheaf` and `multiSkyscraperSheaf`.  On an
+isolating cover for `S`, the sequence
 
 ```text
 0 → O_X → O_X(D_S) → ⊕_{P ∈ S} ℂ_P → 0
 ```
 
-has the same local exactness proof as the one-point sequence.  The `epi_cover`
-argument is the reason isolation matters: each cover chart contains at most one
-point of `S`, so at most one factor of the product target is nonzero there;
-on the isolated chart for `P` the lift is the single-chart expression above,
-and on all other charts avoiding `S` the target is the zero group.  Without
-isolation, a chart containing several points of `S` would require a local
-multi-point principal-part construction (a Mittag-Leffler step), which Tier 1
-does not provide.
+has the same local exactness proof as the one-point sequence
+(`shortExactOnCover_of_isolating_multi`).  The `epi_cover` argument is the
+reason isolation matters: each cover chart contains at most one point of `S`,
+so at most one factor of the product target is nonzero there; on the isolated
+chart for `P` the lift is the single-chart expression above, and on all other
+charts avoiding `S` the target is the zero group.  Without isolation, a chart
+containing several points of `S` would require a local multi-point
+principal-part construction (a Mittag-Leffler step), which Tier 1 does not
+provide.
 
 For the analytic `O_X(D)` sheaf, the multi-point sequence works for any
 point-supported `D`; the only restriction in the applications below is that
@@ -373,21 +384,20 @@ The revised plan avoids both.  It uses **bounded Čech cohomology** as the
 finite-dimensional control object, and only a common-refinement upper bound
 between two chart-disk covers.  No abstract sheaf cohomology is needed.
 
-A precise point about the six-term sequence: `SixTerm.lean` and `AnalyticOD.lean`
-use the ordinary finite-cover `CechH1` of the analytic sheaf.  We do not prove
-that this ordinary `CechH1` equals bounded Čech cohomology.  Instead, bounded
-cohomology supplies a finite-dimensional subspace of the ordinary `CechH1`
-which contains the image of the principal-parts connecting map; that is all
-the dimension argument needs.  Specifically, let
+The original rank argument needed only a finite-dimensional subspace of ordinary
+`CechH1` containing the principal-parts connecting image.  Specifically, for
 
 ```text
 j_𝒰 : Ȟ¹_bdd(𝒰, O_X) → Ȟ¹(𝒰, O_X)
 ```
 
-be the natural map induced by the inclusion of bounded cocycles into all
-holomorphic cocycles (bounded coboundaries are ordinary coboundaries).  We only
-need an upper bound on `dim (range j_𝒰)`, not injectivity or surjectivity of
-`j_𝒰`.
+induced by inclusion of bounded cocycles into ordinary holomorphic cocycles, it
+is enough to bound `dim (range j_𝒰)`.  In the final development this is
+strengthened: `CechBound.jBdd_bijective` proves that `j_𝒰` is an isomorphism for
+the inner cover of every chart-disk cover (after the outer-to-inner restriction is
+proved to be compact by Montel and the unified refinement-extension lemma is
+proved).  The older subspace formulation is retained in §5.3 because it explains
+the original rank argument for Main theorem 1.
 
 ### 5.1 Bounded cohomology on a chart-disk cover
 
@@ -407,14 +417,14 @@ concentric) cover: `B⁰_bdd`, `B¹_bdd`, `Z¹_bdd`, and
 Ȟ¹_bdd(𝒰, O_X) := Z¹_bdd / δ⁰ B⁰_bdd.
 ```
 
-The abstract Banach-space/Montel/Schwartz machinery already built in
-`CechMontel.lean` (`BddHol`, `Coboundaries`, `finiteDimensional_supH1`,
-`finiteDimensional_h1_of_leray_compact`) can be reused.  The concrete remaining
-task is to instantiate the bounded complex from `ChartDiskCover` and prove its
-`leray` field using only single-disk/planar vanishing of `O_X` (the disk
-`U_i` is biholomorphic to a planar disk, so the induced cover on `U_i` is
-acyclic).  The Forster §12.4 comparison `CechH1 (holomorphicSheaf) 𝒰 ≃ₗ[ℂ]
-cob.supH1` is no longer needed and is dropped from the critical path.
+The abstract Banach-space/Montel/Schwartz machinery built in `CechMontel.lean`
+(`BddHol`, `Coboundaries`, `finiteDimensional_supH1`,
+`finiteDimensional_h1_of_leray_compact`) is reused.  The concrete bounded complex
+and its Leray input are instantiated in `CechBound.lean`; the analytic input used
+is single-disk/planar vanishing of `O_X` (`PlanarCousin`, `PlanarDbar*`), not a
+global Dolbeault solve.  The Forster §12.4 comparison
+`CechH1 (holomorphicSheaf) 𝒰 ≃ₗ[ℂ] cob.supH1` is not needed and is not part of
+the critical path.
 
 The proof of finite-dimensionality of `Ȟ¹_bdd(𝒰, O_X)` is the
 Forster §14.9 Čech/Montel argument:
@@ -431,18 +441,18 @@ Forster §14.9 Čech/Montel argument:
    `coker(Φ - Ψ) = Z¹_bdd(𝒱)/δ⁰ B⁰_bdd(𝒱)` finite-dimensional.
 
 Thus `Ȟ¹_bdd(𝒰, O_X)` is finite-dimensional for every chart-disk cover `𝒰`.
-The needed analytic ingredients are now only: bounded holomorphic Banach
-spaces, Montel compactness, single-disk planar vanishing of `H¹(O)`, and the
-Schwartz finite-cokernel lemma.  The bounded-model details (sup norms and the
-identification of the concrete quotient with the abstract `Coboundaries`
-quotient) still need to be checked in Lean, but there is no bounded-versus-
-unbounded comparison layer.  The current concrete API is in `CechBound.lean`
-(`H1Bdd`, `BddLeraySurj`, `rhoBddOuter_compact`, `refineH1Bdd`,
-`planar_cousin_on_innerDisk`).
+The needed analytic ingredients are bounded holomorphic Banach spaces, Montel
+compactness, single-disk planar vanishing of `H¹(O)`, and the Schwartz
+finite-cokernel lemma.  These are implemented in `BddHolo.lean`,
+`CechMontel.lean`, `CoverBound.lean`, and `CechBound.lean` (key declarations:
+`H1Bdd`, `BddLeraySurj`, `rhoBddOuter_compact`, `refineH1Bdd`,
+`bddLeraySurj_of_chartDiskCover`, `planar_cousin_on_innerDisk`).  There is no
+bounded-versus-unbounded comparison layer: `jBdd_bijective` is proved directly
+on the concrete bounded complex.
 
 ### 5.2 Unified bounded refinement-extension lemma
 
-Both remaining analytic obligations — `BddLeraySurj 𝒟` and surjectivity of
+The two analytic obligations — `BddLeraySurj 𝒟` and surjectivity of
 `refineH1Bdd` for an isolating refinement — are the same theorem.  State one
 **unified bounded refinement-extension lemma**:
 
@@ -535,6 +545,14 @@ No abstract sheaf cohomology `H¹(X, O_X)` and no Leray theorem for arbitrary
 finite intersections are needed.  The only analytic input is the planar
 single-disk splitting (`PlanarCousin`), not the Bott–Tu/Dolbeault global solve.
 
+**Implementation status.**  The unified lemma is
+`CoverBound.unified_bdd_refinement_extension` (with boundary argument
+`CoverBound.bounded_of_bounded_differences`), the three-level Leray application is
+`CechBound.bddLeraySurj_of_chartDiskCover`, refinement surjectivity is
+`CechBound.surjective_refineH1Bdd`, and the resulting dimension upper bound is
+`CechBound.finrank_H1Bdd_le_of_refinement`.  The bounded-to-ordinary comparison
+`jBdd` is a bijection (`CechBound.jBdd_bijective`).
+
 ### 5.3 From the bounded rank bound to meromorphic functions
 
 Let `S` have cardinality `g+1`, and use the multi-point short exact sequence
@@ -579,9 +597,10 @@ function on `X`.
 This argument never computes the full dimension of the ordinary `CechH1`, and
 never compares bounded and unbounded Čech cohomology: the bounded model merely
 furnishes the finite-dimensional subspace `K_S` containing the connecting
-image.  The same sequence with `D_S + Q` is intended to supply point
-separation along the same rank-bound pattern; the exact linear-algebra
-formulation for separation is to be written in `RiemannExistence.lean`.
+image.  In the final implementation point separation is proved by Main theorem 2
+(`exists_separating_meromorphic_function`), using the one-point sequence on a
+cover isolating the prescribed pole point, rather than by a separate
+`D_S + Q` rank argument.
 
 The `H⁰(X, O_X) ≅ ℂ` result (proved in `CechMontel.lean` by maximum modulus)
 is not needed for the above kernel-dimension count, but it is useful for the
@@ -601,11 +620,11 @@ no codomain restriction to `K_S` is needed once `jBdd` is known to be bijective.
 
 ### 5.4 Reusing the `Place ℂ F` algebraic theory
 
-**Design decision (design decision for the final bridge).**  Do not rebuild
-the algebraic function-field theory.  Once the meromorphic functions on `X`
-have been organized into the field `MeroField X` and the field structure is in
-place, instantiate `IsFunctionField ℂ (MeroField X)` directly on it and prove
-the comparison/homeomorphism
+**Design decision for the final bridge.**  Do not rebuild the algebraic
+function-field theory.  Once the meromorphic functions on `X` have been
+organized into the field `MeroField X` and the field structure is in place,
+instantiate `IsFunctionField ℂ (MeroField X)` directly on it and prove the
+comparison/homeomorphism
 
 ```text
 X ≃ₜ Place ℂ (MeroField X).
@@ -641,9 +660,12 @@ nonnegative order at `P`; it is proved injective, surjective and hence bijective
 `MeroFieldBridge.lean` (see §9): the analytic and place orders are identified, the
 evaluation dictionaries are proved, and `toPlaceHomeomorph` is the comparison
 homeomorphism `X ≃ₜ Place ℂ (MeroField X)`, with chart compatibility
-`toPlace_chart_analyticAt`.
+`toPlace_chart_analyticAt`.  The transport of divisors, sections, Riemann--Roch,
+and Weierstrass gaps across this comparison is implemented in `AnalyticRR.lean`
+(§10).  The only remaining gap in this part of the programme is the reverse
+genus inequality recorded in §10.3.
 
-## 6. What Tier 1/Tier 2 do and do not give
+## 6. Scope of Tier 1/Tier 2 and what later layers supply
 
 Tier 1 + Tier 2 are pure cover geometry:
 
@@ -652,118 +674,129 @@ Tier 1 + Tier 2 are pure cover geometry:
 * they make the `epi_cover` step of the analytic principal-part sequences
   immediate on isolated charts.
 
-They do **not** give:
+They do **not** by themselves give the analytic sheaf `O_X(D)`, the local
+analytic division lemma, the multi-point skyscraper sheaf, finite-dimensionality
+of `H¹`, `H⁰(O_X) = ℂ`, or the function-field/`Place ℂ F` comparison.  These
+were supplied by later layers, now all implemented:
 
-* the analytic sheaf `O_X(D)` and its `AbSheaf` axioms;
-* the local analytic division lemma used in exactness of the principal-part
-  sequence;
-* the multi-point skyscraper sheaf and the generalized inclusion/principal-part
-  maps;
-* finite-dimensionality of `H¹`;
-* cover independence under refinement;
-* `H⁰(O_X) = ℂ`, compact Riemann-surface maximum principle, or the final
-  function-field/`Place ℂ F` comparison.
+* `AnalyticOD.lean` supplies the analytic sheaf, local division/extension, and
+  skyscraper sequences;
+* `BddHolo.lean`, `CechMontel.lean`, `CoverBound.lean`, and `CechBound.lean`
+  supply bounded-Čech finiteness, Montel compactness, the unified lemma,
+  refinement surjectivity, and `jBdd_bijective`;
+* `RiemannExistence.lean` supplies the analytic existence and separation
+  theorems;
+* `MeroField.lean` / `MeroFieldBridge.lean` supply the function field and the
+  comparison `X ≃ₜ Place ℂ (MeroField X)`;
+* `AnalyticRR.lean` supplies the transport of divisors, sections, Riemann--Roch,
+  and Weierstrass gaps.
 
-In particular, the phrase "this immediately gives the analytic
-`ShortExactOnCover`" should be read as "this gives the cover geometry needed
-for the analytic short exact sequence"; the analytic sheaf, the exactness
-proofs, and the multi-point maps are the next layer.
+The remaining analytic input is the fixed-cover upper bound for the analytic
+genus in §10.3; it is not part of Tier 1/Tier 2.  The phrase "this immediately
+gives the analytic `ShortExactOnCover`" should still be read as "this gives the
+cover geometry needed for the analytic short exact sequence".
 
-## 7. Suggested module and work order
+## 7. Implemented module order
 
-A minimal sequence of modules, keeping each layer independent:
+The layers were built in the following order; all items are complete except where
+noted in §10.3.
 
-1. `ChartDiskCover.lean`
+1. `Sheaves.lean`, `SixTerm.lean`, `EulerCharacteristic.lean`, `LineBundles.lean`,
+   `Weierstrass.lean`
+   * concrete sheaf/Čech layer, six-term sequence, linear divisor sheaves and
+     Euler step, fixed-cover line bundles, algebraic Weierstrass gaps.
+2. `ChartDiskCover.lean`
    * Tier 1 structure and existence;
    * local shrinking lemma adapted from Kirov;
-   * Tier 2 `exists_isolating` and `exists_isolatingWithin`/refinement;
-   * no `KirovDolbeault`, no Dolbeault, no Leray claims.
-2. `AnalyticOD.lean` (name provisional)
-   * generic point-supported `Divisor X` for arbitrary `X`;
-   * analytic `O_X(D)` sheaf built from `holomorphicSheaf`/local chart
-     extension;
-   * generalized single-point and finite-product skyscraper sheaves;
-   * inclusion and principal-part maps, `ShortExactOnCover` for
-     `O_X(D) → O_X(D+P)` and for the multi-point sequence;
-   * the local analytic division lemma.
-3. `CechMontel.lean` (already has the abstract Schwartz/Montel/BddHol
-   results) plus the concrete bounded-complex instantiation:
-   * instantiate the bounded holomorphic Čech cochains/cocycles from a
-     `ChartDiskCover` (three concentric radii if useful);
-   * prove the concrete `leray` field by single-disk planar vanishing;
-   * prove finite-dimensionality of `Ȟ¹_bdd(𝒰, O_X)` for a fixed cover;
-   * do NOT prove `CechH1 ≃ cob.supH1` or abstract sheaf cohomology.
-4. `CechBound.lean` / `CoverBound.lean`
-   * refinement pullback on bounded cohomology;
-   * local single-disk vanishing ⇒ the upper bound
-     `finrank Ȟ¹_bdd(𝒰_S, O_X) ≤ g` for `exists_isolatingWithin`
-     refinements of a fixed `𝒰₀` (surjectivity/upper-bound direction only).
-5. `RiemannExistence.lean`
-   * target statements for nonconstant meromorphic functions, separation, and
-     the final function field/`Place ℂ F` bridge;
-   * assemble the short exact sequence with the fixed `g`;
-   * eventually discharge the finite-dimensionality and genus-identification
-     hypotheses left in `EulerCharacteristic.lean`/`Weierstrass.lean`.
+   * Tier 2 `exists_isolating` and `exists_isolatingWithin`/refinement.
+3. `AnalyticOD.lean`
+   * generic analytic divisor `AnalyticDivisor X`;
+   * analytic `O_X(D)` sheaf, order and local extension API;
+   * single-point and finite-product skyscraper sheaves;
+   * inclusion/principal-part maps and `ShortExactOnCover` for the analytic
+     divisor sequences;
+   * local analytic division/extension lemmas.
+4. `PlanarDbar*.lean`, `PlanarCousin.lean`, `BddHolo.lean`, `CechMontel.lean`
+   * planar `∂̄`/Cousin splitting, bounded holomorphic spaces, Montel
+     compactness, and the abstract Schwartz finite-cokernel theorem.
+5. `CoverBound.lean`, `CechBound.lean`
+   * unified bounded refinement-extension lemma;
+   * concrete bounded Čech complex on `innerFiniteCover`;
+   * `BddLeraySurj`, finite-dimensionality of `H1Bdd`, refinement
+     surjectivity and dimension bounds;
+   * `jBdd_bijective` identifying bounded and ordinary holomorphic Čech `H¹`.
+6. `RiemannExistence.lean`
+   * analytic nonconstant and separating meromorphic functions;
+   * `analyticGenus X := finrank H1Bdd (fixedChartDiskCover X)`;
+   * the `g + 1` point and one-point Euler/rank arguments.
+7. `MeroField.lean`, `MeroFieldBridge.lean`
+   * `MeroField X`, order/evaluation APIs, `IsFunctionField`, places;
+   * exact order dictionary, `ramificationIndex_eq_one`, comparison
+     homeomorphism and chart compatibility.
+8. `AnalyticRR.lean`
+   * divisor transport, section/Riemann–Roch-space equivalence;
+   * analytic Riemann–Roch and Weierstrass/hyperelliptic transport;
+   * conditional genus identification (`analyticGenus_eq_genus_of_finrank_le`).
 
-The present plan deliberately separates the analytic input (`Tier 3`) from the
-cover and sheaf layers.  Building `ChartDiskCover.lean` and the analytic
-`O_X(D)` sequence first does not require proving Tier 3, but the final
-axiom-free Riemann-existence theorem does require the uniform `H¹` bound and
-the cover-independence theorem.
+The earlier plan separated Tier 3 from the cover and sheaf layers; the bounded
+layer is now independent of full Dolbeault/Cartan B and is fully formalized in
+the terms used by `RiemannExistence.lean`.  The only remaining critical-path
+statement is the fixed-cover genus upper bound, tracked in §10.3 and
+`AnalyticGenusGap.md`.
 
 ## 8. Resolved design decisions and remaining details
 
 The five biggest design choices in the earlier draft are now settled as
 follows.
 
-1. **Outer vs. inner cover.**  Use the inner cover `V_i` as
-   `toFiniteCover : FiniteCover X`.  Since `V_i ⋐ U_i`, restriction of a
-   holomorphic function from an outer disk (or an outer intersection) to the
+1. **Outer vs. inner cover.**  The working cover for cohomology is the inner
+   cover `V_i`, exposed as `innerFiniteCover` (equivalently `innerDisk i`); the
+   outer cover is stored in `toFiniteCover`.  Since `V_i ⋐ U_i`, restriction of
+   a holomorphic function from an outer disk (or an outer intersection) to the
    corresponding inner disk (or intersection) is automatically bounded by
-   compactness of the closed inner disk in the outer one.  This is what makes
-   the Banach-space comparison in `CechMontel.lean` straightforward.  The
-   outer disks remain stored for analytic extension and for the local
-   shrinking arguments.
+   compactness of the closed inner disk in the outer one.  This makes the
+   Banach-space comparison in `CechMontel.lean` straightforward.  The outer
+   disks remain available for analytic extension and local shrinking arguments.
 2. **Local holomorphic extension and division.**  State both using Mathlib's
-   `AnalyticAt ℂ` on planar chart disks.  Use the existing planar lemmas
-   `AnalyticAt.div_sub_of_eq_zero` and the removable-singularity lemma (for
-   example `Complex.analyticAt_of_differentiable_on_punctured_nhds_of_bounded`)
-   to divide a holomorphic function on a disk by `z - c` when it vanishes at
-   `c`.  This is a few lines in chart coordinates and avoids a new
-   meromorphic-germ API.
-3. **Shortest route to cover independence.**  Avoid abstract sheaf
-   cohomology `H¹(X, O_X)`, full Leray for arbitrary intersections, and any
-   comparison between bounded and unbounded Čech cohomology.  Use bounded
-   Čech cohomology `Ȟ¹_bdd` directly: fix a base chart-disk cover `𝒰₀` with
-   `g := finrank ℂ Ȟ¹_bdd(𝒰₀, O_X) < ∞`; for an isolating refinement
-   `𝒰_S` (via `exists_isolatingWithin`) prove the single-disk local vanishing
-   on each disk of `𝒰₀`, which gives the refinement upper bound
+   `AnalyticAt ℂ` on planar chart disks and the removable-singularity/division
+   API.  In planar coordinates this is a few lines, avoids a new
+   meromorphic-germ API, and is implemented in `AnalyticOD.lean`.
+3. **Shortest route to cover independence.**  Avoid abstract sheaf cohomology
+   `H¹(X, O_X)`, full Leray for arbitrary intersections, and the heavy
+   Dolbeault/Cartan-B route.  Use bounded Čech cohomology `Ȟ¹_bdd` directly:
+   fix a base chart-disk cover `𝒰₀` with
+   `g := finrank ℂ Ȟ¹_bdd(𝒰₀, O_X) < ∞`; for an isolating refinement `𝒰_S`
+   (via `exists_isolatingWithin`) prove the unified bounded
+   refinement-extension lemma, giving the refinement upper bound
    `finrank ℂ Ȟ¹_bdd(𝒰_S, O_X) ≤ g` (surjectivity/upper-bound direction only;
-   no general injectivity of refinement pullbacks is asserted).  The ordinary
-   `CechH1` is used only as the ambient codomain of the six-term sequence; its
-   finite-dimensional subspace `K_S = range(Ȟ¹_bdd(𝒰_S) → Ȟ¹(𝒰_S))` contains
-   the connecting image because the isolated-chart connecting cocycles are
-   bounded, and `dim K_S ≤ g` suffices for the rank argument.
-4. **`H⁰(X, O_X) ≅ ℂ`.**  Prove it directly from Mathlib's maximum-modulus
+   no general injectivity of refinement pullbacks is asserted).  The final
+   development strengthens the comparison: `jBdd` is an isomorphism between
+   bounded and ordinary holomorphic Čech `H¹` on every chart-disk cover, and the
+   rank argument uses the ordinary six-term sequence directly.  The earlier
+   subspace `K_S = range(Ȟ¹_bdd(𝒰_S) → Ȟ¹(𝒰_S))` formulation is retained in
+   §5.3 as the original design.
+4. **`H⁰(X, O_X) ≅ ℂ`.**  Proved directly from Mathlib's maximum-modulus
    principle (`Complex.norm_eq_on_closedBall_of_isMaxOn`): on compact connected
    `X`, `|f|` attains a global maximum; in a chart disk the chart reading is
    locally constant by the maximum-modulus principle, and by `ConnectedSpace`
-   the set where `f` equals its value at a maximum point is clopen, hence
-   all of `X`.
+   the set where `f` equals its value at a maximum point is clopen, hence all
+   of `X`.  The proof is in `CechMontel.lean`.
 5. **Reusing `Place ℂ F`.**  Do not rebuild algebraic function-field theory.
    Build the field `MeroField X` from the constructed meromorphic functions,
    instantiate `IsFunctionField ℂ (MeroField X)`, and prove
    `X ≃ₜ Place ℂ (MeroField X)`.  This transports the existing `Place ℂ F`
-   Riemann–Roch and Jacobian results to `X`.
+   Riemann–Roch and Jacobian results to `X`.  This is implemented in
+   `MeroField.lean`, `MeroFieldBridge.lean`, and `AnalyticRR.lean`.
 
 Implementation details (resolved or remaining):
 
 * **Resolved.**  The formal definition of `analyticOrd` and the local
   holomorphic-extension predicate in `O_X(D)` are in `AnalyticOD.lean`; the
   planar division/removable-singularity lemmas are instantiated there.
-* **Resolved.**  The API by which `O_X(D)` and `ShortExactOnCover` use the
-  inner cover as `toFiniteCover` while the outer disks remain available for
-  extension is in `AnalyticOD.lean`.
+* **Resolved.**  `AnalyticOD.lean` works over an arbitrary supplied `FiniteCover`
+  (the working inner cover), while `ChartDiskCover.lean` exposes that cover as
+  `innerFiniteCover` and keeps the outer disks available for extension.  The
+  `RiemannExistence.lean` main arguments pass `𝒟.innerFiniteCover` explicitly.
 * **Resolved.**  The unified bounded refinement-extension lemma is
   `CoverBound.unified_bdd_refinement_extension`; the finite-cover boundary
   argument for boundedness of `u` is
@@ -801,6 +834,9 @@ Implementation details (resolved or remaining):
   index, and the analytic dimension lower bound for `O_X(kP)` together with the
   algebraic Riemann–Roch bound `ell(nP) ≤ n+1` force that index to be one at every
   point.
+
+The only remaining implementation detail is the fixed-cover analytic genus upper
+bound in §10.3, with the proposed route recorded in `AnalyticGenusGap.md`.
 
 ## 9. Implementation status of `RiemannExistence.lean`
 
@@ -881,7 +917,7 @@ The older API (`BddCochain0/1/2`, `Z1Bdd`, `H1Bdd`, `BddLeraySurj`,
   relatively compact open inclusion `closure V ⊆ U` inside a chart source (via the planar
   compact operator `BddHol.isCompactOperator_restrictOpenCLM_of_compact`).
 
-### Remaining work
+### Bridge work completed
 
 No analytic-topological gap remains in the §5.4 comparison.  The remaining work for
 this bridge was completed in `lean/Reserve/RiemannSurface/MeroFieldBridge.lean`:
@@ -905,3 +941,140 @@ this bridge was completed in `lean/Reserve/RiemannSurface/MeroFieldBridge.lean`:
 
 All main declarations in `MeroFieldBridge.lean` are axiom-clean; the only axioms used
 are the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`.
+
+### Overall remaining work
+
+The analytic existence theorems, the comparison bridge, and the transport in
+`AnalyticRR.lean` are complete.  The only known undischarged statement in this
+programme is the reverse genus inequality of §10.3.  The proposed route for it is
+documented separately in `AnalyticGenusGap.md`; until it is completed, the
+conditional genus-identification theorems remain conditional.
+
+## 10. Analytic--algebraic transport (`AnalyticRR.lean`)
+
+`lean/Reserve/RiemannSurface/AnalyticRR.lean` transports the analytic divisor
+sheaves `O_X(D)` to the algebraic Riemann--Roch spaces of `MeroField X`
+along the comparison equivalence
+`toPlaceEquiv : X ≃ AlgebraicCurve.Place ℂ (MeroField X)`.
+It contains no `sorry`, `admit`, new axiom, `opaque`, `unsafe`,
+`implemented_by`, or `native_decide`.
+
+### 10.1 Divisors and sections
+
+* `mapDivisor : AnalyticDivisor X → Divisor ℂ (MeroField X)` is
+  `Finsupp.mapDomain toPlaceEquiv`; it is additive, `ℤ`-linear for scalar
+  multiples, sends analytic point divisors to place point divisors, and
+  satisfies the coefficient dictionary `mapDivisor_placeAt`
+  (`mapDivisor D (placeAt P) = D P`).  Its degree is the analytic coefficient
+  sum `analyticDegree D`, proved in `mapDivisor_degree`.
+* The forward map `sectionClass` induces a complex-linear map
+  `sectionClassLinearMapMapDivisor D : ODSection D ⊤ →ₗ[ℂ] riemannRochSpace (mapDivisor D)`.
+  Membership is `sectionClass_mem_riemannRochSpace_mapDivisor`; injectivity is
+  `sectionClassLinearMapMapDivisor_injective` from `sectionClass_eq_zero_iff`.
+* Surjectivity is proved by constructing, for `f ∈ L(mapDivisor D)`, a
+  representative `m : MeroFun X` and the holomorphic function
+  `Q ↦ evalAtPoint Q f` on the punctured open set
+  (`evalAtPointHolo`).  Its local extension condition at every `P ∈ ⊤` follows
+  from the planar lemma `exists_analytic_extension_local` and the
+  representative comparison `evalAtPoint_mk_near`; the resulting section is
+  `sectionOfRiemannRochSpace`.  The class identity
+  `sectionClass_sectionOfRiemannRochSpace` gives surjectivity.
+* Consequently
+  `odSectionLinearEquivRiemannRochSpace :
+  ODSection D ⊤ ≃ₗ[ℂ] riemannRochSpace (mapDivisor D)`,
+  the finite-dimensionality instance `finiteDimensional_ODSection_top` for
+  every analytic divisor, and the dimension formula
+  `finrank_ODSection_eq_ell_mapDivisor :
+  finrank ℂ (ODSection D ⊤) = ell (mapDivisor D)`.
+  The same dimension is available on any finite cover as
+  `finrank_cechH0_eq_ell_mapDivisor`.
+
+### 10.2 Riemann--Roch and Weierstrass gaps
+
+* `analytic_riemannRoch` states the transported Riemann--Roch formula:
+  `finrank ODSection D ⊤ - ell (K - mapDivisor D) = analyticDegree D + 1 - genus`
+  for any nonzero canonical differential `K = canonicalDivisorOf eta`.
+  With the genus identification supplied as a hypothesis,
+  `analytic_riemannRoch_analyticGenus` replaces the algebraic genus by
+  `analyticGenus X`.
+* Analytic pole orders, the analytic Weierstrass semigroup, gap set,
+  Weierstrass-point predicate, and hyperelliptic predicate are defined using
+  `MeroField X` and `orderAt`, and compared with the algebraic notions:
+  `isAnalyticPoleOrder_iff`, `analyticWeierstrassGaps_eq`,
+  `isAnalyticWeierstrassPoint_iff`.
+* Unconditionally, `analyticWeierstrassGaps_card_eq_genus` proves that the
+  analytic gap set at every point has cardinality `AlgebraicCurve.genus ℂ (MeroField X)`.
+  The conditional version
+  `analyticWeierstrassGaps_card_eq_analyticGenus` (and
+  `analyticWeierstrassGaps_card_eq_analyticGenus_of_finrank_le`) identifies
+  this cardinality with `analyticGenus X` once the genus identification below
+  is supplied.
+* `isAnalyticHyperelliptic_iff_weierstrass` identifies the analytic
+  hyperelliptic predicate with `Weierstrass.IsHyperelliptic (MeroField X)`, and
+  `isAnalyticHyperelliptic_iff_exists_gap_two` gives the equivalent gap
+  characterization: genus at least two and a point whose gap set omits `2`.
+
+### 10.3 Genus identification: proved direction and exact remaining gap
+
+`algebraicGenus_le_analyticGenus` proves the inequality
+
+`AlgebraicCurve.genus ℂ (MeroField X) ≤ analyticGenus X`.
+
+The proof chooses an isolating refinement of the fixed chart-disk cover at a
+point `P`, applies the Euler step for `O_X(nP)` together with
+`finrank_cechH0_eq_ell_mapDivisor` and algebraic Riemann--Roch to telescope the
+difference `dim Ȟ¹(O_X(nP)) - ell (K - nP)`, evaluates at `n = 2g` where
+`ell (K - 2gP) = 0`, and applies the refinement upper bound for the fixed
+cover.
+
+The reverse inequality
+
+`analyticGenus X ≤ AlgebraicCurve.genus ℂ (MeroField X)`
+
+is **not proved** in the current development and is not assumed anywhere.  It
+is equivalent to the cover-independent upper bound
+
+`finrank ℂ (CechH1 (analyticODSheaf 0) (fixedChartDiskCover X).innerFiniteCover)
+  ≤ AlgebraicCurve.genus ℂ (MeroField X)`,
+
+equivalently to the cover-independence/vanishing input for the fixed
+chart-disk cover.  The existing `CechBound` API proves refinement surjectivity
+and the upper bound under refinement (`finrank_H1Bdd_le_of_refinement`), as
+well as finite-dimensionality and the bijection of bounded and ordinary
+holomorphic Čech `H¹`, but it does not prove injectivity of an arbitrary
+refinement pullback or acyclicity of the finite intersections of an arbitrary
+chart-disk cover (the analytic Cartan-B/Stein vanishing input is not present).
+The exact missing hypothesis is isolated in
+
+* `analyticGenus_eq_genus_of_finrank_le` (assuming the displayed fixed-cover
+  `CechH1` bound);
+* `analyticGenus_eq_genus_of_le` (assuming `analyticGenus X ≤ genus`);
+* the conditional `analytic_riemannRoch_analyticGenus` and
+  `analyticWeierstrassGaps_card_eq_analyticGenus` statements.
+
+`analyticGenus_eq_finrank_cechH1_ODZero` records the unconditional
+identification of `analyticGenus X` with the fixed-cover `CechH1` dimension,
+so the missing input is precisely the upper bound in the displayed form.
+The suggested route for closing it (principal-parts rank on an isolating cover,
+Forster 12.4 refinement injectivity/cover independence, and Runge/`∂̄`-with-pole
+principal-part surjectivity) is recorded in `AnalyticGenusGap.md`.
+
+### 10.4 Verification
+
+The module was checked with
+
+`cd lean && timeout 115 lake env lean Reserve/RiemannSurface/AnalyticRR.lean`
+
+and built with
+
+`cd lean && timeout 115 lake build Reserve.RiemannSurface.AnalyticRR`.
+
+`#print axioms` on the main new theorems (`odSectionLinearEquivRiemannRochSpace`,
+`finrank_ODSection_eq_ell_mapDivisor`, `finiteDimensional_ODSection_top`,
+`analytic_riemannRoch`, `algebraicGenus_le_analyticGenus`,
+`analyticGenus_eq_genus_of_finrank_le`, `analyticWeierstrassGaps_card_eq_genus`,
+`analyticWeierstrassGaps_card_eq_analyticGenus`,
+`isAnalyticHyperelliptic_iff_weierstrass`, and `analyticWeierstrassGaps_eq`)
+reports only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
+
+The proposed route for closing the remaining reverse genus inequality is documented in `AnalyticGenusGap.md`.
