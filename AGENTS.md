@@ -2,6 +2,10 @@
 
 We will be developing math notes and tools to comprehend the Lean proof of FLT.
 
+## Local search
+
+Use `rg`! Repos are large. `grep` and `find` will time out!
+
 ## Porting
 
 We are porting parts of FLT using the [playbook](lean/porting-playbook.md).

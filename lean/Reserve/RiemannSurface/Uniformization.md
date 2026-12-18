@@ -329,15 +329,91 @@ radius-absorbed two-sided form
 `|u p - log ‖e₀ p - e₀ p₀‖| ≤ -log r₀` on `chartDisk p₀ r₀ \ {p₀}`, which implies the
 requested one-sided bound and gives boundedness of `G + log ‖e₀ · - e₀ p₀‖`.
 
-Stage 2 is partial: `exists_holomorphic_re_eq_on_ball`, `exists_local_holomorphic_lift`,
-`local_holomorphic_lift_unique`, and the conditional
-`exists_near_pole_holomorphic_lift_of_extension` plus
-`localUniformizer`/`norm_localUniformizer` are proved.  The remaining gaps are: the
-unconditional removable extension of `G + log ‖e₀ · - e₀ p₀‖` across `p₀`; the global
-monodromy/coboundary gluing of `Φ` on `Ω \ {p₀}` (the planned continuation uses the global
-holomorphic 1-form `2∂G` and the locally constant `ℂ^×`-cocycle on `Ω`, which is a
-coboundary on simply connected `Ω`); and the Stage 3 boundary-decay, properness and
-degree-one/biholomorphism argument.  No unsupported axioms were added.
+**Status after the second implementation pass (`GreenFunction.lean`).**
+
+`GreenFunction.lean` still compiles (single-file check) with no `sorry`/`admit`.
+
+Stage 2 near-pole obligations are now unconditional.  The key removable-singularity
+argument is encapsulated in the general planar theorem
+`exists_holomorphic_on_ball_of_bounded_harmonic_punctured` (bounded harmonic on a
+punctured disk extends as the real part of a holomorphic function on the half-radius
+disk).  Applying it to `G + log ‖e₀ · - e₀ p₀‖` gives:
+
+* `harmonicOnNhd_greenFunction_poleChart` and
+  `harmonicOnNhd_greenFunction_add_poleHarm` (harmonicity in the pole chart);
+* `abs_greenFunction_add_poleHarm_le` (the two-sided boundedness bound);
+* `exists_near_pole_holomorphic_lift`, `exists_near_pole_harmonic_extension` and
+  `exists_near_pole_localUniformizer`, the last with the modulus identity
+  `‖localUniformizer c₀ h₀ w‖ = exp(-G(e₀⁻¹ w))` on the punctured half-radius chart
+  ball.  The older conditional `exists_near_pole_holomorphic_lift_of_extension` is kept
+  for backward compatibility.
+
+The global cocycle-gluing step is stated conditionally as
+`exists_global_uniformizer_of_global_lift`: assuming a global holomorphic lift `f` of
+`G` on `Ω \ {p₀}` (with `Re f = G`), `exp(-f)` extends across `p₀` by removable
+singularity to a global holomorphic `Φ` with `Φ(p₀)=0` and `‖Φ‖ = exp(-G)` on
+`Ω \ {p₀}`.  The unresolved point is the cocycle trivialization itself: producing `f`
+from the local lifts on simply connected `Ω` via the locally constant `ℂ^×`/additive
+monodromy cocycle (equivalently glueing `localUniformizer` and `exp(-f_i)` directly on
+`Ω`).
+
+Stage 3 ingredients landed: `greenFunction_le_neg_of_mem`,
+`tendsto_greenFunction_zero_of_barrier` (barrier decay `G → 0` at a frontier point from
+`c * b ∈ GreenFamily`), `uniformizer_maps_ball` (a uniformizer with `G > 0` maps into the
+unit disk), `tendsto_norm_uniformizer_one_of_barrier` (`‖Φ‖ → 1` at the frontier), and the
+conditional topological conclusion `exists_uniformizer_homeomorph` (a proper, surjective
+and injective uniformizer yields a homeomorphism onto the unit disk).  Still missing for
+Stage 3: the unconditional cocycle gluing; deriving properness from the boundary modulus
+and relative compactness of `Ω`; the open-mapping/surjectivity step; and the degree-one
+argument giving injectivity (simple zero at `p₀`, discrete branch locus, constant fiber
+cardinality) together with holomorphy of the inverse.  No unsupported axioms were added.
+
+**Status after the third implementation pass (`GreenFunction.lean`).**
+
+`GreenFunction.lean` still compiles (single-file check) with no `sorry`/`admit`.
+
+Three of the four remaining Stage 3 gaps are now closed without sheaf/étale-space
+infrastructure:
+
+* **Global uniformizer (Gap 1).**  `GreenUniformizerAtlas` packages a cover of `Ω` by
+  canonical chart disks with holomorphic local uniformizers, normalized at the pole.
+  `exists_greenUniformizerAtlas` constructs this atlas from the near-pole uniformizer and
+  `exists_local_holomorphic_lift`.  `GreenUniformizerAtlas.exists_globalPhi` builds the
+  explicit discrete `S¹`-bundle of the atlas via `FiberBundleCore` (transition factors
+  `ratioSpin` are locally constant by the local uniqueness lemma
+  `green_ratio_eq_const`), obtains a covering map with
+  `FiberBundle.isCoveringMap`, and lifts the identity of `Ω` using
+  `IsCoveringMap.existsUnique_continuousMap_lifts` under `[SimplyConnectedSpace Ω]`.
+  The resulting global holomorphic `Φ` satisfies `GreenSolutionOn` (hence
+  `|Φ p| = exp(-G p)` off the pole, `Φ p₀ = 0`) and agrees with the near-pole
+  `localUniformizer`.  `exists_global_uniformizer` is the unconditional packaged form,
+  including the chart derivative formula
+  `deriv (Φ ∘ e₀⁻¹) c₀ = exp(-h₀ c₀) ≠ 0`.  Supporting lemmas include
+  `green_mdifferentiableOn_comp_chart`, `greenSolutionOn_exp_neg_chartLift`,
+  `greenSolutionOn_nearPole`, and `localUniformizer_hasDerivAt`.
+
+* **Properness (Gap 2).**  `isProperMap_uniformizer_of_boundary` proves that a holomorphic
+  `Φ` on a relatively compact `Ω` (`IsCompact (closure Ω)`), mapping into the unit disk
+  and with `‖Φ p‖ → 1` at every frontier point, is proper onto the unit disk.  The proof
+  extracts a finite frontier subcover of boundary neighborhoods and uses compactness of
+  `closure Ω \ V`; it uses `isProperMap_iff_isCompact_preimage`.
+
+* **Open mapping and surjectivity (Gap 3).**  The identity theorem for holomorphic
+  functions on preconnected domains is `holo_eqOn_of_preconnected_of_nonempty_open_eq`.
+  Together with `green_ratio_eq_const` and the nonconstancy lemma
+  `GreenSolutionOn.not_constant`, it gives `uniformizer_isOpenMap` via the local
+  open-mapping theorem in charts; `uniformizer_surjective` then combines openness,
+  properness and connectedness of the unit disk to obtain surjectivity onto the unit
+  disk.
+
+**Still missing (Gap 4).**  The degree-one/injectivity step remains: producing an open
+neighborhood of `p₀` on which `Φ` is a biholomorphism onto a disk, showing the critical
+set is closed/discrete (and finite from properness and boundary behaviour), passing to a
+covering over the regular values, and deducing injectivity, the topological homeomorphism
+onto the unit disk, and holomorphy of the inverse.  The derivative of `Φ` in the pole
+chart at `p₀` is already known to be nonzero, so the local inverse-function theorem at
+`p₀` is available; the finite-branch-set/fiber-cardinality argument is not yet formalized.
+No unsupported axioms were added.
 
 ### 1.6 Uniformization.lean
 
