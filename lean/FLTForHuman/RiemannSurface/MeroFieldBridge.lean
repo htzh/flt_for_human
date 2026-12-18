@@ -22,7 +22,7 @@ Everything here is axiom-clean: no `sorry`, `admit`, new axiom, `opaque`, `unsaf
 `implemented_by`, or `native_decide`.
 -/
 
-import Reserve.RiemannSurface.MeroField
+import FLTForHuman.RiemannSurface.MeroField
 import FLTForHuman.AlgebraicCurve.Genus.Index
 
 set_option autoImplicit false

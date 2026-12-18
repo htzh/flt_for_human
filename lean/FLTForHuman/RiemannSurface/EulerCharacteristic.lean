@@ -24,7 +24,7 @@ the only explicit hypotheses in the divisor Euler step are the finite-dimensiona
 the two cover-dependent `H¹` groups.
 -/
 
-import Reserve.RiemannSurface.SixTerm
+import FLTForHuman.RiemannSurface.SixTerm
 import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
 import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
 import FLTForHuman.AlgebraicCurve.Genus.Index

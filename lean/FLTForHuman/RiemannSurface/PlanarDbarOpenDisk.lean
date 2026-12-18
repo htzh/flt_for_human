@@ -25,7 +25,7 @@
   subdisks), `TendstoLocallyUniformlyOn.differentiableOn` (locally-uniform limit of holomorphic is
   holomorphic), `ContDiffBump`.
 -/
-import Reserve.RiemannSurface.PlanarDbarDiskCohomology
+import FLTForHuman.RiemannSurface.PlanarDbarDiskCohomology
 import Mathlib.Analysis.Analytic.Basic
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Complex.CauchyIntegral

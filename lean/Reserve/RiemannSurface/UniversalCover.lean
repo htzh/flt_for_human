@@ -20,7 +20,7 @@ The file is organized in four layers:
 4. simple connectivity and the bridge to `Covering.lean`.
 -/
 
-import Reserve.RiemannSurface.Covering
+import FLTForHuman.RiemannSurface.Covering
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas

@@ -29,8 +29,8 @@ model — is kept in the explicit `LerayCechModel` interface below.  It is not h
 an axiom: `finiteDimensional_cechH1_of_lerayModel` takes such a model as a hypothesis.
 -/
 
-import Reserve.RiemannSurface.AnalyticOD
-import Reserve.RiemannSurface.EulerCharacteristic
+import FLTForHuman.RiemannSurface.AnalyticOD
+import FLTForHuman.RiemannSurface.EulerCharacteristic
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative

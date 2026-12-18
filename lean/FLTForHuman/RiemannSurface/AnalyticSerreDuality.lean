@@ -5,10 +5,10 @@ This module implements Layer 4 of `SerreDuality.md`: assembly of the injection
 `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` and the resulting analytic genus upper bound.
 -/
 
-import Reserve.RiemannSurface.HoloOneForm
-import Reserve.RiemannSurface.CechDolbeaultLocal
-import Reserve.RiemannSurface.AnalyticRR
-import Reserve.RiemannSurface.AnalyticGenusSupport
+import FLTForHuman.RiemannSurface.HoloOneForm
+import FLTForHuman.RiemannSurface.CechDolbeaultLocal
+import FLTForHuman.RiemannSurface.AnalyticRR
+import FLTForHuman.RiemannSurface.AnalyticGenusSupport
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.RingTheory.Complex
 

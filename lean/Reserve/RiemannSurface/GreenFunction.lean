@@ -17,6 +17,7 @@ The remaining degree-one/injectivity gap is documented in `Uniformization.md`.
 
 import Reserve.RiemannSurface.GreenPotential
 import Reserve.RiemannSurface.LocallyConstantCech
+import Reserve.RiemannSurface.DegreeOneHolo
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Complex.OpenMapping
 import Mathlib.Geometry.Manifold.Complex
@@ -81,7 +82,7 @@ theorem exists_local_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Space 
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) {p : X} (hp : p ∈ Ω \ {p₀}) :
     ∃ R > 0,
       Metric.closedBall (extChartAt 𝓘(ℂ) p p) R ⊆ (extChartAt 𝓘(ℂ) p).target ∧
-      chartDisk p R ⊆ Ω \ {p₀} ∧
+      perronChartDisk p R ⊆ Ω \ {p₀} ∧
       ∃ F : ℂ → ℂ, DifferentiableOn ℂ F (Metric.ball (extChartAt 𝓘(ℂ) p p) R) ∧
         ∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) p p) R,
           (F w).re = greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p).symm w) := by
@@ -92,7 +93,7 @@ theorem exists_local_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Space 
   refine ⟨R₀ / 2, hR, ?_, ?_, ?_⟩
   · exact (Metric.closedBall_subset_closedBall (half_le_self hR₀.le)).trans
       hclosedR₀
-  · exact (chartDisk_mono (half_le_self hR₀.le)).trans hsubR₀
+  · exact (perronChartDisk_mono (half_le_self hR₀.le)).trans hsubR₀
   · obtain ⟨F, hFdiff, hFre⟩ := exists_holomorphic_re_eq_on_ball (c := e p)
       (R := R₀ / 2) (R' := R₀) hR (half_lt_self hR₀) (h := fun w => greenFunction Ω p₀ r₀ (e.symm w)) hharm₀
     exact ⟨F, hFdiff, hFre⟩
@@ -190,7 +191,7 @@ lemma harmonicOnNhd_greenFunction_poleChart {X : Type*} [TopologicalSpace X] [T2
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     InnerProductSpace.HarmonicOnNhd
       (fun w => greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p₀).symm w))
@@ -208,7 +209,7 @@ lemma harmonicOnNhd_greenFunction_poleChart {X : Type*} [TopologicalSpace X] [T2
     calc w = e₀ p := (e₀.right_inv hwt).symm
       _ = e₀ p₀ := by rw [hpeq]
       _ = c₀ := rfl
-  have hpB : p ∈ chartDisk p₀ r₀ := by
+  have hpB : p ∈ perronChartDisk p₀ r₀ := by
     have hsrc : p ∈ e₀.source := e₀.map_target hwt
     refine ⟨hsrc, ?_⟩
     rw [Set.mem_preimage]
@@ -266,7 +267,7 @@ lemma harmonicOnNhd_greenFunction_add_poleHarm {X : Type*} [TopologicalSpace X] 
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     InnerProductSpace.HarmonicOnNhd
       (fun w => greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p₀).symm w) +
@@ -980,7 +981,7 @@ theorem exists_near_pole_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Sp
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     ∃ h₀ : ℂ → ℂ,
       DifferentiableOn ℂ h₀ (Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2)) ∧
@@ -1000,7 +1001,7 @@ theorem exists_near_pole_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Sp
     have hwt : w ∈ e₀.target :=
       hclosed₀ (Metric.ball_subset_closedBall hwball)
     set p : X := e₀.symm w with hpdef
-    have hpB : p ∈ chartDisk p₀ r₀ := by
+    have hpB : p ∈ perronChartDisk p₀ r₀ := by
       refine ⟨e₀.map_target hwt, ?_⟩
       rw [Set.mem_preimage]
       change e₀ (e₀.symm w) ∈ Metric.ball c₀ r₀
@@ -1032,7 +1033,7 @@ theorem exists_near_pole_harmonic_extension {X : Type*} [TopologicalSpace X] [T2
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     ∃ H : ℂ → ℝ,
       InnerProductSpace.HarmonicOnNhd H
@@ -1054,7 +1055,7 @@ theorem exists_near_pole_localUniformizer {X : Type*} [TopologicalSpace X] [T2Sp
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     ∃ h₀ : ℂ → ℂ,
       DifferentiableOn ℂ h₀ (Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2)) ∧
@@ -1103,7 +1104,7 @@ lemma abs_greenFunction_add_poleHarm_le {X : Type*} [TopologicalSpace X] [T2Spac
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X}
     {p₀ : X} {r₀ : ℝ} (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     ∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) r₀ \
         {extChartAt 𝓘(ℂ) p₀ p₀},
@@ -1116,7 +1117,7 @@ lemma abs_greenFunction_add_poleHarm_le {X : Type*} [TopologicalSpace X] [T2Spac
   have hwt : w ∈ e₀.target :=
     hclosed₀ (Metric.ball_subset_closedBall hwball)
   set p : X := e₀.symm w with hpdef
-  have hpB : p ∈ chartDisk p₀ r₀ := by
+  have hpB : p ∈ perronChartDisk p₀ r₀ := by
     refine ⟨e₀.map_target hwt, ?_⟩
     rw [Set.mem_preimage]
     change e₀ (e₀.symm w) ∈ Metric.ball c₀ r₀
@@ -1147,7 +1148,7 @@ theorem exists_global_uniformizer_of_global_lift {X : Type*} [TopologicalSpace X
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty)
     (f : X → ℂ)
     (hf_holo : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) f (Ω \ {p₀}))
@@ -1198,7 +1199,7 @@ theorem exists_global_uniformizer_of_global_lift {X : Type*} [TopologicalSpace X
     have hzt : z ∈ e₀.target :=
       hclosed₀ (Metric.ball_subset_closedBall hzball)
     set p : X := e₀.symm z with hpdef
-    have hpB : p ∈ chartDisk p₀ r₀ := by
+    have hpB : p ∈ perronChartDisk p₀ r₀ := by
       refine ⟨e₀.map_target hzt, ?_⟩
       rw [Set.mem_preimage]
       change e₀ (e₀.symm z) ∈ Metric.ball c₀ r₀
@@ -1241,7 +1242,7 @@ theorem exists_global_uniformizer_of_global_lift {X : Type*} [TopologicalSpace X
           simp only [Ψ, if_neg hwne', Complex.norm_exp]
           rw [show (-f (e₀.symm w)).re = -(f (e₀.symm w)).re by simp]
           have hwt : w ∈ e₀.target := hclosed₀ (Metric.ball_subset_closedBall hwball)
-          have hpB : e₀.symm w ∈ chartDisk p₀ r₀ := by
+          have hpB : e₀.symm w ∈ perronChartDisk p₀ r₀ := by
             refine ⟨e₀.map_target hwt, ?_⟩
             rw [Set.mem_preimage]
             change e₀ (e₀.symm w) ∈ Metric.ball c₀ r₀
@@ -1475,9 +1476,9 @@ coordinate ball. -/
 lemma green_mdifferentiableOn_comp_chart {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     [IsManifold 𝓘(ℂ) ω X] {x : X} {R : ℝ} {Ψ : ℂ → ℂ}
     (hΨ : DifferentiableOn ℂ Ψ (Metric.ball (extChartAt 𝓘(ℂ) x x) R)) :
-    MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (fun p => Ψ (extChartAt 𝓘(ℂ) x p)) (chartDisk x R) := by
-  rw [mdifferentiableOn_iff_of_subset_source' (y := (0 : ℂ)) (chartDisk_subset_source x R)]
-  · have hball : (extChartAt 𝓘(ℂ) x '' chartDisk x R) ⊆
+    MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (fun p => Ψ (extChartAt 𝓘(ℂ) x p)) (perronChartDisk x R) := by
+  rw [mdifferentiableOn_iff_of_subset_source' (y := (0 : ℂ)) (perronChartDisk_subset_source x R)]
+  · have hball : (extChartAt 𝓘(ℂ) x '' perronChartDisk x R) ⊆
         Metric.ball (extChartAt 𝓘(ℂ) x x) R := by
       rintro w ⟨p, hp, rfl⟩
       exact hp.2
@@ -1551,12 +1552,12 @@ ball. -/
 lemma greenSolutionOn_exp_neg_chartLift {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} {p₀ x : X} {G : X → ℝ} {R : ℝ}
     {F : ℂ → ℂ}
-    (hsub : chartDisk x R ⊆ Ω) (hp0not : p₀ ∉ chartDisk x R)
+    (hsub : perronChartDisk x R ⊆ Ω) (hp0not : p₀ ∉ perronChartDisk x R)
     (hF : DifferentiableOn ℂ F (Metric.ball (extChartAt 𝓘(ℂ) x x) R))
     (hRe : ∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) x x) R,
       (F w).re = G ((extChartAt 𝓘(ℂ) x).symm w)) :
     GreenSolutionOn Ω p₀ G (fun p => Complex.exp (-F (extChartAt 𝓘(ℂ) x p)))
-      (chartDisk x R) where
+      (perronChartDisk x R) where
   subset := hsub
   holo := by
     refine green_mdifferentiableOn_comp_chart (x := x) (R := R)
@@ -1586,7 +1587,7 @@ lemma greenSolutionOn_nearPole {X : Type*} [TopologicalSpace X] [T2Space X]
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty)
     {h₀ : ℂ → ℂ}
     (hdiff : DifferentiableOn ℂ h₀ (Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2)))
@@ -1596,8 +1597,8 @@ lemma greenSolutionOn_nearPole {X : Type*} [TopologicalSpace X] [T2Space X]
         Real.log ‖w - extChartAt 𝓘(ℂ) p₀ p₀‖) :
     GreenSolutionOn Ω p₀ (greenFunction Ω p₀ r₀)
       (fun p => localUniformizer (extChartAt 𝓘(ℂ) p₀ p₀) h₀ (extChartAt 𝓘(ℂ) p₀ p))
-      (chartDisk p₀ (r₀ / 2)) where
-  subset := (chartDisk_mono (by linarith : r₀ / 2 ≤ r₀)).trans hB₀
+      (perronChartDisk p₀ (r₀ / 2)) where
+  subset := (perronChartDisk_mono (by linarith : r₀ / 2 ≤ r₀)).trans hB₀
   holo := by
     refine green_mdifferentiableOn_comp_chart (x := p₀) (R := r₀ / 2) ?_
     show DifferentiableOn ℂ
@@ -1658,10 +1659,10 @@ structure GreenUniformizerAtlas {X : Type*} [TopologicalSpace X] [ChartedSpace �
   Rpos : ∀ i, 0 < R i
   closedBall : ∀ i, Metric.closedBall (extChartAt 𝓘(ℂ) i.1 i.1) (R i) ⊆
     (extChartAt 𝓘(ℂ) i.1).target
-  disk_subset : ∀ i, chartDisk i.1 (R i) ⊆ Ω
-  no_pole : ∀ i, i ≠ ⟨p₀, hp₀⟩ → p₀ ∉ chartDisk i.1 (R i)
+  disk_subset : ∀ i, perronChartDisk i.1 (R i) ⊆ Ω
+  no_pole : ∀ i, i ≠ ⟨p₀, hp₀⟩ → p₀ ∉ perronChartDisk i.1 (R i)
   phi : Ω → X → ℂ
-  sol : ∀ i, GreenSolutionOn Ω p₀ G (phi i) (chartDisk i.1 (R i))
+  sol : ∀ i, GreenSolutionOn Ω p₀ G (phi i) (perronChartDisk i.1 (R i))
   p0_phi : ∀ p, phi ⟨p₀, hp₀⟩ p =
     localUniformizer (extChartAt 𝓘(ℂ) p₀ p₀) h0 (extChartAt 𝓘(ℂ) p₀ p)
   R_p0 : R ⟨p₀, hp₀⟩ = r₀ / 2
@@ -1673,15 +1674,15 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(
 
 /-- The chart-disk cover in `Ω`. -/
 def diskSet (A : GreenUniformizerAtlas Ω p₀ hp₀ G r₀) (i : Ω) : Set X :=
-  chartDisk i.1 (A.R i)
+  perronChartDisk i.1 (A.R i)
 
 lemma mem_diskSet_center (A : GreenUniformizerAtlas Ω p₀ hp₀ G r₀) (i : Ω) :
     i.1 ∈ A.diskSet i :=
-  center_mem_chartDisk (A.Rpos i)
+  center_mem_perronChartDisk (A.Rpos i)
 
 lemma diskSet_open (A : GreenUniformizerAtlas Ω p₀ hp₀ G r₀) (i : Ω) :
     IsOpen (A.diskSet i) :=
-  isOpen_chartDisk i.1 (A.R i)
+  isOpen_perronChartDisk i.1 (A.R i)
 
 lemma diskSet_preconnected (A : GreenUniformizerAtlas Ω p₀ hp₀ G r₀) (i : Ω) :
     IsPreconnected (A.diskSet i) :=
@@ -1777,11 +1778,11 @@ lemma ratioSpin_eventually_const [T2Space X] (A : GreenUniformizerAtlas Ω p₀ 
       ((A.diskSet_open i).inter (A.diskSet_open j)).inter isOpen_compl_singleton
     have hpV : p.1 ∈ V := ⟨⟨hp.1, hp.2⟩, hp0⟩
     obtain ⟨ρ, hρpos, hclosedρ, hρsub⟩ :=
-      exists_radius_disk_subset p.1 V hVopen hpV
-    let W : Set X := chartDisk p.1 ρ
+      exists_perronRadius_disk_subset p.1 V hVopen hpV
+    let W : Set X := perronChartDisk p.1 ρ
     let U : Set Ω := {q : Ω | q.1 ∈ W}
-    have hUopen : IsOpen U := (isOpen_chartDisk p.1 ρ).preimage continuous_subtype_val
-    have hpU : p ∈ U := center_mem_chartDisk hρpos
+    have hUopen : IsOpen U := (isOpen_perronChartDisk p.1 ρ).preimage continuous_subtype_val
+    have hpU : p ∈ U := center_mem_perronChartDisk hρpos
     have hWsub : W ⊆ A.diskSet i ∩ A.diskSet j :=
       hρsub.trans (fun x hx => ⟨hx.1.1, hx.1.2⟩)
     have hWp0 : p₀ ∉ W := fun h => (hρsub h).2 rfl
@@ -1790,14 +1791,14 @@ lemma ratioSpin_eventually_const [T2Space X] (A : GreenUniformizerAtlas Ω p₀ 
     have hWsol_j : GreenSolutionOn Ω p₀ G (A.phi j) W :=
       (A.sol j).mono (fun x hx => (hWsub hx).2)
     obtain ⟨u, hu_norm, hu_eq⟩ :=
-      green_ratio_eq_const (isOpen_chartDisk p.1 ρ)
+      green_ratio_eq_const (isOpen_perronChartDisk p.1 ρ)
         (isPreconnected_chartDisk hρpos hclosedρ) hWp0
-        hWsol_i hWsol_j (z := p.1) (center_mem_chartDisk hρpos)
+        hWsol_i hWsol_j (z := p.1) (center_mem_perronChartDisk hρpos)
     have hratio_at : ∀ q ∈ U, A.ratioSpin i j q = A.ratioSpin i j p := by
       intro q hq
       have hqW : q.1 ∈ W := hq
       have hqmem : q.1 ∈ A.diskSet i ∧ q.1 ∈ A.diskSet j := hWsub hqW
-      have hqpmem : p.1 ∈ A.diskSet i ∧ p.1 ∈ A.diskSet j := hWsub (center_mem_chartDisk hρpos)
+      have hqpmem : p.1 ∈ A.diskSet i ∧ p.1 ∈ A.diskSet j := hWsub (center_mem_perronChartDisk hρpos)
       have hqne : q.1 ≠ p₀ := fun h => hWp0 (h ▸ hqW)
       have hqj : A.phi j q.1 ≠ 0 := by
         have hnorm := (A.sol j).norm q.1 hqmem.2 hqne
@@ -1814,7 +1815,7 @@ lemma ratioSpin_eventually_const [T2Space X] (A : GreenUniformizerAtlas Ω p₀ 
       apply Subtype.ext
       rw [A.ratioSpin_apply_of_ne_p0 i j hqne hqmem,
         A.ratioSpin_apply_of_ne_p0 i j hp0 hqpmem]
-      rw [hu_eq q.1 hqW, hu_eq p.1 (center_mem_chartDisk hρpos)]
+      rw [hu_eq q.1 hqW, hu_eq p.1 (center_mem_perronChartDisk hρpos)]
       field_simp [hqj, hpj]
     refine ⟨U, hUopen, hpU, ?_, hratio_at⟩
     intro q hq
@@ -1913,7 +1914,7 @@ lemma exists_greenUniformizerAtlas {X : Type*} [TopologicalSpace X] [T2Space X]
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) (hp₀ : p₀ ∈ Ω) :
     Nonempty (GreenUniformizerAtlas Ω p₀ hp₀ (greenFunction Ω p₀ r₀) r₀) := by
   classical
@@ -1924,8 +1925,8 @@ lemma exists_greenUniformizerAtlas {X : Type*} [TopologicalSpace X] [T2Space X]
       ∃ P : ℝ × (ℂ → ℂ),
         0 < P.1 ∧
         Metric.closedBall (extChartAt 𝓘(ℂ) i.1 i.1) P.1 ⊆ (extChartAt 𝓘(ℂ) i.1).target ∧
-        chartDisk i.1 P.1 ⊆ Ω ∧
-        p₀ ∉ chartDisk i.1 P.1 ∧
+        perronChartDisk i.1 P.1 ⊆ Ω ∧
+        p₀ ∉ perronChartDisk i.1 P.1 ∧
         DifferentiableOn ℂ P.2 (Metric.ball (extChartAt 𝓘(ℂ) i.1 i.1) P.1) ∧
         (∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) i.1 i.1) P.1,
           (P.2 w).re = greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) i.1).symm w)) := by
@@ -1960,7 +1961,7 @@ lemma exists_greenUniformizerAtlas {X : Type*} [TopologicalSpace X] [T2Space X]
     dsimp only [R]
     split_ifs with h
     · rw [h]
-      exact (chartDisk_mono (by linarith : r₀ / 2 ≤ r₀)).trans hB₀
+      exact (perronChartDisk_mono (by linarith : r₀ / 2 ≤ r₀)).trans hB₀
     · exact (Classical.choose_spec (hEx i h)).2.2.1
   · intro i hi hmem
     dsimp only [R] at hmem
@@ -2210,7 +2211,7 @@ theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) [SimplyConnectedSpace Ω] :
     ∃ Φ : X → ℂ,
       GreenSolutionOn Ω p₀ (greenFunction Ω p₀ r₀) Φ Ω ∧
@@ -2220,12 +2221,12 @@ theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
           w ≠ extChartAt 𝓘(ℂ) p₀ p₀ →
           (h₀ w).re = greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p₀).symm w) +
             Real.log ‖w - extChartAt 𝓘(ℂ) p₀ p₀‖) ∧
-        (∀ p ∈ chartDisk p₀ (r₀ / 2),
+        (∀ p ∈ perronChartDisk p₀ (r₀ / 2),
           Φ p = localUniformizer (extChartAt 𝓘(ℂ) p₀ p₀) h₀ (extChartAt 𝓘(ℂ) p₀ p)) ∧
         deriv (fun w => Φ ((extChartAt 𝓘(ℂ) p₀).symm w))
           (extChartAt 𝓘(ℂ) p₀ p₀) = Complex.exp (-h₀ (extChartAt 𝓘(ℂ) p₀ p₀))) := by
   classical
-  have hp₀ : p₀ ∈ Ω := hB₀ (center_mem_chartDisk hr₀)
+  have hp₀ : p₀ ∈ Ω := hB₀ (center_mem_perronChartDisk hr₀)
   obtain ⟨A⟩ := exists_greenUniformizerAtlas (Ω := Ω) hΩ hr₀ hclosed₀ hB₀ hne hp₀
   obtain ⟨Φ, hsol, _hloc, hnear⟩ := A.exists_globalPhi hΩ
   refine ⟨Φ, hsol, A.h0, A.h0_diff, A.h0_re, ?_, ?_⟩
@@ -2243,7 +2244,7 @@ theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
       filter_upwards [Metric.ball_mem_nhds c0 hRpos] with w hw
       have hwball : w ∈ Metric.ball c0 (A.R ⟨p₀, hp₀⟩) := hw
       have hmem : e0.symm w ∈ A.diskSet ⟨p₀, hp₀⟩ :=
-        extChartAt_symm_mem_chartDisk hclosed hwball
+        extChartAt_symm_mem_perronChartDisk hclosed hwball
       have h1 := hnear (e0.symm w) hmem
       rw [h1]
       have hleft : e0 (e0.symm w) = w :=
@@ -2382,14 +2383,14 @@ lemma extChartAt_eq_chartAt_toPartialEquiv {X : Type*} [TopologicalSpace X] [Cha
 lemma image_extChartAt_chartDisk_eq {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {x : X} {R : ℝ}
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) x x) R ⊆ (extChartAt 𝓘(ℂ) x).target) :
-    extChartAt 𝓘(ℂ) x '' chartDisk x R = Metric.ball (extChartAt 𝓘(ℂ) x x) R := by
+    extChartAt 𝓘(ℂ) x '' perronChartDisk x R = Metric.ball (extChartAt 𝓘(ℂ) x x) R := by
   ext w
   constructor
   · rintro ⟨p, hp, rfl⟩
     exact hp.2
   · intro hw
     refine ⟨(extChartAt 𝓘(ℂ) x).symm w, ?_, ?_⟩
-    · exact extChartAt_symm_mem_chartDisk hclosed hw
+    · exact extChartAt_symm_mem_perronChartDisk hclosed hw
     · exact (extChartAt 𝓘(ℂ) x).right_inv
         (hclosed (Metric.ball_subset_closedBall hw))
 
@@ -2398,11 +2399,11 @@ coordinates on the corresponding ball. -/
 lemma differentiableOn_chart_of_mdifferentiableOn {X : Type*} [TopologicalSpace X]
     [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {x : X} {R : ℝ}
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) x x) R ⊆ (extChartAt 𝓘(ℂ) x).target)
-    {f : X → ℂ} (hf : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) f (chartDisk x R)) :
+    {f : X → ℂ} (hf : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) f (perronChartDisk x R)) :
     DifferentiableOn ℂ (fun w => f ((extChartAt 𝓘(ℂ) x).symm w))
       (Metric.ball (extChartAt 𝓘(ℂ) x x) R) := by
   have h := (mdifferentiableOn_iff_of_subset_source' (y := (0 : ℂ))
-    (chartDisk_subset_source x R) (fun p _ => by simp [chartAt_self_eq])).mp hf
+    (perronChartDisk_subset_source x R) (fun p _ => by simp [chartAt_self_eq])).mp hf
   have himg := image_extChartAt_chartDisk_eq hclosed
   rw [himg] at h
   refine h.congr ?_
@@ -2433,12 +2434,12 @@ lemma holo_eqOn_of_preconnected_of_nonempty_open_eq {X : Type*} [TopologicalSpac
     have hxΩ : x ∈ Ω := hxcl.2
     have hxclU : x ∈ closure U := hxcl.1
     obtain ⟨R, hRpos, hclosed, hRsub⟩ :=
-      exists_radius_disk_subset x Ω hΩopen hxΩ
-    let D : Set X := chartDisk x R
-    have hDopen : IsOpen D := isOpen_chartDisk x R
+      exists_perronRadius_disk_subset x Ω hΩopen hxΩ
+    let D : Set X := perronChartDisk x R
+    have hDopen : IsOpen D := isOpen_perronChartDisk x R
     have hDconn : IsPreconnected D := isPreconnected_chartDisk hRpos hclosed
     obtain ⟨z, hzD, hzU⟩ :=
-      mem_closure_iff.mp hxclU D hDopen (center_mem_chartDisk hRpos)
+      mem_closure_iff.mp hxclU D hDopen (center_mem_perronChartDisk hRpos)
     have hDsubΩ : D ⊆ Ω := hRsub
     have hdiff := differentiableOn_chart_of_mdifferentiableOn hclosed
       (hΦ.mono hDsubΩ)
@@ -2495,7 +2496,7 @@ lemma holo_eqOn_of_preconnected_of_nonempty_open_eq {X : Type*} [TopologicalSpac
       have hval' : Φ ((chartAt ℂ x).symm ((chartAt ℂ x) y)) = c := by
         simpa [extChartAt_eq_chartAt_toPartialEquiv] using hval
       rwa [hsymm] at hval' 
-    exact interior_maximal hDsubC hDopen (center_mem_chartDisk hRpos)
+    exact interior_maximal hDsubC hDopen (center_mem_perronChartDisk hRpos)
   have hΩsubU : Ω ⊆ U :=
     hΩconn.subset_of_closure_inter_subset hUopen hUne hUclosedΩ
   intro x hx
@@ -2506,7 +2507,7 @@ lemma holo_eqOn_of_preconnected_of_nonempty_open_eq {X : Type*} [TopologicalSpac
 lemma exists_chartDisk_ne_center {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {p : X} {r : ℝ} (hr : 0 < r)
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) r ⊆ (extChartAt 𝓘(ℂ) p).target) :
-    ∃ q ∈ chartDisk p r, q ≠ p := by
+    ∃ q ∈ perronChartDisk p r, q ≠ p := by
   classical
   set e := extChartAt 𝓘(ℂ) p with he
   set c := e p with hc
@@ -2517,7 +2518,7 @@ lemma exists_chartDisk_ne_center {X : Type*} [TopologicalSpace X] [ChartedSpace 
     rw [hsub, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
     norm_num
     linarith
-  refine ⟨e.symm w, extChartAt_symm_mem_chartDisk hclosed hwball, ?_⟩
+  refine ⟨e.symm w, extChartAt_symm_mem_perronChartDisk hclosed hwball, ?_⟩
   intro hq
   have hwt : w ∈ e.target := hclosed (Metric.ball_subset_closedBall hwball)
   have hw_eq : w = c := by
@@ -2540,10 +2541,10 @@ lemma GreenSolutionOn.not_constant {X : Type*} [TopologicalSpace X] [ChartedSpac
     (hΦ : GreenSolutionOn Ω p₀ G Φ Ω) (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω) :
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω) :
     ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c := by
   rintro ⟨c, hc⟩
-  have hp₀ : p₀ ∈ Ω := hB₀ (center_mem_chartDisk hr₀)
+  have hp₀ : p₀ ∈ Ω := hB₀ (center_mem_perronChartDisk hr₀)
   obtain ⟨q, hqD, hqne⟩ := exists_chartDisk_ne_center hr₀ hclosed₀
   have hqΩ : q ∈ Ω := hB₀ hqD
   have hqnorm := hΦ.norm q hqΩ hqne
@@ -2568,7 +2569,7 @@ theorem uniformizer_isOpenMap {X : Type*} [TopologicalSpace X] [T2Space X]
   rw [isOpenMap_iff_nhds_le]
   intro x
   obtain ⟨R, hRpos, hclosed, hRsub⟩ :=
-    exists_radius_disk_subset x.1 Ω hΩ x.2
+    exists_perronRadius_disk_subset x.1 Ω hΩ x.2
   set e := extChartAt 𝓘(ℂ) x.1 with he
   set c := e x.1 with hc
   let g : ℂ → ℂ := fun w => Φ (e.symm w)
@@ -2589,9 +2590,9 @@ theorem uniformizer_isOpenMap {X : Type*} [TopologicalSpace X] [T2Space X]
     have hδpos : 0 < δ := lt_min hεpos hRpos
     have hδR : δ ≤ R := min_le_right _ _
     have hδε : δ ≤ ε := min_le_left _ _
-    have hDsubΩ : chartDisk x.1 δ ⊆ Ω :=
-      (chartDisk_mono hδR).trans hRsub
-    have hconstV : ∀ p ∈ chartDisk x.1 δ, Φ p = Φ x.1 := by
+    have hDsubΩ : perronChartDisk x.1 δ ⊆ Ω :=
+      (perronChartDisk_mono hδR).trans hRsub
+    have hconstV : ∀ p ∈ perronChartDisk x.1 δ, Φ p = Φ x.1 := by
       intro p hp
       have hwballδ : e p ∈ Metric.ball c δ := hp.2
       have hwballε : e p ∈ Metric.ball c ε :=
@@ -2602,9 +2603,9 @@ theorem uniformizer_isOpenMap {X : Type*} [TopologicalSpace X] [T2Space X]
       have hsrc : p ∈ e.source := hp.1
       have hsymm : e.symm (e p) = p := e.left_inv hsrc
       simpa [g, hsymm] using hgval
-    have hVopen : IsOpen (chartDisk x.1 δ) := isOpen_chartDisk x.1 δ
-    have hVnonempty : (chartDisk x.1 δ).Nonempty :=
-      ⟨x.1, center_mem_chartDisk hδpos⟩
+    have hVopen : IsOpen (perronChartDisk x.1 δ) := isOpen_perronChartDisk x.1 δ
+    have hVnonempty : (perronChartDisk x.1 δ).Nonempty :=
+      ⟨x.1, center_mem_perronChartDisk hδpos⟩
     have hall := holo_eqOn_of_preconnected_of_nonempty_open_eq hΩ hΩconn hΦ
       hVopen hVnonempty hDsubΩ (c := Φ x.1) hconstV
     exact hnotconst ⟨Φ x.1, hall⟩
@@ -2623,14 +2624,14 @@ theorem uniformizer_isOpenMap {X : Type*} [TopologicalSpace X] [T2Space X]
     rw [← hmap_e, map_map]
     refine (Filter.map_congr ?_).symm
     -- compare on a small chart disk around x
-    let D : Set X := chartDisk x.1 R
-    have hDopen : IsOpen D := isOpen_chartDisk x.1 R
+    let D : Set X := perronChartDisk x.1 R
+    have hDopen : IsOpen D := isOpen_perronChartDisk x.1 R
     have hDmem : (Subtype.val ⁻¹' D : Set Ω) ∈ 𝓝 x :=
       (hDopen.preimage continuous_subtype_val).mem_nhds
-        (by simpa [D] using center_mem_chartDisk (p := x.1) hRpos)
+        (by simpa [D] using center_mem_perronChartDisk (p := x.1) hRpos)
     filter_upwards [hDmem] with p hp
     have hsrc : p.1 ∈ e.source := by
-      have hp' : p.1 ∈ chartDisk x.1 R := hp
+      have hp' : p.1 ∈ perronChartDisk x.1 R := hp
       change p.1 ∈ (extChartAt 𝓘(ℂ) x.1).source
       exact hp'.1
     simp [g, e.left_inv hsrc]
@@ -2801,7 +2802,7 @@ lemma chartAt_deriv_not_eventually_zero {X : Type*} [TopologicalSpace X] [T2Spac
   let e := chartAt ℂ p
   let g : ℂ → ℂ := fun w => Φ (e.symm w)
   let c := e p
-  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p Ω hΩ hp
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p Ω hΩ hp
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
     simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
   have hclosed : Metric.closedBall c R ⊆ e.target := by
@@ -2819,9 +2820,9 @@ lemma chartAt_deriv_not_eventually_zero {X : Type*} [TopologicalSpace X] [T2Spac
     Metric.isOpen_ball.is_const_of_deriv_eq_zero Metric.isPreconnected_ball hdiff hzero hw hcball
   have hsymm : e.symm c = p := e.left_inv (mem_chart_source ℂ p)
   have hgc : g c = Φ p := by simp [g, hsymm]
-  have hVopen : IsOpen (chartDisk p R) := isOpen_chartDisk p R
-  have hVne : (chartDisk p R).Nonempty := ⟨p, center_mem_chartDisk hRpos⟩
-  have hVc : ∀ x ∈ chartDisk p R, Φ x = Φ p := by
+  have hVopen : IsOpen (perronChartDisk p R) := isOpen_perronChartDisk p R
+  have hVne : (perronChartDisk p R).Nonempty := ⟨p, center_mem_perronChartDisk hRpos⟩
+  have hVc : ∀ x ∈ perronChartDisk p R, Φ x = Φ p := by
     intro x hx
     have hsrc : x ∈ e.source := by
       simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hx.1
@@ -2848,7 +2849,7 @@ lemma exists_openPartialHomeomorph_of_mfderiv_ne_zero {X : Type*} [TopologicalSp
   have hderiv_ne : deriv g c ≠ 0 := by
     intro hzero
     exact hreg ((mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md (mem_chart_source ℂ p) hp).mpr hzero)
-  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p Ω hΩ hp
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p Ω hΩ hp
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
     simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
@@ -2887,7 +2888,7 @@ lemma isOpen_mfderiv_ne_zero {X : Type*} [TopologicalSpace X] [T2Space X]
   let e := chartAt ℂ p.1
   let g : ℂ → ℂ := fun w => Φ (e.symm w)
   let c := e p.1
-  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
   have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
     simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
   have hclosed : Metric.closedBall c R ⊆ e.target := by
@@ -2907,11 +2908,11 @@ lemma isOpen_mfderiv_ne_zero {X : Type*} [TopologicalSpace X] [T2Space X]
       (mem_chart_source ℂ p.1) p.2).mpr hzero)
   have hev : ∀ᶠ w in 𝓝 c, deriv g w ≠ 0 := hderiv_cont.eventually_ne hderiv_ne
   obtain ⟨ε, hεpos, hεball⟩ := Metric.mem_nhds_iff.mp hev
-  refine ⟨Subtype.val ⁻¹' chartDisk p.1 (min R ε), ?_, ?_, ?_⟩
+  refine ⟨Subtype.val ⁻¹' perronChartDisk p.1 (min R ε), ?_, ?_, ?_⟩
   · intro q hq
-    have hqdisk : q.1 ∈ chartDisk p.1 (min R ε) := hq
+    have hqdisk : q.1 ∈ perronChartDisk p.1 (min R ε) := hq
     have hqmem : q.1 ∈ Ω := q.2
-    have hqR : q.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hqdisk
+    have hqR : q.1 ∈ perronChartDisk p.1 R := perronChartDisk_mono (min_le_left _ _) hqdisk
     have hqsrc : q.1 ∈ e.source := by
       simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hqR.1
     have hqball : e q.1 ∈ Metric.ball c (min R ε) := by
@@ -2923,8 +2924,8 @@ lemma isOpen_mfderiv_ne_zero {X : Type*} [TopologicalSpace X] [T2Space X]
       mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
     intro hzero
     exact hnev ((mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md hqsrc hqmem).mp hzero)
-  · exact (isOpen_chartDisk p.1 (min R ε)).preimage continuous_subtype_val
-  · exact (center_mem_chartDisk (p := p.1) (lt_min hRpos hεpos))
+  · exact (isOpen_perronChartDisk p.1 (min R ε)).preimage continuous_subtype_val
+  · exact (center_mem_perronChartDisk (p := p.1) (lt_min hRpos hεpos))
 
 lemma isClosed_mfderiv_eq_zero {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
@@ -2954,7 +2955,7 @@ lemma isDiscrete_mfderiv_eq_zero {X : Type*} [TopologicalSpace X] [T2Space X]
     mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
   have hderiv_zero : deriv g c = 0 :=
     (mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md (mem_chart_source ℂ p.1) p.2).mp hp
-  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
   have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
     simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
@@ -2970,22 +2971,22 @@ lemma isDiscrete_mfderiv_eq_zero {X : Type*} [TopologicalSpace X] [T2Space X]
     ((hana c hcball).eventually_eq_zero_or_eventually_ne_zero).resolve_left hnot_ev_zero
   rw [eventually_nhdsWithin_iff] at hnev
   obtain ⟨ε, hεpos, hεball⟩ := Metric.mem_nhds_iff.mp hnev
-  refine ⟨{q : Ω | q.1 ∈ chartDisk p.1 (min R ε)},
-    (isOpen_chartDisk p.1 (min R ε)).preimage continuous_subtype_val, ?_⟩
+  refine ⟨{q : Ω | q.1 ∈ perronChartDisk p.1 (min R ε)},
+    (isOpen_perronChartDisk p.1 (min R ε)).preimage continuous_subtype_val, ?_⟩
   apply Set.ext
   intro q
   constructor
   · intro hq
-    have hqmem : q.1 ∈ chartDisk p.1 (min R ε) := hq.1
+    have hqmem : q.1 ∈ perronChartDisk p.1 (min R ε) := hq.1
     have hqcrit : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ q.1 = 0 := hq.2
-    have hqR : q.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hqmem
+    have hqR : q.1 ∈ perronChartDisk p.1 R := perronChartDisk_mono (min_le_left _ _) hqmem
     have hqsrc : q.1 ∈ e.source := by
       simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hqR.1
     have hqΩ : q.1 ∈ Ω := hRsub hqR
     have hqderiv : deriv g (e q.1) = 0 :=
       (mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md hqsrc hqΩ).mp hqcrit
     have hqballε : e q.1 ∈ Metric.ball c ε := by
-      have hb : q.1 ∈ chartDisk p.1 (min R ε) := hqmem
+      have hb : q.1 ∈ perronChartDisk p.1 (min R ε) := hqmem
       have h2 : e q.1 ∈ Metric.ball c (min R ε) := by
         simpa [e, c, extChartAt_eq_chartAt_toPartialEquiv] using hb.2
       exact Metric.ball_subset_ball (min_le_right _ _) h2
@@ -3002,7 +3003,7 @@ lemma isDiscrete_mfderiv_eq_zero {X : Type*} [TopologicalSpace X] [T2Space X]
   · intro hq
     rw [Set.mem_singleton_iff] at hq
     subst q
-    exact ⟨center_mem_chartDisk (p := p.1) (lt_min hRpos hεpos), hp⟩
+    exact ⟨center_mem_perronChartDisk (p := p.1) (lt_min hRpos hεpos), hp⟩
 
 /-- The critical set of a proper holomorphic map into the unit disk is countable. -/
 lemma countable_mfderiv_eq_zero_of_proper {X : Type*} [TopologicalSpace X] [T2Space X]
@@ -3582,7 +3583,7 @@ lemma finite_fiber_of_proper_holomorphic {X : Type*} [TopologicalSpace X] [T2Spa
       let c := e p.1
       have he_md : e.MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
         mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
-      obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+      obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
       have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
         simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
       have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
@@ -3597,9 +3598,9 @@ lemma finite_fiber_of_proper_holomorphic {X : Type*} [TopologicalSpace X] [T2Spa
             Metric.isPreconnected_ball (Metric.mem_ball_self hRpos) hev
         have hsymm : e.symm c = p.1 := e.left_inv (mem_chart_source ℂ p.1)
         have hgc : g c = Φ p.1 := by simp [g, hsymm]
-        have hVopen : IsOpen (chartDisk p.1 R) := isOpen_chartDisk p.1 R
-        have hVne : (chartDisk p.1 R).Nonempty := ⟨p.1, center_mem_chartDisk hRpos⟩
-        have hVc : ∀ x ∈ chartDisk p.1 R, Φ x = Φ p.1 := by
+        have hVopen : IsOpen (perronChartDisk p.1 R) := isOpen_perronChartDisk p.1 R
+        have hVne : (perronChartDisk p.1 R).Nonempty := ⟨p.1, center_mem_perronChartDisk hRpos⟩
+        have hVc : ∀ x ∈ perronChartDisk p.1 R, Φ x = Φ p.1 := by
           intro x hx
           have hsrc : x ∈ e.source := by
             simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hx.1
@@ -3614,16 +3615,16 @@ lemma finite_fiber_of_proper_holomorphic {X : Type*} [TopologicalSpace X] [T2Spa
           analyticAt_const).resolve_left hnot_ev
       rw [eventually_nhdsWithin_iff] at hnev
       obtain ⟨ε, hεpos, hεball⟩ := Metric.mem_nhds_iff.mp hnev
-      refine ⟨{q : Ω | q.1 ∈ chartDisk p.1 (min R ε)},
-        (isOpen_chartDisk p.1 (min R ε)).preimage continuous_subtype_val,
-        center_mem_chartDisk (p := p.1) (lt_min hRpos hεpos), ?_⟩
+      refine ⟨{q : Ω | q.1 ∈ perronChartDisk p.1 (min R ε)},
+        (isOpen_perronChartDisk p.1 (min R ε)).preimage continuous_subtype_val,
+        center_mem_perronChartDisk (p := p.1) (lt_min hRpos hεpos), ?_⟩
       intro q hq
       rw [Set.mem_singleton_iff]
-      have hqmem : q.1 ∈ chartDisk p.1 (min R ε) := hq.1
+      have hqmem : q.1 ∈ perronChartDisk p.1 (min R ε) := hq.1
       have hqP : F q = y := hq.2
-      have hp_e : p.1 ∈ chartDisk p.1 (min R ε) := center_mem_chartDisk (lt_min hRpos hεpos)
-      have hqR : q.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hqmem
-      have hpR : p.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hp_e
+      have hp_e : p.1 ∈ perronChartDisk p.1 (min R ε) := center_mem_perronChartDisk (lt_min hRpos hεpos)
+      have hqR : q.1 ∈ perronChartDisk p.1 R := perronChartDisk_mono (min_le_left _ _) hqmem
+      have hpR : p.1 ∈ perronChartDisk p.1 R := perronChartDisk_mono (min_le_left _ _) hp_e
       have hqsrc : q.1 ∈ e.source := by
         simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hqR.1
       have hpsrc : p.1 ∈ e.source := by
@@ -3883,7 +3884,7 @@ lemma mdifferentiableAt_inv_of_mem_regularValues {X : Type*} [TopologicalSpace X
   let c := eX p.1
   have hcsource : p.1 ∈ eX.source := mem_chart_source ℂ p.1
   have hcsymm : eX.symm c = p.1 := eX.left_inv hcsource
-  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
   have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
     simp [eX, c, extChartAt_eq_chartAt_toPartialEquiv]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
@@ -4203,6 +4204,91 @@ lemma mdifferentiableAt_inv_of_proper {X : Type*} [TopologicalSpace X] [T2Space 
     exact mdifferentiableAt_inv_of_mem_regularValues hΩ hΦ hΦ_ball hproper he hyU
 
 
+/-- A holomorphic function on an open subset of `X` taking values in the unit disk defines
+a holomorphic map from the subtype `Ω` to the unit-disk manifold. -/
+lemma mdifferentiable_to_unitBall {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1) :
+    let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
+    letI : ChartedSpace ℂ Ω := TopologicalSpace.Opens.instChartedSpace (H := ℂ) Ωo
+    let β := Metric.ball (0 : ℂ) 1
+    letI : ChartedSpace ℂ β :=
+      Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
+    MDifferentiable 𝓘(ℂ) 𝓘(ℂ)
+      (fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : β)) := by
+  classical
+  let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
+  letI : ChartedSpace ℂ Ω := TopologicalSpace.Opens.instChartedSpace (H := ℂ) Ωo
+  letI : IsManifold 𝓘(ℂ) ω Ω := (inferInstance : IsManifold 𝓘(ℂ) ω Ωo)
+  let β := Metric.ball (0 : ℂ) 1
+  have hβopen : Topology.IsOpenEmbedding (Subtype.val : β → ℂ) :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal
+  letI : ChartedSpace ℂ β := hβopen.singletonChartedSpace
+  haveI : IsManifold 𝓘(ℂ) ω β :=
+    hβopen.isManifold_singleton (I := 𝓘(ℂ)) (n := ω)
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  change MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F
+  intro p
+  let eX := chartAt ℂ p.1
+  let eincl : OpenPartialHomeomorph β ℂ :=
+    hβopen.toOpenPartialHomeomorph (Subtype.val : β → ℂ)
+  have hchartβ : (chartAt ℂ (F p) : OpenPartialHomeomorph β ℂ) = eincl := rfl
+  have hchartΩ : (chartAt ℂ p : OpenPartialHomeomorph Ω ℂ) =
+      eX.subtypeRestr (s := Ωo) ⟨p, p.2⟩ := by
+    simpa [eX] using (TopologicalSpace.Opens.chartAt_eq (H := ℂ) (s := Ωo) (x := p))
+  have hF_cont : ContinuousAt F p := by
+    have hcontΦ : Continuous (fun q : Ω => Φ q.1) :=
+      hΦ.continuousOn.comp_continuous continuous_subtype_val (fun x => x.2)
+    exact (hcontΦ.subtype_mk (fun q : Ω => hΦ_ball q.1 q.2)).continuousAt
+  have hxF : p ∈ (chartAt ℂ p).source := mem_chart_source ℂ p
+  have hFp_src : F p ∈ (chartAt ℂ (F p)).source := mem_chart_source ℂ (F p)
+  rw [mdifferentiableAt_iff_of_mem_source hxF hFp_src]
+  refine ⟨hF_cont, ?_⟩
+  rw [ModelWithCorners.Boundaryless.range_eq_univ, differentiableWithinAt_univ]
+  obtain ⟨R, hRpos, hclosed, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
+  have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = eX p.1 := by
+    simp [eX, extChartAt_eq_chartAt_toPartialEquiv]
+  have hscalar_diffOn : DifferentiableOn ℂ
+      (fun w => Φ ((extChartAt 𝓘(ℂ) p.1).symm w))
+      (Metric.ball (extChartAt 𝓘(ℂ) p.1 p.1) R) :=
+    differentiableOn_chart_of_mdifferentiableOn hclosed (hΦ.mono hRsub)
+  have hscalar : DifferentiableAt ℂ
+      (fun w => Φ ((extChartAt 𝓘(ℂ) p.1).symm w))
+      (extChartAt 𝓘(ℂ) p.1 p.1) :=
+    hscalar_diffOn.differentiableAt
+      (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hRpos))
+  have hcoord : (extChartAt 𝓘(ℂ) p) p = extChartAt 𝓘(ℂ) p.1 p.1 := by
+    rw [extChartAt_eq_chartAt_toPartialEquiv, extChartAt_eq_chartAt_toPartialEquiv]
+    change (chartAt ℂ p) p = (chartAt ℂ p.1) p.1
+    rw [hchartΩ]
+    rfl
+  have hev : (fun w => (extChartAt 𝓘(ℂ) (F p)) (F ((extChartAt 𝓘(ℂ) p).symm w)))
+      =ᶠ[𝓝 (extChartAt 𝓘(ℂ) p p)]
+      (fun w => Φ ((extChartAt 𝓘(ℂ) p.1).symm w)) := by
+    have htarget_mem : (extChartAt 𝓘(ℂ) p).target ∈ 𝓝 (extChartAt 𝓘(ℂ) p p) :=
+      (isOpen_extChartAt_target (I := 𝓘(ℂ)) p).mem_nhds (mem_extChartAt_target p)
+    filter_upwards [htarget_mem] with w hw
+    have hβval : ∀ z : β, (extChartAt 𝓘(ℂ) (F p)) z = z.1 := by
+      intro z
+      rw [extChartAt_eq_chartAt_toPartialEquiv, hchartβ]
+      rfl
+    have hsymm_val : ((extChartAt 𝓘(ℂ) p).symm w).1
+        = (extChartAt 𝓘(ℂ) p.1).symm w := by
+      rw [extChartAt_eq_chartAt_toPartialEquiv, extChartAt_eq_chartAt_toPartialEquiv]
+      change ((chartAt ℂ p).symm w).1 = (chartAt ℂ p.1).symm w
+      rw [hchartΩ]
+      have hw' : w ∈ (eX.subtypeRestr (s := Ωo) ⟨p, p.2⟩).target := by
+        simpa [hchartΩ, extChartAt_eq_chartAt_toPartialEquiv] using hw
+      exact eX.subtypeRestr_symm_apply (U := Ωo) (hU := ⟨p, p.2⟩) hw'
+    change (extChartAt 𝓘(ℂ) (F p)) (F ((extChartAt 𝓘(ℂ) p).symm w))
+      = Φ ((extChartAt 𝓘(ℂ) p.1).symm w)
+    rw [hβval]
+    change Φ (((extChartAt 𝓘(ℂ) p).symm w).1) = _
+    rw [hsymm_val]
+  rw [hcoord]
+  exact hev.differentiableAt_iff.mpr hscalar
+
 /-- **Degree one and biholomorphy.**  The proper uniformizer with a simple zero at `p₀` as
 its only zero is injective and has a holomorphic inverse. -/
 theorem uniformizer_injective_and_holomorphic_inverse {X : Type*} [TopologicalSpace X]
@@ -4226,22 +4312,95 @@ theorem uniformizer_injective_and_holomorphic_inverse {X : Type*} [TopologicalSp
               Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
            MDifferentiable 𝓘(ℂ) 𝓘(ℂ) e.symm) := by
   classical
-  let F : Ω → Metric.ball (0 : ℂ) 1 := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
-  have hinj : Function.Injective F :=
-    injective_of_proper_holomorphic hΩ hΩconn hΦ hnotconst hΦ_ball hproper
-      hp₀ hzero hzero_unique hreg0
-  have hsurj : Function.Surjective F := by
-    refine uniformizer_surjective hΩ hΩconn hΦ hnotconst hΦ_ball hproper ?_
-    exact ⟨⟨p₀, hp₀⟩, hzero⟩
-  obtain ⟨e, he⟩ := exists_uniformizer_homeomorph Φ hΦ_ball hproper hsurj hinj
-  refine ⟨hinj, e, he, ?_⟩
-  let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
   let β := Metric.ball (0 : ℂ) 1
+  let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
   letI : ChartedSpace ℂ Ω := TopologicalSpace.Opens.instChartedSpace (H := ℂ) Ωo
-  letI : ChartedSpace ℂ β :=
-    Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
-  intro y
-  exact mdifferentiableAt_inv_of_proper hΩ hΩconn hΦ hnotconst hΦ_ball hproper he y
+  letI : IsManifold 𝓘(ℂ) ω Ω := (inferInstance : IsManifold 𝓘(ℂ) ω Ωo)
+  have hβopen : Topology.IsOpenEmbedding (Subtype.val : β → ℂ) :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal
+  letI : ChartedSpace ℂ β := hβopen.singletonChartedSpace
+  letI : IsManifold 𝓘(ℂ) ω β :=
+    hβopen.isManifold_singleton (I := 𝓘(ℂ)) (n := ω)
+  haveI : PreconnectedSpace β :=
+    isPreconnected_iff_preconnectedSpace.mp (Metric.isPreconnected_ball (x := (0 : ℂ)) (r := 1))
+  haveI : Nonempty β := ⟨⟨0, by simp [β]⟩⟩
+  haveI : ConnectedSpace β := ⟨inferInstance⟩
+  haveI : PreconnectedSpace Ω := isPreconnected_iff_preconnectedSpace.mp hΩconn
+  haveI : Nonempty Ω := ⟨⟨p₀, hp₀⟩⟩
+  haveI : ConnectedSpace Ω := ⟨inferInstance⟩
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  have hF_holo : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F := by
+    simpa [F, β, Ωo] using mdifferentiable_to_unitBall (X := X) hΩ hΦ hΦ_ball
+  have hF_prop : IsProperMap F := hproper
+  have hF_uniq : F ⁻¹' {⟨0, by simp [β]⟩} = {⟨p₀, hp₀⟩} := by
+    ext p
+    constructor
+    · intro hp
+      have hzero' : Φ p.1 = 0 := congrArg Subtype.val hp
+      exact Subtype.ext (hzero_unique p.1 p.2 hzero')
+    · intro hp
+      rw [Set.mem_singleton_iff] at hp
+      subst hp
+      apply Subtype.ext
+      exact hzero
+  have hF_deriv : mfderiv 𝓘(ℂ) 𝓘(ℂ) F ⟨p₀, hp₀⟩ ≠ 0 := by
+    rw [mfderiv_ne_zero_iff_deriv_chartAt hF_holo ⟨p₀, hp₀⟩]
+    have hscalar_ne : deriv (fun w : ℂ => Φ ((chartAt ℂ p₀).symm w))
+        ((chartAt ℂ p₀) p₀) ≠ 0 := by
+      intro hzero'
+      apply hreg0
+      exact (mfderiv_eq_zero_iff_deriv_chart hΩ hΦ
+        (mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p₀)
+        (mem_chart_source ℂ p₀) hp₀).mpr hzero'
+    let p0Ω : Ω := ⟨p₀, hp₀⟩
+    let eX := chartAt ℂ p₀
+    let eincl : OpenPartialHomeomorph β ℂ :=
+      hβopen.toOpenPartialHomeomorph (Subtype.val : β → ℂ)
+    have hchartβ : (chartAt ℂ (F p0Ω) : OpenPartialHomeomorph β ℂ) = eincl := rfl
+    have hchartΩ : (chartAt ℂ p0Ω : OpenPartialHomeomorph Ω ℂ) =
+        eX.subtypeRestr (s := Ωo) ⟨p0Ω, p0Ω.2⟩ := by
+      simpa [eX] using (TopologicalSpace.Opens.chartAt_eq (H := ℂ) (s := Ωo) (x := p0Ω))
+    have hcoord : (chartAt ℂ p0Ω) p0Ω = (chartAt ℂ p₀) p₀ := by
+      rw [hchartΩ]
+      rfl
+    have hevent : (fun w : ℂ => (chartAt ℂ (F p0Ω)) (F ((chartAt ℂ p0Ω).symm w)))
+        =ᶠ[𝓝 ((chartAt ℂ p0Ω) p0Ω)]
+        (fun w : ℂ => Φ ((chartAt ℂ p₀).symm w)) := by
+      have htarget_mem : (chartAt ℂ p0Ω).target ∈ 𝓝 ((chartAt ℂ p0Ω) p0Ω) :=
+        (chartAt ℂ p0Ω).open_target.mem_nhds
+          ((chartAt ℂ p0Ω).map_source (mem_chart_source ℂ p0Ω))
+      filter_upwards [htarget_mem] with w hw
+      have hβval : ∀ z : β, (chartAt ℂ (F p0Ω)) z = z.1 := by
+        intro z
+        rw [hchartβ]
+        rfl
+      have hsymm_val : ((chartAt ℂ p0Ω).symm w).1 = (chartAt ℂ p₀).symm w := by
+        rw [hchartΩ]
+        have hw' : w ∈ (eX.subtypeRestr (s := Ωo) ⟨p0Ω, p0Ω.2⟩).target := by
+          simpa [hchartΩ] using hw
+        exact eX.subtypeRestr_symm_apply (U := Ωo) (hU := ⟨p0Ω, p0Ω.2⟩) hw'
+      change (chartAt ℂ (F p0Ω)) (F ((chartAt ℂ p0Ω).symm w))
+        = Φ ((chartAt ℂ p₀).symm w)
+      rw [hβval]
+      change Φ (((chartAt ℂ p0Ω).symm w).1) = _
+      rw [hsymm_val]
+    have hderiv_eq : deriv (fun w : ℂ => (chartAt ℂ (F p0Ω)) (F ((chartAt ℂ p0Ω).symm w)))
+        ((chartAt ℂ p0Ω) p0Ω)
+        = deriv (fun w : ℂ => Φ ((chartAt ℂ p₀).symm w)) ((chartAt ℂ p₀) p₀) := by
+      rw [hcoord]
+      exact hevent.deriv_eq
+    rw [hderiv_eq]
+    exact hscalar_ne
+  obtain ⟨e, he, hMD⟩ :=
+    biholomorph_of_isProperMap_of_unique_preimage hF_holo hF_prop hF_uniq hF_deriv
+  refine ⟨?_, e, ?_, ?_⟩
+  · intro p q hpq
+    apply e.injective
+    rw [he p, he q]
+    exact hpq
+  · intro p
+    exact congrArg Subtype.val (he p)
+  · simpa [β, Ωo] using hMD
 
 
 /-- **Green-uniformizer form of the biholomorphism theorem.**  A proper global Green
@@ -4252,7 +4411,7 @@ theorem uniformizer_injective_and_holomorphic_inverse_of_green {X : Type*} [Topo
     (hΩconn : IsPreconnected Ω) {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty)
     {Φ : X → ℂ} (hGsol : GreenSolutionOn Ω p₀ (greenFunction Ω p₀ r₀) Φ Ω)
     (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
@@ -4269,7 +4428,7 @@ theorem uniformizer_injective_and_holomorphic_inverse_of_green {X : Type*} [Topo
               Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
            MDifferentiable 𝓘(ℂ) 𝓘(ℂ) e.symm) := by
   classical
-  have hp0 : p₀ ∈ Ω := hB₀ (center_mem_chartDisk hr₀)
+  have hp0 : p₀ ∈ Ω := hB₀ (center_mem_perronChartDisk hr₀)
   have hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c :=
     GreenSolutionOn.not_constant hGsol hr₀ hclosed₀ hB₀
   have hzero : Φ p₀ = 0 := hGsol.zero hp0
@@ -4282,20 +4441,89 @@ theorem uniformizer_injective_and_holomorphic_inverse_of_green {X : Type*} [Topo
     linarith
   have hderiv0' : deriv (fun w => Φ ((chartAt ℂ p₀).symm w)) ((chartAt ℂ p₀) p₀) ≠ 0 := by
     simpa [extChartAt_eq_chartAt_toPartialEquiv] using hderiv0
-  have hreg0 : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p₀ ≠ 0 := by
-    intro hzero_mf
-    have he_md : (chartAt ℂ p₀).MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
-      mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p₀
-    exact hderiv0' ((mfderiv_eq_zero_iff_deriv_chart hΩ hGsol.holo he_md
-      (mem_chart_source ℂ p₀) hp0).mp hzero_mf)
-  obtain ⟨hinj, e, he, hMD⟩ :=
-    uniformizer_injective_and_holomorphic_inverse hΩ hΩconn hGsol.holo hnotconst
-      hΦ_ball hproper hp0 hzero hzero_unique hreg0
-  refine ⟨?_, e, he, hMD⟩
-  intro p q hpq
-  apply hinj
-  apply Subtype.ext
-  exact hpq
+  let β := Metric.ball (0 : ℂ) 1
+  let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
+  letI : ChartedSpace ℂ Ω := TopologicalSpace.Opens.instChartedSpace (H := ℂ) Ωo
+  letI : IsManifold 𝓘(ℂ) ω Ω := (inferInstance : IsManifold 𝓘(ℂ) ω Ωo)
+  have hβopen : Topology.IsOpenEmbedding (Subtype.val : β → ℂ) :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal
+  letI : ChartedSpace ℂ β := hβopen.singletonChartedSpace
+  letI : IsManifold 𝓘(ℂ) ω β :=
+    hβopen.isManifold_singleton (I := 𝓘(ℂ)) (n := ω)
+  haveI : PreconnectedSpace β :=
+    isPreconnected_iff_preconnectedSpace.mp (Metric.isPreconnected_ball (x := (0 : ℂ)) (r := 1))
+  haveI : Nonempty β := ⟨⟨0, by simp [β]⟩⟩
+  haveI : ConnectedSpace β := ⟨inferInstance⟩
+  haveI : PreconnectedSpace Ω := isPreconnected_iff_preconnectedSpace.mp hΩconn
+  haveI : Nonempty Ω := ⟨⟨p₀, hp0⟩⟩
+  haveI : ConnectedSpace Ω := ⟨inferInstance⟩
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  have hF_holo : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F := by
+    simpa [F, β, Ωo] using mdifferentiable_to_unitBall (X := X) hΩ hGsol.holo hΦ_ball
+  have hF_prop : IsProperMap F := hproper
+  have hF_uniq : F ⁻¹' {⟨0, by simp [β]⟩} = {⟨p₀, hp0⟩} := by
+    ext p
+    constructor
+    · intro hp
+      have hzero' : Φ p.1 = 0 := congrArg Subtype.val hp
+      exact Subtype.ext (hzero_unique p.1 p.2 hzero')
+    · intro hp
+      rw [Set.mem_singleton_iff] at hp
+      subst hp
+      apply Subtype.ext
+      exact hzero
+  have hF_deriv : mfderiv 𝓘(ℂ) 𝓘(ℂ) F ⟨p₀, hp0⟩ ≠ 0 := by
+    rw [mfderiv_ne_zero_iff_deriv_chartAt hF_holo ⟨p₀, hp0⟩]
+    let p0Ω : Ω := ⟨p₀, hp0⟩
+    let eX := chartAt ℂ p₀
+    let eincl : OpenPartialHomeomorph β ℂ :=
+      hβopen.toOpenPartialHomeomorph (Subtype.val : β → ℂ)
+    have hchartβ : (chartAt ℂ (F p0Ω) : OpenPartialHomeomorph β ℂ) = eincl := rfl
+    have hchartΩ : (chartAt ℂ p0Ω : OpenPartialHomeomorph Ω ℂ) =
+        eX.subtypeRestr (s := Ωo) ⟨p0Ω, p0Ω.2⟩ := by
+      simpa [eX] using (TopologicalSpace.Opens.chartAt_eq (H := ℂ) (s := Ωo) (x := p0Ω))
+    have hcoord : (chartAt ℂ p0Ω) p0Ω = (chartAt ℂ p₀) p₀ := by
+      rw [hchartΩ]
+      rfl
+    have hevent : (fun w : ℂ => (chartAt ℂ (F p0Ω)) (F ((chartAt ℂ p0Ω).symm w)))
+        =ᶠ[𝓝 ((chartAt ℂ p0Ω) p0Ω)]
+        (fun w : ℂ => Φ ((chartAt ℂ p₀).symm w)) := by
+      have htarget_mem : (chartAt ℂ p0Ω).target ∈ 𝓝 ((chartAt ℂ p0Ω) p0Ω) :=
+        (chartAt ℂ p0Ω).open_target.mem_nhds
+          ((chartAt ℂ p0Ω).map_source (mem_chart_source ℂ p0Ω))
+      filter_upwards [htarget_mem] with w hw
+      have hβval : ∀ z : β, (chartAt ℂ (F p0Ω)) z = z.1 := by
+        intro z
+        rw [hchartβ]
+        rfl
+      have hsymm_val : ((chartAt ℂ p0Ω).symm w).1 = (chartAt ℂ p₀).symm w := by
+        rw [hchartΩ]
+        have hw' : w ∈ (eX.subtypeRestr (s := Ωo) ⟨p0Ω, p0Ω.2⟩).target := by
+          simpa [hchartΩ] using hw
+        exact eX.subtypeRestr_symm_apply (U := Ωo) (hU := ⟨p0Ω, p0Ω.2⟩) hw'
+      change (chartAt ℂ (F p0Ω)) (F ((chartAt ℂ p0Ω).symm w))
+        = Φ ((chartAt ℂ p₀).symm w)
+      rw [hβval]
+      change Φ (((chartAt ℂ p0Ω).symm w).1) = _
+      rw [hsymm_val]
+    have hderiv_eq : deriv (fun w : ℂ => (chartAt ℂ (F p0Ω)) (F ((chartAt ℂ p0Ω).symm w)))
+        ((chartAt ℂ p0Ω) p0Ω)
+        = deriv (fun w : ℂ => Φ ((chartAt ℂ p₀).symm w)) ((chartAt ℂ p₀) p₀) := by
+      rw [hcoord]
+      exact hevent.deriv_eq
+    rw [hderiv_eq]
+    exact hderiv0'
+  obtain ⟨e, he, hMD⟩ :=
+    biholomorph_of_isProperMap_of_unique_preimage hF_holo hF_prop hF_uniq hF_deriv
+  refine ⟨?_, e, ?_, ?_⟩
+  · intro p q hpq
+    have hFp : F p = F q := Subtype.ext hpq
+    apply e.injective
+    rw [he p, he q]
+    exact hFp
+  · intro p
+    exact congrArg Subtype.val (he p)
+  · simpa [β, Ωo] using hMD
 
 end GlobalUniformizerConstruction
 

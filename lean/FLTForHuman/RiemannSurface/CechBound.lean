@@ -29,9 +29,9 @@ in `CoverBound` gives surjectivity (and together with a boundary argument, injec
 isomorphic.  No Dolbeault/Kirov import or abstract sheaf cohomology comparison is used.
 -/
 
-import Reserve.RiemannSurface.BddHolo
-import Reserve.RiemannSurface.PlanarCousin
-import Reserve.RiemannSurface.CoverBound
+import FLTForHuman.RiemannSurface.BddHolo
+import FLTForHuman.RiemannSurface.PlanarCousin
+import FLTForHuman.RiemannSurface.CoverBound
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

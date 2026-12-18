@@ -7,8 +7,8 @@ fixed chart-disk cover `𝒟.innerFiniteCover`, the algebraic upper bound
 differential-order bridge to `canonicalDivisorOf`.
 -/
 
-import Reserve.RiemannSurface.ChartDiskCover
-import Reserve.RiemannSurface.MeroFieldBridge
+import FLTForHuman.RiemannSurface.ChartDiskCover
+import FLTForHuman.RiemannSurface.MeroFieldBridge
 import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
 import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
 

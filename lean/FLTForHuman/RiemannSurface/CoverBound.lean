@@ -18,8 +18,8 @@ cohomology or any Dolbeault/Kirov import; the only analytic input is the planar
 Cousin splitting `PlanarCousin.planar_cousin_split`.
 -/
 
-import Reserve.RiemannSurface.BddHolo
-import Reserve.RiemannSurface.PlanarCousin
+import FLTForHuman.RiemannSurface.BddHolo
+import FLTForHuman.RiemannSurface.PlanarCousin
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

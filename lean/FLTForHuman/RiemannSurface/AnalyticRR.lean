@@ -31,9 +31,9 @@ available in the project; it is isolated as the hypothesis of the conditional
 theorem at the end of the module and recorded in `RiemannExistence.md`.
 -/
 
-import Reserve.RiemannSurface.MeroFieldBridge
-import Reserve.RiemannSurface.EulerCharacteristic
-import Reserve.RiemannSurface.Weierstrass
+import FLTForHuman.RiemannSurface.MeroFieldBridge
+import FLTForHuman.RiemannSurface.EulerCharacteristic
+import FLTForHuman.RiemannSurface.Weierstrass
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

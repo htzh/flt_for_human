@@ -38,7 +38,7 @@ a field: on the dense open set where representatives are finite and nonzero, the
 operations are simply pointwise.
 -/
 
-import Reserve.RiemannSurface.RiemannExistence
+import FLTForHuman.RiemannSurface.RiemannExistence
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
 import Mathlib.Algebra.Field.MinimalAxioms
 import Mathlib.FieldTheory.Minpoly.Basic

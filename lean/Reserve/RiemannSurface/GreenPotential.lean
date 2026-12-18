@@ -204,11 +204,11 @@ lemma SubharmonicOnPlanar.le_of_frontier {D : Set ℂ} (hD : IsOpen D)
 lemma isPreconnected_chartDisk {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {p : X} {r : ℝ} (hr : 0 < r)
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) r ⊆ (extChartAt 𝓘(ℂ) p).target) :
-    IsPreconnected (chartDisk p r) := by
+    IsPreconnected (perronChartDisk p r) := by
   set e := extChartAt 𝓘(ℂ) p with he
   have hball : Metric.ball (e p) r ⊆ e.target :=
     (Metric.ball_subset_closedBall).trans hclosed
-  have himg : chartDisk p r = e.symm '' Metric.ball (e p) r := by
+  have himg : perronChartDisk p r = e.symm '' Metric.ball (e p) r := by
     ext x
     constructor
     · rintro ⟨hxsrc, hxball⟩
@@ -260,7 +260,7 @@ lemma SubharmonicOn.le_of_frontier {X : Type*} [TopologicalSpace X] [T2Space X]
     rcases hx with ⟨hxD, hxw⟩
     obtain ⟨R, hR, hclosed, hmap, hplan⟩ := hw.2 x hxD
     set e := extChartAt 𝓘(ℂ) x with he
-    refine ⟨chartDisk x R, ?_, isOpen_chartDisk x R, center_mem_chartDisk hR⟩
+    refine ⟨perronChartDisk x R, ?_, isOpen_perronChartDisk x R, center_mem_perronChartDisk hR⟩
     intro y hy
     have hyD : y ∈ D := by
       have hmem := hmap (e y) (Metric.ball_subset_closedBall hy.2)
@@ -378,7 +378,7 @@ lemma SubharmonicOn.le_of_frontier {X : Type*} [TopologicalSpace X] [T2Space X]
 lemma closure_chartDisk_subset_image_closedBall {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] {p : X} {R : ℝ} (hR : 0 < R)
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) R ⊆ (extChartAt 𝓘(ℂ) p).target) :
-    closure (chartDisk p R) ⊆
+    closure (perronChartDisk p R) ⊆
       (extChartAt 𝓘(ℂ) p).symm '' Metric.closedBall (extChartAt 𝓘(ℂ) p p) R := by
   set e := extChartAt 𝓘(ℂ) p with he
   set c := e p with hc
@@ -387,7 +387,7 @@ lemma closure_chartDisk_subset_image_closedBall {X : Type*} [TopologicalSpace X]
     refine (isCompact_closedBall c R).image_of_continuousOn ?_
     exact (continuousOn_extChartAt_symm p).mono hclosed
   have hKclosed : IsClosed K := hKcomp.isClosed
-  have hsubK : chartDisk p R ⊆ K := by
+  have hsubK : perronChartDisk p R ⊆ K := by
     rintro x ⟨hxsrc, hxball⟩
     exact ⟨e x, Metric.ball_subset_closedBall hxball, e.left_inv hxsrc⟩
   exact closure_minimal hsubK hKclosed
@@ -395,7 +395,7 @@ lemma closure_chartDisk_subset_image_closedBall {X : Type*} [TopologicalSpace X]
 lemma closure_chartDisk_subset_chartDisk {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] {p : X} {R R' : ℝ} (hR : 0 < R) (hRR' : R < R')
     (hclosed' : Metric.closedBall (extChartAt 𝓘(ℂ) p p) R' ⊆ (extChartAt 𝓘(ℂ) p).target) :
-    closure (chartDisk p R) ⊆ chartDisk p R' := by
+    closure (perronChartDisk p R) ⊆ perronChartDisk p R' := by
   set e := extChartAt 𝓘(ℂ) p with he
   set c := e p with hc
   have hclosedR : Metric.closedBall c R ⊆ e.target :=
@@ -405,10 +405,10 @@ lemma closure_chartDisk_subset_chartDisk {X : Type*} [TopologicalSpace X] [T2Spa
     refine (isCompact_closedBall c R).image_of_continuousOn ?_
     exact (continuousOn_extChartAt_symm p).mono hclosedR
   have hKclosed : IsClosed K := hKcomp.isClosed
-  have hsubK : chartDisk p R ⊆ K := by
+  have hsubK : perronChartDisk p R ⊆ K := by
     rintro x ⟨hxsrc, hxball⟩
     exact ⟨e x, Metric.ball_subset_closedBall hxball, e.left_inv hxsrc⟩
-  have hKsub : K ⊆ chartDisk p R' := by
+  have hKsub : K ⊆ perronChartDisk p R' := by
     rintro x ⟨w, hwball, rfl⟩
     have hwt : w ∈ e.target := hclosed' (Metric.closedBall_subset_closedBall hRR'.le hwball)
     refine ⟨e.map_target hwt, ?_⟩
@@ -423,18 +423,18 @@ lemma poissonModifySurface_le_zero {X : Type*} [TopologicalSpace X] [ChartedSpac
     {U : Set X} (hU : IsOpen U) {u : X → ℝ} (hu : SubharmonicOnCharts U u)
     (hu0 : ∀ p ∈ U, u p ≤ 0) (p : X) (R R' : ℝ) (hR : 0 < R) (hRR' : R < R')
     (hclosed' : Metric.closedBall (extChartAt 𝓘(ℂ) p p) R' ⊆ (extChartAt 𝓘(ℂ) p).target)
-    (hsub : chartDisk p R' ⊆ U) :
+    (hsub : perronChartDisk p R' ⊆ U) :
     ∀ q ∈ U, poissonModifySurface p R hR
       (fun w hw => hclosed' (Metric.closedBall_subset_closedBall hRR'.le hw)) u q ≤ 0 := by
   classical
   set e := extChartAt 𝓘(ℂ) p with he
   set c := e p with hc
   have hR' : 0 < R' := lt_trans hR hRR'
-  have hpmem : p ∈ U := hsub (center_mem_chartDisk hR')
+  have hpmem : p ∈ U := hsub (center_mem_perronChartDisk hR')
   have hplan : SubharmonicOnPlanar (Metric.ball c R') (fun w => u (e.symm w)) :=
     hu.2 p hpmem R' hR' hclosed' hsub
   intro q hqU
-  by_cases hq : q ∈ chartDisk p R
+  by_cases hq : q ∈ perronChartDisk p R
   · have heq : poissonModifySurface p R hR
         (fun w hw => hclosed' (Metric.closedBall_subset_closedBall hRR'.le hw)) u q =
         diskPoissonIntegralUSC c R (fun w => u (e.symm w)) (e q) := by
@@ -449,8 +449,8 @@ lemma poissonModifySurface_le_zero {X : Type*} [TopologicalSpace X] [ChartedSpac
         rw [Metric.mem_ball]
         have hzd : dist z c = R := Metric.mem_sphere.mp hz
         linarith
-      have hchart : e.symm z ∈ chartDisk p R' :=
-        extChartAt_symm_mem_chartDisk hclosed' hzball
+      have hchart : e.symm z ∈ perronChartDisk p R' :=
+        extChartAt_symm_mem_perronChartDisk hclosed' hzball
       exact hu0 (e.symm z) (hsub hchart)
     have hle := diskPoissonIntegralUSC_le_of_continuousOn_majorant (U := Metric.ball c R')
       (u := fun w => u (e.symm w)) (c := c) (R := R) hR Metric.isOpen_ball
@@ -480,15 +480,15 @@ lemma subharmonicOnCharts_neg_poleHarm {X : Type*} [TopologicalSpace X] [T2Space
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {p₀ : X} {r₀ : ℝ}
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target) :
-    SubharmonicOnCharts (chartDisk p₀ r₀ \ {p₀}) (fun p => -poleHarm p₀ p) := by
+    SubharmonicOnCharts (perronChartDisk p₀ r₀ \ {p₀}) (fun p => -poleHarm p₀ p) := by
   classical
   set e₀ := extChartAt 𝓘(ℂ) p₀ with he₀
   set c₀ := e₀ p₀ with hc₀
-  have hsrc₀ : chartDisk p₀ r₀ ⊆ e₀.source := chartDisk_subset_source p₀ r₀
+  have hsrc₀ : perronChartDisk p₀ r₀ ⊆ e₀.source := perronChartDisk_subset_source p₀ r₀
   -- continuity of `poleHarm` on the punctured disk
-  have hcont : ContinuousOn (fun p => poleHarm p₀ p) (chartDisk p₀ r₀ \ {p₀}) := by
+  have hcont : ContinuousOn (fun p => poleHarm p₀ p) (perronChartDisk p₀ r₀ \ {p₀}) := by
     intro p hp
-    have hpB : p ∈ chartDisk p₀ r₀ := hp.1
+    have hpB : p ∈ perronChartDisk p₀ r₀ := hp.1
     have hpne : p ≠ p₀ := fun h => hp.2 (by simp [h])
     have hsrc : p ∈ e₀.source := hsrc₀ hpB
     have hnz : e₀ p - c₀ ≠ 0 := by
@@ -507,26 +507,26 @@ lemma subharmonicOnCharts_neg_poleHarm {X : Type*} [TopologicalSpace X] [T2Space
       ContinuousAt.comp' (f := fun q => ‖e₀ q - c₀‖)
         (Real.continuousAt_log hnormnz) hnorm
     exact hlog.continuousWithinAt
-  have hneg_cont : ContinuousOn (fun p => -poleHarm p₀ p) (chartDisk p₀ r₀ \ {p₀}) :=
+  have hneg_cont : ContinuousOn (fun p => -poleHarm p₀ p) (perronChartDisk p₀ r₀ \ {p₀}) :=
     hcont.neg
   constructor
   · exact hneg_cont.upperSemicontinuousOn
   · intro p hp R hR hclosedp hsubp
     set ep := extChartAt 𝓘(ℂ) p with hep
-    have hpB : p ∈ chartDisk p₀ r₀ := hp.1
+    have hpB : p ∈ perronChartDisk p₀ r₀ := hp.1
     have hpsrc : p ∈ e₀.source := hsrc₀ hpB
     let φ : ℂ → ℂ := fun q => e₀ (ep.symm q)
     have hφdiff : DifferentiableOn ℂ φ (Metric.ball (ep p) R) := by
       intro q hq
       have hqt : q ∈ ep.target := hclosedp (Metric.ball_subset_closedBall hq)
-      have hqs : ep.symm q ∈ chartDisk p R :=
-        extChartAt_symm_mem_chartDisk hclosedp hq
+      have hqs : ep.symm q ∈ perronChartDisk p R :=
+        extChartAt_symm_mem_perronChartDisk hclosedp hq
       have hqsrc : ep.symm q ∈ e₀.source := hsrc₀ (hsubp hqs).1
       exact (differentiableAt_extChartAt_comp_symm p₀ p hqt hqsrc).differentiableWithinAt
     have hφmaps : MapsTo φ (Metric.ball (ep p) R) ({c₀}ᶜ) := by
       intro q hq
-      have hqs : ep.symm q ∈ chartDisk p R :=
-        extChartAt_symm_mem_chartDisk hclosedp hq
+      have hqs : ep.symm q ∈ perronChartDisk p R :=
+        extChartAt_symm_mem_perronChartDisk hclosedp hq
       have hmemU := hsubp hqs
       have hxsrc : ep.symm q ∈ e₀.source := hsrc₀ hmemU.1
       have hxne : ep.symm q ≠ p₀ := fun h => hmemU.2 (by simp [h])
@@ -553,9 +553,9 @@ lemma subharmonicOn_neg_poleHarm {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {p₀ : X} {r₀ : ℝ}
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target) :
-    SubharmonicOn (chartDisk p₀ r₀ \ {p₀}) (fun p => -poleHarm p₀ p) :=
+    SubharmonicOn (perronChartDisk p₀ r₀ \ {p₀}) (fun p => -poleHarm p₀ p) :=
   (subharmonicOnCharts_neg_poleHarm hclosed).toSubharmonicOn
-    ((isOpen_chartDisk p₀ r₀).sdiff isClosed_singleton)
+    ((isOpen_perronChartDisk p₀ r₀).sdiff isClosed_singleton)
 
 lemma continuousOn_poleHarm {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X] {p₀ : X}
     {S : Set X} (hsrc : S ⊆ (extChartAt 𝓘(ℂ) p₀).source) (hp₀ : p₀ ∉ S) :
@@ -597,7 +597,7 @@ def GreenFamily {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
        SubharmonicOnCharts (Ω \ {p₀}) u ∧
        (∀ p ∈ Ω \ {p₀}, u p ≤ 0) ∧
        (∀ p ∉ Ω, u p = 0) ∧
-       (∀ p ∈ chartDisk p₀ r₀ \ {p₀},
+       (∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
          |u p - Real.log
              ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖| ≤ -Real.log r₀)}
 
@@ -623,21 +623,21 @@ lemma GreenFamily.vanishing {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X
 
 lemma GreenFamily.pole_bound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {Ω : Set X} {p₀ : X} {r₀ : ℝ} {u : X → ℝ} (hu : u ∈ GreenFamily Ω p₀ r₀)
-    {p : X} (hp : p ∈ chartDisk p₀ r₀ \ {p₀}) :
+    {p : X} (hp : p ∈ perronChartDisk p₀ r₀ \ {p₀}) :
     |u p - Real.log
         ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖| ≤ -Real.log r₀ :=
   hu.2.2.2.2 p hp
 
 lemma GreenFamily.pole_upper_bound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {Ω : Set X} {p₀ : X} {r₀ : ℝ} {u : X → ℝ} (hu : u ∈ GreenFamily Ω p₀ r₀) :
-    ∃ C : ℝ, ∀ p ∈ chartDisk p₀ r₀ \ {p₀},
+    ∃ C : ℝ, ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
       u p - Real.log
         ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ ≤ C :=
   ⟨-Real.log r₀, fun p hp => (abs_le.mp (GreenFamily.pole_bound hu hp)).2⟩
 
 lemma GreenFamily.pole_lower_bound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {Ω : Set X} {p₀ : X} {r₀ : ℝ} {u : X → ℝ} (hu : u ∈ GreenFamily Ω p₀ r₀) :
-    ∃ C : ℝ, ∀ p ∈ chartDisk p₀ r₀ \ {p₀},
+    ∃ C : ℝ, ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
       Real.log
         ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ - u p ≤ C :=
   ⟨-Real.log r₀, fun p hp => by
@@ -692,7 +692,7 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
     {p₁ : X} {R R' : ℝ} (hR : 0 < R) (hRR' : R < R')
     (hclosed' : Metric.closedBall (extChartAt 𝓘(ℂ) p₁ p₁) R' ⊆
       (extChartAt 𝓘(ℂ) p₁).target)
-    (hsub : chartDisk p₁ R' ⊆ Ω \ {p₀})
+    (hsub : perronChartDisk p₁ R' ⊆ Ω \ {p₀})
     {u : X → ℝ} (hu : u ∈ GreenFamily Ω p₀ r₀) :
     poissonModifySurface p₁ R hR
       (fun w hw => hclosed' (Metric.closedBall_subset_closedBall hRR'.le hw)) u
@@ -707,7 +707,7 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
   let v : X → ℝ := poissonModifySurface p₁ R hR hclosedR u
   have hUopen : IsOpen (Ω \ {p₀}) := hΩ.sdiff isClosed_singleton
   have hR' : 0 < R' := lt_trans hR hRR'
-  have hsubR : chartDisk p₁ R ⊆ Ω \ {p₀} := (chartDisk_mono hRR'.le).trans hsub
+  have hsubR : perronChartDisk p₁ R ⊆ Ω \ {p₀} := (perronChartDisk_mono hRR'.le).trans hsub
   have hv_charts : SubharmonicOnCharts (Ω \ {p₀}) v :=
     poissonModifySurface_subharmonicOnCharts hUopen (GreenFamily.chart_subharmonic hu)
       p₁ R R' hR hRR' hclosed' hsub
@@ -720,7 +720,7 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
       p₁ R R' hR hRR' hclosed' hsub
   refine ⟨hv_sub, hv_charts, hv_le0, ?_, ?_⟩
   · intro p hp
-    have hpnotB : p ∉ chartDisk p₁ R := by
+    have hpnotB : p ∉ perronChartDisk p₁ R := by
       intro hmem
       exact hp (hsubR hmem).1
     change poissonModifySurface p₁ R hR hclosedR u p = 0
@@ -728,14 +728,14 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
       (hclosed := hclosedR) (u := u) hpnotB]
     exact GreenFamily.vanishing hu hp
   · intro p hp
-    by_cases hpB₁ : p ∈ chartDisk p₁ R
-    · set D : Set X := chartDisk p₀ r₀ ∩ chartDisk p₁ R
-      have hDopen : IsOpen D := (isOpen_chartDisk p₀ r₀).inter (isOpen_chartDisk p₁ R)
-      have hDB0 : D ⊆ chartDisk p₀ r₀ := inter_subset_left
+    by_cases hpB₁ : p ∈ perronChartDisk p₁ R
+    · set D : Set X := perronChartDisk p₀ r₀ ∩ perronChartDisk p₁ R
+      have hDopen : IsOpen D := (isOpen_perronChartDisk p₀ r₀).inter (isOpen_perronChartDisk p₁ R)
+      have hDB0 : D ⊆ perronChartDisk p₀ r₀ := inter_subset_left
       have hD_sub_U : D ⊆ Ω \ {p₀} := fun q hq => hsubR hq.2
       have hDU_cl : closure D ⊆ Ω \ {p₀} := by
         intro q hq
-        have hqB1 : q ∈ closure (chartDisk p₁ R) :=
+        have hqB1 : q ∈ closure (perronChartDisk p₁ R) :=
           closure_mono (fun z hz => hz.2) hq
         exact hsub (closure_chartDisk_subset_chartDisk hR hRR' hclosed' hqB1)
       have hK₀comp : IsCompact (e₀.symm '' Metric.closedBall c₀ r₀) := by
@@ -776,18 +776,18 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
         rw [frontier, hDopen.interior_eq] at hxfront
         have hxclD : x ∈ closure D := hxfront.1
         have hxnotD : x ∉ D := hxfront.2
-        have hxclB0 : x ∈ closure (chartDisk p₀ r₀) :=
+        have hxclB0 : x ∈ closure (perronChartDisk p₀ r₀) :=
           closure_mono (fun z hz => hz.1) hxclD
-        have hxclB1 : x ∈ closure (chartDisk p₁ R) :=
+        have hxclB1 : x ∈ closure (perronChartDisk p₁ R) :=
           closure_mono (fun z hz => hz.2) hxclD
         have hxU : x ∈ Ω \ {p₀} := hDU_cl hxclD
-        by_cases hxB0 : x ∈ chartDisk p₀ r₀
-        · have hxnotB1 : x ∉ chartDisk p₁ R := fun hmem => hxnotD ⟨hxB0, hmem⟩
+        by_cases hxB0 : x ∈ perronChartDisk p₀ r₀
+        · have hxnotB1 : x ∉ perronChartDisk p₁ R := fun hmem => hxnotD ⟨hxB0, hmem⟩
           have hxK1 := closure_chartDisk_subset_image_closedBall hR hclosedR hxclB1
           rcases hxK1 with ⟨q, hqclosed, hxq⟩
-          have hxB0' : e₁.symm q ∈ chartDisk p₀ r₀ := by rwa [← hxq] at hxB0
+          have hxB0' : e₁.symm q ∈ perronChartDisk p₀ r₀ := by rwa [← hxq] at hxB0
           have hxU' : e₁.symm q ∈ Ω \ {p₀} := by rwa [← hxq] at hxU
-          have hxnotB1' : e₁.symm q ∉ chartDisk p₁ R := by rwa [← hxq] at hxnotB1
+          have hxnotB1' : e₁.symm q ∉ perronChartDisk p₁ R := by rwa [← hxq] at hxnotB1
           have hq_target : q ∈ e₁.target := hclosedR hqclosed
           have hqball_not : q ∉ Metric.ball c₁ R := by
             intro hqball
@@ -847,8 +847,8 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
           linarith
       have hDconn : ∃ C₀ : Set X, IsPreconnected C₀ ∧ D ⊆ C₀ ∧
           ∃ x ∈ C₀, x ∉ D := by
-        refine ⟨chartDisk p₀ r₀, isPreconnected_chartDisk hr₀ hclosed₀, hDB0,
-          p₀, center_mem_chartDisk hr₀, ?_⟩
+        refine ⟨perronChartDisk p₀ r₀, isPreconnected_chartDisk hr₀ hclosed₀, hDB0,
+          p₀, center_mem_perronChartDisk hr₀, ?_⟩
         intro hpD
         exact (hsubR hpD.2).2 (by simp)
       have hD_bound : ∀ q ∈ D, w q ≤ -Real.log r₀ :=
@@ -927,7 +927,7 @@ theorem greenFunction_harmonicOn {X : Type*} [TopologicalSpace X] [T2Space X]
     {p : X} (hp : p ∈ Ω \ {p₀}) :
     ∃ R > 0,
       Metric.closedBall (extChartAt 𝓘(ℂ) p p) R ⊆ (extChartAt 𝓘(ℂ) p).target ∧
-      chartDisk p R ⊆ Ω \ {p₀} ∧
+      perronChartDisk p R ⊆ Ω \ {p₀} ∧
       InnerProductSpace.HarmonicOnNhd
         (fun q => greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p).symm q))
         (Metric.ball (extChartAt 𝓘(ℂ) p p) R) := by
@@ -964,7 +964,7 @@ canonical chart disk of radius `r₀`. -/
 theorem greenFunction_add_poleHarm_bounded {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] {Ω : Set X} {p₀ : X} {r₀ : ℝ}
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
-    ∀ p ∈ chartDisk p₀ r₀ \ {p₀},
+    ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
       |greenFunction Ω p₀ r₀ p + poleHarm p₀ p| ≤ -Real.log r₀ := by
   intro p hp
   set C : ℝ := -Real.log r₀ with hC
@@ -1000,9 +1000,9 @@ theorem greenFunction_add_poleHarm_bounded {X : Type*} [TopologicalSpace X] [T2S
 theorem greenFunction_pos_local {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] {Ω : Set X} (hΩ : IsOpen Ω) {p₀ : X} {r₀ : ℝ}
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
-    ∀ p ∈ chartDisk p₀ r₀ \ {p₀}, 0 < greenFunction Ω p₀ r₀ p := by
+    ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀}, 0 < greenFunction Ω p₀ r₀ p := by
   intro p hp
-  have hpB : p ∈ chartDisk p₀ r₀ := hp.1
+  have hpB : p ∈ perronChartDisk p₀ r₀ := hp.1
   have hpne : p ≠ p₀ := fun h => hp.2 (by simp [h])
   set e₀ := extChartAt 𝓘(ℂ) p₀ with he₀
   set c₀ := e₀ p₀ with hc₀
@@ -1077,7 +1077,7 @@ lemma subharmonicOn_neg_greenFunction {X : Type*} [TopologicalSpace X] [T2Space 
         rw [Metric.mem_ball]
         have hle : dist w (e p) ≤ R / 2 := Metric.mem_closedBall.mp hw
         linarith
-      exact hsubR (extChartAt_symm_mem_chartDisk hclosedR hwball)
+      exact hsubR (extChartAt_symm_mem_perronChartDisk hclosedR hwball)
     · have hmono : InnerProductSpace.HarmonicOnNhd
           (fun q => greenFunction Ω p₀ r₀ (e.symm q))
           (Metric.ball (e p) (R / 2)) :=
@@ -1090,7 +1090,7 @@ theorem greenFunction_pos {X : Type*} [TopologicalSpace X] [T2Space X]
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
-    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
     (hne : (GreenFamily Ω p₀ r₀).Nonempty)
     (hconn : IsPreconnected (Ω \ {p₀})) :
     ∀ p ∈ Ω \ {p₀}, 0 < greenFunction Ω p₀ r₀ p := by
@@ -1106,7 +1106,7 @@ theorem greenFunction_pos {X : Type*} [TopologicalSpace X] [T2Space X]
     simp [hzero, hy_nonneg]
   have hconst := SubharmonicOn.eq_const_of_isMaxOn
     (hΩ.sdiff isClosed_singleton) hconn hneg_sub hp hmax
-  -- construct a point `q` in `chartDisk p₀ r₀ \ {p₀} ⊆ Ω \ {p₀}`
+  -- construct a point `q` in `perronChartDisk p₀ r₀ \ {p₀} ⊆ Ω \ {p₀}`
   set e₀ := extChartAt 𝓘(ℂ) p₀ with he₀
   set c₀ := e₀ p₀ with hc₀
   have hopen_t : IsOpen e₀.target := isOpen_extChartAt_target (I := 𝓘(ℂ)) p₀
@@ -1132,7 +1132,7 @@ theorem greenFunction_pos {X : Type*} [TopologicalSpace X] [T2Space X]
     have h0 : ‖w - c₀‖ = 0 := by rw [h, sub_self, norm_zero]
     linarith
   let q : X := e₀.symm w
-  have hqB : q ∈ chartDisk p₀ r₀ := by
+  have hqB : q ∈ perronChartDisk p₀ r₀ := by
     have hsrc : q ∈ e₀.source := e₀.map_target hw_t
     refine ⟨hsrc, ?_⟩
     change e₀ (e₀.symm w) ∈ Metric.ball c₀ r₀

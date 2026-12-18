@@ -26,9 +26,9 @@ short exact sequence on an isolating cover.  The multi-point product sheaf and s
 built on top of the same pointwise constructions.
 -/
 
-import Reserve.RiemannSurface.Sheaves
-import Reserve.RiemannSurface.ChartDiskCover
-import Reserve.RiemannSurface.SixTerm
+import FLTForHuman.RiemannSurface.Sheaves
+import FLTForHuman.RiemannSurface.ChartDiskCover
+import FLTForHuman.RiemannSurface.SixTerm
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Analytic.Constructions

@@ -51,7 +51,7 @@ The module lives in the namespace `RiemannSurface.LineBundle`; the sheaf layer i
 opened from `RiemannSurface.Sheaf`.
 -/
 
-import Reserve.RiemannSurface.Sheaves
+import FLTForHuman.RiemannSurface.Sheaves
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
 import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
 import FLTForHuman.AlgebraicCurve.Defs.Repartitions

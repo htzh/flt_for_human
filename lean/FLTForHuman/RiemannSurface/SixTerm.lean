@@ -27,8 +27,8 @@ recover the concrete prescription of the blueprint, while arbitrary disconnected
 satisfy the gluing axiom of `AbSheaf`.
 -/
 
-import Reserve.RiemannSurface.Sheaves
-import Reserve.RiemannSurface.LineBundles
+import FLTForHuman.RiemannSurface.Sheaves
+import FLTForHuman.RiemannSurface.LineBundles
 import Mathlib.Topology.LocallyConstant.Algebra
 import Mathlib.Topology.LocallyConstant.Basic
 

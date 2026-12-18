@@ -45,7 +45,7 @@ The gap theorems are stated for `F : Type` (universe `0`), the universe of the
 concrete sheaf layer in `SixTerm.lean`.
 -/
 
-import Reserve.RiemannSurface.EulerCharacteristic
+import FLTForHuman.RiemannSurface.EulerCharacteristic
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

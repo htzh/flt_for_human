@@ -8,10 +8,10 @@ linear map into `Z1Bdd`/`H1Bdd`, exactness on `∂̄`-exact data, and the partit
 spanning identity.
 -/
 
-import Reserve.RiemannSurface.CechBound
-import Reserve.RiemannSurface.PlanarDbarBounded
-import Reserve.RiemannSurface.PlanarWeyl
-import Reserve.RiemannSurface.PlanarCousin
+import FLTForHuman.RiemannSurface.CechBound
+import FLTForHuman.RiemannSurface.PlanarDbarBounded
+import FLTForHuman.RiemannSurface.PlanarWeyl
+import FLTForHuman.RiemannSurface.PlanarCousin
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 set_option autoImplicit false

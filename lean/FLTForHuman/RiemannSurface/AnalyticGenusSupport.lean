@@ -14,7 +14,7 @@ This module implements the algebraic/Čech bookkeeping steps of the analytic-gen
 No analytic surjectivity/Runge/Serre-duality input is used or proved here.
 -/
 
-import Reserve.RiemannSurface.AnalyticRR
+import FLTForHuman.RiemannSurface.AnalyticRR
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

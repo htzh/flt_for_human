@@ -8,7 +8,7 @@ space linearly and isometrically with the planar `BddHol` space, which transfers
 Montel compactness of restrictions.
 -/
 
-import Reserve.RiemannSurface.CechMontel
+import FLTForHuman.RiemannSurface.CechMontel
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

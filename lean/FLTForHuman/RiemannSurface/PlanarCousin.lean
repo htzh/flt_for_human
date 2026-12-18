@@ -11,7 +11,7 @@ glued `∂̄`-datum is solved on the ball by `PlanarDbarOpenDisk.dbar_solvable_o
 holomorphic correction gives the desired holomorphic `0`-cochains.
 -/
 
-import Reserve.RiemannSurface.PlanarDbarOpenDisk
+import FLTForHuman.RiemannSurface.PlanarDbarOpenDisk
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
 

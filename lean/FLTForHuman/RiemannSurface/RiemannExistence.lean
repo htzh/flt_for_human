@@ -18,8 +18,8 @@ below are stated **unconditionally** (apart from the standard compact, T2, conne
 charted, analytic-manifold assumptions on `X`) and no `sorry` or new axiom is used.
 -/
 
-import Reserve.RiemannSurface.CechMontel
-import Reserve.RiemannSurface.CechBound
+import FLTForHuman.RiemannSurface.CechMontel
+import FLTForHuman.RiemannSurface.CechBound
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
