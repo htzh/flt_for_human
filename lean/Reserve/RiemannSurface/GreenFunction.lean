@@ -31,6 +31,10 @@ import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 set_option autoImplicit false
 set_option linter.unusedVariables false
@@ -2694,6 +2698,1604 @@ theorem uniformizer_surjective {X : Type*} [TopologicalSpace X] [T2Space X]
     hpreβ.subset_isClopen hclopen hRangeNe
   intro y
   exact hsub (Set.mem_univ y)
+
+/-- For a holomorphic function on an open set, vanishing of the manifold derivative at `x`
+is equivalent to vanishing of the derivative in any complex chart `e` at `x`. -/
+lemma mfderiv_eq_zero_iff_deriv_chart {X : Type*} [TopologicalSpace X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {Φ : X → ℂ} (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    {e : OpenPartialHomeomorph X ℂ} (he : e.MDifferentiable 𝓘(ℂ) 𝓘(ℂ))
+    {x : X} (hx : x ∈ e.source) (hxΩ : x ∈ Ω) :
+    mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ x = 0 ↔
+      deriv (fun w => Φ (e.symm w)) (e x) = 0 := by
+  classical
+  let g : ℂ → ℂ := Φ ∘ e.symm
+  let c := e x
+  have hc_target : c ∈ e.target := e.map_source hx
+  have hsymm : e.symm c = x := e.left_inv hx
+  have hΦ_p : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) Φ x :=
+    hΦ.mdifferentiableAt (hΩ.mem_nhds hxΩ)
+  have hΦ_q : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) Φ (e.symm c) := by
+    rw [hsymm]
+    exact hΦ_p
+  have he_symm : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) e.symm c :=
+    he.mdifferentiableAt_symm hc_target
+  -- the derivative of `e.symm` at `c` is invertible
+  have hinv : (mfderiv 𝓘(ℂ) 𝓘(ℂ) e.symm c).IsInvertible :=
+    ⟨(he.symm.mfderiv hc_target), rfl⟩
+  -- chain rule for `g = Φ ∘ e.symm`
+  have hcomp : mfderiv 𝓘(ℂ) 𝓘(ℂ) g c =
+      (mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ (e.symm c)).comp (mfderiv 𝓘(ℂ) 𝓘(ℂ) e.symm c) := by
+    have h := mfderiv_comp (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)) (I'' := 𝓘(ℂ))
+      (g := Φ) (f := e.symm) (x := c) hΦ_q he_symm
+    simpa [g] using h
+  have hgd : mfderiv 𝓘(ℂ) 𝓘(ℂ) g c = fderiv ℂ g c := by
+    simpa using (mfderiv_eq_fderiv (𝕜 := ℂ) (f := g) (x := c))
+  constructor
+  · intro hzero
+    have hzero_q : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ (e.symm c) = 0 := by
+      rwa [hsymm]
+    have hgzero : fderiv ℂ g c = 0 := by
+      have h : mfderiv 𝓘(ℂ) 𝓘(ℂ) g c = 0 := by
+        rw [hcomp, hzero_q]
+        exact ContinuousLinearMap.zero_comp _
+      rwa [hgd] at h
+    have h1 := congrArg (fun L : ℂ →L[ℂ] ℂ => L 1) hgzero
+    rw [fderiv_apply_one_eq_deriv] at h1
+    have h1' : deriv g c = 0 := by simpa using h1
+    have hderiv_g : deriv (fun w => Φ (e.symm w)) (e x) = 0 := by
+      simpa [g, c, Function.comp_def] using h1'
+    exact hderiv_g
+  · intro hderiv
+    have hderiv_g : deriv g c = 0 := by
+      change deriv (fun w => Φ (e.symm w)) (e x) = 0
+      exact hderiv
+    have hfderiv0 : fderiv ℂ g c = 0 := by
+      apply ContinuousLinearMap.ext
+      intro v
+      simp [fderiv_eq_deriv_mul, hderiv_g]
+    have hgzero : mfderiv 𝓘(ℂ) 𝓘(ℂ) g c = 0 := by
+      rw [hgd]
+      exact hfderiv0
+    have hcomp0 : (mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ (e.symm c)).comp
+        (mfderiv 𝓘(ℂ) 𝓘(ℂ) e.symm c) = 0 := by
+      rw [← hcomp]
+      exact hgzero
+    obtain ⟨L, hL⟩ := hinv
+    have hsurj : Function.Surjective (mfderiv 𝓘(ℂ) 𝓘(ℂ) e.symm c) := by
+      rw [← hL]
+      exact L.surjective
+    have hzero_q : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ (e.symm c) = 0 := by
+      apply ContinuousLinearMap.ext
+      intro v
+      obtain ⟨w, hw⟩ := hsurj v
+      have h0 := congrArg (fun T => T w) hcomp0
+      simp only [ContinuousLinearMap.comp_apply, zero_apply] at h0
+      have hval : (mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ (e.symm c)) v = 0 := by
+        rw [← hw, h0]
+      simpa using hval
+    rw [← hsymm]
+    exact hzero_q
+
+
+/-- Special case of `mfderiv_eq_zero_iff_deriv_chart` for the canonical chart at the point. -/
+lemma mfderiv_eq_zero_iff_deriv_chartAt {X : Type*} [TopologicalSpace X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {Φ : X → ℂ} (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω) {p : X} (hp : p ∈ Ω) :
+    mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p = 0 ↔
+      deriv (fun w => Φ ((chartAt ℂ p).symm w)) ((chartAt ℂ p) p) = 0 := by
+  exact mfderiv_eq_zero_iff_deriv_chart hΩ hΦ
+    (mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p) (mem_chart_source ℂ p) hp
+
+
+/-- If a holomorphic function on a preconnected open set is not constant, then the derivative
+of its canonical chart representation is not eventually zero at the center. -/
+lemma chartAt_deriv_not_eventually_zero {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c) {p : X} (hp : p ∈ Ω) :
+    ¬ ∀ᶠ w in 𝓝 ((chartAt ℂ p) p),
+      deriv (fun z => Φ ((chartAt ℂ p).symm z)) w = 0 := by
+  classical
+  let e := chartAt ℂ p
+  let g : ℂ → ℂ := fun w => Φ (e.symm w)
+  let c := e p
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p Ω hΩ hp
+  have hcenter : extChartAt 𝓘(ℂ) p p = c := by
+    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+  have hclosed : Metric.closedBall c R ⊆ e.target := by
+    simpa [e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using hclosed_ext
+  have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
+    have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
+    simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hcball : c ∈ Metric.ball c R := Metric.mem_ball_self hRpos
+  have hana : AnalyticOnNhd ℂ (deriv g) (Metric.ball c R) :=
+    (hdiff.deriv Metric.isOpen_ball).analyticOnNhd Metric.isOpen_ball
+  intro hev
+  have hzero : Set.EqOn (deriv g) 0 (Metric.ball c R) :=
+    hana.eqOn_zero_of_preconnected_of_eventuallyEq_zero Metric.isPreconnected_ball hcball hev
+  have hconstg : ∀ w ∈ Metric.ball c R, g w = g c := fun w hw =>
+    Metric.isOpen_ball.is_const_of_deriv_eq_zero Metric.isPreconnected_ball hdiff hzero hw hcball
+  have hsymm : e.symm c = p := e.left_inv (mem_chart_source ℂ p)
+  have hgc : g c = Φ p := by simp [g, hsymm]
+  have hVopen : IsOpen (chartDisk p R) := isOpen_chartDisk p R
+  have hVne : (chartDisk p R).Nonempty := ⟨p, center_mem_chartDisk hRpos⟩
+  have hVc : ∀ x ∈ chartDisk p R, Φ x = Φ p := by
+    intro x hx
+    have hsrc : x ∈ e.source := by
+      simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hx.1
+    have hxball : e x ∈ Metric.ball c R := by
+      simpa [e, c, extChartAt_eq_chartAt_toPartialEquiv] using hx.2
+    have h1 : g (e x) = Φ x := by
+      simp [g, e.left_inv hsrc]
+    rw [← h1, hconstg (e x) hxball, hgc]
+  have hall := holo_eqOn_of_preconnected_of_nonempty_open_eq hΩ hΩconn hΦ hVopen hVne hRsub hVc
+  exact hnotconst ⟨Φ p, hall⟩
+
+/-- A holomorphic function on an open set with nonzero manifold derivative at `p` is a local
+homeomorphism near `p`. -/
+lemma exists_openPartialHomeomorph_of_mfderiv_ne_zero {X : Type*} [TopologicalSpace X]
+    [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {Φ : X → ℂ} (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω) {p : X} (hp : p ∈ Ω)
+    (hreg : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p ≠ 0) :
+    ∃ φ : OpenPartialHomeomorph X ℂ, p ∈ φ.source ∧ Set.EqOn Φ φ φ.source := by
+  classical
+  let e := chartAt ℂ p
+  let g : ℂ → ℂ := fun w => Φ (e.symm w)
+  let c := e p
+  have he_md : e.MDifferentiable 𝓘(ℂ) 𝓘(ℂ) := mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p
+  have hderiv_ne : deriv g c ≠ 0 := by
+    intro hzero
+    exact hreg ((mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md (mem_chart_source ℂ p) hp).mpr hzero)
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p Ω hΩ hp
+  have hcenter : extChartAt 𝓘(ℂ) p p = c := by
+    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+  have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
+    have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
+    simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hcball : c ∈ Metric.ball c R := Metric.mem_ball_self hRpos
+  have hana : AnalyticAt ℂ g c := hdiff.analyticOnNhd Metric.isOpen_ball c hcball
+  have hstrict : HasStrictDerivAt g (deriv g c) c := hana.hasStrictDerivAt
+  let hloc : OpenPartialHomeomorph ℂ ℂ :=
+    (hstrict.hasStrictFDerivAt_equiv hderiv_ne).toOpenPartialHomeomorph g
+  have hc_source : c ∈ hloc.source :=
+    (hstrict.hasStrictFDerivAt_equiv hderiv_ne).mem_toOpenPartialHomeomorph_source
+  let φ : OpenPartialHomeomorph X ℂ := e.trans hloc
+  have hp_source : p ∈ φ.source := by
+    refine ⟨mem_chart_source ℂ p, ?_⟩
+    change e p ∈ hloc.source
+    exact hc_source
+  refine ⟨φ, hp_source, ?_⟩
+  intro x hx
+  have hx_e : x ∈ e.source := hx.1
+  have hx_h : e x ∈ hloc.source := hx.2
+  have hφ : φ x = hloc (e x) := rfl
+  rw [hφ]
+  change Φ x = g (e x)
+  simp [g, e.left_inv hx_e]
+
+
+/-- The set of points with nonzero manifold derivative is open. -/
+lemma isOpen_mfderiv_ne_zero {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {Φ : X → ℂ} (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω) :
+    IsOpen {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0} := by
+  classical
+  rw [isOpen_iff_forall_mem_open]
+  intro p hp
+  let e := chartAt ℂ p.1
+  let g : ℂ → ℂ := fun w => Φ (e.symm w)
+  let c := e p.1
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+  have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
+    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+  have hclosed : Metric.closedBall c R ⊆ e.target := by
+    simpa [e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using hclosed_ext
+  have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
+    have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
+    simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hderiv_cont : ContinuousAt (deriv g) c := by
+    have hd : DifferentiableOn ℂ (deriv g) (Metric.ball c R) :=
+      hdiff.deriv Metric.isOpen_ball
+    exact hd.continuousOn.continuousAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hRpos))
+  have hderiv_ne : deriv g c ≠ 0 := by
+    intro hzero
+    have he_md : e.MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
+      mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
+    exact hp ((mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md
+      (mem_chart_source ℂ p.1) p.2).mpr hzero)
+  have hev : ∀ᶠ w in 𝓝 c, deriv g w ≠ 0 := hderiv_cont.eventually_ne hderiv_ne
+  obtain ⟨ε, hεpos, hεball⟩ := Metric.mem_nhds_iff.mp hev
+  refine ⟨Subtype.val ⁻¹' chartDisk p.1 (min R ε), ?_, ?_, ?_⟩
+  · intro q hq
+    have hqdisk : q.1 ∈ chartDisk p.1 (min R ε) := hq
+    have hqmem : q.1 ∈ Ω := q.2
+    have hqR : q.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hqdisk
+    have hqsrc : q.1 ∈ e.source := by
+      simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hqR.1
+    have hqball : e q.1 ∈ Metric.ball c (min R ε) := by
+      simpa [e, c, extChartAt_eq_chartAt_toPartialEquiv] using hqdisk.2
+    have hqballε : e q.1 ∈ Metric.ball c ε :=
+      Metric.ball_subset_ball (min_le_right _ _) hqball
+    have hnev : deriv g (e q.1) ≠ 0 := hεball hqballε
+    have he_md : e.MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
+      mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
+    intro hzero
+    exact hnev ((mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md hqsrc hqmem).mp hzero)
+  · exact (isOpen_chartDisk p.1 (min R ε)).preimage continuous_subtype_val
+  · exact (center_mem_chartDisk (p := p.1) (lt_min hRpos hεpos))
+
+lemma isClosed_mfderiv_eq_zero {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {Φ : X → ℂ} (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω) :
+    IsClosed {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0} := by
+  rw [← isOpen_compl_iff]
+  have hset : {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}ᶜ =
+      {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0} := by
+    ext p
+    simp
+  rw [hset]
+  exact isOpen_mfderiv_ne_zero hΩ hΦ
+
+lemma isDiscrete_mfderiv_eq_zero {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c) :
+    IsDiscrete {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0} := by
+  classical
+  rw [isDiscrete_iff_forall_mem_exists_isOpen]
+  intro p hp
+  let e := chartAt ℂ p.1
+  let g : ℂ → ℂ := fun w => Φ (e.symm w)
+  let c := e p.1
+  have he_md : e.MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
+    mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
+  have hderiv_zero : deriv g c = 0 :=
+    (mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md (mem_chart_source ℂ p.1) p.2).mp hp
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+  have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
+    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+  have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
+    have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
+    simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hcball : c ∈ Metric.ball c R := Metric.mem_ball_self hRpos
+  have hana : AnalyticOnNhd ℂ (deriv g) (Metric.ball c R) :=
+    (hdiff.deriv Metric.isOpen_ball).analyticOnNhd Metric.isOpen_ball
+  have hnot_ev_zero : ¬ ∀ᶠ w in 𝓝 c, deriv g w = 0 := by
+    have h := chartAt_deriv_not_eventually_zero hΩ hΩconn hΦ hnotconst p.2
+    simpa [g, e, c] using h
+  have hnev : ∀ᶠ w in 𝓝[≠] c, deriv g w ≠ 0 :=
+    ((hana c hcball).eventually_eq_zero_or_eventually_ne_zero).resolve_left hnot_ev_zero
+  rw [eventually_nhdsWithin_iff] at hnev
+  obtain ⟨ε, hεpos, hεball⟩ := Metric.mem_nhds_iff.mp hnev
+  refine ⟨{q : Ω | q.1 ∈ chartDisk p.1 (min R ε)},
+    (isOpen_chartDisk p.1 (min R ε)).preimage continuous_subtype_val, ?_⟩
+  apply Set.ext
+  intro q
+  constructor
+  · intro hq
+    have hqmem : q.1 ∈ chartDisk p.1 (min R ε) := hq.1
+    have hqcrit : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ q.1 = 0 := hq.2
+    have hqR : q.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hqmem
+    have hqsrc : q.1 ∈ e.source := by
+      simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hqR.1
+    have hqΩ : q.1 ∈ Ω := hRsub hqR
+    have hqderiv : deriv g (e q.1) = 0 :=
+      (mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md hqsrc hqΩ).mp hqcrit
+    have hqballε : e q.1 ∈ Metric.ball c ε := by
+      have hb : q.1 ∈ chartDisk p.1 (min R ε) := hqmem
+      have h2 : e q.1 ∈ Metric.ball c (min R ε) := by
+        simpa [e, c, extChartAt_eq_chartAt_toPartialEquiv] using hb.2
+      exact Metric.ball_subset_ball (min_le_right _ _) h2
+    have hq_eq_c : e q.1 = c := by
+      by_contra hne
+      exact hεball hqballε hne hqderiv
+    have hq_eq_p : q = p := by
+      apply Subtype.ext
+      have hleft := e.left_inv hqsrc
+      calc q.1 = e.symm (e q.1) := hleft.symm
+        _ = e.symm (e p.1) := by rw [hq_eq_c]
+        _ = p.1 := e.left_inv (mem_chart_source ℂ p.1)
+    simpa [Set.mem_singleton_iff] using hq_eq_p
+  · intro hq
+    rw [Set.mem_singleton_iff] at hq
+    subst q
+    exact ⟨center_mem_chartDisk (p := p.1) (lt_min hRpos hεpos), hp⟩
+
+/-- The critical set of a proper holomorphic map into the unit disk is countable. -/
+lemma countable_mfderiv_eq_zero_of_proper {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))) :
+    ({p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0} : Set Ω).Countable := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let r : ℕ → ℝ := fun n => 1 - 1 / ((n : ℝ) + 1)
+  have hr_lt_one : ∀ n, r n < 1 := by
+    intro n
+    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    dsimp [r]
+    linarith
+  have hr_nonneg : ∀ n, 0 ≤ r n := by
+    intro n
+    have hle : 1 / ((n : ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      linarith [Nat.cast_nonneg (α := ℝ) n]
+    dsimp [r]
+    linarith
+  let C : ℕ → Set β := fun n => {y | ‖(y : ℂ)‖ ≤ r n}
+  have hCcompact : ∀ n, IsCompact (C n) := by
+    intro n
+    let φ : Metric.closedBall (0 : ℂ) (r n) → β := fun w =>
+      ⟨w.1, by
+        rw [Metric.mem_ball, dist_zero_right]
+        have hw : ‖(w : ℂ)‖ ≤ r n := by
+          have h := Metric.mem_closedBall.mp w.2
+          rwa [dist_zero_right] at h
+        exact lt_of_le_of_lt hw (hr_lt_one n)⟩
+    have hrange : Set.range φ = C n := by
+      ext y
+      constructor
+      · rintro ⟨w, rfl⟩
+        change ‖(w : ℂ)‖ ≤ r n
+        have h := Metric.mem_closedBall.mp w.2
+        rwa [dist_zero_right] at h
+      · intro hy
+        refine ⟨⟨y.1, ?_⟩, ?_⟩
+        · rw [Metric.mem_closedBall, dist_zero_right]
+          exact hy
+        · apply Subtype.ext
+          rfl
+    rw [← hrange]
+    haveI : CompactSpace (Metric.closedBall (0 : ℂ) (r n)) :=
+      isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
+    exact isCompact_range (by fun_prop)
+  let K : ℕ → Set Ω := fun n => F ⁻¹' C n
+  have hKcompact : ∀ n, IsCompact (K n) := fun n =>
+    hproper.isCompact_preimage (hCcompact n)
+  have hcover : ∀ p : Ω, ∃ n, p ∈ K n := by
+    intro p
+    have hnorm_lt : ‖(F p : ℂ)‖ < 1 := by
+      have h := Metric.mem_ball.mp (F p).2
+      rwa [dist_zero_right] at h
+    have hpos : 0 < 1 - ‖(F p : ℂ)‖ := sub_pos.mpr hnorm_lt
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (K := ℝ) hpos
+    refine ⟨n, ?_⟩
+    have hle : ‖(F p : ℂ)‖ ≤ r n := by
+      dsimp [r]
+      linarith
+    exact hle
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  have hZclosed : IsClosed Z := isClosed_mfderiv_eq_zero hΩ hΦ
+  have hZdisc : IsDiscrete Z := isDiscrete_mfderiv_eq_zero hΩ hΩconn hΦ hnotconst
+  have hZeq : Z = ⋃ n, Z ∩ K n := by
+    ext p
+    constructor
+    · intro hp
+      obtain ⟨n, hn⟩ := hcover p
+      exact Set.mem_iUnion.mpr ⟨n, hp, hn⟩
+    · intro hp
+      rcases Set.mem_iUnion.mp hp with ⟨n, hpZ, _⟩
+      exact hpZ
+  change Z.Countable
+  rw [hZeq]
+  refine Set.countable_iUnion ?_
+  intro n
+  have hdisc : IsDiscrete (Z ∩ K n) := by
+    rw [isDiscrete_iff_forall_mem_exists_isOpen]
+    intro x hx
+    obtain ⟨u, huo, hux⟩ := (isDiscrete_iff_forall_mem_exists_isOpen.mp hZdisc) x hx.1
+    refine ⟨u, huo, ?_⟩
+    have hKx : x ∈ K n := hx.2
+    calc u ∩ (Z ∩ K n) = (u ∩ Z) ∩ K n := by rw [Set.inter_assoc]
+      _ = {x} ∩ K n := by rw [hux]
+      _ = {x} := by
+        ext y
+        constructor
+        · intro hy
+          exact hy.1
+        · intro hy
+          have hyx : y = x := hy
+          exact ⟨hy, by simpa [hyx] using hKx⟩
+  exact (hKcompact n |>.inter_left hZclosed |>.finite hdisc).countable
+
+
+/-- The restriction of a proper holomorphic map into the unit disk to the regular points is a
+local homeomorphism. -/
+lemma isLocalHomeomorphOn_ball_of_mfderiv_ne_zero {X : Type*} [TopologicalSpace X]
+    [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {Φ : X → ℂ} (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1) :
+    IsLocalHomeomorphOn
+      (fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+      {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0} := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  -- inclusion of the open unit ball as an open partial homeomorphism
+  let incl : OpenPartialHomeomorph β ℂ :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal.toOpenPartialHomeomorph (Subtype.val : β → ℂ)
+  refine IsLocalHomeomorphOn.mk F _ ?_
+  intro p hp
+  obtain ⟨φ, hpφ, hEqφ⟩ := exists_openPartialHomeomorph_of_mfderiv_ne_zero hΩ hΦ p.2 hp
+  let φΩ : OpenPartialHomeomorph Ω ℂ :=
+    φ.subtypeRestr (s := ⟨Ω, hΩ⟩) ⟨p, p.2⟩
+  have hpφΩ : p ∈ φΩ.source := by
+    rw [OpenPartialHomeomorph.subtypeRestr_source]
+    exact hpφ
+  let ψ : OpenPartialHomeomorph Ω β := φΩ.trans incl.symm
+  have hpψ : p ∈ ψ.source := by
+    refine ⟨hpφΩ, ?_⟩
+    have hval : φΩ p = Φ p.1 := by
+      change φ p.1 = Φ p.1
+      exact (hEqφ hpφ).symm
+    change φΩ p ∈ incl.symm.source
+    rw [OpenPartialHomeomorph.symm_source]
+    change φΩ p ∈ incl.target
+    rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+    exact ⟨⟨Φ p.1, hΦ_ball p.1 p.2⟩, hval.symm⟩
+  refine ⟨ψ, hpψ, ?_⟩
+  intro x hx
+  have hxφΩ : x ∈ φΩ.source := hx.1
+  have hxincl : φΩ x ∈ incl.symm.source := hx.2
+  have hval : φΩ x = Φ x.1 := by
+    change φ x.1 = Φ x.1
+    have hxφ : x.1 ∈ φ.source := by
+      rw [OpenPartialHomeomorph.subtypeRestr_source] at hxφΩ
+      exact hxφΩ
+    exact (hEqφ hxφ).symm
+  have hψ : ψ x = incl.symm (φΩ x) := rfl
+  rw [hψ]
+  have hmemβ : φΩ x ∈ β := by
+    rw [hval]
+    exact hΦ_ball x.1 x.2
+  have hincl_coe : incl.symm (φΩ x) = (⟨φΩ x, hmemβ⟩ : β) := by
+    have hy_source : (⟨φΩ x, hmemβ⟩ : β) ∈ incl.source := by
+      rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]
+      exact Set.mem_univ _
+    have h := incl.left_inv hy_source
+    have hcoe : incl (⟨φΩ x, hmemβ⟩ : β) = φΩ x := rfl
+    rw [hcoe] at h
+    exact h
+  rw [hincl_coe]
+  apply Subtype.ext
+  change Φ x.1 = φΩ x
+  exact hval.symm
+
+
+/-- Removing a countable subset from the open unit disk leaves a preconnected set. -/
+lemma isPreconnected_ball_diff_countable {S : Set (Metric.ball (0 : ℂ) 1)}
+    (hS : S.Countable) :
+    IsPreconnected ((Set.univ : Set (Metric.ball (0 : ℂ) 1)) \ S) := by
+  classical
+  let e : ℂ ≃ₜ Metric.ball (0 : ℂ) 1 := Homeomorph.unitBall (E := ℂ)
+  let T : Set ℂ := e ⁻¹' S
+  have hT : T.Countable := hS.preimage e.injective
+  have hrank : (1 : Cardinal) < Module.rank ℝ ℂ := by
+    rw [Complex.rank_real_complex]
+    norm_num
+  have hpc : IsPreconnected Tᶜ :=
+    (hT.isPathConnected_compl_of_one_lt_rank hrank).isConnected.isPreconnected
+  have himg : e '' Tᶜ = (Set.univ : Set (Metric.ball (0 : ℂ) 1)) \ S := by
+    have hpre : Tᶜ = e ⁻¹' ((Set.univ : Set (Metric.ball (0 : ℂ) 1)) \ S) := by
+      ext z
+      simp [T, e]
+    rw [hpre, Set.image_preimage_eq _ e.surjective]
+  rw [← himg]
+  exact hpc.image e e.continuous.continuousOn
+
+/-- The complement of a countable subset of the open unit disk is dense. -/
+lemma dense_ball_diff_countable {S : Set (Metric.ball (0 : ℂ) 1)}
+    (hS : S.Countable) :
+    Dense ((Set.univ : Set (Metric.ball (0 : ℂ) 1)) \ S) := by
+  classical
+  let e : ℂ ≃ₜ Metric.ball (0 : ℂ) 1 := Homeomorph.unitBall (E := ℂ)
+  let T : Set ℂ := e ⁻¹' S
+  have hT : T.Countable := hS.preimage e.injective
+  have hd : Dense Tᶜ := hT.dense_compl ℂ
+  have himg : e '' Tᶜ = (Set.univ : Set (Metric.ball (0 : ℂ) 1)) \ S := by
+    have hpre : Tᶜ = e ⁻¹' ((Set.univ : Set (Metric.ball (0 : ℂ) 1)) \ S) := by
+      ext z
+      simp [T, e]
+    rw [hpre, Set.image_preimage_eq _ e.surjective]
+  rw [← himg]
+  exact e.surjective.denseRange.dense_image e.continuous hd
+
+
+/-- In a trivialization over `U`, all fibers over points of `U` have the same cardinality. -/
+lemma natCard_fiber_eq_of_homeomorph {E X I : Type*} [TopologicalSpace E]
+    [TopologicalSpace X] [TopologicalSpace I] {f : E → X} {U : Set X} {y w : X}
+    (H : f ⁻¹' U ≃ₜ U × I)
+    (hH : ∀ x : f ⁻¹' U, (H x).1.1 = f x)
+    (hy : y ∈ U) :
+    Nat.card (f ⁻¹' {y}) = Nat.card I := by
+  classical
+  let j : f ⁻¹' {y} → f ⁻¹' U := fun x =>
+    ⟨x.1, by
+      show f x.1 ∈ U
+      rw [show f x.1 = y from x.2]
+      exact hy⟩
+  let toI : f ⁻¹' {y} → I := fun x => (H (j x)).2
+  let fromI : I → f ⁻¹' {y} := fun i =>
+    let z : f ⁻¹' U := H.symm (⟨y, hy⟩, i)
+    ⟨z.1, by
+      change f z.1 = y
+      have hz : H z = (⟨y, hy⟩, i) := H.apply_symm_apply _
+      have hval : (H z).1.1 = f z.1 := hH z
+      rw [← hval, hz]⟩
+  let e : (f ⁻¹' {y}) ≃ I :=
+  { toFun := toI
+    invFun := fromI
+    left_inv := fun x => by
+      apply Subtype.ext
+      dsimp only [fromI, toI]
+      have hfirst : (H (j x)).1 = ⟨y, hy⟩ := by
+        apply Subtype.ext
+        have hval : (H (j x)).1.1 = f (j x).1 := hH (j x)
+        change (H (j x)).1.1 = y
+        rw [hval]
+        exact x.2
+      have hx : H (j x) = (⟨y, hy⟩, (H (j x)).2) := by
+        rw [← hfirst]
+      have hsymm : H.symm (⟨y, hy⟩, (H (j x)).2) = j x := by
+        rw [← hx]
+        exact H.symm_apply_apply (j x)
+      exact congrArg Subtype.val hsymm
+    right_inv := fun i => by
+      set z : f ⁻¹' U := H.symm (⟨y, hy⟩, i) with hzdef
+      have hz : H z = (⟨y, hy⟩, i) := H.apply_symm_apply _
+      have hj : j (fromI i) = z := by
+        apply Subtype.ext
+        rfl
+      change (H (j (fromI i))).2 = i
+      rw [hj, hz] }
+  exact Nat.card_congr e
+
+/-- For a covering map on `U`, the cardinality of the fibers is locally constant on `U`. -/
+lemma isLocallyConstant_natCard_fiber {E X : Type*} [TopologicalSpace E] [TopologicalSpace X]
+    {f : E → X} {U : Set X} (hcover : IsCoveringMapOn f U) :
+    IsLocallyConstant (fun x : U => Nat.card (f ⁻¹' {x.1})) := by
+  classical
+  rw [IsLocallyConstant.iff_exists_open]
+  intro x
+  rcases hcover x.1 x.2 with ⟨hdiscrete, V, hxV, hVopen, hfVopen, H, hH⟩
+  refine ⟨{y : U | y.1 ∈ V}, hVopen.preimage continuous_subtype_val, hxV, ?_⟩
+  intro y hy
+  have hcard := natCard_fiber_eq_of_homeomorph (f := f) (w := x.1) H hH hy
+  simpa using hcard
+
+
+/-- The proper holomorphic map to the unit disk is a covering map over the complement of the
+image of its critical set. -/
+lemma isCoveringMapOn_regularValues {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))) :
+    IsCoveringMapOn (fun p : Ω =>
+        (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+      ((Set.univ : Set (Metric.ball (0 : ℂ) 1)) \
+        (fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+          '' {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}) := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  let S : Set β := F '' Z
+  let U : Set β := (Set.univ : Set β) \ S
+  have hUeq : U = (Set.univ : Set β) \ S := rfl
+  have hlocs : IsLocalHomeomorphOn F {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0} :=
+    isLocalHomeomorphOn_ball_of_mfderiv_ne_zero hΩ hΦ hΦ_ball
+  have hlocU : IsLocalHomeomorphOn F (F ⁻¹' U) := by
+    refine hlocs.mono ?_
+    intro p hp
+    have hpU : F p ∈ U := hp
+    have hpS : F p ∉ S := by simpa [U, hUeq] using hpU
+    intro hzero
+    apply hpS
+    exact ⟨p, hzero, rfl⟩
+  have hfin : ∀ w ∈ U, (F ⁻¹' {w}).Finite := by
+    intro w hw
+    let fib : Set Ω := F ⁻¹' {w}
+    have hfibU : fib ⊆ F ⁻¹' U := by
+      intro x hx
+      change F x ∈ U
+      have hxw : F x = w := hx
+      rw [hxw]
+      exact hw
+    have hlocfib : IsLocalHomeomorphOn F fib := hlocU.mono hfibU
+    haveI : Subsingleton (F '' fib) := by
+      refine (Set.subsingleton_coe _).mpr ?_
+      rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+      have hxw : F x = w := hx
+      have hyw : F y = w := hy
+      rw [hxw, hyw]
+    haveI : DiscreteTopology fib := hlocfib.discreteTopology_of_image
+    have hcompact : IsCompact fib := by
+      have hsingle : IsCompact ({w} : Set β) := isCompact_singleton
+      simpa [fib, F] using hproper.isCompact_preimage hsingle
+    haveI : CompactSpace fib := isCompact_iff_compactSpace.mp hcompact
+    change fib.Finite
+    exact Set.finite_coe_iff.mpr (finite_of_compact_of_discrete (X := fib))
+  exact hproper.isClosedMap.isCoveringMapOn_of_isLocalHomeomorphOn hfin hlocU
+
+
+/-- There is a regular value near the simple zero whose fiber has cardinality one. -/
+lemma exists_regularValue_fiber_card_one {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    {p₀ : X} (hp₀ : p₀ ∈ Ω) (hzero : Φ p₀ = 0)
+    (hzero_unique : ∀ p ∈ Ω, Φ p = 0 → p = p₀)
+    (hreg0 : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p₀ ≠ 0) :
+    ∃ w : Metric.ball (0 : ℂ) 1,
+      w ∈ (Set.univ : Set (Metric.ball (0 : ℂ) 1)) \
+        (fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+          '' {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0} ∧
+      Nat.card ((fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+        ⁻¹' {w}) = 1 := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  let S : Set β := F '' Z
+  let U : Set β := (Set.univ : Set β) \ S
+  let p0 : Ω := ⟨p₀, hp₀⟩
+  have hZcount : Z.Countable :=
+    countable_mfderiv_eq_zero_of_proper hΩ hΩconn hΦ hnotconst hΦ_ball hproper
+  have hScount : S.Countable := hZcount.image F
+  have hloc : IsLocalHomeomorphOn F {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0} :=
+    isLocalHomeomorphOn_ball_of_mfderiv_ne_zero hΩ hΦ hΦ_ball
+  have hp0_reg : p0 ∈ {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0} := hreg0
+  obtain ⟨ψ, hpψ, hEqψ⟩ := hloc p0 hp0_reg
+  let W : Set Ω := ψ.source
+  let V : Set β := ψ.target
+  have hWopen : IsOpen W := ψ.open_source
+  have hVopen : IsOpen V := ψ.open_target
+  have hFp0V : F p0 ∈ V := by
+    rw [hEqψ]
+    exact ψ.map_source hpψ
+  have hFp0eq : F p0 = ⟨0, by simp [β]⟩ := by
+    apply Subtype.ext
+    change Φ p₀ = 0
+    exact hzero
+  -- shrink using properness (closedness) around the unique zero
+  let C : Set Ω := Wᶜ
+  have hCclosed : IsClosed C := by
+    rw [isClosed_compl_iff]
+    exact hWopen
+  have hFCclosed : IsClosed (F '' C) := hproper.isClosedMap C hCclosed
+  have hFp0_not : F p0 ∉ F '' C := by
+    rintro ⟨q, hqC, hqeq⟩
+    have hq0 : Φ q.1 = 0 := by
+      have hval := congrArg (fun y : β => (y : ℂ)) hqeq
+      simpa [F, p0, hzero] using hval
+    have hqp : q = p0 := by
+      apply Subtype.ext
+      exact hzero_unique q.1 q.2 hq0
+    exact hqC (by simpa [C, W, hqp] using hpψ)
+  let V0 : Set β := (F '' C)ᶜ
+  have hV0open : IsOpen V0 := hFCclosed.isOpen_compl
+  have hFp0V0 : F p0 ∈ V0 := by simpa [V0] using hFp0_not
+  have hpreV0 : F ⁻¹' V0 ⊆ W := by
+    intro x hx
+    by_contra hxW
+    have hxC : x ∈ C := by simpa [C] using hxW
+    exact hx ⟨x, hxC, rfl⟩
+  have hInterOpen : IsOpen (V0 ∩ V) := hV0open.inter hVopen
+  have hInterNe : (V0 ∩ V).Nonempty := ⟨F p0, hFp0V0, hFp0V⟩
+  have hUdense : Dense U := dense_ball_diff_countable hScount
+  obtain ⟨w, hw⟩ := hUdense.inter_open_nonempty (V0 ∩ V) hInterOpen hInterNe
+  have hwV0 : w ∈ V0 := hw.1.1
+  have hwV : w ∈ V := hw.1.2
+  have hwU : w ∈ U := hw.2
+  let x0 : Ω := ψ.symm w
+  have hx0W : x0 ∈ W := ψ.map_target hwV
+  have hFx0 : F x0 = w := by
+    rw [hEqψ]
+    exact ψ.right_inv hwV
+  have hfib_subset : F ⁻¹' {w} ⊆ W := by
+    intro x hx
+    apply hpreV0
+    change F x ∈ V0
+    have hxw : F x = w := hx
+    rw [hxw]
+    exact hwV0
+  haveI : Nonempty (F ⁻¹' {w}) := ⟨⟨x0, hFx0⟩⟩
+  haveI : Subsingleton (F ⁻¹' {w}) := by
+    constructor
+    intro x y
+    apply Subtype.ext
+    have hxW : x.1 ∈ W := hfib_subset x.2
+    have hyW : y.1 ∈ W := hfib_subset y.2
+    have hxψ : ψ x.1 = F x.1 := (congrFun hEqψ x.1).symm
+    have hyψ : ψ y.1 = F y.1 := (congrFun hEqψ y.1).symm
+    have hxy : ψ x.1 = ψ y.1 := by
+      rw [hxψ, hyψ, show F x.1 = w from x.2, show F y.1 = w from y.2]
+    exact ψ.injOn hxW hyW hxy
+  refine ⟨w, ?_, ?_⟩
+  · simpa [U, S, Z, F] using hwU
+  · exact Nat.card_unique
+
+
+/-- Every regular value has fiber cardinality one. -/
+lemma natCard_fiber_eq_one_of_mem_regularValues {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    {p₀ : X} (hp₀ : p₀ ∈ Ω) (hzero : Φ p₀ = 0)
+    (hzero_unique : ∀ p ∈ Ω, Φ p = 0 → p = p₀)
+    (hreg0 : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p₀ ≠ 0) :
+    ∀ w : Metric.ball (0 : ℂ) 1,
+      w ∈ (Set.univ : Set (Metric.ball (0 : ℂ) 1)) \
+        (fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+          '' {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0} →
+      Nat.card ((fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+        ⁻¹' {w}) = 1 := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  let S : Set β := F '' Z
+  let U : Set β := (Set.univ : Set β) \ S
+  have hcover : IsCoveringMapOn F U :=
+    isCoveringMapOn_regularValues hΩ hΩconn hΦ hnotconst hΦ_ball hproper
+  have hLC : IsLocallyConstant (fun w : U => Nat.card (F ⁻¹' {w.1})) :=
+    isLocallyConstant_natCard_fiber hcover
+  have hZcount : Z.Countable :=
+    countable_mfderiv_eq_zero_of_proper hΩ hΩconn hΦ hnotconst hΦ_ball hproper
+  have hScount : S.Countable := hZcount.image F
+  have hUpre : IsPreconnected U := isPreconnected_ball_diff_countable hScount
+  haveI : PreconnectedSpace U := isPreconnected_iff_preconnectedSpace.mp hUpre
+  obtain ⟨w0, hw0U, hw0card⟩ :=
+    exists_regularValue_fiber_card_one hΩ hΩconn hΦ hnotconst hΦ_ball hproper
+      hp₀ hzero hzero_unique hreg0
+  intro w hw
+  have hwU : w ∈ U := hw
+  have h := hLC.apply_eq_of_preconnectedSpace (x := ⟨w0, hw0U⟩) (y := ⟨w, hwU⟩)
+  exact h.symm.trans hw0card
+
+
+/-- **Degree one / injectivity.**  A proper holomorphic map from `Ω` to the unit disk with a
+simple zero at `p₀` as its only zero is injective. -/
+lemma injective_of_proper_holomorphic {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    {p₀ : X} (hp₀ : p₀ ∈ Ω) (hzero : Φ p₀ = 0)
+    (hzero_unique : ∀ p ∈ Ω, Φ p = 0 → p = p₀)
+    (hreg0 : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p₀ ≠ 0) :
+    Function.Injective (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)) := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  let S : Set β := F '' Z
+  let U : Set β := (Set.univ : Set β) \ S
+  have hOpenH : IsOpenMap (fun p : Ω => Φ p.1) :=
+    uniformizer_isOpenMap hΩ hΩconn hΦ hnotconst
+  have hZcount : Z.Countable :=
+    countable_mfderiv_eq_zero_of_proper hΩ hΩconn hΦ hnotconst hΦ_ball hproper
+  have hScount : S.Countable := hZcount.image F
+  have hUdense : Dense U := dense_ball_diff_countable hScount
+  intro p q hpq
+  by_contra hne
+  obtain ⟨U1, U2, hU1open, hU2open, hpU1, hqU2, hdisj⟩ := t2_separation hne
+  have hΦp_eq : Φ p.1 = Φ q.1 := congrArg (fun y : β => (y : ℂ)) hpq
+  let O1 : Set ℂ := (fun x : Ω => Φ x.1) '' U1
+  let O2 : Set ℂ := (fun x : Ω => Φ x.1) '' U2
+  have hO1open : IsOpen O1 := hOpenH U1 hU1open
+  have hO2open : IsOpen O2 := hOpenH U2 hU2open
+  have hw0O1 : Φ p.1 ∈ O1 := ⟨p, hpU1, rfl⟩
+  have hw0O2 : Φ p.1 ∈ O2 := by
+    refine ⟨q, hqU2, ?_⟩
+    exact hΦp_eq.symm
+  let V : Set β := {y : β | (y : ℂ) ∈ O1 ∩ O2}
+  have hVopen : IsOpen V := (hO1open.inter hO2open).preimage continuous_subtype_val
+  have hFpV : F p ∈ V := by
+    change Φ p.1 ∈ O1 ∩ O2
+    exact ⟨hw0O1, hw0O2⟩
+  have hVne : V.Nonempty := ⟨F p, hFpV⟩
+  obtain ⟨w, hw⟩ := hUdense.inter_open_nonempty V hVopen hVne
+  have hwV : w ∈ V := hw.1
+  have hwU : w ∈ U := hw.2
+  have hwO : (w : ℂ) ∈ O1 ∩ O2 := hwV
+  obtain ⟨p', hp'U1, hp'w⟩ := hwO.1
+  obtain ⟨q', hq'U2, hq'w⟩ := hwO.2
+  have hFp'w : F p' = w := by
+    apply Subtype.ext
+    exact hp'w
+  have hFq'w : F q' = w := by
+    apply Subtype.ext
+    exact hq'w
+  have hcard := natCard_fiber_eq_one_of_mem_regularValues hΩ hΩconn hΦ hnotconst
+    hΦ_ball hproper hp₀ hzero hzero_unique hreg0 w hwU
+  haveI : Subsingleton (F ⁻¹' {w}) := (Nat.card_eq_one_iff_unique.mp hcard).1
+  let xp : F ⁻¹' {w} := ⟨p', hFp'w⟩
+  let xq : F ⁻¹' {w} := ⟨q', hFq'w⟩
+  have hxpq : xp = xq := Subsingleton.elim xp xq
+  have hp'q' : p' = q' := congrArg Subtype.val hxpq
+  have hp'U2 : p' ∈ U2 := by rwa [hp'q']
+  exact (Set.disjoint_left.mp hdisj) hp'U1 hp'U2
+
+
+/-- Every fiber of a proper holomorphic map into the unit disk is finite. -/
+lemma finite_fiber_of_proper_holomorphic {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    (y : Metric.ball (0 : ℂ) 1) :
+    ((fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+      ⁻¹' {y}).Finite := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let P : Set Ω := F ⁻¹' {y}
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  have hloc : IsLocalHomeomorphOn F {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0} :=
+    isLocalHomeomorphOn_ball_of_mfderiv_ne_zero hΩ hΦ hΦ_ball
+  -- Each point of the fiber has an open neighborhood meeting the fiber only at itself.
+  have hpoint : ∀ p ∈ P, ∃ U : Set Ω, IsOpen U ∧ p ∈ U ∧ U ∩ P ⊆ {p} := by
+    intro p hp
+    by_cases hreg : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0
+    · obtain ⟨ψ, hpψ, hEqψ⟩ := hloc p hreg
+      refine ⟨ψ.source, ψ.open_source, hpψ, ?_⟩
+      intro q hq
+      rw [Set.mem_singleton_iff]
+      have hqψ : F q = ψ q := by rw [hEqψ]
+      have hpψval : F p = ψ p := by rw [hEqψ]
+      have hqy : F q = y := hq.2
+      have hpy : F p = y := hp
+      have hψq : ψ q = ψ p := by rw [← hqψ, ← hpψval, hqy, hpy]
+      exact ψ.injOn hq.1 hpψ hψq
+    · -- critical point: use the isolated zero principle in a chart
+      have hpZ : p ∈ Z := by simpa [Z] using not_not.mp hreg
+      let e := chartAt ℂ p.1
+      let g : ℂ → ℂ := fun w => Φ (e.symm w)
+      let c := e p.1
+      have he_md : e.MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
+        mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
+      obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+      have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
+        simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+      have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
+        have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
+        simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
+      have hana : AnalyticOnNhd ℂ g (Metric.ball c R) :=
+        hdiff.analyticOnNhd Metric.isOpen_ball
+      have hnot_ev : ¬ ∀ᶠ w in 𝓝 c, g w = g c := by
+        intro hev
+        have hconst : ∀ w ∈ Metric.ball c R, g w = g c :=
+          hana.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_const
+            Metric.isPreconnected_ball (Metric.mem_ball_self hRpos) hev
+        have hsymm : e.symm c = p.1 := e.left_inv (mem_chart_source ℂ p.1)
+        have hgc : g c = Φ p.1 := by simp [g, hsymm]
+        have hVopen : IsOpen (chartDisk p.1 R) := isOpen_chartDisk p.1 R
+        have hVne : (chartDisk p.1 R).Nonempty := ⟨p.1, center_mem_chartDisk hRpos⟩
+        have hVc : ∀ x ∈ chartDisk p.1 R, Φ x = Φ p.1 := by
+          intro x hx
+          have hsrc : x ∈ e.source := by
+            simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hx.1
+          have hxball : e x ∈ Metric.ball c R := by
+            simpa [e, c, extChartAt_eq_chartAt_toPartialEquiv] using hx.2
+          have h1 : g (e x) = Φ x := by simp [g, e.left_inv hsrc]
+          rw [← h1, hconst (e x) hxball, hgc]
+        exact hnotconst ⟨Φ p.1,
+          holo_eqOn_of_preconnected_of_nonempty_open_eq hΩ hΩconn hΦ hVopen hVne hRsub hVc⟩
+      have hnev : ∀ᶠ w in 𝓝[≠] c, g w ≠ g c :=
+        ((hana c (Metric.mem_ball_self hRpos)).eventually_eq_or_eventually_ne
+          analyticAt_const).resolve_left hnot_ev
+      rw [eventually_nhdsWithin_iff] at hnev
+      obtain ⟨ε, hεpos, hεball⟩ := Metric.mem_nhds_iff.mp hnev
+      refine ⟨{q : Ω | q.1 ∈ chartDisk p.1 (min R ε)},
+        (isOpen_chartDisk p.1 (min R ε)).preimage continuous_subtype_val,
+        center_mem_chartDisk (p := p.1) (lt_min hRpos hεpos), ?_⟩
+      intro q hq
+      rw [Set.mem_singleton_iff]
+      have hqmem : q.1 ∈ chartDisk p.1 (min R ε) := hq.1
+      have hqP : F q = y := hq.2
+      have hp_e : p.1 ∈ chartDisk p.1 (min R ε) := center_mem_chartDisk (lt_min hRpos hεpos)
+      have hqR : q.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hqmem
+      have hpR : p.1 ∈ chartDisk p.1 R := chartDisk_mono (min_le_left _ _) hp_e
+      have hqsrc : q.1 ∈ e.source := by
+        simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hqR.1
+      have hpsrc : p.1 ∈ e.source := by
+        simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hpR.1
+      have hqΩ : q.1 ∈ Ω := hRsub hqR
+      have hΦ_eq : Φ q.1 = Φ p.1 := by
+        have h1 := congrArg (fun z : β => (z : ℂ)) hqP
+        have h2 := congrArg (fun z : β => (z : ℂ)) hp
+        change Φ q.1 = (y : ℂ) at h1
+        change Φ p.1 = (y : ℂ) at h2
+        rw [h1, h2]
+      have hqball : e q.1 ∈ Metric.ball c (min R ε) := by
+        simpa [e, c, extChartAt_eq_chartAt_toPartialEquiv] using hqmem.2
+      have hqballε : e q.1 ∈ Metric.ball c ε :=
+        Metric.ball_subset_ball (min_le_right _ _) hqball
+      have hgq : g (e q.1) = g c := by
+        have hsymm : e.symm c = p.1 := e.left_inv (mem_chart_source ℂ p.1)
+        have h1 : g (e q.1) = Φ q.1 := by simp [g, e.left_inv hqsrc]
+        have h2 : g c = Φ p.1 := by simp [g, hsymm]
+        rw [h1, h2, hΦ_eq]
+      have heq_c : e q.1 = c := by
+        by_contra hne
+        exact hεball hqballε hne hgq
+      apply Subtype.ext
+      calc q.1 = e.symm (e q.1) := (e.left_inv hqsrc).symm
+        _ = e.symm c := by rw [heq_c]
+        _ = p.1 := e.left_inv hpsrc
+  -- isolated points + compactness -> finite
+  have hdisc : IsDiscrete P := by
+    rw [isDiscrete_iff_forall_mem_exists_isOpen]
+    intro p hp
+    obtain ⟨U, hUopen, hpU, hUsingle⟩ := hpoint p hp
+    refine ⟨U, hUopen, ?_⟩
+    apply Set.Subset.antisymm hUsingle
+    intro x hx
+    rw [Set.mem_singleton_iff] at hx
+    exact ⟨by simpa [hx] using hpU, by simpa [hx] using hp⟩
+  have hcompact : IsCompact P := by
+    have hsingle : IsCompact ({y} : Set β) := isCompact_singleton
+    simpa [P, F] using hproper.isCompact_preimage hsingle
+  change P.Finite
+  exact hcompact.finite hdisc
+
+
+/-- A closed ball of radius `r < 1` inside the open unit disk is compact. -/
+lemma isCompact_norm_le_ball {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
+    IsCompact {y : Metric.ball (0 : ℂ) 1 | ‖(y : ℂ)‖ ≤ r} := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let φ : Metric.closedBall (0 : ℂ) r → β := fun w =>
+    ⟨w.1, by
+      rw [Metric.mem_ball, dist_zero_right]
+      have hw : ‖(w : ℂ)‖ ≤ r := by
+        have h := Metric.mem_closedBall.mp w.2
+        rwa [dist_zero_right] at h
+      linarith⟩
+  have hrange : Set.range φ = {y : β | ‖(y : ℂ)‖ ≤ r} := by
+    ext y
+    constructor
+    · rintro ⟨w, rfl⟩
+      change ‖(w : ℂ)‖ ≤ r
+      have h := Metric.mem_closedBall.mp w.2
+      rwa [dist_zero_right] at h
+    · intro hy
+      refine ⟨⟨y.1, ?_⟩, ?_⟩
+      · rw [Metric.mem_closedBall, dist_zero_right]
+        exact hy
+      · apply Subtype.ext
+        rfl
+  rw [← hrange]
+  haveI : CompactSpace (Metric.closedBall (0 : ℂ) r) :=
+    isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
+  exact isCompact_range (by fun_prop)
+
+/-- A holomorphic nonconstant map from `Ω` into the unit disk is an open map. -/
+lemma isOpenMap_ball_of_holomorphic {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1) :
+    IsOpenMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)) := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let H : Ω → ℂ := fun p => Φ p.1
+  have hHopen : IsOpenMap H := uniformizer_isOpenMap hΩ hΩconn hΦ hnotconst
+  intro U hU
+  have hEq : F '' U = (Subtype.val : β → ℂ) ⁻¹' (H '' U) := by
+    ext y
+    constructor
+    · rintro ⟨x, hxU, rfl⟩
+      exact ⟨x, hxU, rfl⟩
+    · rintro ⟨x, hxU, hxy⟩
+      refine ⟨x, hxU, ?_⟩
+      apply Subtype.ext
+      exact hxy
+  rw [hEq]
+  exact (hHopen U hU).preimage continuous_subtype_val
+
+/-- The image of the critical set under a proper holomorphic map is closed and discrete. -/
+lemma isClosed_isDiscrete_image_criticalSet {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))) :
+    IsClosed ((fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+      '' {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}) ∧
+    IsDiscrete ((fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+      '' {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}) := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  let S : Set β := F '' Z
+  have hZclosed : IsClosed Z := isClosed_mfderiv_eq_zero hΩ hΦ
+  have hZdisc : IsDiscrete Z := isDiscrete_mfderiv_eq_zero hΩ hΩconn hΦ hnotconst
+  have hOpenF : IsOpenMap F := isOpenMap_ball_of_holomorphic hΩ hΩconn hΦ hnotconst hΦ_ball
+  have hSclosed : IsClosed S := hproper.isClosedMap Z hZclosed
+  refine ⟨hSclosed, ?_⟩
+  rw [isDiscrete_iff_forall_mem_exists_isOpen]
+  intro y hy
+  -- choose a compact `C` and open `O` with `y ∈ O ⊆ C ⊆ β`
+  let r : ℕ → ℝ := fun n => 1 - 1 / ((n : ℝ) + 1)
+  have hr_lt_one : ∀ n, r n < 1 := by
+    intro n
+    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    dsimp [r]
+    linarith
+  have hr_nonneg : ∀ n, 0 ≤ r n := by
+    intro n
+    have hle : 1 / ((n : ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      linarith [Nat.cast_nonneg (α := ℝ) n]
+    dsimp [r]
+    linarith
+  have hnorm_lt : ‖(y : ℂ)‖ < 1 := by
+    have h := Metric.mem_ball.mp y.2
+    rwa [dist_zero_right] at h
+  have hpos : 0 < 1 - ‖(y : ℂ)‖ := sub_pos.mpr hnorm_lt
+  obtain ⟨n, hn⟩ := exists_nat_one_div_lt (K := ℝ) hpos
+  have hy_r : ‖(y : ℂ)‖ < r n := by
+    dsimp [r]
+    linarith
+  let C : Set β := {z : β | ‖(z : ℂ)‖ ≤ r n}
+  let O : Set β := {z : β | ‖(z : ℂ)‖ < r n}
+  have hCcompact : IsCompact C := isCompact_norm_le_ball (hr_nonneg n) (hr_lt_one n)
+  have hOopen : IsOpen O :=
+    isOpen_lt (continuous_norm.comp continuous_subtype_val) continuous_const
+  have hyO : y ∈ O := hy_r
+  have hOC : O ⊆ C := by
+    intro z hz
+    change ‖(z : ℂ)‖ ≤ r n
+    exact le_of_lt hz
+  -- the critical set in the compact preimage is finite
+  let K : Set Ω := F ⁻¹' C
+  have hKcompact : IsCompact K := hproper.isCompact_preimage hCcompact
+  let T : Set Ω := Z ∩ K
+  have hTcompact : IsCompact T := hKcompact.inter_left hZclosed
+  have hTdisc : IsDiscrete T := by
+    rw [isDiscrete_iff_forall_mem_exists_isOpen]
+    intro x hx
+    obtain ⟨u, huo, hux⟩ := (isDiscrete_iff_forall_mem_exists_isOpen.mp hZdisc) x hx.1
+    refine ⟨u, huo, ?_⟩
+    apply Set.Subset.antisymm
+    · intro z hz
+      have hz' : z ∈ u ∩ Z := ⟨hz.1, hz.2.1⟩
+      rw [hux] at hz'
+      exact hz'
+    · intro z hz
+      rw [Set.mem_singleton_iff] at hz
+      subst z
+      have hxu : x ∈ u := by
+        have hxmem : x ∈ u ∩ Z := by
+          rw [hux]
+          exact Set.mem_singleton x
+        exact hxmem.1
+      exact ⟨hxu, hx⟩
+  have hTfinite : T.Finite := hTcompact.finite hTdisc
+  have hFTfinite : (F '' T).Finite := hTfinite.image F
+  have hyFT : y ∈ F '' T := by
+    obtain ⟨p, hpZ, hpy⟩ := hy
+    change F p = y at hpy
+    refine ⟨p, ?_, hpy⟩
+    refine ⟨hpZ, ?_⟩
+    change F p ∈ C
+    rw [hpy]
+    exact hOC hyO
+  -- remove the other finitely many points of `F '' T` inside `O`
+  let Bad : Set β := (F '' T) \ {y}
+  have hBadClosed : IsClosed Bad := (hFTfinite.diff).isClosed
+  refine ⟨O ∩ Badᶜ, hOopen.inter hBadClosed.isOpen_compl, ?_⟩
+  apply Set.Subset.antisymm
+  · intro w hw
+    rw [Set.mem_singleton_iff]
+    have hwO : w ∈ O := hw.1.1
+    have hwBad : w ∉ Bad := hw.1.2
+    have hwS : w ∈ S := hw.2
+    obtain ⟨q, hqZ, hqw⟩ := hwS
+    have hqK : q ∈ K := by
+      change F q ∈ C
+      rw [hqw]
+      exact hOC hwO
+    have hwFT : w ∈ F '' T := ⟨q, ⟨hqZ, hqK⟩, hqw⟩
+    by_contra hne
+    exact hwBad ⟨hwFT, hne⟩
+  · intro w hw
+    rw [Set.mem_singleton_iff] at hw
+    subst w
+    refine ⟨⟨hyO, ?_⟩, hy⟩
+    simp [Bad, hyFT]
+
+
+/-- On the complement of the critical values, the inverse of the uniformizer is holomorphic. -/
+lemma mdifferentiableAt_inv_of_mem_regularValues {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {Φ : X → ℂ} (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    {e : Ω ≃ₜ Metric.ball (0 : ℂ) 1} (he : ∀ p, (e p : ℂ) = Φ p.1)
+    {y : Metric.ball (0 : ℂ) 1}
+    (hyU : y ∈ (Set.univ : Set (Metric.ball (0 : ℂ) 1)) \
+      (fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+        '' {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}) :
+    letI : ChartedSpace ℂ Ω :=
+      TopologicalSpace.Opens.instChartedSpace (H := ℂ) ⟨Ω, hΩ⟩
+    letI : ChartedSpace ℂ (Metric.ball (0 : ℂ) 1) :=
+      Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
+    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) e.symm y := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
+  letI : ChartedSpace ℂ Ω := TopologicalSpace.Opens.instChartedSpace (H := ℂ) Ωo
+  letI : ChartedSpace ℂ β :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
+  have hcont : ContinuousAt e.symm y := e.symm.continuous.continuousAt
+  -- the preimage point and its regularity
+  let p : Ω := e.symm y
+  have hep : e p = y := e.apply_symm_apply y
+  have hFp : (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : β) = y := by
+    apply Subtype.ext
+    change Φ p.1 = (y : ℂ)
+    rw [← he p]
+    exact congrArg Subtype.val hep
+  have hreg : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 ≠ 0 := by
+    intro hzero
+    apply hyU.2
+    exact ⟨p, hzero, hFp⟩
+  -- chart at `p.1` on `X`
+  let eX := chartAt ℂ p.1
+  let g : ℂ → ℂ := fun w => Φ (eX.symm w)
+  let c := eX p.1
+  have hcsource : p.1 ∈ eX.source := mem_chart_source ℂ p.1
+  have hcsymm : eX.symm c = p.1 := eX.left_inv hcsource
+  obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_radius_disk_subset p.1 Ω hΩ p.2
+  have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
+    simp [eX, c, extChartAt_eq_chartAt_toPartialEquiv]
+  have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
+    have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
+    simpa [g, eX, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hcball : c ∈ Metric.ball c R := Metric.mem_ball_self hRpos
+  have hana : AnalyticAt ℂ g c := hdiff.analyticOnNhd Metric.isOpen_ball c hcball
+  have hderiv_ne : deriv g c ≠ 0 := by
+    intro hzero
+    have he_md : eX.MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
+      mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
+    exact hreg ((mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md hcsource p.2).mpr hzero)
+  have hstrict : HasStrictDerivAt g (deriv g c) c := hana.hasStrictDerivAt
+  -- coordinate expressions for the charts on `β` and `Ω`
+  let incl : OpenPartialHomeomorph β ℂ :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal.toOpenPartialHomeomorph (Subtype.val : β → ℂ)
+  have hchartβ : (chartAt ℂ y : OpenPartialHomeomorph β ℂ) = incl := rfl
+  have hβ_symm : ∀ w : ℂ, (extChartAt 𝓘(ℂ) y).symm w = incl.symm w := by
+    intro w
+    rw [extChartAt_eq_chartAt_toPartialEquiv, hchartβ]
+    rfl
+  have hchartΩ : (chartAt ℂ p : OpenPartialHomeomorph Ω ℂ) =
+      eX.subtypeRestr (s := Ωo) ⟨p, p.2⟩ := by
+    simpa [eX] using (TopologicalSpace.Opens.chartAt_eq (H := ℂ) (s := Ωo) (x := p))
+  have hΩ_apply : ∀ z : Ω, (extChartAt 𝓘(ℂ) p) z = eX z.1 := by
+    intro z
+    rw [extChartAt_eq_chartAt_toPartialEquiv]
+    change (chartAt ℂ p) z = eX z.1
+    rw [hchartΩ]
+    rfl
+  -- the local inverse function in coordinates
+  let hfun : ℂ → ℂ := fun w => eX (e.symm (incl.symm w)).1
+  have hfun_at : hfun y.1 = c := by
+    have hy_target : y.1 ∈ incl.target := by
+      rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+      exact ⟨y, rfl⟩
+    have hincl_symm_y : incl.symm y.1 = y := by
+      have hright := incl.right_inv hy_target
+      have hval : (incl.symm y.1).1 = y.1 := by
+        exact hright
+      exact Subtype.ext hval
+    change eX (e.symm (incl.symm y.1)).1 = c
+    rw [hincl_symm_y]
+  -- `hfun` is continuous and is a local left inverse of `g`
+  have hball_ev : ∀ᶠ w in 𝓝 y.1, w ∈ Metric.ball (0 : ℂ) 1 :=
+    Metric.isOpen_ball.mem_nhds y.2
+  have hincl_cont : ContinuousAt (incl.symm : ℂ → β) y.1 := by
+    apply incl.continuousAt_symm
+    rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+    exact ⟨y, rfl⟩
+  have hinner_cont : ContinuousAt (fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1 := by
+    have h1 : ContinuousAt (fun w : ℂ => e.symm (incl.symm w)) y.1 :=
+      e.symm.continuous.continuousAt.comp hincl_cont
+    exact continuous_subtype_val.continuousAt.comp h1
+  have hy_val : (e.symm (incl.symm y.1)).1 = p.1 := by
+    have hy_target : y.1 ∈ incl.target := by
+      rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+      exact ⟨y, rfl⟩
+    have hright := incl.right_inv hy_target
+    have hval : (incl.symm y.1).1 = y.1 := by
+      exact hright
+    have hincl : incl.symm y.1 = y := Subtype.ext hval
+    rw [hincl]
+  have hfun_cont : ContinuousAt hfun y.1 := by
+    have heX_at : ContinuousAt (eX : X → ℂ)
+        ((fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1) := by
+      rw [show (fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1 = p.1 from hy_val]
+      exact eX.continuousAt hcsource
+    have hcomp : ContinuousAt (eX ∘ fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1 :=
+      ContinuousAt.comp (f := fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) heX_at hinner_cont
+    simpa [hfun, Function.comp_def] using hcomp
+  have hlocal_left : ∀ᶠ w in 𝓝 y.1, g (hfun w) = w := by
+    have hsource_ev : ∀ᶠ w in 𝓝 y.1,
+        (e.symm (incl.symm w)).1 ∈ eX.source := by
+      have hmem : eX.source ∈ 𝓝 ((e.symm (incl.symm y.1)).1) := by
+        rw [hy_val]
+        exact eX.open_source.mem_nhds hcsource
+      exact hinner_cont.preimage_mem_nhds hmem
+    filter_upwards [hball_ev, hsource_ev] with w hwball hwsrc
+    have htarget : w ∈ incl.target := by
+      rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+      exact ⟨⟨w, hwball⟩, rfl⟩
+    have hincl_symm : incl.symm w = ⟨w, hwball⟩ := by
+      have hright := incl.right_inv htarget
+      have hval : (incl.symm w).1 = w := by
+        exact hright
+      exact Subtype.ext hval
+    let z : Ω := e.symm (incl.symm w)
+    have hFz : (⟨Φ z.1, hΦ_ball z.1 z.2⟩ : β) = incl.symm w := by
+      have hEqF : (⟨Φ z.1, hΦ_ball z.1 z.2⟩ : β) = e z := by
+        apply Subtype.ext
+        change Φ z.1 = (e z : ℂ)
+        rw [he z]
+      rw [hEqF]
+      exact e.apply_symm_apply (incl.symm w)
+    have hΦz : Φ z.1 = w := by
+      have hval := congrArg Subtype.val hFz
+      change Φ z.1 = (incl.symm w : ℂ) at hval
+      rw [hval, show (incl.symm w).1 = w from congrArg Subtype.val hincl_symm]
+    change Φ (eX.symm (eX z.1)) = w
+    rw [eX.left_inv hwsrc]
+    exact hΦz
+  have hstrict_h : HasStrictDerivAt hfun (deriv g c)⁻¹ y.1 := by
+    refine HasStrictDerivAt.of_local_left_inverse hfun_cont ?_ hderiv_ne hlocal_left
+    simpa [hfun_at, hcsymm] using hstrict
+  have hdiff_h : DifferentiableAt ℂ hfun y.1 := hstrict_h.hasStrictFDerivAt.differentiableAt
+  -- identify the chart expression of `e.symm` with `hfun`
+  have hwritten : writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) y e.symm = hfun := by
+    funext w
+    unfold writtenInExtChartAt
+    simp only [Function.comp_apply, hβ_symm]
+    change (extChartAt 𝓘(ℂ) p) (e.symm (incl.symm w)) = eX (e.symm (incl.symm w)).1
+    rw [hΩ_apply]
+  rw [mdifferentiableAt_iff]
+  refine ⟨hcont, ?_⟩
+  rw [ModelWithCorners.Boundaryless.range_eq_univ, differentiableWithinAt_univ, hwritten]
+  have hchart_y : (extChartAt 𝓘(ℂ) y) y = y.1 := by
+    rw [extChartAt_eq_chartAt_toPartialEquiv, hchartβ]
+    rfl
+  rw [hchart_y]
+  exact hdiff_h
+
+
+/-- The inverse of the uniformizer is holomorphic everywhere, including at critical values
+(removable singularities). -/
+lemma mdifferentiableAt_inv_of_proper {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    {e : Ω ≃ₜ Metric.ball (0 : ℂ) 1} (he : ∀ p, (e p : ℂ) = Φ p.1) :
+    letI : ChartedSpace ℂ Ω :=
+      TopologicalSpace.Opens.instChartedSpace (H := ℂ) ⟨Ω, hΩ⟩
+    letI : ChartedSpace ℂ (Metric.ball (0 : ℂ) 1) :=
+      Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
+    ∀ y : Metric.ball (0 : ℂ) 1, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) e.symm y := by
+  classical
+  let β := Metric.ball (0 : ℂ) 1
+  let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
+  haveI hGX1 : HasGroupoid X (contDiffGroupoid 1 𝓘(ℂ)) := by infer_instance
+  haveI hGo1 : HasGroupoid Ωo (contDiffGroupoid 1 𝓘(ℂ)) := by infer_instance
+  letI : ChartedSpace ℂ Ω := TopologicalSpace.Opens.instChartedSpace (H := ℂ) Ωo
+  letI : IsManifold 𝓘(ℂ) 1 Ω := (inferInstance : IsManifold 𝓘(ℂ) 1 Ωo)
+  have hβopen : Topology.IsOpenEmbedding (Subtype.val : β → ℂ) :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal
+  letI : ChartedSpace ℂ β := hβopen.singletonChartedSpace
+  haveI : IsManifold 𝓘(ℂ) 1 β :=
+    hβopen.isManifold_singleton (I := 𝓘(ℂ)) (n := (1 : ℕ∞ω))
+  let F : Ω → β := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  let Z : Set Ω := {p | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0}
+  let S : Set β := F '' Z
+  let U : Set β := (Set.univ : Set β) \ S
+  have hSdata := isClosed_isDiscrete_image_criticalSet hΩ hΩconn hΦ hnotconst hΦ_ball hproper
+  have hSdisc : IsDiscrete S := hSdata.2
+  intro y
+  by_cases hyS : y ∈ S
+  · -- critical value: remove a single point and apply the removable singularity theorem
+    obtain ⟨V, hVopen, hVisual⟩ :=
+      (isDiscrete_iff_forall_mem_exists_isOpen.mp hSdisc) y hyS
+    have hyV : y ∈ V := by
+      have hy_mem : y ∈ V ∩ S := by
+        rw [hVisual]
+        exact Set.mem_singleton y
+      exact hy_mem.1
+    let p : Ω := e.symm y
+    let incl : OpenPartialHomeomorph β ℂ := hβopen.toOpenPartialHomeomorph (Subtype.val : β → ℂ)
+    have hchartβ : (chartAt ℂ y : OpenPartialHomeomorph β ℂ) = incl := rfl
+    have hβ_symm : ∀ w : ℂ, (extChartAt 𝓘(ℂ) y).symm w = incl.symm w := by
+      intro w
+      rw [extChartAt_eq_chartAt_toPartialEquiv, hchartβ]
+      rfl
+    let eX := chartAt ℂ p.1
+    let c := eX p.1
+    have hcsource : p.1 ∈ eX.source := mem_chart_source ℂ p.1
+    have hchartΩ : (chartAt ℂ p : OpenPartialHomeomorph Ω ℂ) =
+        eX.subtypeRestr (s := Ωo) ⟨p, p.2⟩ := by
+      simpa [eX] using (TopologicalSpace.Opens.chartAt_eq (H := ℂ) (s := Ωo) (x := p))
+    have hΩ_apply : ∀ z : Ω, (extChartAt 𝓘(ℂ) p) z = eX z.1 := by
+      intro z
+      rw [extChartAt_eq_chartAt_toPartialEquiv]
+      change (chartAt ℂ p) z = eX z.1
+      rw [hchartΩ]
+      rfl
+    let hfun : ℂ → ℂ := fun w => eX (e.symm (incl.symm w)).1
+    have hwritten : writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) y e.symm = hfun := by
+      funext w
+      unfold writtenInExtChartAt
+      simp only [Function.comp_apply, hβ_symm]
+      change (extChartAt 𝓘(ℂ) p) (e.symm (incl.symm w)) = eX (e.symm (incl.symm w)).1
+      rw [hΩ_apply]
+    -- basic continuity facts
+    have hy_target : y.1 ∈ incl.target := by
+      rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+      exact ⟨y, rfl⟩
+    have hincl_y : incl.symm y.1 = y := by
+      have hright := incl.right_inv hy_target
+      have hval : (incl.symm y.1).1 = y.1 := hright
+      exact Subtype.ext hval
+    have hincl_cont : ContinuousAt (incl.symm : ℂ → β) y.1 := by
+      apply incl.continuousAt_symm
+      rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+      exact ⟨y, rfl⟩
+    have hinner_cont : ContinuousAt (fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1 := by
+      have h1 : ContinuousAt (fun w : ℂ => e.symm (incl.symm w)) y.1 :=
+        e.symm.continuous.continuousAt.comp hincl_cont
+      exact continuous_subtype_val.continuousAt.comp h1
+    have hy_val : (e.symm (incl.symm y.1)).1 = p.1 := by
+      rw [hincl_y]
+    have hfun_cont : ContinuousAt hfun y.1 := by
+      have heX_at : ContinuousAt (eX : X → ℂ)
+          ((fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1) := by
+        rw [show (fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1 = p.1 from hy_val]
+        exact eX.continuousAt hcsource
+      have hcomp : ContinuousAt (eX ∘ fun w : ℂ => ((e.symm (incl.symm w)).1 : X)) y.1 :=
+        ContinuousAt.comp (f := fun w : ℂ => ((e.symm (incl.symm w)).1 : X))
+          heX_at hinner_cont
+      simpa [hfun, Function.comp_def] using hcomp
+    have hcontFy : ContinuousAt (writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) y e.symm) y.1 := by
+      rw [hwritten]
+      exact hfun_cont
+    -- choose a small neighborhood of `y.1` where everything is well-defined
+    have hmem1 : Metric.ball (0 : ℂ) 1 ∈ 𝓝 y.1 := Metric.isOpen_ball.mem_nhds y.2
+    have hmem2 : (incl.symm : ℂ → β) ⁻¹' V ∈ 𝓝 y.1 := by
+      have hVnhd : V ∈ 𝓝 (incl.symm y.1) := by
+        rw [hincl_y]
+        exact hVopen.mem_nhds hyV
+      exact hincl_cont.preimage_mem_nhds hVnhd
+    have hmem3 : (fun w : ℂ => e.symm (incl.symm w)) ⁻¹'
+        (chartAt ℂ p).source ∈ 𝓝 y.1 := by
+      have hcont : ContinuousAt (fun w : ℂ => e.symm (incl.symm w)) y.1 :=
+        e.symm.continuous.continuousAt.comp hincl_cont
+      have hmem : (chartAt ℂ p).source ∈ 𝓝 ((fun w : ℂ => e.symm (incl.symm w)) y.1) := by
+        have heq : (fun w : ℂ => e.symm (incl.symm w)) y.1 = p := by
+          change e.symm (incl.symm y.1) = p
+          rw [hincl_y]
+        rw [heq]
+        exact (chartAt ℂ p).open_source.mem_nhds (mem_chart_source ℂ p)
+      exact hcont.preimage_mem_nhds hmem
+    have hinter : (Metric.ball (0 : ℂ) 1 ∩
+        ((incl.symm : ℂ → β) ⁻¹' V ∩
+          (fun w : ℂ => e.symm (incl.symm w)) ⁻¹' (chartAt ℂ p).source)) ∈ 𝓝 y.1 :=
+      Filter.inter_mem hmem1 (Filter.inter_mem hmem2 hmem3)
+    obtain ⟨ε, hεpos, hεsub⟩ := Metric.mem_nhds_iff.mp hinter
+    -- differentiability on the punctured neighborhood
+    have hpunct : ∀ᶠ w in 𝓝[≠] y.1,
+        DifferentiableAt ℂ (writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) y e.symm) w := by
+      have hW : ∀ᶠ w in 𝓝 y.1, w ∈ Metric.ball y.1 ε :=
+        Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hεpos)
+      rw [eventually_nhdsWithin_iff]
+      filter_upwards [hW] with w hwW hwne
+      have hwne' : w ≠ y.1 := by simpa using hwne
+      have hw_all := hεsub hwW
+      have hwball : w ∈ Metric.ball (0 : ℂ) 1 := hw_all.1
+      have hwV : incl.symm w ∈ V := hw_all.2.1
+      have hwsrc : e.symm (incl.symm w) ∈ (chartAt ℂ p).source := hw_all.2.2
+      have hw_target : w ∈ incl.target := by
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
+        exact ⟨⟨w, hwball⟩, rfl⟩
+      have hincl_w : incl.symm w = ⟨w, hwball⟩ := by
+        have hright := incl.right_inv hw_target
+        have hval : (incl.symm w).1 = w := hright
+        exact Subtype.ext hval
+      let z0 : β := incl.symm w
+      have hz0_val : z0.1 = w := congrArg Subtype.val hincl_w
+      have hz0_ne_y : z0 ≠ y := by
+        intro hzy
+        apply hwne'
+        have := congrArg Subtype.val hzy
+        simpa [z0, hz0_val] using this
+      have hz0V : z0 ∈ V := hwV
+      have hz0_notS : z0 ∉ S := by
+        intro hzS
+        have : z0 ∈ V ∩ S := ⟨hz0V, hzS⟩
+        rw [hVisual] at this
+        have hzy : z0 = y := Set.mem_singleton_iff.mp this
+        exact hz0_ne_y hzy
+      have hz0U : z0 ∈ U := by
+        have : z0 ∈ (Set.univ : Set β) \ S := ⟨Set.mem_univ z0, hz0_notS⟩
+        simpa [U] using this
+      have hMDz : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) e.symm z0 :=
+        mdifferentiableAt_inv_of_mem_regularValues hΩ hΦ hΦ_ball hproper he hz0U
+      have hxsource : z0 ∈ (chartAt ℂ y).source := by
+        rw [hchartβ, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]
+        exact Set.mem_univ _
+      have hysource : e.symm z0 ∈ (chartAt ℂ p).source := hwsrc
+      have hchart_diff := (mdifferentiableAt_iff_of_mem_source
+        (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)) (f := e.symm) (x := y) (y := p)
+        (x' := z0) hxsource hysource).mp hMDz
+      have hpoint : (extChartAt 𝓘(ℂ) y) z0 = w := by
+        rw [extChartAt_eq_chartAt_toPartialEquiv, hchartβ]
+        exact hz0_val
+      have hdw : DifferentiableAt ℂ (writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) y e.symm) w := by
+        have hd2 := hchart_diff.2
+        rw [ModelWithCorners.Boundaryless.range_eq_univ] at hd2
+        rw [hpoint] at hd2
+        -- the chart composition is definitionally `writtenInExtChartAt`
+        simpa [writtenInExtChartAt] using hd2.differentiableAt
+      exact hdw
+    have hanalytic : AnalyticAt ℂ (writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) y e.symm) y.1 :=
+      Complex.analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt hpunct hcontFy
+    rw [mdifferentiableAt_iff]
+    refine ⟨e.symm.continuous.continuousAt, ?_⟩
+    have hchart_y : (extChartAt 𝓘(ℂ) y) y = y.1 := by
+      rw [extChartAt_eq_chartAt_toPartialEquiv, hchartβ]
+      rfl
+    rw [ModelWithCorners.Boundaryless.range_eq_univ, differentiableWithinAt_univ, hchart_y]
+    exact hanalytic.differentiableAt
+  · -- regular value
+    have hyU : y ∈ (Set.univ : Set (Metric.ball (0 : ℂ) 1)) \
+        (fun p : Ω => (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1))
+          '' {p : Ω | mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p.1 = 0} := by
+      have : y ∈ (Set.univ : Set β) \ S := ⟨Set.mem_univ y, hyS⟩
+      simpa [S, Z, F] using this
+    exact mdifferentiableAt_inv_of_mem_regularValues hΩ hΦ hΦ_ball hproper he hyU
+
+
+/-- **Degree one and biholomorphy.**  The proper uniformizer with a simple zero at `p₀` as
+its only zero is injective and has a holomorphic inverse. -/
+theorem uniformizer_injective_and_holomorphic_inverse {X : Type*} [TopologicalSpace X]
+    [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {Φ : X → ℂ}
+    (hΦ : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) Φ Ω)
+    (hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    {p₀ : X} (hp₀ : p₀ ∈ Ω) (hzero : Φ p₀ = 0)
+    (hzero_unique : ∀ p ∈ Ω, Φ p = 0 → p = p₀)
+    (hreg0 : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p₀ ≠ 0) :
+    Function.Injective (fun p : Ω =>
+        (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)) ∧
+      ∃ e : Ω ≃ₜ Metric.ball (0 : ℂ) 1,
+        (∀ p, (e p : ℂ) = Φ p.1) ∧
+          (letI : ChartedSpace ℂ Ω :=
+              TopologicalSpace.Opens.instChartedSpace (H := ℂ) ⟨Ω, hΩ⟩
+           letI : ChartedSpace ℂ (Metric.ball (0 : ℂ) 1) :=
+              Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
+           MDifferentiable 𝓘(ℂ) 𝓘(ℂ) e.symm) := by
+  classical
+  let F : Ω → Metric.ball (0 : ℂ) 1 := fun p => ⟨Φ p.1, hΦ_ball p.1 p.2⟩
+  have hinj : Function.Injective F :=
+    injective_of_proper_holomorphic hΩ hΩconn hΦ hnotconst hΦ_ball hproper
+      hp₀ hzero hzero_unique hreg0
+  have hsurj : Function.Surjective F := by
+    refine uniformizer_surjective hΩ hΩconn hΦ hnotconst hΦ_ball hproper ?_
+    exact ⟨⟨p₀, hp₀⟩, hzero⟩
+  obtain ⟨e, he⟩ := exists_uniformizer_homeomorph Φ hΦ_ball hproper hsurj hinj
+  refine ⟨hinj, e, he, ?_⟩
+  let Ωo : TopologicalSpace.Opens X := ⟨Ω, hΩ⟩
+  let β := Metric.ball (0 : ℂ) 1
+  letI : ChartedSpace ℂ Ω := TopologicalSpace.Opens.instChartedSpace (H := ℂ) Ωo
+  letI : ChartedSpace ℂ β :=
+    Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
+  intro y
+  exact mdifferentiableAt_inv_of_proper hΩ hΩconn hΦ hnotconst hΦ_ball hproper he y
+
+
+/-- **Green-uniformizer form of the biholomorphism theorem.**  A proper global Green
+uniformizer with nonzero derivative at its simple pole is injective and has a holomorphic
+inverse. -/
+theorem uniformizer_injective_and_holomorphic_inverse_of_green {X : Type*} [TopologicalSpace X]
+    [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    (hΩconn : IsPreconnected Ω) {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
+    (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
+      (extChartAt 𝓘(ℂ) p₀).target)
+    (hB₀ : chartDisk p₀ r₀ ⊆ Ω)
+    (hne : (GreenFamily Ω p₀ r₀).Nonempty)
+    {Φ : X → ℂ} (hGsol : GreenSolutionOn Ω p₀ (greenFunction Ω p₀ r₀) Φ Ω)
+    (hΦ_ball : ∀ p ∈ Ω, Φ p ∈ Metric.ball (0 : ℂ) 1)
+    (hproper : IsProperMap (fun p : Ω =>
+      (⟨Φ p.1, hΦ_ball p.1 p.2⟩ : Metric.ball (0 : ℂ) 1)))
+    (hderiv0 : deriv (fun w => Φ ((extChartAt 𝓘(ℂ) p₀).symm w))
+      (extChartAt 𝓘(ℂ) p₀ p₀) ≠ 0) :
+    Function.Injective (fun p : Ω => Φ p.1) ∧
+      ∃ e : Ω ≃ₜ Metric.ball (0 : ℂ) 1,
+        (∀ p, (e p : ℂ) = Φ p.1) ∧
+          (letI : ChartedSpace ℂ Ω :=
+              TopologicalSpace.Opens.instChartedSpace (H := ℂ) ⟨Ω, hΩ⟩
+           letI : ChartedSpace ℂ (Metric.ball (0 : ℂ) 1) :=
+              Metric.isOpen_ball.isOpenEmbedding_subtypeVal.singletonChartedSpace
+           MDifferentiable 𝓘(ℂ) 𝓘(ℂ) e.symm) := by
+  classical
+  have hp0 : p₀ ∈ Ω := hB₀ (center_mem_chartDisk hr₀)
+  have hnotconst : ¬ ∃ c : ℂ, ∀ x ∈ Ω, Φ x = c :=
+    GreenSolutionOn.not_constant hGsol hr₀ hclosed₀ hB₀
+  have hzero : Φ p₀ = 0 := hGsol.zero hp0
+  have hzero_unique : ∀ p ∈ Ω, Φ p = 0 → p = p₀ := by
+    intro p hp hpzero
+    by_contra hne'
+    have hnorm := hGsol.norm p hp hne'
+    rw [hpzero, norm_zero] at hnorm
+    have hpos : 0 < Real.exp (-greenFunction Ω p₀ r₀ p) := Real.exp_pos _
+    linarith
+  have hderiv0' : deriv (fun w => Φ ((chartAt ℂ p₀).symm w)) ((chartAt ℂ p₀) p₀) ≠ 0 := by
+    simpa [extChartAt_eq_chartAt_toPartialEquiv] using hderiv0
+  have hreg0 : mfderiv 𝓘(ℂ) 𝓘(ℂ) Φ p₀ ≠ 0 := by
+    intro hzero_mf
+    have he_md : (chartAt ℂ p₀).MDifferentiable 𝓘(ℂ) 𝓘(ℂ) :=
+      mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p₀
+    exact hderiv0' ((mfderiv_eq_zero_iff_deriv_chart hΩ hGsol.holo he_md
+      (mem_chart_source ℂ p₀) hp0).mp hzero_mf)
+  obtain ⟨hinj, e, he, hMD⟩ :=
+    uniformizer_injective_and_holomorphic_inverse hΩ hΩconn hGsol.holo hnotconst
+      hΦ_ball hproper hp0 hzero hzero_unique hreg0
+  refine ⟨?_, e, he, hMD⟩
+  intro p q hpq
+  apply hinj
+  apply Subtype.ext
+  exact hpq
 
 end GlobalUniformizerConstruction
 
