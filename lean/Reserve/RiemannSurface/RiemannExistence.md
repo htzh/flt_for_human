@@ -3,10 +3,12 @@
 This note records the design and current implementation of Riemann existence for an
 **arbitrary compact Riemann surface** `X`.  It began as a design note; the analytic
 foundations, the analytic-to-algebraic bridge, and the Riemann--Roch/Weierstrass
-transport are now implemented and axiom-clean in
-`lean/Reserve/RiemannSurface/`.  The only remaining gap in the critical path is the
-fixed-cover analytic genus upper bound described in §10.3 and
-`AnalyticGenusGap.md`.
+transport are implemented and axiom-clean in
+`lean/FLTForHuman/RiemannSurface/` (module prefix
+`FLTForHuman.RiemannSurface.*`).  The former critical-path gap, the fixed-cover analytic
+genus upper bound of §10.3, is now **closed** by the analytic Serre-duality assembly in
+`FLTForHuman/RiemannSurface/AnalyticSerreDuality.lean`; see §10.3 and `PLAN.md` for the
+current status.  The next goal is the Uniformization Part 1 gap (`PLAN.md` §3).
 
 The existing `Place ℂ F` development is used as the algebraic output model, not as
 an input: `Place ℂ F` assumes `IsFunctionField ℂ F`, which is produced here by
@@ -23,7 +25,7 @@ an input: `Place ℂ F` assumes `IsFunctionField ℂ F`, which is produced here 
 
 ## 1. Current assets and their scope
 
-The following layers exist in `lean/Reserve/RiemannSurface/` (see `PLAN.md` for a
+The following layers exist in `lean/FLTForHuman/RiemannSurface/` (see `PLAN.md` for a
 complete module table):
 
 * `Sheaves.lean`: `AbSheaf`, `FiniteCover`, finite-cover Čech cochains and
@@ -66,10 +68,10 @@ complete module table):
   for chart-disk `H¹`, together with the principal-parts connecting map and its
   rank computation `rank δ = g_alg`.
 * `Covering.lean`: definition-level `UniversalCover` and deck-transformation
-  packaging (existence is not addressed).
+  packaging; existence is proved in `Reserve/RiemannSurface/UniversalCover.lean`.
 * Documentation: `RiemannExistence.md` (this note), `PLAN.md` (current status and
-  remaining work), `AnalyticGenusGap.md` (route for the one remaining bound),
-  `SerreDuality.md` (planned analytic Serre-duality route via holomorphic 1-forms and
+  next goal), `AnalyticGenusGap.md` (closed design record for the genus bound),
+  `SerreDuality.md` (completed analytic Serre-duality route via holomorphic 1-forms and
   the planar Weyl lemma), and `Existing.md` (catalogue of available material).
 
 Two distinctions remain important when reading the earlier sections.
@@ -666,8 +668,9 @@ evaluation dictionaries are proved, and `toPlaceHomeomorph` is the comparison
 homeomorphism `X ≃ₜ Place ℂ (MeroField X)`, with chart compatibility
 `toPlace_chart_analyticAt`.  The transport of divisors, sections, Riemann--Roch,
 and Weierstrass gaps across this comparison is implemented in `AnalyticRR.lean`
-(§10).  The only remaining gap in this part of the programme is the reverse
-genus inequality recorded in §10.3.
+(§10).  The formerly remaining gap in this part of the programme, the reverse
+genus inequality recorded in §10.3, is now closed by
+`AnalyticSerreDuality.analyticGenus_eq_genus`.
 
 ## 6. Scope of Tier 1/Tier 2 and what later layers supply
 
@@ -740,13 +743,16 @@ noted in §10.3.
 8. `AnalyticRR.lean`
    * divisor transport, section/Riemann–Roch-space equivalence;
    * analytic Riemann–Roch and Weierstrass/hyperelliptic transport;
-   * conditional genus identification (`analyticGenus_eq_genus_of_finrank_le`).
+   * the conditional genus identification (`analyticGenus_eq_genus_of_finrank_le`),
+     discharged unconditionally by the Serre-duality assembly in
+     `AnalyticSerreDuality.lean`.
 
 The earlier plan separated Tier 3 from the cover and sheaf layers; the bounded
 layer is now independent of full Dolbeault/Cartan B and is fully formalized in
-the terms used by `RiemannExistence.lean`.  The only remaining critical-path
-statement is the fixed-cover genus upper bound, tracked in §10.3 and
-`AnalyticGenusGap.md`.
+the terms used by `RiemannExistence.lean`.  All critical-path statements are now
+unconditional: the fixed-cover genus upper bound of §10.3 is closed by
+`AnalyticSerreDuality.analyticGenus_le_genus`/`analyticGenus_eq_genus`; see
+`PLAN.md` for current status.
 
 ## 8. Resolved design decisions and remaining details
 
@@ -839,13 +845,15 @@ Implementation details (resolved or remaining):
   algebraic Riemann–Roch bound `ell(nP) ≤ n+1` force that index to be one at every
   point.
 
-The only remaining implementation detail is the fixed-cover analytic genus upper
-bound in §10.3, with the proposed route recorded in `AnalyticGenusGap.md`.
+The former remaining implementation detail, the fixed-cover analytic genus upper
+bound in §10.3, is now closed by the Serre-duality assembly recorded in
+`SerreDuality.md` and `AnalyticSerreDuality.lean`; no open item remains in this
+Riemann-existence development.
 
 ## 9. Implementation status of `RiemannExistence.lean`
 
 All previously mocked analytic inputs are now discharged, and
-`lean/Reserve/RiemannSurface/RiemannExistence.lean` contains no `sorry`, `admit`,
+`lean/FLTForHuman/RiemannSurface/RiemannExistence.lean` contains no `sorry`, `admit`,
 new axiom, `opaque`, `unsafe`, `implemented_by`, or `native_decide`.  The main
 theorems depend only on the standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -924,7 +932,7 @@ The older API (`BddCochain0/1/2`, `Z1Bdd`, `H1Bdd`, `BddLeraySurj`,
 ### Bridge work completed
 
 No analytic-topological gap remains in the §5.4 comparison.  The remaining work for
-this bridge was completed in `lean/Reserve/RiemannSurface/MeroFieldBridge.lean`:
+this bridge was completed in `lean/FLTForHuman/RiemannSurface/MeroFieldBridge.lean`:
 
 * the exact order dictionary `orderAtInt_eq_placeAt_ord` and
   `orderAt_eq_placeAt_ord` (analytic order equals place order), obtained from the
@@ -949,14 +957,15 @@ are the standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`.
 ### Overall remaining work
 
 The analytic existence theorems, the comparison bridge, and the transport in
-`AnalyticRR.lean` are complete.  The only known undischarged statement in this
-programme is the reverse genus inequality of §10.3.  The proposed route for it is
-documented separately in `AnalyticGenusGap.md`; until it is completed, the
-conditional genus-identification theorems remain conditional.
+`AnalyticRR.lean` are complete.  The reverse genus inequality of §10.3 is now
+proved via the analytic Serre-duality assembly (`analyticGenus_eq_genus`), and
+the analytic Riemann--Roch and Weierstrass statements in
+`AnalyticSerreDuality.lean` are unconditional.  Nothing remains open in this
+programme; `PLAN.md` tracks the next goal, the Uniformization Part 1 gap.
 
 ## 10. Analytic--algebraic transport (`AnalyticRR.lean`)
 
-`lean/Reserve/RiemannSurface/AnalyticRR.lean` transports the analytic divisor
+`lean/FLTForHuman/RiemannSurface/AnalyticRR.lean` transports the analytic divisor
 sheaves `O_X(D)` to the algebraic Riemann--Roch spaces of `MeroField X`
 along the comparison equivalence
 `toPlaceEquiv : X ≃ AlgebraicCurve.Place ℂ (MeroField X)`.
@@ -1018,7 +1027,7 @@ It contains no `sorry`, `admit`, new axiom, `opaque`, `unsafe`,
   `isAnalyticHyperelliptic_iff_exists_gap_two` gives the equivalent gap
   characterization: genus at least two and a point whose gap set omits `2`.
 
-### 10.3 Genus identification: proved direction and exact remaining gap
+### 10.3 Genus identification: both directions proved
 
 `algebraicGenus_le_analyticGenus` proves the inequality
 
@@ -1035,50 +1044,42 @@ The reverse inequality
 
 `analyticGenus X ≤ AlgebraicCurve.genus ℂ (MeroField X)`
 
-is **not proved** in the current development and is not assumed anywhere.  It
-is equivalent to the cover-independent upper bound
+is now proved by the analytic Serre-duality assembly in
+`FLTForHuman/RiemannSurface/AnalyticSerreDuality.lean`.  The assembly constructs
+the injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` (using `CechDolbeaultLocal` and the
+planar Weyl lemma in `PlanarWeyl`), proves
+`finrank H⁰(X, Ω¹_X) ≤ g_alg` in `HoloOneForm`, and concludes
+`analyticGenus_le_genus`; `analyticGenus_eq_genus` combines the two directions.
 
-`finrank ℂ (CechH1 (analyticODSheaf 0) (fixedChartDiskCover X).innerFiniteCover)
-  ≤ AlgebraicCurve.genus ℂ (MeroField X)`,
+The previously conditional statements are now discharged unconditionally in
+`AnalyticSerreDuality`:
 
-equivalently to the cover-independence/vanishing input for the fixed
-chart-disk cover.  The existing `CechBound` API proves refinement surjectivity
-and the upper bound under refinement (`finrank_H1Bdd_le_of_refinement`), as
-well as finite-dimensionality and the bijection of bounded and ordinary
-holomorphic Čech `H¹`, but it does not prove injectivity of an arbitrary
-refinement pullback or acyclicity of the finite intersections of an arbitrary
-chart-disk cover (the analytic Cartan-B/Stein vanishing input is not present).
-The exact missing hypothesis is isolated in
-
-* `analyticGenus_eq_genus_of_finrank_le` (assuming the displayed fixed-cover
-  `CechH1` bound);
-* `analyticGenus_eq_genus_of_le` (assuming `analyticGenus X ≤ genus`);
-* the conditional `analytic_riemannRoch_analyticGenus` and
-  `analyticWeierstrassGaps_card_eq_analyticGenus` statements.
+* `analyticGenus_eq_genus` (replacing the hypothesis of
+  `analyticGenus_eq_genus_of_finrank_le`);
+* `analytic_riemannRoch_analyticGenus`;
+* `analyticWeierstrassGaps_card_eq_analyticGenus`;
+* `finrank_holoOneForm_eq_genus`.
 
 `analyticGenus_eq_finrank_cechH1_ODZero` records the unconditional
-identification of `analyticGenus X` with the fixed-cover `CechH1` dimension,
-so the missing input is precisely the upper bound in the displayed form.
-`AnalyticGenusSupport.lean` now implements the first two parts of the route in
-`AnalyticGenusGap.md`: Forster 12.4 refinement injectivity and cover
-independence of the chart-disk `H¹` (`CoverRefinement.refineH1Linear_injective`,
+identification of `analyticGenus X` with the fixed-cover `CechH1` dimension.
+`AnalyticGenusSupport.lean` implements the preparatory steps of the former
+route described in `AnalyticGenusGap.md`: Forster 12.4 refinement injectivity
+and cover independence of the chart-disk `H¹`
+(`CoverRefinement.refineH1Linear_injective`,
 `analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`), and the
 principal-parts connecting map with its rank computation `rank δ = g_alg`.
-The remaining principal-part surjectivity step is deferred to the planned
-Serre-duality/vanishing theorem (see `AnalyticGenusGap.md` §3–§4).  The planned
-analytic Serre-duality route, aimed at the injection
-`(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` together with the algebraic bound on `H⁰(X, Ω¹_X)`, is
-recorded in `SerreDuality.md`.
+`SerreDuality.md` and `AnalyticGenusGap.md` are retained as the design record
+of the completed route; no analytic vanishing input remains open here.
 
 ### 10.4 Verification
 
 The module was checked with
 
-`cd lean && timeout 115 lake env lean Reserve/RiemannSurface/AnalyticRR.lean`
+`cd lean && timeout 115 lake env lean FLTForHuman/RiemannSurface/AnalyticRR.lean`
 
 and built with
 
-`cd lean && timeout 115 lake build Reserve.RiemannSurface.AnalyticRR`.
+`cd lean && timeout 115 lake build FLTForHuman.RiemannSurface.AnalyticRR`.
 
 `#print axioms` on the main new theorems (`odSectionLinearEquivRiemannRochSpace`,
 `finrank_ODSection_eq_ell_mapDivisor`, `finiteDimensional_ODSection_top`,
@@ -1088,4 +1089,5 @@ and built with
 `isAnalyticHyperelliptic_iff_weierstrass`, and `analyticWeierstrassGaps_eq`)
 reports only the standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 
-The proposed route for closing the remaining reverse genus inequality is documented in `AnalyticGenusGap.md`.
+The former reverse-genus-gap route is documented in `AnalyticGenusGap.md`; that
+gap is now closed by `AnalyticSerreDuality.analyticGenus_eq_genus`.

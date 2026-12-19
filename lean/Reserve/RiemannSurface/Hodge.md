@@ -7,27 +7,25 @@ Serre/genus equality is settled.
 
 ## 0. Status and immediate priority
 
-The current analytic route in `SerreDuality.md` targets the fixed-cover genus upper bound and
-the resulting equality `analyticGenus X = AlgebraicCurve.genus ℂ (MeroField X)`.  Its local
-analytic engine (the planar `∂̄`-solvability rungs) and the planar Weyl lemma are already
-available; the remaining step at the time of writing is the final assembly of the
-`(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` injection.
+The analytic Serre-duality assembly in `SerreDuality.md` is **complete** and now lives in
+`lean/FLTForHuman/RiemannSurface/` (`HoloOneForm`, `CechDolbeaultLocal`,
+`PlanarWeyl`, `AnalyticSerreDuality`).  It yields the unconditional genus equality
+`analyticGenus X = AlgebraicCurve.genus ℂ (MeroField X)` and
+`finrank H⁰(X, Ω¹_X) = g_alg` for every chart-disk cover.  So the exact dimension of
+holomorphic 1-forms is no longer a Hodge obstacle.
 
-Once that assembly is complete:
+Priority after Serre/genus equality has shifted to the Uniformization programme:
+`UniversalCover.lean` now proves existence of the universal cover, and the planar,
+subharmonic, Perron, Green-function, and degree-one layers are complete.  The **immediate
+next goal** is the remaining Part 1 gap of `Uniformization.md` / `Uniformization.lean`:
+construct the complex atlas on `OnePoint ℂ` and assemble the compact genus-zero
+classification `X ≃ₜ OnePoint ℂ` (see `PLAN.md` §3).  The general uniformization theorem
+(non-compact exhaustion, disk/plane dichotomy, quotient form) follows after that.  The
+existing "uniformization" results elsewhere in the port are Abel–Jacobi/modular
+uniformizations, not this analytic classification.
 
-* `analyticGenus_eq_genus_of_finrank_le` gives the analytic/algebraic genus equality;
-* the injection plus the already-proved `finrank H⁰(X, Ω¹_X) ≤ g_alg` gives
-  `finrank H⁰(X, Ω¹_X) = g_alg` as well.
-
-So the exact dimension of holomorphic 1-forms is not an independent Hodge obstacle after
-Serre.  The missing Hodge ingredients are global smooth-form/integration machinery, the
-global solvability/Green-operator theorem, and the harmonic-representative/de Rham
-comparison.
-
-Priority after Serre/genus equality: investigate the existence of universal covers and the
-general uniformization theorem for compact Riemann surfaces.  The existing
-"uniformization" results in the port are Abel–Jacobi/modular uniformizations, not the
-analytic classification of compact Riemann surfaces by sphere, torus, or hyperbolic quotient.
+The missing Hodge ingredients remain global smooth-form/integration machinery, the global
+solvability/Green-operator theorem, and the harmonic-representative/de Rham comparison.
 
 ## 1. Existing assets relevant to Hodge
 
@@ -40,10 +38,16 @@ From `Existing.md` and the current Reserve development:
 * The modular Abel–Jacobi/uniformization package, including the period-normalized dictionary.
 * Local planar `∂̄`-solvability (`PlanarDbarDisk`, `PlanarDbarLocal`,
   `PlanarDbarDiskCohomology`, `PlanarDbarOpenDisk`), the bounded compact-support Cauchy
-  transform, and the planar Weyl lemma (`PlanarWeyl.lean`).
+  transform (`PlanarDbarBounded`), and the planar Weyl lemma (`PlanarWeyl.lean`), all
+  under `lean/FLTForHuman/RiemannSurface/`.
 * Bounded holomorphic Čech cohomology `H1Bdd`, now with normed quotient structure, plus the
-  local Čech–Dolbeault layer: local cocycles, `∂̄`-exactness, bounded local class maps, and
-  partition-of-unity spanning.
+  local Čech–Dolbeault layer (`CechDolbeaultLocal`): local cocycles, `∂̄`-exactness,
+  bounded local class maps, and partition-of-unity spanning; and the completed
+  `HoloOneForm`/`AnalyticSerreDuality` layer giving `finrank H⁰(X, Ω¹_X) = g_alg`.
+* Universal-cover existence and analytic structure, disk Poisson/Harnack, subharmonic
+  functions, Perron's theorem, Green functions, and the degree-one holomorphism theorem
+  under `lean/Reserve/RiemannSurface/` (`UniversalCover`, `DiskPoisson`, `Subharmonic`,
+  `Perron`, `GreenPotential`, `GreenFunction`, `DegreeOneHolo`).
 
 The Kirov/jacobian-challenge catalogue (`Existing.md`, Hodge section) has Hodge-adjacent
 smooth forms (`SmoothCFunctions`, `SmoothCOneForms`, `dbarL`, `OneFormsZeroOne`,
@@ -113,13 +117,18 @@ as
 ```text
 ℙ¹,   ℂ/Λ,   or   ℍ/Γ.
 ```
-`lean/Reserve/RiemannSurface/Covering.lean` defines a bundled `UniversalCover X` but
-explicitly does not assert its existence.  `RiemannExistence.md` develops the
-algebraic-to-analytic direction from `IsFunctionField ℂ F`, not this analytic classification.
-`Existing.md` records that the torus uniformization in jacobian-challenge is still an axiom
+`lean/Reserve/RiemannSurface/UniversalCover.lean` now proves existence of the universal cover
+`exists_universalCover` (the `Covering.lean` packaging defines the structure and deck
+transformation group).  `RiemannExistence.md` develops the algebraic-to-analytic direction
+from `IsFunctionField ℂ F`, not this analytic classification.  The uniformization programme
+is well advanced: the planar Dirichlet layer, subharmonic functions, Perron's theorem,
+Green functions, and the degree-one holomorphism theorem are complete; the immediate gap is
+the compact Part 1 assembly `X ≃ₜ OnePoint ℂ` (`PLAN.md` §3).  `Existing.md` records that
+the torus uniformization in jacobian-challenge is still an axiom
 (`AX_torus_uniformization`).
 
-Consequently Route A cannot currently start from existing infrastructure.
+Consequently Route A still cannot be completed from Mathlib alone, although much of the
+analytic infrastructure now exists in this tree.
 
 ### 3.3 Route A relocates the hard analysis rather than removing it
 
@@ -147,8 +156,8 @@ Route B is only a sketch:
 * the existing planar `PlanarDbar*` engine solves `∂̄u = g` on disks; a local `∂∂̄u = η`
   solver must be assembled from it (and boundary/domain details handled);
 * the obstruction class lies in `H¹(X, Ω¹_X)`.  Showing it vanishes from `∫η = 0` uses the
-  full Serre-duality/Dolbeault theory for `Ω¹`, not just the genus-bound injection currently
-  targeted by `SerreDuality.md`;
+  full Serre-duality/Dolbeault theory for `Ω¹`, not just the genus-bound injection now
+  implemented in `SerreDuality.md`;
 * the gluing step “correct `u_i` by holomorphic primitives” hides compatibility checks for
   both the holomorphic and anti-holomorphic parts of `u_j - u_i`;
 * global smooth forms, global integration, and the relevant Čech/Dolbeault cohomology on
@@ -176,14 +185,14 @@ cell dissection.  Likewise, naturality of the Hodge decomposition under pullback
 hence Hecke equivariance) requires functoriality of the smooth-form constructions and is
 additional work.
 
-### 3.6 What does follow from Serre/genus equality
+### 3.6 What follows from Serre/genus equality (now proved)
 
-After the `SerreDuality.md` assembly completes:
+After the completed `SerreDuality.md` assembly:
 
-* `finrank H⁰(X, Ω¹_X) ≤ g_alg` is already proved;
-* the injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` together with
+* `finrank H⁰(X, Ω¹_X) ≤ g_alg` is proved in `HoloOneForm`;
+* the injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` is proved in `AnalyticSerreDuality`, and
   `analyticGenus X = g_alg` forces the injection to be an isomorphism;
-* therefore `finrank H⁰(X, Ω¹_X) = g_alg`.
+* therefore `finrank H⁰(X, Ω¹_X) = g_alg` (stated as `finrank_holoOneForm_eq_genus`).
 
 Thus the exact dimension of holomorphic 1-forms is obtained from Serre + the existing upper
 bound.  What remains absent is the analytic Hodge theorem and its de Rham comparison, not
@@ -192,13 +201,15 @@ that dimension count.
 ## 4. Revised roadmap
 
 The “elementary, minimum functional analysis” aspiration is reasonable as a long-term
-direction, but should be organized as a separate programme after the current Serre/genus
-equality is complete:
+direction, and should be organized as a separate programme now that Serre/genus equality is
+complete:
 
-1. **Universal covering and uniformization.** Investigate existence of `UniversalCover X`,
-   the classification of simply connected Riemann surfaces, the deck transformation group,
-   fundamental polygons, and the relation with the existing place/Riemann-existence
-   development.  This is the prerequisite for the explicit Green-kernel route.
+1. **Universal covering and uniformization.** Existence of the universal cover is landed
+   (`UniversalCover.lean`); what remains is the classification of simply connected Riemann
+   surfaces, the deck transformation/quotient packaging, fundamental polygons, and the
+   relation with the existing place/Riemann-existence development.  The immediate next
+   step is closing the compact Part 1 gap `X ≃ₜ OnePoint ℂ` (`PLAN.md` §3).  This is the
+   prerequisite for the explicit Green-kernel route.
 2. **Global smooth forms and integration on `X`.** Build global `C^∞` 0/1/2-forms,
    the conformal Hodge star, integration over `X`, and Stokes theorem for smooth forms
    (on the fixed chart cover/cell dissection).
@@ -212,14 +223,18 @@ equality is complete:
 
 Until step 1–3 are settled, the blueprint should be treated as a roadmap, not as a
 self-contained elementary construction available from the current port.  The immediate
-critical path remains finishing the Serre-duality injection and the genus equality.
+critical path is the Uniformization Part 1 gap described in `PLAN.md` §3.
 
 ## 5. References within the tracked notes
 
-* `SerreDuality.md` — current analytic Serre/genus plan and module order.
+* `PLAN.md` — current status index and next immediate goal.
+* `SerreDuality.md` — completed analytic Serre/genus route (design record).
 * `Existing.md` — catalogue of existing material; Hodge section and gap notes.
 * `math/032-abel-jacobi-interface.md` — the full Abel–Jacobi bridge is Hodge-theoretic.
-* `lean/Reserve/RiemannSurface/Covering.lean` — universal-cover packaging without an
-  existence theorem.
+* `lean/FLTForHuman/RiemannSurface/Covering.lean` — universal-cover structure and deck
+  transformation vocabulary.
+* `lean/Reserve/RiemannSurface/UniversalCover.lean` — existence and topology of the
+  universal cover.
 * `lean/Reserve/RiemannSurface/RiemannExistence.md` — algebraic-to-analytic transport and
-  the current Riemann-existence/uniformization status.
+  Riemann-existence status.
+* `lean/Reserve/RiemannSurface/Uniformization.md` — uniformization survey and remaining gap.

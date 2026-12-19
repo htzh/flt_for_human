@@ -1,178 +1,277 @@
-# Riemann-surface theory: current status and remaining work
+# Riemann-surface theory: current status and next goal
 
-This file replaces the earlier feasibility/phased plan.  The project has moved past the
-initial definition-first phases: the concrete sheaf, cover, analytic divisor, bounded Čech,
-Riemann-existence, meromorphic-field, and transport layers are in place, and the current
-critical path has a single isolated analytic gap.
+This file replaces the earlier feasibility/phased plan.  Two milestones have changed the
+picture since the previous revision:
 
-## 0. Short history
+1. the analytic genus upper bound is **closed** (via the completed analytic Serre-duality
+   route), so `analyticGenus X = AlgebraicCurve.genus ℂ (MeroField X)` and the
+   analytic Riemann--Roch / Weierstrass statements are unconditional;
+2. the analytic, bounded-Čech, Riemann-existence, bridge, and Serre-duality modules have
+   been **ported into the main tree** at `lean/FLTForHuman/RiemannSurface/`, importable as
+   `FLTForHuman.RiemannSurface.<Module>`.
 
-The early plan separated safe definitions from medium-risk and hard analytic targets.  That
-separation has been carried through in practice:
+The next immediate goal is the remaining marked gap in `Uniformization.md`: assemble the
+compact genus-zero classification `X ≃ₜ OnePoint ℂ` by endowing `OnePoint ℂ` with
+its standard complex-manifold atlas and applying the already-proved proper/degree-one
+biholomorphism theorem.
 
-1. the concrete finite-cover sheaf and six-term machinery (`Sheaves`, `SixTerm`,
-   `EulerCharacteristic`, `LineBundles`, `Weierstrass`) was built first;
-2. `ChartDiskCover` supplied the finite chart-disk covers and isolating refinements;
-3. `AnalyticOD` supplied the analytic sheaves `O_X(D)` without a meromorphic-germ quotient;
-4. the bounded-Čech/Montel/Schwartz layer (`BddHolo`, `CechMontel`, `CoverBound`,
-   `CechBound`) supplied finiteness, refinement surjectivity, and the bijection between
-   bounded and ordinary holomorphic Čech `H¹`;
-5. `RiemannExistence` proved the main analytic existence and point-separation theorems
-   unconditionally;
-6. `MeroField` and `MeroFieldBridge` constructed the function field `MeroField X`, proved
-   `IsFunctionField ℂ (MeroField X)`, identified the analytic and place orders, and proved
-   the comparison homeomorphism `X ≃ₜ Place ℂ (MeroField X)`;
-7. `AnalyticRR` transported divisors, sections, Riemann–Roch, and Weierstrass gaps across
-   the comparison;
-8. `AnalyticGenusSupport` supplied ordinary refinement injectivity/cover independence,
-   the principal-parts connecting map, and its rank computation `rank δ = g_alg`,
-   deferring only the principal-part surjectivity/Serre-duality input.
+## 0. Where the code lives now
 
-The earlier questions (abstract sheaf cohomology vs. bounded Čech, Dolbeault porting,
-whether to build a meromorphic-function sheaf) have been settled by the choices now in the
-code and are no longer open design decisions.  The only currently undischarged analytic
-input is the fixed-cover upper bound for the analytic genus, described in §3 and in
-`AnalyticGenusGap.md`.
+### 0.1 Ported core: `lean/FLTForHuman/RiemannSurface/` (27 modules)
 
-## 1. Current status
+All imports use the module prefix `FLTForHuman.RiemannSurface.*`.  Nothing in
+`FLTForHuman` imports `Reserve`; `Reserve` may import `FLTForHuman`.
 
-The files under `lean/Reserve/RiemannSurface/` contain no `sorry`, `admit`, new `axiom`,
-`opaque`, `unsafe`, `implemented_by`, or `native_decide`.  The main Riemann-existence,
-bridge, and transport theorems depend only on the standard Lean axioms `propext`,
-`Classical.choice`, and `Quot.sound`.
+* **Foundations and sheaves:** `Sheaves`, `SixTerm`, `ChartDiskCover`, `AnalyticOD`,
+  `EulerCharacteristic`, `LineBundles`, `Weierstrass`.
+* **Planar analysis:** `PlanarDbarDisk`, `PlanarDbarDiskCohomology`, `PlanarDbarLocal`,
+  `PlanarDbarOpenDisk`, `PlanarDbarBounded`, `PlanarCousin`, `PlanarWeyl`.
+* **Bounded Čech and Montel layer:** `BddHolo`, `CechMontel`, `CoverBound`,
+  `CechBound`.
+* **Riemann existence and algebraic bridge:** `RiemannExistence`, `MeroField`,
+  `MeroFieldBridge`, `AnalyticRR`.
+* **Genus bound and analytic Serre duality:** `AnalyticGenusSupport`, `HoloOneForm`,
+  `CechDolbeaultLocal`, `AnalyticSerreDuality`.
+* **Covering vocabulary:** `Covering` (bundled `UniversalCover` structure and deck
+  transformation group; the existence construction lives in the Reserve module
+  `UniversalCover.lean`).
 
-### Proved unconditionally
+The files contain no `sorry`, `admit`, new `axiom`, `opaque`, `unsafe`, `implemented_by`,
+or `native_decide`.  The main capstone theorems depend only on the standard Lean axioms
+`propext`, `Classical.choice`, and `Quot.sound`.
 
-* `ChartDiskCover` Tier 1/Tier 2: finite chart-disk covers, local shrinking, and
-  `exists_isolating` / `exists_isolatingWithin` refinements.
-* `AnalyticOD`: the analytic sheaf `O_X(D)`, the single-point and finite-product
-  skyscraper sheaves, the analytic principal-part sequences, and the local analytic
-  division/extension lemmas.
-* `CechBound` / `CoverBound`: bounded Čech `H¹_bdd`, compactness of outer-to-inner
-  restriction, the unified bounded refinement-extension lemma,
-  `bddLeraySurj_of_chartDiskCover`, finite-dimensionality of `H1Bdd`,
-  `surjective_refineH1Bdd`, the dimension upper bound under refinement, and
-  `jBdd_bijective` identifying bounded and ordinary holomorphic Čech `H¹`.
-* `RiemannExistence`: unconditional nonconstant meromorphic functions
-  (`exists_nonconstant_meromorphic_function`), functions with a pole at a prescribed
-  point (`exists_meromorphic_function_pole_at`), and point separation
-  (`exists_separating_meromorphic_function`), with
-  `analyticGenus X := finrank H1Bdd (fixedChartDiskCover X)`.
-* `MeroField` / `MeroFieldBridge`: the field `MeroField X`, its `ℂ`-algebra structure,
-  `orderAt`/`orderAtInt` and the section-order dictionary,
-  `AlgebraicCurve.IsFunctionField ℂ (MeroField X)`, the places `placeAt`,
-  the exact order dictionary `orderAtInt_eq_placeAt_ord`, the evaluation dictionary,
-  `toPlaceHomeomorph : X ≃ₜ Place ℂ (MeroField X)`, and chart compatibility
-  `toPlace_chart_analyticAt`.
-* `AnalyticRR`: the divisor transport `mapDivisor`, the canonical linear equivalence
-  `odSectionLinearEquivRiemannRochSpace : ODSection D ⊤ ≃ₗ[ℂ] riemannRochSpace (mapDivisor D)`,
-  finite-dimensionality of `ODSection D ⊤`, the dimension formula
-  `finrank_ODSection_eq_ell_mapDivisor`, transported Riemann–Roch
-  (`analytic_riemannRoch`), the genus lower bound
-  `algebraicGenus_le_analyticGenus`, and analytic Weierstrass gap/hyperelliptic
-  transport (`analyticWeierstrassGaps_card_eq_genus`,
-  `isAnalyticHyperelliptic_iff_weierstrass`,
-  `isAnalyticHyperelliptic_iff_exists_gap_two`).
-* `AnalyticGenusSupport`: Forster 12.4 refinement injectivity on ordinary Čech `H¹`
-  (`CoverRefinement.refineH1Linear_injective`), cover independence of the chart-disk
-  `H¹` and of `analyticGenus`
-  (`analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`), and the
-  principal-parts connecting map with `rank δ = g_alg`
-  (`finrank_range_multiPointConnectingHom_eq_genus`).
+### 0.2 Uniformization tree: `lean/Reserve/RiemannSurface/` (9 modules plus docs)
 
-### Proved conditionally / remaining gap
+The Uniformization programme and the standalone locally-constant Čech splitting lemma
+still live here; these nine modules are not part of the critical-path port and nothing in
+`FLTForHuman` imports them:
 
-The reverse genus inequality
+* `UniversalCover.lean`
+* `LocallyConstantCech.lean`
+* `DiskPoisson.lean`
+* `Subharmonic.lean`
+* `Perron.lean`
+* `GreenPotential.lean`
+* `GreenFunction.lean`
+* `DegreeOneHolo.lean`
+* `Uniformization.lean`
+
+They also compile without `sorry`/`admit` and add no unsupported axioms.  Supporting notes
+in this directory (`RiemannExistence.md`, `AnalyticGenusGap.md`, `SerreDuality.md`,
+`Uniformization.md`, `Hodge.md`, `Existing.md`) record the history and the current
+programme; `PLAN.md` is the status index.
+
+## 1. Completed critical path: analytic genus gap closed
+
+The former critical path was the reverse genus inequality
 
 ```text
-analyticGenus X ≤ AlgebraicCurve.genus ℂ (MeroField X)
+analyticGenus X ≤ AlgebraicCurve.genus ℂ (MeroField X),
 ```
 
-is not yet proved.  Equivalently, the missing fixed-cover bound is
+equivalently the fixed-cover bound
 
 ```text
 finrank ℂ (CechH1 (analyticODSheaf 0) (fixedChartDiskCover X).innerFiniteCover)
   ≤ AlgebraicCurve.genus ℂ (MeroField X).
 ```
 
-This is isolated as the hypothesis of
-`analyticGenus_eq_genus_of_finrank_le` and `analyticGenus_eq_genus_of_le`; the
-conditional forms `analytic_riemannRoch_analyticGenus` and
-`analyticWeierstrassGaps_card_eq_analyticGenus` depend only on it.  No unproved global
-assumption is used elsewhere.
+The Serre-duality route described in `SerreDuality.md` has been implemented.  Its modules
+are now in `lean/FLTForHuman/RiemannSurface/`:
 
-## 2. Module map
+* `PlanarDbarBounded` and `PlanarWeyl` supply the bounded compact-support `∂̄` solution
+  operator and the planar Weyl lemma;
+* `CechBound` supplies finite-dimensionality, closed range, and the normed `H1Bdd` model;
+* `HoloOneForm` defines fixed-cover holomorphic 1-forms and proves the algebraic bound
+  `finrank H⁰(X, Ω¹_X) ≤ g_alg`;
+* `CechDolbeaultLocal` supplies the partition-of-unity spanning and the bounded local
+  class map;
+* `AnalyticSerreDuality` assembles the injection
+  `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` and closes the bound.
+
+Consequently the following are now **unconditional** theorems in
+`FLTForHuman.RiemannSurface.AnalyticSerreDuality`:
+
+* `finrank_cechH1_le_genus` and `analyticGenus_le_genus`;
+* `analyticGenus_eq_genus`;
+* `analytic_riemannRoch_analyticGenus`;
+* `analyticWeierstrassGaps_card_eq_analyticGenus`;
+* `finrank_holoOneForm_eq_genus`.
+
+The earlier conditional forms in `AnalyticRR` (`analyticGenus_eq_genus_of_finrank_le`,
+`analyticGenus_eq_genus_of_le`, and their Weierstrass variants) remain in the tree, but
+the hypothesis is now discharged by `analyticGenus_eq_genus`; they are no longer
+outstanding obligations.  `AnalyticGenusGap.md` and `SerreDuality.md` are retained as the
+design record of the completed route.
+
+## 2. Uniformization programme status
+
+The module-by-module survey is in `Uniformization.md`.  The completed layers are:
+
+* **Universal cover (`UniversalCover.lean`).**  For connected complex manifolds, the
+  path-homotopy quotient cover is constructed and packaged as
+  `RiemannSurface.Covering.UniversalCover X` (`exists_universalCover`), with
+  `proj_continuous`, `proj_isOpenMap`, `isCoveringMap_proj`, `carrierT2Space`,
+  `carrierPathConnected`, `carrierSimplyConnected`, the pulled-back complex atlas
+  (`carrierChartedSpace`, `carrierIsManifold`), `proj_mdifferentiable`, and
+  `carrierSecondCountable` under `[SecondCountableTopology X]`.  The deck-transformation
+  group vocabulary is `Covering.DeckTransformationGroup`; quotient packaging is still
+  open.
+* **Planar Dirichlet/Harnack layer (`DiskPoisson.lean`).**  `diskPoissonIntegral`,
+  reproduction, boundary convergence, kernel bounds, `harnack_inequality`, and
+  `harmonicOnNhd_of_tendstoLocallyUniformlyOn`.
+* **Subharmonic functions (`Subharmonic.lean`).**  `SubharmonicOnPlanar`, `SubharmonicOn`,
+  closure under max/addition/nonnegative scaling, strong maximum principle, the upper
+  semicontinuous Poisson integral, and `poissonModify_subharmonicOnPlanar`.
+* **Perron layer (`Perron.lean`).**  Canonical chart disks, `SubharmonicOnCharts`, surface
+  Poisson modification, `PerronFamily`, maximizing sequences, and `perron_harmonicOn`.
+* **Green function (`GreenPotential.lean`, `LocallyConstantCech.lean`,
+  `GreenFunction.lean`).**  Stage 1 potential theory in `GreenPotential`; the reusable
+  discrete-fiber Čech splitting `LocallyConstantCocycle.exists_splitting` in
+  `LocallyConstantCech`; near-pole uniformizers, global uniformizer
+  (`exists_global_uniformizer`), properness, open mapping/surjectivity, and the packaged
+  topological conclusion in `GreenFunction`.
+* **Degree-one holomorphisms (`DegreeOneHolo.lean`).**  The general theorem
+  `biholomorph_of_isProperMap_of_unique_preimage`: a proper holomorphic map between
+  connected Hausdorff Riemann surfaces with a unique unramified preimage of one point is a
+  homeomorphism with holomorphic inverse.  `GreenFunction.lean` calls this directly.
+* **Compact genus-zero layer (`Uniformization.lean`).**  `genus_eq_zero_of_simplyConnected`,
+  `ell_mapDivisor_pointDivisor_eq_two`, and `isAnalyticPoleOrder_one_of_genus_eq_zero`:
+  on a compact connected simply connected Riemann surface the genus is zero and every point
+  is the single simple pole of a global meromorphic function.
+
+### Remaining gap
+
+The final Part 1 assembly `X ≃ₜ OnePoint ℂ` is not yet proved.  The blocker is explicit:
+Mathlib has no complex-manifold atlas on `OnePoint ℂ`.  The last section of
+`Uniformization.lean` marks this gap, and §1.6 of `Uniformization.md` records it.  It is
+the next immediate goal (§3).
+
+## 3. Next immediate goal: close the `Uniformization.md` Part 1 gap
+
+Goal: for a compact connected simply connected Riemann surface `X`, construct a complex
+manifold structure on `OnePoint ℂ` and a biholomorphism (in particular a homeomorphism)
+
+```text
+X ≃ₜ OnePoint ℂ.
+```
+
+The algebraic/analytic prerequisites already exist:
+
+* `genus_eq_zero_of_simplyConnected`;
+* `ell_mapDivisor_pointDivisor_eq_two`;
+* `isAnalyticPoleOrder_one_of_genus_eq_zero` (a global meromorphic function with a single
+  simple pole at `P` and no other poles);
+* `DegreeOneHolo.biholomorph_of_isProperMap_of_unique_preimage`, which is already general
+  over arbitrary connected Hausdorff Riemann surfaces.
+
+Concrete work items:
+
+1. **Complex atlas on `OnePoint ℂ`.**  Add a module (for example `RiemannSphere.lean`) or
+   extend `Uniformization.lean` with the two standard charts: the identity on the finite
+   part and inversion `z ↦ z⁻¹` near `∞`.  Verify the charted-space and
+   `IsManifold 𝓘(ℂ) ω` instances and the holomorphy of chart transitions; `T2Space`,
+   `CompactSpace`, and `ConnectedSpace` are already available on `OnePoint ℂ`.
+2. **Meromorphic function to a holomorphic map to `OnePoint ℂ`.**  From
+   `isAnalyticPoleOrder_one_of_genus_eq_zero P`, extract a representative `f` with a single
+   simple pole at `P`; define `F : X → OnePoint ℂ` by `F Q = f Q` for `Q ≠ P` and
+   `F P = ∞`.  Prove `MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F` using the finite chart away from `P`
+   and the inversion chart at `P` (where `F` reads as `1 / f` with a simple zero).
+3. **Properness.**  Show `IsProperMap F` from compactness of `X` and the properness of the
+   one-point compactification projection; confirm the exact Mathlib lemma/instance before
+   committing to the proof shape.
+4. **Unique preimage of `∞`.**  `F ⁻¹' {∞} = {P}` because `f` has no poles away from `P`.
+5. **Nonzero derivative at `P`.**  The simple pole makes the inverted chart coefficient have
+   nonzero derivative, giving `mfderiv 𝓘(ℂ) 𝓘(ℂ) F P ≠ 0`.
+6. **Assemble.**  Apply `biholomorph_of_isProperMap_of_unique_preimage` with
+   `y₀ = ∞` and `x₀ = P` to obtain the homeomorphism `X ≃ₜ OnePoint ℂ` with holomorphic
+   inverse.
+
+After this lands, update `Uniformization.lean` (remove the marked gap), `Uniformization.md`
+§1.6/§2, and this plan.  Then move on to the remaining programme items in §4.  Keep the
+existing convention: no `sorry`, no new axioms, and targeted module builds only.
+
+## 4. Later programme items (after the Part 1 gap)
+
+* **Non-compact uniformization (Part 2).**  Construct the exhaustion by relatively compact
+  simply connected chart-disk domains, prove Green-function existence / barrier decay for
+  it, and run the Montel/Koebe dichotomy giving `X ≅ 𝔻` or `X ≅ ℂ`.
+* **Quotient uniformization.**  Package the universal cover's deck-transformation action
+  and the quotient Riemann-surface structure, then conclude `ℂ/Λ` or `ℍ/Γ` classification.
+* **Hodge theory and de Rham comparison.**  Global smooth forms/integration, Hodge star,
+  global `∂∂̄` solvability, harmonic representatives, and de Rham cohomology (`Hodge.md`).
+* **Picard/Jacobian and line bundles on arbitrary `X`.**  Gunning's cohomological
+  Picard/Jacobian comparison, the exponential sequence, and line-bundle constructions
+  beyond the fixed-cover theory in `LineBundles.lean`.
+
+## 5. Module map
+
+### 5.1 `lean/FLTForHuman/RiemannSurface/`
 
 | Module | Role | Status |
 |---|---|---|
 | `Sheaves.lean` | `AbSheaf`, `FiniteCover`, finite-cover Čech cochains/`H⁰`/`H¹`, `holomorphicSheaf`, `unitHolomorphicSheaf` | complete |
-| `SixTerm.lean` | General finite-cover six-term exact sequence and the algebraic divisor sheaf/point sequence on `Place ℂ F` | complete |
-| `EulerCharacteristic.lean` | Linear sheaf/Čech structures, Euler step, divisor-sheaf `H⁰` comparison | complete (cover-`H¹` finiteness hypotheses remain where stated) |
-| `LineBundles.lean` | Holomorphic line bundles on a fixed cover, `SectionSpace`, `bundleOfDivisor`, `riemannRochSpaceEquivSectionSpace` on `Place ℂ F` | complete for the fixed-cover theory |
-| `Weierstrass.lean` | Algebraic Weierstrass semigroups/gaps on `Place ℂ F`; unconditional gap count via algebraic Riemann–Roch | complete |
-| `ChartDiskCover.lean` | Tier 1/Tier 2 covers, local shrinking, `exists_isolating`, `exists_isolatingWithin`; outer cover in `toFiniteCover`, inner cover via `innerFiniteCover` | complete |
-| `AnalyticOD.lean` | `AnalyticDivisor X`, `analyticOrd`, `ODSection D U`, `analyticODSheaf D`, multi-point skyscraper sheaves, divisor maps | complete |
-| `PlanarDbarDisk.lean`, `PlanarDbarDiskCohomology.lean`, `PlanarDbarLocal.lean`, `PlanarDbarOpenDisk.lean` | Planar `∂̄`-solvability and disk-acyclicity ingredients | complete for the planar local layer |
-| `PlanarCousin.lean` | Planar additive Cousin splitting on a ball and chart-disk splitting | complete |
-| `BddHolo.lean` | Intrinsic bounded holomorphic spaces, chart isometry, completeness, Montel compactness of restriction | complete |
-| `CechMontel.lean` | Abstract Banach-space/Montel/Schwartz machinery and `H⁰(O_X) ≅ ℂ` | complete; the concrete Leray-model interface is superseded by `CechBound` |
-| `CoverBound.lean` | Unified bounded refinement-extension lemma and chart-disk geometry | complete |
-| `CechBound.lean` | Concrete bounded Čech complex on `innerFiniteCover`, `BddLeraySurj`, refinement surjectivity, `jBdd_bijective`, refinement dimension bounds | complete |
-| `RiemannExistence.lean` | Analytic existence/separation theorems; `analyticGenus`; main theorem statements | complete |
-| `MeroField.lean` | Field `MeroField X`, `orderAt`, `evalAtPoint`, `IsFunctionField`, `toPlace` | complete |
-| `MeroFieldBridge.lean` | Order/evaluation dictionaries, `ramificationIndex_eq_one`, `toPlaceHomeomorph`, chart compatibility | complete |
-| `AnalyticRR.lean` | Divisor/section transport, analytic Riemann–Roch transport, Weierstrass/hyperelliptic transport, conditional genus identification | complete except the reverse genus inequality |
-| `AnalyticGenusSupport.lean` | Ordinary refinement injectivity/cover independence, principal-parts map and rank computation | complete |
-| `Covering.lean` | Definition-level `UniversalCover` and deck-transformation packaging | definitions only; existence not addressed |
-| `RiemannExistence.md` | Full design/implementation note, historical and conceptual discussion | current; keep up to date with the code |
-| `AnalyticGenusGap.md` | Route for closing the reverse genus inequality without full Cartan B | roadmap |
-| `SerreDuality.md` | Plan for analytic Serre duality via holomorphic 1-forms and the planar Weyl lemma | plan |
-| `Existing.md` | Catalogue of available Mathlib / FLTForHuman / FLT / Kirov material | reference |
+| `SixTerm.lean` | finite-cover six-term exact sequence; algebraic divisor sheaf/point sequence on `Place ℂ F` | complete |
+| `EulerCharacteristic.lean` | linear sheaf/Čech structures, Euler step, divisor-sheaf `H⁰` comparison | complete |
+| `LineBundles.lean` | holomorphic line bundles on a fixed cover, `SectionSpace`, `bundleOfDivisor`, Riemann--Roch equivalence on `Place ℂ F` | complete for fixed-cover theory |
+| `Weierstrass.lean` | algebraic Weierstrass semigroups/gaps on `Place ℂ F` | complete |
+| `ChartDiskCover.lean` | chart-disk covers, local shrinking, isolating refinements | complete |
+| `AnalyticOD.lean` | analytic divisors, `ODSection D U`, `analyticODSheaf D`, skyscraper sheaves, principal-part maps | complete |
+| `PlanarDbarDisk.lean`, `PlanarDbarDiskCohomology.lean`, `PlanarDbarLocal.lean`, `PlanarDbarOpenDisk.lean` | planar `∂̄` solvability and disk acyclicity | complete |
+| `PlanarDbarBounded.lean` | bounded compact-support Cauchy transform | complete |
+| `PlanarCousin.lean` | planar additive Cousin splitting and chart-disk splitting | complete |
+| `PlanarWeyl.lean` | planar Weyl lemma with the `C⁰`/sup-norm interface and uniqueness | complete |
+| `BddHolo.lean` | intrinsic bounded holomorphic spaces, chart isometry, completeness, Montel compactness | complete |
+| `CechMontel.lean` | Banach/Montel/Schwartz machinery and `H⁰(O_X) ≅ ℂ` | complete |
+| `CoverBound.lean` | unified bounded refinement-extension lemma, chart-disk geometry | complete |
+| `CechBound.lean` | concrete bounded Čech complex, `BddLeraySurj`, refinement surjectivity, `jBdd_bijective`, closed range/normed `H1Bdd` | complete |
+| `RiemannExistence.lean` | analytic existence/separation theorems, `analyticGenus`, main existence results | complete |
+| `MeroField.lean` | field `MeroField X`, `orderAt`, `evalAtPoint`, `IsFunctionField`, `toPlace` | complete |
+| `MeroFieldBridge.lean` | order/evaluation dictionaries, `ramificationIndex_eq_one`, `toPlaceHomeomorph`, chart compatibility | complete |
+| `AnalyticRR.lean` | divisor/section transport, analytic Riemann--Roch transport, Weierstrass/hyperelliptic transport | complete |
+| `AnalyticGenusSupport.lean` | refinement injectivity/cover independence, principal-parts map and rank computation | complete |
+| `HoloOneForm.lean` | fixed-cover holomorphic 1-forms and algebraic bound `finrank H⁰(X, Ω¹_X) ≤ g_alg` | complete |
+| `CechDolbeaultLocal.lean` | compactly supported local classes, bounded map, partition-of-unity spanning | complete |
+| `AnalyticSerreDuality.lean` | injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)`, unconditional genus equality and consequences | complete |
+| `Covering.lean` | definition-level `UniversalCover` and deck-transformation group | complete (existence elsewhere) |
 
-## 3. Remaining work
+### 5.2 `lean/Reserve/RiemannSurface/`
 
-### 3.1 Critical path: close the analytic genus upper bound
+| Module | Role | Status |
+|---|---|---|
+| `UniversalCover.lean` | path-homotopy universal cover, covering map, complex atlas, simple connectivity, second countability | complete |
+| `LocallyConstantCech.lean` | discrete-fiber Čech splitting `LocallyConstantCocycle.exists_splitting` (additive twin via `to_additive`) | complete |
+| `DiskPoisson.lean` | disk Poisson integral, reproduction, boundary convergence, Harnack, locally uniform limits | complete |
+| `Subharmonic.lean` | subharmonic functions, maximum principle, upper-semicontinuous Poisson integral, Poisson modification | complete |
+| `Perron.lean` | chart-compatible subharmonicity, surface Poisson modification, Perron family and harmonicity theorem | complete |
+| `GreenPotential.lean` | Stage 1 potential theory, `GreenFamily`, `greenFunction`, harmonicity/positivity/pole bounds | complete |
+| `GreenFunction.lean` | Stage 2/3 near-pole uniformizers, global uniformizer, properness, open mapping/surjectivity; degree-one call | complete |
+| `DegreeOneHolo.lean` | general degree-one proper holomorphic map theorem `biholomorph_of_isProperMap_of_unique_preimage` | complete |
+| `Uniformization.lean` | compact genus-zero layer and simple-pole function; final `X ≃ₜ OnePoint ℂ` assembly | Part 1 gap open (next goal) |
 
-The only remaining obligation in the Riemann-existence critical path is the bound in §1.
-`AnalyticGenusGap.md` records the route in detail.  Steps 1 and 2 of that route are now
-implemented in `AnalyticGenusSupport.lean`:
+### 5.3 Documentation in `lean/Reserve/RiemannSurface/`
 
-1. **Principal-parts rank computation (done).**  On an isolating chart-disk cover, the
-   principal-parts connecting map `δ` has `rank δ = g_alg` for a large finite point set
-   (`finrank_range_multiPointConnectingHom_eq_genus`).
-2. **Cover comparison (done).**  Refinement injectivity on ordinary Čech `H¹`
-   (`CoverRefinement.refineH1Linear_injective`) and cover independence of the chart-disk
-   `H¹` are proved, including
-   `analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`.
-3. **Principal-part surjectivity (deferred).**  This is not being proved independently by
-   Runge/`∂̄`-with-pole; it is planned as a corollary of the Serre-duality/vanishing
-   theorem, which will also give the missing upper bound.
-4. **Discharge the conditional statements.**  Once the Serre-duality input lands, replace
-   the hypothesis of `analyticGenus_eq_genus_of_finrank_le` by the resulting theorem, then
-   make `analytic_riemannRoch_analyticGenus` and
-   `analyticWeierstrassGaps_card_eq_analyticGenus` unconditional.
+| Note | Role | Status |
+|---|---|---|
+| `PLAN.md` | this status index and next-goal plan | current |
+| `Uniformization.md` | uniformization survey, module-by-module status, and remaining Part 1 gap | current; gap is the focus |
+| `RiemannExistence.md` | design/implementation record for Riemann existence and the bridge | historical design; status updated |
+| `AnalyticGenusGap.md` | route for the reverse genus inequality | closed; retained as design record |
+| `SerreDuality.md` | analytic Serre-duality route and module layout | complete; retained as design record |
+| `Hodge.md` | Hodge/de Rham roadmap and gap analysis | roadmap; status updated |
+| `Existing.md` | catalogue of Mathlib / FLTForHuman / FLT / Kirov material | reference |
 
-Until the Serre-duality input lands, keep the conditional statements honest and do not
-introduce `sorry`, new axioms, or unproved assumptions.
-
-### 3.2 Other programme items (not on the current critical path)
-
-These are part of the wider Riemann-surface roadmap but are independent of the remaining
-Riemann-existence gap:
-
-* Hodge-star/Hodge-decomposition and de Rham comparison;
-* Gunning's cohomological Picard/Jacobian comparison and the exponential sequence;
-* universal-cover existence (only the definition-level `Covering.lean` packaging exists);
-* further line-bundle/Picard constructions on arbitrary `X` beyond the fixed-cover theory
-  already present in `LineBundles.lean`.
-
-## 4. Working conventions
+## 6. Working conventions
 
 * Do not run a tree-wide `lake build` without explicit user permission.  Verify touched
   modules with targeted commands under the two-minute limit, e.g.
-  `cd lean && timeout 115 lake build Reserve.RiemannSurface.<Module>`.
+  `cd lean && timeout 115 lake build Reserve.RiemannSurface.<Module>` for Reserve modules
+  and `cd lean && timeout 115 lake build FLTForHuman.RiemannSurface.<Module>` for ported
+  modules.
+* `Reserve` may import `FLTForHuman`; `FLTForHuman` must never import `Reserve`.
 * Do not commit or push; only the user manages git.
 * Tracked files are public: do not cross-reference untracked local files.
-* Keep module docstrings and the status sections of `RiemannExistence.md` /
-  `AnalyticGenusGap.md` aligned with the code.
+* Keep module docstrings and the status sections of `Uniformization.md`,
+  `RiemannExistence.md`, `AnalyticGenusGap.md`, `SerreDuality.md`, and `Hodge.md` aligned
+  with the code.
 * Check Markdown math-delimiter conventions with `tools/check_math_delimiters.py`.

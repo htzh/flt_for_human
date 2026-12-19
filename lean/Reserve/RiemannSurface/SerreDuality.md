@@ -1,12 +1,23 @@
 # Analytic Serre duality and the remaining genus bound
 
-This note records the planned analytic Serre-duality route that will discharge the
-remaining fixed-cover upper bound in `AnalyticGenusGap.md` and, more generally, provide
+> **Status: complete (historical design record).**  All six modules of this plan are now
+> implemented and live under `lean/FLTForHuman/RiemannSurface/` (import prefix
+> `FLTForHuman.RiemannSurface.*`): `PlanarDbarBounded`, `HoloOneForm`, `PlanarWeyl`,
+> `CechDolbeaultLocal`, and `AnalyticSerreDuality`, with the closed-range/normed
+> `H1Bdd` layer in `CechBound`.  The assembly yields the unconditional theorems
+> `finrank_cechH1_le_genus`, `analyticGenus_le_genus`, `analyticGenus_eq_genus`,
+> `analytic_riemannRoch_analyticGenus`,
+> `analyticWeierstrassGaps_card_eq_analyticGenus`, and
+> `finrank_holoOneForm_eq_genus`.  The remaining gap of this note is closed; the module
+> layout and implementation order below are retained as the completion record.
+
+This note records the analytic Serre-duality route that discharged the
+fixed-cover upper bound in `AnalyticGenusGap.md` and, more generally, provided
 the first analytic Serre-duality layer for the Riemann-surface development.
 
 ## 0. Status and target
 
-The immediate target is only the missing inequality
+The immediate target was the missing inequality
 
 ```text
 analyticGenus X ≤ AlgebraicCurve.genus ℂ (MeroField X),
@@ -23,7 +34,9 @@ finrank ℂ (CechH1 (analyticODSheaf 0)
 Steps 1 and 2 of `AnalyticGenusGap.md` are implemented in
 `AnalyticGenusSupport.lean`: ordinary refinement injectivity/cover independence of the
 chart-disk Čech `H¹`, the principal-parts connecting map, and its rank computation
-`rank δ = g_alg`.  The remaining step is the analytic vanishing/duality input.
+`rank δ = g_alg`.  The analytic vanishing/duality input is now supplied by
+`AnalyticSerreDuality.lean` and the other modules listed above; the target inequality is
+proved as `analyticGenus_le_genus` and the equality as `analyticGenus_eq_genus`.
 
 Full Serre duality for `O_X(D)` is a later extension.  For closing the genus gap it is
 enough to construct a linear injection
@@ -554,7 +567,7 @@ finrank ℂ Ȟ¹(O_X) ≤ finrank ℂ H⁰(X, Ω¹_X) ≤ g_alg.
 
 ## 7. Module layout and implementation order
 
-Suggested new modules under `lean/Reserve/RiemannSurface/`:
+All modules below are now implemented under `lean/FLTForHuman/RiemannSurface/`:
 
 - `PlanarDbarBounded.lean` — complex-linearity and sup-norm estimates for
   `cauchyTransform`, and the compact-support solution operator (step 1).
@@ -567,14 +580,15 @@ Suggested new modules under `lean/Reserve/RiemannSurface/`:
   supported local classes, additivity/spanning, and the bounded map
   `C_c^∞(V_i) → Z^1_bdd` (step 5).
 - `AnalyticSerreDuality.lean` — Layer 4: assembly of the injection and the resulting
-  analytic genus upper bound; eventually the twisting to arbitrary divisors (step 6).
+  analytic genus upper bound; twisting to arbitrary divisors remains a later
+  extension (step 6).
 
 Changes to existing modules:
 
-- `CechBound.lean` — add the closed-range lemma and the resulting normed
+- `CechBound.lean` — the closed-range lemma and the resulting normed
   `H1Bdd` instances from §6.3 (step 2).
 
-Exact implementation order:
+Implementation order (all steps complete):
 
 1. `PlanarDbarBounded.lean` (or extend `PlanarDbarDisk.lean`): prove complex-linearity
    and sup-norm estimates for `cauchyTransform`, and expose the compact-support
@@ -591,11 +605,11 @@ Exact implementation order:
 6. `AnalyticSerreDuality.lean`: assemble the injection
    `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` and the resulting analytic genus upper bound.
 
-After step 6, restate the conditional theorems in `AnalyticRR.lean`
+The unconditional restatements of the conditional theorems in `AnalyticRR.lean`
 (`analyticGenus_eq_genus_of_finrank_le`, `analytic_riemannRoch_analyticGenus`,
-`analyticWeierstrassGaps_card_eq_analyticGenus`) unconditionally.  Twisting by
-`O_X(D)` and proving the full Forster §17 residue pairing can follow as a separate
-extension.
+`analyticWeierstrassGaps_card_eq_analyticGenus`) are provided in
+`AnalyticSerreDuality.lean`.  Twisting by `O_X(D)` and proving the full Forster §17
+residue pairing can follow as a separate extension.
 
 Verification conventions are the same as for the other Reserve Riemann-surface modules:
 targeted edit-loop and single-module builds under the two-minute cap, no tree-wide

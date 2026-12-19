@@ -8,11 +8,26 @@ support for the proposed module decomposition.
 
 ## 0. Context and scope
 
-The immediate critical path is the final assembly of the analytic Serre-duality route in
-`SerreDuality.md`, which will give the genus equality and the exact dimension of
-`H⁰(X, Ω¹)`.  The post-Serre priority is to investigate:
+The analytic Serre-duality route in `SerreDuality.md` is complete and now lives in
+`lean/FLTForHuman/RiemannSurface/`; it gives the unconditional genus equality
+`analyticGenus X = genus` and the exact dimension `finrank H⁰(X, Ω¹) = genus`.
+The Uniformization programme is therefore the next active frontier.  The completed
+layers are the universal-cover construction (`UniversalCover.lean`), the planar
+Dirichlet/Harnack layer (`DiskPoisson.lean`), subharmonic functions and Poisson
+modification (`Subharmonic.lean`), Perron's theorem (`Perron.lean`), the Green-function
+construction (`GreenPotential.lean`, `LocallyConstantCech.lean`, `GreenFunction.lean`),
+the general degree-one holomorphism theorem (`DegreeOneHolo.lean`), and the compact
+genus-zero layer of `Uniformization.lean`.
 
-1. existence and construction of the universal cover of a compact Riemann surface;
+**Immediate next goal (`PLAN.md` §3): close the remaining Part 1 gap in
+`Uniformization.lean`.**  For a compact connected simply connected Riemann surface `X`,
+the final topological identification `X ≃ₜ OnePoint ℂ` is not yet assembled because
+Mathlib has no complex-manifold atlas on `OnePoint ℂ`; see §1.6.  The later parts of the
+survey (non-compact exhaustion, disk/plane dichotomy, quotient uniformization) remain
+after that.
+
+1. existence and construction of the universal cover of a compact Riemann surface
+   (done in `UniversalCover.lean`; quotient/deck packaging still open);
 2. the general Uniformization Theorem (classification of simply connected Riemann surfaces
    as sphere, plane, or disk, and the quotient form for general surfaces).
 
@@ -549,57 +564,53 @@ proves the compact genus-zero layer without `sorry`/`admit`:
   `ell (pointDivisor P) = 2` at every `P`, hence a global meromorphic function with a single
   simple pole at `P` and no other poles.
 
-**Remaining Part 1 gap.**  The final topological identification `X ≃ₜ OnePoint ℂ` is not yet
-assembled.  Mathlib has no complex-manifold atlas on `OnePoint ℂ`; one must construct its two
-standard charts (identity near finite points, inversion near `∞`), verify the analytic
-manifold axioms, turn the simple-pole meromorphic function into a proper holomorphic map
-`X → OnePoint ℂ`, check its unique preimage of `∞` and nonzero derivative there, and then
-invoke `biholomorph_of_isProperMap_of_unique_preimage`.  This is the clearly marked later-part
-gap in `Uniformization.lean`; the non-compact exhaustion/disk-plane classification and quotient
-uniformization remain later work as described above.
+**Remaining Part 1 gap (next immediate goal).**  The final topological identification
+`X ≃ₜ OnePoint ℂ` is not yet assembled.  Mathlib has no complex-manifold atlas on
+`OnePoint ℂ`; one must construct its two standard charts (identity near finite points,
+inversion near `∞`), verify the analytic manifold axioms, turn the simple-pole meromorphic
+function into a proper holomorphic map `X → OnePoint ℂ` (using
+`isAnalyticPoleOrder_one_of_genus_eq_zero`), check its unique preimage of `∞` and nonzero
+derivative there, and then invoke
+`DegreeOneHolo.biholomorph_of_isProperMap_of_unique_preimage`.  This is the clearly marked
+later-part gap in `Uniformization.lean` and the immediate next goal in `PLAN.md` §3; the
+non-compact exhaustion/disk-plane classification and quotient uniformization remain later
+work as described above.
 
 ## 2. Overall assessment
 
-* The module decomposition is a reasonable **long-term roadmap** for an elementary
-  proof without L²/Sobolev/distribution theory.
-* It is **not** a survey of already-available Mathlib infrastructure: only the planar
+* The module decomposition was a reasonable **long-term roadmap** for an elementary
+  proof without L²/Sobolev/distribution theory, and most of its analytic bricks have now
+  landed (see §1 and `PLAN.md` §2).
+* It is **not** a survey of already-available Mathlib infrastructure: the planar
   Poisson kernel/circle-average/harmonic API, basic covering-map/lifting API, and removable
-  singularity/local-uniform-limit results are already present.
-* The main missing bricks are:
-  * universal-cover construction and lifted Riemann-surface structure (now landed in
-    `UniversalCover.lean`; remaining: deck-transformation/quotient packaging and analytic
-    uniformization of the cover);
-  * disk Dirichlet solver with boundary convergence and Harnack;
-  * subharmonic functions and Poisson modification;
-  * Perron’s theorem and comparison argument;
-  * consistent Green-family/Green-function construction and the disk uniformizer proof;
-  * exhaustion, barriers, compact genus-zero classification, normal families (adaptable
+  singularity/local-uniform-limit results were already present, but the rest was built
+  here.
+* What remains is now concentrated:
+  * the compact Part 1 assembly `X ≃ₜ OnePoint ℂ` (the immediate next goal; §1.6);
+  * deck-transformation/quotient packaging and analytic uniformization of the universal
+    cover;
+  * non-compact exhaustion, barriers, the disk/plane dichotomy (normal families adaptable
     from the existing `CechMontel`/Arzelà–Ascoli layer), and Koebe distortion.
 * The route still avoids Sobolev spaces, distributions, and L² theory, but it does not
   avoid measure-theoretic circle averages or substantial complex analysis.
 
 ## 3. Suggested order after Serre/genus equality
 
-The proposed order is mathematically sensible in the following sense:
+The pre-Serre order has been carried out; the current order is:
 
-1. `DiskPoisson.lean` and `Subharmonic.lean` are the most self-contained first targets and
-   can be prototyped independently of the covering theory.  `DiskPoisson.lean` has the
-   strongest existing Mathlib support (`Real.circleAverage`, `poissonKernel`,
-   `HarmonicOnNhd`, `DiffContOnCl.circleAverage_poissonKernel_smul`).
-2. `Perron.lean` and `GreenFunction.lean` then depend on the disk/Harnack/subharmonic
-   layer and on `SimplyConnectedSpace`.
-3. `UniversalCover.lean` and `Uniformization.lean` wire the topological cover, exhaustion,
-   and classification into the final theorem.  `UniversalCover.lean` is now independent of
-   the planar analytic modules and its existence, covering, simple-connectivity, analytic,
-   and second-countability layers are in place; the remaining topological piece is the
-   deck-transformation/quotient packaging, while `Uniformization.lean` still needs the
-   exhaustion and classification analytic steps.
+1. **Close the Part 1 gap** (`Uniformization.lean`): complex atlas on `OnePoint ℂ`,
+   simple-pole function to a proper holomorphic map, and
+   `biholomorph_of_isProperMap_of_unique_preimage`.  See `PLAN.md` §3.
+2. **Non-compact uniformization:** exhaustion by relatively compact simply connected
+   chart-disk domains, Green-function existence/barrier decay for the exhaustion, and the
+   Montel/Koebe dichotomy `X ≅ 𝔻` or `X ≅ ℂ`.
+3. **Quotient uniformization:** package the deck-transformation action of the universal
+   cover (`UniversalCover.lean`) and the quotient Riemann-surface structure, giving the
+   `ℂ/Λ` and `ℍ/Γ` classification for general compact surfaces.
 
-For a first prototype after the Serre assembly, `DiskPoisson.lean` is the lowest-risk
-entry point because its Mathlib building blocks already exist.  `UniversalCover.lean` is
-the more foundational topological module for the general uniformization statement and
-should be planned alongside it, but it is not just chart-lifting bookkeeping: the existence
-and topology of the path-homotopy quotient cover still have to be built.
+The completed stages (`DiskPoisson`, `Subharmonic`, `Perron`, `GreenPotential`,
+`LocallyConstantCech`, `GreenFunction`, `DegreeOneHolo`, and most of `UniversalCover`)
+already provide the analytic and topological machinery these steps consume.
 
 ## 4. Exact Mathlib API notes from the survey
 
@@ -636,12 +647,15 @@ and topology of the path-homotopy quotient cover still have to be built.
 
 ## 5. References in the tracked notes
 
-* `SerreDuality.md` — current Serre/genus-bound plan.
+* `PLAN.md` — current status index and next immediate goal.
+* `SerreDuality.md` — completed Serre-duality route (retained as design record).
+* `AnalyticGenusGap.md` — completed analytic-genus route (retained as design record).
 * `Existing.md` — catalogue of existing Riemann-surface and Dolbeault material; see the
   Hodge and gap sections.
-* `lean/FLTForHuman/RiemannSurface/Covering.lean` — universal-cover structure without existence.
-* `lean/Reserve/RiemannSurface/RiemannExistence.md` — current Riemann-existence and
-  uniformization status.
+* `lean/FLTForHuman/RiemannSurface/Covering.lean` — universal-cover structure and deck
+  transformation vocabulary; existence is proved in `UniversalCover.lean`.
+* `lean/Reserve/RiemannSurface/RiemannExistence.md` — Riemann-existence and
+  algebraic-to-analytic bridge status.
 * `math/032-abel-jacobi-interface.md` — full Abel–Jacobi bridge and its Hodge-theoretic
   content.
 

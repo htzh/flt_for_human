@@ -1,6 +1,17 @@
 # Closing the analytic genus upper bound without full Cartan B
 
-This note records a route for discharging the remaining fixed-cover upper bound in
+> **Status: closed (historical design record).**  The gap described here was closed by
+> the analytic Serre-duality assembly in `lean/FLTForHuman/RiemannSurface/`
+> (`AnalyticSerreDuality.lean`, together with `HoloOneForm.lean`,
+> `CechDolbeaultLocal.lean`, `PlanarDbarBounded.lean`, and `PlanarWeyl.lean`).  The
+> resulting theorems `analyticGenus_le_genus`, `analyticGenus_eq_genus`,
+> `analytic_riemannRoch_analyticGenus`, `analyticWeierstrassGaps_card_eq_analyticGenus`,
+> and `finrank_holoOneForm_eq_genus` are unconditional.  The conditional forms in
+> `AnalyticRR.lean` remain but are discharged by `analyticGenus_eq_genus`.  The steps below
+> are retained as the design/history of the route; no remaining obligation is tracked
+> here.  For the current next goal see `PLAN.md` §3 and `Uniformization.md`.
+
+This note records a route for discharging the fixed-cover upper bound in
 the analytic-to-algebraic transport of `RiemannExistence.md` §10:
 
 ```text
@@ -8,13 +19,14 @@ finrank ℂ (CechH1 (analyticODSheaf 0) (fixedChartDiskCover X).innerFiniteCover
   ≤ AlgebraicCurve.genus ℂ (MeroField X)
 ```
 
-The goal of this note is to avoid porting the full Dolbeault/Cartan-B or
+The goal of this note was to avoid porting the full Dolbeault/Cartan-B or
 Serre-duality machinery here.  The work is split into three items: the
 principal-parts rank computation, refinement injectivity/cover independence,
 and principal-part surjectivity.  The first two are implemented in
-`AnalyticGenusSupport.lean`.  The third is deferred: it is to be derived later
-from the planned Serre-duality (vanishing) theorem rather than proved
-separately by Runge/`∂̄`-with-pole.
+`AnalyticGenusSupport.lean`.  The third was deferred to the analytic
+Serre-duality (vanishing) theorem rather than proved separately by
+Runge/`∂̄`-with-pole; that Serre-duality route is now complete and supplies the
+missing bound.
 
 ## 1. The missing statement in context
 
@@ -212,11 +224,13 @@ planned.  The planned analytic Serre-duality route (holomorphic 1-forms, the
 planar Weyl lemma, and the injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)`) is recorded in
 `SerreDuality.md`.
 
-## 4. Implementation order and current status
+## 4. Implementation order and final status
 
-The work is organized as follows.  Steps 1 and 2 are implemented in
-`AnalyticGenusSupport.lean`; step 3 is deferred to the planned Serre-duality
-line.
+All steps are now implemented; this section is retained as the completion record.
+
+Steps 1 and 2 are in `AnalyticGenusSupport.lean`; step 3 was carried out by the
+Serre-duality route described in `SerreDuality.md` and implemented in the ported
+`FLTForHuman/RiemannSurface/` modules.
 
 1. **Principal-parts rank (step 1, implemented).**  The principal-parts map `δ`
    for a finite set of isolated points, and the rank computation
@@ -236,19 +250,21 @@ line.
    `analyticGenus_eq_finrank_cechH1_ODZero_of_chartDiskCover`).  Thus
    `analyticGenus` is independent of the chosen chart-disk cover and rank
    computations transfer between refinements.
-3. **Principal-part surjectivity (step 3, deferred).**  The Runge/`∂̄`-with-pole
-   statement is not being proved independently.  It will be obtained as a
-   corollary of the planned Serre-duality/vanishing theorem: once
-   `finrank CechH1(analyticODSheaf D) = ell (K - mapDivisor D)` (or merely
-   `CechH1(analyticODSheaf D) = 0` for `deg D > 2 * g_alg - 2`) is available,
+3. **Principal-part surjectivity (step 3, completed via Serre duality).**  The
+   Runge/`∂̄`-with-pole statement was not proved independently.  It is obtained as
+   a corollary of the Serre-duality/vanishing theorem of `SerreDuality.md`: the
+   injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` together with
+   `finrank H⁰(X, Ω¹_X) ≤ g_alg` gives the missing upper bound directly (equivalently
    exactness of the principal-parts sequence together with step 1 gives
-   surjectivity of `δ`.
-4. **Discharge the conditional statements.**  After step 3, the missing bound
-   follows and `analyticGenus_eq_genus_of_finrank_le` can be restated without
-   hypotheses; then `analytic_riemannRoch_analyticGenus` and
-   `analyticWeierstrassGaps_card_eq_analyticGenus` become unconditional.
+   surjectivity of `δ`).
+4. **Discharge the conditional statements (completed).**  The bound is supplied by
+   `AnalyticSerreDuality.analyticGenus_le_genus`; `analyticGenus_eq_genus` removes
+   the hypothesis of `analyticGenus_eq_genus_of_finrank_le`, and
+   `analytic_riemannRoch_analyticGenus` and
+   `analyticWeierstrassGaps_card_eq_analyticGenus` are unconditional in
+   `AnalyticSerreDuality.lean`.
 
-Until the Serre-duality input lands, steps 1 and 2 reduce the gap but do not close
-it: the exact missing hypothesis remains isolated in
-`analyticGenus_eq_genus_of_finrank_le` and `analyticGenus_eq_genus_of_le`, with no
-`sorry` and no unproved global assumption elsewhere in the development.
+The exact missing hypothesis formerly isolated in
+`analyticGenus_eq_genus_of_finrank_le` and `analyticGenus_eq_genus_of_le` is now
+closed, with no `sorry` and no unproved global assumption elsewhere in the
+development.
