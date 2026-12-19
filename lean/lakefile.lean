@@ -11,6 +11,8 @@ package flt_for_human where
     ⟨`maxHeartbeats, (4000000 : Nat)⟩
   ]
 
+require subverso from git "https://github.com/leanprover/subverso" @ "verso-v4.34.0"
+
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git" @ "v4.34.0"
 
