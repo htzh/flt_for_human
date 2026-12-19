@@ -982,7 +982,7 @@ theorem exists_near_pole_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Sp
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
     (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
-    (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) :
     ∃ h₀ : ℂ → ℂ,
       DifferentiableOn ℂ h₀ (Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2)) ∧
       ∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2),
@@ -993,9 +993,11 @@ theorem exists_near_pole_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Sp
   set c₀ := e₀ p₀ with hc₀
   let H : ℂ → ℝ := fun w =>
     greenFunction Ω p₀ r₀ (e₀.symm w) + Real.log ‖w - c₀‖
+  have hne : (GreenFamily Ω p₀ r₀).Nonempty := hlo.nonempty
   have hHharm : InnerProductSpace.HarmonicOnNhd H (Metric.ball c₀ r₀ \ {c₀}) :=
     harmonicOnNhd_greenFunction_add_poleHarm hΩ hr₀ hclosed₀ hB₀ hne
-  have hHbound : ∀ w ∈ Metric.ball c₀ r₀ \ {c₀}, |H w| ≤ -Real.log r₀ := by
+  obtain ⟨M, hM⟩ := greenFunction_add_poleHarm_bounded (r₀ := r₀) hlo
+  have hHbound : ∀ w ∈ Metric.ball c₀ r₀ \ {c₀}, |H w| ≤ M := by
     intro w hw
     rcases hw with ⟨hwball, hwne⟩
     have hwt : w ∈ e₀.target :=
@@ -1012,8 +1014,7 @@ theorem exists_near_pole_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Sp
       calc w = e₀ p := (e₀.right_inv hwt).symm
         _ = e₀ p₀ := by rw [hpe]
         _ = c₀ := rfl
-    have hpole := greenFunction_add_poleHarm_bounded (r₀ := r₀) hne p
-      ⟨hpB, by simpa using hpne⟩
+    have hpole := hM p ⟨hpB, by simpa using hpne⟩
     have hlog : poleHarm p₀ p = Real.log ‖w - c₀‖ := by
       simp only [poleHarm, hpdef]
       change Real.log ‖e₀ (e₀.symm w) - c₀‖ = Real.log ‖w - c₀‖
@@ -1023,7 +1024,7 @@ theorem exists_near_pole_holomorphic_lift {X : Type*} [TopologicalSpace X] [T2Sp
     exact hpole
   obtain ⟨h₀, hdiff, hre⟩ :=
     exists_holomorphic_on_ball_of_bounded_harmonic_punctured
-      (H := H) (c := c₀) (R := r₀) (M := -Real.log r₀) hr₀ hHharm hHbound
+      (H := H) (c := c₀) (R := r₀) (M := M) hr₀ hHharm hHbound
   exact ⟨h₀, hdiff, fun w hw hwne => hre w hw hwne⟩
 
 /-- Unconditional near-pole harmonic extension of `G(e₀⁻¹ w) + log ‖w - c₀‖` across the
@@ -1034,7 +1035,7 @@ theorem exists_near_pole_harmonic_extension {X : Type*} [TopologicalSpace X] [T2
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
     (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
-    (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) :
     ∃ H : ℂ → ℝ,
       InnerProductSpace.HarmonicOnNhd H
         (Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2)) ∧
@@ -1043,7 +1044,7 @@ theorem exists_near_pole_harmonic_extension {X : Type*} [TopologicalSpace X] [T2
         H w = greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p₀).symm w) +
           Real.log ‖w - extChartAt 𝓘(ℂ) p₀ p₀‖ := by
   obtain ⟨h₀, hdiff, hre⟩ :=
-    exists_near_pole_holomorphic_lift hΩ hr₀ hclosed₀ hB₀ hne
+    exists_near_pole_holomorphic_lift hΩ hr₀ hclosed₀ hB₀ hlo
   refine ⟨fun w => (h₀ w).re, ?_, hre⟩
   intro w hw
   exact (hdiff.analyticAt (Metric.isOpen_ball.mem_nhds hw)).harmonicAt_re
@@ -1056,7 +1057,7 @@ theorem exists_near_pole_localUniformizer {X : Type*} [TopologicalSpace X] [T2Sp
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
     (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
-    (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) :
     ∃ h₀ : ℂ → ℂ,
       DifferentiableOn ℂ h₀ (Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2)) ∧
       (∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2),
@@ -1069,7 +1070,7 @@ theorem exists_near_pole_localUniformizer {X : Type*} [TopologicalSpace X] [T2Sp
           Real.exp (-greenFunction Ω p₀ r₀
             ((extChartAt 𝓘(ℂ) p₀).symm w))) := by
   obtain ⟨h₀, hdiff, hre⟩ :=
-    exists_near_pole_holomorphic_lift hΩ hr₀ hclosed₀ hB₀ hne
+    exists_near_pole_holomorphic_lift hΩ hr₀ hclosed₀ hB₀ hlo
   refine ⟨h₀, hdiff, hre, ?_⟩
   intro w hw hwne
   exact norm_localUniformizer (r := r₀ / 2) (hre := hre) hw hwne
@@ -1099,8 +1100,9 @@ lemma mdifferentiableAt_of_analyticAt_chart_local {X : Type*} [TopologicalSpace 
     rw [hw]
     exact han.differentiableAt.differentiableWithinAt
 
-/-- Absolute bound for `G(e₀⁻¹ w) + log ‖w - c₀‖` on the punctured canonical chart ball. -/
-lemma abs_greenFunction_add_poleHarm_le {X : Type*} [TopologicalSpace X] [T2Space X]
+/-- One-sided lower bound for `G(e₀⁻¹ w) + log ‖w - c₀‖` on the punctured canonical
+chart ball.  This follows from the one-sided upper bound in `GreenFamily`. -/
+lemma greenFunction_add_poleHarm_ge_chart {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X}
     {p₀ : X} {r₀ : ℝ} (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
@@ -1108,8 +1110,9 @@ lemma abs_greenFunction_add_poleHarm_le {X : Type*} [TopologicalSpace X] [T2Spac
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     ∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) r₀ \
         {extChartAt 𝓘(ℂ) p₀ p₀},
-      |greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p₀).symm w) +
-          Real.log ‖w - extChartAt 𝓘(ℂ) p₀ p₀‖| ≤ -Real.log r₀ := by
+      Real.log r₀ ≤
+        greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p₀).symm w) +
+          Real.log ‖w - extChartAt 𝓘(ℂ) p₀ p₀‖ := by
   set e₀ := extChartAt 𝓘(ℂ) p₀ with he₀
   set c₀ := e₀ p₀ with hc₀
   intro w hw
@@ -1128,7 +1131,7 @@ lemma abs_greenFunction_add_poleHarm_le {X : Type*} [TopologicalSpace X] [T2Spac
     calc w = e₀ p := (e₀.right_inv hwt).symm
       _ = e₀ p₀ := by rw [hpe]
       _ = c₀ := rfl
-  have hpole := greenFunction_add_poleHarm_bounded (r₀ := r₀) hne p
+  have hpole := greenFunction_add_poleHarm_ge (r₀ := r₀) hne p
     ⟨hpB, by simpa using hpne⟩
   have hlog : poleHarm p₀ p = Real.log ‖w - c₀‖ := by
     simp only [poleHarm, hpdef]
@@ -1255,11 +1258,11 @@ theorem exists_global_uniformizer_of_global_lift {X : Type*} [TopologicalSpace X
               _ = c₀ := rfl
           rw [hf_re (e₀.symm w) ⟨hB₀ hpB, by simpa using hpne⟩]
         rw [hnorm]
-        have hpol := abs_greenFunction_add_poleHarm_le (r₀ := r₀) hclosed₀ hB₀ hne w
+        have hpol := greenFunction_add_poleHarm_ge_chart (r₀ := r₀) hclosed₀ hB₀ hne w
           ⟨hwball, by simpa [e₀, c₀] using hwne'⟩
         have hG : greenFunction Ω p₀ r₀ (e₀.symm w) +
             Real.log ‖w - c₀‖ ≥ -M := by
-          have h := (abs_le.mp hpol).1
+          have h := hpol
           dsimp [M]
           linarith
         have hG' : -greenFunction Ω p₀ r₀ (e₀.symm w) ≤
@@ -1915,11 +1918,12 @@ lemma exists_greenUniformizerAtlas {X : Type*} [TopologicalSpace X] [T2Space X]
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
     (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
-    (hne : (GreenFamily Ω p₀ r₀).Nonempty) (hp₀ : p₀ ∈ Ω) :
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) (hp₀ : p₀ ∈ Ω) :
     Nonempty (GreenUniformizerAtlas Ω p₀ hp₀ (greenFunction Ω p₀ r₀) r₀) := by
   classical
+  have hne : (GreenFamily Ω p₀ r₀).Nonempty := hlo.nonempty
   obtain ⟨h₀, hdiff₀, hre₀, _hnorm₀⟩ :=
-    exists_near_pole_localUniformizer (Ω := Ω) hΩ hr₀ hclosed₀ hB₀ hne
+    exists_near_pole_localUniformizer (Ω := Ω) hΩ hr₀ hclosed₀ hB₀ hlo
   let i0 : Ω := ⟨p₀, hp₀⟩
   have hEx : ∀ i : Ω, i.1 ≠ p₀ →
       ∃ P : ℝ × (ℂ → ℂ),
@@ -2212,7 +2216,7 @@ theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
     (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
-    (hne : (GreenFamily Ω p₀ r₀).Nonempty) [SimplyConnectedSpace Ω] :
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) [SimplyConnectedSpace Ω] :
     ∃ Φ : X → ℂ,
       GreenSolutionOn Ω p₀ (greenFunction Ω p₀ r₀) Φ Ω ∧
       (∃ h₀ : ℂ → ℂ,
@@ -2227,7 +2231,7 @@ theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
           (extChartAt 𝓘(ℂ) p₀ p₀) = Complex.exp (-h₀ (extChartAt 𝓘(ℂ) p₀ p₀))) := by
   classical
   have hp₀ : p₀ ∈ Ω := hB₀ (center_mem_perronChartDisk hr₀)
-  obtain ⟨A⟩ := exists_greenUniformizerAtlas (Ω := Ω) hΩ hr₀ hclosed₀ hB₀ hne hp₀
+  obtain ⟨A⟩ := exists_greenUniformizerAtlas (Ω := Ω) hΩ hr₀ hclosed₀ hB₀ hlo hp₀
   obtain ⟨Φ, hsol, _hloc, hnear⟩ := A.exists_globalPhi hΩ
   refine ⟨Φ, hsol, A.h0, A.h0_diff, A.h0_re, ?_, ?_⟩
   · intro p hp

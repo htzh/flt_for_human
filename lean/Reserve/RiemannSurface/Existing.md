@@ -709,21 +709,57 @@ statements that *assume* Hodge-theoretic input.
   Lagrangian/positivity, Riemann bilinear relations, exponential sequence/Hodge
   decomposition).  The port's modular mouth is proved directly through the minimal dictionary
   (`periodNormalizedEquiv` and the projected-segment identity), not through the full bridge.
+- **FLTForHuman modular Petersson and Riemann bilinear assets**: the modular tree has the
+  coset Petersson pairing `CuspForm.PeterssonCoset.pair` over the modular fundamental domain
+  `𝒟`, with positivity `eq_zero_of_pair_self_eq_zero`, equivariance
+  (`pair_slash`, `pair_conj_symm`, `pair_smul_left`/`pair_smul_right`), the coset tiling
+  `FLT.ModularFundamentalDomain.tsum_setLIntegral_fd_smul`, the Green theorem over the modular
+  domain `Complex.integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt`, and the
+  boundary unfolding
+  `ModularCurve.integral_petersson_gammaFundamentalSet_eq_sum_conj_periodOf_mul_edgeIntegral`.
+  The Reserve tree additionally has the modular holomorphic Riemann bilinear rows
+  (`ModularCurve.sum_periodOf_mul_edgeIntegral_eq_zero`, `RiemannBilinearIntegrality`,
+  `RiemannBilinearPeriodOf`, and `RiemannBilinearPairing`).  On the algebraic place surface,
+  FLTForHuman already has the cell dissection (`AlgebraicCurve.exists_cellDissection`, with
+  Euler count), the cell interface `Defs/CellDissection.lean`, the radial-loop area identity
+  `Complex.integral_radial_loop_eq_two_mul_I_mul_setIntegral` (`CellDissection/RadialLoop.lean`),
+  the tree/cotree and polygon-word combinatorics (`exists_tree_cotree`, `exists_polygonWord`),
+  the reciprocity engine (`exists_loops_pathIntegral_reciprocity_raw`,
+  `exists_loops_pathIntegral_reciprocity`), and the Riemann-frame package
+  (`exists_riemannFrameData`, `RiemannFrameData.span_dual`,
+  `RiemannFrameData.periodMap_injective`, `periodLattice_finrank`).  These are modular
+  templates and the algebraic reciprocity engine; none is a ready Petersson pairing on a
+  compact Dirichlet polygon in `𝔻` or a global smooth-form/de Rham complex.  They do, however,
+  support the cell-sum pairing shortcut in `Hodge.md` §1.5 (define the Hermitian form directly
+  as a sum of radial-cell area integrals and unfold it with the tree/cotree/polygon-word
+  machinery), which is independent of uniformization Part 2.
 - **FLTForHuman / FLT pin Hodge absence**: FLTForHuman still has no Hodge star, harmonic-form
-  space, or Dolbeault/Hodge complex on `Place ℂ F`.  The FLT pin has no harmonic forms or
-  Hodge theory; its `IsRiemannForm` is an abelian-scheme polarisation predicate, not a
-  Riemann-surface Hodge star or intersection form.
+  space, or Dolbeault/Hodge complex on `Place ℂ F`.  The revised Hodge plan in `Hodge.md` does
+  not aim at harmonic forms: it uses a Petersson/Hermitian positive-definite form on
+  holomorphic `1`-forms and Riemann bilinear identities to prove the period-map bijection.
+  That form can be built either on the uniformization polygon or, without waiting for
+  uniformization Part 2, as a cell-sum form on the existing `CellDissection` (planned
+  `SurfaceHermitianForm (HoloOneForm 𝒟)` interface; not yet a declaration).  Global smooth
+  forms/integration and the de Rham comparison remain separate missing layers.  The FLT pin has
+  no harmonic forms or Hodge theory; its `IsRiemannForm` is an abelian-scheme polarisation
+  predicate, not a Riemann-surface Hodge star or intersection form.
 
-### What a Hodge development would add
+### What a harmonic/Sobolev Hodge development would add
 
-A genuine Hodge route to Serre duality would need, on top of the existing Dolbeault
+A genuine harmonic/Sobolev Hodge route to Serre duality would need, on top of the existing Dolbeault
 machinery: (1) a Hodge star and global `L²` inner product on 1-forms; (2) Sobolev/weak
 formulations for the Hodge Laplacian; (3) elliptic regularity or an equivalent
 Weyl/Green-operator theorem; (4) Hodge decomposition and the harmonic-representative
 theorem; (5) the identification of harmonic `(1,0)`-forms with holomorphic 1-forms and the
 Hodge symmetry; and (6) for full Serre duality for `O_X(D)`, a twisted version or an
 additional Poincaré-duality argument.  None of these six layers is present in
-jacobian-challenge, Mathlib, FLTForHuman, or the FLT pin.  The missing full Abel–Jacobi
+jacobian-challenge, Mathlib, FLTForHuman, or the FLT pin.  The revised plan in `Hodge.md`
+avoids this harmonic/Sobolev route and uses a Petersson/Hermitian pairing on holomorphic
+`1`-forms together with the existing reciprocity/Riemann-bilinear engine instead.  The
+cell-dissection version of the pairing is not blocked on uniformization Part 2; the compact
+Dirichlet polygon only supplies the later geometric interpretation and compatibility check.
+Global smooth forms with integration remain prerequisites for the de Rham comparison.  The
+missing full Abel–Jacobi
 bridge in FLTForHuman is another Hodge-theoretic input, distinct from the port's
 already-present period-lattice/dissection package and direct modular Abel–Jacobi proof.
 
@@ -1045,11 +1081,11 @@ its `AX_RiemannBilinear` consequence.
 
 The following are gaps or qualifications that span the catalogued sources.
 
-- **Analytic Riemann–Roch and analytic Serre duality.** Jacobian-challenge has the Kirov–Dolbeault analytic route.  The canonical Kirov port's dedicated Serre duality is the PDE-free Forster §17 residue pairing (`SerreDualityData`, `exists_serreDualityData_cover`), not a Hodge-decomposition argument; its `SerreDuality.lean` records the finite-dimensional core and explicitly avoids harmonic forms, Weyl's lemma, and elliptic regularity.  Some surrounding geometric/period inputs remain axioms or conditional (notably `AX_PeriodCycleBasis` and its R2 Hodge-positivity field).  Mathlib, FLTForHuman and the FLT pin have no analytic Riemann–Roch or analytic Serre duality; their Riemann–Roch/Serre material is algebraic function-field/adelic (or, in Mathlib, absent).
+- **Analytic Riemann–Roch and analytic Serre duality.** Jacobian-challenge has the Kirov–Dolbeault analytic route.  The canonical Kirov port's dedicated Serre duality is the PDE-free Forster §17 residue pairing (`SerreDualityData`, `exists_serreDualityData_cover`), not a Hodge-decomposition argument; its `SerreDuality.lean` records the finite-dimensional core and explicitly avoids harmonic forms, Weyl's lemma, and elliptic regularity.  Some surrounding geometric/period inputs remain axioms or conditional (notably `AX_PeriodCycleBasis` and its R2 Hodge-positivity field).  Mathlib and the FLT pin still have no analytic Riemann–Roch or analytic Serre duality; their Riemann–Roch/Serre material is algebraic function-field/adelic (or, in Mathlib, absent).  FLTForHuman, however, now has the ported analytic layers in `lean/FLTForHuman/RiemannSurface/`: `AnalyticRR`, `AnalyticSerreDuality`, `Sheaves`, `AnalyticOD`, `CechBound`, `CechDolbeaultLocal`, `HoloOneForm`, and `PlanarWeyl`.  These give unconditional `analyticGenus_eq_genus`, `finrank_holoOneForm_eq_genus`, and analytic Riemann–Roch; the working cohomology is a concrete bounded Čech/analytic-`O(D)` finite-cover theory on a chart-disk cover, not Mathlib's abstract site sheaf cohomology/Leray API and not a global Dolbeault complex.
 - **Harmonic forms / Hodge theory.** No harmonic representatives, Hodge star, Hodge decomposition, Hodge Laplacian, elliptic regularity, or analytic resolvent/Green operator for the ∂̄-/Hodge Laplacian was found in any catalogue.  In jacobian-challenge, Hodge-adjacent smooth forms and ∂̄ exist (`SmoothCOneForms`, `dbarL`, `OneFormsZeroOne`, `DolbeaultH01`, and the Čech–Dolbeault comparison), but no Hodge star or `L²` metric on forms is defined; “Hodge positivity” appears only as the R2 field of `PeriodCycleBasis`/`AX_RiemannBilinear`, which is an axiom.  The canonical Kirov port deliberately avoids Hodge in its Serre duality (Forster §17 residue pairing) and in its period-lattice/dissection material (cut-surface plus Green's theorem); the older `vendor/kirov-jacobian-claude` `PeriodLattice.lean` still has `sorry` comments invoking Hodge decomposition.  Mathlib has planar harmonic functions and Schwartz/distribution Laplacians, but no Hodge decomposition on manifolds.  In the FLT pin, `IsRiemannForm` is an abelian-scheme polarisation predicate, not an intersection form or Hodge star on a Riemann surface.  FLTForHuman already has the period-lattice/dissection package and both generic and modular Abel–Jacobi, but no harmonic forms/Hodge theory; its missing full bridge between the generic and modular Abel–Jacobi presentations is Hodge-theoretic (see below).
 - **Abel–Jacobi bridge (generic vs modular).** FLTForHuman proves the generic Abel–Jacobi/period-lattice uniformization and the modular Abel–Jacobi uniformization through the period-normalized dictionary, but not the full bridge identifying the curve's `periodLattice` with the modular `periodLatticeOf`/`ΛH` and controlling arbitrary paths and loop periods.  The retired `lean/Reserve/AbelJacobi/Bridge.lean` is unused and contains incorrect bridge statements; in `math/032-abel-jacobi-interface.md` the full bridge / general converse-Abel comparison is Hodge-theoretic, while the modular criterion needs only the minimal dictionary.
-- **De Rham / Dolbeault complexes.** Jacobian-challenge has the Dolbeault complex, `∂̄`, `H^{0,1}`, and Čech–Dolbeault comparison, but no de Rham cohomology complex/theorem. Mathlib has the exterior derivative on normed spaces and abstract sheaf cohomology, but no de Rham complex of a Riemann surface. FLTForHuman has ∂̄/Pompeiu/residue analysis but no Dolbeault complex on `Place ℂ F`.
-- **Analytic sheaf cohomology on `Place ℂ F`.** Absent. Mathlib's site-level sheaf cohomology and its long exact sequence/Mayer–Vietoris API are category-theoretic and were excluded by scope. The pin/port Čech `H¹` is the algebraic two-chart/adelic Čech complex, not sheaf cohomology of the complex place surface. Jacobian-challenge has analytic `O(D)` sections, germs, Čech `H¹`, and `H^{0,1}` for an abstract compact Riemann surface.
+- **De Rham / Dolbeault complexes.** Jacobian-challenge has the Dolbeault complex, `∂̄`, `H^{0,1}`, and Čech–Dolbeault comparison, but no de Rham cohomology complex/theorem. Mathlib has the exterior derivative on normed spaces and abstract sheaf cohomology, but no de Rham complex of a Riemann surface. FLTForHuman has the concrete analytic Čech layer on chart-disk covers (`Sheaves`, `AnalyticOD`, `CechBound`, `CechDolbeaultLocal`, `AnalyticSerreDuality`) and local planar `∂̄`/Pompeiu/residue analysis, but still no global smooth Dolbeault complex or global de Rham complex on `Place ℂ F`.
+- **Analytic sheaf cohomology on `Place ℂ F`.** Mathlib's site-level sheaf cohomology and its long exact sequence/Mayer–Vietoris API are category-theoretic and were excluded by scope; the pin/port two-chart Čech `H¹` is algebraic, not sheaf cohomology of the complex place surface.  FLTForHuman now has a concrete finite-cover analytic Čech theory on compact complex manifolds/`Place ℂ F`: `Sheaves` (`AbSheaf`, `FiniteCover`, finite-cover `H⁰`/`H¹`, `holomorphicSheaf`), `AnalyticOD` (`analyticODSheaf`, `ODSection`), `CechBound`/`CechMontel` (bounded Čech complex, refinement/cover independence, closed range, `BddHolo`), `CechDolbeaultLocal` (local bounded classes and partition-of-unity spanning), and `AnalyticSerreDuality` (injection `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)`, genus equality, analytic Riemann–Roch); `PlanarWeyl` supplies the planar Weyl lemma.  Still absent are general abstract/Leray sheaf cohomology for arbitrary covers, analytic `H¹` for non-chart-disk/unbounded complexes, and a global Dolbeault complex on `Place ℂ F` (the smooth-form complex of the Kirov port is not imported into FLTForHuman).  Jacobian-challenge has analytic `O(D)` sections, germs, Čech `H¹`, and `H^{0,1}` for an abstract compact Riemann surface.
 - **Lüroth and Weierstrass semigroups.** Mathlib has Lüroth's theorem (`RatFunc.Luroth`) but no Lüroth semigroup or Weierstrass semigroup of places. No such semigroup material was found in Jacobian-challenge, FLTForHuman, or the FLT pin.
 - **Picard group and Picard variety.** Jacobian-challenge has no separately constructed Picard group/variety; the identification `Div⁰/Principal ≃ Jac` is the content of `AX_AbelTheorem`. FLTForHuman has the divisor class groups `Pic`/`Pic0` and their Abel–Jacobi uniformization. The FLT pin has the general Jacobian scheme construction `Pic0.exists_jacobianPack_of_isAlgClosed` and `PolarisedAbelianScheme`; Mathlib has ring Picard groups and invertible modules.
 - **Line bundles and `O(D)`.** Jacobian-challenge's `LineBundle D` is a divisor-indexed tag type with no transition functions, gluing data, or Picard-group multiplication; only its `H⁰` and `H¹` are real. The FLT pin has algebraic relative effective divisors, universal divisors, and rigidified line bundles. Mathlib has `CommRing.Pic` and invertible modules. No bundled holomorphic line bundle `O(D)` on `Place ℂ F` was found.

@@ -10,10 +10,11 @@ picture since the previous revision:
    been **ported into the main tree** at `lean/FLTForHuman/RiemannSurface/`, importable as
    `FLTForHuman.RiemannSurface.<Module>`.
 
-The next immediate goal is the remaining marked gap in `Uniformization.md`: assemble the
-compact genus-zero classification `X ≃ₜ OnePoint ℂ` by endowing `OnePoint ℂ` with
-its standard complex-manifold atlas and applying the already-proved proper/degree-one
-biholomorphism theorem.
+The Part 1 gap in `Uniformization.md` is now closed: `RiemannSphere.lean` supplies the
+complex-manifold atlas on `OnePoint ℂ`, and `Uniformization.exists_homeomorph_onePoint`
+assembles the compact genus-zero classification `X ≃ₜ OnePoint ℂ`.  The next frontier is
+Part 2 of the Uniformization programme: the non-compact exhaustion/disk-plane
+classification, followed by quotient uniformization.
 
 ## 0. Where the code lives now
 
@@ -40,10 +41,10 @@ The files contain no `sorry`, `admit`, new `axiom`, `opaque`, `unsafe`, `impleme
 or `native_decide`.  The main capstone theorems depend only on the standard Lean axioms
 `propext`, `Classical.choice`, and `Quot.sound`.
 
-### 0.2 Uniformization tree: `lean/Reserve/RiemannSurface/` (9 modules plus docs)
+### 0.2 Uniformization tree: `lean/Reserve/RiemannSurface/` (10 modules plus docs)
 
 The Uniformization programme and the standalone locally-constant Čech splitting lemma
-still live here; these nine modules are not part of the critical-path port and nothing in
+still live here; these ten modules are not part of the critical-path port and nothing in
 `FLTForHuman` imports them:
 
 * `UniversalCover.lean`
@@ -54,6 +55,7 @@ still live here; these nine modules are not part of the critical-path port and n
 * `GreenPotential.lean`
 * `GreenFunction.lean`
 * `DegreeOneHolo.lean`
+* `RiemannSphere.lean`
 * `Uniformization.lean`
 
 They also compile without `sorry`/`admit` and add no unsupported axioms.  Supporting notes
@@ -135,71 +137,50 @@ The module-by-module survey is in `Uniformization.md`.  The completed layers are
   `biholomorph_of_isProperMap_of_unique_preimage`: a proper holomorphic map between
   connected Hausdorff Riemann surfaces with a unique unramified preimage of one point is a
   homeomorphism with holomorphic inverse.  `GreenFunction.lean` calls this directly.
-* **Compact genus-zero layer (`Uniformization.lean`).**  `genus_eq_zero_of_simplyConnected`,
-  `ell_mapDivisor_pointDivisor_eq_two`, and `isAnalyticPoleOrder_one_of_genus_eq_zero`:
-  on a compact connected simply connected Riemann surface the genus is zero and every point
-  is the single simple pole of a global meromorphic function.
+* **Compact genus-zero layer and Part 1 assembly (`Uniformization.lean`).**
+  `genus_eq_zero_of_simplyConnected`, `ell_mapDivisor_point_divisor_eq_two`,
+  `isAnalyticPoleOrder_one_of_genus_eq_zero`, the proper-holomorphic map
+  `sphereMap P f : X → OnePoint ℂ`, its holomorphy/properness/unique preimage/nonzero
+  derivative at the simple pole, and the resulting biholomorphic homeomorphism
+  `exists_homeomorph_onePoint : ∃ e : X ≃ₜ OnePoint ℂ, MDifferentiable e.symm`.
+  The complex atlas on `OnePoint ℂ` and the chart lemmas are in `RiemannSphere.lean`.
 
-### Remaining gap
+### Part 1 closed; next frontier
 
-The final Part 1 assembly `X ≃ₜ OnePoint ℂ` is not yet proved.  The blocker is explicit:
-Mathlib has no complex-manifold atlas on `OnePoint ℂ`.  The last section of
-`Uniformization.lean` marks this gap, and §1.6 of `Uniformization.md` records it.  It is
-the next immediate goal (§3).
+Part 1 of the Uniformization Theorem (compact simply connected surfaces are biholomorphic
+to `OnePoint ℂ`) is complete.  The next frontier is Part 2 of the programme: the
+non-compact classification and quotient uniformization (§4).
 
-## 3. Next immediate goal: close the `Uniformization.md` Part 1 gap
+## 3. Current status of the Uniformization programme
 
-Goal: for a compact connected simply connected Riemann surface `X`, construct a complex
-manifold structure on `OnePoint ℂ` and a biholomorphism (in particular a homeomorphism)
+The compact Part 1 gap is closed:
 
-```text
-X ≃ₜ OnePoint ℂ.
-```
+* `RiemannSphere.lean` provides the standard two-chart complex-manifold structure on
+  `OnePoint ℂ`;
+* `Uniformization.exists_homeomorph_onePoint` constructs a homeomorphism
+  `X ≃ₜ OnePoint ℂ` with holomorphic inverse for every compact connected simply connected
+  Riemann surface `X`.
 
-The algebraic/analytic prerequisites already exist:
+The next open items are the non-compact exhaustion/disk-plane classification (Part 2) and
+the quotient form, outlined in §4; the detailed plan and existing-asset inventory is in
+`UniformizationPart2.md`.  Keep the existing convention: no `sorry`, no new axioms, and
+targeted module builds only.
 
-* `genus_eq_zero_of_simplyConnected`;
-* `ell_mapDivisor_pointDivisor_eq_two`;
-* `isAnalyticPoleOrder_one_of_genus_eq_zero` (a global meromorphic function with a single
-  simple pole at `P` and no other poles);
-* `DegreeOneHolo.biholomorph_of_isProperMap_of_unique_preimage`, which is already general
-  over arbitrary connected Hausdorff Riemann surfaces.
-
-Concrete work items:
-
-1. **Complex atlas on `OnePoint ℂ`.**  Add a module (for example `RiemannSphere.lean`) or
-   extend `Uniformization.lean` with the two standard charts: the identity on the finite
-   part and inversion `z ↦ z⁻¹` near `∞`.  Verify the charted-space and
-   `IsManifold 𝓘(ℂ) ω` instances and the holomorphy of chart transitions; `T2Space`,
-   `CompactSpace`, and `ConnectedSpace` are already available on `OnePoint ℂ`.
-2. **Meromorphic function to a holomorphic map to `OnePoint ℂ`.**  From
-   `isAnalyticPoleOrder_one_of_genus_eq_zero P`, extract a representative `f` with a single
-   simple pole at `P`; define `F : X → OnePoint ℂ` by `F Q = f Q` for `Q ≠ P` and
-   `F P = ∞`.  Prove `MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F` using the finite chart away from `P`
-   and the inversion chart at `P` (where `F` reads as `1 / f` with a simple zero).
-3. **Properness.**  Show `IsProperMap F` from compactness of `X` and the properness of the
-   one-point compactification projection; confirm the exact Mathlib lemma/instance before
-   committing to the proof shape.
-4. **Unique preimage of `∞`.**  `F ⁻¹' {∞} = {P}` because `f` has no poles away from `P`.
-5. **Nonzero derivative at `P`.**  The simple pole makes the inverted chart coefficient have
-   nonzero derivative, giving `mfderiv 𝓘(ℂ) 𝓘(ℂ) F P ≠ 0`.
-6. **Assemble.**  Apply `biholomorph_of_isProperMap_of_unique_preimage` with
-   `y₀ = ∞` and `x₀ = P` to obtain the homeomorphism `X ≃ₜ OnePoint ℂ` with holomorphic
-   inverse.
-
-After this lands, update `Uniformization.lean` (remove the marked gap), `Uniformization.md`
-§1.6/§2, and this plan.  Then move on to the remaining programme items in §4.  Keep the
-existing convention: no `sorry`, no new axioms, and targeted module builds only.
-
-## 4. Later programme items (after the Part 1 gap)
+## 4. Remaining programme items
 
 * **Non-compact uniformization (Part 2).**  Construct the exhaustion by relatively compact
   simply connected chart-disk domains, prove Green-function existence / barrier decay for
   it, and run the Montel/Koebe dichotomy giving `X ≅ 𝔻` or `X ≅ ℂ`.
 * **Quotient uniformization.**  Package the universal cover's deck-transformation action
   and the quotient Riemann-surface structure, then conclude `ℂ/Λ` or `ℍ/Γ` classification.
-* **Hodge theory and de Rham comparison.**  Global smooth forms/integration, Hodge star,
-  global `∂∂̄` solvability, harmonic representatives, and de Rham cohomology (`Hodge.md`).
+* **Hodge theory and de Rham comparison.**  Revised plan (`Hodge.md`): use a positive-definite
+  Petersson/Hermitian form on holomorphic `1`-forms, its positivity, and Riemann's bilinear
+  identities / the existing reciprocity period frame to prove the holomorphic period-map
+  bijection without harmonic forms, a Hodge star, global Weyl, or `∂∂̄`-solvability.  The
+  cell-dissection route builds the form directly from `CellDissection` and can start without
+  waiting for uniformization Part 2; the compact Dirichlet polygon only supplies the later
+  geometric interpretation and compatibility.  Global smooth forms/integration and the de Rham
+  comparison remain a separate work package.
 * **Picard/Jacobian and line bundles on arbitrary `X`.**  Gunning's cohomological
   Picard/Jacobian comparison, the exponential sequence, and line-bundle constructions
   beyond the fixed-cover theory in `LineBundles.lean`.
@@ -247,18 +228,20 @@ existing convention: no `sorry`, no new axioms, and targeted module builds only.
 | `GreenPotential.lean` | Stage 1 potential theory, `GreenFamily`, `greenFunction`, harmonicity/positivity/pole bounds | complete |
 | `GreenFunction.lean` | Stage 2/3 near-pole uniformizers, global uniformizer, properness, open mapping/surjectivity; degree-one call | complete |
 | `DegreeOneHolo.lean` | general degree-one proper holomorphic map theorem `biholomorph_of_isProperMap_of_unique_preimage` | complete |
-| `Uniformization.lean` | compact genus-zero layer and simple-pole function; final `X ≃ₜ OnePoint ℂ` assembly | Part 1 gap open (next goal) |
+| `RiemannSphere.lean` | complex-manifold atlas on `OnePoint ℂ`: `finiteChart`, `inftyChart`, charted-space/manifold instances, chart and `extChartAt` lemmas | complete |
+| `Uniformization.lean` | compact genus-zero layer, simple-pole function, `sphereMap : X → OnePoint ℂ`, and `exists_homeomorph_onePoint` assembling `X ≃ₜ OnePoint ℂ` | Part 1 complete |
 
 ### 5.3 Documentation in `lean/Reserve/RiemannSurface/`
 
 | Note | Role | Status |
 |---|---|---|
 | `PLAN.md` | this status index and next-goal plan | current |
-| `Uniformization.md` | uniformization survey, module-by-module status, and remaining Part 1 gap | current; gap is the focus |
+| `Uniformization.md` | uniformization survey and module-by-module status | current; Part 1 closed, Part 2 next |
+| `UniformizationPart2.md` | detailed Part 2/Part 3 implementation plan and existing-asset inventory | current plan |
 | `RiemannExistence.md` | design/implementation record for Riemann existence and the bridge | historical design; status updated |
 | `AnalyticGenusGap.md` | route for the reverse genus inequality | closed; retained as design record |
 | `SerreDuality.md` | analytic Serre-duality route and module layout | complete; retained as design record |
-| `Hodge.md` | Hodge/de Rham roadmap and gap analysis | roadmap; status updated |
+| `Hodge.md` | Hodge/de Rham roadmap and gap analysis | revised Petersson/period-map roadmap; cell-dissection shortcut recorded; asset inventory recorded |
 | `Existing.md` | catalogue of Mathlib / FLTForHuman / FLT / Kirov material | reference |
 
 ## 6. Working conventions

@@ -19,12 +19,12 @@ construction (`GreenPotential.lean`, `LocallyConstantCech.lean`, `GreenFunction.
 the general degree-one holomorphism theorem (`DegreeOneHolo.lean`), and the compact
 genus-zero layer of `Uniformization.lean`.
 
-**Immediate next goal (`PLAN.md` §3): close the remaining Part 1 gap in
-`Uniformization.lean`.**  For a compact connected simply connected Riemann surface `X`,
-the final topological identification `X ≃ₜ OnePoint ℂ` is not yet assembled because
-Mathlib has no complex-manifold atlas on `OnePoint ℂ`; see §1.6.  The later parts of the
-survey (non-compact exhaustion, disk/plane dichotomy, quotient uniformization) remain
-after that.
+**Part 1 is complete; the next frontier is Part 2 (`PLAN.md` §3–§4).**  For a compact
+connected simply connected Riemann surface `X`, the identification `X ≃ₜ OnePoint ℂ` is
+now assembled: `RiemannSphere.lean` supplies the complex atlas on `OnePoint ℂ` and
+`Uniformization.exists_homeomorph_onePoint` gives the biholomorphic homeomorphism; see
+§1.6.  The remaining parts of the survey (non-compact exhaustion, disk/plane dichotomy,
+quotient uniformization) are the next work.
 
 1. existence and construction of the universal cover of a compact Riemann surface
    (done in `UniversalCover.lean`; quotient/deck packaging still open);
@@ -43,9 +43,10 @@ cocycle extraction):
 * `LocallyConstantCech.lean`
 * `GreenFunction.lean`
 * `DegreeOneHolo.lean`
+* `RiemannSphere.lean`
 * `Uniformization.lean`
 
-The nine Uniformization modules listed above stay under `lean/Reserve/RiemannSurface/`; the
+The ten Uniformization modules listed above stay under `lean/Reserve/RiemannSurface/`; the
 supporting Riemann-existence and analytic infrastructure (`Sheaves`, `ChartDiskCover`,
 `HoloOneForm`, `AnalyticSerreDuality`, `CechMontel`, `Covering`, etc.) now lives under
 `lean/FLTForHuman/RiemannSurface/` so it can be imported from the main tree.
@@ -350,11 +351,17 @@ outside a compact subset of `Ω` (equivalently, `limsup` at `∂Ω` is `≤ 0`) 
 Stage 1:
 
 * `GreenFamily Ω p₀ r₀` with its projections, `GreenFamily.max_mem`,
-  `GreenFamily.poissonModify_mem`, `GreenFamily.bddAbove_local`, the one-sided
-  `pole_upper_bound`/`pole_lower_bound`, and
+  `GreenFamily.poissonModify_mem`, `GreenFamily.bddAbove_local`, the one-sided pole
+  upper bound `pole_bound`/`pole_upper_bound`, and
   `exists_compact_support_of_isCompact_closure`;
+  `GreenFamilyLowerPoleBound` records the extra hypothesis that the family contains a
+  genuine logarithmically bounded pole (needed for the two-sided Green-function pole
+  bound; the old two-sided family specification made `GreenFamily` empty for large
+  domains);
 * `greenPerronFamily` and `greenFunction`, with `greenFunction_harmonicOn`,
-  `greenFunction_nonneg`, `greenFunction_add_poleHarm_bounded`,
+  `greenFunction_nonneg`, `greenFunction_add_poleHarm_ge`,
+  `greenFunction_add_poleHarm_bounded` (the latter now takes
+  `GreenFamilyLowerPoleBound` and returns an existential bound),
   `greenFunction_pos_local`, `continuousAt_greenFunction`,
   `subharmonicOn_neg_greenFunction`, and `greenFunction_pos` (the last under
   `chartDisk p₀ r₀ ⊆ Ω` and `IsPreconnected (Ω \ {p₀})`).
@@ -365,9 +372,14 @@ support condition is `∀ p ∉ Ω, u p = 0` (for relatively compact `Ω` this g
 support in `closure Ω`); the literal condition
 `∃ K ⊆ Ω, IsCompact K ∧ ∀ p ∉ K, u p = 0` is incompatible with `u ≤ 0` being subharmonic
 and having a nontrivial logarithmic pole.  The pole bound is stored in the
-radius-absorbed two-sided form
-`|u p - log ‖e₀ p - e₀ p₀‖| ≤ -log r₀` on `chartDisk p₀ r₀ \ {p₀}`, which implies the
-requested one-sided bound and gives boundedness of `G + log ‖e₀ · - e₀ p₀‖`.
+radius-absorbed **one-sided** form
+`u p - log ‖e₀ p - e₀ p₀‖ ≤ -log r₀` on `chartDisk p₀ r₀ \ {p₀}`.  (An earlier
+two-sided `|u - log ‖·‖| ≤ -log r₀` specification was removed because it made
+`GreenFamily Ω p₀ r₀` empty for large domains such as `B(0,100)` with `r₀ = 1/2`.)
+The lower bound on `G + log ‖e₀ · - e₀ p₀‖` follows from the one-sided family bound via
+`greenFunction_add_poleHarm_ge`; a genuine lower-bounded pole witness is recorded by
+`GreenFamilyLowerPoleBound` for the two-sided bound used in the near-pole removable-
+singularity argument.
 
 **Status after the second implementation pass (`GreenFunction.lean`).**
 
@@ -381,9 +393,10 @@ disk).  Applying it to `G + log ‖e₀ · - e₀ p₀‖` gives:
 
 * `harmonicOnNhd_greenFunction_poleChart` and
   `harmonicOnNhd_greenFunction_add_poleHarm` (harmonicity in the pole chart);
-* `abs_greenFunction_add_poleHarm_le` (the two-sided boundedness bound);
+* `greenFunction_add_poleHarm_ge_chart` (the one-sided lower bound at the pole);
 * `exists_near_pole_holomorphic_lift`, `exists_near_pole_harmonic_extension` and
-  `exists_near_pole_localUniformizer`, the last with the modulus identity
+  `exists_near_pole_localUniformizer` (these near-pole theorems now take
+  `GreenFamilyLowerPoleBound`), the last with the modulus identity
   `‖localUniformizer c₀ h₀ w‖ = exp(-G(e₀⁻¹ w))` on the punctured half-radius chart
   ball.  The older conditional `exists_near_pole_holomorphic_lift_of_extension` is kept
   for backward compatibility.
@@ -564,17 +577,25 @@ proves the compact genus-zero layer without `sorry`/`admit`:
   `ell (pointDivisor P) = 2` at every `P`, hence a global meromorphic function with a single
   simple pole at `P` and no other poles.
 
-**Remaining Part 1 gap (next immediate goal).**  The final topological identification
-`X ≃ₜ OnePoint ℂ` is not yet assembled.  Mathlib has no complex-manifold atlas on
-`OnePoint ℂ`; one must construct its two standard charts (identity near finite points,
-inversion near `∞`), verify the analytic manifold axioms, turn the simple-pole meromorphic
-function into a proper holomorphic map `X → OnePoint ℂ` (using
-`isAnalyticPoleOrder_one_of_genus_eq_zero`), check its unique preimage of `∞` and nonzero
-derivative there, and then invoke
-`DegreeOneHolo.biholomorph_of_isProperMap_of_unique_preimage`.  This is the clearly marked
-later-part gap in `Uniformization.lean` and the immediate next goal in `PLAN.md` §3; the
-non-compact exhaustion/disk-plane classification and quotient uniformization remain later
-work as described above.
+**Part 1 assembly completed (was the final gap).**  `RiemannSphere.lean` now endows
+`OnePoint ℂ` with its standard two-chart complex-manifold structure (`finiteChart`,
+`inftyChart`, `instChartedSpaceOnePointComplex`, `instIsManifoldOnePointComplex`, and
+chart/`extChartAt` simplification lemmas).  In `Uniformization.lean`:
+
+* `sphereMap P f : X → OnePoint ℂ` is the map induced by a meromorphic function `f` with a
+  single simple pole at `P`;
+* `mdifferentiableAt_sphereMap_of_ne` and `mdifferentiableAt_sphereMap_of_pole` prove
+  holomorphy away from the pole and at the pole (using `f⁻¹` and the local chart at `∞`);
+* `mfderiv_sphereMap_ne_zero_of_pole` proves the simple pole is unramified;
+* `sphereMap_eq_infty_iff` gives the unique preimage `{P}` of `∞`;
+* `mdifferentiable_sphereMap` gives global holomorphy, hence properness on compact `X`;
+* `exists_homeomorph_onePoint` applies
+  `DegreeOneHolo.biholomorph_of_isProperMap_of_unique_preimage` and concludes
+  `∃ e : X ≃ₜ OnePoint ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) e.symm`.
+
+Thus Part 1 of the Uniformization Theorem is complete; the non-compact
+exhaustion/disk-plane classification and quotient uniformization remain later work as
+described above.
 
 ## 2. Overall assessment
 
@@ -586,25 +607,22 @@ work as described above.
   singularity/local-uniform-limit results were already present, but the rest was built
   here.
 * What remains is now concentrated:
-  * the compact Part 1 assembly `X ≃ₜ OnePoint ℂ` (the immediate next goal; §1.6);
-  * deck-transformation/quotient packaging and analytic uniformization of the universal
-    cover;
   * non-compact exhaustion, barriers, the disk/plane dichotomy (normal families adaptable
-    from the existing `CechMontel`/Arzelà–Ascoli layer), and Koebe distortion.
+    from the existing `CechMontel`/Arzelà–Ascoli layer), and Koebe distortion (Part 2);
+  * deck-transformation/quotient packaging and analytic uniformization of the universal
+    cover.
 * The route still avoids Sobolev spaces, distributions, and L² theory, but it does not
   avoid measure-theoretic circle averages or substantial complex analysis.
 
 ## 3. Suggested order after Serre/genus equality
 
-The pre-Serre order has been carried out; the current order is:
+The pre-Serre order and the compact Part 1 assembly have been carried out; the current
+order is:
 
-1. **Close the Part 1 gap** (`Uniformization.lean`): complex atlas on `OnePoint ℂ`,
-   simple-pole function to a proper holomorphic map, and
-   `biholomorph_of_isProperMap_of_unique_preimage`.  See `PLAN.md` §3.
-2. **Non-compact uniformization:** exhaustion by relatively compact simply connected
-   chart-disk domains, Green-function existence/barrier decay for the exhaustion, and the
-   Montel/Koebe dichotomy `X ≅ 𝔻` or `X ≅ ℂ`.
-3. **Quotient uniformization:** package the deck-transformation action of the universal
+1. **Non-compact uniformization (Part 2):** exhaustion by relatively compact simply
+   connected chart-disk domains, Green-function existence/barrier decay for the
+   exhaustion, and the Montel/Koebe dichotomy `X ≅ 𝔻` or `X ≅ ℂ`.
+2. **Quotient uniformization:** package the deck-transformation action of the universal
    cover (`UniversalCover.lean`) and the quotient Riemann-surface structure, giving the
    `ℂ/Λ` and `ℍ/Γ` classification for general compact surfaces.
 
@@ -648,6 +666,8 @@ already provide the analytic and topological machinery these steps consume.
 ## 5. References in the tracked notes
 
 * `PLAN.md` — current status index and next immediate goal.
+* `UniformizationPart2.md` — detailed plan for Part 2 (non-compact uniformization) and the
+  available assets/gaps.
 * `SerreDuality.md` — completed Serre-duality route (retained as design record).
 * `AnalyticGenusGap.md` — completed analytic-genus route (retained as design record).
 * `Existing.md` — catalogue of existing Riemann-surface and Dolbeault material; see the

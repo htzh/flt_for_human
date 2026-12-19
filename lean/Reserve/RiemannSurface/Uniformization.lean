@@ -10,8 +10,10 @@ surfaces.
 * Since `X` is compact and connected, `F` is constant, hence `ω = 0`.
 * The unconditional analytic Serre duality identifies `finrank ℂ (HoloOneForm 𝒟)` with the
   algebraic genus, so `genus ℂ (MeroField X) = 0`.
-
-The second part (the degree-one map `X → OnePoint ℂ`) is developed in the final section.
+* Riemann--Roch in genus zero gives a meromorphic function with one simple pole, which
+  induces a proper holomorphic map `X → OnePoint ℂ` with a unique unramified point over
+  `∞`.  The degree-one criterion then gives a homeomorphism `X ≃ₜ OnePoint ℂ` with
+  holomorphic inverse (`exists_homeomorph_onePoint`).
 -/
 
 import FLTForHuman.RiemannSurface.HoloOneForm
@@ -21,6 +23,7 @@ import FLTForHuman.RiemannSurface.MeroFieldBridge
 import FLTForHuman.RiemannSurface.CechMontel
 import Reserve.RiemannSurface.LocallyConstantCech
 import Reserve.RiemannSurface.DegreeOneHolo
+import Reserve.RiemannSurface.RiemannSphere
 import FLTForHuman.RiemannSurface.Weierstrass
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Topology.LocallyConstant.Basic
@@ -180,19 +183,19 @@ theorem holoOneForm_eq_zero_of_simplyConnected
         have hHi_y : H i y.1 = Fi i ⟨y.1, hyi⟩ := by
           unfold H extendByZero
           change (if hy : y.1 ∈ U i then Fi i ⟨y.1, hy⟩ else 0) = Fi i ⟨y.1, hyi⟩
-          rw [dif_pos hyi]
+          rw [dite_eq_left hyi]
         have hHj_y : H j y.1 = Fi j ⟨y.1, hyj⟩ := by
           unfold H extendByZero
           change (if hy : y.1 ∈ U j then Fi j ⟨y.1, hy⟩ else 0) = Fi j ⟨y.1, hyj⟩
-          rw [dif_pos hyj]
+          rw [dite_eq_left hyj]
         have hHi_x : H i x.1 = Fi i ⟨x.1, hxi⟩ := by
           unfold H extendByZero
           change (if hy : x.1 ∈ U i then Fi i ⟨x.1, hy⟩ else 0) = Fi i ⟨x.1, hxi⟩
-          rw [dif_pos hxi]
+          rw [dite_eq_left hxi]
         have hHj_x : H j x.1 = Fi j ⟨x.1, hxj⟩ := by
           unfold H extendByZero
           change (if hy : x.1 ∈ U j then Fi j ⟨x.1, hy⟩ else 0) = Fi j ⟨x.1, hxj⟩
-          rw [dif_pos hxj]
+          rw [dite_eq_left hxj]
         have hτ_y : chartTransition 𝒟 i j (ei y.1) = ej y.1 := by
           unfold chartTransition
           rw [ei.left_inv hyi_src]
@@ -238,11 +241,11 @@ theorem holoOneForm_eq_zero_of_simplyConnected
     have hHj : H j x.1 = Fi j ⟨x.1, hxj⟩ := by
       unfold H extendByZero
       change (if hy : x.1 ∈ U j then Fi j ⟨x.1, hy⟩ else 0) = Fi j ⟨x.1, hxj⟩
-      rw [dif_pos hxj]
+      rw [dite_eq_left hxj]
     have hHi : H i x.1 = Fi i ⟨x.1, hxi⟩ := by
       unfold H extendByZero
       change (if hy : x.1 ∈ U i then Fi i ⟨x.1, hy⟩ else 0) = Fi i ⟨x.1, hxi⟩
-      rw [dif_pos hxi]
+      rw [dite_eq_left hxi]
     have hrel := ha_split i j x.1 hxi hxj
     change H j x.1 - H i x.1 = -a i ⟨x.1, hxi⟩ + a j ⟨x.1, hxj⟩ at hrel
     rw [hHj, hHi] at hrel
@@ -298,7 +301,7 @@ theorem holoOneForm_eq_zero_of_simplyConnected
         have hzImg : z ∈ (chartAt ℂ (𝒟.center i)) '' T := by
           refine ⟨P, hPT, ?_⟩
           have hEq : e i P = (chartAt ℂ (𝒟.center i)) P := by
-            simp [e, extChartAt_eq_chartAt_toPartialEquiv']
+            simp [e]
           rw [← hEq, hleft]
         filter_upwards [hImgOpen.mem_nhds hzImg] with w hw
         rcases hw with ⟨Q, hQT, rfl⟩
@@ -309,7 +312,7 @@ theorem holoOneForm_eq_zero_of_simplyConnected
           rw [hOeq] at hmem
           exact hmem
         have hQeq : (chartAt ℂ (𝒟.center i)) Q = e i Q := by
-          simp [e, extChartAt_eq_chartAt_toPartialEquiv']
+          simp [e]
         have hFQ : F Q = Fi i ⟨Q, hQmem⟩ - a i ⟨Q, hQmem⟩ :=
           hF_on_disk i ⟨Q, hQmem⟩
         have hFP : F P = Fi i ⟨P, hPmem⟩ - a i ⟨P, hPmem⟩ :=
@@ -421,21 +424,338 @@ lemma isAnalyticPoleOrder_one_of_genus_eq_zero
   norm_num
 
 
-/-! ### Remaining Part 1 gap (clearly marked)
+/-! ## Part 1 assembly: the genus-zero map to the Riemann sphere -/
 
-The results above establish, for a compact connected simply connected Riemann surface `X`:
+section Part1Assembly
 
-* `genus ℂ (MeroField X) = 0`;
-* `ell (pointDivisor P) = 2` at every `P : X`;
-* `IsAnalyticPoleOrder P 1`: there is a global meromorphic function with a single simple
-  pole at `P` and no other poles.
+open RiemannSurface.RiemannSphere
 
-The final assembly `X ≃ₜ OnePoint ℂ` still requires endowing `OnePoint ℂ` with its standard
-complex-manifold atlas (two charts, identity near finite points and inversion near `∞`), then
-packaging the above meromorphic function as a proper holomorphic map `X → OnePoint ℂ`,
-verifying its unique preimage of `∞` and nonzero derivative there, and applying
-`biholomorph_of_isProperMap_of_unique_preimage`.  Mathlib currently has no complex manifold
-structure on `OnePoint ℂ`, so this prerequisite is left as the marked later-part gap.
+variable {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X] [ConnectedSpace X]
+  [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
+
+/-- Map `X → OnePoint ℂ` induced by a meromorphic function `f` with a single simple pole at `P`. -/
+noncomputable def sphereMap (P : X) (f : MeroField X) (Q : X) : OnePoint ℂ := by
+  classical
+  exact if Q = P then OnePoint.infty else ((evalAtPoint Q f : ℂ) : OnePoint ℂ)
+
+@[simp] theorem sphereMap_self (P : X) (f : MeroField X) :
+    sphereMap P f P = OnePoint.infty := by
+  simp [sphereMap]
+
+@[simp] theorem sphereMap_of_ne {P Q : X} (f : MeroField X) (h : Q ≠ P) :
+    sphereMap P f Q = ((evalAtPoint Q f : ℂ) : OnePoint ℂ) := by
+  simp [sphereMap, h]
+
+theorem sphereMap_eq_infty_iff (P : X) (f : MeroField X) (Q : X) :
+    sphereMap P f Q = OnePoint.infty ↔ Q = P := by
+  by_cases h : Q = P
+  · simp [sphereMap, h]
+  · simp [sphereMap, h]
+
+/-- Away from `P`, `sphereMap P f` is holomorphic wherever `0 ≤ orderAt Q f`. -/
+theorem mdifferentiableAt_sphereMap_of_ne {P Q : X} (f : MeroField X)
+    (hQP : Q ≠ P) (hreg : (0 : WithTop ℤ) ≤ orderAt Q f) :
+    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) Q := by
+  obtain ⟨W, G, hWopen, hQW, hG, _, hGeq⟩ :=
+    exists_open_evalAtPoint_eq_analytic Q (f := f) hreg
+  let W' : Set X := W ∩ {P}ᶜ
+  have hW'open : IsOpen W' := hWopen.inter isOpen_compl_singleton
+  have hQW' : Q ∈ W' := ⟨hQW, hQP⟩
+  have hcont_chart : ContinuousAt (sphereMap P f) Q := by
+    have hcontEval : ContinuousAt (fun R : X => ((evalAtPoint R f : ℂ) : OnePoint ℂ)) Q :=
+      (OnePoint.continuous_coe.continuousAt).comp
+        (continuousAt_evalAtPoint_of_orderAt_nonneg Q hreg)
+    refine hcontEval.congr_of_eventuallyEq ?_
+    filter_upwards [isOpen_compl_singleton.mem_nhds hQP] with R hR
+    have hRne : R ≠ P := by simpa using hR
+    simp [sphereMap, hRne]
+  rw [mdifferentiableAt_iff]
+  refine ⟨hcont_chart, ?_⟩
+  -- In `finiteChart` (= `chartAt (OnePoint ℂ) (sphereMap P f Q)`), the map reads as `G`.
+  have hdiffG : DifferentiableAt ℂ G (extChartAt 𝓘(ℂ) Q Q) := hG.differentiableAt
+  have hcomp :
+      (extChartAt 𝓘(ℂ) (sphereMap P f Q) ∘ sphereMap P f ∘ (extChartAt 𝓘(ℂ) Q).symm) =ᶠ[
+        𝓝 (extChartAt 𝓘(ℂ) Q Q)] G := by
+    have hsrc : W' ∩ (extChartAt 𝓘(ℂ) Q).source ∈ 𝓝 Q :=
+      (hW'open.inter (isOpen_extChartAt_source (I := 𝓘(ℂ)) Q)).mem_nhds
+        ⟨hQW', mem_extChartAt_source (I := 𝓘(ℂ)) Q⟩
+    have htarget :
+        (extChartAt 𝓘(ℂ) Q).symm ⁻¹' (W' ∩ (extChartAt 𝓘(ℂ) Q).source) ∈
+          𝓝 (extChartAt 𝓘(ℂ) Q Q) :=
+      (continuousAt_extChartAt_symm (I := 𝓘(ℂ)) Q).preimage_mem_nhds
+        (by simpa [extChartAt_to_inv] using hsrc)
+    filter_upwards [htarget, extChartAt_target_mem_nhds (I := 𝓘(ℂ)) Q] with w hw hwt
+    have hRmem : (extChartAt 𝓘(ℂ) Q).symm w ∈ W' := hw.1
+    have hRsrc : (extChartAt 𝓘(ℂ) Q).symm w ∈ (extChartAt 𝓘(ℂ) Q).source := hw.2
+    have hne : (extChartAt 𝓘(ℂ) Q).symm w ≠ P := hRmem.2
+    have hchart_y :
+        extChartAt 𝓘(ℂ) (sphereMap P f Q) = finiteChart.extend 𝓘(ℂ) := by
+      simp [sphereMap_of_ne f hQP]
+    have hwt_chart : w ∈ (chartAt ℂ Q).target := by
+      simpa [extChartAt_target] using hwt
+    simp only [Function.comp_def, sphereMap_of_ne f hne, hGeq _ hRmem.1]
+    rw [hchart_y]
+    simp [OpenPartialHomeomorph.extend, finiteChart_coe,
+      (chartAt ℂ Q).right_inv hwt_chart]
+  -- Convert `DifferentiableAt ℂ G` to `DifferentiableWithinAt ℂ _ (Set.range 𝓘(ℂ))`.
+  rw [ModelWithCorners.Boundaryless.range_eq_univ]
+  have hwritten : writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) Q (sphereMap P f) =
+      (extChartAt 𝓘(ℂ) (sphereMap P f Q) ∘ sphereMap P f ∘
+        (extChartAt 𝓘(ℂ) Q).symm) := rfl
+  rw [hwritten]
+  exact (hdiffG.congr_of_eventuallyEq hcomp).differentiableWithinAt
+
+/-- Evaluation at a point of a meromorphic function of negative order is zero. -/
+private lemma evalAtPoint_eq_zero_of_orderAt_neg {Q : X} {h : MeroField X}
+    (hh : orderAt Q h < 0) : evalAtPoint Q h = 0 := by
+  classical
+  let m : MeroFun X := Quotient.out h
+  have hmk : mk X m = h := Quotient.out_eq h
+  have hord : orderAt Q h = analyticOrd m.toFun Q := by
+    rw [← hmk, orderAt_mk]
+  have hnot : ¬ (0 : WithTop ℤ) ≤ analyticOrd m.toFun Q := by
+    rw [← hord]
+    exact not_le.mpr hh
+  have heval : evalAtPoint Q h = evalAtRep Q m := by
+    rw [← hmk]
+    rfl
+  rw [heval]
+  unfold evalAtRep
+  simp [hnot]
+
+/-- At a simple pole `P`, `sphereMap P f` is complex differentiable and its derivative is
+nonzero. -/
+private theorem sphereMap_pole_regular_aux {P : X} {f : MeroField X}
+    (hf0 : f ≠ 0) (hreg : ∀ Q : X, Q ≠ P → (0 : WithTop ℤ) ≤ orderAt Q f)
+    (hP : orderAt P f = ((-(1 : ℤ)) : WithTop ℤ)) :
+    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) P ∧
+      mfderiv 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) P ≠ 0 := by
+  classical
+  have hgP : orderAt P f⁻¹ = (1 : WithTop ℤ) := by
+    rw [orderAt_inv, hP]
+    norm_num
+  have hgP_reg : (0 : WithTop ℤ) ≤ orderAt P f⁻¹ := by
+    rw [hgP]
+    norm_num
+  obtain ⟨W, G, hWopen, hPW, hGAn, hGord, hGeq⟩ :=
+    exists_open_evalAtPoint_eq_analytic P (f := f⁻¹) hgP_reg
+  have hGord1 : meromorphicOrderAt G (ctr P) = (1 : WithTop ℤ) := by
+    rw [hGord, hgP]
+  have hGderiv : deriv G (ctr P) ≠ 0 :=
+    deriv_ne_zero_of_analyticAt_meromorphicOrderAt_one hGAn hGord1
+  have hAnalOrd_ne : analyticOrderAt G (ctr P) ≠ 0 := by
+    intro h0
+    have hmap := hGAn.meromorphicOrderAt_eq
+    rw [h0, hGord1] at hmap
+    simp at hmap
+  have hGc : G (ctr P) = 0 := apply_eq_zero_of_analyticOrderAt_ne_zero hAnalOrd_ne
+  have hGc_chart : G ((chartAt ℂ P) P) = 0 := by
+    simpa [ctr, _root_.extChartAt_coe] using hGc
+  have hGne : ∀ᶠ z in 𝓝[≠] (ctr P), G z ≠ 0 :=
+    (meromorphicOrderAt_ne_top_iff_eventually_ne_zero hGAn.meromorphicAt).mp
+      (by rw [hGord1]; simp)
+  have hGne_nhds : ∀ᶠ z in 𝓝 (ctr P), z ≠ ctr P → G z ≠ 0 := by
+    rwa [eventually_nhdsWithin_iff] at hGne
+  have hcoord_cont : ContinuousAt (fun Q : X => (extChartAt 𝓘(ℂ) P) Q) P :=
+    continuousAt_extChartAt' (I := 𝓘(ℂ)) (mem_extChartAt_source (I := 𝓘(ℂ)) P)
+  have hWmem : ∀ᶠ Q in 𝓝 P, Q ∈ W := hWopen.mem_nhds hPW
+  have hSource : ∀ᶠ Q in 𝓝 P, Q ∈ (extChartAt 𝓘(ℂ) P).source :=
+    (isOpen_extChartAt_source (I := 𝓘(ℂ)) P).mem_nhds
+      (mem_extChartAt_source (I := 𝓘(ℂ)) P)
+  have hPull : ∀ᶠ Q in 𝓝 P,
+      (extChartAt 𝓘(ℂ) P) Q ≠ ctr P → G ((extChartAt 𝓘(ℂ) P) Q) ≠ 0 :=
+    hcoord_cont.tendsto.eventually hGne_nhds
+  have hCoordNe : ∀ᶠ Q in 𝓝 P, Q ≠ P → (extChartAt 𝓘(ℂ) P) Q ≠ ctr P := by
+    filter_upwards [hSource] with Q hQsrc hQP heq
+    apply hQP
+    exact (extChartAt 𝓘(ℂ) P).injOn hQsrc
+      (mem_extChartAt_source (I := 𝓘(ℂ)) P) (by simpa [ctr] using heq)
+  have hlocal : ∀ᶠ Q in 𝓝 P,
+      Q ∈ W ∧ (Q ≠ P → G ((extChartAt 𝓘(ℂ) P) Q) ≠ 0) ∧
+        inftyChart (sphereMap P f Q) = G ((extChartAt 𝓘(ℂ) P) Q) := by
+    filter_upwards [hWmem, hPull, hCoordNe] with Q hQW hGPull hCoordNe
+    refine ⟨hQW, ?_, ?_⟩
+    · intro hQP
+      exact hGPull (hCoordNe hQP)
+    · by_cases hQP : Q = P
+      · subst hQP
+        simp [sphereMap_self, hGc_chart]
+      · have hGeqQ : evalAtPoint Q f⁻¹ = G ((extChartAt 𝓘(ℂ) P) Q) := hGeq Q hQW
+        have hGval_ne : G ((extChartAt 𝓘(ℂ) P) Q) ≠ 0 := hGPull (hCoordNe hQP)
+        have hgQ_reg : (0 : WithTop ℤ) ≤ orderAt Q f⁻¹ := by
+          by_contra hnot
+          have hzero := evalAtPoint_eq_zero_of_orderAt_neg (lt_of_not_ge hnot)
+          rw [hGeqQ] at hzero
+          exact hGval_ne hzero
+        have hfQ_reg : (0 : WithTop ℤ) ≤ orderAt Q f := hreg Q hQP
+        have hprod : evalAtPoint Q f * evalAtPoint Q f⁻¹ = 1 := by
+          rw [← placeAt_evalAt_eq_evalAtPoint Q hfQ_reg,
+            ← placeAt_evalAt_eq_evalAtPoint Q hgQ_reg]
+          have hfmem : f ∈ (placeAt Q).toValuationSubring :=
+            (placeAt_mem_iff Q f).mpr hfQ_reg
+          have hgmem : f⁻¹ ∈ (placeAt Q).toValuationSubring :=
+            (placeAt_mem_iff Q (f⁻¹)).mpr hgQ_reg
+          rw [← (placeAt Q).evalAt_mul (Place.isRational_of_isCurveOver (placeAt Q))
+            hfmem hgmem, mul_inv_cancel₀ hf0, Place.evalAt_one]
+        have hf_eq : evalAtPoint Q f = (G ((extChartAt 𝓘(ℂ) P) Q))⁻¹ := by
+          rw [hGeqQ] at hprod
+          calc
+            evalAtPoint Q f = evalAtPoint Q f * (G ((extChartAt 𝓘(ℂ) P) Q) *
+                (G ((extChartAt 𝓘(ℂ) P) Q))⁻¹) := by
+              rw [mul_inv_cancel₀ hGval_ne, mul_one]
+            _ = (evalAtPoint Q f * G ((extChartAt 𝓘(ℂ) P) Q)) *
+                (G ((extChartAt 𝓘(ℂ) P) Q))⁻¹ := by ring
+            _ = (G ((extChartAt 𝓘(ℂ) P) Q))⁻¹ := by rw [hprod, one_mul]
+        rw [sphereMap_of_ne f hQP, hf_eq, inftyChart_coe, inv_inv]
+  have hcontG : ContinuousAt (fun Q : X => G ((extChartAt 𝓘(ℂ) P) Q)) P :=
+    hGAn.continuousAt.comp_of_eq hcoord_cont (by simp [ctr])
+  have hsymm_cont :
+      ContinuousAt (fun Q : X => inftyChart.symm (G ((extChartAt 𝓘(ℂ) P) Q))) P :=
+    (inftyChart.continuousAt_symm (x := G (ctr P)) (by simp)).comp_of_eq hcontG
+      (by simp [ctr])
+  have hsymm_eq :
+      (fun Q : X => inftyChart.symm (G ((extChartAt 𝓘(ℂ) P) Q))) =ᶠ[𝓝 P]
+        sphereMap P f := by
+    filter_upwards [hlocal] with Q hQ
+    obtain ⟨hQW, hGneQ, hinft⟩ := hQ
+    by_cases hQP : Q = P
+    · subst hQP
+      simp [sphereMap_self, hGc_chart]
+    · have hGval_ne := hGneQ hQP
+      have hmem : sphereMap P f Q ∈ inftyChart.source := by
+        rw [mem_inftyChart_source_iff]
+        intro hzero
+        rw [hzero, inftyChart_coe] at hinft
+        have hval : (0 : ℂ) = G ((extChartAt 𝓘(ℂ) P) Q) := by simpa using hinft
+        exact hGval_ne hval.symm
+      rw [← hinft, inftyChart.left_inv hmem]
+  have hcont_chart : ContinuousAt (sphereMap P f) P :=
+    hsymm_cont.congr_of_eventuallyEq hsymm_eq.symm
+  have hcomp :
+      (fun w : ℂ => (inftyChart.extend 𝓘(ℂ)) (sphereMap P f ((extChartAt 𝓘(ℂ) P).symm w))) =ᶠ[
+        𝓝 (extChartAt 𝓘(ℂ) P P)] G := by
+    have hsymm_tend : Tendsto (fun w : ℂ => (extChartAt 𝓘(ℂ) P).symm w)
+        (𝓝 (extChartAt 𝓘(ℂ) P P)) (𝓝 P) := by
+      have hh := (continuousAt_extChartAt_symm (I := 𝓘(ℂ)) P).tendsto
+      rw [extChartAt_to_inv (I := 𝓘(ℂ)) P] at hh
+      exact hh
+    filter_upwards [hsymm_tend.eventually hlocal,
+      extChartAt_target_mem_nhds (I := 𝓘(ℂ)) P] with w hw hwt
+    obtain ⟨hQW, hGneQ, hinft⟩ := hw
+    have hright : (extChartAt 𝓘(ℂ) P) ((extChartAt 𝓘(ℂ) P).symm w) = w :=
+      (extChartAt 𝓘(ℂ) P).right_inv hwt
+    have hext : (inftyChart.extend 𝓘(ℂ)) (sphereMap P f ((extChartAt 𝓘(ℂ) P).symm w)) =
+        inftyChart (sphereMap P f ((extChartAt 𝓘(ℂ) P).symm w)) := by
+      simp [OpenPartialHomeomorph.extend]
+    rw [hext, hinft, hright]
+  have hmd_at : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) P := by
+    rw [mdifferentiableAt_iff]
+    refine ⟨hcont_chart, ?_⟩
+    rw [ModelWithCorners.Boundaryless.range_eq_univ]
+    have hchart_y :
+        extChartAt 𝓘(ℂ) (sphereMap P f P) = inftyChart.extend 𝓘(ℂ) := by
+      simp [sphereMap_self]
+    rw [show writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) P (sphereMap P f) =
+        (extChartAt 𝓘(ℂ) (sphereMap P f P) ∘ sphereMap P f ∘
+          (extChartAt 𝓘(ℂ) P).symm) from rfl]
+    rw [hchart_y]
+    have hdiffG : DifferentiableAt ℂ G (extChartAt 𝓘(ℂ) P P) := hGAn.differentiableAt
+    exact (hdiffG.congr_of_eventuallyEq hcomp).differentiableWithinAt
+  refine ⟨hmd_at, ?_⟩
+  have hMD : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) := by
+    intro Q
+    by_cases hQP : Q = P
+    · subst hQP
+      exact hmd_at
+    · exact mdifferentiableAt_sphereMap_of_ne f hQP (hreg Q hQP)
+  rw [mfderiv_ne_zero_iff_deriv_chartAt hMD P]
+  have hpt : (chartAt ℂ P) P = extChartAt 𝓘(ℂ) P P := by
+    simp
+  have hpt' : (chartAt ℂ P) P = ctr P := by
+    simp [ctr]
+  have hcomp_chart :
+      (fun w : ℂ => (chartAt ℂ (sphereMap P f P))
+        (sphereMap P f ((chartAt ℂ P).symm w))) =ᶠ[𝓝 ((chartAt ℂ P) P)] G := by
+    rw [hpt]
+    filter_upwards [hcomp] with w hw
+    simpa [Function.comp_def, _root_.extChartAt_coe, _root_.extChartAt_coe_symm,
+      OpenPartialHomeomorph.extend, sphereMap_self] using hw
+  have hderiv_eq :
+      deriv (fun w : ℂ => (chartAt ℂ (sphereMap P f P))
+        (sphereMap P f ((chartAt ℂ P).symm w))) ((chartAt ℂ P) P) = deriv G (ctr P) := by
+    rw [Filter.EventuallyEq.deriv_eq hcomp_chart, hpt']
+  rw [hderiv_eq]
+  exact hGderiv
+
+/-- At a simple pole `P`, `sphereMap P f` is complex differentiable. -/
+theorem mdifferentiableAt_sphereMap_of_pole {P : X} {f : MeroField X}
+    (hf0 : f ≠ 0) (hreg : ∀ Q : X, Q ≠ P → (0 : WithTop ℤ) ≤ orderAt Q f)
+    (hP : orderAt P f = ((-(1 : ℤ)) : WithTop ℤ)) :
+    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) P :=
+  (sphereMap_pole_regular_aux hf0 hreg hP).1
+
+/-- At a simple pole `P`, the manifold derivative of `sphereMap P f` is nonzero. -/
+theorem mfderiv_sphereMap_ne_zero_of_pole {P : X} {f : MeroField X}
+    (hf0 : f ≠ 0) (hreg : ∀ Q : X, Q ≠ P → (0 : WithTop ℤ) ≤ orderAt Q f)
+    (hP : orderAt P f = ((-(1 : ℤ)) : WithTop ℤ)) :
+    mfderiv 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) P ≠ 0 :=
+  (sphereMap_pole_regular_aux hf0 hreg hP).2
+
+/-- `sphereMap P f` is holomorphic at every point when `f` is regular away from its simple
+pole `P`. -/
+theorem mdifferentiable_sphereMap {P : X} {f : MeroField X}
+    (hf0 : f ≠ 0) (hreg : ∀ Q : X, Q ≠ P → (0 : WithTop ℤ) ≤ orderAt Q f)
+    (hP : orderAt P f = ((-(1 : ℤ)) : WithTop ℤ)) :
+    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) := by
+  intro Q
+  by_cases hQP : Q = P
+  · subst hQP
+    exact mdifferentiableAt_sphereMap_of_pole hf0 hreg hP
+  · exact mdifferentiableAt_sphereMap_of_ne f hQP (hreg Q hQP)
+
+/-- **Compact simply connected genus-zero uniformization (Part 1).**  A compact connected
+simply connected Riemann surface is biholomorphic to the Riemann sphere `OnePoint ℂ`. -/
+theorem exists_homeomorph_onePoint
+    {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X] [ConnectedSpace X]
+    [SimplyConnectedSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] :
+    ∃ e : X ≃ₜ OnePoint ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) e.symm := by
+  classical
+  let P : X := Classical.arbitrary X
+  have hg : AlgebraicCurve.genus ℂ (MeroField X) = 0 :=
+    genus_eq_zero_of_simplyConnected (X := X)
+  obtain ⟨f, hf0, hfreg, hP⟩ :=
+    isAnalyticPoleOrder_one_of_genus_eq_zero (X := X) P hg
+  have hP' : orderAt P f = ((-(1 : ℤ)) : WithTop ℤ) := by
+    simpa using hP
+  have hMD : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) :=
+    mdifferentiable_sphereMap hf0 hfreg hP'
+  have hproper : IsProperMap (sphereMap P f) := hMD.continuous.isProperMap
+  have huniq : sphereMap P f ⁻¹' {OnePoint.infty} = {P} := by
+    ext Q
+    simp [sphereMap_eq_infty_iff]
+  have hderiv : mfderiv 𝓘(ℂ) 𝓘(ℂ) (sphereMap P f) P ≠ 0 :=
+    mfderiv_sphereMap_ne_zero_of_pole hf0 hfreg hP'
+  obtain ⟨e, -, hsymm⟩ :=
+    biholomorph_of_isProperMap_of_unique_preimage hMD hproper huniq hderiv
+  exact ⟨e, hsymm⟩
+
+end Part1Assembly
+
+
+/-! ### Part 1 completed
+
+For a compact connected simply connected Riemann surface `X`, the results above establish:
+
+* `genus ℂ (MeroField X) = 0` (`genus_eq_zero_of_simplyConnected`);
+* `ell (pointDivisor P) = 2` at every `P : X` (`ell_mapDivisor_pointDivisor_eq_two`);
+* `IsAnalyticPoleOrder P 1`
+  (`isAnalyticPoleOrder_one_of_genus_eq_zero`);
+* the induced map `sphereMap P f : X → OnePoint ℂ` is holomorphic, proper, has unique
+  preimage `{P}` of `∞`, and is unramified at `P`;
+* hence `exists_homeomorph_onePoint : ∃ e : X ≃ₜ OnePoint ℂ, MDifferentiable e.symm`.
+
+The remaining Uniformization programme is the non-compact classification (Part 2) and the
+quotient form; see `Uniformization.md` and `PLAN.md`.
 -/
 
 end RiemannSurface

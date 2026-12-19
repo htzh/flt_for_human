@@ -598,8 +598,24 @@ def GreenFamily {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
        (∀ p ∈ Ω \ {p₀}, u p ≤ 0) ∧
        (∀ p ∉ Ω, u p = 0) ∧
        (∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
-         |u p - Real.log
-             ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖| ≤ -Real.log r₀)}
+         u p - Real.log
+             ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ ≤ -Real.log r₀)}
+
+/-- A Green family has a genuine logarithmic pole if it contains an element `u₀` whose
+`u₀ - log ‖·‖` is bounded below near the pole.  This extra hypothesis is needed for the
+two-sided bound on `G + log ‖·‖`; a general member of `GreenFamily` may have a stronger
+singularity (only the upper bound is part of the family specification). -/
+def GreenFamilyLowerPoleBound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (p₀ : X) (r₀ : ℝ) : Prop :=
+  ∃ u₀ ∈ GreenFamily Ω p₀ r₀, ∃ C : ℝ,
+    ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
+      Real.log ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ - C ≤ u₀ p
+
+lemma GreenFamilyLowerPoleBound.nonempty {X : Type*} [TopologicalSpace X]
+    [ChartedSpace ℂ X] {Ω : Set X} {p₀ : X} {r₀ : ℝ}
+    (h : GreenFamilyLowerPoleBound Ω p₀ r₀) : (GreenFamily Ω p₀ r₀).Nonempty := by
+  rcases h with ⟨u₀, hu₀, _⟩
+  exact ⟨u₀, hu₀⟩
 
 lemma GreenFamily.subharmonic {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {Ω : Set X} {p₀ : X} {r₀ : ℝ} {u : X → ℝ} (hu : u ∈ GreenFamily Ω p₀ r₀) :
@@ -624,8 +640,8 @@ lemma GreenFamily.vanishing {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X
 lemma GreenFamily.pole_bound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {Ω : Set X} {p₀ : X} {r₀ : ℝ} {u : X → ℝ} (hu : u ∈ GreenFamily Ω p₀ r₀)
     {p : X} (hp : p ∈ perronChartDisk p₀ r₀ \ {p₀}) :
-    |u p - Real.log
-        ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖| ≤ -Real.log r₀ :=
+    u p - Real.log
+        ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ ≤ -Real.log r₀ :=
   hu.2.2.2.2 p hp
 
 lemma GreenFamily.pole_upper_bound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
@@ -633,16 +649,7 @@ lemma GreenFamily.pole_upper_bound {X : Type*} [TopologicalSpace X] [ChartedSpac
     ∃ C : ℝ, ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
       u p - Real.log
         ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ ≤ C :=
-  ⟨-Real.log r₀, fun p hp => (abs_le.mp (GreenFamily.pole_bound hu hp)).2⟩
-
-lemma GreenFamily.pole_lower_bound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
-    {Ω : Set X} {p₀ : X} {r₀ : ℝ} {u : X → ℝ} (hu : u ∈ GreenFamily Ω p₀ r₀) :
-    ∃ C : ℝ, ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
-      Real.log
-        ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ - u p ≤ C :=
-  ⟨-Real.log r₀, fun p hp => by
-    have h := (abs_le.mp (GreenFamily.pole_bound hu hp)).1
-    linarith⟩
+  ⟨-Real.log r₀, fun p hp => GreenFamily.pole_bound hu hp⟩
 
 /-- For relatively compact `Ω`, the support of a Green family element is compact in the
 surface (contained in `closure Ω`). -/
@@ -671,16 +678,12 @@ lemma GreenFamily.max_mem {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   · intro p hp
     set L : ℝ := Real.log
       ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ with hL
-    have hub := abs_le.mp (GreenFamily.pole_bound hu hp)
-    have hvb := abs_le.mp (GreenFamily.pole_bound hv hp)
+    have hub := GreenFamily.pole_bound hu hp
+    have hvb := GreenFamily.pole_bound hv hp
     have hupper : Max.max (u p) (v p) ≤ L + (-Real.log r₀) := by
-      apply max_le <;> linarith [hub.2, hvb.2]
-    have hlower : L - (-Real.log r₀) ≤ Max.max (u p) (v p) := by
-      have h1 : L - (-Real.log r₀) ≤ u p := by linarith [hub.1]
-      exact le_trans h1 (le_max_left _ _)
-    change |Max.max (u p) (v p) - L| ≤ -Real.log r₀
-    rw [abs_le]
-    constructor <;> linarith
+      apply max_le <;> linarith
+    change Max.max (u p) (v p) - L ≤ -Real.log r₀
+    linarith
 
 /-- Closure of the Green family under Poisson modification on a chart disk contained in
 `Ω \ {p₀}`. -/
@@ -811,11 +814,10 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
               (hR := hR) (hclosed := hclosedR) (u := u) hy_src hsphere_y
           have hpole_b := GreenFamily.pole_bound hu (p := e₁.symm q)
             ⟨hxB0', hxU'.2⟩
-          have hle := (abs_le.mp hpole_b).2
           rw [← hxq]
           change v (e₁.symm q) - poleHarm p₀ (e₁.symm q) ≤ -Real.log r₀
           rw [hv_eq_u]
-          exact hle
+          exact hpole_b
         · have hxK0 := closure_chartDisk_subset_image_closedBall hr₀ hclosed₀ hxclB0
           rcases hxK0 with ⟨q, hqclosed, hxq⟩
           have hq_target : q ∈ e₀.target := hclosed₀ hqclosed
@@ -855,24 +857,16 @@ theorem GreenFamily.poissonModify_mem {X : Type*} [TopologicalSpace X] [T2Space 
         SubharmonicOn.le_of_frontier hDopen hDcomp hDconn hw_sub hw_usc hbd
       have hpD : p ∈ D := ⟨hp.1, hpB₁⟩
       have hw_upper : w p ≤ -Real.log r₀ := hD_bound p hpD
-      have hw_lower : -(-Real.log r₀) ≤ w p := by
-        have hpU : p ∈ Ω \ {p₀} := hsubR hpB₁
-        have hupper : u p ≤ v p := hle_v p hpU
-        have hb := (abs_le.mp (GreenFamily.pole_bound hu hp)).1
-        change -(-Real.log r₀) ≤ v p - poleHarm p₀ p
-        have h1 : u p - poleHarm p₀ p ≤ v p - poleHarm p₀ p := by linarith
-        have h2 : -(-Real.log r₀) ≤ u p - poleHarm p₀ p := hb
-        linarith
-      change |v p - Real.log ‖e₀ p - c₀‖| ≤ -Real.log r₀
+      change v p - Real.log ‖e₀ p - c₀‖ ≤ -Real.log r₀
       have hwp : w p = v p - Real.log ‖e₀ p - c₀‖ := rfl
       rw [← hwp]
-      exact abs_le.mpr ⟨hw_lower, hw_upper⟩
+      exact hw_upper
     · have hv_eq : v p = u p := by
         change poissonModifySurface p₁ R hR hclosedR u p = u p
         exact poissonModifySurface_of_not_mem (p₀ := p₁) (R := R) (hR := hR)
           (hclosed := hclosedR) (u := u) hpB₁
-      change |v p - Real.log
-        ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖| ≤ -Real.log r₀
+      change v p - Real.log
+        ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ ≤ -Real.log r₀
       rw [hv_eq]
       exact GreenFamily.pole_bound hu hp
 
@@ -959,42 +953,67 @@ lemma greenFunction_nonneg {X : Type*} [TopologicalSpace X] [T2Space X]
   unfold greenFunction
   linarith
 
-/-- The pole expansion of the Green function: `G + log ‖z - p₀‖` is bounded on the
-canonical chart disk of radius `r₀`. -/
-theorem greenFunction_add_poleHarm_bounded {X : Type*} [TopologicalSpace X] [T2Space X]
+/-- One-sided lower bound at the pole, valid for any nonempty Green family: the upper
+bound in the definition of `GreenFamily` implies `G + log ‖·‖ ≥ log r₀`. -/
+lemma greenFunction_add_poleHarm_ge {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] {Ω : Set X} {p₀ : X} {r₀ : ℝ}
     (hne : (GreenFamily Ω p₀ r₀).Nonempty) :
     ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
-      |greenFunction Ω p₀ r₀ p + poleHarm p₀ p| ≤ -Real.log r₀ := by
+      Real.log r₀ ≤ greenFunction Ω p₀ r₀ p + poleHarm p₀ p := by
   intro p hp
-  set C : ℝ := -Real.log r₀ with hC
   have hne_img : ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀).Nonempty := by
     rcases hne with ⟨u, hu⟩
     exact ⟨u p, u, hu, rfl⟩
   have hsup_le : sSup ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀) ≤
-      poleHarm p₀ p + C := by
+      poleHarm p₀ p - Real.log r₀ := by
     apply csSup_le hne_img
     rintro y ⟨u, hu, rfl⟩
-    have hb : u p - poleHarm p₀ p ≤ -Real.log r₀ := by
-      simpa [poleHarm] using (abs_le.mp (GreenFamily.pole_bound hu hp)).2
-    dsimp [C]
+    have hb : u p - poleHarm p₀ p ≤ -Real.log r₀ :=
+      GreenFamily.pole_bound hu hp
     linarith
-  have hbdd : BddAbove ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀) := by
-    refine ⟨poleHarm p₀ p + C, ?_⟩
-    rintro y ⟨u, hu, rfl⟩
-    have hb : u p - poleHarm p₀ p ≤ -Real.log r₀ := by
-      simpa [poleHarm] using (abs_le.mp (GreenFamily.pole_bound hu hp)).2
-    dsimp [C]
-    linarith
-  rcases hne with ⟨u₀, hu₀⟩
-  have hu₀_le : u₀ p ≤ sSup ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀) :=
-    le_csSup hbdd ⟨u₀, hu₀, rfl⟩
-  have hu₀_low : -(-Real.log r₀) ≤ u₀ p - poleHarm p₀ p := by
-    simpa [poleHarm] using (abs_le.mp (GreenFamily.pole_bound hu₀ hp)).1
   have hG_eq : greenFunction Ω p₀ r₀ p =
       -sSup ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀) := rfl
-  rw [hG_eq, abs_le]
-  constructor <;> dsimp [C] at * <;> linarith
+  rw [hG_eq]
+  linarith
+
+/-- The pole expansion of the Green function: if the Green family contains a genuine
+logarithmic pole, then `G + log ‖z - p₀‖` is bounded on the canonical chart disk of
+radius `r₀`.  The constant depends on the domain (through the chosen lower-pole witness);
+it is not the fixed number `-log r₀` as in the old two-sided specification. -/
+theorem greenFunction_add_poleHarm_bounded {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] {Ω : Set X} {p₀ : X} {r₀ : ℝ}
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) :
+    ∃ M : ℝ, ∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
+      |greenFunction Ω p₀ r₀ p + poleHarm p₀ p| ≤ M := by
+  rcases hlo with ⟨u₀, hu₀, C, hC⟩
+  have hne := GreenFamilyLowerPoleBound.nonempty ⟨u₀, hu₀, C, hC⟩
+  refine ⟨max C (-Real.log r₀), fun p hp => ?_⟩
+  have hne_img : ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀).Nonempty := by
+    rcases hne with ⟨u, hu⟩
+    exact ⟨u p, u, hu, rfl⟩
+  have hsup_ge : u₀ p ≤ sSup ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀) :=
+    le_csSup (by
+      refine ⟨poleHarm p₀ p - Real.log r₀, ?_⟩
+      rintro y ⟨u, hu, rfl⟩
+      have hb : u p - poleHarm p₀ p ≤ -Real.log r₀ :=
+        GreenFamily.pole_bound hu hp
+      linarith) ⟨u₀, hu₀, rfl⟩
+  have hG_lower : Real.log r₀ ≤
+      greenFunction Ω p₀ r₀ p + poleHarm p₀ p :=
+    greenFunction_add_poleHarm_ge hne p hp
+  have hG_upper : greenFunction Ω p₀ r₀ p + poleHarm p₀ p ≤ C := by
+    have hG_eq : greenFunction Ω p₀ r₀ p =
+        -sSup ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀) := rfl
+    have hlow : poleHarm p₀ p - C ≤ u₀ p := hC p hp
+    rw [hG_eq]
+    linarith
+  rw [abs_le]
+  constructor
+  · have hm : -max C (-Real.log r₀) ≤ Real.log r₀ := by
+      have := le_max_right C (-Real.log r₀)
+      linarith
+    linarith
+  · exact hG_upper.trans (le_max_left C (-Real.log r₀))
 
 /-- Strict positivity of the Green function in a punctured neighbourhood of the pole. -/
 theorem greenFunction_pos_local {X : Type*} [TopologicalSpace X] [T2Space X]
@@ -1020,7 +1039,8 @@ theorem greenFunction_pos_local {X : Type*} [TopologicalSpace X] [T2Space X]
     exact hpne this
   have hlog_lt : Real.log ‖e₀ p - c₀‖ < Real.log r₀ :=
     Real.log_lt_log hdist_pos hdist_lt
-  have hb := (abs_le.mp (greenFunction_add_poleHarm_bounded (r₀ := r₀) hne p hp)).1
+  have hb : Real.log r₀ ≤ greenFunction Ω p₀ r₀ p + poleHarm p₀ p :=
+    greenFunction_add_poleHarm_ge hne p hp
   have hpole_eq : poleHarm p₀ p = Real.log ‖e₀ p - c₀‖ := rfl
   rw [hpole_eq] at hb
   linarith
