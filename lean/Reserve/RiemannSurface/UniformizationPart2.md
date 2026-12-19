@@ -70,10 +70,13 @@ All in `Reserve/RiemannSurface/UniversalCover.lean` (namespace
   `isOpen_chartDisk`, `center_mem_chartDisk`, `chartDisk_subset_source`.
 
 There is **no** existing theorem proving `SimplyConnectedSpace Ω_n` for an exhaustion
-obtained by filling holes in a finite disk union.  This is a new topological work package
-(§2.2); it is the main topological risk of Part 2.  Mathlib has
-`IsSimplyConnected`/`SimplyConnectedSpace` and homotopy lifting, but no
-“simply connected noncompact surface / filled disk union” criterion.
+obtained by filling holes in a finite disk union.  This is the main topological risk of
+Part 2, and it is now planned as the hole-filling obligation of the separate
+`LocalToGlobal.lean` module (§1.6 and §2.0), not of `NoncompactExhaustion.lean` itself.
+The same module isolates the `GreenFunction` monodromy-gluing step behind a weaker
+splitting interface, so the exhaustion package only defines `Ω_n` and consumes the
+topological theorem.  Mathlib has `IsSimplyConnected`/`SimplyConnectedSpace` and homotopy
+lifting, but no “simply connected noncompact surface / filled disk union” criterion.
 
 ### 1.3 Potential theory and Green functions
 
@@ -191,10 +194,142 @@ There is no Hurwitz theorem, no Koebe growth theorem, and no area theorem/Gronwa
 inequality in Mathlib (a search of `Mathlib/Analysis/Complex` finds none).  Those are new
 work items.
 
+### 1.6 Local-to-global cohomological layer (`LocalToGlobal.lean`, planned)
+
+`LocallyConstantCech.lean` already provides the reusable splitting theorem
+`LocallyConstantCocycle.exists_splitting` (and its additive twin
+`LocallyConstantAddCocycle.exists_splitting`) for a locally constant Čech `1`-cocycle on an
+open cover of a path-connected, locally path-connected, simply connected space.  This is a
+global topological statement.  To make the boundary between local analysis and global
+cohomology explicit, add a dedicated module
+
+```text
+Reserve/RiemannSurface/LocalToGlobal.lean
+```
+
+extending `LocallyConstantCech.lean`.  All global topology/cohomology used by Part 2 should
+live there; the analytic modules should not prove their own monodromy/splitting arguments.
+
+**Proposed splitting interface.**  The central weakening of `SimplyConnectedSpace Ω` is
+
+```lean
+/-- Cohomological splitting property for an open domain `Ω` (weaker than
+`SimplyConnectedSpace Ω`, and exactly what `GreenFunction` needs). -/
+def HasLocallyConstantSplitting (Ω : Type*) [TopologicalSpace Ω] : Prop :=
+  ∀ {ι : Type*} (U : ι → Set Ω), (∀ i, IsOpen (U i)) → (⋃ i, U i) = Set.univ →
+    ∀ (G : Type*) [Group G] (c : LocallyConstantCocycle U G),
+      ∃ a : ∀ i, ↥(U i) → G, (∀ i, IsLocallyConstant (a i)) ∧
+        ∀ i j x (hi : x ∈ U i) (hj : x ∈ U j),
+          c.c i j ⟨x, hi, hj⟩ = (a i ⟨x, hi⟩)⁻¹ * a j ⟨x, hj⟩
+```
+
+with a `to_additive` twin `HasLocallyConstantAddSplitting` (or an explicit additive copy)
+for additive cocycles.  The module should also expose the generic elimination lemma
+`exists_splitting_of_hasLocallyConstantSplitting` and the simply-connected constructor
+
+```text
+hasLocallyConstantSplitting_of_simplyConnected :
+  [PathConnectedSpace Ω] → [LocallyPathConnectedSpace Ω] → [SimplyConnectedSpace Ω] →
+  HasLocallyConstantSplitting Ω
+```
+
+which is a direct wrapper around `LocallyConstantCocycle.exists_splitting`.
+
+**Local vs global separation.**
+
+* **Purely local/analytic** (remains in `PlanarSchwarzKoebe`, `NormalFamilies`,
+  `GreenPotential`, `GreenFunction`, plus the chart-level arguments):
+  - planar complex analysis: disk automorphisms, Schwarz, Hurwitz/`logDeriv_tendsto`,
+    Koebe growth;
+  - local harmonic/Green potential theory: `GreenFamily`, `greenFunction`, harmonicity,
+    `GreenFamilyLowerPoleBound`, barriers, near-pole local uniformizers;
+  - non-cohomological patching: `NormalFamilies` diagonalization over
+    `exists_countable_chartDisk_cover`, and `mdifferentiable_inv_of_injective_holo`
+    (chartwise inverse function theorem).
+* **Global/cohomological** (all isolated in `LocalToGlobal.lean`):
+  - every locally constant cocycle split used by the uniformizer gluing;
+  - gluing local holomorphic roots via a locally constant `ℤ/2ℤ` (or `μ_n`) cocycle;
+  - the filled-disk-union / exhaustion simple-connectivity or splitting theorem
+    (Risk 1).
+
+**Three obligations owned by the module.**
+
+1. **Global uniformizer gluing (`GreenFunction` interface upgrade).**  The existing proof
+   in `GreenFunction.lean` (`GreenUniformizerAtlas.exists_globalPhi` and
+   `GreenFunction.exists_global_uniformizer`) currently requires
+   `[SimplyConnectedSpace Ω]` and calls `LocallyConstantCocycle.exists_splitting` directly.
+   Refactor the existing gluing lemma to take a splitting hypothesis in raw/expanded form
+   (definitionally the `HasLocallyConstantSplitting Ω` predicate), and keep
+   `exists_global_uniformizer` as a corollary via the simply-connected splitting theorem.
+   Then `LocalToGlobal.lean` imports `GreenFunction.lean`, defines the named
+   `HasLocallyConstantSplitting` interface, and exposes
+   `exists_global_uniformizer_of_splitting` plus the two-line
+   `exists_global_uniformizer` corollary using
+   `hasLocallyConstantSplitting_of_simplyConnected`.  This is a pure interface upgrade: the
+   analytic construction of the `GreenUniformizerAtlas` and the local uniformizers is
+   unchanged.  To avoid an import cycle, the preferred layering is
+   `LocallyConstantCech → GreenFunction → LocalToGlobal → NoncompactExhaustion →
+   NoncompactUniformization`, with `LocalToGlobal` not importing `NoncompactExhaustion`.
+   (Equivalently, if the named interface is placed in `LocallyConstantCech` and re-exported
+   by `LocalToGlobal`, `GreenFunction` can name it directly; the public home of the
+   splitting/gluing wrapper remains `LocalToGlobal.lean`.)
+2. **Global holomorphic roots (`BranchLogRoot` bridge).**  For nonvanishing holomorphic
+   `g : Ω → ℂ`, local holomorphic roots on chart disks differ on overlaps by a locally
+   constant cocycle in `ℤ/2ℤ` for square roots (or `μ_n` for `n`-th roots).  Splitting that
+   cocycle gives a global holomorphic `h` with `h ^ 2 = g` (or `h ^ n = g`).  The local
+   roots come from the chart-disk branch-log/root results in
+   `Mathlib/Analysis/Complex/BranchLogRoot.lean`; the cocycle and its splitting are the new
+   global layer.  This theorem is the single reusable root-gluing step for the square-root
+   argument in `PlanarSchwarzKoebe` and in both cases of Package D.
+3. **Exhaustion hole-filling theorem (Risk 1).**  Given `[SimplyConnectedSpace Y]`,
+   `[NoncompactSpace Y]`, and a finite connected disk union `U_n`, define the filled domain
+   `Ω_n := U_n ∪ ⋃ {K | K is a relatively compact connected component of Y \ U_n}`.
+   `LocalToGlobal.lean` should own the topological theorem proving either
+   `SimplyConnectedSpace Ω_n` or directly `HasLocallyConstantSplitting Ω_n` for this
+   construction (the generic filled-disk-union formulation may be stated there for an
+   arbitrary finite connected disk union, so the module does not need to import the full
+   exhaustion package).  The planned tool is a chart-disk chain/tree contraction or a
+   Čech Mayer–Vietoris argument; once `SimplyConnectedSpace Ω_n` is available, the
+   splitting property follows immediately from
+   `hasLocallyConstantSplitting_of_simplyConnected`.  If the splitting theorem is easier
+   to prove directly than path-homotopy triviality, it becomes the primary Risk 1 target;
+   `SimplyConnectedSpace Ω_n` can be pursued independently.
+
+This module is independent of the new analytic packages A–D except for consuming
+chart-disk covers, the existing `GreenFunction` definitions for the uniformizer wrapper,
+and the local branch-log/root API.  It should be started early so that Risk 1 and the
+`GreenFunction` monodromy gluing have a single, testable interface.
+
 ## 2. Work packages
 
 The order below is dependency-driven.  Each package has a clear interface and can be built
-independently of the uniformization assembly.
+independently of the uniformization assembly, except that Package L is the shared
+local-to-global interface layer consumed by Packages B–D.
+
+### 2.0 Package L: local-to-global cohomology (`LocalToGlobal.lean`)
+
+Suggested module: `LocalToGlobal.lean`, extending `LocallyConstantCech.lean`; see §1.6 for
+the proposed interface and the local/global separation.  This package can start
+independently of the analytic packages and owns the only global-topology obligations of
+Part 2.
+
+1. **Splitting interface.**  Define `HasLocallyConstantSplitting` (and its additive twin),
+   `exists_splitting_of_hasLocallyConstantSplitting`, and
+   `hasLocallyConstantSplitting_of_simplyConnected` from
+   `LocallyConstantCocycle.exists_splitting` / `LocallyConstantAddCocycle.exists_splitting`.
+2. **`GreenFunction` interface upgrade.**  Generalize
+   `GreenUniformizerAtlas.exists_globalPhi` and `GreenFunction.exists_global_uniformizer` to
+   an `exists_global_uniformizer_of_splitting` taking `HasLocallyConstantSplitting Ω`; retain
+   `exists_global_uniformizer` as the simply-connected corollary.  No analytic construction
+   in `GreenFunction.lean` changes.
+3. **Global holomorphic roots.**  From local holomorphic roots on chart disks, form the
+   locally constant `ℤ/2ℤ` or `μ_n` cocycle and split it to obtain a global holomorphic
+   `h` with `h ^ 2 = g` (or `h ^ n = g`).  This is the root-gluing theorem consumed by
+   Package A and both cases of Package D.
+4. **Filled-disk-union splitting/simple connectivity (Risk 1).**  For a finite connected disk
+   union `U_n`, prove `HasLocallyConstantSplitting Ω_n` or `SimplyConnectedSpace Ω_n` for
+   the filled exhaustion domain `Ω_n` defined in Package B.  Keep the generic topological
+   theorem in `LocalToGlobal.lean`; Package B only supplies the concrete `Ω_n`.
 
 ### 2.1 Package A: planar toolkit and normal families
 
@@ -272,7 +407,7 @@ Suggested modules: `PlanarSchwarzKoebe.lean` (or a small pair
 ### 2.2 Package B: exhaustion and barriers
 
 Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `GreenPotential`,
-`GreenFunction`).
+`GreenFunction`, `LocalToGlobal`).
 
 1. **Countable disk cover.**  Reuse `exists_countable_chartDisk_cover` on `Y` (it needs
    `[SecondCountableTopology Y]`; the universal cover gets this from
@@ -284,15 +419,16 @@ Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `Gre
    * each `Ω_n` is open, connected/preconnected, relatively compact, and nested;
    * `⋃_n Ω_n = Y`;
    * `Ω_0` contains a chosen chart disk `perronChartDisk p₀ r₀` around `p₀`.
-3. **Simply connectedness of `Ω_n`.**  This is the topological core.  There is no existing
-   theorem.  Planned route: use the path-partition/chart-disk homotopy machinery already in
-   `UniversalCover.lean` (or direct loop contraction in local charts) to show every loop in
-   `Ω_n` is nullhomotopic in `Ω_n`, by taking a finite tree of overlapping chart disks
-   defining the connected part of `Ω_n` and contracting along the tree while the filled
-   holes are included.  State the lemma as
-   `exists_exhaustion_simplyConnected_chartDisks` with a proof-friendly formulation using
-   `SimplyConnectedSpace Ω_n`.  If this lemma proves difficult, isolate it immediately: it
-   is the only place Part 2 needs topology beyond `UniversalCover.lean`.
+3. **Simply connectedness / splitting of `Ω_n` (owned by Package L).**  This is the
+   topological core, but its proof lives in `LocalToGlobal.lean` (§1.6 and §2.0), not in
+   this exhaustion module.  The planned route is a path-partition/chart-disk homotopy or
+   Čech Mayer–Vietoris contraction showing either `SimplyConnectedSpace Ω_n` or directly
+   `HasLocallyConstantSplitting Ω_n` for the filled domain.  `NoncompactExhaustion.lean`
+   only defines `Ω_n` and calls the appropriate theorem from `LocalToGlobal.lean`:
+   `exists_exhaustion_simplyConnected_chartDisks` (or its splitting form).  If the
+   splitting form is easier, it is the primary target; `SimplyConnectedSpace Ω_n` can be
+   pursued separately and then plugged into
+   `hasLocallyConstantSplitting_of_simplyConnected`.
 4. **Frontier barriers.**  For every `ζ ∈ frontier Ω_n`, choose a cover disk `D_k` whose
    boundary circle passes through `ζ` on the exterior/unbounded side and construct an
    explicit local logarithmic exterior-disk barrier using the canonical chart coordinate
@@ -313,7 +449,7 @@ Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `Gre
    `u₀ - log‖e₀ - e₀p₀‖ = -log r₁ - K`, giving a `GreenFamilyLowerPoleBound`; near
    `∂D₁` it equals `-C ω` so it is subharmonic across the gluing boundary; and `u₀ < 0`
    on `Ω \ {p₀}`.  Thus `u₀ ∈ GreenFamily Ω p₀ r₀` and supplies the hypothesis needed by
-   `exists_global_uniformizer`.
+   `exists_global_uniformizer_of_splitting` (or its simply-connected corollary).
    Existing ingredients: `SubharmonicOnPlanar.le_of_frontier`,
    `poissonModifySurface_subharmonicOnCharts`, `GreenFamily.max_mem`,
    `GreenFamily.poissonModify_mem`, `greenFunction_harmonicOn`,
@@ -334,9 +470,12 @@ Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `Gre
 
 Suggested module: `NoncompactUniformization.lean`.
 
-1. For each `Ω_n`, apply `GreenFunction.exists_global_uniformizer` (with `Ω = Ω_n`,
-   `p₀ ∈ Ω_0`, a fixed small chart radius `r₀` around `p₀`, and `[SimplyConnectedSpace Ω_n]`)
-   to obtain the global uniformizer `Φ_n`.
+1. For each `Ω_n`, apply `GreenFunction.exists_global_uniformizer_of_splitting` (with
+   `Ω = Ω_n`, `p₀ ∈ Ω_0`, a fixed small chart radius `r₀` around `p₀`, and the splitting
+   `HasLocallyConstantSplitting Ω_n` supplied by Package L; if
+   `SimplyConnectedSpace Ω_n` is available, use the `exists_global_uniformizer` corollary
+   via `hasLocallyConstantSplitting_of_simplyConnected`) to obtain the global uniformizer
+   `Φ_n`.
 2. Use `uniformizer_maps_ball` and the barrier decay plus
    `isProperMap_uniformizer_of_boundary` to get properness; then
    `uniformizer_injective_and_holomorphic_inverse_of_green` gives a biholomorphism
@@ -366,7 +505,9 @@ Suggested module: `NoncompactUniformization.lean`.
    * Surjectivity `f(Y) = B(0,R)`: the recommended minimal route is the standard
      square-root/extremality argument: if `a ∈ B(0,R) \ f(Y)`, compose with a disk
      automorphism sending `a` to `0`, take a holomorphic square root on the simply
-     connected `Y` (`Complex.exists_continuousOn_pow_eq` + holomorphy upgrade), compose
+     connected `Y` (using the `LocalToGlobal.lean` root-gluing theorem with
+     `HasLocallyConstantSplitting Y` from `hasLocallyConstantSplitting_of_simplyConnected`,
+     or `Complex.exists_continuousOn_pow_eq` plus the same holomorphy/root glue), compose
      with a disk automorphism and rescale to derivative `1`.  This produces an injective
      holomorphic `F : Y → B(0,R')` with `F(p₀)=0`, `F'(p₀)=1`, and `R' < R` (strictly,
      because the square-root/automorphism construction increases the derivative in the
@@ -391,14 +532,15 @@ Suggested module: `NoncompactUniformization.lean`.
      `f : Y → ℂ`; derivative convergence gives `f(p₀)=0`, `f'(p₀)=1`; Hurwitz gives
      injectivity.
    * Surjectivity `f(Y) = ℂ`: if `a ∉ f(Y)`, translate `z ↦ z - a` so `0` is omitted.
-     On the simply connected open planar domain `f(Y)` (or directly on `Y`), the
-     nonvanishing square root `√(f(z)-a)` maps into a bounded disk, and a disk
-     automorphism/rescaling + derivative normalization gives an injective map
-     `Y → B(0,ρ)` with derivative `1` at `p₀`.  Comparing with `f_m` by Schwarz gives
-     `R_m ≤ ρ` for all `m`, contradicting `R_m → ∞`.  The existing
-     `Complex.exists_mapsTo_unitBall_injOn_deriv_ne_zero` is directly applicable to the
-     open simply connected planar domain `f(Y) - a`; only the final automorphism/scaling
-     normalization is new.
+     On the simply connected open planar domain `f(Y)` (or directly on `Y`), use the
+     `LocalToGlobal.lean` root-gluing theorem (with the splitting of `Y`, or of the
+     simply connected domain `f(Y) - a`) to obtain the nonvanishing square root
+     `√(f(z)-a)`; it maps into a bounded disk, and a disk automorphism/rescaling +
+     derivative normalization gives an injective map `Y → B(0,ρ)` with derivative `1` at
+     `p₀`.  Comparing with `f_m` by Schwarz gives `R_m ≤ ρ` for all `m`, contradicting
+     `R_m → ∞`.  The existing `Complex.exists_mapsTo_unitBall_injOn_deriv_ne_zero` is
+     directly applicable to the open simply connected planar domain `f(Y) - a`; only the
+     final automorphism/scaling normalization is new.
 3. **Assembly.**  Combine the two cases into `noncompact_uniformization` (§0).  In the
    disk case, also record the radius `R = sup R_n` if useful for later normalization.
 
@@ -420,41 +562,66 @@ Suggested module: `QuotientUniformization.lean` (later).
 
 ## 4. Suggested module order and acceptance criteria
 
-1. **`PlanarSchwarzKoebe.lean`** (or split into `SchwarzTools.lean` and `KoebeGrowth.lean`):
-   disk automorphisms, Schwarz wrappers, square-root holomorphy, Rouché/zero-counting,
+1. **`LocalToGlobal.lean`** (new; extends `LocallyConstantCech.lean`):
+   `HasLocallyConstantSplitting` and additive twin, splitting-from-simply-connected
+   wrapper, the `GreenFunction` splitting interface
+   (`exists_global_uniformizer_of_splitting` and corollary), the global holomorphic-root
+   gluing theorem, and the generic filled-disk-union/exhaustion topology theorem for
+   Risk 1.  Start this early: it is the only global-topology module and decouples
+   `GreenFunction` and the exhaustion package from the proof of simple connectivity.
+2. **`PlanarSchwarzKoebe.lean`** (or split into `SchwarzTools.lean` and `KoebeGrowth.lean`):
+   disk automorphisms, Schwarz wrappers, square-root holomorphy (consuming the root-gluing
+   theorem from `LocalToGlobal` when using cocycle gluing), Rouché/zero-counting,
    Hurwitz, Koebe growth.  Build and verify independently; no manifold theory needed except
    optional transfer of Hurwitz to chart balls.
-2. **`NormalFamilies.lean`**: diagonal Montel subsequence theorem on a countable
+3. **`NormalFamilies.lean`**: diagonal Montel subsequence theorem on a countable
    chart-disk cover, locally uniform limit analytic and derivative convergence.  Verify
    against `CechMontel.isCompact_closure_restrict_bddHolo_of_compact` and `BddHolo`.
-3. **`NoncompactExhaustion.lean`**: countable cover, nested filled disk unions,
-   simply-connectedness lemma, exterior barriers, `GreenFamily.Nonempty` for the domains,
-   and a corrected usable barrier/decay lemma.
-4. **`NoncompactUniformization.lean`**: uniformizers on `Ω_n`, normalized radii, Schwarz
-   monotonicity, Hurwitz/Montel limits, disk/plane dichotomy, final
-   `noncompact_uniformization`.
-5. **`QuotientUniformization.lean`**: only after steps 1–4.
+4. **`NoncompactExhaustion.lean`**: countable cover, nested filled disk unions,
+   consumption of the `LocalToGlobal` splitting/simple-connectivity theorem, exterior
+   barriers, `GreenFamily.Nonempty` for the domains, and a corrected usable barrier/decay
+   lemma.
+5. **`NoncompactUniformization.lean`**: uniformizers on `Ω_n` via the splitting interface,
+   normalized radii, Schwarz monotonicity, Hurwitz/Montel limits, disk/plane dichotomy,
+   final `noncompact_uniformization`.
+6. **`QuotientUniformization.lean`**: only after steps 1–5.
 
 Acceptance tests:
 * no `sorry`, `admit`, new axioms, `opaque`, `unsafe`, `implemented_by`, or `native_decide`;
 * targeted module builds under the two-minute limit (`cd lean && timeout 115 lake build
   Reserve.RiemannSurface.<Module>`), no tree-wide build without permission;
-* `#print axioms` on `noncompact_uniformization` and the barrier/exhaustion lemmas reports
-  only `propext`, `Classical.choice`, `Quot.sound`;
+* `#print axioms` on `HasLocallyConstantSplitting`-splitting theorems,
+  `exists_global_uniformizer_of_splitting`, `noncompact_uniformization`, and the
+  barrier/exhaustion lemmas reports only `propext`, `Classical.choice`, `Quot.sound`;
 * keep `Uniformization.md`, `PLAN.md`, and this note aligned as packages land.
 
 ## 5. Risk register
 
-* **Highest risk:** `SimplyConnectedSpace Ω_n` for the filled disk-union exhaustion.  The
-  lemma is mathematical standard but not present in Mathlib; formalize it as early as
-  possible, before investing in the analytic packages, because a change in the exhaustion
-  design propagates to barriers.
+* **Highest risk:** `SimplyConnectedSpace Ω_n` for the filled disk-union exhaustion, and
+  the closely related splitting interface for `Ω_n`.  The lemma is mathematically standard
+  but not present in Mathlib; formalize it early in `LocalToGlobal.lean` (§2.0), before
+  investing in the analytic packages, because a change in the exhaustion design propagates
+  to barriers.  The interface `HasLocallyConstantSplitting Ω_n` is the weaker primary
+  target: it is exactly what `GreenFunction` needs, so the `GreenFunction` monodromy gluing
+  no longer has to wait for a path-homotopy proof of simple connectivity.  If
+  `SimplyConnectedSpace Ω_n` becomes available, it plugs into the wrapper
+  `hasLocallyConstantSplitting_of_simplyConnected`.
 * **Second risk:** `GreenFamily.Nonempty`/`GreenFamilyLowerPoleBound` and the barrier
   interface.  The Green family has been patched to its one-sided pole bound (the old
   two-sided bound made large-domain families empty), and the remaining work is the
   explicit construction in B.5 and the maximum-principle barrier comparison in B.6.
   The old `tendsto_greenFunction_zero_of_barrier` hypothesis `c * b ∈ GreenFamily` should
   not be used; replace it by the comparison lemma above.
+* **Local-to-global boundary:** all cocycle splitting, root gluing, and exhaustion
+  topology are owned by `LocalToGlobal.lean`; analytic modules (`GreenFunction`,
+  `GreenPotential`, `PlanarSchwarzKoebe`, `NormalFamilies`) must consume the interface
+  rather than re-proving monodromy.  Keep the import direction acyclic:
+  `LocallyConstantCech → GreenFunction → LocalToGlobal → NoncompactExhaustion →
+  NoncompactUniformization` (with `PlanarSchwarzKoebe` allowed to import `LocalToGlobal`
+  for the root-gluing theorem).  The `GreenFunction` gluing lemma is parameterized over a
+  raw splitting hypothesis so that `LocalToGlobal` can own the named interface and the
+  `exists_global_uniformizer_of_splitting` wrapper without a cycle; alternatively put the
+  named interface in `LocallyConstantCech` and re-export it from `LocalToGlobal`.
 * **Third risk:** Rouché/Hurwitz and the Koebe area estimate.  Both are new planar
   analysis; isolate them in Package A so they can be checked independently of the
   manifold/exhaustion work.
