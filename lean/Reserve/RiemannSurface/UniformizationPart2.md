@@ -3,10 +3,11 @@
 > **Status: Part 1 complete; Part 2 in progress, final `noncompact_uniformization` not yet
 > proved.**  Part 1 (compact simply connected surfaces are biholomorphic to `OnePoint ℂ`)
 > is complete; see `PLAN.md` and `Uniformization.md`.  For Part 2 the planar Schwarz,
-> Hurwitz, Gronwall-area and Koebe-growth toolkit has landed, while the local-to-global
-> splitting layer, diagonal normal-family extraction, and the non-compact exhaustion are
-> still missing.  The current route is recorded in §0.1; the detailed plan and asset
-> inventory remain below for Part 2 and Part 3 (quotient uniformization).
+> Hurwitz, Gronwall-area and Koebe-growth toolkit has landed.  The local-to-global splitting
+> layer now has its interface and the refinement/root-gluing lemmas L1/L2, while the
+> exhaustion splitting theorem L3, diagonal normal-family extraction, and the non-compact
+> exhaustion are still missing.  The current route is recorded in §0.1; the detailed plan
+> and asset inventory remain below for Part 2 and Part 3 (quotient uniformization).
 
 ## 0. Target statements
 
@@ -52,21 +53,29 @@ instead.  The deck-transformation packaging already exists
   countable chart-disk cover intended for diagonal Montel extraction.
 * `Reserve/RiemannSurface/LocallyConstantCech.lean`:
   `LocallyConstantCocycle.exists_splitting` (with the additive `to_additive` twin).
+* `Reserve/RiemannSurface/LocalToGlobal.lean`: the group-valued splitting interface
+  `HasLocallyConstantSplitting`, its elimination lemma
+  `exists_splitting_of_hasLocallyConstantSplitting`, the simply-connected constructor
+  `hasLocallyConstantSplitting_of_simplyConnected`, the refinement lemma L1
+  `exists_splitting_of_refines`, and the abstract root-gluing lemma L2
+  `exists_global_root_of_splitting` (continuous local roots, `rootsOfUnity`-valued
+  cocycle, and glued global root).  This is the first derisking pass on the
+  cohomological route; see §1.6.
 
 **Still missing (remaining gap).**
 
-1. `Reserve/RiemannSurface/LocalToGlobal.lean` — extract the named
-   `HasLocallyConstantSplitting` interface (and its additive twin), package
-   `hasLocallyConstantSplitting_of_simplyConnected`, refactor the `GreenFunction` gluing
-   interface to a splitting-based `exists_global_uniformizer_of_splitting` (currently
+1. `Reserve/RiemannSurface/LocalToGlobal.lean` — the interface, elimination lemma,
+   simply-connected constructor, L1 refinement, and abstract L2 root gluing have landed;
+   still missing are the additive twin, the `GreenFunction` interface upgrade to a
+   splitting-based `exists_global_uniformizer_of_splitting` (currently
    `GreenUniformizerAtlas.exists_globalPhi` and `GreenFunction.exists_global_uniformizer`
    still assume `[SimplyConnectedSpace Ω]` and call
-   `LocallyConstantCocycle.exists_splitting` internally), and package gluing of local
-   holomorphic square roots (from `Mathlib.Analysis.Complex.BranchLogRoot`) into a global
-   holomorphic `√g`.  The exhaustion topology is also to be proved here in cocycle-splitting
-   form: prove `HasLocallyConstantSplitting Ω_n` directly by cohomological/Čech arguments,
-   not by building new homology/homotopy infrastructure or a new path-homotopy proof of
-   `SimplyConnectedSpace Ω_n`; see §1.6.
+   `LocallyConstantCocycle.exists_splitting` internally), the packaging of L2 with local
+   holomorphic roots from `Mathlib.Analysis.Complex.BranchLogRoot` into a global
+   holomorphic `√g`, and the exhaustion theorem L3.  The exhaustion topology is to be
+   proved here in cocycle-splitting form: prove `HasLocallyConstantSplitting Ω_n` directly
+   by cohomological/Čech arguments, not by building new homology/homotopy infrastructure
+   or a new path-homotopy proof of `SimplyConnectedSpace Ω_n`; see §1.6.
 2. `Reserve/RiemannSurface/NormalFamilies.lean` — diagonal Čech–Montel subsequence
    extraction on `exists_countable_chartDisk_cover`, with locally uniform limit analyticity
    and derivative convergence.
@@ -251,7 +260,7 @@ in `PlanarSchwarzKoebe.lean`, `KoebeGrowth.lean`, and `GronwallArea.lean` (see �
 remaining new work in Package A is the diagonal normal-family extraction in
 `NormalFamilies.lean`.
 
-### 1.6 Local-to-global cohomological layer (`LocalToGlobal.lean`, planned, not yet in tree)
+### 1.6 Local-to-global cohomological layer (`LocalToGlobal.lean`: interface, L1, L2 landed; L3 planned)
 
 `LocallyConstantCech.lean` already provides the reusable splitting theorem
 `LocallyConstantCocycle.exists_splitting` (and its additive twin
@@ -277,7 +286,7 @@ def HasLocallyConstantSplitting (Ω : Type*) [TopologicalSpace Ω] : Prop :=
     ∀ (G : Type*) [Group G] (c : LocallyConstantCocycle U G),
       ∃ a : ∀ i, ↥(U i) → G, (∀ i, IsLocallyConstant (a i)) ∧
         ∀ i j x (hi : x ∈ U i) (hj : x ∈ U j),
-          c.c i j ⟨x, hi, hj⟩ = (a i ⟨x, hi⟩)⁻¹ * a j ⟨x, hj⟩
+          c.c i j x = (a i ⟨x, hi⟩)⁻¹ * a j ⟨x, hj⟩
 ```
 
 with a `to_additive` twin `HasLocallyConstantAddSplitting` (or an explicit additive copy)
@@ -291,6 +300,10 @@ hasLocallyConstantSplitting_of_simplyConnected :
 ```
 
 which is a direct wrapper around `LocallyConstantCocycle.exists_splitting`.
+The interface, `exists_splitting_of_hasLocallyConstantSplitting`,
+`hasLocallyConstantSplitting_of_simplyConnected`, L1 (`exists_splitting_of_refines`), and
+the abstract L2 root-gluing theorem (`exists_global_root_of_splitting`) have landed in
+`LocalToGlobal.lean`; the additive twin and L3 remain.
 
 **Local vs global separation.**
 
@@ -409,11 +422,11 @@ is mathematical guidance; the formalized statements should stay at the level of 
 constant Čech cocycles on covers and `HasLocallyConstantSplitting`, without introducing a
 new singular homology, fundamental-group calculus, or path-homotopy development.
 
-This module is not yet present in the tree.  It is independent of the new analytic
-packages A–D except for consuming chart-disk covers, the existing `GreenFunction`
-definitions for the uniformizer wrapper, and the local branch-log/root API.  It should be
-started early so that Risk 1 and the `GreenFunction` monodromy gluing have a single,
-testable interface.
+The module is present in the tree with the interface and L1/L2; L3 is not yet proved.  It
+is independent of the new analytic packages A–D except for consuming chart-disk covers,
+the existing `GreenFunction` definitions for the uniformizer wrapper, and the local
+branch-log/root API.  Continue with L3 early so that Risk 1 and the `GreenFunction`
+monodromy gluing have a single, testable interface.
 
 ## 2. Work packages
 
@@ -424,14 +437,17 @@ local-to-global interface layer consumed by Packages B–D.
 ### 2.0 Package L: local-to-global cohomology (`LocalToGlobal.lean`)
 
 Suggested module: `LocalToGlobal.lean`, extending `LocallyConstantCech.lean`; see §1.6 for
-the proposed interface and the local/global separation.  **Status: not yet implemented.**
-This package can start independently of the analytic packages and owns the only
-global-topology obligations of Part 2.
+the proposed interface and the local/global separation.  **Status: partially implemented —
+interface, elimination lemma, simply-connected constructor, L1, and abstract L2 landed;
+additive twin, `GreenFunction` interface upgrade, holomorphic-root packaging, and L3 are
+outstanding.** This package can start independently of the analytic packages and owns the
+only global-topology obligations of Part 2.
 
-1. **Splitting interface.**  Define `HasLocallyConstantSplitting` (and its additive twin),
+1. **Splitting interface.**  Group-valued `HasLocallyConstantSplitting`,
    `exists_splitting_of_hasLocallyConstantSplitting`, and
-   `hasLocallyConstantSplitting_of_simplyConnected` from
-   `LocallyConstantCocycle.exists_splitting` / `LocallyConstantAddCocycle.exists_splitting`.
+   `hasLocallyConstantSplitting_of_simplyConnected` are landed from
+   `LocallyConstantCocycle.exists_splitting`; the additive twin remains to be added from
+   `LocallyConstantAddCocycle.exists_splitting`.
 2. **`GreenFunction` interface upgrade.**  Generalize
    `GreenUniformizerAtlas.exists_globalPhi` and `GreenFunction.exists_global_uniformizer` to
    an `exists_global_uniformizer_of_splitting` taking `HasLocallyConstantSplitting Ω`; retain
@@ -440,7 +456,9 @@ global-topology obligations of Part 2.
 3. **Global holomorphic roots.**  From local holomorphic roots on chart disks, form the
    locally constant `ℤ/2ℤ` or `μ_n` cocycle and split it to obtain a global holomorphic
    `h` with `h ^ 2 = g` (or `h ^ n = g`).  This is the root-gluing theorem consumed by
-   Package A and both cases of Package D.
+   Package A and both cases of Package D.  The abstract cocycle/gluing part is landed as
+   `exists_global_root_of_splitting`; the remaining step is to package it with local
+   holomorphic roots from chart disks.
 4. **Filled-disk-union splitting (Risk 1, cohomological target).**  For a finite connected
    disk union `U_n`, prove `HasLocallyConstantSplitting Ω_n` directly for the filled
    exhaustion domain `Ω_n` defined in Package B, using the refinement lemma L1, the root
@@ -736,7 +754,9 @@ Acceptance tests:
 * **Highest risk:** `HasLocallyConstantSplitting Ω_n` for the filled disk-union
   exhaustion.  The primary target is the direct cohomological/Čech splitting statement
   (L1–L3 in §1.6), not `SimplyConnectedSpace Ω_n` via a new path-homotopy proof; do not
-  build new homology/homotopy infrastructure on the filled disk unions.  The substantive
+  build new homology/homotopy infrastructure on the filled disk unions.  L1 and the
+  abstract L2 root-gluing step have now been tested and landed in `LocalToGlobal.lean`
+  (with clean axioms); L3 is the remaining hard step.  The substantive
   point is the collar/end extension in L3: simply connectedness of `Y` gives vanishing of
   the global cohomology class, but the required extension of a class from a collar to the
   corresponding end neighborhood is not automatic and must be proved for the chosen
