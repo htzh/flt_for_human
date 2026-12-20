@@ -1,11 +1,12 @@
 # Part 2: non-compact uniformization — plan and existing assets
 
-> **Status: plan, no implementation yet.**  Part 1 (compact simply connected surfaces are
-> biholomorphic to `OnePoint ℂ`) is complete; see `PLAN.md` and `Uniformization.md`.
-> This note is the implementation brief for Part 2, the classification of non-compact
-> simply connected Riemann surfaces as the unit disk or the complex plane, and for Part 3
-> (quotient uniformization).  It records exactly which results already exist in the tree
-> and in Mathlib, which interfaces are missing, and a minimal implementation order.
+> **Status: Part 1 complete; Part 2 in progress, final `noncompact_uniformization` not yet
+> proved.**  Part 1 (compact simply connected surfaces are biholomorphic to `OnePoint ℂ`)
+> is complete; see `PLAN.md` and `Uniformization.md`.  For Part 2 the planar Schwarz,
+> Hurwitz, Gronwall-area and Koebe-growth toolkit has landed, while the local-to-global
+> splitting layer, diagonal normal-family extraction, and the non-compact exhaustion are
+> still missing.  The current route is recorded in §0.1; the detailed plan and asset
+> inventory remain below for Part 2 and Part 3 (quotient uniformization).
 
 ## 0. Target statements
 
@@ -30,6 +31,50 @@ compact connected Riemann surface `X`; when that total space is compact, Part 1 
 instead.  The deck-transformation packaging already exists
 (`RiemannSurface.Covering.UniversalCover`, `DeckTransformationGroup` in
 `lean/FLTForHuman/RiemannSurface/Covering.lean`).
+
+## 0.1 Current status and remaining gap
+
+**Landed in the tree.**
+
+* `Reserve/RiemannSurface/PlanarSchwarzKoebe.lean`:
+  `unitDiskAut`, `diskAut`, the Schwarz wrappers
+  `schwarz_deriv_le_radius_ratio` / `schwarz_eq_identity_of_eq_radius`, the bounded-injection
+  and strictly-smaller-radius lemmas (`exists_bounded_injOn_of_ne_univ`,
+  `exists_strictly_smaller_radius_of_not_surj_ball`), and the planar Hurwitz theorem
+  `hurwitz_injOn` via locally uniform derivative convergence and circle-integral
+  zero-counting.
+* `Reserve/RiemannSurface/KoebeGrowth.lean`: `differentiableOn_of_pow_eq`,
+  `GronwallB1Bound`, `norm_deriv_deriv_le_four_of_gronwall`, and
+  `koebe_growth_of_gronwall`.
+* `Reserve/RiemannSurface/GronwallArea.lean`: the unconditional
+  `gronwallB1Bound : GronwallB1Bound` and `koebe_growth`.
+* `Reserve/RiemannSurface/UniversalCover.lean`: `exists_countable_chartDisk_cover`, the
+  countable chart-disk cover intended for diagonal Montel extraction.
+* `Reserve/RiemannSurface/LocallyConstantCech.lean`:
+  `LocallyConstantCocycle.exists_splitting` (with the additive `to_additive` twin).
+
+**Still missing (remaining gap).**
+
+1. `Reserve/RiemannSurface/LocalToGlobal.lean` — extract the named
+   `HasLocallyConstantSplitting` interface (and its additive twin), package
+   `hasLocallyConstantSplitting_of_simplyConnected`, refactor the `GreenFunction` gluing
+   interface to a splitting-based `exists_global_uniformizer_of_splitting` (currently
+   `GreenUniformizerAtlas.exists_globalPhi` and `GreenFunction.exists_global_uniformizer`
+   still assume `[SimplyConnectedSpace Ω]` and call
+   `LocallyConstantCocycle.exists_splitting` internally), and package gluing of local
+   holomorphic square roots (from `Mathlib.Analysis.Complex.BranchLogRoot`) into a global
+   holomorphic `√g`.
+2. `Reserve/RiemannSurface/NormalFamilies.lean` — diagonal Čech–Montel subsequence
+   extraction on `exists_countable_chartDisk_cover`, with locally uniform limit analyticity
+   and derivative convergence.
+3. `Reserve/RiemannSurface/NoncompactExhaustion.lean` — countable cover and nested filled
+   disk domains `Ω_n`, the Risk 1 topology (`SimplyConnectedSpace Ω_n` or directly
+   `HasLocallyConstantSplitting Ω_n`), construction of the
+   `GreenFamilyLowerPoleBound` witness `u₀`, and barrier decay via the maximum-principle
+   comparison.
+4. `Reserve/RiemannSurface/NoncompactUniformization.lean` — uniformizers on `Ω_n`,
+   normalized radii and Schwarz monotonicity, Hurwitz/Montel limits, the disk/plane
+   dichotomy, and the final `noncompact_uniformization`.
 
 ## 1. Existing assets
 
@@ -153,8 +198,10 @@ In `lean/FLTForHuman/RiemannSurface/CechMontel.lean` and `BddHolo.lean`:
   `CechMontel.holo_eq_const_of_compactSpace`.
 
 There is **no** packaged normal-family/Montel theorem for a locally bounded family on a
-non-compact complex manifold, and no diagonal-subsequence extraction lemma.  The pieces are
-present, but §2.1 must assemble them.
+non-compact complex manifold, and no diagonal-subsequence extraction lemma yet.  The pieces
+are present, but they still need to be assembled in the planned
+`Reserve/RiemannSurface/NormalFamilies.lean` (§2.1), using the already available countable
+cover `exists_countable_chartDisk_cover` from `UniversalCover.lean`.
 
 ### 1.5 Mathlib complex-analysis assets (already available)
 
@@ -190,11 +237,13 @@ These change the plan substantially: do not re-prove them.
   `mk`, coercion, multiplication, and topology, but **no disk automorphisms**
   `z ↦ (z-a)/(1-conj a z)`; those are a small new library lemma.
 
-There is no Hurwitz theorem, no Koebe growth theorem, and no area theorem/Gronwall
-inequality in Mathlib (a search of `Mathlib/Analysis/Complex` finds none).  Those are new
-work items.
+Mathlib has no Hurwitz theorem, no Koebe growth theorem, and no area
+theorem/Gronwall inequality.  In this repository those planar results are now implemented
+in `PlanarSchwarzKoebe.lean`, `KoebeGrowth.lean`, and `GronwallArea.lean` (see §0.1); the
+remaining new work in Package A is the diagonal normal-family extraction in
+`NormalFamilies.lean`.
 
-### 1.6 Local-to-global cohomological layer (`LocalToGlobal.lean`, planned)
+### 1.6 Local-to-global cohomological layer (`LocalToGlobal.lean`, planned, not yet in tree)
 
 `LocallyConstantCech.lean` already provides the reusable splitting theorem
 `LocallyConstantCocycle.exists_splitting` (and its additive twin
@@ -295,10 +344,11 @@ which is a direct wrapper around `LocallyConstantCocycle.exists_splitting`.
    to prove directly than path-homotopy triviality, it becomes the primary Risk 1 target;
    `SimplyConnectedSpace Ω_n` can be pursued independently.
 
-This module is independent of the new analytic packages A–D except for consuming
-chart-disk covers, the existing `GreenFunction` definitions for the uniformizer wrapper,
-and the local branch-log/root API.  It should be started early so that Risk 1 and the
-`GreenFunction` monodromy gluing have a single, testable interface.
+This module is not yet present in the tree.  It is independent of the new analytic
+packages A–D except for consuming chart-disk covers, the existing `GreenFunction`
+definitions for the uniformizer wrapper, and the local branch-log/root API.  It should be
+started early so that Risk 1 and the `GreenFunction` monodromy gluing have a single,
+testable interface.
 
 ## 2. Work packages
 
@@ -309,9 +359,9 @@ local-to-global interface layer consumed by Packages B–D.
 ### 2.0 Package L: local-to-global cohomology (`LocalToGlobal.lean`)
 
 Suggested module: `LocalToGlobal.lean`, extending `LocallyConstantCech.lean`; see §1.6 for
-the proposed interface and the local/global separation.  This package can start
-independently of the analytic packages and owns the only global-topology obligations of
-Part 2.
+the proposed interface and the local/global separation.  **Status: not yet implemented.**
+This package can start independently of the analytic packages and owns the only
+global-topology obligations of Part 2.
 
 1. **Splitting interface.**  Define `HasLocallyConstantSplitting` (and its additive twin),
    `exists_splitting_of_hasLocallyConstantSplitting`, and
@@ -335,6 +385,13 @@ Part 2.
 
 Suggested modules: `PlanarSchwarzKoebe.lean` (or a small pair
 `SchwarzTools.lean` + `KoebeGrowth.lean`) and `NormalFamilies.lean`.
+
+**Status.** Items 1, 3, and 4 have landed in `PlanarSchwarzKoebe.lean`,
+`KoebeGrowth.lean`, and `GronwallArea.lean` (including the unconditional Koebe growth
+theorem via the repaired `GronwallArea.lean`).  Item 2's local holomorphic-root holomorphy
+is present (`differentiableOn_of_pow_eq`, `differentiableOn_of_sq_eq`); the global
+cocycle-level `√g` gluing remains in `LocalToGlobal.lean`.  Item 5, the diagonal
+normal-family extraction in `NormalFamilies.lean`, is still outstanding.
 
 1. **Disk automorphisms and Schwarz wrappers.**
    * Define, for `0 < R` and `a ∈ ball 0 R`, the standard automorphism
@@ -409,6 +466,11 @@ Suggested modules: `PlanarSchwarzKoebe.lean` (or a small pair
 Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `GreenPotential`,
 `GreenFunction`, `LocalToGlobal`).
 
+**Status: not yet implemented.**  The countable cover source
+(`exists_countable_chartDisk_cover`) is available, but the filled-disk exhaustion `Ω_n`,
+the Risk 1 topology, the `GreenFamilyLowerPoleBound` witness `u₀`, and the barrier-decay
+comparison all remain to be built.
+
 1. **Countable disk cover.**  Reuse `exists_countable_chartDisk_cover` on `Y` (it needs
    `[SecondCountableTopology Y]`; the universal cover gets this from
    `UniversalCoverConstruction.carrierSecondCountable`).
@@ -469,6 +531,10 @@ Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `Gre
 ### 2.3 Package C: exhaustion uniformizers and radii
 
 Suggested module: `NoncompactUniformization.lean`.
+
+**Status: not yet implemented.**  The normalized-radius and case-split argument below
+depends on the completion of `LocalToGlobal.lean`, `NormalFamilies.lean`, and
+`NoncompactExhaustion.lean`.
 
 1. For each `Ω_n`, apply `GreenFunction.exists_global_uniformizer_of_splitting` (with
    `Ω = Ω_n`, `p₀ ∈ Ω_0`, a fixed small chart radius `r₀` around `p₀`, and the splitting
@@ -622,9 +688,10 @@ Acceptance tests:
   raw splitting hypothesis so that `LocalToGlobal` can own the named interface and the
   `exists_global_uniformizer_of_splitting` wrapper without a cycle; alternatively put the
   named interface in `LocallyConstantCech` and re-export it from `LocalToGlobal`.
-* **Third risk:** Rouché/Hurwitz and the Koebe area estimate.  Both are new planar
-  analysis; isolate them in Package A so they can be checked independently of the
-  manifold/exhaustion work.
+* **Third risk (now landed):** Rouché/Hurwitz and the Koebe area estimate were isolated
+  in Package A and are now present in `PlanarSchwarzKoebe.lean`, `KoebeGrowth.lean`, and
+  `GronwallArea.lean`.  The remaining planar infrastructure risk is the diagonal
+  normal-family extraction in `NormalFamilies.lean`.
 * **Circularity trap:** do not use the Riemann Mapping Theorem or Green uniformization for
   an arbitrary planar domain `f(Y)` in the Case 1 surjectivity proof unless that domain's
   Green-family nonemptiness/regularity is separately proved.  The square-root/extremality

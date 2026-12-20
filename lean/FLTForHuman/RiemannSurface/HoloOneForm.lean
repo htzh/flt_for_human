@@ -44,7 +44,7 @@ noncomputable def chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) : Se
 /-- Holomorphic 1-forms on the fixed chart-disk cover, as coefficient families satisfying
 holomorphicity on each inner chart target and the cotangent transition law. -/
 noncomputable def holoOneFormSubmodule (𝒟 : ChartDiskCover X) :
-    Submodule ℂ (∀ i : Fin 𝒟.n, ℂ → ℂ) where
+    Submodule ℂ (∀ _ : Fin 𝒟.n, ℂ → ℂ) where
   carrier := { h |
     (∀ (i : Fin 𝒟.n) (z : ℂ), z ∈ chartTarget 𝒟 i → AnalyticAt ℂ (h i) z) ∧
     (∀ (i j : Fin 𝒟.n) (z : ℂ), z ∈ chartOverlap 𝒟 i j →
@@ -91,7 +91,7 @@ variable {𝒟 : ChartDiskCover X}
 def coeff (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) : ℂ → ℂ := η.1 i
 
 lemma coeff_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (z : ℂ) :
-    coeff η i z = (η : ∀ i : Fin 𝒟.n, ℂ → ℂ) i z := rfl
+    coeff η i z = (η : ∀ _ : Fin 𝒟.n, ℂ → ℂ) i z := rfl
 
 lemma coeff_analytic (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartTarget 𝒟 i) : AnalyticAt ℂ (coeff η i) z :=
@@ -412,7 +412,6 @@ lemma meromorphicAt_evalAtPoint_chart (P : X) (f : MeroField X) :
       rd m.toFun P := by
     rw [← hmk]
     filter_upwards [hnear] with z hz
-    change evalAtPoint ((φ P).symm z) (mk X m) = rd m.toFun P z
     rw [hz]
   exact (MeromorphicAt.meromorphicAt_congr hnear').mpr (m.meromorphic P)
 
@@ -426,7 +425,6 @@ lemma meromorphicOrderAt_evalAtPoint_chart (P : X) (f : MeroField X) :
       rd m.toFun P := by
     rw [← hmk]
     filter_upwards [hnear] with z hz
-    change evalAtPoint ((φ P).symm z) (mk X m) = rd m.toFun P z
     rw [hz]
   rw [meromorphicOrderAt_congr hnear']
   rw [← hmk]
@@ -600,9 +598,9 @@ lemma algDifferentialCoeff_transition_eventually (𝒟 : ChartDiskCover X)
     simpa [e, Q, ctr, φ, extChartAt] using h
   let Poles : Set X := {P : X | orderAt P t < 0}
   have hfin : Poles.Finite := MeroField.finite_poles t
-  have hfin' : (Poles \ {Q}).Finite := hfin.subset Set.diff_subset
+  have hfin' : (Poles \ {Q}).Finite := hfin.subset Set.sdiff_subset
   have hnoterase : ∀ᶠ w in 𝓝 z, e.symm w ∉ Poles \ {Q} :=
-    hQcont.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp [Set.mem_diff]))
+    hQcont.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp))
   filter_upwards [(eventually_mem_chartOverlap hz).filter_mono nhdsWithin_le_nhds,
     hnoterase.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with w hwov hnoter hne
   have hw : w ∈ chartOverlap 𝒟 i j := hwov
@@ -956,8 +954,8 @@ private lemma evalAtPoint_chart_eventuallyEq_place_chartRead (P : X) (f : MeroFi
       _ = (φ P) P := by rw [hQ]
       _ = ctr P := rfl
   have hno_other : ∀ᶠ z in 𝓝 (ctr P), Q z ∉ Poles \ {P} := by
-    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.diff_subset
-    exact hcontQ.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp [Set.mem_diff]))
+    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.sdiff_subset
+    exact hcontQ.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp))
   have hQ_not_pole : ∀ᶠ z in 𝓝[≠] (ctr P), (0 : WithTop ℤ) ≤ orderAt (Q z) f := by
     filter_upwards [hno_other.filter_mono nhdsWithin_le_nhds, hQ_ne] with z hnz hne
     have hnotmem : Q z ∉ Poles := by
@@ -1135,8 +1133,8 @@ private lemma meromorphicOrderAt_deriv_evalAtPoint_chart_eq_ordDifferential
   have hfin : Poles.Finite := MeroField.finite_poles t
   have hno_other : ∀ᶠ z in 𝓝 (ctr P),
       (φ P).symm z ∉ Poles \ {P} := by
-    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.diff_subset
-    exact hQcont.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp [Set.mem_diff]))
+    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.sdiff_subset
+    exact hQcont.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp))
   have hQ_not_pole : ∀ᶠ z in 𝓝[≠] (ctr P),
       (0 : WithTop ℤ) ≤ orderAt ((φ P).symm z) t := by
     filter_upwards [hno_other.filter_mono nhdsWithin_le_nhds, hQ_ne_P] with z hnz hne
@@ -1413,7 +1411,7 @@ lemma meromorphicOrderAt_algDifferentialCoeff_eq_ordDifferential (𝒟 : ChartDi
             WithTop ℤ)) := by
     rw [h_ord_int]
     push_cast
-    ring
+    ring_nf
   calc meromorphicOrderAt (algDifferentialCoeff 𝒟 c₀ t i) z0
       = meromorphicOrderAt (algChartCoeff 𝒟 c₀ i) z0 +
           meromorphicOrderAt (deriv (algChartCoeff 𝒟 t i)) z0 := by
@@ -1461,14 +1459,10 @@ private lemma ratioCoeff_eq_on_overlap_of_regular (𝒟 : ChartDiskCover X)
       algDifferentialCoeff 𝒟 c₀ t j (chartTransition 𝒟 i j z) * d := by
     simp only [algDifferentialCoeff, hc, ht, d]
     ring
-  have hj_eq : algDifferentialCoeff 𝒟 c₀ t j (chartTransition 𝒟 i j z) = 0 →
-      algDifferentialCoeff 𝒟 c₀ t i z = 0 := by
-    intro h0
-    rw [hg, h0, zero_mul]
   simp only [ratioCoeff]
   rw [hh, hg]
   by_cases h0 : algDifferentialCoeff 𝒟 c₀ t j (chartTransition 𝒟 i j z) = 0
-  · simp [h0, hj_eq h0]
+  · simp [h0]
   · have hprod : algDifferentialCoeff 𝒟 c₀ t j (chartTransition 𝒟 i j z) * d ≠ 0 :=
       mul_ne_zero h0 hd
     field_simp [h0, hprod]
@@ -1517,8 +1511,8 @@ private lemma ratioTotal_eventuallyEq_chart (𝒟 : ChartDiskCover X) (c₀ t : 
   let Poles : Set X := {R : X | orderAt R t < 0}
   have hfin : Poles.Finite := MeroField.finite_poles t
   have hno_other : ∀ᶠ z in 𝓝 (ctr P), Q z ∉ Poles \ {P} := by
-    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.diff_subset
-    exact hcontQ.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp [Set.mem_diff]))
+    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.sdiff_subset
+    exact hcontQ.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp))
   have hQ_not_pole : ∀ᶠ z in 𝓝[≠] (ctr P), (0 : WithTop ℤ) ≤ orderAt (Q z) t := by
     filter_upwards [hno_other.filter_mono nhdsWithin_le_nhds, hQ_ne] with z hnz hne
     have hnot : Q z ∉ Poles := by

@@ -23,7 +23,7 @@ import FLTForHuman.RiemannSurface.MeroFieldBridge
 import FLTForHuman.RiemannSurface.CechMontel
 import Reserve.RiemannSurface.LocallyConstantCech
 import Reserve.RiemannSurface.DegreeOneHolo
-import Reserve.RiemannSurface.RiemannSphere
+import FLTForHuman.RiemannSurface.RiemannSphere
 import FLTForHuman.RiemannSurface.Weierstrass
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Topology.LocallyConstant.Basic
