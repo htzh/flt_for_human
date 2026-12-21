@@ -1,18 +1,35 @@
 # Hodge theory on compact Riemann surfaces
 
 This note records the revised plan for Hodge theory after the analytic Serre/genus equality
-and after Part 1 of uniformization.  It supersedes the earlier harmonic-form blueprint: the
-intended route uses the Petersson pairing on the compact Dirichlet fundamental polygon supplied
-by uniformization, together with its positivity and Riemann's bilinear identities, and obtains
-the Hodge decomposition of the period / de Rham space without defining harmonic `1`-forms,
-without a global Hodge star, and without a global Weyl lemma or elliptic regularity.
+and after Part 1 of uniformization.  It supersedes the earlier harmonic-form blueprint.  The
+current strategy avoids the fundamental-domain (FD) Petersson pairing for now:
+Uniformization Part 2 turned out to be difficult with the current infrastructure and is
+deferred, so the positivity pairing is built directly from the existing cell dissection on the
+algebraic place surface and unfolded to the period frame using `RadialLoop` and
+`ReciprocityRaw`.  Combined with the analytic Serre-duality dimension count and the
+`2g_alg`-loop Riemann frame, this gives the full holomorphic Hodge decomposition and
+period-map bijection for every compact connected Riemann surface of arbitrary genus without
+uniformization Part 2.
+
+The FD-based Petersson pairing on a compact Dirichlet polygon `F ⊂ 𝔻` (or the torus
+parallelogram) is retained as an eventual alternative if general analytic uniformization is
+finished one day; it is not on the critical path.
+
+For modular curves `X = X_H(N)`, the weight-2 specialization identifies holomorphic `1`-forms
+with weight-2 cusp forms `S₂(Γ_H)` via the map `f(τ) ↦ (2πi)⁻¹ f(τ) dτ`; the general
+`1`-form Hodge theorem then specializes directly to weight `2`, sealing the period-lattice and
+Abel–Jacobi bridge.  For higher weights `k ≥ 3`, the cell-dissection pairing is not needed to
+recover the Petersson pairing: `PeterssonCoset.pair` is already proved for arbitrary weight `k`
+on `ℍ`.  The higher-genus algebraic/geometric statements (pluricanonical bundles
+`Ω^{⊗m}`, projective embeddings, basepoint-freeness via `deg D ≥ 2g`, and Sturm vanishing)
+are packaged through `HoloLineBundle` in `PlaceLineBundles.lean`.
 
 The purpose of this revision is twofold:
 
 * record exactly which Petersson, fundamental-domain, boundary-integral, Riemann-bilinear, and
   cell-dissection assets are already in the tracked tree, and how far each one can be reused;
-* correct and sharpen the proposed blueprint where its displayed identities or its estimate of
-  the remaining work are not accurate.
+* distinguish the current cell-dissection route from the deferred uniformization/FD route, and
+  correct the earlier identities where needed.
 
 ## 0. Status and prerequisites
 
@@ -26,9 +43,9 @@ The analytic Serre-duality assembly in `SerreDuality.md` is complete and lives i
 The uniformization programme is complete through Part 1: `UniversalCover.lean` constructs the
 universal cover, `RiemannSphere.lean` supplies the complex atlas on `OnePoint ℂ`, and
 `Uniformization.exists_homeomorph_onePoint` proves the compact genus-zero classification
-`X ≃ₜ OnePoint ℂ`.  The remaining uniformization work is Part 2 (non-compact exhaustion and the
-disk/plane dichotomy) and the quotient/deck-group packaging; `PLAN.md` §3–§4 is the current
-status index.
+`X ≃ₜ OnePoint ℂ`.  Part 2 (non-compact exhaustion and the disk/plane dichotomy) and the
+quotient/deck-group packaging are **deferred**; `PLAN.md` §3–§4 is the current status index.
+`UniformizationPart2.md` retains the detailed deferred plan and asset inventory.
 
 Consequently the compact Dirichlet fundamental polygon
 
@@ -36,19 +53,22 @@ Consequently the compact Dirichlet fundamental polygon
 F ⊂ 𝔻,   X ≅ Γ \ 𝔻  (g ≥ 2),      or      X ≅ ℂ / Λ  (g = 1)
 ```
 
-needed by the geometric Petersson layer is not available yet.  It is a prerequisite of the
-uniformization-polygon route, but not of the holomorphic period-map bijection: the algebraic
-place-surface model `Place ℂ (MeroField X)` of `X` is available now through
+needed by the geometric Petersson layer is not available now and is not awaited.  The
+algebraic place-surface model `Place ℂ (MeroField X)` of `X` is available through
 `RiemannSurface.MeroFieldBridge.toPlaceHomeomorph`, and its cell dissection and reciprocity
-machinery (§2.3) already gives an unblocked cell-sum route to a positive-definite Hermitian
+machinery (§2.3) gives the primary unblocked cell-sum route to a positive-definite Hermitian
 form and the period-map bijection (§1.5 and §4.1).
 
-## 1. The proposed route, with the identities corrected
+## 1. The period-frame strategy, with the identities corrected
 
-Let `X` be compact connected Riemann surface of genus `g`.  After uniformization, take the
-compact Dirichlet polygon `F` for `g ≥ 2` (and the fundamental parallelogram for
-`X = ℂ / Λ` when `g = 1`).  For holomorphic `1`-forms `ω₁`, `ω₂` on `X`, write them in the
-covering coordinate as `ω_j = f_j dz` and define
+The identities below are the common algebraic core of both routes.  In the current
+cell-dissection route, the role of the compact Dirichlet polygon `F` is played by the cell
+decomposition `𝒞` and its radial boundary loops; the area integral is rewritten along those
+loops by `Complex.integral_radial_loop_eq_two_mul_I_mul_setIntegral`, and the side-pairing
+unfolding is supplied by `ReciprocityRaw`.  In the deferred uniformization route, `F` is the
+compact Dirichlet polygon (or torus parallelogram) supplied by uniformization.
+
+For later reference, if `F` is available and `ω_j = f_j dz` on the cover, define
 
 ```text
 ⟨ω₁, ω₂⟩_F := (i / 2) ∫_F ω₁ ∧ \overline{ω₂}
@@ -189,13 +209,12 @@ closed form with zero periods on every loop is exact.  Those layers are absent f
 global Weyl/elliptic regularity, and the Poisson-equation existence step; it does **not** remove
 the global smooth-forms/de Rham infrastructure if the final de Rham statement is required.
 
-### 1.5 Optional shortcut: a cell-dissection positivity pairing available now
+### 1.5 Current route: cell-dissection positivity pairing
 
-There is a second construction of the positivity pairing that does **not** wait for
-uniformization Part 2.  On `Place ℂ (MeroField X)`, let `𝒞` be a `CellDissection`; it supplies
-compact radial cells `C.R.K` with charts `C.ζ`, a finite cover, and side pairings.  For
-holomorphic `1`-forms `ω₁`, `ω₂` (with chart coefficients `f₁`, `f₂` in each cell), define the
-cell-sum pairing
+The current positivity construction does **not** wait for uniformization Part 2.  On
+`Place ℂ (MeroField X)`, let `𝒞` be a `CellDissection`; it supplies compact radial cells
+`C.R.K` with charts `C.ζ`, a finite cover, and side pairings.  For holomorphic `1`-forms
+`ω₁`, `ω₂` (with chart coefficients `f₁`, `f₂` in each cell), define the cell-sum pairing
 
 ```text
 ⟨ω₁, ω₂⟩_𝒞 := ∑_{C} ∫_{C.R.K} f₁ \overline{f₂} dx dy.
@@ -206,8 +225,10 @@ using the already-landed polar Green/radial-loop identity
 `Complex.integral_radial_loop_eq_two_mul_I_mul_setIntegral` (`CellDissection/RadialLoop.lean`).
 Since the cells cover `X` and overlaps are contained in the common edges (measure zero), this
 finite sum is positive-definite: it vanishes only if the coefficient vanishes on every cell
-interior, and the identity theorem then forces the form to vanish.  This is the cell-model
-analogue of the modular `pair_self_eq_lintegral` / `eq_zero_of_pair_self_eq_zero` proof.
+interior, and the identity theorem then forces the form to vanish.  This is the general
+`1`-form analogue of the modular `pair_self_eq_lintegral` / `eq_zero_of_pair_self_eq_zero`
+proof, and it works directly on global holomorphic `1`-forms
+(`H⁰(X, Ω¹_X)` / `regularDifferentials ℂ F`).
 
 Unfolding the shared edges with `exists_polygonWord` and `exists_tree_cotree` (and the edge
 calculus already used in `ReciprocityRaw.lean`) relates `⟨·,·⟩_𝒞` to the period pairing of the
@@ -221,21 +242,61 @@ J_frame(per ω₁, \overline{per ω₂})           = c ⟨ω₁, ω₂⟩_𝒞  
 The injectivity argument of §1.2 then works against the frame periods, whose target dimension is
 already `2g_alg = 2 * dim H^{1,0}` by `frame.hg`; the `g_top = g_alg` step is not needed for
 this holomorphic period-map bijection.  The concrete deliverable is a positive-definite
-Hermitian form on `HoloOneForm 𝒟` for the chosen `ChartDiskCover 𝒟` (a planned
-`SurfaceHermitianForm (HoloOneForm 𝒟)` interface; no declaration of that name exists in the
+Hermitian form on global holomorphic `1`-forms (`H⁰(X, Ω¹_X)` / `regularDifferentials ℂ F`),
+with the fixed-cover `HoloOneForm 𝒟` version exposed through a planned
+`SurfaceHermitianForm (HoloOneForm 𝒟)` interface (no declaration of that name exists in the
 tree yet), together with the holomorphic period-map bijection.  Transporting the cell chart
 coefficients to the fixed `ChartDiskCover` cocycle model is part of that interface work; the
 cell dissection and the chart cover are different data.
 
-When uniformization Part 2 and the quotient packaging later supply `F ⊂ 𝔻`, the two pairings
-agree automatically: both equal the same frame-period form on the `2g_alg` loops (or one can
-compare them by subdividing the polygon along the existing cell decomposition).  Thus the
-cell-dissection route is a genuine shortcut, not a competing definition.  Its remaining work is
-the cell-coefficient transport to `HoloOneForm 𝒟`, the measure-zero overlap/positivity argument,
+When uniformization Part 2 and the quotient packaging eventually supply `F ⊂ 𝔻`, the two
+pairings agree automatically: both equal the same frame-period form on the `2g_alg` loops (or
+one can compare them by subdividing the polygon along the existing cell decomposition).  The
+uniformization/FD route is therefore retained as an eventual compatibility and geometric
+interpretation, not as a prerequisite.  The remaining work on the current cell route is the
+cell-coefficient transport to `HoloOneForm 𝒟`, the measure-zero overlap/positivity argument,
 and the frame-period unfolding; no new uniformization, PDE, or harmonic-form analysis is
 involved.
 
-## 2. Existing assets relevant to the new plan
+### 1.6 Specialization to modular curves (weight 2)
+
+For `X = X_H(N)`, the holomorphic `1`-forms on `X_H(N)` are identified with the weight-2
+cusp forms `S₂(Γ_H)` via the classical dictionary
+
+```text
+f(τ) ↦ (2πi)⁻¹ f(τ) dτ.
+```
+
+The general compact-Riemann-surface Hodge decomposition of §1.5 specializes directly along this
+identification to weight `2` on `X_H(N)`.  In particular the period-lattice and Abel–Jacobi
+bridge for `X_H(N)` is obtained by transporting the general `1`-form statement, without
+building a separate modular fundamental-domain pairing.  The modular `PeterssonCoset` and
+`RiemannBilinear` assets remain useful as concrete models and sanity checks, but they are not
+the source of the general positivity theorem.
+
+### 1.7 Higher weights and higher-genus geometry
+
+For weights `k ≥ 3`, the cell-dissection pairing is not used to recover the Petersson
+pairing: `CuspForm.PeterssonCoset.pair` is already available for arbitrary weight `k` on
+`ℍ`, with its Hermitian laws, positivity (`pair_self_eq_lintegral`,
+`eq_zero_of_pair_self_eq_zero`), and slash/equivariance properties.
+
+The higher-genus algebraic/geometric statements are already packaged through `HoloLineBundle`
+in `lean/FLTForHuman/RiemannSurface/PlaceLineBundles.lean`:
+
+* `ofDivisor`, `ofDivisorH0Equiv`, and `finrank_H0_ofDivisor` identify `H⁰(Place ℂ F, O(D))`
+  with the Riemann–Roch space `L(D)`;
+* `riemannRoch_ofDivisor` and `isBasepointFree_ofDivisor_of_deg_ge` give Riemann–Roch and
+  basepoint-freeness of `O(D)` from `deg D ≥ 2g`;
+* `HoloLineBundle.pow`, `zpow`, `dual`, and `tensor` supply the pluricanonical line bundles
+  `Ω^{⊗m}` and their section spaces;
+* `sturm_vanishing` and `sturm_vanishing_of_nonneg` give Sturm vanishing on a compact Riemann
+  surface `X`.
+
+These inputs cover the higher-genus geometric layer without requiring the cell-dissection
+pairing or uniformization Part 2.
+
+## 2. Existing assets relevant to the current plan
 
 The declarations below are in tracked files.  The point of the inventory is to distinguish
 assets that can be imported or adapted directly from assets that are only proof templates
@@ -257,12 +318,15 @@ because they are specialized to the modular fundamental domain or to the algebra
 * `lean/Reserve/RiemannSurface/Uniformization.lean` —
   `exists_homeomorph_onePoint`; `RiemannSphere.lean` supplies the atlas on `OnePoint ℂ`.
   This closes only Part 1 (genus zero).  The compact Dirichlet polygon for `g ≥ 2` and the
-  torus quotient `ℂ / Λ` for `g = 1` remain Part 2/quotient work (`PLAN.md` §3–§4).
+  torus quotient `ℂ / Λ` for `g = 1` belong to the deferred Part 2/quotient work
+  (`PLAN.md` §3–§4 and `UniformizationPart2.md`); they are no longer prerequisites for the
+  holomorphic Hodge theorem.
 
 ### 2.2 Modular Petersson and fundamental-domain assets
 
-These are the existing “FundamentalDomain / Petersson” proofs that the new plan proposes to
-generalize.  They are genuine reusable *proof patterns*, but they are modular-curve specific.
+These are the existing “FundamentalDomain / Petersson” proofs.  They are reusable *proof
+patterns* for the deferred fundamental-domain route and for the weight-2/weight-`k` modular
+theory, but they are modular-curve specific.
 
 * `lean/FLTForHuman/ModularForms/Analytic/PeterssonCoset.lean` — the closest thing to a
   generic Petersson pairing already in the tree:
@@ -311,12 +375,13 @@ generalize.  They are genuine reusable *proof patterns*, but they are modular-cu
   (`petersson_mem_periodLatticeOf_iff_re_periodOf_int`) with its `GammaH` variant.  These prove
   the modular holomorphic Riemann bilinear relation and its period-lattice consequences.
 
-**Reuse verdict.**  The modular files supply the exact proof architecture the new plan wants:
-nonnegative self-pairing, tiling over a fundamental domain, positivity, equivariance, and the
-boundary-period unfolding.  They do not instantiate a compact Dirichlet polygon `F ⊂ 𝔻`, a
+**Reuse verdict.**  The modular files supply the proof architecture of a fundamental-domain
+pairing: nonnegative self-pairing, tiling over a fundamental domain, positivity, equivariance,
+and boundary-period unfolding.  They do not instantiate a compact Dirichlet polygon `F ⊂ 𝔻`, a
 general Fuchsian group, disk Möbius transformations, or a general polygon Stokes theorem.
-Those are new layers; the modular proofs should be ported/generalized, not cited as already
-available for `F`.
+Those layers belong to the deferred Uniformization/FD track; the current cell-dissection route
+instead reuses the algebraic engine in §2.3 for positivity and boundary unfolding.  The modular
+`pair` is used directly for higher weights (`k ≥ 3`) and for weight-2 sanity checks.
 
 ### 2.3 Algebraic Riemann bilinear / reciprocity / cell-dissection assets
 
@@ -324,7 +389,7 @@ A major existing asset not reflected in the first version of this note is that t
 place-surface development already contains a complete Riemann bilinear/reciprocity engine.
 
 * `lean/FLTForHuman/AlgebraicCurve/Defs/CellDissection.lean` — the `Cell`/`CellDissection`
-  interface used by the shortcut of §1.5: `Cell.R.K`, `Cell.ζ`, `Cell.bdry`, `Cell.arc`,
+  interface used by the current route of §1.5: `Cell.R.K`, `Cell.ζ`, `Cell.bdry`, `Cell.arc`,
   `CellDissection.side`, `side_bij`, `arc_ends`, `arc_rev`, `cover`, `inter`, `conn`,
   `Cell.bdryIntegrand`, `CellDissection.edgeInt`.
 * `lean/FLTForHuman/AlgebraicCurve/CellDissection/RadialLoop.lean` —
@@ -360,19 +425,26 @@ place-surface development already contains a complete Riemann bilinear/reciproci
   `finsum_ramificationIndexAlong_sub_one_eq`; `Differential/Hurwitz.lean` —
   `two_mul_genus_sub_two_eq_of_degree_canonical`.  These are the available algebraic
   Riemann–Hurwitz formulas.
+* `lean/FLTForHuman/RiemannSurface/PlaceLineBundles.lean` —
+  `ofDivisor`, `ofDivisorH0Equiv`, `finrank_H0_ofDivisor`, `riemannRoch_ofDivisor`,
+  `isBasepointFree_ofDivisor_of_deg_ge`, `sturm_vanishing`, `sturm_vanishing_of_nonneg`;
+  together with the `HoloLineBundle` operations (`pow`, `zpow`, `dual`, `tensor`) in
+  `LineBundleGeometry.lean`, these package the higher-genus algebraic/geometric statements
+  (pluricanonical bundles, projective embeddings, basepoint-freeness via `deg D ≥ 2g`, and
+  Sturm vanishing).
 
 **Reuse verdict.**  These assets already prove the holomorphic Riemann bilinear relation and
 produce the `2g`-loop period frame on the algebraic place model, via the cell dissection and
-its tree/cotree cycles.  The new Hodge plan should preferably transport/reuse this engine
-(via `toPlaceHomeomorph`) and add only the *antiholomorphic/Petersson* identity, rather than
-reproving the bilinear identities from scratch by generalizing
+its tree/cotree cycles.  The current Hodge plan transports/reuses this engine (via
+`toPlaceHomeomorph`) and adds the *antiholomorphic/Petersson* identity for the cell-sum
+pairing, rather than reproving the bilinear identities from scratch by generalizing
 `Complex.integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt`.  What these assets do
-not supply is the conjugate-positivity identity `J(per ω, \overline{per ω}) ∼ ⟨ω, ω⟩_F`, the
-Petersson pairing itself, or a Hodge decomposition of smooth de Rham cohomology.
+not supply is the conjugate-positivity identity `J(per ω, \overline{per ω}) ∼ ⟨ω, ω⟩_𝒞`, the
+cell-sum pairing itself, or a Hodge decomposition of smooth de Rham cohomology.
 
-## 3. Assessment of the proposed suggestions
+## 3. Assessment of the route choices
 
-### 3.1 Positivity and fundamental-domain invariance: sound, but new for `F`
+### 3.1 Positivity and fundamental-domain invariance: deferred with `F`
 
 Mathematically, the compact Dirichlet polygon `F` is better behaved than the modular domain:
 no cusps, no growth estimates, and `Γ`-invariance follows from the invariance of the pulled-back
@@ -383,32 +455,34 @@ The existing modular proofs (`pair_self_eq_lintegral`, `eq_zero_of_pair_self_eq_
 
 However, the current declarations are for `SL₂(ℤ)` cosets on `ℍ` and the fixed domain `𝒟`;
 there is no generic Fuchsian-group tiling, no disk-model invariance, and no theorem asserting
-independence of the fundamental domain.  The general polygon layer is real though modest work
-once the quotient uniformization supplies `F` and the deck action.
+independence of the fundamental domain.  Since uniformization Part 2 is deferred, this
+polygon layer is not on the critical path now.  It remains a modest eventual work package once
+the quotient uniformization supplies `F` and the deck action.
 
 ### 3.2 Applying `FundamentalDomainStokes`: not a direct reuse
 
 The existing `FundamentalDomainStokes` theorem is tied to the modular domain and to exponential
 decay in `Im z`.  It cannot be applied to a compact polygon `F ⊂ 𝔻`.  A generalized compact
 polygon Green/Stokes theorem is new work (piecewise-smooth boundary, orientation, side
-pairing).  The preferred alternative is to reuse the already-landed algebraic reciprocity /
-cell-dissection engine in §2.3 for the bilinear identities and keep the new analytic work
-focused on the Petersson positivity identity.  If the polygon Stokes theorem is built anyway,
-it should be stated once for a general compact Dirichlet polygon, not as another instance of the
-modular theorem.
+pairing).  The current plan avoids this by reusing the already-landed algebraic reciprocity /
+cell-dissection engine in §2.3 for the bilinear identities and keeping the new analytic work
+focused on the cell-sum positivity identity.  If the polygon Stokes theorem is built later as
+part of the deferred uniformization track, it should be stated once for a general compact
+Dirichlet polygon, not as another instance of the modular theorem.
 
 ### 3.3 Period-map injectivity: correct after the conjugation fix
 
-The strategy “Petersson positivity forces injectivity of Hodge” is correct, but the displayed
+The strategy “positivity forces injectivity of Hodge” is correct, but the displayed
 calculation in the proposal is not.  For holomorphic `1`-forms `ω₁`, `ω₂`:
 
 ```text
 J(per ω₁, per ω₂) = 0,
-J(per ω₁, \overline{per ω₂}) = c ⟨ω₁, ω₂⟩_F  (c ≠ 0).
+J(per ω₁, \overline{per ω₂}) = c ⟨ω₁, ω₂⟩  (c ≠ 0),
 ```
 
-The injectivity proof should apply the second identity to the pair
-`(ω₁, ω₁)` after conjugating the assumed vanishing
+where `⟨·,·⟩` is either the cell-sum pairing `⟨·,·⟩_𝒞` (current route) or the deferred
+fundamental-domain pairing `⟨·,·⟩_F`.  The injectivity proof should apply the second identity
+to the pair `(ω₁, ω₁)` after conjugating the assumed vanishing
 `per(ω₁) + \overline{per(ω₂)} = 0`, as written in §1.2.  In particular one must not use
 `J(per ω₁, per ω₁)` as the positive term.
 
@@ -444,23 +518,24 @@ route is still substantially cheaper than the old harmonic-form blueprint.
 
 ## 4. Revised roadmap
 
-The holomorphic period-space bijection and the geometric uniformization-polygon layer are now
-separable.  The cell-dissection track below does **not** wait for uniformization Part 2, the
-non-compact exhaustion, Koebe growth, or quotient uniformization; that work only supplies the
-later polygon interpretation and compatibility statement.
+The current critical path is the holomorphic Hodge theorem via cell dissection on
+`Place ℂ (MeroField X)`.  The uniformization-polygon track is deferred and retained as the
+eventual geometric interpretation and compatibility check.
 
-### 4.1 Unblocked cell-dissection track (holomorphic Hodge now)
+### 4.1 Current track: cell-dissection Hodge and modular specializations
 
-1. **Cell-sum Hermitian form.**  On `Place ℂ (MeroField X)`, use the existing `CellDissection`
-   `𝒞` to define `⟨ω₁, ω₂⟩_𝒞 = ∑_C ∫_{C.R.K} f₁ \overline{f₂} dx dy` (or, equivalently,
-   its boundary-loop form via `Complex.integral_radial_loop_eq_two_mul_I_mul_setIntegral`).
-   Prove the Hermitian-form laws, additivity, and positive-definiteness from the finite cell
-   cover, measure-zero edge overlaps, and the identity theorem on cell interiors.  The target
-   interface is a positive-definite Hermitian form on `HoloOneForm 𝒟` for the fixed
-   `ChartDiskCover 𝒟` (planned `SurfaceHermitianForm (HoloOneForm 𝒟)`; that declaration does
-   not exist yet), including the cell-coefficient transport between `𝒞` and the cover.  This
-   is the cell analogue of `pair_self_eq_lintegral` and `eq_zero_of_pair_self_eq_zero` in
-   `PeterssonCoset`.
+1. **Cell-sum Hermitian form on holomorphic `1`-forms.**  On `Place ℂ (MeroField X)`, use the
+   existing `CellDissection` `𝒞` to define
+   `⟨ω₁, ω₂⟩_𝒞 = ∑_C ∫_{C.R.K} f₁ \overline{f₂} dx dy` (or, equivalently, its boundary-loop
+   form via `Complex.integral_radial_loop_eq_two_mul_I_mul_setIntegral`).  Prove the
+   Hermitian-form laws, additivity, and positive-definiteness from the finite cell cover,
+   measure-zero edge overlaps, and the identity theorem on cell interiors.  The target is a
+   positive-definite Hermitian pairing directly on global holomorphic `1`-forms
+   (`H⁰(X, Ω¹_X)` / `regularDifferentials ℂ F`), with the fixed-cover `HoloOneForm 𝒟` model
+   exposed through a planned `SurfaceHermitianForm (HoloOneForm 𝒟)` interface (that
+   declaration does not exist yet), including the cell-coefficient transport between `𝒞` and
+   the cover.  This is the cell analogue of `pair_self_eq_lintegral` and
+   `eq_zero_of_pair_self_eq_zero` in `PeterssonCoset`.
 2. **Unfold the cell pairing to the frame periods.**  Use `exists_polygonWord`,
    `exists_tree_cotree`, the edge calculus of `ReciprocityRaw`, and `exists_riemannFrameData`
    to prove the antiholomorphic/Petersson identity
@@ -469,28 +544,23 @@ later polygon interpretation and compatibility statement.
 3. **Period-map bijection.**  Prove injectivity by the corrected positivity argument of §1.2,
    with target the `2g_alg` frame-period parameters of `RiemannFrameData`.  Since
    `frame.hg` identifies the target dimension with `2g_alg` and Serre duality gives
-   `dim H^{1,0} = g_alg`, dimension matching yields surjectivity and the holomorphic Hodge
-   decomposition.  No `g_top = g_alg` or `H₁`-generation step is needed for this part.
-4. **Transfer to the geometric surface and compatibility with `F`.**  Transport along
-   `toPlaceHomeomorph` as needed.  Once uniformization Part 2 and the quotient packaging
-   produce the compact Dirichlet polygon `F ⊂ 𝔻` (or the torus parallelogram), define
-   `⟨ω₁, ω₂⟩_F` and prove it agrees with `⟨·,·⟩_𝒞`; both are the same frame-period form, or
-   compare directly by subdividing the polygon along the cell decomposition.
-
-### 4.2 Uniformization-polygon track (geometric interpretation and later work)
-
-5. **Finish the uniformization prerequisite.**  Part 2 (non-compact exhaustion, disk/plane
-   dichotomy) and the quotient/deck-group packaging must produce `X ≅ Γ \ 𝔻` for `g ≥ 2`
-   with a compact Dirichlet polygon `F` and side pairings, and `X ≅ ℂ / Λ` for `g = 1`.
-   This now unblocks only the geometric polygon layer and compatibility check, not §4.1.
-6. **General compact fundamental-domain layer.**  Package the `Γ`-action on `𝔻` (measure
-   preservation, tiling, boundary measure zero), define the Petersson pairing
-   `⟨ω₁, ω₂⟩_F = (i/2) ∫_F ω₁ ∧ \overline{ω₂}` on `H^{1,0}(X)`, and prove its
-   `Γ`-invariance, fundamental-domain independence, and positive-definiteness.  Reuse the
-   proof patterns of `PeterssonCoset` and `PeterssonBoundaryUnfolding`; do not expect the
-   modular declarations themselves to instantiate `F`.  Alternatively, if the cell-pairing
-   route is already complete, use the compatibility statement of step 4 to transport its
-   positivity instead of rebuilding the polygon proofs.
+   `dim H^{1,0} = g_alg`, dimension matching yields surjectivity and the full holomorphic
+   Hodge decomposition for every compact connected Riemann surface of arbitrary genus.  No
+   `g_top = g_alg` or `H₁`-generation step is needed for this part.
+4. **Weight-2 specialization to modular curves.**  Identify holomorphic `1`-forms on
+   `X_H(N)` with weight-2 cusp forms `S₂(Γ_H)` via `f(τ) ↦ (2πi)⁻¹ f(τ) dτ`, and transport
+   the general `1`-form Hodge theorem of steps 1–3 to weight `2`.  This seals the
+   period-lattice and Abel–Jacobi bridge for `X_H(N)` without a separate fundamental-domain
+   pairing.
+5. **Higher weights and higher-genus geometry.**  For `k ≥ 3`, use the already-proved
+   `PeterssonCoset.pair` on `ℍ` rather than the cell-dissection pairing.  Package the
+   higher-genus algebraic/geometric inputs through `HoloLineBundle` in `PlaceLineBundles.lean`:
+   pluricanonical bundles `Ω^{⊗m}`, projective embeddings, basepoint-freeness via
+   `deg D ≥ 2g`, and Sturm vanishing (`isBasepointFree_ofDivisor_of_deg_ge`,
+   `sturm_vanishing`, `sturm_vanishing_of_nonneg`).
+6. **Transfer to the geometric surface.**  Transport along `toPlaceHomeomorph` as needed to
+   state the same pairing and period-map bijection on `X`; compatibility with a geometric
+   polygon `F ⊂ 𝔻` is deferred with §4.2.
 7. **Global smooth forms and de Rham comparison.**  Build global smooth `0/1/2`-forms and
    integration on `X`, the period map on smooth closed `1`-forms, and the exactness of a
    closed form with zero periods (path integration on the universal cover).  Then deduce
@@ -501,22 +571,42 @@ later polygon interpretation and compatibility statement.
 8. **Functoriality and Hecke action.**  After the decomposition exists, prove
    pullback/trace naturality and relate it to Hecke equivariance on modular curves.
 
+### 4.2 Deferred uniformization-polygon track (geometric interpretation and eventual route)
+
+9. **Finish the deferred uniformization prerequisite.**  Part 2 (non-compact exhaustion,
+   disk/plane dichotomy) and the quotient/deck-group packaging would produce `X ≅ Γ \ 𝔻` for
+   `g ≥ 2` with a compact Dirichlet polygon `F` and side pairings, and `X ≅ ℂ / Λ` for
+   `g = 1`.  This is deferred and is not needed for §4.1; see `UniformizationPart2.md`.
+10. **General compact fundamental-domain layer.**  Package the `Γ`-action on `𝔻` (measure
+    preservation, tiling, boundary measure zero), define the Petersson pairing
+    `⟨ω₁, ω₂⟩_F = (i/2) ∫_F ω₁ ∧ \overline{ω₂}` on `H^{1,0}(X)`, and prove its
+    `Γ`-invariance, fundamental-domain independence, and positive-definiteness.  Reuse the
+    proof patterns of `PeterssonCoset` and `PeterssonBoundaryUnfolding`; do not expect the
+    modular declarations themselves to instantiate `F`.
+11. **Compatibility.**  Prove that the eventual `F`-pairing agrees with `⟨·,·⟩_𝒞`; both are
+    the same frame-period form, or compare directly by subdividing the polygon along the cell
+    decomposition.  This gives the Uniformization -> FD -> Hermitian pairing route if general
+    analytic uniformization is completed one day.
+
 The previous plan's “global `∂∂̄` solvability, harmonic representatives, Hodge star, and global
 Weyl lemma” are no longer on the critical path for the holomorphic period-space decomposition.
-The remaining critical analytic work for §4.1 is now just the cell-sum Petersson form and its
-frame unfolding; uniformization Part 2 is only needed for the geometric polygon interpretation
-and compatibility check.  The algebraic reciprocity, cell dissection, and Serre dimension
-inputs are already available.
+The remaining critical work for §4.1 is the cell-sum Hermitian form, its frame unfolding, the
+weight-2 specialization, and the smooth de Rham layer of step 7.  Uniformization Part 2 is
+only needed for the deferred geometric polygon interpretation and compatibility check.  The
+algebraic reciprocity, cell dissection, Serre dimension, modular Petersson, and
+`HoloLineBundle` inputs are already available.
 
 ## 5. References within the tracked notes and tree
 
 * `PLAN.md` — current status index and next immediate goals.
 * `SerreDuality.md` — completed analytic Serre/genus route (design record).
+* `UniformizationPart2.md` — deferred Part 2/Part 3 implementation plan and asset inventory.
 * `Existing.md` — catalogue of existing material; Hodge section and gap notes.
 * `math/032-abel-jacobi-interface.md` — full Abel–Jacobi bridge and its Hodge-theoretic
   content.
 * `lean/FLTForHuman/RiemannSurface/` — `AnalyticSerreDuality.lean`, `HoloOneForm.lean`,
-  `MeroFieldBridge.lean`, and the planar `∂̄`/Weyl layer.
+  `MeroFieldBridge.lean`, `PlaceLineBundles.lean`, `LineBundleGeometry.lean`, and the planar
+  `∂̄`/Weyl layer.
 * `lean/FLTForHuman/ModularForms/Analytic/PeterssonCoset.lean`,
   `lean/FLTForHuman/ModularForms/FundamentalDomainStokes.lean`,
   `lean/FLTForHuman/ModularCurve/Analytic/PeterssonBoundaryUnfolding.lean`,
@@ -538,5 +628,6 @@ inputs are already available.
 * `lean/Reserve/RiemannSurface/UniversalCover.lean`,
   `lean/Reserve/RiemannSurface/RiemannSphere.lean`,
   `lean/Reserve/RiemannSurface/Uniformization.lean` — uniformization status (Part 1 complete;
-  Part 2/quotient still open).
-* `lean/Reserve/RiemannSurface/Uniformization.md` — uniformization survey and remaining gap.
+  Part 2/quotient deferred).
+* `lean/Reserve/RiemannSurface/Uniformization.md` — uniformization survey and remaining gap;
+  `UniformizationPart2.md` — deferred Part 2/Part 3 plan.

@@ -12,9 +12,13 @@ picture since the previous revision:
 
 The Part 1 gap in `Uniformization.md` is now closed: `RiemannSphere.lean` supplies the
 complex-manifold atlas on `OnePoint ℂ`, and `Uniformization.exists_homeomorph_onePoint`
-assembles the compact genus-zero classification `X ≃ₜ OnePoint ℂ`.  The next frontier is
-Part 2 of the Uniformization programme: the non-compact exhaustion/disk-plane
-classification, followed by quotient uniformization.
+assembles the compact genus-zero classification `X ≃ₜ OnePoint ℂ`.  Part 2 of the
+Uniformization programme (the non-compact exhaustion/disk-plane classification, followed by
+quotient uniformization) turned out to be difficult with the current infrastructure and is
+now **deferred**.  It is retained as an eventual route for the geometric
+Petersson/fundamental-domain interpretation, but it is not on the critical path for Hodge
+theory: the cell-dissection pairing on `Place ℂ (MeroField X)` supplies the positivity
+input directly (§4 and `Hodge.md`).
 
 ## 0. Where the code lives now
 
@@ -146,11 +150,14 @@ The module-by-module survey is in `Uniformization.md`.  The completed layers are
   `exists_homeomorph_onePoint : ∃ e : X ≃ₜ OnePoint ℂ, MDifferentiable e.symm`.
   The complex atlas on `OnePoint ℂ` and the chart lemmas are in `RiemannSphere.lean`.
 
-### Part 1 closed; next frontier
+### Part 1 closed; Part 2 deferred
 
 Part 1 of the Uniformization Theorem (compact simply connected surfaces are biholomorphic
-to `OnePoint ℂ`) is complete.  The next frontier is Part 2 of the programme: the
-non-compact classification and quotient uniformization (§4).
+to `OnePoint ℂ`) is complete.  Part 2 of the programme (the non-compact classification and
+quotient uniformization, §4) is deferred: the remaining local-to-global exhaustion and
+normal-family layers are disproportionately difficult for the current infrastructure, and
+Hodge theory no longer depends on them.  The detailed Part 2 plan and existing-asset
+inventory remain in `UniformizationPart2.md`.
 
 ## 3. Current status of the Uniformization programme
 
@@ -162,26 +169,41 @@ The compact Part 1 gap is closed:
   `X ≃ₜ OnePoint ℂ` with holomorphic inverse for every compact connected simply connected
   Riemann surface `X`.
 
-The next open items are the non-compact exhaustion/disk-plane classification (Part 2) and
-the quotient form, outlined in §4; the detailed plan and existing-asset inventory is in
-`UniformizationPart2.md`.  Keep the existing convention: no `sorry`, no new axioms, and
-targeted module builds only.
+The open items (the non-compact exhaustion/disk-plane classification and the quotient
+form, outlined in §4) are deferred.  Keep the existing convention: no `sorry`, no new
+axioms, and targeted module builds only.
 
 ## 4. Remaining programme items
 
-* **Non-compact uniformization (Part 2).**  Construct the exhaustion by relatively compact
-  simply connected chart-disk domains, prove Green-function existence / barrier decay for
-  it, and run the Montel/Koebe dichotomy giving `X ≅ 𝔻` or `X ≅ ℂ`.
-* **Quotient uniformization.**  Package the universal cover's deck-transformation action
-  and the quotient Riemann-surface structure, then conclude `ℂ/Λ` or `ℍ/Γ` classification.
-* **Hodge theory and de Rham comparison.**  Revised plan (`Hodge.md`): use a positive-definite
-  Petersson/Hermitian form on holomorphic `1`-forms, its positivity, and Riemann's bilinear
-  identities / the existing reciprocity period frame to prove the holomorphic period-map
-  bijection without harmonic forms, a Hodge star, global Weyl, or `∂∂̄`-solvability.  The
-  cell-dissection route builds the form directly from `CellDissection` and can start without
-  waiting for uniformization Part 2; the compact Dirichlet polygon only supplies the later
-  geometric interpretation and compatibility.  Global smooth forms/integration and the de Rham
-  comparison remain a separate work package.
+* **Hodge theory and the holomorphic period map (current critical path).**  Revised plan
+  (`Hodge.md`): avoid the fundamental-domain (FD) Petersson pairing for now.  Build the
+  positive-definite Hermitian pairing directly on global holomorphic `1`-forms
+  (`H⁰(X, Ω¹_X)` / `regularDifferentials ℂ F`) from the existing `CellDissection` on
+  `Place ℂ (MeroField X)`.  Combined with `AnalyticSerreDuality`
+  (`dim_ℂ H⁰(X, Ω¹_X) = g`) and the `RadialLoop` + `ReciprocityRaw` boundary unfolding,
+  this gives the full holomorphic Hodge decomposition and period-map bijection for every
+  compact connected Riemann surface of arbitrary genus `g`, without uniformization Part 2.
+  The Uniformization -> FD -> Hermitian pairing route is retained as an eventual
+  alternative if general analytic uniformization is finished one day; it would supply the
+  geometric polygon interpretation and compatibility check.
+* **Weight-2 specialization to modular curves.**  When `X = X_H(N)`, holomorphic
+  `1`-forms identify with weight-2 cusp forms `S₂(Γ_H)` via
+  `f(τ) ↦ (2πi)⁻¹ f(τ) dτ`.  The general 1-form Hodge theorem specializes directly to
+  weight `2` on `X_H(N)`, sealing the period-lattice and Abel–Jacobi bridge.
+* **Higher weights (`k ≥ 3`) and higher-genus geometry.**  The cell-dissection pairing is
+  not used to recover higher-weight Petersson pairings, because `PeterssonCoset.pair` is
+  already proved for arbitrary weight `k` on `ℍ`.  Higher-genus algebraic/geometric
+  statements (pluricanonical bundles `Ω^{⊗m}`, projective embeddings, basepoint-freeness
+  via `deg D ≥ 2g`, and Sturm vanishing) are already packaged through `HoloLineBundle` in
+  `PlaceLineBundles.lean`.
+* **Deferred: non-compact uniformization (Part 2).**  Construct the exhaustion by
+  relatively compact simply connected chart-disk domains, prove Green-function existence /
+  barrier decay for it, and run the Montel/Koebe dichotomy giving `X ≅ 𝔻` or `X ≅ ℂ`.
+  This is retained as the eventual route to the geometric FD pairing; see
+  `UniformizationPart2.md`.
+* **Deferred: quotient uniformization.**  Package the universal cover's
+  deck-transformation action and the quotient Riemann-surface structure, then conclude
+  `ℂ/Λ` or `ℍ/Γ` classification.
 * **Picard/Jacobian and line bundles on arbitrary `X`.**  Gunning's cohomological
   Picard/Jacobian comparison, the exponential sequence, and line-bundle constructions
   beyond the fixed-cover theory in `LineBundles.lean`.
@@ -237,12 +259,12 @@ targeted module builds only.
 | Note | Role | Status |
 |---|---|---|
 | `PLAN.md` | this status index and next-goal plan | current |
-| `Uniformization.md` | uniformization survey and module-by-module status | current; Part 1 closed, Part 2 next |
-| `UniformizationPart2.md` | detailed Part 2/Part 3 implementation plan and existing-asset inventory | current plan |
+| `Uniformization.md` | uniformization survey and module-by-module status | current; Part 1 closed, Part 2 deferred |
+| `UniformizationPart2.md` | detailed Part 2/Part 3 implementation plan and existing-asset inventory | deferred (retained as eventual route) |
 | `RiemannExistence.md` | design/implementation record for Riemann existence and the bridge | historical design; status updated |
 | `AnalyticGenusGap.md` | route for the reverse genus inequality | closed; retained as design record |
 | `SerreDuality.md` | analytic Serre-duality route and module layout | complete; retained as design record |
-| `Hodge.md` | Hodge/de Rham roadmap and gap analysis | revised Petersson/period-map roadmap; cell-dissection shortcut recorded; asset inventory recorded |
+| `Hodge.md` | Hodge/de Rham roadmap and gap analysis | revised: cell-dissection Hermitian positivity on holomorphic 1-forms, weight-2/cusp-form specialization, higher-weight and `HoloLineBundle` inputs; FD/Petersson route retained as eventual |
 | `Existing.md` | catalogue of Mathlib / FLTForHuman / FLT / Kirov material | reference |
 
 ## 6. Working conventions
