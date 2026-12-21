@@ -7,7 +7,7 @@ period lattice `AlgebraicCurve.periodLattice (XH M H)` and the modular period la
 
 The proof avoids path lifting.  Both Abel–Jacobi uniformizations are already available:
 the generic one on `Pic⁰(X_H(M))` (from the general curve theory) and the modular one
-from `ModularUniformization`, whose value on a divisor presented by an exponent of `ℍ`
+from `ModularAJBijection`, whose value on a divisor presented by an exponent of `ℍ`
 is the period sum.  The inverse of `Φ.dualMap` induces a homomorphism
 `Dual(SH) / ΛH → Dual(FirstKind) / periodLattice` because `ΛH` lies in the image of
 `Φ.dualMap` on the curve lattice (the projected-segment identity).  On divisors presented
@@ -18,7 +18,7 @@ are bijective, the induced homomorphism is injective; its kernel is the quotient
 image of the curve lattice by `ΛH`.  Hence the two lattices agree.
 -/
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
-import FLTForHuman.ModularCurve.Period.ModularUniformization
+import FLTForHuman.ModularCurve.Period.ModularAJBijection
 import FLTForHuman.ModularCurve.Period.PeriodDictionary
 
 set_option autoImplicit false
