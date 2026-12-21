@@ -33,7 +33,7 @@ spec-pin: Theorems/Thm_ModularCurve_exists_bijective_heckeEquivariant_addMonoidH
 spec-pin: P2M/Sol/S_ModularCurve_exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf.lean
 -/
 import FLTForHuman.ModularCurve.Period.ModularAJBijection
-import FLTForHuman.ModularCurve.Period.HeckeStability
+import FLTForHuman.Hecke.InstanceWiring
 import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
 import FLTForHuman.ModularCurve.XH.HeckeInputs
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction

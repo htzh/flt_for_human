@@ -5,8 +5,9 @@ cusp-order bridge, `diffQExp_injective` on regular differentials, `diamondOp`), 
 Layer 2 Part 2 (`diamondAut`/`diffEquiv_diamond` + `HeckeLevelWitness`) landed
 (2026-12-21); three-layer architecture adopted (2026-12-21); Layer 3
 (`QExpCorrespondence`, matching, and period-lattice stability) plus the diamond and
-`q ∣ M` (`U_q`) extensions landed (2026-12-21); Layer 4 wiring/retirement
-remaining.**
+`q ∣ M` (`U_q`) extensions landed (2026-12-21); Layer 4 wiring (`Hecke/InstanceWiring.lean`,
+algebraic `periodLatticeOf_gammaH_heckeDiamondStable`, and retirement of the legacy
+contour proof in `Period/HeckeStability.lean`) landed (2026-12-21).**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Owner:** this session.
 
@@ -288,23 +289,41 @@ Landed so far (all touched modules build green):
   `heckeULinH_dualMap_mem_lattice`. Together with the diamond theorem this closes
   the full `periodLatticeOf_gammaH_heckeDiamondStable` triple without contour
   integrals.
-* **Layer 3 import-cone audit (2026-12-21).** Direct imports of every
-  `FLTForHuman/Hecke/` module contain none of `Analysis/`, `RiemannSurface/`,
-  `QExpandNorm`, `CuspFormFirstKind`, `PeriodLatticeComparison`,
-  `ModularCurveBridgeInstance`, `JHDescent`, or `Period.HeckeStability`. Full
-  transitive cone of `FLTForHuman/Hecke/` (324 port modules): `QExpandNorm`,
+* **Layer 4 — wiring and contour retirement landed.** `Hecke/InstanceWiring.lean`
+  instantiates `B := modularCurveBridgeData M H` and proves the unconditional
+  `ModularCurve.periodLatticeOf_gammaH_heckeDiamondStable` triple directly from
+  `hecke_dualMap_mem_lattice`, `heckeULinH_dualMap_mem_lattice`, and
+  `diamondOp_dualMap_mem_lattice`. `ModularUniformization.lean` and
+  `spec/ModularCurveMC4Consumer.lean` now import `InstanceWiring`.
+  `Period/HeckeStability.lean` no longer contains the upper-half-plane contour
+  proof or `PeriodSum` stability engine: it keeps the coset rows
+  (`heckeU_eq_sum`, `heckeTFamilyH`, `sum_slash_heckeTFamilyH`,
+  `det_heckeTFamilyH`) and proves the three legacy `*_dualMap_period_mem` rows
+  from the new algebraic stability theorems via `modularCurveBridgeData`.
+  `Period/HeckeAbelJacobi.lean` still imports it for the coset rows.
+  `spec/check_port.py` is green on `Hecke/InstanceWiring.lean` (1 ok),
+  `Period/HeckeStability.lean` (6 ok / 1 own / 0 missing), and
+  `Period/ModularUniformization.lean` (1 ok / 9 own / 0 missing); all touched
+  modules build green with `lake build`, and `spec/ModularCurveMC4Consumer.lean`
+  typechecks.
+* **Layer 3 import-cone audit (2026-12-21, after Layer 4).** For the pure Layer 3
+  modules (`AlgHeckeCorrespondence`, `CuspFormHecke`, `QExpCorrespondence`,
+  `PeriodLatticeStability`; excluding the intentionally heavy Layer 4 wiring
+  module `InstanceWiring`), direct imports contain none of `Analysis/`,
+  `RiemannSurface/`, `QExpandNorm`, `CuspFormFirstKind`,
+  `PeriodLatticeComparison`, `ModularCurveBridgeInstance`, `JHDescent`, or
+  `Period.HeckeStability`. Their full cone (324 port modules) has `QExpandNorm`,
   `CuspFormFirstKind`, `PeriodLatticeComparison`, `ModularCurveBridgeInstance`,
-  `JHDescent`, `HeckeStability` all **0**. The 23 `RiemannSurface/` and 5
-  `Analysis/` modules in the full cone are inherited through the sealed
-  `ModularCurveBridgeInterface` Layer 1 cone (289 modules) and the pre-existing
-  general correspondence engine (`AlgHeckeCorrespondence`); neither new Layer 3
-  module adds a forbidden module beyond the Interface cone except the same
-  pre-existing `Analysis.Complex.CircleIntegralDivDeriv` already present in the
-  old `AlgHeckeCorrespondence` closure.
+  `JHDescent`, `HeckeStability` all **0**; the 23 `RiemannSurface/` and 5
+  `Analysis/` modules are inherited through the sealed Interface Layer 1 cone and
+  the pre-existing correspondence engine, as before. `Hecke/InstanceWiring.lean`
+  is Layer 4 and deliberately imports `ModularCurveBridgeInstance` (and hence the
+  heavy instance cone); it is not part of Layer 3.
 
-The remaining work is Layer 4 (thin instance wiring, retiring the old
-`Period.HeckeStability` contour theorem, and checker/note cleanup); see §5 for the
-revised stage plan.
+The remaining next targets are Hecke equivariance on `Pic⁰(X_H(M))` derived from
+`diffEquiv_hecke_comm`/`diffEquiv_heckeU_comm` and `CorrespondenceVec`, and Hecke
+algebra commutativity/semisimplicity via `B.hermitianPair` and
+`B.diffQExp_injective`; see §5 for the revised stage plan.
 
 ---
 
