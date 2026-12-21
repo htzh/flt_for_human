@@ -62,8 +62,11 @@ spec-pin: P2M/Sol/S_ModularCurve_linearIndependent_coeffMap_comp_of_linearIndepe
 spec-pin: P2M/Sol/S_ModularCurve_genusFF_qExpFunctionFieldC_eq_of_ringHom.lean
 -/
 
-import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
+import FLTForHuman.ModularCurve.X1.Defs
+import FLTForHuman.ModularCurve.Defs.IntSeries
 import FLTForHuman.ModularCurve.Defs.Jq
+import FLTForHuman.ModularCurve.Frobenius.Defs
+import FLTForHuman.ModularCurve.JqIntegralRatios
 
 set_option autoImplicit false
 
@@ -376,9 +379,9 @@ theorem exists_intermediateField :
     refine ⟨0, ((c.num : ℂ)) • (1 : ModularForm Γ' 0), ((c.den : ℤ) : ℂ) • (1 : ModularForm Γ' 0),
       PowerSeries.C c.num, PowerSeries.C (c.den : ℤ), isIntegralQExp_intCast_smul_one hΓ c.num,
       isIntegralQExp_intCast_smul_one hΓ c.den, ?_, ?_⟩
-    · rw [DiamondCorrespondence.intSeriesC_C]
+    · rw [intSeriesC_C]
       exact HahnSeries.C_ne_zero (by exact_mod_cast c.den_nz)
-    · rw [DiamondCorrespondence.intSeriesC_C, DiamondCorrespondence.intSeriesC_C, ← map_div₀]
+    · rw [intSeriesC_C, intSeriesC_C, ← map_div₀]
       push_cast
       rw [Rat.num_div_den, HahnSeries.algebraMap_apply']
       simp

@@ -15,9 +15,9 @@ sum in the exponent, without `AlgebraicCurve.Path`, `pathIntegral` or the curve'
   (`exists_abelJacobi_bijective`); it is injective exactly when the converse of Abel's theorem holds
   at `X_H` (the hypothesis `hC1`), and surjective from
   `addSubgroupClosure_range_periodAlongOf_eq_top`;
-* the `ℓ`-Hecke row on divisors (`exists_mapDomain_heckeDivHBar`): the Hecke divisor of a
-  `mapDomain` is again one, and the period sum of the new exponent is the transpose of `T_ℓ` applied
-  to the old one, up to a period.
+* the `ℓ`-Hecke row on divisors (`exists_mapDomain_heckeDivHBar`) now lives in
+  `Period/AbelJacobiMapHecke.lean`, so this module itself does not depend on
+  `Period.HeckeAbelJacobi` or the Hecke operators.
 
 The two analytic inputs are kept as hypotheses, not as `sorry`: `hC0` and `hC1` are Abel's theorem at
 `X_H(M)` in the two directions, the output of the `ℍ` engine.
@@ -25,7 +25,8 @@ The two analytic inputs are kept as hypotheses, not as `sorry`: `hC0` and `hC1` 
 import FLTForHuman.ModularCurve.XH.Curve
 import FLTForHuman.ModularCurve.Period.PeriodSumDivisor
 import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
-import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
+import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
 import FLTForHuman.ModularCurve.XH.FunctionField
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import FLTForHuman.AlgebraicCurve.Place.Approximation
@@ -356,34 +357,6 @@ theorem exists_abelJacobi_bijective
       dsimp only [c]
       rw [map_add, hc₁, periodSum_single, h0, smul_zero, add_zero]
     rw [hcvals]
-
-/-- **The `ℓ`-Hecke row on divisors.** For a degree-zero exponent `c` there is an exponent `c'`
-with `mapDomain pt c' = heckeDivHBar α β (mapDomain pt c)`, whose period sum differs from the
-transposed `T_ℓ` of that of `c` by a period.
-
-This is the pin's `ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf`
-at `ℓ ∤ M` (its `U_ℓ` clause is not needed here), read through the three abbreviations this module
-works in: `periodSum` is the pin's `aj` (`periodSum_apply` is `rfl`), `segAt τ` is
-`periodAlongOf Γ I τ`, and `ΛH` is `periodLatticeOf Γ_H(M)`. -/
-theorem exists_mapDomain_heckeDivHBar (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime)
-    (h0 : ModularCurve.HeckeBetaHDefined M H ℓ)
-    (hα : ModularCurve.HeckeAlphaHBarIntegral ℂ M H ℓ)
-    (hβ : ModularCurve.HeckeBetaHBarIntegral ℂ M H ℓ)
-    [AlgebraicCurve.HasPrincipalDivisors ℂ
-      (ModularCurve.laurentBaseChange ℂ (ModularCurve.xHTopFunctionFieldC ℚ M H (M * ℓ)))]
-    (c : UpperHalfPlane →₀ ℤ)
-    (hdeg : Divisor.degree (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) = 0) :
-    ∃ c' : UpperHalfPlane →₀ ℤ,
-      Finsupp.mapDomain D.pt c' =
-          ModularCurve.heckeDivHBar (L := ℂ) hα hβ
-            (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) ∧
-        ∀ (hℓM : ¬ ℓ ∣ M),
-          periodSum c' -
-              (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (periodSum c) ∈ ΛH M H := by
-  obtain ⟨c', hc', hT, -⟩ :=
-    ModularCurve.ComplexPlaceDictionaryOf.exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf
-      M H D ℓ hℓ h0 hα hβ c hdeg
-  exact ⟨c', hc', fun hℓM => hT hℓM⟩
 
 end Assembly
 

@@ -38,6 +38,7 @@ import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
 import FLTForHuman.ModularCurve.Period.PeriodMapHecke
 import FLTForHuman.ModularForms.WeightOne.Basic
 import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Dimension.Finrank

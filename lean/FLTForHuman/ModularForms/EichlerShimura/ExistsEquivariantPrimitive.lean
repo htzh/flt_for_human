@@ -34,7 +34,6 @@
 -/
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.ModularForms.Analytic.CuspBoundedness
-import FLTForHuman.ModularForms.Gamma1Vanishing
 import FLTForHuman.ModularForms.SturmBound
 import FLTForHuman.ModularForms.QExpansionPrinciple
 import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold

@@ -186,7 +186,7 @@ theorem exists_eq_add_mapDomain_lift (D : ModularCurve.ComplexPlaceDictionaryOf 
   refine ⟨Dx, ⟨fn D (E : Divisor ℂ (XH M H)), fn_ne_zero D (E : Divisor ℂ (XH M H)), hDx⟩, ?_, ?_⟩
   · ext v
     rw [Finsupp.coe_add, Pi.add_apply, decomp_spec D (E : Divisor ℂ (XH M H)) v, hDx v]
-  · rw [← ModularCurve.HeckeAbelJacobiH.degree_mapDomain_pt D]
+  · rw [← ModularCurve.degree_mapDomain_pt M H D]
     exact degree_mapDomain_lift_eq_zero D E.2
 
 def abelJacobi (D : ModularCurve.ComplexPlaceDictionaryOf Γ (ModularCurve.xHFunctionField M H)) :
@@ -222,7 +222,7 @@ theorem abelJacobi_injective (D : ModularCurve.ComplexPlaceDictionaryOf Γ (Modu
 def twoPoint (D : ModularCurve.ComplexPlaceDictionaryOf Γ (ModularCurve.xHFunctionField M H))
     (τ₀ τ₁ : UpperHalfPlane) : Divisor.degZero (K := ℂ) (F := XH M H) :=
   ⟨Finsupp.mapDomain D.pt (Finsupp.single τ₁ 1 - Finsupp.single τ₀ 1), by
-    rw [Divisor.mem_degZero, ModularCurve.HeckeAbelJacobiH.degree_mapDomain_pt D,
+    rw [Divisor.mem_degZero, ModularCurve.degree_mapDomain_pt M H D,
       Finsupp.sum_sub_index (fun _ _ _ => rfl)]
     simp⟩
 

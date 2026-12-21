@@ -15,12 +15,12 @@ import FLTForHuman.ModularCurve.Period.CuspFormRegularDifferentials
 import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
 import FLTForHuman.ModularCurve.X1.IntegralityDifferential
 import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
-import FLTForHuman.ModularCurve.X1.HeckeCorrespondence
+import FLTForHuman.ModularCurve.QExpCalculus
 import FLTForHuman.ModularCurve.QExpansionDifferentialLift
 import FLTForHuman.ModularCurve.X1.CoeffMap
+import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
 import FLTForHuman.ModularCurve.XH.Curve
 import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.HeckeFiniteness.IntegralStructure
 import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegularCFE
 import FLTForHuman.ModularCurve.X1.Structure
 import FLTForHuman.ModularForms.QCoeffClass
@@ -158,7 +158,7 @@ theorem map_mem_regularDifferentials {ω : Ω[↥(FB M H)⁄ℚbar]}
   haveI : FiniteDimensional (IntermediateField.adjoin ℚbar ({x} : Set ↥(FB M H))) ↥(FB M H) := hfd
   haveI : AlgebraicCurve.IsCurveOver ℚbar ↥(FB M H) :=
     AlgebraicCurve.isCurveOver_of_transcendental_of_perfectField htr hfd
-  haveI : AlgebraicCurve.IsCurveOver ℂ ↥(FX M H) := ModularCurve.HeckeAbelJacobiH.isCurveOver_xH M H
+  haveI : AlgebraicCurve.IsCurveOver ℂ ↥(FX M H) := ModularCurve.isCurveOver_XH M H
   have hfg : ∃ x : ↥(FB M H), Transcendental ℚbar x ∧
       FiniteDimensional (IntermediateField.adjoin ℚbar ({x} : Set ↥(FB M H))) ↥(FB M H) :=
     ⟨x, htr, hfd⟩
@@ -191,7 +191,7 @@ theorem map_span_regularDifferentials {eta : Ω[↥(FX M H)⁄ℂ]}
   haveI : FiniteDimensional (IntermediateField.adjoin ℚbar ({x} : Set ↥(FB M H))) ↥(FB M H) := hfd
   haveI : AlgebraicCurve.IsCurveOver ℚbar ↥(FB M H) :=
     AlgebraicCurve.isCurveOver_of_transcendental_of_perfectField htr hfd
-  haveI : AlgebraicCurve.IsCurveOver ℂ ↥(FX M H) := ModularCurve.HeckeAbelJacobiH.isCurveOver_xH M H
+  haveI : AlgebraicCurve.IsCurveOver ℂ ↥(FX M H) := ModularCurve.isCurveOver_XH M H
   have hfg : ∃ x : ↥(FB M H), Transcendental ℚbar x ∧
       FiniteDimensional (IntermediateField.adjoin ℚbar ({x} : Set ↥(FB M H))) ↥(FB M H) :=
     ⟨x, htr, hfd⟩
@@ -275,8 +275,8 @@ theorem diffQExp_map_baseChange (ω : Ω[↥(FB M H)⁄ℚbar]) :
         (algebraMap ↥(FB M H) ↥(FX M H) f •
           KaehlerDifferential.map ℚbar ℂ ↥(FB M H) ↥(FX M H) a) =
         ModularCurve.coeffMap iota0 (ModularCurve.diffQExp (FB M H) (f • a))
-      rw [ModularCurve.X1HeckeCorrespondence.diffQExp_smul (FB M H) f a,
-        ModularCurve.X1HeckeCorrespondence.diffQExp_smul (FX M H)
+      rw [ModularCurve.diffQExp_smul (FB M H) f a,
+        ModularCurve.diffQExp_smul (FX M H)
           (algebraMap ↥(FB M H) ↥(FX M H) f)
           (KaehlerDifferential.map ℚbar ℂ ↥(FB M H) ↥(FX M H) a)]
       rw [map_mul, ha]
@@ -307,6 +307,13 @@ local instance instFiniteRelIndexΓ1ΓH : (Γ1GL M).IsFiniteRelIndex (ΓHGL M H)
   have h1 : (Γ1GL M).IsArithmetic := inferInstance
   have h2 : (ΓHGL M H).IsArithmetic := inferInstance
   exact (h1.is_commensurable.trans h2.is_commensurable.symm).1
+
+/-- `Fintype.ofFinite` is not a global instance; the quotient `Γ_H ⧸ Γ₁` is finite by the
+relative-index instance above.  This local instance lets the statements below mention
+`Fintype.card` directly (the proof bodies also use `letI := Fintype.ofFinite` locally). -/
+local instance instFintypeQuotientΓ1ΓH :
+    Fintype ((ΓHGL M H) ⧸ (Γ1GL M).subgroupOf (ΓHGL M H)) :=
+  Fintype.ofFinite _
 
 private lemma quotientFunc_add_cusp {𝒢 ℋ : Subgroup (GL (Fin 2) ℝ)} [𝒢.IsFiniteRelIndex ℋ]
     {k : ℤ} (f g : CuspForm 𝒢 k) (q : ℋ ⧸ (𝒢.subgroupOf ℋ)) :
@@ -430,7 +437,7 @@ private lemma trace_restrictCuspH (w : CuspForm (ΓHGL M H) 2) :
       (inv_mem (q.out : ΓHGL M H).2)
   trans (∑ q : (ΓHGL M H) ⧸ (Γ1GL M).subgroupOf (ΓHGL M H), (⇑w : ℍ → ℂ) τ)
   · exact Finset.sum_congr rfl fun q _ => congrFun (hq q) τ
-  · simp [Finset.sum_const, Finset.card_univ, smul_eq_mul]
+  · simp [Finset.sum_const, smul_eq_mul]
 
 
 private lemma one_mem_strictPeriods_Γ1GL :

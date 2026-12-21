@@ -43,6 +43,7 @@ import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 import FLTForHuman.ModularForms.Gamma1CuspStructure
 import FLTForHuman.ModularForms.HeckeULevel
 import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.QCoeffClass

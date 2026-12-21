@@ -30,6 +30,12 @@ it once, in `AlgebraicCurve/Differential/AutTrace.lean`, which this module impor
 copy is kept here). `emb_injective` is kept in this module's own namespace, where it does
 not collide with `AutomorphicForm.IwasawaWeyl.emb_injective`.
 
+The generic `q`-expansion calculus that had been parked here (`twist`, `twist_coeff`,
+`twist_qExpand_of_pow_eq_one`, `qEuler_qExpand`, `diffQExp_pullbackAlong`, `diffQExp_smul`)
+now lives in `FLTForHuman/ModularCurve/QExpCalculus.lean`; this file imports it and no
+longer depends on `Defs/HeckeDifferential.lean`.  The declarations are resolved through the
+parent namespace `ModularCurve` in the proofs below.
+
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_coeff_diffQExp_correspondence_heckeBetaOneBar_heckeAlphaOneBar_of_not_dvd.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_coeff_diffQExp_correspondence_heckeBetaOneBar_heckeAlphaOneBar_of_not_dvd.lean
@@ -42,7 +48,7 @@ import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
 import FLTForHuman.ModularCurve.X1.FunctionField
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Defs.HeckeDifferential
+import FLTForHuman.ModularCurve.QExpCalculus
 import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 import FLTForHuman.AlgebraicCurve.Differential.PushPull
 import FLTForHuman.AlgebraicCurve.Differential.AutTrace
@@ -60,88 +66,6 @@ open ModularCurve.RelrankSol (P4 P6 constantCoeff_P4 constantCoeff_P6 coeff_one_
   coeff_one_P6 intSeriesC_ne_zero_of_constantCoeff xq xq_mem)
 
 namespace ModularCurve.X1HeckeCorrespondence
-
-section Twist
-
-variable {R : Type*} [Field R]
-
-/-- The coefficient twist `q ↦ c q` packaged as an `R`-algebra endomorphism of Laurent
-series. The pin's `twistFun` is the port's `ModularCurve.qTwistFun`, so the underlying
-function is the ported one. -/
-def twist (c : Rˣ) : LaurentSeries R →ₐ[R] LaurentSeries R :=
-  { qTwist c with
-    commutes' := by
-      intro r
-      rw [algebraMap_laurentSeries_eq_single]
-      show qTwist c (single 0 r) = single 0 r
-      rw [qTwist_single]; simp }
-
-@[scoped simp] theorem twist_coeff (c : Rˣ) (x : LaurentSeries R) (n : ℤ) :
-    (twist c x).coeff n = ((c ^ n : Rˣ) : R) * x.coeff n := rfl
-
-theorem twist_qExpand_of_pow_eq_one (c : Rˣ) (m : ℕ) [NeZero m] (hc : c ^ m = 1)
-    (z : LaurentSeries R) : twist c (qExpand R m z) = qExpand R m z := by
-  ext n
-  rw [twist_coeff]
-  by_cases h : (m : ℤ) ∣ n
-  · obtain ⟨k, rfl⟩ := h
-    rw [zpow_mul, zpow_natCast, hc, one_zpow, Units.val_one, one_mul]
-  · rw [qExpand_coeff_of_not_dvd m _ h, mul_zero]
-
-end Twist
-
-section Euler
-
-variable {R : Type*} [CommRing R]
-
-theorem qEuler_qExpand (m : ℕ) [NeZero m] (x : LaurentSeries R) :
-    qEuler R (qExpand R m x) = C (m : R) * qExpand R m (qEuler R x) := by
-  ext n
-  rw [qEuler_coeff, C_mul_eq_smul, HahnSeries.coeff_smul, smul_eq_mul]
-  by_cases h : (m : ℤ) ∣ n
-  · obtain ⟨k, rfl⟩ := h
-    rw [qExpand_coeff_mul, qExpand_coeff_mul, qEuler_coeff]
-    push_cast
-    ring
-  · rw [qExpand_coeff_of_not_dvd m _ h, qExpand_coeff_of_not_dvd m _ h, mul_zero, mul_zero]
-
-end Euler
-
-section Pull
-
-variable {L : Type*} [Field L]
-
-theorem diffQExp_pullbackAlong (F₁ F₂ : IntermediateField L (LaurentSeries L))
-    (φ : F₁ →ₐ[L] F₂) (ρ : LaurentSeries L →+* LaurentSeries L) (c : L)
-    (hφ : ∀ x : F₁, ((φ x : F₂) : LaurentSeries L) = ρ x)
-    (hρ : ∀ y, qEuler L (ρ y) = C c * ρ (qEuler L y)) (η : Ω[F₁⁄L]) :
-    diffQExp F₂ (pullbackAlong φ η) = C c * ρ (diffQExp F₁ η) := by
-  have key : ∀ η : Ω[F₁⁄L], η ∈ Submodule.span F₁ (Set.range (D L F₁)) → ∀ f : F₁,
-      diffQExp F₂ (pullbackAlong φ (f • η)) = C c * ρ (diffQExp F₁ (f • η)) := by
-    intro η hη
-    induction hη using Submodule.span_induction with
-    | mem η h =>
-      obtain ⟨g, rfl⟩ := h
-      intro f
-      rw [pullbackAlong_smul, pullbackAlong_D, diffQExp_smul_D, diffQExp_smul_D, hφ, hφ, hρ,
-        map_mul, mul_left_comm]
-    | zero => intro f; simp
-    | add x y _ _ hx hy =>
-      intro f
-      rw [smul_add, map_add, map_add, hx, hy, map_add, map_add, mul_add]
-    | smul a x _ hx => intro f; rw [smul_smul]; exact hx (f * a)
-  simpa using key η (by rw [KaehlerDifferential.span_range_derivation]; trivial) 1
-
--- `pullbackAlong_pullbackAlong` is not re-declared here: the port already has it, in
--- `AlgebraicCurve/Differential/PushPull.lean` (`TraceAtPoints.pullbackAlong_pullbackAlong`,
--- the same statement modulo binder order). The proofs below use that one directly, under its
--- qualified name.
-
-theorem diffQExp_smul (F : IntermediateField L (LaurentSeries L)) (u : F) (ξ : Ω[F⁄L]) :
-    diffQExp F (u • ξ) = (u : LaurentSeries L) * diffQExp F ξ := by
-  rw [map_smul]; rfl
-
-end Pull
 
 /-! The pin's `AutTrace` block — `pullbackAlong_id`, `separableAlong_algEquiv`,
 `trace_one_along_algEquiv`, `traceAlong_algEquiv`, `correspondence_algEquiv_id` — is *shared*

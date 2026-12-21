@@ -17,7 +17,6 @@ and the comparison of the two. The mathematics is the pin's; this module states 
 spellings meet. Its proof blocks mirror the pin's, so the `haveI` style switch is kept.
 -/
 import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
-import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
 import FLTForHuman.ModularCurve.Period.QExpansionDerivative
 import FLTForHuman.ModularCurve.XH.Curve
 import FLTForHuman.ModularCurve.QExpansionDifferentialLift
@@ -76,7 +75,7 @@ theorem genus_XH_eq_genusFF :
     haveI := isFunctionField_XH M H
     genus ℂ ↥KK = genusFF ℂ ↥KK := by
   haveI := isFunctionField_XH M H
-  obtain ⟨x, hx, hfin⟩ := HeckeAbelJacobiH.exists_transcendental_xH M H
+  obtain ⟨x, hx, hfin⟩ := ModularCurve.exists_transcendental_xH M H
   haveI := hfin
   haveI : Algebra.IsAlgebraic (IntermediateField.adjoin ℂ ({x} : Set ↥KK)) ↥KK :=
     Algebra.IsAlgebraic.of_finite _ _

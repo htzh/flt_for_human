@@ -53,7 +53,7 @@ import FLTForHuman.ModularCurve.X1.DiamondAut
 import FLTForHuman.ModularCurve.X1.DiamondLift
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.XH.Relrank
-import FLTForHuman.ModularCurve.Defs.HeckeDifferential
+import FLTForHuman.ModularCurve.QExpCalculus
 import FLTForHuman.ModularCurve.JqIntegralRatios
 import FLTForHuman.ModularCurve.Frobenius.Defs
 import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
@@ -293,11 +293,6 @@ theorem coeffMap_intSeriesC (p : PowerSeries ℤ) :
     coeffMap (algebraMap ℚ ℂ) (intSeriesC ℚ p) = intSeriesC ℂ p := by
   rw [intSeriesC, intSeriesC, coeffMap_ofPowerSeries]
   congr 1
-
-theorem intSeriesC_C (K : Type*) [Field K] (z : ℤ) :
-    intSeriesC K (PowerSeries.C z) = HahnSeries.C (z : K) := by
-  rw [intSeriesC, PowerSeries.map_C, ofPowerSeries_C]
-  simp
 
 theorem intSeriesC_eq_of_isIntegralQExp {f : ℍ → ℂ} {p : PowerSeries ℤ} (h : IsIntegralQExp f p) :
     intSeriesC ℂ p = QQ f := by

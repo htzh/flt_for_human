@@ -73,7 +73,7 @@ spec-pin: P2M/Sol/S_ModularCurve_hasCanonicalDivisor_x1FunctionFieldBar.lean
 -/
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.Defs.HeckeDifferential
+import FLTForHuman.ModularCurve.QExpCalculus
 import FLTForHuman.ModularCurve.Defs.SL2Elementary
 import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
 import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType

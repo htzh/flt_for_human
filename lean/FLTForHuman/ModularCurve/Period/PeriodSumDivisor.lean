@@ -18,7 +18,7 @@ modulo the period lattice `ModularCurve.periodLatticeOf (CohCarrier.GammaH M H)`
 An exponent is finitely supported by construction, so the last row is a genuinely finite-level
 statement: neither a finiteness statement on a fibre of `realizeOf` nor a transversal selection
 `∀ᶠ t` enters it.  The mathematics is that of `ModularCurve/Period/HeckeAbelJacobi.lean`: the
-first row is the orbit-jump law `HeckePeriod.Φ_smul_sub_Φ`, the second the orbit injectivity
+first row is the orbit-jump law `PeriodSum.Φ_smul_sub_Φ`, the second the orbit injectivity
 `ComplexPlaceDictionaryOf.pt_eq_pt_iff_gammaH`.
 
 The companion fact is `periodLatticeOf_ne_top`: the lattice is proper as soon as the cusp forms
@@ -31,7 +31,7 @@ The row `principalPeriodSum` is a named target: it is the finite-level Abel stat
 `AJ(div x) = 0` for every `x ≠ 0`.
 -/
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
+import FLTForHuman.ModularCurve.PeriodSum
 import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
 import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
 
@@ -101,23 +101,23 @@ variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
 
 /-- The period sum of a finitely supported exponent: the additive functional
 `Σ τ, c τ • ∫_I^τ`.  On exponents it is the port's Abel–Jacobi functional
-`HeckeAbelJacobiH.aj`. -/
+`PeriodSum.aj`. -/
 def periodSum : (ℍ →₀ ℤ) →+ Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2) :=
-  HeckeAbelJacobiH.aj M H
+  PeriodSum.aj M H
 
 /-- The period sum of an exponent is the sum of its coefficients times the segment
 functionals. -/
 theorem periodSum_apply (c : ℍ →₀ ℤ) :
     periodSum c =
       c.sum fun τ n => n • periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ :=
-  HeckeAbelJacobiH.aj_apply M H c
+  PeriodSum.aj_apply M H c
 
 /-- The period sum of a one-point exponent is the corresponding multiple of the segment
 functional. -/
 theorem periodSum_single (τ : ℍ) (n : ℤ) :
     periodSum (Finsupp.single τ n) =
       n • periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ := by
-  rw [periodSum, HeckeAbelJacobiH.aj_single]
+  rw [periodSum, PeriodSum.aj_single]
   rfl
 
 omit [NeZero M] in
@@ -127,10 +127,10 @@ theorem periodAlongOf_smul_sub_mem_periodLatticeOf (γ : CohCarrier.GammaH M H) 
     periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I ((γ : SL(2, ℤ)) • τ) -
         periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
-  have h := HeckePeriod.Φ_smul_sub_Φ (M := M) (H := H) γ τ
+  have h := PeriodSum.Φ_smul_sub_Φ (M := M) (H := H) γ τ
   rw [show periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I ((γ : SL(2, ℤ)) • τ) -
         periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ =
-      HeckePeriod.Φ M H ((γ : SL(2, ℤ)) • τ) - HeckePeriod.Φ M H τ from rfl, h]
+      PeriodSum.Φ M H ((γ : SL(2, ℤ)) • τ) - PeriodSum.Φ M H τ from rfl, h]
   exact periodOf_mem_periodLatticeOf _ γ
 
 /-- Two points carrying the same place have segment functionals differing by a period: the

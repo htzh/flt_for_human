@@ -38,8 +38,8 @@
 -/
 import FLTForHuman.ModularForms.Gamma1CuspStructure
 import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularCurve.Period.HeckeStability
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.Tactic

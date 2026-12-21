@@ -51,12 +51,12 @@
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf.lean
 -/
 import FLTForHuman.ModularCurve.Period.HeckeStability
+import FLTForHuman.ModularCurve.PeriodSum
 import FLTForHuman.ModularCurve.HeckeDivHBarSinglePt
 import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularCurve.XH.PrincipalClosure
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+import FLTForHuman.ModularCurve.XH.Curve
 
 set_option autoImplicit false
 
@@ -79,115 +79,12 @@ namespace ModularCurve
 
 namespace HeckeAbelJacobiH
 
+open ModularCurve.PeriodSum
 open ModularCurve.HeckePeriod
 
 /-! ### The Abel–Jacobi functional `aj` on `ℍ`-exponents -/
 
-section AbelJacobi
 
-variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-
-/-- The Abel–Jacobi functional `aj` on the free abelian group on `ℍ`: the exponent of the
-degree-zero divisor `Σ n [D.pt τ]` goes to the sum of the segment functionals
-`Σ n ∫_I^τ`, i.e. to an element of `Dual ℂ (CuspForm Γ_H 2)`. -/
-def aj : (ℍ →₀ ℤ) →+ Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2) :=
-  Finsupp.liftAddHom fun τ => zmultiplesHom _ (Φ M H τ)
-
-theorem aj_apply (c : ℍ →₀ ℤ) :
-    aj M H c = c.sum fun τ n => n • periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ := by
-  simp only [aj, Finsupp.liftAddHom_apply]
-  rfl
-
-@[scoped simp] theorem aj_single (τ : ℍ) (n : ℤ) : aj M H (Finsupp.single τ n) = n • Φ M H τ := by
-  simp [aj]
-
-end AbelJacobi
-
-/-! ### The exponent family `A • τ` of a coset system -/
-
-section LiftA
-
-variable {ι : Type*} [Fintype ι] (A : ι → GL (Fin 2) ℝ)
-
-/-- The exponent of the `A`-orbit of `τ`: `Σ_i [A i • τ]`. -/
-def liftA (τ : ℍ) : ℍ →₀ ℤ := ∑ i, Finsupp.single (A i • τ) 1
-
-/-- `liftA` as an additive map on exponents. -/
-def liftAHom : (ℍ →₀ ℤ) →+ (ℍ →₀ ℤ) :=
-  Finsupp.liftAddHom fun τ => zmultiplesHom _ (liftA A τ)
-
-@[scoped simp] theorem liftAHom_single (τ : ℍ) (n : ℤ) : liftAHom A (Finsupp.single τ n) = n • liftA A τ := by
-  simp [liftAHom]
-
-end LiftA
-
-/-! ### Constant vanishing: `aj (A • τ) - T^∨ (aj τ)` does not depend on `τ` -/
-
-section ConstantVanishing
-
-variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
-
-variable {ι : Type*} [Fintype ι] (A : ι → GL (Fin 2) ℝ)
-
-theorem aj_liftA (τ : ℍ) : aj M H (liftA A τ) = ∑ i, Φ M H (A i • τ) := by
-  simp only [liftA, map_sum, aj_single, one_smul]
-
-/-- **The constant vanishing.** For a coset family `A` with positive determinants and a
-linear operator `T` whose value on `f` is the coset sum `Σ_i f ∣[2] A i`, the dual
-functional of `Φ τ` under `T` is the coset sum of `Φ` at the points `A i • τ` minus its
-value at `A i • I`. -/
-theorem dualMap_Φ_eq (hA : ∀ i, 0 < ((A i).det : ℝ))
-    (T : CuspForm (CohCarrier.GammaH M H) 2 →ₗ[ℂ] CuspForm (CohCarrier.GammaH M H) 2)
-    (hT : ∀ f : CuspForm (CohCarrier.GammaH M H) 2, ⇑(T f) = ∑ i, (⇑f) ∣[(2 : ℤ)] A i) (τ : ℍ) :
-    T.dualMap (Φ M H τ) = ∑ i, (Φ M H (A i • τ) - Φ M H (A i • UpperHalfPlane.I)) := by
-  apply LinearMap.ext
-  intro f
-  obtain ⟨G, hG⟩ := exists_isPrimitive (CuspFormClass.holo f)
-  have hprim : IsPrimitive ⇑(T f) (fun z => ∑ i, G ↑(A i • ofComplex z)) := by
-    rw [hT]
-    exact IsPrimitive.sum Finset.univ (fun i _ => hG.slash_two (hA i))
-  rw [LinearMap.dualMap_apply, Φ_apply_of_isPrimitive _ _ hprim, LinearMap.sum_apply]
-  simp only [LinearMap.sub_apply, Φ_apply_of_isPrimitive _ f hG, ofComplex_apply,
-    Finset.sum_sub_distrib]
-  ring
-
-theorem aj_liftA_sub_dualMap (hA : ∀ i, 0 < ((A i).det : ℝ))
-    (T : CuspForm (CohCarrier.GammaH M H) 2 →ₗ[ℂ] CuspForm (CohCarrier.GammaH M H) 2)
-    (hT : ∀ f : CuspForm (CohCarrier.GammaH M H) 2, ⇑(T f) = ∑ i, (⇑f) ∣[(2 : ℤ)] A i) (τ : ℍ) :
-    aj M H (liftA A τ) - T.dualMap (Φ M H τ) = aj M H (liftA A UpperHalfPlane.I) := by
-  rw [aj_liftA, aj_liftA, dualMap_Φ_eq A hA T hT, Finset.sum_sub_distrib, sub_sub_cancel]
-
-theorem aj_liftAHom_sub_dualMap (hA : ∀ i, 0 < ((A i).det : ℝ))
-    (T : CuspForm (CohCarrier.GammaH M H) 2 →ₗ[ℂ] CuspForm (CohCarrier.GammaH M H) 2)
-    (hT : ∀ f : CuspForm (CohCarrier.GammaH M H) 2, ⇑(T f) = ∑ i, (⇑f) ∣[(2 : ℤ)] A i) (c : ℍ →₀ ℤ) :
-    aj M H (liftAHom A c) - T.dualMap (aj M H c) = (c.sum fun _ n => n) • aj M H (liftA A UpperHalfPlane.I) := by
-  let Φ₁ : (ℍ →₀ ℤ) →+ Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2) :=
-    (aj M H).comp (liftAHom A) - T.dualMap.toAddMonoidHom.comp (aj M H)
-  let Ψ : (ℍ →₀ ℤ) →+ Module.Dual ℂ (CuspForm (CohCarrier.GammaH M H) 2) :=
-    (zmultiplesHom _ (aj M H (liftA A UpperHalfPlane.I))).comp (Finsupp.liftAddHom fun _ => AddMonoidHom.id ℤ)
-  have hΦΨ : Φ₁ = Ψ := by
-    refine Finsupp.addHom_ext fun τ n => ?_
-    simp only [Φ₁, Ψ, AddMonoidHom.sub_apply, AddMonoidHom.comp_apply, liftAHom_single, map_zsmul,
-      aj_single, LinearMap.toAddMonoidHom_coe, Finsupp.liftAddHom_apply_single,
-      AddMonoidHom.id_apply, zmultiplesHom_apply, ← smul_sub]
-    rw [aj_liftA_sub_dualMap A hA T hT τ]
-  have h := DFunLike.congr_fun hΦΨ c
-  simp only [Φ₁, Ψ, AddMonoidHom.sub_apply, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
-    zmultiplesHom_apply, Finsupp.liftAddHom_apply] at h
-  rw [h]
-  rfl
-
-theorem aj_liftAHom_sub_dualMap_mem (hA : ∀ i, 0 < ((A i).det : ℝ))
-    (T : CuspForm (CohCarrier.GammaH M H) 2 →ₗ[ℂ] CuspForm (CohCarrier.GammaH M H) 2)
-    (hT : ∀ f : CuspForm (CohCarrier.GammaH M H) 2, ⇑(T f) = ∑ i, (⇑f) ∣[(2 : ℤ)] A i) (c : ℍ →₀ ℤ)
-    (hsum : (c.sum fun _ n => n) = 0) :
-    (((liftAHom A c).sum fun τ n => n • periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ) -
-        T.dualMap (c.sum fun τ n => n • periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ)) ∈
-      periodLatticeOf (CohCarrier.GammaH M H) := by
-  rw [← aj_apply, ← aj_apply, aj_liftAHom_sub_dualMap A hA T hT c, hsum, zero_smul]
-  exact Submodule.zero_mem _
-
-end ConstantVanishing
 
 /-! ### The two operator instances: `T_ℓ` (`ℓ ∤ M`) and `U_ℓ` (`ℓ ∣ M`) -/
 
@@ -218,72 +115,9 @@ theorem aj_liftAHom_heckeU_sub_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ℓ �
   · rw [CuspForm.coe_heckeULinH_apply 2 (CuspForm.stableU M H 2 hℓ hℓM), heckeU_eq_sum]
     rfl
 
-/-! ### The divisor clause: `mapDomain` commutes with `liftAHom` -/
 
-section DivisorClause
 
-variable {ι : Type*} [Fintype ι] (A : ι → GL (Fin 2) ℝ) {X : Type*} (pt : ℍ → X) (T : (X →₀ ℤ) →+ (X →₀ ℤ))
 
-/-- `mapDomain` of `A • c` is `T` of `mapDomain` of `c`, from the single-point law
-`T [pt τ] = Σ_i [pt (A i • τ)]`. -/
-theorem mapDomain_liftAHom (hpt : ∀ τ : ℍ, T (Finsupp.single (pt τ) 1) = ∑ i, Finsupp.single (pt (A i • τ)) 1)
-    (c : ℍ →₀ ℤ) : Finsupp.mapDomain pt (liftAHom A c) = T (Finsupp.mapDomain pt c) := by
-  classical
-  have key : (Finsupp.mapDomain.addMonoidHom pt).comp (liftAHom A) =
-      T.comp (Finsupp.mapDomain.addMonoidHom pt) := by
-    refine Finsupp.addHom_ext fun τ n => ?_
-    simp only [AddMonoidHom.comp_apply, Finsupp.mapDomain.addMonoidHom_apply, liftAHom_single,
-      Finsupp.mapDomain_single]
-    rw [Finsupp.mapDomain_smul, ← Finsupp.smul_single_one (pt τ) n, map_zsmul, hpt τ, liftA,
-      Finsupp.mapDomain_finsetSum]
-    congr 1
-    exact Finset.sum_congr rfl fun i _ => Finsupp.mapDomain_single
-  simpa using DFunLike.congr_fun key c
-
-end DivisorClause
-
-/-! ### The degree clause: every place of `X_H(M)` has degree one -/
-
-section Degree
-
-variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-
-theorem exists_transcendental_xH :
-    ∃ x : laurentBaseChange ℂ (xHFunctionField M H), Transcendental ℂ x ∧
-      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
-        (laurentBaseChange ℂ (xHFunctionField M H)) :=
-  ModularCurve.JOneES.exists_transcendental_finiteDimensional_laurentBaseChange ℂ (CohCarrier.GammaH M H)
-    (translation_mem_GammaH M H)
-
-theorem isCurveOver_xH : IsCurveOver ℂ (laurentBaseChange ℂ (xHFunctionField M H)) := by
-  obtain ⟨x, hx, hfin⟩ := exists_transcendental_xH M H
-  haveI := hfin
-  have halg : Algebra.IsAlgebraic (IntermediateField.adjoin ℂ ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
-      (laurentBaseChange ℂ (xHFunctionField M H)) := Algebra.IsAlgebraic.of_finite _ _
-  haveI := halg
-  have hsep : Algebra.IsSeparable (IntermediateField.adjoin ℂ ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
-      (laurentBaseChange ℂ (xHFunctionField M H)) :=
-    Algebra.IsAlgebraic.isSeparable_of_perfectField
-  exact AlgebraicCurve.isCurveOver_of_transcendental hx hfin hsep
-
-theorem deg_pt_eq_one (v : Place ℂ (laurentBaseChange ℂ (xHFunctionField M H))) : v.deg = 1 :=
-  haveI := isCurveOver_xH M H
-  IsCurveOver.deg_eq_one_of_isAlgClosed v
-
-variable {M H}
-
-theorem degree_mapDomain_pt (D : ComplexPlaceDictionaryOf (CohCarrier.GammaH M H) (xHFunctionField M H))
-    (c : ℍ →₀ ℤ) : Divisor.degree (Finsupp.mapDomain D.pt c) = c.sum fun _ n => n := by
-  classical
-  induction c using Finsupp.induction with
-  | zero => simp
-  | single_add a b f _ _ ih =>
-    rw [Finsupp.mapDomain_add, map_add, Finsupp.mapDomain_single, ih,
-      Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl,
-      Divisor.degree_single, deg_pt_eq_one]
-    simp
-
-end Degree
 
 /-! ### The assembly -/
 
@@ -312,7 +146,7 @@ theorem main (D : ComplexPlaceDictionaryOf (CohCarrier.GammaH M H) (xHFunctionFi
             (CuspForm.heckeULinH 2 ℓ).dualMap
               (c.sum fun τ n => n • periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ) ∈
           periodLatticeOf (CohCarrier.GammaH M H)) := by
-  have hsum : (c.sum fun _ n => n) = 0 := by rw [← degree_mapDomain_pt D c]; exact hdeg
+  have hsum : (c.sum fun _ n => n) = 0 := by rw [← degree_mapDomain_pt M H D c]; exact hdeg
   have hpt := ModularCurve.ComplexPlaceDictionaryOf.heckeDivHBar_single_pt M H D ℓ hℓ h0 hα hβ
   by_cases hdvd : ℓ ∣ M
   · refine ⟨liftAHom (heckeUFamily ℓ) c, ?_, fun hℓM => absurd hdvd hℓM,

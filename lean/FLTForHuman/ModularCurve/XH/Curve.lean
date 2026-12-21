@@ -10,16 +10,26 @@ The three abbreviations the modular Abel–Jacobi interface works in, and the cu
 * `ΛH M H` — the period lattice, the `ℤ`-span of the segment periods `∫_I^{γ I}` of the deck group.
 
 `X_H(M)` is a curve over `ℂ` because `j = E₄³/Δ` is a transcendental generator of finite degree
-(`HeckeAbelJacobiH.exists_transcendental_xH`), which is also why every one of its places has degree
-one — the fact that makes `degree (mapDomain pt c) = Σ c` hold, and with it the whole divisor/period
-dictionary of the modular curve.
+(`exists_transcendental_xH`), which is also why every one of its places has degree one — the fact
+that makes `degree (mapDomain pt c) = Σ c` hold, and with it the whole divisor/period dictionary of
+the modular curve.
 
 These are the pin's three abbreviations of the modular instance of the uniformization interface,
 stated over the port's own data rather than in the interface's vocabulary, so that a consumer of the
 modular curve does not import the general curve's period theory.
+
+This module is Hecke-free: the curve/field facts that had been parked in
+`Period/HeckeAbelJacobi.lean` (`exists_transcendental_xH`, `isCurveOver_xH`,
+`deg_pt_eq_one`, `degree_mapDomain_pt`) are now defined here, directly from the Hecke-free
+`Γ_H` base, the `q`-expansion function-field base change, and the place dictionary.
 -/
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
+import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+import FLTForHuman.ModularCurve.XH.FunctionField
+import FLTForHuman.ModularForms.Defs.GammaH
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 
 set_option autoImplicit false
@@ -44,14 +54,47 @@ abbrev SH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : Type :=
 abbrev ΛH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : Submodule ℤ (Module.Dual ℂ (SH M H)) :=
   periodLatticeOf (CohCarrier.GammaH M H)
 
+/-- `X_H(M)` has a transcendental generator of finite degree over `ℂ`, namely `j`. -/
+theorem exists_transcendental_xH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    ∃ x : laurentBaseChange ℂ (xHFunctionField M H), Transcendental ℂ x ∧
+      FiniteDimensional
+        (IntermediateField.adjoin ℂ
+          ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
+        (laurentBaseChange ℂ (xHFunctionField M H)) :=
+  ModularCurve.JOneES.exists_transcendental_finiteDimensional_laurentBaseChange ℂ
+    (CohCarrier.GammaH M H) (CohCarrier.translation_mem_GammaH M H)
+
+/-- `X_H(M)` is a curve over `ℂ`. -/
+theorem isCurveOver_xH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    IsCurveOver ℂ (laurentBaseChange ℂ (xHFunctionField M H)) := by
+  obtain ⟨x, hx, hfin⟩ := exists_transcendental_xH M H
+  haveI := hfin
+  have halg : Algebra.IsAlgebraic
+      (IntermediateField.adjoin ℂ
+        ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
+      (laurentBaseChange ℂ (xHFunctionField M H)) := Algebra.IsAlgebraic.of_finite _ _
+  haveI := halg
+  have hsep : Algebra.IsSeparable
+      (IntermediateField.adjoin ℂ
+        ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
+      (laurentBaseChange ℂ (xHFunctionField M H)) :=
+    Algebra.IsAlgebraic.isSeparable_of_perfectField
+  exact AlgebraicCurve.isCurveOver_of_transcendental hx hfin hsep
+
+/-- Every place of `X_H(M)` has degree one. -/
+theorem deg_pt_eq_one (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (v : Place ℂ (laurentBaseChange ℂ (xHFunctionField M H))) : v.deg = 1 :=
+  haveI := isCurveOver_xH M H
+  IsCurveOver.deg_eq_one_of_isAlgClosed v
+
 /-- `X_H(M)` is a one-variable function field over `ℂ`: `j` is a transcendental generator of finite
 degree. This is the instance the whole curve dictionary of `X_H(M)` rests on. -/
 instance isFunctionField_XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : IsFunctionField ℂ (XH M H) :=
-  ⟨HeckeAbelJacobiH.exists_transcendental_xH M H⟩
+  ⟨exists_transcendental_xH M H⟩
 
 /-- `X_H(M)` is a curve over `ℂ`. -/
 theorem isCurveOver_XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : IsCurveOver ℂ (XH M H) :=
-  HeckeAbelJacobiH.isCurveOver_xH M H
+  isCurveOver_xH M H
 
 /-- Hence `X_H(M)` has principal divisors of degree zero. -/
 theorem hasPrincipalDivisors_XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
@@ -62,13 +105,20 @@ theorem hasPrincipalDivisors_XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
 /-- Every place of `X_H(M)` has degree one. -/
 theorem deg_eq_one_XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (v : Place ℂ (XH M H)) : v.deg = 1 :=
-  HeckeAbelJacobiH.deg_pt_eq_one M H v
+  deg_pt_eq_one M H v
 
 /-- **The degree of a `mapDomain` along `ℍ` is the sum of its coefficients.** At `X_H(M)` this is
 the statement that every place has degree one. -/
 theorem degree_mapDomain_pt (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (D : ComplexPlaceDictionaryOf (CohCarrier.GammaH M H) (xHFunctionField M H))
-    (c : ℍ →₀ ℤ) : Divisor.degree (Finsupp.mapDomain D.pt c) = c.sum fun _ n => n :=
-  HeckeAbelJacobiH.degree_mapDomain_pt D c
+    (c : ℍ →₀ ℤ) : Divisor.degree (Finsupp.mapDomain D.pt c) = c.sum fun _ n => n := by
+  classical
+  induction c using Finsupp.induction with
+  | zero => simp
+  | single_add a b f _ _ ih =>
+    rw [Finsupp.mapDomain_add, map_add, Finsupp.mapDomain_single, ih,
+      Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl), Finsupp.sum_single_index rfl,
+      Divisor.degree_single, deg_pt_eq_one]
+    simp
 
 end ModularCurve

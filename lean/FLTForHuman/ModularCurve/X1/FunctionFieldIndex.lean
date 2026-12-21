@@ -66,6 +66,12 @@ open scoped MatrixGroups
 
 namespace ModularCurve
 
+-- Same local priority fix as `X1/CoeffMap.lean`: on `LaurentSeries` the pointwise
+-- `HahnSeries` SMul/Module instances compete with the `IntermediateField` coercion
+-- spellings; giving the `Algebra` projections priority 2000 keeps typeclass search
+-- from spinning on the `Algebra k ↥K` instance in `transfer_finrank`.
+attribute [local instance 2000] Algebra.toSMul Algebra.toModule
+
 namespace QExpIndex
 
 open QExpBaseChange

@@ -34,6 +34,7 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_bijective_heckeEquivariant_addMonoidHom_
 -/
 import FLTForHuman.ModularCurve.Period.ModularAJBijection
 import FLTForHuman.ModularCurve.Period.HeckeStability
+import FLTForHuman.ModularCurve.Period.HeckeAbelJacobi
 import FLTForHuman.ModularCurve.XH.HeckeInputs
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
 import FLTForHuman.ModularCurve.XH.HeckeOperator
@@ -42,6 +43,7 @@ import FLTForHuman.ModularForms.ConjInvolution
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
 import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.ModularForms.Defs.GammaHHecke
 
 set_option autoImplicit false
 
