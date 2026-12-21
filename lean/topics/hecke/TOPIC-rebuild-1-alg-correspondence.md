@@ -1,6 +1,7 @@
 # Rebuilt Hecke layer — first target scoping: algebraic correspondence and period-lattice stability
 
-**Status: Stage 0, Stage 1, and Milestone M1 landed (2026-12-21); Stage 2/3 pending.**
+**Status: Stage 0, Stage 1, and Milestone M1 landed (2026-12-21); three-layer
+architecture adopted (2026-12-21); Layer 1/2/3 rewrite pending.**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Owner:** this session.
 
@@ -13,6 +14,18 @@ This note scopes the first rebuilt-Hecke target described in the request:
 3. derive period-lattice stability `T_mod.dualMap w ∈ ΛH M H` from (1), (2) and
    `B.latticeEq`.
 
+**Binding architecture decision (2026-12-21).** The interface is not the temporary
+`B`-parameterized scaffolding: it is the permanent wall between **(1) Riemann
+surfaces + line bundles** (`RiemannSurface/` and `PlaceLineBundles.lean`), **(2)
+modular-curve bridge data** (`ModularCurveBridgeInterface.lean` /
+`ModularCurveBridgeInstance.lean` and `B`), and **(3) pure algebra + q-expansions**
+(`FLTForHuman/Hecke/`). The rebuild closes every analytic transport gap in Layer 1,
+exposes only algebraic/q-expansion tools through Layer 2, and keeps Layer 3 free of
+analysis, `CuspFormFirstKind`, `QExpandNorm`, and ad hoc base-change tricks. See §0
+for the detailed layer contracts. In particular, the former cheap shortcut — exposing
+`CuspFormFirstKind.diffQExp_FX_injective` and re-exporting the raw
+`PlaceLineBundles.sturm_vanishing` — is retired.
+
 The blueprint is directionally right, but scoping changes three of its premises:
 
 * **Step 1 is mostly already in the tree**, in a cleaner form than the blueprint
@@ -24,14 +37,16 @@ The blueprint is directionally right, but scoping changes three of its premises:
   existing `CuspForm.heckeTLinH 2 hℓ hℓM`. For general `H` its q-expansion law is
   diamond-twisted, not the scalar `χ(ℓ)` law in the blueprint; the scalar law holds
   only on a nebentypus component (or in the trivial-character case).
-* **Step 2's `sturmVanishing` is not directly usable.** The Interface's
-  `sturmVanishing` is the universal `PlaceLineBundles.sturm_vanishing` theorem on an
-  abstract compact Riemann surface `X` for sections of `MeroField X`; it is not stated
-  for `XH M H`, `diffQExp`, `Place ℂ (XH M H)`, or differentials. Deriving the needed
-  regular-differential vanishing statement from it requires a missing analytic bridge.
-  The cheap replacement is `diffQExp` injectivity, which is already proved in
-  `CuspFormFirstKind.diffQExp_FX_injective` and can be exposed through the Interface
-  or re-proved in a small clean module.
+* **Step 2's `sturmVanishing` is not directly usable, and the raw re-export is
+  retired.** The Interface's current `sturmVanishing` is just the universal
+  `PlaceLineBundles.sturm_vanishing` theorem on an abstract compact Riemann surface
+  `X` for sections of `MeroField X`; it is not stated for `XH M H`, `diffQExp`,
+  `Place ℂ (XH M H)`, or differentials. The rebuild does **not** replace it by
+  importing `CuspFormFirstKind.diffQExp_FX_injective`. Instead, Layer 1 transports
+  Sturm vanishing through `MeroFieldBridge` to divisors on `Place ℂ F` and then to
+  regular differentials; Layer 2 uses the cusp-place/`diffQExp` dictionary to derive
+  `B.diffQExp_injective` from that line-bundle theorem. No consumer outside the
+  Instance ever sees the raw analytic statement or `CuspFormFirstKind`.
 
 The expensive part is not the period lattice: it is the **XH q-expansion formula for
 `trace_β ∘ pullback_α`**. Ported templates exist (the X1 correspondence port and the
@@ -40,19 +55,111 @@ effort and the main source of estimate variance.
 
 ---
 
-## 0. Implementation progress (Stage 0, Stage 1, and M1 landed)
+## 0. The permanent architectural wall: three strict layers
 
-Decisions adopted from the 2026-12-21 review:
+The interface is the permanent architectural boundary, not the temporary
+`B : ModularCurveBridgeData` scaffolding. The three layers and their import
+discipline are:
+
+| layer | files | allowed content | forbidden content |
+|---|---|---|---|
+| **Layer 1** — Riemann surfaces + line bundles | `RiemannSurface/` (`MeroFieldBridge.lean`, `PlaceLineBundles.lean`, …) | analytic surface ↔ place dictionary, divisors, line bundles, Sturm vanishing, Riemann–Roch | modular curves, `XH`, `qExpansion`, `CuspFormFirstKind`, Hecke operators |
+| **Layer 2** — modular-curve bridge data | `ModularCurveBridgeInterface.lean`, `ModularCurveBridgeInstance.lean` | the sealed fields of `B`, proved once in the Instance from Layer 1 and modular-curve geometry | algebraic theorems that belong to the rebuilt Hecke layer (correspondence q-exp formula, `T_mod`/`T_alg` matching, lattice stability) |
+| **Layer 3** — pure algebra + q-expansions | `FLTForHuman/Hecke/` | `B`-parameterized algebra, q-expansion calculus, correspondence formulas, period-lattice stability | analysis, `RiemannSurface/`, `CuspFormFirstKind`, `QExpandNorm`, ad hoc base-change tricks, raw `sturmVanishing` |
+
+`B` is the *carrier* of the wall, not the wall itself. Its fields may mention only
+Layer-1/geometry objects and algebraic/q-expansion data; every proof in Layer 3 is
+pure algebra/q-expansion calculation over `B`. The Instance is the single place where
+heavy analytic/modular-curve imports are allowed to meet the interface.
+
+### Layer 1 contract — prove the analytic transport first
+
+Home: `RiemannSurface/PlaceLineBundles.lean` and `RiemannSurface/MeroFieldBridge.lean`
+(zero modular-curve assumptions; no `XH M H` in statements).
+
+1. **`PlaceLineBundles.sturm_vanishing_place`.** Transport
+   `sturm_vanishing` from an abstract compact Riemann surface `X` to
+   `Place ℂ F` using `MeroFieldBridge` (which identifies the analytic surface on
+   `Place ℂ F` with its function field `F`; the existing dictionary pieces are
+   `chartsRead F`, `toPlace_homeomorph`, `orderAt_eq_placeAt_ord`). Statement:
+   for `f ∈ L(D)` on `Place ℂ F`, if
+   `v.ord f > deg(D) - D(v)` at a place `v`, then `f = 0`.
+   There are no modular-curve hypotheses.
+2. **`PlaceLineBundles.eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two`.**
+   Pick a nonzero canonical differential `η₀` and let
+   `η₀K = canonicalDivisorOf η₀`, with `deg η₀K = 2g - 2`. Any regular
+   differential `ω ∈ regularDifferentials ℂ F` is `ω = f • η₀` with
+   `f ∈ L(η₀K)`. Applying `sturm_vanishing_place` to `D = η₀K` gives:
+   if `v.ordDifferential ω > 2g - 2` at some place `v`, then `ω = 0`
+   (in particular, if `ω` vanishes to infinite order at `v`, then `ω = 0`).
+   Proof of the vanishing: `v.ord f = v.ordDifferential ω - v.ordDifferential η₀
+   = v.ordDifferential ω - η₀K(v) > (2g - 2) - η₀K(v) = deg η₀K - η₀K(v)`.
+
+### Layer 2 contract — only algebraic/q-expansion tools cross the wall
+
+Home: `ModularCurveBridgeInterface.lean` (field types) and
+`ModularCurveBridgeInstance.lean` (proofs).
+
+1. **Cusp order ↔ `diffQExp`.** Prove the cusp-place dictionary
+   `ordDifferential_cuspInfty_eq` inside the Instance, linking
+   `qInftyPlaceBar ℂ (XH M H)` (from `QAdicPlace.lean` / `CuspBookkeeping.lean`)
+   to `diffQExp (XH M H)`. The consequence consumed by the Interface is:
+   `diffQExp (XH M H) ω = 0 → (qInftyPlaceBar ℂ (XH M H)).ordDifferential ω > 2g - 2`.
+   Combined with Layer 1's
+   `eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two`, this proves
+   `diffQExp_injective` **through Riemann surfaces + line bundles**, not from
+   `CuspFormFirstKind.diffQExp_FX_injective`.
+2. **Retire raw `sturmVanishing`.** Remove the raw
+   `sturmVanishing` field from `ModularCurveBridgeData`. The Interface exposes only
+   the resulting algebraic/q-expansion tool (`diffQExp_injective`, alongside the
+   existing `diffQExp_diffEquiv`); `riemannRoch` remains a sealed Layer-1 fact.
+3. **Diamond and Atkin–Lehner primitives behind `B`.** Expose
+   `diamondAut : (ZMod M)ˣ → (XH M H ≃ₐ[ℂ] XH M H)` with
+   `diffEquiv_diamond :
+   ∀ d f, diffEquiv (CuspForm.diamondLinH 2 d f) =
+     pullbackAlong (diamondAut d) (diffEquiv f)`.
+   Also expose the `ℓ`-level Atkin–Lehner / β-embedding witness
+   `HeckeLevelWitness M H ℓ` behind `B`; the Instance proves it once from
+   `QExpandNorm` + `JHDescent`. Layer 3 consumes only the witness through `B`
+   and never imports `QExpandNorm` or `JHDescent`.
+
+### Layer 3 contract — pure algebra and q-expansions
+
+Home: `FLTForHuman/Hecke/`. Import only the Interface and pure
+algebra/q-expansion modules. Zero analysis, zero `CuspFormFirstKind`, zero
+`QExpandNorm`, zero ad hoc base-change tricks.
+
+1. **`Hecke/QExpCorrespondence.lean`.** Prove the `X_H` correspondence
+   q-expansion formula
+   `diffQExp (correspondence β α ω)` purely algebraically from
+   `QExpCalculus.lean` (`rootSum`, `diffQExp_pullbackAlong`) and
+   `B.heckeLevelWitness`.
+2. **`Hecke/PeriodLatticeStability.lean`.** Match `B.diffEquiv (T_mod f)` with
+   `T_alg (B.diffEquiv f)` using `B.diffEquiv_diffQExp`,
+   `B.diffEquiv_diamond`, and `B.diffQExp_injective` (now backed by Layer 1's
+   line-bundle Sturm theorem), and conclude `T_mod.dualMap w ∈ ΛH M H` via
+   `B.latticeEq` and `CorrespondencePeriodLattice`.
+
+---
+
+## 0.1 Implementation progress (Stage 0, Stage 1, and M1 landed)
+
+Decisions from the 2026-12-21 review, updated by the §0 wall decision:
 
 * Option A structuring: clean general theorem under `AlgebraicCurve/AbelJacobi/`, new
   rebuilt layer under `FLTForHuman/Hecke/`, `B`-parameterized layer kept separate from
   the eventual instance wiring.
-* `sturmVanishing` is not used for uniqueness; `diffQExp_injective` is exposed in
-  `ModularCurveBridgeData` and used instead.
-* The legacy `XH/QExpandNorm.lean` Atkin–Lehner witness is accepted for Stage 2; it has
-  no circular dependency on `PeriodLatticeComparison` or the Bridge Instance.
+* The raw `sturmVanishing` re-export is retired from `B`; `diffQExp_injective` is the
+  algebraic tool that crosses the interface, and its proof is re-routed through
+  Layer 1 (`sturm_vanishing_place` → regular-differential vanishing) and the Layer 2
+  cusp-order dictionary. The landed Instance proof via
+  `CuspFormFirstKind.diffQExp_FX_injective` is temporary and must be replaced.
+* The legacy `XH/QExpandNorm.lean` Atkin–Lehner witness is accepted, but it is
+  confined to the Layer 2 Instance: it is packaged as `B.heckeLevelWitness`
+  (proved once from `QExpandNorm` + `JHDescent`). Layer 3 imports neither file.
 * Stage 3 will be validated first on `H = ⊤` (trivial character), then general-`H`
-  diamond intertwining is added.
+  diamond intertwining is added; the latter is exposed through
+  `B.diamondAut`/`B.diffEquiv_diamond`.
 
 Landed so far (all touched modules build green):
 
@@ -72,8 +179,12 @@ Landed so far (all touched modules build green):
   `QExpansionDifferentialLift` and `X1/DiamondCorrespondence` delegate to the
   canonical QExpCalculus theorem.
 * `ModularCurve/ModularCurveBridgeInterface.lean` / `...Instance.lean`
-  — `diffQExp_diffEquiv` and `diffQExp_injective` added and filled. The Interface
-  closure is 282 port modules / 0 Hecke-named modules.
+  — `diffQExp_diffEquiv` and `diffQExp_injective` added and filled. **Temporary
+  wiring:** the current `diffQExp_injective` proof is
+  `CuspFormFirstKind.diffQExp_FX_injective` and the current `sturmVanishing` field is
+  the raw `PlaceLineBundles.sturm_vanishing`; both are slated for replacement under
+  §0 (Layer 1 → Layer 2). The Interface closure is 282 port modules / 0 Hecke-named
+  modules.
 * `Hecke/AlgHeckeCorrespondence.lean`
   — `heckeCorrespondenceFirstKind` and
   `heckeCorrespondenceFirstKind_periodLattice_stable`; closure 271 / 7 Hecke-named
@@ -87,9 +198,9 @@ Landed so far (all touched modules build green):
   `transportedHeckeOperator_dualMap_mem_lattice`, composing `B.latticeEq` with the
   algebraic correspondence stability theorem; closure 304 / 8 Hecke-named.
 
-Stage 2 (XH q-exp correspondence engine) and Stage 3 (matching `T_alg` with the
-legacy `T_mod` and the final `hecke_dualMap_mem_lattice`) remain. No new module has been
-wired into `spec/check_port.py` yet.
+The three-layer work (Layer 1 transport, Layer 2 interface re-wiring/diamond/witness,
+Layer 3 `QExpCorrespondence` and matching) remains; see §5 for the revised stage plan.
+No new module has been wired into `spec/check_port.py` yet.
 
 ---
 
@@ -248,17 +359,19 @@ The Interface currently exposes `diffEquiv` only as an abstract linear equivalen
 does **not** expose this q-expansion law. Without it, Step 2 cannot start from
 `B.diffEquiv`; this is a hard interface gap (G2).
 
-For the conclusion "same q-expansion implies same differential", the port already has
-`CuspFormFirstKind.diffQExp_FX_injective` (`Period/CuspFormFirstKind.lean:215`):
+For the conclusion "same q-expansion implies same differential", the port currently
+uses `CuspFormFirstKind.diffQExp_FX_injective`
+(`Period/CuspFormFirstKind.lean:215`):
 
 ```lean
 Function.Injective (diffQExp (FX M H))
 ```
 
-where `FX M H = laurentBaseChange ℂ (xHFunctionField M H) = XH M H`. This is in the
-heavy `CuspFormFirstKind` module (450 port-module closure), but the same statement can
-be re-proved in a small clean module from `XH.Curve`, `QExpCalculus`, and
-`IsCurveOver.finrank_kaehler`; see G3.
+where `FX M H = laurentBaseChange ℂ (xHFunctionField M H) = XH M H`. The heavy
+`CuspFormFirstKind` proof is **no longer the route**: under the §0 architecture the
+injectivity statement is proved through Layer 1's line-bundle Sturm theorem and the
+Layer 2 cusp-order dictionary, and only the resulting algebraic field
+`B.diffQExp_injective` is exposed; see G3.
 
 The base-change map `diffQExp_map_baseChange` (`Period/CuspFormFirstKind.lean:252`)
 is also relevant for the ℚ̄ → ℂ transfer discussed in §2.4. Its proof is generic and
@@ -267,7 +380,13 @@ can be moved/extracted to the clean `ModularCurve/Period/QExpansionDiff.lean`
 
 ### 2.4 The missing XH q-exp correspondence theorem
 
-This is the real work. The needed formula is the XH analogue of the X1 theorem in
+Under the §0 architecture, the analytic/Atkin–Lehner machinery described in this
+subsection is proved once in the Layer 2 Instance and packaged as
+`B.heckeLevelWitness`; the correspondence q-exp formula itself is then derived purely
+algebraically in Layer 3 (`Hecke/QExpCorrespondence.lean`) from `QExpCalculus` and
+the witness. The following is the template for the Instance-side witness proof.
+
+The needed formula is the XH analogue of the X1 theorem in
 `ModularCurve/X1/HeckeCorrespondence.lean:626`:
 
 ```lean
@@ -376,12 +495,9 @@ The q-exp formula for the legacy operator should be added as a small helper (the
 ### G2. The Interface does not connect `diffEquiv` to q-expansions
 
 `ModularCurveBridgeData` (`ModularCurve/ModularCurveBridgeInterface.lean:46-93`)
-contains `diffEquiv`, `latticeEq`, `sturmVanishing`, `riemannRoch`, `ajEquiv`, and
-`hermitianPair`, but no q-expansion compatibility. The Instance proves
-`diffEquiv = periodNormalizedEquiv` and would immediately give the missing field from
-`periodNormalizedEquiv_apply` and `cuspFormFirstKindEquiv_diffQExp`.
-
-Needed Interface addition (shape only; the scalar may be abstracted):
+contains `diffEquiv`, `latticeEq`, `diffQExp_injective`, `riemannRoch`, `ajEquiv`,
+and `hermitianPair` (the raw `sturmVanishing` field is being retired, see G3). The
+q-expansion compatibility field was added as part of Stage 1:
 
 ```lean
 diffQExp_diffEquiv :
@@ -390,14 +506,17 @@ diffQExp_diffEquiv :
       periodNormalization • HahnSeries.ofPowerSeries ℤ ℂ (qExpansion 1 f)
 ```
 
-with `periodNormalization = (2 * Real.pi * Complex.I)⁻¹`. The Interface can import
-`ModularCurve/QExpCalculus` (8 port-module deps, 0 Hecke) for `diffQExp`, and the
-Instance already has all the ingredients. This is a small, low-risk change and is
-required for the blueprint's Step 2.
+with `periodNormalization = (2 * Real.pi * Complex.I)⁻¹`. The Interface imports
+`ModularCurve/QExpCalculus` (8 port-module deps, 0 Hecke) for `diffQExp`.
 
-### G3. `sturmVanishing` is not a ready `diffQExp` injectivity statement
+Under the §0 layer contract the Interface also carries the Layer 2 additions:
+`diamondAut`, `diffEquiv_diamond`, and `heckeLevelWitness : HeckeLevelWitness M H ℓ`
+(for the relevant prime `ℓ`), together with `diffQExp_injective` whose proof is
+re-routed through Layer 1 rather than `CuspFormFirstKind`.
 
-`B.sturmVanishing` is instantiated with
+### G3. `sturmVanishing` was a raw re-export; resolved by the Layer 1 → Layer 2 transport
+
+`B.sturmVanishing` is currently instantiated with
 `RiemannSurface.LineBundle.sturm_vanishing`
 (`RiemannSurface/PlaceLineBundles.lean:385`):
 
@@ -409,40 +528,37 @@ theorem sturm_vanishing (D : AnalyticDivisor X) (P : X)
 ```
 
 on an abstract compact connected Riemann surface `X`. It mentions neither `XH`,
-`Place ℂ (XH M H)`, `diffQExp`, nor differentials. To use it for the Step 2 conclusion,
-one would need:
+`Place ℂ (XH M H)`, `diffQExp`, nor differentials, so re-exporting it through `B`
+gave the Hecke layer no usable content and violated the wall.
 
-1. an analytic identification `MeroField (Place ℂ XH) ≃ XH` (or a construction of an
-   analytic realization whose meromorphic field is `XH`);
-2. a cusp place `qInftyPlaceBar ℂ (XH M H)` identified with a point of that surface
-   and a chart whose reading is the `q`-expansion;
-3. a relation between `diffQExp η` and the chart reading / order of the meromorphic
-   function representing `η`;
-4. a statement that a regular differential vanishing at the cusp to order `> 2g - 2`
-   is zero (via Riemann–Roch/canonical divisor degree).
+The adopted resolution is exactly the three-layer decomposition of §0:
 
-The port has pieces toward (2) and (3) — `ModularCurve/Defs/QAdicPlace.lean`
-(`qInftyPlaceBar`), `ModularCurve/Analytic/CuspBookkeeping.lean` (`ord_qInftyPlaceBar`),
-and `RiemannSurface/MeroFieldBridge.lean` — but no `MeroField (Place ℂ F) ≃ F`
-identification was found. This is a nontrivial missing bridge and should be a separate
-target if the Sturm statement is desired.
+1. **Layer 1 (prove the analytic transport first).**
+   `PlaceLineBundles.sturm_vanishing_place` transports `sturm_vanishing` via
+   `MeroFieldBridge` to `Place ℂ F` (for any function field `F` over `ℂ`, with zero
+   modular-curve assumptions), using the existing dictionary pieces `chartsRead F`,
+   `toPlace_homeomorph`, and `orderAt_eq_placeAt_ord`.
+   `PlaceLineBundles.eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two` then
+   specializes via a canonical differential `η₀` and its `canonicalDivisorOf η₀`
+   (degree `2g - 2`): a regular differential whose order at any place exceeds
+   `2g - 2` is zero.
+2. **Layer 2 (expose only the derived algebraic tool).**
+   In `ModularCurveBridgeInstance.lean`, the cusp-order dictionary
+   `ordDifferential_cuspInfty_eq` links `qInftyPlaceBar ℂ (XH M H)` (from
+   `QAdicPlace.lean` / `CuspBookkeeping.lean`) to `diffQExp (XH M H)`:
+   `diffQExp (XH M H) ω = 0 → (qInftyPlaceBar ℂ (XH M H)).ordDifferential ω > 2g - 2`.
+   Layer 1 then gives `diffQExp_injective : Function.Injective (diffQExp (XH M H))`
+   over `ℂ`. `CuspFormFirstKind.diffQExp_FX_injective` is no longer used for this
+   field.
+3. **Retire the raw field.** `sturmVanishing` is removed from
+   `ModularCurveBridgeData`; `B.diffQExp_injective` is the algebraic/q-expansion
+   tool that Layer 3 consumes. Layer 3 never sees `AnalyticDivisor`, `MeroField X`,
+   or any analytic/divisor statement.
 
-The cheap alternative is `diffQExp` injectivity. `CuspFormFirstKind.diffQExp_FX_injective`
-already proves it over `ℂ`; expose it as an Interface field
-
-```lean
-diffQExp_injective : Function.Injective (diffQExp (XH M H))
-```
-
-(proved in the Instance from `CuspFormFirstKind.diffQExp_FX_injective`) or re-prove
-it cleanly from `XH.Curve`, `QExpCalculus`, and rank-one Kähler differentials. Then
-Step 2 only needs equality of q-expansions, with no Sturm/divisor machinery.
-
-**Recommendation:** do not make the first target depend on `B.sturmVanishing`. If
-exercising `sturmVanishing` is a requirement, add a separate interface field such as
-`regularDifferential_eq_zero_of_diffQExp_eq_zero` and prove it in the Instance from
-the Sturm bridge once that bridge exists; the new layer then consumes the derived
-field rather than the raw universal theorem.
+Remaining small gap: the Instance must package the `MeroField (Place ℂ F) ≃ F`
+identification needed to apply `MeroFieldBridge` to `Place ℂ F`; the dictionary
+pieces listed above are already present, so this is bookkeeping in the Instance /
+bridge layer, not a new analytic theorem.
 
 ### G4. Missing XH trace/correspondence q-exp engine (the main cost)
 
@@ -463,11 +579,11 @@ Detailed in §2.4. Summary:
 and 13 Hecke-named modules (including `X1/AtkinLehnerExchange.lean`, `XH/HeckeInputs`,
 `XH/HeckeOperator`, and several `ModularForms` Hecke files). It does not import
 `PeriodLatticeComparison` or `ModularCurveBridgeInstance`, so it is not part of the
-circular analytic stack, but it violates the literal "only Interface, 0 Hecke-named
-modules" rule for the rebuilt layer. Rebuilding a clean Atkin–Lehner exchange is a
-separate ~2,100-line / 13-module target. Accepting the legacy Atkin–Lehner dependency
-for the first target and recording it in the duplication/import log is the pragmatic
-choice unless strict zero-Hecke isolation is a hard requirement.
+circular analytic stack. Under the §0 architecture this dependency is **confined to
+the Layer 2 Instance**, where it fills `B.heckeLevelWitness` once; Layer 3 must not
+inherit it. Rebuilding a clean Atkin–Lehner exchange is a separate ~2,100-line /
+13-module target and is the option if the Instance-level dependency is also to be
+removed later.
 
 ### G5. Small missing top-field curve instances/glue
 
@@ -515,20 +631,17 @@ term needs the algebraic diamond twist. Current state:
   `ℚ`-model and its base change, but a packaged lift to `ℂ` and an equality with the
   chosen `diamondAutHBar` (or a choice-independent statement) are not exposed.
 
-Routes:
+Adopted resolution: expose the general-`H` diamond through Layer 2 as
+`diamondAut : (ZMod M)ˣ → (XH M H ≃ₐ[ℂ] XH M H)` and
+`diffEquiv_diamond : ∀ d f, diffEquiv (diamondLinH 2 d f) =
+  pullbackAlong (diamondAut d) (diffEquiv f)`. The Instance proves this once, using
+the base-change machinery over `ℂ` (`diamondAutHBar`, `XH/Inputs.lean`,
+`JHDescent.exists_extend`); Layer 3 then matches the legacy `heckeTLinH` diamond term
+using only `B.diffEquiv_diamond`. Staging: validate the engine first on `H = ⊤`
+(trivial character), then turn on the general-`H` diamond fields.
 
-1. **General H:** prove the dictionary intertwining
-   `diffEquiv (diamondLinH 2 d f) = diamondPullback_d (diffEquiv f)`
-   (or the q-exp-level version) using the base-change machinery; medium effort and
-   medium risk.
-2. **Trivial character / fixed nebentypus:** assume `H = ⊤` or `f` has
-   `HasNebentypus ε`; then the diamond action is scalar `ε(d)`, the `χ(ℓ)` formula is
-   correct, and the dictionary intertwining reduces to a coefficient twist. This is a
-   good warm-up and removes the largest matching risk.
-3. **Transported `T_mod`:** define `T_mod := B.diffEquiv.symm ∘ T_alg ∘ B.diffEquiv`.
-   Then no diamond matching is needed for stability; the q-exp formula becomes a
-   derived theorem. This does not replace the legacy `heckeTLinH` theorem without a
-   later identification step.
+The transported `T_mod := B.diffEquiv.symm ∘ T_alg ∘ B.diffEquiv` remains an early
+internal check (M1), not the final replacement for the legacy operator.
 
 ### G9. Checker/wiring and import policy
 
@@ -536,13 +649,13 @@ Routes:
   ports pinned FLT theorem statements, add `spec-pin:` lines and register the modules
   in `SOURCES`/`PORT_FILES`, or accept tier-3 build-only coverage as the decoupling
   note did for moved declarations.
-* "Rebuilt layer imports only `ModularCurveBridgeInterface`" is likely impossible for
-  the first target if the legacy `T_mod`, α/β inputs, and Atkin–Lehner `W` are used:
-  `XH/HeckeInputs.lean` alone pulls 5 Hecke-named modules, and `XH/QExpandNorm.lean`
-  pulls 13. The more accurate boundary is: **no import of `PeriodLatticeComparison`,
-  `ModularCurveBridgeInstance`, or the old `Period.HeckeStability` contour proof.**
-  Recommend adopting that boundary explicitly for the first target and recording the
-  exact legacy dependency set, rather than silently violating the original rule.
+* The Layer 3 import boundary is now the §0 wall: **Layer 3 imports only the
+  Interface plus pure algebra/q-expansion modules; it never imports
+  `PeriodLatticeComparison`, `ModularCurveBridgeInstance`, `CuspFormFirstKind`,
+  `QExpandNorm`, `JHDescent`, `RiemannSurface/`, or the old `Period.HeckeStability`
+  contour proof.** All legacy dependencies (`XH/HeckeInputs`, `XH/HeckeOperator`,
+  `XH/QExpandNorm`, `XH/JHDescent`, etc.) are confined to the Layer 2 Instance.
+  Record the exact Instance import cone in the duplication/import log.
 * Rewiring the old `HeckeStability` theorem (which is unconditional, no `B` parameter)
   will require a thin wiring module that imports `ModularCurveBridgeInstance` (or a
   new instance consumer) and instantiates `B`. Keep that wiring separate from the
@@ -564,9 +677,9 @@ kept separate:
   — XH α/β specialization, top-field instances, `T_alg` on `FirstKind`, and the XH
   instance of period-lattice stability.
 * `FLTForHuman/Hecke/QExpCorrespondence.lean`
-  — XH trace/correspondence q-exp formula. Likely imports `ModularCurve/XH/QExpandNorm`
-  and `ModularCurve/Period/QExpansionDiff` (accepting the legacy Atkin–Lehner
-  dependency for now).
+  — XH trace/correspondence q-exp formula, proved purely algebraically from
+  `QExpCalculus.lean` and `B.heckeLevelWitness` (Layer 3; imports neither
+  `QExpandNorm` nor analysis/base-change modules).
 * `FLTForHuman/Hecke/CuspFormHecke.lean`
   — the `T_mod` adapter (legacy `heckeTLinH` or transported operator), its q-exp
   law, and the diamond dictionary/intertwining helper.
@@ -580,7 +693,8 @@ kept separate:
 Pros: explicit rebuilt-layer boundary; easy import audit; can keep the `B`-parameterized
 layer small and fast; natural place for future U_q/diamond rows. Cons: new namespace
 and directory; some XH helper lemmas must be promoted or re-exported from
-`ModularCurve`; `Hecke` modules will still pull legacy Atkin–Lehner for now.
+`ModularCurve`; the legacy Atkin–Lehner dependency is confined to the Layer 2
+Instance through `B.heckeLevelWitness`, never to Layer 3.
 
 ### Option B: home under `ModularCurve/XH/` and `ModularCurve/Period/`
 
@@ -603,17 +717,29 @@ Interface.
 Pros: minimal imports and build cost; exercises the Interface directly. Cons: the
 correspondence q-exp formula is the theorem we are trying to prove, not a sealed
 analytic fact; putting it in the Interface would let the Instance prove it by the old
-route and defeat the rebuild. Only the **dictionary data** (`diffQExp_diffEquiv`,
-`diffQExp_injective`) belongs in the Interface; the matching theorem must live in the
-new layer.
+route and defeat the rebuild. Only sealed **dictionary / analytic facts and
+algebraic primitives** belong in the Interface: `diffQExp_diffEquiv`,
+`diffQExp_injective` (backed by Layer 1), `diamondAut`, `diffEquiv_diamond`,
+`heckeLevelWitness`, and the already-sealed `latticeEq`/`riemannRoch`/`ajEquiv`/
+`hermitianPair`. The matching theorem and the correspondence q-exp formula must live
+in Layer 3.
 
 ### Recommendation
 
-Take Option A with the general theorem under `AlgebraicCurve/AbelJacobi/`, plus the
-two Interface fields from G2/G3. Keep the q-exp engine in the rebuilt layer (not the
-Interface). Accept and record the legacy Atkin–Lehner dependency for this target;
-make "clean Atkin–Lehner extraction" a later topic if strict zero-Hecke isolation is
-required.
+Take Option A with the general theorem under `AlgebraicCurve/AbelJacobi/`, and enforce
+the three-layer wall of §0:
+
+* Layer 1 proves the line-bundle transport and regular-differential Sturm theorem
+  first, with zero modular-curve hypotheses;
+* Layer 2 carries only the sealed bridge fields (including `diamondAut`,
+  `diffEquiv_diamond`, and `heckeLevelWitness`, with `QExpandNorm`/`JHDescent`
+  confined to the Instance) and retires raw `sturmVanishing`;
+* Layer 3 keeps the q-exp correspondence engine and the matching theorem on the pure
+  algebra side, with no analysis, `CuspFormFirstKind`, `QExpandNorm`, or ad hoc
+  base-change imports.
+
+A fully clean Atkin–Lehner extraction remains a later topic if the legacy Instance
+dependency is to be removed as well.
 
 Useful small moves rather than copies:
 
@@ -632,73 +758,96 @@ Log any temporary duplication in the parent note's duplication log.
 
 ## 5. Staged plan and milestone split
 
-### Stage 0 — cheap cleanups and general theorem (no new analytic math)
+The already-landed Stage 0 / Stage 1 / M1 work remains the foundation, but the
+interface boundary is now governed by the three layers of §0. The revised execution
+order is Layer 1 → Layer 2 → Layer 3 → rewire.
 
-1. Add the general `periodLattice_correspondence_stable` theorem from
-   `CorrespondenceVec` and `PeriodLatticeReal`.
-2. Add the top-field `IsFunctionField`/`IsCurveOver`/`HasPrincipalDivisors` helpers
-   and `laurentBaseChange_qExpFunctionFieldC` usage.
-3. Move `rootSum` and `diffQExp_map_baseChange` to their clean homes.
-4. Optionally expose `isDiamondAutHBar`/`diamondAutHBar` in the form needed later.
+### Layer 1 — Riemann surfaces + line bundles (do this first; zero modular curves)
 
-Expected size: ~200–350 lines; low risk.
+Home: `RiemannSurface/PlaceLineBundles.lean` and
+`RiemannSurface/MeroFieldBridge.lean`.
 
-### Stage 1 — Interface additions
+1. Package the `MeroField (Place ℂ F) ≃ F` / analytic-surface identification needed
+   to apply `MeroFieldBridge` at `Place ℂ F`; reuse `chartsRead F`,
+   `toPlace_homeomorph`, and `orderAt_eq_placeAt_ord`.
+2. Prove `PlaceLineBundles.sturm_vanishing_place`:
+   for `f ∈ L(D)` on `Place ℂ F`, `v.ord f > deg D - D(v) → f = 0`.
+3. Prove `PlaceLineBundles.eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two`:
+   choose nonzero `η₀` and `canonicalDivisorOf η₀` of degree `2g - 2`; write a
+   regular differential as `ω = f • η₀` with `f ∈ L(canonicalDivisorOf η₀)`; apply
+   `sturm_vanishing_place` to `D = canonicalDivisorOf η₀` to get
+   `v.ordDifferential ω > 2g - 2 → ω = 0`.
 
-1. Add `diffQExp_diffEquiv` and `diffQExp_injective` (or the derived
-   `regularDifferential_eq_zero_of_diffQExp_eq_zero`) to
-   `ModularCurveBridgeData`.
-2. Fill both in `ModularCurveBridgeInstance.lean` from
-   `PeriodDictionary.periodNormalizedEquiv_apply`,
-   `CuspFormFirstKind.cuspFormFirstKindEquiv_diffQExp`, and
-   `CuspFormFirstKind.diffQExp_FX_injective`.
-3. Add the legacy `heckeTLinH` q-exp formula helper (diamond-twisted).
+Expected size: ~150–300 lines; low risk, no new analytic content beyond packaging
+the existing dictionary.
 
-Expected size: ~40–100 lines; low risk.
+### Layer 2 — modular-curve bridge data (all analysis/modular imports meet here)
 
-### Stage 2 — XH q-exp correspondence (the expensive stage)
+Home: `ModularCurveBridgeInterface.lean` and `ModularCurveBridgeInstance.lean`.
 
-1. Extend `XH/QExpandNorm.lean` (or a generic sister module) with the β-trace
-   q-exp formula over `AlgebraicClosure ℚ`, reusing its `W` and embeddings.
-2. Port/adapt the generic `MC`/`key_identity`/`coeff_identity` engine to the XH
-   `heckeAlphaHBar`/`heckeBetaHBar` maps, initially over `ℚ̄`.
-3. Transfer to `ℂ` with `map_correspondence_regularDifferentials_of_constantFieldExtension`
-   and `diffQExp_map_baseChange`; use the spanning clause of the constant-field
-   extension theorem rather than the cusp-form spanning family.
-4. Prove the `cuspFormFirstKindEquiv` q-exp formula for the correspondence and scale
-   by `periodNormalization` to get the `periodNormalizedEquiv` formula.
+1. Prove the cusp-order dictionary `ordDifferential_cuspInfty_eq` in the Instance,
+   linking `qInftyPlaceBar ℂ (XH M H)` to `diffQExp (XH M H)`, and derive
+   `diffQExp (XH M H) ω = 0 → (qInftyPlaceBar ℂ (XH M H)).ordDifferential ω > 2g - 2`.
+2. Re-prove the Interface field
+   `diffQExp_injective : Function.Injective (diffQExp (XH M H))` from the above and
+   Layer 1's `eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two`. Remove the
+   temporary `CuspFormFirstKind.diffQExp_FX_injective` proof from the Instance.
+3. Remove the raw `sturmVanishing` field from `ModularCurveBridgeData`; keep
+   `riemannRoch` as a sealed line-bundle fact.
+4. Add `diamondAut : (ZMod M)ˣ → (XH M H ≃ₐ[ℂ] XH M H)` and
+   `diffEquiv_diamond : ∀ d f, diffEquiv (diamondLinH 2 d f) =
+     pullbackAlong (diamondAut d) (diffEquiv f)`.
+5. Define `HeckeLevelWitness M H ℓ` in the Interface (algebraic/field-theoretic
+   data only) and fill `B.heckeLevelWitness` in the Instance from
+   `XH/QExpandNorm.lean` + `XH/JHDescent.lean`, proving the witness once.
+6. Keep the legacy `heckeTLinH` q-exp helper (already landed in `Hecke/CuspFormHecke.lean`
+   as `qCoeff_heckeTLinH`), and ensure its q-exp statement is available through `B`
+   without forcing Layer 3 to import the legacy `GammaHHecke` chain.
 
-Expected size: ~500–900 lines; high risk. This is where the legacy Atkin–Lehner
-dependency enters.
+Expected size: ~200–450 lines; medium risk dominated by the diamond dictionary and
+packaging the cusp-order bridge. The legacy Atkin–Lehner/`QExpandNorm` dependency is
+confined to the Instance.
 
-### Stage 3 — matching and stability
+### Layer 3 — pure algebra + q-expansions (the rebuilt Hecke layer)
 
-1. Prove `diffEquiv_hecke_comm` by q-exp equality and `diffQExp_injective`:
-   - LHS q-exp: `diffQExp_diffEquiv` + `heckeTLinH` q-exp formula;
-   - RHS q-exp: the Stage 2 correspondence formula on `B.diffEquiv f` (written as a
-     regular differential over `XH`), plus linearity;
-   - if general `H`, match the algebraic diamond twist with `diamondLinH` (G8).
-2. Prove `hecke_dualMap_mem_lattice` from `diffEquiv_hecke_comm`,
-   `periodLattice_correspondence_stable`, and `B.latticeEq`.
-3. Optional intermediate milestone M1: define
-   `T_mod := B.diffEquiv.symm ∘ T_alg ∘ B.diffEquiv` and prove its stability
-   immediately from Stage 0 + `B.latticeEq`, without any q-exp engine. This gives a
-   new (transported) Hecke operator and validates `latticeEq` early, but does not
-   replace the legacy `heckeTLinH` theorem until Stage 3 identifies it.
+Home: `FLTForHuman/Hecke/`; imports only the Interface plus pure
+algebra/q-expansion modules. No analysis, no `CuspFormFirstKind`, no `QExpandNorm`,
+no ad hoc base-change tricks.
 
-Expected size for Stage 3: ~100–250 lines; medium risk dominated by G8.
+1. **`Hecke/QExpCorrespondence.lean`.** Prove the `X_H` correspondence q-expansion
+   formula
+   `diffQExp (correspondence β α ω) = …` purely algebraically from
+   `QExpCalculus.lean` (`rootSum`, `diffQExp_pullbackAlong`) and
+   `B.heckeLevelWitness`; the diamond term is stated using `B.diamondAut` /
+   `B.diffEquiv_diamond`.
+2. **`Hecke/PeriodLatticeStability.lean`.** Prove
+   `diffEquiv (T_mod f) = T_alg (diffEquiv f)` from
+   `B.diffEquiv_diffQExp`, `B.diffEquiv_diamond`, `B.diffQExp_injective`, and
+   `B.latticeEq`. Then conclude
+   `T_mod.dualMap w ∈ ΛH M H` via `CorrespondencePeriodLattice` and `B.latticeEq`.
+3. Keep the already-landed M1 (`transportedHeckeOperator`) as a check on
+   `B.latticeEq`; it is not the final replacement for the legacy `T_mod` until
+   step 2 lands.
+4. Validate first on `H = ⊤` (trivial character), then general `H` using the diamond
+   fields; no matching work should need to leave Layer 3.
 
-### Stage 4 — rewire and retire
+Expected size: ~250–550 lines; medium risk dominated by diamond matching and the
+trace algebra, not by analysis.
+
+### Layer 4 — rewire and retire
 
 1. Instantiate the new theorem at `B = modularCurveBridgeData` in a thin wiring
    module and replace `periodLatticeOf_stable_heckeTLinH` /
    `heckeTLinH_dualMap_period_mem` (or the whole
    `periodLatticeOf_gammaH_heckeDiamondStable` triple after porting the U_q/diamond
    rows).
-2. Remove the old `PeriodSum` contour engine only after all its consumers are rewired;
-   update `TOPIC-period-comparison-decoupling.md`, the duplication log, and the
-   checker coverage note.
-3. Run module builds and the statement checker on touched modules; no whole-tree build
+2. Remove the temporary `CuspFormFirstKind`/raw-`sturmVanishing` wiring and the old
+   `PeriodSum` contour engine once all consumers are rewired; update
+   `TOPIC-period-comparison-decoupling.md`, the duplication log, and the checker
+   coverage note.
+3. Audit the Layer 3 import cone: it must contain no `RiemannSurface/`,
+   `CuspFormFirstKind`, `QExpandNorm`, or analysis modules.
+4. Run module builds and the statement checker on touched modules; no whole-tree build
    without permission.
 
 Expected size: ~100–250 lines; medium risk from downstream imports.
@@ -712,11 +861,12 @@ Lean lines, including private helpers.
 
 | work item | lines | risk | notes |
 |---|---:|---|---|
-| general `periodLattice_correspondence_stable` + top-field helpers | 200–350 | low | reuses `CorrespondenceVec`, `map_coordinates_periodLattice`, `JHDescent` facts |
-| Interface fields + Instance + `heckeTLinH` q-exp helper | 60–120 | low | dictionary + injectivity |
-| XH trace/correspondence q-exp engine over `ℚ̄`/generic `K` | 400–700 | high | extends `QExpandNorm` or ports FLT `ModLH` engine |
-| base-change transfer to `ℂ` + normalization | 100–200 | medium | `CorrespondenceRegularCFE` + `diffQExp_map_baseChange` |
-| diamond/dictionary intertwining (general `H`) | 100–250 | medium-high | removable by trivial-character/fixed-nebentypus staging |
+| Layer 1: `sturm_vanishing_place` + regular-differential corollary | 150–300 | low | `PlaceLineBundles` + `MeroFieldBridge`; zero modular curves |
+| Layer 2: cusp-order bridge, retire raw `sturmVanishing`, re-prove `diffQExp_injective` | 80–180 | medium | `ordDifferential_cuspInfty_eq` in Instance |
+| Layer 2: `diamondAut`/`diffEquiv_diamond` + `HeckeLevelWitness` | 200–450 | medium | proved once from `QExpandNorm` + `JHDescent` |
+| Layer 3: `QExpCorrespondence` pure algebra | 250–550 | medium | `QExpCalculus` + `B.heckeLevelWitness` |
+| Layer 3: matching and stability | 100–250 | medium | `B.diffQExp_injective` + `B.latticeEq` |
+| general `periodLattice_correspondence_stable` + top-field helpers | 200–350 | low | landed / reused from `CorrespondenceVec`, `PeriodLatticeReal` |
 | final assembly + rewire + checker/notes | 100–250 | medium | touches wired `ModularCurve` modules |
 | **total (general `H`)** | **~1,000–1,850** | **medium-high** | **4–7 focused sessions** |
 
@@ -732,29 +882,30 @@ exists in the tree.
 
 ---
 
-## 7. Open decisions
+## 7. Decisions on the open questions
 
-1. **What is `T_mod`?**
-   - (a) legacy `CuspForm.heckeTLinH 2 hℓ hℓM` (needed to replace the old theorem);
-   - (b) a new operator defined by transport through `B.diffEquiv`;
-   - (c) a new operator defined by the q-expansion formula and proved equal to (a).
-   Recommendation: target (a), with (b) as an early internal milestone.
-2. **General `H` or trivial character first?**
-   Recommendation: if schedule pressure exists, do `H = ⊤` first to validate the
-   q-exp engine without G8, then general `H`.
-3. **Sturm vs injectivity.**
-   Recommendation: use `diffQExp_injective`; treat the `sturmVanishing` bridge as a
-   separate target unless the user explicitly requires exercising it.
-4. **Legacy Atkin–Lehner dependency.**
-   Accept `XH/QExpandNorm` / `X1/AtkinLehnerExchange` for the first target, or rebuild
-   a clean Atkin–Lehner witness first? Recommendation: accept it for now and record
-   the import cone; rebuilding Atkin–Lehner is a larger separate project.
-5. **Interface changes.**
-   Add only `diffQExp_diffEquiv` and `diffQExp_injective`; do not add the matching
-   theorem itself to the Interface.
-6. **Checker/wiring.**
-   Decide whether the new theorem module is wired into `spec/check_port.py` or kept as
-   tier-3 build-only coverage.
+1. **What is `T_mod`?** Target the legacy `CuspForm.heckeTLinH 2 hℓ hℓM` (needed to
+   replace the old theorem), with the transported operator (M1) retained only as an
+   early check on `B.latticeEq`.
+2. **General `H` or trivial character first?** Validate Layer 3 first on `H = ⊤`
+   (trivial character), then turn on the general-`H` diamond fields
+   `B.diamondAut`/`B.diffEquiv_diamond`.
+3. **Sturm vs injectivity.** Resolved by the three layers: prove the analytic
+   transport in Layer 1 (`sturm_vanishing_place` and the regular-differential
+   corollary), prove the cusp-order dictionary in Layer 2, and expose only
+   `B.diffQExp_injective` to Layer 3. `B.sturmVanishing` is retired.
+4. **Legacy Atkin–Lehner dependency.** Accept `XH/QExpandNorm` and `XH/JHDescent`
+   only inside the Layer 2 Instance, where they fill `B.heckeLevelWitness` once.
+   Layer 3 imports neither, and no Layer 3 module may see the legacy dependency cone.
+   A fully clean Atkin–Lehner rebuild remains a separate later project.
+5. **Interface changes.** `B` carries `diffQExp_diffEquiv`, `diffQExp_injective`,
+   `diamondAut`, `diffEquiv_diamond`, `heckeLevelWitness`, `latticeEq`,
+   `riemannRoch`, `ajEquiv`, and `hermitianPair`; raw `sturmVanishing` is removed.
+   The matching theorem and the correspondence q-exp formula stay in Layer 3, not in
+   the Interface.
+6. **Checker/wiring.** Decide whether the new theorem module is wired into
+   `spec/check_port.py` or kept as tier-3 build-only coverage; any Layer 3 module must
+   also pass the import-cone audit above.
 
 ---
 
@@ -762,10 +913,22 @@ exists in the tree.
 
 Local port files (all under `lean/FLTForHuman/`):
 
+* `RiemannSurface/PlaceLineBundles.lean` — `sturm_vanishing` (385); Layer 1 additions
+  `sturm_vanishing_place` and
+  `eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two` (to be added).
+* `RiemannSurface/MeroFieldBridge.lean` — `toPlace_homeomorph` (1255),
+  `orderAtInt_eq_placeAt_ord` (1276), `orderAt_eq_placeAt_ord` (1281), and the
+  chart/order dictionary used for the Layer 1 transport.
 * `ModularCurve/ModularCurveBridgeInterface.lean` — `ModularCurveBridgeData` structure
-  and fields (`diffEquiv` line 48, `latticeEq` lines 73–76, `sturmVanishing` 78–83).
+  and fields (`diffEquiv` line 48, `latticeEq` lines 73–76); raw `sturmVanishing`
+  field (78–83) to be retired; Layer 2 fields `diamondAut`, `diffEquiv_diamond`,
+  `heckeLevelWitness`, and the re-proved `diffQExp_injective` to be added.
 * `ModularCurve/ModularCurveBridgeInstance.lean` — the heavy instance;
-  `diffEquiv = periodNormalizedEquiv` at line 55.
+  `diffEquiv = periodNormalizedEquiv` at line 55; current temporary
+  `diffQExp_injective` proof via `CuspFormFirstKind.diffQExp_FX_injective` (to be
+  replaced via Layer 1) and `sturmVanishing := sturm_vanishing` (to be removed).
+* `ModularCurve/Analytic/CuspBookkeeping.lean` — `ord_qInftyPlaceBar` (80), the
+  cusp-order input for Layer 2's `ordDifferential_cuspInfty_eq`.
 * `ModularCurve/XH/HeckeOperator.lean` — `heckeAlphaHBar` (52), `heckeBetaHBar` (109),
   `HeckeInputsHAlong` (190).
 * `ModularCurve/XH/HeckeInputs.lean` — `heckeInputsHAlong` (405/427) and
