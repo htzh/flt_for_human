@@ -320,10 +320,21 @@ Landed so far (all touched modules build green):
   is Layer 4 and deliberately imports `ModularCurveBridgeInstance` (and hence the
   heavy instance cone); it is not part of Layer 3.
 
+* **Next target progress — rebuilt Hecke algebra commutativity landed.**
+  `ModularCurve/Period/AlgHeckeCommute.lean` adds the algebraic diamond
+  correspondence `diamondFirstKind`, proves all six commutation laws among the
+  rebuilt `T_ℓ`, `U_q`, and diamond correspondences on `FirstKind (XH M H)`
+  (transported through `B.diffEquiv`), and packages the generated
+  `ℤ`-subalgebra `rebuiltHeckeAlgebra` with `IsMulCommutative` and `CommRing`.
+  The module sits outside `FLTForHuman/Hecke/` because it currently consumes the
+  legacy cusp-form commutation theorem; the pure Layer 3 import audit is
+  unchanged.
+
 The remaining next targets are Hecke equivariance on `Pic⁰(X_H(M))` derived from
-`diffEquiv_hecke_comm`/`diffEquiv_heckeU_comm` and `CorrespondenceVec`, and Hecke
-algebra commutativity/semisimplicity via `B.hermitianPair` and
-`B.diffQExp_injective`; see §5 for the revised stage plan.
+`diffEquiv_hecke_comm`/`diffEquiv_heckeU_comm` and `CorrespondenceVec`, and the
+normality/diagonalizability half via `B.hermitianPair` (which needs an
+adjoint-compatibility field not yet present in `ModularCurveBridgeData`); see §5
+for the revised stage plan.
 
 ---
 
