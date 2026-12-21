@@ -56,12 +56,12 @@ private theorem jq_mem_xHFunctionField (M : ℕ) [NeZero M] (H : Subgroup (ZMod 
   simpa [xHFunctionField, xHFunctionFieldC] using h
 
 /-- `j(q)` base-changed to `X_H(M)` over `ℂ`. -/
-private noncomputable def cuspJq (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : XH M H :=
+noncomputable def cuspJqXH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : XH M H :=
   ⟨coeffEmb ℂ jq, coeffEmb_mem_laurentBaseChange ℂ (jq_mem_xHFunctionField M H)⟩
 
 private theorem cuspJq_qSeries_order (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     (qSeriesBar ℂ (laurentBaseChange ℂ (xHFunctionField M H))
-      (cuspJq M H)).order = -1 := by
+      (cuspJqXH M H)).order = -1 := by
   change (coeffEmb ℂ jq).order = -1
   rw [order_coeffEmb ℂ jq, order_jq]
 
@@ -70,11 +70,67 @@ function field. -/
 noncomputable def cuspInftyXH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     Place ℂ (XH M H) :=
   qInftyPlaceBar ℂ (laurentBaseChange ℂ (xHFunctionField M H))
-    ⟨cuspJq M H, cuspJq_qSeries_order M H⟩
+    ⟨cuspJqXH M H, cuspJq_qSeries_order M H⟩
 
 @[simp] theorem cuspInftyXH_toValuationSubring (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     (cuspInftyXH M H).toValuationSubring =
       qIntegersBar ℂ (laurentBaseChange ℂ (xHFunctionField M H)) := rfl
+
+/-- The pure field-theoretic data for the level-`ℓ` Atkin--Lehner/`β`-embedding
+witness.  The two degeneracy maps `α β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)` are kept as
+parameters, so the Interface never names the Hecke-named `heckeAlphaHBar` /
+`heckeBetaHBar`.
+
+The `ℓ + 1` embeddings `emb` compute the trace along `β` as a sum of pullbacks; the
+`ℓ` twisted branches and the single Atkin--Lehner branch are recorded in `emb_some` /
+`emb_none`, and `trace_qExp` / `key_identity` record the exact `rootSum` /
+`diffQExp` identities consumed by `Hecke/QExpCorrespondence.lean`. -/
+structure HeckeLevelWitness (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ)
+    [NeZero ℓ] (α β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)) where
+  /-- A primitive `ℓ`-th root of unity. -/
+  ζ : ℂˣ
+  hζ : IsPrimitiveRoot (ζ : ℂ) ℓ
+  /-- The Atkin--Lehner automorphism of the top field exchanging `β` with `α`. -/
+  W : XHTop M H (M * ℓ) ≃ₐ[ℂ] XHTop M H (M * ℓ)
+  /-- The induced automorphism of the bottom field (the inverse of the diamond
+  automorphism attached to the unit `ℓ`). -/
+  diamond : XH M H ≃ₐ[ℂ] XH M H
+  alpha_coe : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)
+  beta_coe : ∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)
+  W_beta : ∀ x : XH M H, W (β x) = α x
+  W_alpha : ∀ x : XH M H, W (α x) = β (diamond x)
+  beta_integral : β.toRingHom.IsIntegral
+  beta_finite : FiniteAlong ℂ β
+  beta_separable : SeparableAlong ℂ β
+  /-- The `ℓ + 1` embeddings of the top field over `β`. -/
+  emb : Option (Fin ℓ) → (XHTop M H (M * ℓ) →ₐ[ℂ] LaurentSeries ℂ)
+  emb_none : ∀ v : XHTop M H (M * ℓ),
+    emb none v = qExpand ℂ ℓ (W v : LaurentSeries ℂ)
+  emb_some : ∀ (j : Fin ℓ) (v : XHTop M H (M * ℓ)),
+    emb (some j) v = twist (ζ ^ (j : ℕ)) (v : LaurentSeries ℂ)
+  emb_beta : ∀ (o : Option (Fin ℓ)) (x : XH M H),
+    emb o (β x) = qExpand ℂ ℓ (x : LaurentSeries ℂ)
+  /-- The field-trace `q`-expansion identity. -/
+  trace_qExp : ∀ v : XHTop M H (M * ℓ),
+    (letI := algebraAlong β;
+     letI : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := beta_finite;
+     qExpand ℂ ℓ
+       ((Algebra.trace (XH M H) (XHTop M H (M * ℓ)) v : XH M H) : LaurentSeries ℂ)) =
+      rootSum ζ ℓ (v : LaurentSeries ℂ) +
+        qExpand ℂ ℓ (W v : LaurentSeries ℂ)
+  /-- The differential-level `q`-expansion identity for the correspondence:
+  the unramified branches sum to `rootSum` and the ramified branch contributes the
+  diamond--twisted term. -/
+  key_identity : ∀ eta : Ω[XH M H⁄ℂ],
+    HahnSeries.C (ℓ : ℂ) *
+        qExpand ℂ ℓ
+          (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.correspondence β α eta)) =
+      rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) +
+        HahnSeries.C (ℓ : ℂ) *
+          (HahnSeries.C (ℓ : ℂ) *
+            qExpand ℂ ℓ (qExpand ℂ ℓ
+              (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                (Differential.pullbackAlong diamond.toAlgHom eta))))
 
 /-- The sealed analytic and period-lattice facts the rebuilt Hecke layer may use. -/
 structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) where
@@ -107,6 +163,36 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
           ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
             ((Matrix.SpecialLinearGroup.mapGL ℝ
               (CohCarrier.gammaLift M d : SL(2, ℤ)) : GL (Fin 2) ℝ)))
+  /-- The diamond automorphism attached to `d`. -/
+  diamondAut : (ZMod M)ˣ → (XH M H ≃ₐ[ℂ] XH M H)
+  /-- The diamond automorphism fixes the `q`-expansion generator `j(q)`. -/
+  diamondAut_fixes_cuspJq :
+    ∀ d : (ZMod M)ˣ, diamondAut d (cuspJqXH M H) = cuspJqXH M H
+  /-- The diamond dictionary: `diffEquiv` intertwines the diamond operator and the
+  pull-back along the diamond automorphism. -/
+  diffEquiv_diamond :
+    ∀ (d : (ZMod M)ˣ) (f : SH M H),
+      (diffEquiv (diamondOp d f) : Ω[XH M H⁄ℂ]) =
+        Differential.pullbackAlong (diamondAut d).toAlgHom
+          (diffEquiv f : Ω[XH M H⁄ℂ])
+  /-- The level-`ℓ` Atkin--Lehner witness, stated for arbitrary degeneracy maps with
+  the standard `q`-expansion behaviour (so the Interface does not name the
+  Hecke-named maps). -/
+  heckeLevelWitness :
+    ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+      (α β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)),
+      (∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)) →
+      (∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)) →
+      HeckeLevelWitness M H ℓ α β
+  /-- The automorphism in the level witness agrees with the chosen diamond
+  automorphism at the unit `ℓ`. -/
+  heckeLevelWitness_diamond :
+    ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+      (α β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ))
+      (hα : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ))
+      (hβ : ∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)),
+      (heckeLevelWitness ℓ hℓ hℓM α β hα hβ).diamond =
+        diamondAut (CohCarrier.unitOfPrimeNotDvd hℓ hℓM)
   /-- The Hermitian cell pairing on first-kind differentials. -/
   hermitianPair : FirstKind (XH M H) → FirstKind (XH M H) → ℂ
   /-- Additivity in the first argument. -/
@@ -144,7 +230,85 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
         (Module.finrank ℂ (H0 (ofDivisor (canonicalDivisorOf heta - D))) : ℤ) =
       Divisor.degree D + 1 - (AlgebraicCurve.genus ℂ F : ℤ)
 
+/-- Coefficient form of the level-`ℓ` witness identity: the correspondence acts on
+`q`-coefficients by `n ↦ n * ℓ` plus `ℓ` times the diamond--twisted coefficient at
+`n / ℓ` when `ℓ ∣ n`. -/
+theorem HeckeLevelWitness.coeff_identity {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+    {ℓ : ℕ} [NeZero ℓ] {α β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)}
+    (h : HeckeLevelWitness M H ℓ α β) (eta : Ω[XH M H⁄ℂ]) (n : ℤ) :
+    (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.correspondence β α eta)).coeff n =
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta).coeff (n * ℓ) +
+        (ℓ : ℂ) *
+          (if (ℓ : ℤ) ∣ n then
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.pullbackAlong h.diamond.toAlgHom eta)).coeff (n / ℓ)
+          else 0) := by
+  have hℓ0 : (ℓ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne ℓ)
+  have hζ0 : (h.ζ : ℂ) ≠ 0 := h.ζ.ne_zero
+  let X := diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+    (Differential.pullbackAlong h.diamond.toAlgHom eta)
+  have coeff_C_mul' (r : ℂ) (x : LaurentSeries ℂ) (m : ℤ) :
+      (HahnSeries.C r * x).coeff m = r * x.coeff m := by
+    rw [HahnSeries.C_mul_eq_smul, HahnSeries.coeff_smul, smul_eq_mul]
+  have hinner :
+      (HahnSeries.C (ℓ : ℂ) * (HahnSeries.C (ℓ : ℂ) *
+          qExpand ℂ ℓ (qExpand ℂ ℓ X))).coeff ((ℓ : ℤ) * n) =
+        (ℓ : ℂ) * ((ℓ : ℂ) *
+          (if (ℓ : ℤ) ∣ n then X.coeff (n / ℓ) else 0)) := by
+    rw [coeff_C_mul', coeff_C_mul', qExpand_coeff_mul]
+    by_cases hd : (ℓ : ℤ) ∣ n
+    · obtain ⟨k, rfl⟩ := hd
+      rw [qExpand_coeff_mul, ite_eq_left ⟨k, rfl⟩]
+      rw [Int.mul_ediv_cancel_left _ (by exact_mod_cast (NeZero.ne ℓ))]
+    · rw [qExpand_coeff_of_not_dvd (N := ℓ) (f := X) hd, ite_eq_right hd]
+  have hkey := congrArg (fun s : LaurentSeries ℂ => s.coeff ((ℓ : ℤ) * n))
+    (h.key_identity eta)
+  have hζunit : h.ζ = Units.mk0 (h.ζ : ℂ) hζ0 := Units.ext rfl
+  rw [hζunit] at hkey
+  rw [coeff_C_mul', qExpand_coeff_mul, HahnSeries.coeff_add, hinner,
+    rootSum_coeff h.hζ hζ0, ite_eq_left (dvd_mul_right (ℓ : ℤ) n)] at hkey
+  have hsum :
+      (ℓ : ℂ) * (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+          (Differential.correspondence β α eta)).coeff n =
+        (ℓ : ℂ) * ((diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta).coeff
+            ((ℓ : ℤ) * n) +
+          (ℓ : ℂ) * (if (ℓ : ℤ) ∣ n then
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.pullbackAlong h.diamond.toAlgHom eta)).coeff (n / ℓ)
+          else 0)) := by
+    calc
+      (ℓ : ℂ) * _ = (ℓ : ℂ) * (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta).coeff
+            ((ℓ : ℤ) * n) +
+          (ℓ : ℂ) * ((ℓ : ℂ) *
+            (if (ℓ : ℤ) ∣ n then X.coeff (n / ℓ) else 0)) := hkey
+      _ = (ℓ : ℂ) * ((diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta).coeff
+            ((ℓ : ℤ) * n) +
+          (ℓ : ℂ) * (if (ℓ : ℤ) ∣ n then
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.pullbackAlong h.diamond.toAlgHom eta)).coeff (n / ℓ)
+          else 0)) := by ring
+  have hcancel := mul_left_cancel₀ hℓ0 hsum
+  rw [show (ℓ : ℤ) * n = n * ℓ by ring] at hcancel
+  exact hcancel
+
 namespace ModularCurveBridgeData
+
+/-- The `q`-expansion identity of the diamond automorphism, in the form used by the
+dictionary: on the one-dimensional differential `f • Dj`, pull-back along
+`diamondAut d` acts on `f` and leaves the `j(q)` differential fixed. -/
+theorem diffQExp_diamondAut {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+    (B : ModularCurveBridgeData M H) (d : (ZMod M)ˣ) (f : XH M H) :
+    diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.pullbackAlong (B.diamondAut d).toAlgHom
+          (f • KaehlerDifferential.D ℂ (XH M H) (cuspJqXH M H))) =
+      ((B.diamondAut d f : XH M H) : LaurentSeries ℂ) *
+        qEuler ℂ (cuspJqXH M H : LaurentSeries ℂ) := by
+  rw [Differential.pullbackAlong_smul, Differential.pullbackAlong_D]
+  change diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+      ((B.diamondAut d) f • KaehlerDifferential.D ℂ (XH M H)
+        ((B.diamondAut d) (cuspJqXH M H))) = _
+  rw [B.diamondAut_fixes_cuspJq d, diffQExp_smul_D]
 
 /-- **`diffQExp` injectivity via Layer 1.**  For a nonzero regular differential with
 vanishing `q`-expansion, the cusp bridge puts its order above `2g - 2`, and

@@ -1,9 +1,10 @@
 # Rebuilt Hecke layer — first target scoping: algebraic correspondence and period-lattice stability
 
-**Status: Stage 0, Stage 1, Milestone M1, Layer 1, and Layer 2 Part 1 (cusp place,
-cusp-order bridge, `diffQExp_injective` on regular differentials, `diamondOp`) landed
-(2026-12-21); three-layer architecture adopted (2026-12-21); Layer 2 diamond dictionary
-(`diamondAut`/`diffEquiv_diamond`) and `HeckeLevelWitness`, plus Layer 3, pending.**
+**Status: Stage 0, Stage 1, Milestone M1, Layer 1, Layer 2 Part 1 (cusp place,
+cusp-order bridge, `diffQExp_injective` on regular differentials, `diamondOp`), and
+Layer 2 Part 2 (`diamondAut`/`diffEquiv_diamond` + `HeckeLevelWitness`) landed
+(2026-12-21); three-layer architecture adopted (2026-12-21); Layer 3
+(`QExpCorrespondence` and matching) pending.**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Owner:** this session.
 
@@ -225,20 +226,27 @@ Landed so far (all touched modules build green):
   builds green.
 
 * `ModularCurve/ModularCurveBridgeInterface.lean` / `...Instance.lean` — **Layer 2
-  Part 1 landed.** Interface now defines `cuspInftyXH`, carries
-  `ordDifferential_cuspInfty_of_diffQExp_eq_zero` and `diamondOp : (ZMod M)ˣ →
-  (SH M H →ₗ[ℂ] SH M H)` with its q-expansion law, drops the raw `sturmVanishing`
-  field and the old `diffQExp_injective` field, and derives
-  `ModularCurveBridgeData.diffQExp_injective` (regular differentials) from the cusp
-  field plus Layer 1. Instance fills the cusp field, `diamondOp :=
-  CuspForm.diamondLinH 2`, and its q-expansion law; `diamondOp` is the only diamond
-  declaration named in the Interface, so the Interface closure remains 0
-  Hecke-named modules (743 modules audited). The old
-  `CuspFormFirstKind.diffQExp_FX_injective` fill is gone.
+  landed.** Interface defines `cuspInftyXH`, `cuspJqXH`, `HeckeLevelWitness` (with
+  `HeckeLevelWitness.coeff_identity`), carries
+  `ordDifferential_cuspInfty_of_diffQExp_eq_zero`, `diamondOp`, `diamondAut`,
+  `diamondAut_fixes_cuspJq`, `diffEquiv_diamond`, `heckeLevelWitness` and
+  `heckeLevelWitness_diamond`, drops the raw `sturmVanishing` field and the old
+  `diffQExp_injective` field, and derives both
+  `ModularCurveBridgeData.diffQExp_injective` (regular differentials) and
+  `diffQExp_diamondAut` (`f • Dj` form) from the sealed fields. Instance fills the
+  cusp field, `diamondOp := CuspForm.diamondLinH 2` and its q-expansion law,
+  `diamondAut := fun d => diamondAutXH M H d` (lift of the inverse diamond over `ℚ̄` to
+  `ℂ` via `K1HBC.exists_extend`), and the level witness via the standard Hecke maps
+  (`heckeLevelWitness_standard`); all analytic/legacy Atkin–Lehner imports stay
+  inside the Instance. Interface has the same import list as before (no new imports),
+  so its closure remains 0 Hecke-named modules (743 modules audited). The old
+  `CuspFormFirstKind.diffQExp_FX_injective` fill is gone. Both modules typecheck
+  directly with the project heartbeat cap (`lake env lean -DmaxHeartbeats=4000000
+  FLTForHuman/ModularCurve/ModularCurveBridgeInterface.lean` and the Instance file);
+  no `sorry` remains in either file.
 
-The remaining work is Layer 2 diamond dictionary (`diamondAut`, `diffEquiv_diamond`
-and the `HeckeLevelWitness` structure/Instance fill) and Layer 3 (`QExpCorrespondence`
-and matching); see §5 for the revised stage plan.
+The remaining work is Layer 3 (`QExpCorrespondence` and matching, then the PeriodLattice
+stability rewiring); see §5 for the revised stage plan.
 No new module has been wired into `spec/check_port.py` yet.
 
 ---
@@ -838,17 +846,31 @@ Home: `ModularCurveBridgeInterface.lean` and `ModularCurveBridgeInstance.lean`.
    removed.
 3. **(landed)** Remove the raw `sturmVanishing` field from
    `ModularCurveBridgeData`; keep `riemannRoch` as a sealed line-bundle fact.
-4. **(diamondOp landed; `diamondAut`/`diffEquiv_diamond` pending)** Add
+4. **(diamondOp and diamond dictionary landed)** `B` carries
    `diamondOp : (ZMod M)ˣ → (SH M H →ₗ[ℂ] SH M H)` with its q-expansion law,
-   `diamondAut : (ZMod M)ˣ → (XH M H ≃ₐ[ℂ] XH M H)`, and
+   `diamondAut : (ZMod M)ˣ → (XH M H ≃ₐ[ℂ] XH M H)`,
+   `diamondAut_fixes_cuspJq`, and
    `diffEquiv_diamond : ∀ d f, diffEquiv (diamondOp d f) =
-     pullbackAlong (diamondAut d) (diffEquiv f)`. The Instance instantiates
-   `diamondOp := CuspForm.diamondLinH 2`; Interface names no `GammaHHecke` declaration.
-5. **(pending)** Define `HeckeLevelWitness M H ℓ` in the Interface
-   (algebraic/field-theoretic data only) **parameterized over arbitrary
-   `α β : XH M H →ₐ[ℂ] XHTop M H ℓ`**; fill `B.heckeLevelWitness` in the Instance at
-   `(heckeAlphaHBar ℂ M H ℓ, heckeBetaHBar ℂ M H ℓ)` from
-   `XH/QExpandNorm.lean` + `XH/JHDescent.lean`, proving the witness once.
+     pullbackAlong (diamondAut d) (diffEquiv f)`. The Interface derives the
+   `diffQExp_diamondAut` form on `f • Dj` directly from `diffQExp_smul_D`. The
+   Instance instantiates `diamondOp := CuspForm.diamondLinH 2`; `diamondAut d` is the
+   lift of `diamondAutHBar M H d⁻¹` (equivalently the inverse of the lift of
+   `diamondAutHBar M H d`), which matches the lower-right convention of
+   `CuspForm.diamondLinH 2 d`; Interface still names no `GammaHHecke` declaration.
+5. **(HeckeLevelWitness landed)** `B` carries `HeckeLevelWitness` (structure in the
+   Interface, algebraic/field-theoretic data only), parameterized over arbitrary
+   `α β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)` (the top field is at level `M * ℓ`, where
+   the Hecke degeneracy maps land). The witness packages a primitive `ℓ`-th root `ζ`,
+   the Atkin–Lehner automorphism `W`, the induced bottom-field `diamond`, the two
+   q-expansion laws for `α, β`, `W_beta`/`W_alpha`, integrality/finiteness/
+   separability of `β`, the `ℓ + 1` embeddings `emb : Option (Fin ℓ) → ...` with
+   their closed forms and `β`-linearity, the field-trace q-expansion identity
+   `trace_qExp`, and the differential-level `key_identity`; the Interface derives
+   `HeckeLevelWitness.coeff_identity` by coefficient extraction. The Instance fills
+   `B.heckeLevelWitness` at the standard Hecke maps for any `α, β` with the standard
+   `q`-expansions, using `XH/Inputs.lean`, `XH/QExpandNorm.lean`,
+   `XH/JHDescent.lean`, and `HeckeDiamondCommute.lean`; `heckeLevelWitness_diamond`
+   records agreement of the witness diamond with `B.diamondAut` at the prime unit.
 6. Keep the legacy `heckeTLinH` q-exp helper (already landed in `Hecke/CuspFormHecke.lean`
    as `qCoeff_heckeTLinH`), and ensure its q-exp statement is available through `B`
    without forcing Layer 3 to import the legacy `GammaHHecke` chain.
