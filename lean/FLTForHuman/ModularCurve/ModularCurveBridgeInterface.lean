@@ -28,6 +28,9 @@ import FLTForHuman.ModularForms.Defs.GammaH
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.RiemannSurface.PlaceLineBundles
 import FLTForHuman.RiemannSurface.CellHermitianPairing
+import FLTForHuman.ModularCurve.Defs.QAdicPlace
+import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
+import FLTForHuman.ModularCurve.Degree.LaurentGlue
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -39,9 +42,39 @@ open RiemannSurface.MeroField
 open RiemannSurface.AnalyticOD
 open RiemannSurface.LineBundle
 open Complex
-open scoped Manifold ContDiff Topology ComplexConjugate
+open scoped Manifold ContDiff Topology ComplexConjugate MatrixGroups ModularForm
 
 namespace ModularCurve
+
+private theorem jq_mem_xHFunctionField (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    jq ∈ xHFunctionField M H := by
+  have hmem : jqModC ℚ ∈ intFormRatiosC ℚ (CohCarrier.GammaH M H) :=
+    jqModC_mem_intFormRatiosC ℚ (CohCarrier.GammaH M H)
+  have hmem' : jq ∈ intFormRatiosC ℚ (CohCarrier.GammaH M H) := by
+    rwa [jqModC_rat] at hmem
+  have h := intFormRatiosC_subset ℚ (CohCarrier.GammaH M H) hmem'
+  simpa [xHFunctionField, xHFunctionFieldC] using h
+
+/-- `j(q)` base-changed to `X_H(M)` over `ℂ`. -/
+private noncomputable def cuspJq (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : XH M H :=
+  ⟨coeffEmb ℂ jq, coeffEmb_mem_laurentBaseChange ℂ (jq_mem_xHFunctionField M H)⟩
+
+private theorem cuspJq_qSeries_order (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    (qSeriesBar ℂ (laurentBaseChange ℂ (xHFunctionField M H))
+      (cuspJq M H)).order = -1 := by
+  change (coeffEmb ℂ jq).order = -1
+  rw [order_coeffEmb ℂ jq, order_jq]
+
+/-- **The cusp at infinity** on `X_H(M)`: the `q`-adic place of the `q`-expansion
+function field. -/
+noncomputable def cuspInftyXH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    Place ℂ (XH M H) :=
+  qInftyPlaceBar ℂ (laurentBaseChange ℂ (xHFunctionField M H))
+    ⟨cuspJq M H, cuspJq_qSeries_order M H⟩
+
+@[simp] theorem cuspInftyXH_toValuationSubring (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    (cuspInftyXH M H).toValuationSubring =
+      qIntegersBar ℂ (laurentBaseChange ℂ (xHFunctionField M H)) := rfl
 
 /-- The sealed analytic and period-lattice facts the rebuilt Hecke layer may use. -/
 structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) where
@@ -56,10 +89,24 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
         (2 * ↑Real.pi * Complex.I)⁻¹ •
           HahnSeries.ofPowerSeries ℤ ℂ
             (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ))
-  /-- The `q`-expansion differential is injective on `Ω[XH M H⁄ℂ]`. -/
-  diffQExp_injective :
-    Function.Injective
-      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)))
+  /-- The cusp-order/`diffQExp` bridge: a nonzero differential whose `q`-expansion
+  vanishes at the cusp has order exceeding `2g - 2` at the cusp place. -/
+  ordDifferential_cuspInfty_of_diffQExp_eq_zero :
+    ∀ {ξ : Ω[XH M H⁄ℂ]}, ξ ≠ 0 →
+      diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) ξ = 0 →
+        2 * (AlgebraicCurve.genus ℂ (XH M H) : ℤ) - 2 <
+          (cuspInftyXH M H).ordDifferential ξ
+  /-- The diamond operator on cusp forms, abstracted so the Interface does not name
+  the Hecke-named `CuspForm.diamondLinH`. -/
+  diamondOp : (ZMod M)ˣ → (SH M H →ₗ[ℂ] SH M H)
+  /-- The q-expansion law of `diamondOp`: it is slash by the `Γ₀(M)` lift of `d`. -/
+  diamondOp_qExpansion :
+    ∀ (d : (ZMod M)ˣ) (f : SH M H),
+      UpperHalfPlane.qExpansion 1 (⇑(diamondOp d f) : UpperHalfPlane → ℂ) =
+        UpperHalfPlane.qExpansion 1
+          ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
+            ((Matrix.SpecialLinearGroup.mapGL ℝ
+              (CohCarrier.gammaLift M d : SL(2, ℤ)) : GL (Fin 2) ℝ)))
   /-- The Hermitian cell pairing on first-kind differentials. -/
   hermitianPair : FirstKind (XH M H) → FirstKind (XH M H) → ℂ
   /-- Additivity in the first argument. -/
@@ -88,13 +135,6 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
     Submodule.map
       (diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
       (AlgebraicCurve.periodLattice (XH M H)) = ΛH M H
-  /-- Sturm vanishing (universal geometric form). -/
-  sturmVanishing :
-    ∀ {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X] [ConnectedSpace X]
-      [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
-      (D : AnalyticDivisor X) (P : X)
-      (f : riemannRochSpace (mapDivisor D)), (f : MeroField X) ≠ 0 →
-      ((analyticDegree D - D P : ℤ) : WithTop ℤ) < orderAt P (f : MeroField X) → False
   /-- Line-bundle Riemann–Roch on `Place ℂ F`. -/
   riemannRoch :
     ∀ {F : Type} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
@@ -103,5 +143,33 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
       (Module.finrank ℂ (H0 (ofDivisor D)) : ℤ) -
         (Module.finrank ℂ (H0 (ofDivisor (canonicalDivisorOf heta - D))) : ℤ) =
       Divisor.degree D + 1 - (AlgebraicCurve.genus ℂ F : ℤ)
+
+namespace ModularCurveBridgeData
+
+/-- **`diffQExp` injectivity via Layer 1.**  For a nonzero regular differential with
+vanishing `q`-expansion, the cusp bridge puts its order above `2g - 2`, and
+`PlaceLineBundles.eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two` forces it to
+be zero. -/
+theorem diffQExp_injective {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+    (B : ModularCurveBridgeData M H) :
+    Function.Injective
+      (fun θ : FirstKind (XH M H) =>
+        diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (θ : Ω[XH M H⁄ℂ])) := by
+  intro x y hxy
+  have hxy' : diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+      (x : Ω[XH M H⁄ℂ]) = diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+      (y : Ω[XH M H⁄ℂ]) := hxy
+  have hzero : diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+      ((x : Ω[XH M H⁄ℂ]) - (y : Ω[XH M H⁄ℂ])) = 0 := by
+    rw [map_sub, hxy', sub_self]
+  have hreg : (x : Ω[XH M H⁄ℂ]) - (y : Ω[XH M H⁄ℂ]) ∈
+      regularDifferentials ℂ (XH M H) := sub_mem x.2 y.2
+  by_cases h0 : (x : Ω[XH M H⁄ℂ]) - (y : Ω[XH M H⁄ℂ]) = 0
+  · exact Subtype.ext (sub_eq_zero.mp h0)
+  · have hgt := B.ordDifferential_cuspInfty_of_diffQExp_eq_zero h0 hzero
+    have hz := eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two hreg (cuspInftyXH M H) hgt
+    exact absurd hz h0
+
+end ModularCurveBridgeData
 
 end ModularCurve

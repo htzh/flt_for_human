@@ -1,6 +1,9 @@
 import FLTForHuman.RiemannSurface.LineBundleGeometry
 import FLTForHuman.RiemannSurface.AnalyticRR
 import FLTForHuman.RiemannSurface.Weierstrass
+import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -331,6 +334,75 @@ theorem riemannRoch_ofDivisor [HasCanonicalDivisor (K := ℂ) (F := F)]
   have hRR := hpair.1 heta D
   rw [finrank_H0_ofDivisor, finrank_H0_ofDivisor]
   exact hRR
+
+/-- **Sturm vanishing on `Place ℂ F`** (the Layer 1 transport of
+`sturm_vanishing`): a nonzero `f ∈ L(D)` cannot have place order strictly exceeding
+`deg D - D(v)`.  This is the analytic Sturm statement written directly on the place
+divisors of `F`; via `MeroFieldBridge`'s order dictionary
+(`chartsRead`/`orderAt_eq_placeAt_ord`) it is the same statement as
+`sturm_vanishing` on the analytic surface attached to `F`, with no modular-curve
+assumptions. -/
+theorem sturm_vanishing_place (D : Divisor ℂ F) (v : Place ℂ F) (f : F)
+    (hf : f ∈ riemannRochSpace D)
+    (hord : (Divisor.degree D - D v : ℤ) < v.ord f) : f = 0 := by
+  by_contra hf0
+  let m : ℤ := Divisor.degree D + 1
+  let D' : Divisor ℂ F := D - Finsupp.single v m
+  have hfD' : f ∈ riemannRochSpace D' := by
+    rw [mem_riemannRochSpace_iff]
+    intro w
+    right
+    by_cases hwv : w = v
+    · subst hwv
+      simp only [D', Finsupp.sub_apply, Finsupp.single_eq_same, m]
+      omega
+    · have hw := ((mem_riemannRochSpace_iff.mp hf) w).resolve_left hf0
+      simp only [D', Finsupp.sub_apply, Finsupp.single_eq_of_ne hwv, sub_zero]
+      exact hw
+  have hdeg_single : Divisor.degree (Finsupp.single v m) = m := by
+    rw [Divisor.degree_single, IsCurveOver.deg_eq_one_of_isAlgClosed v]
+    simp
+  have hdegD' : Divisor.degree D' < 0 := by
+    rw [map_sub, hdeg_single]
+    dsimp [m]
+    linarith
+  have hell0 : ell D' = 0 := ell_eq_zero_of_degree_neg hdegD'
+  have hsub : Subsingleton (riemannRochSpace D') := Module.finrank_zero_iff.mp hell0
+  have hfzero : (⟨f, hfD'⟩ : riemannRochSpace D') = 0 := Subsingleton.elim _ _
+  exact hf0 (congrArg Subtype.val hfzero)
+
+/-- **Sturm vanishing for regular differentials.** If a regular differential has
+order strictly exceeding `2g - 2` at a place `v`, it is zero.  Write a regular
+differential as `f • η₀` for a nonzero canonical differential `η₀`; then
+`f ∈ L(canonicalDivisorOf η₀)` and `sturm_vanishing_place` at
+`D = canonicalDivisorOf η₀` forces `f = 0`. -/
+theorem eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two
+    {η : Ω[F⁄ℂ]} (hη : η ∈ regularDifferentials ℂ F) (v : Place ℂ F)
+    (hgt : 2 * (AlgebraicCurve.genus ℂ F : ℤ) - 2 < v.ordDifferential η) : η = 0 := by
+  by_cases hη0 : η = 0
+  · exact hη0
+  obtain ⟨η₀, hη₀⟩ := exists_ne (0 : Ω[F⁄ℂ])
+  obtain ⟨f, hfω⟩ :=
+    AlgebraicCurve.RegularDifferentialsFinrank.exists_smul_eq (K := ℂ) (F := F) hη₀ η
+  have hf0 : f ≠ 0 := by
+    intro hf
+    apply hη0
+    rw [← hfω, hf, zero_smul]
+  have hfmem : f ∈ riemannRochSpace (canonicalDivisorOf hη₀) := by
+    rw [← AlgebraicCurve.RegularDifferentialsFinrank.smul_mem_regularDifferentials_iff
+      (K := ℂ) (F := F) hη₀ f]
+    rwa [hfω]
+  have hdegK : Divisor.degree (canonicalDivisorOf hη₀) =
+      2 * (AlgebraicCurve.genus ℂ F : ℤ) - 2 := by
+    have hpair := riemannRoch_and_constantsAreBase (K := ℂ) (F := F)
+    exact degree_canonicalDivisor_eq_of_riemannRoch hpair.1 hpair.2 hη₀
+  have hord_smul : v.ordDifferential η = v.ord f + canonicalDivisorOf hη₀ v := by
+    rw [← hfω, canonicalDivisorOf_apply hη₀]
+    exact v.ordDifferential_smul hf0 (v.differentialCoeff_ne_zero hη₀)
+  have hordf : (Divisor.degree (canonicalDivisorOf hη₀) -
+      (canonicalDivisorOf hη₀) v : ℤ) < v.ord f := by
+    omega
+  exact absurd (sturm_vanishing_place (canonicalDivisorOf hη₀) v f hfmem hordf) hf0
 
 /-- Basepoint-freeness criterion: `deg D ≥ 2g` implies `O(D)` is basepoint-free. -/
 theorem isBasepointFree_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
