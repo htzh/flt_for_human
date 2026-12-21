@@ -110,6 +110,37 @@ theorem diffQExp_correspondence_smul_D_coeff
       B.diffQExp_diamondAut (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f]
   · rw [ite_eq_right hdiv, ite_eq_right hdiv]
 
+/-- **The `X_H` correspondence `q`-expansion formula at `q ∣ M`.**  There is no
+diamond term: the correspondence acts on coefficients by `n ↦ n * q`. -/
+theorem diffQExp_correspondenceDvd_coeff
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M)
+    (B : ModularCurveBridgeData M H)
+    (α β : XH M H →ₐ[ℂ] XHTop M H (M * q))
+    (hα : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ))
+    (hβ : ∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ))
+    (ω : Ω[XH M H⁄ℂ]) (n : ℤ) :
+    (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.correspondence β α ω)).coeff n =
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) ω).coeff (n * q) :=
+  (B.heckeLevelWitnessDvd q hq hqM α β hα hβ).coeff_identity ω n
+
+/-- The same `q ∣ M` correspondence formula for a regular differential
+`ω : FirstKind (XH M H)`. -/
+theorem diffQExp_correspondenceDvdFirstKind_coeff
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M)
+    (B : ModularCurveBridgeData M H)
+    (α β : XH M H →ₐ[ℂ] XHTop M H (M * q))
+    (hα : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ))
+    (hβ : ∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ))
+    (ω : FirstKind (XH M H)) (n : ℤ) :
+    (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.correspondence β α (ω : Ω[XH M H⁄ℂ]))).coeff n =
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+          (ω : Ω[XH M H⁄ℂ])).coeff (n * q) :=
+  diffQExp_correspondenceDvd_coeff M H hq hqM B α β hα hβ (ω : Ω[XH M H⁄ℂ]) n
+
 end Hecke
 
 end ModularCurve

@@ -132,6 +132,41 @@ structure HeckeLevelWitness (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ 
               (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
                 (Differential.pullbackAlong diamond.toAlgHom eta))))
 
+/-- The pure field-theoretic data at a prime `q ∣ M`.  Here `β` has degree `q` and
+all `q` embeddings of the top field over `β` are the twisted branches
+`twist (ζ ^ j)` (there is no Atkin--Lehner/`none` branch), so the trace identity has
+no extra diamond term. -/
+structure HeckeLevelWitnessDvd (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (q : ℕ)
+    [NeZero q] (α β : XH M H →ₐ[ℂ] XHTop M H (M * q)) where
+  /-- A primitive `q`-th root of unity. -/
+  ζ : ℂˣ
+  hζ : IsPrimitiveRoot (ζ : ℂ) q
+  alpha_coe : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)
+  beta_coe : ∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ)
+  beta_integral : β.toRingHom.IsIntegral
+  beta_finite : FiniteAlong ℂ β
+  beta_separable : SeparableAlong ℂ β
+  /-- The `q` embeddings of the top field over `β`. -/
+  emb : Fin q → (XHTop M H (M * q) →ₐ[ℂ] LaurentSeries ℂ)
+  emb_twist : ∀ (j : Fin q) (v : XHTop M H (M * q)),
+    emb j v = twist (ζ ^ (j : ℕ)) (v : LaurentSeries ℂ)
+  emb_beta : ∀ (j : Fin q) (x : XH M H),
+    emb j (β x) = qExpand ℂ q (x : LaurentSeries ℂ)
+  /-- The field-trace `q`-expansion identity, with no Atkin--Lehner branch. -/
+  trace_qExp : ∀ v : XHTop M H (M * q),
+    (letI := algebraAlong β;
+     letI : Module.Finite (XH M H) (XHTop M H (M * q)) := beta_finite;
+     qExpand ℂ q
+       ((Algebra.trace (XH M H) (XHTop M H (M * q)) v : XH M H) : LaurentSeries ℂ)) =
+      rootSum ζ q (v : LaurentSeries ℂ)
+  /-- The differential-level `q`-expansion identity for the `q ∣ M` correspondence. -/
+  key_identity : ∀ eta : Ω[XH M H⁄ℂ],
+    HahnSeries.C (q : ℂ) *
+        qExpand ℂ q
+          (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+            (Differential.correspondence β α eta)) =
+      rootSum ζ q (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta)
+
 /-- The sealed analytic and period-lattice facts the rebuilt Hecke layer may use. -/
 structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) where
   /-- The period-normalized differential dictionary `S₂(Γ_H) ≃ H⁰(X_H, Ω¹)`. -/
@@ -193,6 +228,14 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
       (hβ : ∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)),
       (heckeLevelWitness ℓ hℓ hℓM α β hα hβ).diamond =
         diamondAut (CohCarrier.unitOfPrimeNotDvd hℓ hℓM)
+  /-- The level-`q` witness at a prime `q ∣ M`, again stated for arbitrary degeneracy
+  maps with the standard `q`-expansion behaviour. -/
+  heckeLevelWitnessDvd :
+    ∀ (q : ℕ) [NeZero q] (hq : q.Prime) (hqM : q ∣ M)
+      (α β : XH M H →ₐ[ℂ] XHTop M H (M * q)),
+      (∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)) →
+      (∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ)) →
+      HeckeLevelWitnessDvd M H q α β
   /-- The Hermitian cell pairing on first-kind differentials. -/
   hermitianPair : FirstKind (XH M H) → FirstKind (XH M H) → ℂ
   /-- Additivity in the first argument. -/
@@ -290,6 +333,29 @@ theorem HeckeLevelWitness.coeff_identity {M : ℕ} [NeZero M] {H : Subgroup (ZMo
           else 0)) := by ring
   have hcancel := mul_left_cancel₀ hℓ0 hsum
   rw [show (ℓ : ℤ) * n = n * ℓ by ring] at hcancel
+  exact hcancel
+
+/-- Coefficient form of the `q ∣ M` witness identity: the correspondence acts on
+`q`-coefficients by `n ↦ n * q`, with no diamond term. -/
+theorem HeckeLevelWitnessDvd.coeff_identity {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+    {q : ℕ} [NeZero q] {α β : XH M H →ₐ[ℂ] XHTop M H (M * q)}
+    (h : HeckeLevelWitnessDvd M H q α β) (eta : Ω[XH M H⁄ℂ]) (n : ℤ) :
+    (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.correspondence β α eta)).coeff n =
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta).coeff (n * q) := by
+  have hq0 : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne q)
+  have hζ0 : (h.ζ : ℂ) ≠ 0 := h.ζ.ne_zero
+  have coeff_C_mul' (r : ℂ) (x : LaurentSeries ℂ) (m : ℤ) :
+      (HahnSeries.C r * x).coeff m = r * x.coeff m := by
+    rw [HahnSeries.C_mul_eq_smul, HahnSeries.coeff_smul, smul_eq_mul]
+  have hkey := congrArg (fun s : LaurentSeries ℂ => s.coeff ((q : ℤ) * n))
+    (h.key_identity eta)
+  have hζunit : h.ζ = Units.mk0 (h.ζ : ℂ) hζ0 := Units.ext rfl
+  rw [hζunit] at hkey
+  rw [coeff_C_mul', qExpand_coeff_mul, rootSum_coeff h.hζ hζ0,
+    ite_eq_left (dvd_mul_right (q : ℤ) n)] at hkey
+  have hcancel := mul_left_cancel₀ hq0 hkey
+  rw [show (q : ℤ) * n = n * q by ring] at hcancel
   exact hcancel
 
 namespace ModularCurveBridgeData

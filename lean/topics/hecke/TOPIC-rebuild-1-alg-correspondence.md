@@ -4,8 +4,9 @@
 cusp-order bridge, `diffQExp_injective` on regular differentials, `diamondOp`), and
 Layer 2 Part 2 (`diamondAut`/`diffEquiv_diamond` + `HeckeLevelWitness`) landed
 (2026-12-21); three-layer architecture adopted (2026-12-21); Layer 3
-(`QExpCorrespondence`, matching, and period-lattice stability) landed
-(2026-12-21); Layer 4 wiring/retirement remaining.**
+(`QExpCorrespondence`, matching, and period-lattice stability) plus the diamond and
+`q ∣ M` (`U_q`) extensions landed (2026-12-21); Layer 4 wiring/retirement
+remaining.**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Owner:** this session.
 
@@ -262,14 +263,36 @@ Landed so far (all touched modules build green):
   `QExpCorrespondence`, then `B.diffQExp_injective`. `hecke_dualMap_mem_lattice`
   derives `T_mod.dualMap w ∈ ΛH M H` from `diffEquiv_hecke_comm`, `B.latticeEq`,
   and `heckeCorrespondenceFirstKind_periodLattice_stable`. The M1 transported
-  operator is retained. Closure 323 port modules. Both modules build green with
-  `lake build` and contain no `sorry`; no new module is wired into
-  `spec/check_port.py` yet.
+  operator is retained. Closure 324 port modules (including `AutTrace`). Both
+  modules build green with `lake build` and contain no `sorry`; no new module is
+  wired into `spec/check_port.py` yet.
+* **Part A — diamond stability landed.** `Hecke/AlgHeckeCorrespondence.lean`
+  adds `pullbackAlongFirstKind` and
+  `pullbackAlongFirstKind_periodLattice_stable` for any automorphism of `XH M H`
+  (using `periodLattice_correspondence_stable` with `φ = id` and
+  `correspondence_id_algEquiv`). `Hecke/PeriodLatticeStability.lean` adds
+  `diamondOp_dualMap_mem_lattice`, dualizing `B.diffEquiv_diamond` via
+  `B.latticeEq` and the automorphism stability theorem.
+* **Part B — `U_q` (`q ∣ M`) Layer 2 landed.** `ModularCurveBridgeInterface.lean`
+  defines `HeckeLevelWitnessDvd` (`q` twisted embeddings `Fin q`, no Atkin--Lehner
+  branch) with `key_identity` and derives
+  `HeckeLevelWitnessDvd.coeff_identity` (`corr.coeff n = ω.coeff (n * q)`).
+  `ModularCurveBridgeInstance.lean` fills `B.heckeLevelWitnessDvd` at the standard
+  Hecke maps via `heckeLevelWitnessDvd_standard` and the private
+  `BridgeDataDvd`/`bridgeDvd_*` induction (using `finrankAlong_heckeBetaHBar` at
+  `q ∣ M`, where the degree is `q`).
+* **Part B — `U_q` (`q ∣ M`) Layer 3 landed.** `Hecke/CuspFormHecke.lean` adds
+  `qCoeff_heckeULinH`; `Hecke/QExpCorrespondence.lean` adds
+  `diffQExp_correspondenceDvd_coeff` and its `FirstKind` form;
+  `Hecke/PeriodLatticeStability.lean` adds `diffEquiv_heckeU_comm` and
+  `heckeULinH_dualMap_mem_lattice`. Together with the diamond theorem this closes
+  the full `periodLatticeOf_gammaH_heckeDiamondStable` triple without contour
+  integrals.
 * **Layer 3 import-cone audit (2026-12-21).** Direct imports of every
   `FLTForHuman/Hecke/` module contain none of `Analysis/`, `RiemannSurface/`,
   `QExpandNorm`, `CuspFormFirstKind`, `PeriodLatticeComparison`,
   `ModularCurveBridgeInstance`, `JHDescent`, or `Period.HeckeStability`. Full
-  transitive cone of `FLTForHuman/Hecke/` (323 port modules): `QExpandNorm`,
+  transitive cone of `FLTForHuman/Hecke/` (324 port modules): `QExpandNorm`,
   `CuspFormFirstKind`, `PeriodLatticeComparison`, `ModularCurveBridgeInstance`,
   `JHDescent`, `HeckeStability` all **0**. The 23 `RiemannSurface/` and 5
   `Analysis/` modules in the full cone are inherited through the sealed

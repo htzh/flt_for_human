@@ -86,6 +86,25 @@ theorem qCoeff_heckeTLinH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     qCoeff_slash_heckeDiagMatrix hℓ.ne_zero hQd n]
   norm_num
 
+/-- **The `q`-expansion law of `CuspForm.heckeULinH` at `q ∣ M`.** -/
+theorem qCoeff_heckeULinH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
+    (f : CuspForm (CohCarrier.GammaH M H) 2) (n : ℕ) :
+    ModularFormClass.qCoeff (CuspForm.heckeULinH 2 q f) n =
+      ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) (n * q) := by
+  classical
+  have hΓ : (1 : ℝ) ∈ ((CohCarrier.GammaH M H : Subgroup SL(2, ℤ)) :
+      Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
+    rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem
+      (CohCarrier.translation_mem_GammaH M H)]
+    exact AddSubgroup.mem_zmultiples _
+  have hU := CuspForm.coe_heckeULinH_apply 2 (CuspForm.stableU M H 2 hq hqM) f
+  have hQf : HasQCoeff (⇑f : UpperHalfPlane → ℂ) := fun τ =>
+    ModularFormClass.hasSum_qCoeff f hΓ τ
+  rw [hU]
+  rw [UpperHalfPlane.qCoeff_heckeU hQf 2 hq.ne_zero n,
+    ModularForm.coeffHeckeU_apply]
+
 end Hecke
 
 end ModularCurve

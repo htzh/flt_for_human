@@ -1241,6 +1241,248 @@ private theorem bridge_key_induction {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M 
       simpa using h
 
 
+private structure BridgeDataDvd (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (q : ℕ)
+    [NeZero q] where
+  α : XH M H →ₐ[ℂ] XHTop M H (M * q)
+  β : XH M H →ₐ[ℂ] XHTop M H (M * q)
+  hαcoe : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)
+  hβcoe : ∀ x : XH M H,
+    (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ)
+  hfinβ : FiniteAlong ℂ β
+  hsepβ : SeparableAlong ℂ β
+  ζ : ℂˣ
+  hζ : IsPrimitiveRoot (ζ : ℂ) q
+  trace_qExp_proof : ∀ v : XHTop M H (M * q),
+    (letI := algebraAlong β;
+     letI : Module.Finite (XH M H) (XHTop M H (M * q)) := hfinβ;
+     qExpand ℂ q
+       ((Algebra.trace (XH M H) (XHTop M H (M * q)) v : XH M H) :
+         LaurentSeries ℂ)) =
+      rootSum ζ q (v : LaurentSeries ℂ)
+
+private theorem bridgeDvd_diffQExp_pullback_beta {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+      diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q)))
+          (Differential.pullbackAlong B.β eta) =
+        HahnSeries.C (q : ℂ) * qExpand ℂ q
+          (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) := by
+  intro eta
+  have h := ModularCurve.diffQExp_pullbackAlong
+    (laurentBaseChange ℂ (xHFunctionField M H))
+    (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q)))
+    B.β (qExpand ℂ q) (q : ℂ)
+    (fun x => by
+      change (B.β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ)
+      exact B.hβcoe x)
+    (fun y => qEuler_qExpand q y) eta
+  exact h
+
+private theorem bridgeDvd_twist_fix {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    ∀ (j : ℕ) (z : LaurentSeries ℂ),
+      twist (B.ζ ^ j) (HahnSeries.C (q : ℂ) * qExpand ℂ q z) =
+        HahnSeries.C (q : ℂ) * qExpand ℂ q z := by
+  intro j z
+  rw [map_mul, twist_C]
+  congr 1
+  have hpow : (B.ζ ^ j : ℂˣ) ^ q = 1 := by
+    apply Units.ext
+    rw [Units.val_pow_eq_pow_val, Units.val_one, Units.val_pow_eq_pow_val]
+    change ((B.ζ : ℂ) ^ j) ^ q = 1
+    rw [← pow_mul, mul_comm, pow_mul, B.hζ.pow_eq_one, one_pow]
+  exact twist_qExpand_of_pow_eq_one (B.ζ ^ j) q hpow z
+
+private noncomputable def bridgeDvdMC {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    Ω[XHTop M H (M * q)⁄ℂ] → Prop :=
+  let S := laurentBaseChange ℂ (xHFunctionField M H)
+  let T := laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q))
+  fun xi => ∀ v : XHTop M H (M * q),
+    HahnSeries.C (q : ℂ) * qExpand ℂ q
+      (diffQExp S (Differential.traceAlong B.β (v • xi))) =
+    rootSum B.ζ q ((v : LaurentSeries ℂ) * diffQExp T xi)
+
+private theorem bridgeDvd_MC_base {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+      (bridgeDvdMC B) (Differential.pullbackAlong B.β eta) := by
+  intro eta v
+  rw [Differential.traceAlong_smul_pullbackAlong B.β B.hsepβ v eta]
+  rw [diffQExp_smul]
+  rw [map_mul]
+  rw [B.trace_qExp_proof v]
+  rw [bridgeDvd_diffQExp_pullback_beta B]
+  rw [rootSum_mul_of_fixed B.ζ q (v : LaurentSeries ℂ)
+    (HahnSeries.C (q : ℂ) * qExpand ℂ q
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta))
+    (fun j => bridgeDvd_twist_fix B j _)]
+  ring
+
+private theorem bridgeDvd_MC_smul {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    ∀ (xi : Ω[XHTop M H (M * q)⁄ℂ]), (bridgeDvdMC B) xi →
+      ∀ u' : XHTop M H (M * q), (bridgeDvdMC B) (u' • xi) := by
+  intro xi hxi u' v
+  have e1 : v • (u' • xi) = (v * u') • xi := smul_smul v u' xi
+  have e2 : (v : LaurentSeries ℂ) *
+      diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q)))
+        (u' • xi) =
+      ((v * u' : XHTop M H (M * q)) : LaurentSeries ℂ) *
+        diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q))) xi := by
+    rw [diffQExp_smul, ← mul_assoc]
+    rfl
+  rw [e1, e2]
+  exact hxi (v * u')
+
+private theorem bridgeDvd_MC_add {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    ∀ (xi1 xi2 : Ω[XHTop M H (M * q)⁄ℂ]),
+      (bridgeDvdMC B) xi1 → (bridgeDvdMC B) xi2 →
+      (bridgeDvdMC B) (xi1 + xi2) := by
+  intro xi1 xi2 h1 h2 v
+  let L : Ω[XHTop M H (M * q)⁄ℂ] → LaurentSeries ℂ := fun xi =>
+    HahnSeries.C (q : ℂ) * qExpand ℂ q
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.traceAlong B.β (v • xi)))
+  let R : Ω[XHTop M H (M * q)⁄ℂ] → LaurentSeries ℂ := fun xi =>
+    rootSum B.ζ q ((v : LaurentSeries ℂ) *
+      diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q))) xi)
+  change L (xi1 + xi2) = R (xi1 + xi2)
+  have hL : L (xi1 + xi2) = L xi1 + L xi2 := by
+    simp only [L, smul_add, map_add, mul_add]
+  have hR : R (xi1 + xi2) = R xi1 + R xi2 := by
+    simp only [R, smul_add, map_add, mul_add, rootSum_add]
+  have h1v : L xi1 = R xi1 := h1 v
+  have h2v : L xi2 = R xi2 := h2 v
+  rw [hL, hR, h1v, h2v]
+
+private theorem bridgeDvd_MC_zero {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) : (bridgeDvdMC B) 0 := by
+  intro v
+  simp only [smul_zero, map_zero, mul_zero, rootSum_zero]
+
+private theorem bridgeDvd_MC_all {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    ∀ xi : Ω[XHTop M H (M * q)⁄ℂ], (bridgeDvdMC B) xi := by
+  intro xi
+  letI : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong B.β
+  haveI : Module.Finite (XH M H) (XHTop M H (M * q)) := B.hfinβ
+  haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * q)) := B.hsepβ
+  haveI : Algebra.FormallyEtale (XH M H) (XHTop M H (M * q)) :=
+    Algebra.FormallyEtale.of_isSeparable _ _
+  obtain ⟨t, rfl⟩ :=
+    (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale
+      ℂ (XH M H) (XHTop M H (M * q))).surjective xi
+  induction t using TensorProduct.inductionOn with
+  | tmul u' eta =>
+      rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_apply,
+        KaehlerDifferential.mapBaseChange_tmul]
+      exact bridgeDvd_MC_smul B _ (bridgeDvd_MC_base B eta) u'
+  | add x y hx hy =>
+      rw [map_add]
+      exact bridgeDvd_MC_add B _ _ hx hy
+
+private theorem bridgeDvd_key_induction {q : ℕ} [NeZero q]
+    (B : BridgeDataDvd M H q) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+      HahnSeries.C (q : ℂ) *
+          qExpand ℂ q
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.correspondence B.β B.α eta)) =
+        rootSum B.ζ q (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) := by
+  let α := B.α
+  let β := B.β
+  let hαcoe := B.hαcoe
+  let hfinβ := B.hfinβ
+  let hsepβ := B.hsepβ
+  let ζ := B.ζ
+  intro eta
+  have key : ∀ eta : Ω[XH M H⁄ℂ],
+      eta ∈ Submodule.span (XH M H)
+        (Set.range (KaehlerDifferential.D ℂ (XH M H))) →
+      ∀ f : XH M H,
+        HahnSeries.C (q : ℂ) * qExpand ℂ q
+          (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+            (Differential.correspondence β α (f • eta))) =
+        rootSum ζ q
+          (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • eta)) := by
+    intro eta heta
+    induction heta using Submodule.span_induction with
+    | mem eta h =>
+        obtain ⟨g, rfl⟩ := h
+        intro f
+        have hM := bridgeDvd_MC_all B
+          (KaehlerDifferential.D ℂ (XHTop M H (M * q)) (α g)) (α f)
+        have hleft : diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+            (Differential.correspondence β α
+              (f • KaehlerDifferential.D ℂ (XH M H) g)) =
+            diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.traceAlong β
+                ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * q)) (α g))) := by
+          rw [Differential.correspondence_apply, Differential.pullbackAlong_smul,
+            Differential.pullbackAlong_D]
+        have hroot : rootSum ζ q
+            (((α f : XHTop M H (M * q)) : LaurentSeries ℂ) *
+              diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q)))
+                (KaehlerDifferential.D ℂ (XHTop M H (M * q)) (α g))) =
+            rootSum ζ q
+              (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                (f • KaehlerDifferential.D ℂ (XH M H) g)) := by
+          rw [diffQExp_D, diffQExp_smul_D]
+          congr 1
+          rw [hαcoe f, hαcoe g]
+        calc
+          HahnSeries.C (q : ℂ) * qExpand ℂ q
+              (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                (Differential.correspondence β α
+                  (f • KaehlerDifferential.D ℂ (XH M H) g))) =
+              HahnSeries.C (q : ℂ) * qExpand ℂ q
+                (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                  (Differential.traceAlong β
+                    ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * q)) (α g)))) := by
+                rw [hleft]
+          _ = rootSum ζ q
+                (((α f : XHTop M H (M * q)) : LaurentSeries ℂ) *
+                  diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q)))
+                    (KaehlerDifferential.D ℂ (XHTop M H (M * q)) (α g))) := hM
+          _ = rootSum ζ q
+                (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                  (f • KaehlerDifferential.D ℂ (XH M H) g)) := by
+                rw [hroot]
+    | zero =>
+        intro f
+        simp [rootSum_zero]
+    | add x y hx hy ihx ihy =>
+        intro f
+        have hfs : f • (x + y) = f • x + f • y := smul_add f x y
+        have hc : Differential.correspondence β α (f • (x + y)) =
+            Differential.correspondence β α (f • x) +
+              Differential.correspondence β α (f • y) := by
+          rw [hfs, map_add]
+        have hL_add : diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.correspondence β α (f • (x + y))) =
+            diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                (Differential.correspondence β α (f • x)) +
+              diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                (Differential.correspondence β α (f • y)) := by
+          rw [hc, map_add]
+        have hR_add : rootSum ζ q
+              (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                (f • (x + y))) =
+            rootSum ζ q
+                (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • x)) +
+              rootSum ζ q
+                (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • y)) := by
+          rw [hfs, map_add, rootSum_add]
+        rw [hL_add, map_add (qExpand ℂ q), mul_add, hR_add, ihx f, ihy f]
+    | smul a x hx ihx =>
+        intro f
+        rw [smul_smul]
+        exact ihx (f * a)
+  have h := key eta (by rw [KaehlerDifferential.span_range_derivation]; trivial) 1
+  simpa using h
+
 private noncomputable def heckeLevelWitness_standard
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
@@ -1547,6 +1789,181 @@ private noncomputable def heckeLevelWitness_standard
       trace_qExp := trace_qExp_proof
       key_identity := key_identity_proof }
 
+private noncomputable def heckeLevelWitnessDvd_standard
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (q : ℕ) [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    HeckeLevelWitnessDvd M H q
+      (ModularCurve.heckeAlphaHBar ℂ M H q)
+      (ModularCurve.heckeBetaHBar ℂ M H q) := by
+  classical
+  haveI : Fact q.Prime := ⟨hq⟩
+  let α : XH M H →ₐ[ℂ] XHTop M H (M * q) := ModularCurve.heckeAlphaHBar ℂ M H q
+  let β : XH M H →ₐ[ℂ] XHTop M H (M * q) := ModularCurve.heckeBetaHBar ℂ M H q
+  have h0 : HeckeBetaHDefined M H q :=
+    ModularCurve.HeckeInputsHAll.heckeBetaHDefined (M := M) (H := H) (ℓ := q)
+  have hfinβ : FiniteAlong ℂ β := by
+    have hrank : AlgebraicCurve.finrankAlong ℂ β = q := by
+      have h := ModularCurve.finrankAlong_heckeBetaHBar ℂ M H q
+      change AlgebraicCurve.finrankAlong ℂ β = if q ∣ M then q else q + 1 at h
+      rw [ite_eq_left hqM] at h
+      exact h
+    letI := algebraAlong β
+    apply Module.finite_of_finrank_pos
+    change 0 < AlgebraicCurve.finrankAlong ℂ β
+    rw [hrank]
+    exact hq.pos
+  have hβint : β.toRingHom.IsIntegral :=
+    ModularCurve.isIntegral_of_finiteAlong β hfinβ
+  have hsepβ : SeparableAlong ℂ β :=
+    AlgebraicCurve.separableAlong_of_charZero β hβint
+  have : NeZero ((q : ℕ) : ℂ) := NeZero.charZero
+  let ζc := Classical.choose (HasEnoughRootsOfUnity.exists_primitiveRoot ℂ q)
+  have hζc := Classical.choose_spec (HasEnoughRootsOfUnity.exists_primitiveRoot ℂ q)
+  let ζ : ℂˣ := Units.mk0 ζc (hζc.ne_zero (NeZero.ne q))
+  have hζ : IsPrimitiveRoot (ζ : ℂ) q := hζc
+  let emb : Fin q → (XHTop M H (M * q) →ₐ[ℂ] LaurentSeries ℂ) :=
+    fun j => (twist (ζ ^ (j : ℕ))).comp (topValHom M H q)
+  have emb_twist_proof : ∀ (j : Fin q) (v : XHTop M H (M * q)),
+      emb j v = twist (ζ ^ (j : ℕ)) (v : LaurentSeries ℂ) := by
+    intro j v
+    simp [emb, topValHom]
+  have emb_beta_proof : ∀ (j : Fin q) (x : XH M H),
+      emb j (β x) = qExpand ℂ q (x : LaurentSeries ℂ) := by
+    intro j x
+    change twist (ζ ^ (j : ℕ)) (β x : LaurentSeries ℂ) =
+      qExpand ℂ q (x : LaurentSeries ℂ)
+    rw [ModularCurve.coe_heckeBetaHBar (L := ℂ) M H q h0 x]
+    have hpow : (ζ ^ (j : ℕ) : ℂˣ) ^ q = 1 := by
+      apply Units.ext
+      rw [Units.val_pow_eq_pow_val, Units.val_one, Units.val_pow_eq_pow_val]
+      change ((ζ : ℂ) ^ (j : ℕ)) ^ q = 1
+      rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
+    exact twist_qExpand_of_pow_eq_one (ζ ^ (j : ℕ)) q hpow (x : LaurentSeries ℂ)
+  have hβcoe : ∀ x : XH M H,
+      (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ) :=
+    fun x => ModularCurve.coe_heckeBetaHBar (L := ℂ) M H q h0 x
+  have hαcoe : ∀ x : XH M H,
+      (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ) :=
+    fun x => ModularCurve.coe_heckeAlphaHBar (L := ℂ) M H q x
+  have trace_qExp_proof : ∀ v : XHTop M H (M * q),
+      (letI := algebraAlong β;
+       qExpand ℂ q
+         ((Algebra.trace (XH M H) (XHTop M H (M * q)) v : XH M H) :
+           LaurentSeries ℂ)) =
+      rootSum ζ q (v : LaurentSeries ℂ) := by
+    intro v
+    let Om := AlgebraicClosure (LaurentSeries ℂ)
+    have iota_inj : Function.Injective (algebraMap (LaurentSeries ℂ) Om) :=
+      (algebraMap (LaurentSeries ℂ) Om).injective
+    letI : Algebra (XH M H) Om :=
+      ((((algebraMap (LaurentSeries ℂ) Om).comp
+          ((algebraMap (XHTop M H (M * q)) (LaurentSeries ℂ)).comp β.toRingHom))).toAlgebra)
+    letI : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong β
+    haveI : Module.Finite (XH M H) (XHTop M H (M * q)) := hfinβ
+    haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * q)) := hsepβ
+    let tau (j : Fin q) : XHTop M H (M * q) →ₐ[XH M H] Om :=
+    { toFun := fun w => (algebraMap (LaurentSeries ℂ) Om) (emb j w)
+      map_one' := by simp
+      map_mul' := fun a b => by simp [map_mul]
+      map_zero' := by simp
+      map_add' := fun a b => by simp [map_add]
+      commutes' := fun x => by
+        change (algebraMap (LaurentSeries ℂ) Om) (emb j (β x)) =
+          (algebraMap (LaurentSeries ℂ) Om)
+            ((β x : XHTop M H (M * q)) : LaurentSeries ℂ)
+        rw [emb_beta_proof j x, hβcoe x] }
+    have hfinrank : Module.finrank (XH M H) (XHTop M H (M * q)) = q := by
+      have h := ModularCurve.finrankAlong_heckeBetaHBar ℂ M H q
+      change AlgebraicCurve.finrankAlong ℂ β = if q ∣ M then q else q + 1 at h
+      rw [ite_eq_left hqM] at h
+      exact h
+    have hcard : Fintype.card (XHTop M H (M * q) →ₐ[XH M H] Om) = q := by
+      rw [AlgHom.card (XH M H) (XHTop M H (M * q)) Om, hfinrank]
+    let x1 : XH M H := cuspJqXH M H
+    have hx1coeff : (x1 : LaurentSeries ℂ).coeff (-1) = 1 := by
+      change (coeffEmb ℂ jq).coeff (-1) = 1
+      exact coeff_coeffEmb_jq_neg_one
+    have hsome_coeff : ∀ j : Fin q,
+        ((emb j (α x1) : LaurentSeries ℂ).coeff (-1)) =
+          (((ζ ^ (j : ℕ))⁻¹ : ℂˣ) : ℂ) := by
+      intro j
+      change (twist (ζ ^ (j : ℕ)) (α x1 : LaurentSeries ℂ)).coeff (-1) = _
+      rw [twist_coeff, zpow_neg_one, hαcoe x1, hx1coeff, mul_one]
+    have hinj_tau : Function.Injective tau := by
+      intro j1 j2 h
+      have h' := congrArg (fun σ : XHTop M H (M * q) →ₐ[XH M H] Om => σ (α x1)) h
+      change (algebraMap (LaurentSeries ℂ) Om) (emb j1 (α x1)) =
+        (algebraMap (LaurentSeries ℂ) Om) (emb j2 (α x1)) at h'
+      have h'' : emb j1 (α x1) = emb j2 (α x1) := iota_inj h'
+      have hc := congrArg (fun z : LaurentSeries ℂ => z.coeff (-1)) h''
+      rw [hsome_coeff j1, hsome_coeff j2] at hc
+      have hcu : (ζ ^ (j1 : ℕ))⁻¹ = (ζ ^ (j2 : ℕ))⁻¹ := by
+        apply Units.ext
+        exact hc
+      have hcu' : (ζ ^ (j1 : ℕ)) = ζ ^ (j2 : ℕ) := by
+        rw [← inv_inj]
+        exact hcu
+      have hv : (ζ : ℂ) ^ (j1 : ℕ) = (ζ : ℂ) ^ (j2 : ℕ) := by
+        have := congrArg (fun u : ℂˣ => (u : ℂ)) hcu'
+        simpa [Units.val_pow_eq_pow_val] using this
+      exact Fin.ext (hζ.pow_inj j1.2 j2.2 hv)
+    have hbij : Function.Bijective tau :=
+      (Fintype.bijective_iff_injective_and_card tau).mpr
+        ⟨hinj_tau, by rw [Fintype.card_fin, hcard]⟩
+    have hsome_eval : ∀ j : Fin q, tau j v =
+        (algebraMap (LaurentSeries ℂ) Om)
+          (twist (ζ ^ (j : ℕ)) (v : LaurentSeries ℂ)) := by
+      intro j
+      simp [tau, emb, topValHom]
+    have halgtrace : (algebraMap (XH M H) Om)
+        (Algebra.trace (XH M H) (XHTop M H (M * q)) v) =
+        (algebraMap (LaurentSeries ℂ) Om)
+          (qExpand ℂ q ((Algebra.trace (XH M H) (XHTop M H (M * q)) v :
+            XH M H) : LaurentSeries ℂ)) := by
+      change (algebraMap (LaurentSeries ℂ) Om)
+          ((β (Algebra.trace (XH M H) (XHTop M H (M * q)) v) :
+            XHTop M H (M * q)) : LaurentSeries ℂ) = _
+      rw [hβcoe (Algebra.trace (XH M H) (XHTop M H (M * q)) v)]
+    apply iota_inj
+    rw [← halgtrace]
+    rw [trace_eq_sum_embeddings (K := XH M H) (L := XHTop M H (M * q))
+      (E := Om) (x := v)]
+    rw [← (hbij.sum_comp (fun σ : XHTop M H (M * q) →ₐ[XH M H] Om => σ v))]
+    simp only [hsome_eval]
+    rw [rootSum_apply, map_sum, ← Fin.sum_univ_eq_sum_range
+      (fun i => (algebraMap (LaurentSeries ℂ) Om)
+        (twist (ζ ^ i) (v : LaurentSeries ℂ)))]
+  have key_identity_proof : ∀ eta : Ω[XH M H⁄ℂ],
+      HahnSeries.C (q : ℂ) *
+          qExpand ℂ q
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.correspondence β α eta)) =
+        rootSum ζ q (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) := by
+    let B : BridgeDataDvd M H q :=
+      { α := α
+        β := β
+        hαcoe := hαcoe
+        hβcoe := hβcoe
+        hfinβ := hfinβ
+        hsepβ := hsepβ
+        ζ := ζ
+        hζ := hζ
+        trace_qExp_proof := trace_qExp_proof }
+    exact bridgeDvd_key_induction B
+  refine
+    { ζ := ζ
+      hζ := hζ
+      alpha_coe := fun x => ModularCurve.coe_heckeAlphaHBar (L := ℂ) M H q x
+      beta_coe := fun x => ModularCurve.coe_heckeBetaHBar (L := ℂ) M H q h0 x
+      beta_integral := hβint
+      beta_finite := hfinβ
+      beta_separable := hsepβ
+      emb := emb
+      emb_twist := emb_twist_proof
+      emb_beta := emb_beta_proof
+      trace_qExp := trace_qExp_proof
+      key_identity := key_identity_proof }
+
 private theorem diffEquiv_diamond_of_integral
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (d : (ZMod M)ˣ) (f : SH M H)
     (pf : PowerSeries ℤ)
@@ -1685,6 +2102,7 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       diffEquiv_diamond := ?_
       heckeLevelWitness := ?_
       heckeLevelWitness_diamond := ?_
+      heckeLevelWitnessDvd := ?_
       hermitianPair := fun θ₁ θ₂ => RiemannSurface.cellPair 𝒟 θ₁ θ₂
       hermitianPair_add_left := ?_
       hermitianPair_smul_left := ?_
@@ -1820,6 +2238,46 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       exact w.key_identity
   · intro ℓ _ hℓ hℓM α β hα hβ
     rfl
+  · intro q _ hq hqM α β hα hβ
+    classical
+    let w := heckeLevelWitnessDvd_standard M H q hq hqM
+    have h0 : HeckeBetaHDefined M H q :=
+      ModularCurve.HeckeInputsHAll.heckeBetaHDefined (M := M) (H := H) (ℓ := q)
+    have hαeq : α = ModularCurve.heckeAlphaHBar ℂ M H q := by
+      apply AlgHom.ext
+      intro x
+      apply Subtype.ext
+      rw [show (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ) from hα x]
+      exact (ModularCurve.coe_heckeAlphaHBar (L := ℂ) M H q x).symm
+    have hβeq : β = ModularCurve.heckeBetaHBar ℂ M H q := by
+      apply AlgHom.ext
+      intro x
+      apply Subtype.ext
+      rw [show (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ) from hβ x]
+      exact (ModularCurve.coe_heckeBetaHBar (L := ℂ) M H q h0 x).symm
+    refine
+      { w with
+        alpha_coe := hα
+        beta_coe := hβ
+        beta_integral := ?_
+        beta_finite := ?_
+        beta_separable := ?_
+        emb_beta := ?_
+        trace_qExp := ?_
+        key_identity := ?_ }
+    · rw [hβeq]
+      exact w.beta_integral
+    · rw [hβeq]
+      exact w.beta_finite
+    · rw [hβeq]
+      exact w.beta_separable
+    · intro j x
+      rw [hβeq]
+      exact w.emb_beta j x
+    · rw [hβeq]
+      exact w.trace_qExp
+    · rw [hαeq, hβeq]
+      exact w.key_identity
   · intro θ₁ θ₁' θ₂
     exact RiemannSurface.cellPair_add_left hfg hF 𝒟 θ₁ θ₁' θ₂
   · intro c θ₁ θ₂
