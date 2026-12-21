@@ -50,6 +50,8 @@ noncomputable section
 
 namespace RiemannSurface
 
+universe u
+
 open RiemannSurface.DiskPoisson
 
 /-! ## Local holomorphic lifts (Stage 2) -/
@@ -2009,9 +2011,10 @@ lemma exists_greenUniformizerAtlas {X : Type*} [TopologicalSpace X] [T2Space X]
 /-- A continuous global choice of local uniformizers gives a global uniformizer, using the
 locally constant `S¹`-valued Čech cocycle splitting theorem on the simply connected domain
 `Ω` and the lifting theorem for covering spaces. -/
-lemma GreenUniformizerAtlas.exists_globalPhi {X : Type*} [TopologicalSpace X] [T2Space X]
+lemma GreenUniformizerAtlas.exists_globalPhi {X : Type u} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} {p₀ : X} {hp₀ : p₀ ∈ Ω}
-    {G : X → ℝ} {r₀ : ℝ} [SimplyConnectedSpace Ω]
+    {G : X → ℝ} {r₀ : ℝ}
+    (hsplit : HasLocallyConstantSplitting.{u, u, 0} Ω)
     (hΩ : IsOpen Ω) (A : GreenUniformizerAtlas Ω p₀ hp₀ G r₀) :
     ∃ Φ : X → ℂ,
       GreenSolutionOn Ω p₀ G Φ Ω ∧
@@ -2075,7 +2078,7 @@ lemma GreenUniformizerAtlas.exists_globalPhi {X : Type*} [TopologicalSpace X] [T
           A.ratioSpin_apply_of_ne_p0 i k hp0 hmem_ik]
         field_simp [hne_j, hne_k] }
   obtain ⟨a, ha_lc, hsplit⟩ :=
-    LocallyConstantCocycle.exists_splitting A.baseSet_open hbase_cover cocycle
+    exists_splitting_of_hasLocallyConstantSplitting A.baseSet_open hbase_cover hsplit cocycle
   -- Normalize the splitting so that its value at the pole index is `1`.
   let K : S1 := (a a0 ⟨a0, A.mem_diskSet_center a0⟩)⁻¹
   let aa : ∀ i, ↥(A.baseSet i) → S1 := fun i x => K * a i x
@@ -2210,13 +2213,14 @@ lemma localUniformizer_hasDerivAt {h : ℂ → ℂ} {c : ℂ} (hh : Differentiab
   ring
 
 /-- **Unconditional global uniformizer from simple connectivity.** -/
-theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
+theorem exists_global_uniformizer_of_splitting {X : Type u} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
       (extChartAt 𝓘(ℂ) p₀).target)
     (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
-    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) [SimplyConnectedSpace Ω] :
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀)
+    (hsplit : HasLocallyConstantSplitting.{u, u, 0} Ω) :
     ∃ Φ : X → ℂ,
       GreenSolutionOn Ω p₀ (greenFunction Ω p₀ r₀) Φ Ω ∧
       (∃ h₀ : ℂ → ℂ,
@@ -2232,7 +2236,7 @@ theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
   classical
   have hp₀ : p₀ ∈ Ω := hB₀ (center_mem_perronChartDisk hr₀)
   obtain ⟨A⟩ := exists_greenUniformizerAtlas (Ω := Ω) hΩ hr₀ hclosed₀ hB₀ hlo hp₀
-  obtain ⟨Φ, hsol, _hloc, hnear⟩ := A.exists_globalPhi hΩ
+  obtain ⟨Φ, hsol, _hloc, hnear⟩ := A.exists_globalPhi hsplit hΩ
   refine ⟨Φ, hsol, A.h0, A.h0_diff, A.h0_re, ?_, ?_⟩
   · intro p hp
     have hp' : p ∈ A.diskSet ⟨p₀, hp₀⟩ := by
@@ -2265,6 +2269,32 @@ theorem exists_global_uniformizer {X : Type*} [TopologicalSpace X] [T2Space X]
     have hd : HasDerivAt (fun w => Φ (e0.symm w)) (Complex.exp (-A.h0 c0)) c0 :=
       hderiv.congr_of_eventuallyEq hev
     simpa [e0, c0] using hd.deriv
+
+
+/-- **Unconditional global uniformizer from simple connectivity.** -/
+theorem exists_global_uniformizer {X : Type u} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
+    {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
+    (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
+      (extChartAt 𝓘(ℂ) p₀).target)
+    (hB₀ : perronChartDisk p₀ r₀ ⊆ Ω)
+    (hlo : GreenFamilyLowerPoleBound Ω p₀ r₀) [SimplyConnectedSpace Ω] :
+    ∃ Φ : X → ℂ,
+      GreenSolutionOn Ω p₀ (greenFunction Ω p₀ r₀) Φ Ω ∧
+      (∃ h₀ : ℂ → ℂ,
+        DifferentiableOn ℂ h₀ (Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2)) ∧
+        (∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) p₀ p₀) (r₀ / 2),
+          w ≠ extChartAt 𝓘(ℂ) p₀ p₀ →
+          (h₀ w).re = greenFunction Ω p₀ r₀ ((extChartAt 𝓘(ℂ) p₀).symm w) +
+            Real.log ‖w - extChartAt 𝓘(ℂ) p₀ p₀‖) ∧
+        (∀ p ∈ perronChartDisk p₀ (r₀ / 2),
+          Φ p = localUniformizer (extChartAt 𝓘(ℂ) p₀ p₀) h₀ (extChartAt 𝓘(ℂ) p₀ p)) ∧
+        deriv (fun w => Φ ((extChartAt 𝓘(ℂ) p₀).symm w))
+          (extChartAt 𝓘(ℂ) p₀ p₀) = Complex.exp (-h₀ (extChartAt 𝓘(ℂ) p₀ p₀))) := by
+  haveI : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
+  haveI : LocallyPathConnectedSpace Ω := hΩ.locallyPathConnectedSpace
+  exact exists_global_uniformizer_of_splitting hΩ hr₀ hclosed₀ hB₀ hlo
+    (hasLocallyConstantSplitting_of_simplyConnected)
 
 
 /-- **Properness from boundary modulus.**  A holomorphic map `Φ` on a relatively compact

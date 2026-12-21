@@ -131,7 +131,8 @@ The module-by-module survey is in `Uniformization.md`.  The completed layers are
   `GreenFunction.lean`).**  Stage 1 potential theory in `GreenPotential`; the reusable
   discrete-fiber Čech splitting `LocallyConstantCocycle.exists_splitting` in
   `LocallyConstantCech`; near-pole uniformizers, global uniformizer
-  (`exists_global_uniformizer`), properness, open mapping/surjectivity, and the packaged
+  (`exists_global_uniformizer_of_splitting`, with `exists_global_uniformizer` as the
+  simply-connected corollary), properness, open mapping/surjectivity, and the packaged
   topological conclusion in `GreenFunction`.
 * **Degree-one holomorphisms (`DegreeOneHolo.lean`).**  The general theorem
   `biholomorph_of_isProperMap_of_unique_preimage`: a proper holomorphic map between

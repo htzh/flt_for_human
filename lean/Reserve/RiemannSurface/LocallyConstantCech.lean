@@ -8,7 +8,10 @@ functions given by the cocycle, proves it is a covering map, lifts the identity 
 reads the splitting off from the local trivialization coordinates of the lift.
 
 This is the reusable gluing step used in `GreenFunction.lean` for the unit-circle
-transition functions between local uniformizers.
+transition functions between local uniformizers.  The file also defines the
+cohomological interfaces `HasLocallyConstantSplitting` and
+`HasLocallyConstantAddSplitting` together with their simply-connected constructors
+and additive/multiplicative transfer.
 -/
 
 import Mathlib.Topology.FiberBundle.Basic
@@ -17,6 +20,7 @@ import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Topology.Connected.LocallyPathConnected
 import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Algebra.Group.TypeTags.Basic
 
 set_option autoImplicit false
 set_option linter.unusedVariables false
@@ -150,5 +154,87 @@ theorem LocallyConstantCocycle.exists_splitting
       have hcyc := ω.cocycle (idx x) i j x (hidx x) hi hj
       rw [← hcyc, inv_mul_cancel_left]
     rw [hval_i, hval_j, mul_inv_rev, mul_assoc, inv_mul_cancel_left, hc]
+
+
+universe uΩ uι uG
+
+/-- Cohomological splitting property for an open domain: every locally constant Čech
+1-cocycle on every open cover splits. -/
+def HasLocallyConstantSplitting (Ω : Type*) [TopologicalSpace Ω] : Prop :=
+  ∀ {ι : Type*} (U : ι → Set Ω), (∀ i, IsOpen (U i)) → (⋃ i, U i) = Set.univ →
+    ∀ (G : Type*) [Group G] (c : LocallyConstantCocycle U G),
+      ∃ a : ∀ i, ↥(U i) → G, (∀ i, IsLocallyConstant (a i)) ∧
+        ∀ i j x (hi : x ∈ U i) (hj : x ∈ U j),
+          c.c i j x = (a i ⟨x, hi⟩)⁻¹ * a j ⟨x, hj⟩
+
+/-- Every locally constant Čech cocycle on a path-connected, locally
+path-connected, simply connected space splits. -/
+theorem hasLocallyConstantSplitting_of_simplyConnected
+    {Ω : Type*} [TopologicalSpace Ω] [PathConnectedSpace Ω]
+    [LocallyPathConnectedSpace Ω] [SimplyConnectedSpace Ω] :
+    HasLocallyConstantSplitting Ω := by
+  intro ι U hUopen hUcover G hG c
+  exact LocallyConstantCocycle.exists_splitting hUopen hUcover c
+
+/-- Eliminate `HasLocallyConstantSplitting` on a specific open cover and cocycle. -/
+theorem exists_splitting_of_hasLocallyConstantSplitting
+    {Ω : Type uΩ} [TopologicalSpace Ω] {ι : Type uι} {U : ι → Set Ω}
+    (hUopen : ∀ i, IsOpen (U i)) (hUcover : (⋃ i, U i) = Set.univ)
+    (h : HasLocallyConstantSplitting.{uΩ, uι, uG} Ω)
+    {G : Type uG} [Group G] (c : LocallyConstantCocycle U G) :
+    ∃ a : ∀ i, ↥(U i) → G, (∀ i, IsLocallyConstant (a i)) ∧
+      ∀ i j x (hi : x ∈ U i) (hj : x ∈ U j),
+        c.c i j x = (a i ⟨x, hi⟩)⁻¹ * a j ⟨x, hj⟩ :=
+  h U hUopen hUcover G c
+
+/-- Additive splitting property. -/
+def HasLocallyConstantAddSplitting (Ω : Type*) [TopologicalSpace Ω] : Prop :=
+  ∀ {ι : Type*} (U : ι → Set Ω), (∀ i, IsOpen (U i)) → (⋃ i, U i) = Set.univ →
+    ∀ (A : Type*) [AddGroup A] (c : LocallyConstantAddCocycle U A),
+      ∃ a : ∀ i, ↥(U i) → A, (∀ i, IsLocallyConstant (a i)) ∧
+        ∀ i j x (hi : x ∈ U i) (hj : x ∈ U j),
+          c.c i j x = - a i ⟨x, hi⟩ + a j ⟨x, hj⟩
+
+namespace LocallyConstantAddCocycle
+
+def toMultiplicative {Ω : Type*} [TopologicalSpace Ω] {ι : Type*} {U : ι → Set Ω}
+    {A : Type*} [AddGroup A] (c : LocallyConstantAddCocycle U A) :
+    LocallyConstantCocycle U (Multiplicative A) where
+  c := fun i j x => Multiplicative.ofAdd (c.c i j x)
+  isLocallyConstant := by
+    intro i j
+    exact (c.isLocallyConstant i j).comp Multiplicative.ofAdd
+  cocycle := by
+    intro i j k x hi hj hk
+    have h := c.cocycle i j k x hi hj hk
+    simpa [ofAdd_add] using congrArg Multiplicative.ofAdd h
+
+end LocallyConstantAddCocycle
+
+theorem hasLocallyConstantAddSplitting_of_hasLocallyConstantSplitting
+    {Ω : Type uΩ} [TopologicalSpace Ω]
+    (h : HasLocallyConstantSplitting.{uΩ, uι, uG} Ω) :
+    HasLocallyConstantAddSplitting.{uΩ, uι, uG} Ω := by
+  intro ι U hUopen hUcover A hA c
+  let c' : LocallyConstantCocycle U (Multiplicative A) := c.toMultiplicative
+  obtain ⟨a, ha_lc, ha_split⟩ := h U hUopen hUcover (Multiplicative A) c'
+  refine ⟨fun i y => Multiplicative.toAdd (a i y), ?_, ?_⟩
+  · intro i
+    exact (ha_lc i).comp Multiplicative.toAdd
+  · intro i j x hi hj
+    have hsplit := ha_split i j x hi hj
+    have h := congrArg Multiplicative.toAdd hsplit
+    dsimp only [c', LocallyConstantAddCocycle.toMultiplicative] at h
+    simpa [toAdd_mul, toAdd_inv] using h
+
+theorem hasLocallyConstantAddSplitting_of_simplyConnected
+    {Ω : Type uΩ} [TopologicalSpace Ω] [PathConnectedSpace Ω]
+    [LocallyPathConnectedSpace Ω] [SimplyConnectedSpace Ω] :
+    HasLocallyConstantAddSplitting.{uΩ, uι, uG} Ω :=
+  hasLocallyConstantAddSplitting_of_hasLocallyConstantSplitting
+    (hasLocallyConstantSplitting_of_simplyConnected)
+
+
+
 
 end RiemannSurface
