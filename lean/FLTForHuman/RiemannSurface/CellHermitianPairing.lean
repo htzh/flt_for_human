@@ -52,7 +52,7 @@ private lemma ordDifferential_nonneg_of_mem_regular
   rw [hcoeff]
   exact v.ord_nonneg_of_mem hf
 
-private lemma coeffIn_add_of_mem
+lemma coeffIn_add_of_mem
     (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
     {θ₁ θ₂ : Ω[F⁄ℂ]}
     (hθ₁ : θ₁ ∈ regularDifferentials ℂ F)
@@ -84,7 +84,7 @@ private lemma coeffIn_add_of_mem
   rw [Place.evalAt_add Q (Place.isRational_of_isCurveOver Q) hmem₁ hmem₂]
   ring
 
-private lemma coeffIn_smul_of_mem
+lemma coeffIn_smul_of_mem
     (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
     (c : ℂ) {θ : Ω[F⁄ℂ]}
     (hθ : θ ∈ regularDifferentials ℂ F)
@@ -114,7 +114,7 @@ private lemma coeffIn_smul_of_mem
   rw [hmul]
   ring
 
-private lemma continuousOn_coeffIn_of_mem
+lemma continuousOn_coeffIn_of_mem
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
