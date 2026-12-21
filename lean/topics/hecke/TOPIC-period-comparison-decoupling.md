@@ -454,5 +454,8 @@ dependency graph. The retirement plan is:
   row that legitimately lives above this boundary.
 * `lean/topics/modularCurve/WORKORDER-MC7c-hecke-correspondence.md` — source of the
   generic calculus moved out of `X1/HeckeCorrespondence`.
+* `lean/topics/hecke/TOPIC-rebuild-1-alg-correspondence.md` — scoping note for the
+  first rebuilt-Hecke target: algebraic correspondence, q-exp matching, and
+  period-lattice stability.
 * `lean/topics/hecke/TOPIC-m1-hecke-vocabulary.md` — the Hecke vocabulary proper
   (Layer 4), which the bridge must not import.
