@@ -43,7 +43,7 @@ section CurveAbelJacobi
 
 /-- The curve's Abel–Jacobi map descended to `Pic⁰`, valued in the dual of the first-kind
 differentials modulo the curve period lattice. -/
-private noncomputable def curveAJ (P₀ : Place ℂ (XH M H)) :
+noncomputable def curveAJ (P₀ : Place ℂ (XH M H)) :
     Pic0 ℂ (XH M H) →+ (Module.Dual ℂ (FirstKind (XH M H)) ⧸ AlgebraicCurve.periodLattice (XH M H)) :=
   let Hsub := Divisor.principal.addSubgroupOf (Divisor.degZero (K := ℂ) (F := (XH M H)))
   let φ := (AlgebraicCurve.abelJacobiClass P₀).comp
@@ -55,7 +55,7 @@ private noncomputable def curveAJ (P₀ : Place ℂ (XH M H)) :
       (Divisor.mem_principal.mp hE)
   QuotientAddGroup.lift Hsub φ hker
 
-private theorem curveAJ_mk (P₀ : Place ℂ (XH M H)) (E : Divisor.degZero (K := ℂ) (F := (XH M H))) :
+theorem curveAJ_mk (P₀ : Place ℂ (XH M H)) (E : Divisor.degZero (K := ℂ) (F := (XH M H))) :
     curveAJ P₀ (Pic0.mk E) =
       Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
         (AlgebraicCurve.abelJacobi P₀ (E : Divisor ℂ (XH M H))) := by
@@ -63,7 +63,7 @@ private theorem curveAJ_mk (P₀ : Place ℂ (XH M H)) (E : Divisor.degZero (K :
   change (AlgebraicCurve.abelJacobiClass P₀) E = _
   rfl
 
-private theorem curveAJ_bijective (P₀ : Place ℂ (XH M H)) :
+theorem curveAJ_bijective (P₀ : Place ℂ (XH M H)) :
     Function.Bijective (curveAJ (M := M) (H := H) P₀) := by
   classical
   have hzero : ∀ z : Pic0 ℂ (XH M H), curveAJ P₀ z = 0 → z = 0 := by
@@ -124,7 +124,7 @@ private theorem inverse_mem_periodLattice
   exact hu
 
 /-- The comparison homomorphism between the two period tori. -/
-private noncomputable def comparisonMap
+noncomputable def comparisonMap
     (D : ComplexPlaceDictionaryOf Γ (xHFunctionField M H)) :
     (Module.Dual ℂ SH ⧸ ΛH M H) →+
       (Module.Dual ℂ (FirstKind (XH M H)) ⧸ AlgebraicCurve.periodLattice (XH M H)) := by
@@ -137,7 +137,7 @@ private noncomputable def comparisonMap
     exact inverse_mem_periodLattice (M := M) (H := H) D hw
   exact (Submodule.mapQ (ΛH M H) (AlgebraicCurve.periodLattice (XH M H)) (T.restrictScalars ℤ) hle).toAddMonoidHom
 
-private theorem comparisonMap_mk
+theorem comparisonMap_mk
     (D : ComplexPlaceDictionaryOf Γ (xHFunctionField M H))
     (w : Module.Dual ℂ SH) :
     comparisonMap (M := M) (H := H) D (Submodule.Quotient.mk w) =
@@ -184,7 +184,7 @@ private theorem inverse_periodSum_eq
   refine Finset.sum_congr rfl fun τ _ => ?_
   rw [map_zsmul, hTseg τ]
 
-private theorem quotient_periodSum_eq_abelJacobi_mapDomain
+theorem quotient_periodSum_eq_abelJacobi_mapDomain
     (D : ComplexPlaceDictionaryOf Γ (xHFunctionField M H)) (c : ℍ →₀ ℤ) :
     Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
         ((PeriodDictionary.periodNormalizedEquiv M H).dualMap.symm
@@ -241,6 +241,68 @@ private theorem comparisonMap_modAj_mapDomain
           (Pic0.mk ⟨Finsupp.mapDomain D.pt c, hdeg⟩) :=
         (curveAJ_mk (M := M) (H := H) (D.pt UpperHalfPlane.I)
           ⟨Finsupp.mapDomain D.pt c, hdeg⟩).symm
+
+/-- The modular Abel–Jacobi map and the curve Abel–Jacobi map agree under the
+comparison map, for every complex-place dictionary `D`. -/
+theorem comparisonMap_abelJacobi
+    (D : ComplexPlaceDictionaryOf Γ (xHFunctionField M H))
+    (z : Pic0 ℂ (XH M H)) :
+    comparisonMap (M := M) (H := H) D
+        (ModularCurve.ModularUniformization.abelJacobi D z) =
+      curveAJ (M := M) (H := H) (D.pt UpperHalfPlane.I) z := by
+  classical
+  obtain ⟨E, rfl⟩ := Pic0.mk_surjective z
+  obtain ⟨jH, hjq, -, -⟩ := ModularCurve.AbelJacobiMap.exists_jH_fin M H
+  obtain ⟨x, c, hx, hdecomp⟩ :=
+    ModularCurve.AbelJacobiMap.exists_decomp M H D jH hjq (E : Divisor ℂ (XH M H))
+  have hDxdeg : Divisor.degree (divisorOf x hx) = 0 := by
+    unfold divisorOf
+    exact (HasPrincipalDivisors.exists_divisor x hx).choose_spec.2
+  have hEeq : (E : Divisor ℂ (XH M H)) = divisorOf x hx +
+      (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) := by
+    ext w
+    rw [Finsupp.coe_add, Pi.add_apply, divisorOf_apply, hdecomp w]
+  have hEcdeg : Divisor.degree (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) = 0 := by
+    have h := congrArg (Divisor.degree (K := ℂ) (F := (XH M H))) hEeq
+    rw [map_add, hDxdeg, E.2, zero_add] at h
+    exact h.symm
+  let Ec : Divisor.degZero (K := ℂ) (F := (XH M H)) :=
+    ⟨Finsupp.mapDomain D.pt c, hEcdeg⟩
+  have hmk : Pic0.mk E = Pic0.mk Ec := by
+    have hzero : Pic0.mk (E - Ec) = 0 := by
+      rw [show Pic0.mk (E - Ec) = QuotientAddGroup.mk (E - Ec) from rfl,
+        QuotientAddGroup.eq_zero_iff]
+      rw [AddSubgroup.mem_addSubgroupOf, Divisor.mem_principal]
+      refine ⟨x, hx, fun w => ?_⟩
+      change ((E : Divisor ℂ (XH M H)) - (Ec : Divisor ℂ (XH M H))) w = w.ord x
+      change ((E : Divisor ℂ (XH M H)) -
+        (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) w = w.ord x
+      have hEw : (E : Divisor ℂ (XH M H)) w =
+          (divisorOf x hx) w + (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H)) w := by
+        rw [hEeq, Finsupp.coe_add, Pi.add_apply]
+      rw [Finsupp.sub_apply, hEw, divisorOf_apply]
+      ring
+    have hsub : Pic0.mk E - Pic0.mk Ec = 0 := by
+      change QuotientAddGroup.mk E - QuotientAddGroup.mk Ec = 0
+      rw [← QuotientAddGroup.mk_sub]
+      exact hzero
+    exact sub_eq_zero.mp hsub
+  rw [hmk, ModularCurve.ModularUniformization.abelJacobi_mk,
+    ModularCurve.ModularUniformization.ajClass_mapDomain,
+    comparisonMap_mk]
+  -- compare the two sides
+  have hdeg := hEcdeg
+  calc
+    Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
+        ((PeriodDictionary.periodNormalizedEquiv M H).dualMap.symm
+          (ModularCurve.PeriodSum.periodSum c)) =
+        Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
+          (AlgebraicCurve.abelJacobi (D.pt UpperHalfPlane.I)
+            (Finsupp.mapDomain D.pt c : Divisor ℂ (XH M H))) :=
+      quotient_periodSum_eq_abelJacobi_mapDomain D c
+    _ = curveAJ (M := M) (H := H) (D.pt UpperHalfPlane.I)
+          (Pic0.mk Ec) :=
+      (curveAJ_mk (M := M) (H := H) (D.pt UpperHalfPlane.I) Ec).symm
 
 /-- **The curve and modular period lattices agree** for the period-normalized dictionary. -/
 theorem periodNormalizedEquiv_map_periodLattice_eq

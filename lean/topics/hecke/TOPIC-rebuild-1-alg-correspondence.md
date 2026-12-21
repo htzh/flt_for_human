@@ -330,11 +330,39 @@ Landed so far (all touched modules build green):
   legacy cusp-form commutation theorem; the pure Layer 3 import audit is
   unchanged.
 
-The remaining next targets are Hecke equivariance on `Pic⁰(X_H(M))` derived from
-`diffEquiv_hecke_comm`/`diffEquiv_heckeU_comm` and `CorrespondenceVec`, and the
-normality/diagonalizability half via `B.hermitianPair` (which needs an
-adjoint-compatibility field not yet present in `ModularCurveBridgeData`); see §5
-for the revised stage plan.
+* **Target 1 — algebraic Pic⁰ Hecke/diamond equivariance landed.**
+  `ModularCurve/Period/Pic0Equivariance.lean` builds the curve Abel–Jacobi map
+  modulo the algebraic period lattice, proves its correspondence compatibility
+  from `abelJacobiDiv_correspondence_sub_vecMul_mem_pathPeriodLattice`
+  (`curveAJ_correspondence_sub_mem`), assembles the algebraic Abel–Jacobi map
+  from `B.diffEquiv` and `B.latticeEq` (`algebraicAbelJacobi`), and proves:
+  - `algebraicAbelJacobi_heckeT_equivariant` (`IsAbelJacobiHeckeTEquivariant`),
+  - `algebraicAbelJacobi_heckeU_equivariant` (`IsAbelJacobiHeckeUEquivariant`),
+  - `algebraicAbelJacobi_diamond_equivariant` for the concrete bridge
+    instance (`IsAbelJacobiDiamondEquivariant`, via the comparison with
+    `abelJacobi` and `abelJacobi_diamond`),
+  - the packaged `algebraicAbelJacobi_modularCurveBridgeData_equivariant`.
+  `PeriodLatticeComparison.lean` now exposes the comparison map and proves
+  `comparisonMap_abelJacobi`; `abelJacobi_diamond` in
+  `Period/ModularUniformization.lean` is public. The module builds green.
+
+* **Target 1 landed (2026-12-21).** `ModularCurve/Period/Pic0Equivariance.lean`
+  proves the algebraic Pic⁰ equivariance package:
+  - `curveAJ_correspondence_sub_mem` from
+    `AlgebraicCurve.abelJacobiDiv_correspondence_sub_vecMul_mem_pathPeriodLattice`,
+  - `algebraicAbelJacobi` from `B.diffEquiv` + `B.latticeEq`,
+  - `algebraicAbelJacobi_heckeT_equivariant`,
+  - `algebraicAbelJacobi_heckeU_equivariant`,
+  - `algebraicAbelJacobi_diamond_equivariant` (via the comparison with the
+    modular Abel–Jacobi map and the exposed `abelJacobi_diamond`), and the
+    packaged `algebraicAbelJacobi_modularCurveBridgeData_equivariant`.
+  `PeriodLatticeComparison.lean` now exposes `comparisonMap`/`curveAJ` and proves
+  `comparisonMap_abelJacobi`; `abelJacobi_diamond` is public with an `own`
+  declaration marker. The module builds green.
+
+The remaining next target is the normality/diagonalizability half via
+`B.hermitianPair` (which needs an adjoint-compatibility field not yet present in
+`ModularCurveBridgeData`); see §5 for the revised stage plan.
 
 ---
 

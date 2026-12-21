@@ -401,7 +401,7 @@ private theorem coe_diamondLinH_eq (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ
     (gamma0Units_gammaULInv M d) f]
   rfl
 
-private theorem abelJacobi_diamond
+theorem abelJacobi_diamond
     (D : ModularCurve.ComplexPlaceDictionaryOf Γ (ModularCurve.xHFunctionField M H))
     (hstD : ∀ (d : (ZMod M)ˣ), ∀ v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H),
       (CuspForm.diamondLinH 2 d).dualMap v ∈ ModularCurve.periodLatticeOf (CohCarrier.GammaH M H))
