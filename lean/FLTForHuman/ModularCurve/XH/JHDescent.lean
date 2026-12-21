@@ -3,7 +3,7 @@ P6 — the `ℚ̄ → ℂ` base change of the `X_H(M)` function field and the re
 `iota : JH M H →+ Pic0 ℂ (laurentBaseChange ℂ (xHFunctionField M H))`.
 
 This is the pin's `P2M/Sol/S_ModularCurve_exists_injective_heckeEquivariant_addMonoidHom_jH_pic0_complex.lean`
-(670 lines, pinned `aa2d8b3`), namespace `ModularCurve.K1HBC`, with the pin's public
+(670 lines, pinned `aa2d8b3`), namespace `ModularCurve.JHDescent` (the pin's token namespace is not propagated), with the pin's public
 `solution` landed at its wrapper name
 `ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_pic0_complex`
 (the `Theorems/Thm_…` wrapper only restates the `S_` file's `solution`).
@@ -24,7 +24,7 @@ Hecke block (`phi_heckeAlphaHBar`, `phi_heckeBetaHBar`, `conorm_heckeDivHBar`,
 ## What is imported instead of re-proved
 
 * `ModularCurve.coeffMap_qExpand` (`ModularCurve/Defs/Laurent.lean`) — byte-identical
-  to the pin's `K1HBC.coeffMap_qExpand`, which is therefore not restated.
+  to the module's `JHDescent.coeffMap_qExpand`, which is therefore not restated.
 * `ModularCurve.coeffMap_coeffEmb_algHom` (`Defs/Laurent.lean`) supplies
   `coeffMap_sigma_coeffEmb` in one line.
 * The pin's `PlaceHelpers` block: `AlgebraicCurve.Place.mem_iff_ord_nonneg_vs`
@@ -53,8 +53,8 @@ Hecke block (`phi_heckeAlphaHBar`, `phi_heckeBetaHBar`, `conorm_heckeDivHBar`,
    `IsCurveOver.toHasPrincipalDivisors`) and the `deg = 1` computations.
 2. `fact_hfg_xH`/`fact_hfg_xHTop` are the pin's two `scoped instance`s, kept
    scoped here: the pin's `p2m_reactivate` scaffolding (which the port does not
-   reproduce) is replaced by `open scoped K1HBC` after the namespace closes, which is
-   what the public headline — stated outside `namespace K1HBC` — needs in order to
+   reproduce) is replaced by `open scoped JHDescent` after the namespace closes, which is
+   what the public headline — stated outside `namespace JHDescent` — needs in order to
    synthesize `Fact (HFG ℚ _)` and `Fact (HFG ℂ _)`.
 3. The headline's fifth conjunct speaks of `g • x` for `x : Pic0` with
    `g : SemilinearAut K F`, so it needs the pin's `SMul`/`DistribMulAction` of
@@ -112,7 +112,7 @@ open AlgebraicCurve
 
 open scoped HeckeInputsHAll
 
-namespace K1HBC
+namespace JHDescent
 
 local notation "Qb" => AlgebraicClosure ℚ
 
@@ -715,9 +715,9 @@ theorem iota_heckeOperatorHAlong (hQ : HeckeInputsHAlong Qb M H ℓ) (hC : Hecke
 
 end HeckeLevel
 
-end K1HBC
+end JHDescent
 
-open scoped K1HBC
+open scoped JHDescent
 
 
 /-- **The `ℚ̄ → ℂ` base change of the `X_H(M)` function field is injective on `Pic⁰`**:
@@ -754,14 +754,14 @@ theorem exists_injective_heckeEquivariant_addMonoidHom_jH_pic0_complex
         ∃ σ' : ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)) ≃ₐ[ℂ]
             ↥(ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M H)),
           ∀ y : ↥(ModularCurve.xHFunctionFieldBar M H), σ' (φ y) = φ (σ y) :=
-  ⟨ModularCurve.K1HBC.phi (ModularCurve.xHFunctionField M H),
-    ModularCurve.K1HBC.iota (ModularCurve.xHFunctionField M H),
+  ⟨ModularCurve.JHDescent.phi (ModularCurve.xHFunctionField M H),
+    ModularCurve.JHDescent.iota (ModularCurve.xHFunctionField M H),
     fun _ => rfl,
-    ModularCurve.K1HBC.iota_injective _,
-    fun _ hz => ModularCurve.K1HBC.mem_range_iota_of_isOfFinAddOrder _ hz,
-    fun ℓ _ hQ hC x => ModularCurve.K1HBC.iota_heckeOperatorHAlong M H ℓ hQ hC x,
-    fun g g' hc x => ModularCurve.K1HBC.iota_smul _ g g' hc x,
-    fun σ => ModularCurve.K1HBC.exists_extend _ σ⟩
+    ModularCurve.JHDescent.iota_injective _,
+    fun _ hz => ModularCurve.JHDescent.mem_range_iota_of_isOfFinAddOrder _ hz,
+    fun ℓ _ hQ hC x => ModularCurve.JHDescent.iota_heckeOperatorHAlong M H ℓ hQ hC x,
+    fun g g' hc x => ModularCurve.JHDescent.iota_smul _ g g' hc x,
+    fun σ => ModularCurve.JHDescent.exists_extend _ σ⟩
 
 end ModularCurve
 

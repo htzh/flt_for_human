@@ -40,40 +40,55 @@ open scoped Manifold ContDiff Topology MatrixGroups ModularForm
 
 namespace ModularCurve
 
-open scoped K1HBC
+open scoped JHDescent
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+
+/-- Canonical, high-priority `Algebra K ↥A` instance.  Imported private instances
+keyed on concrete carriers (`XHHeckeCommute.algebra_KK`/`algebra_KT`/`algebra_KT'`) are
+picked over the generic mathlib candidate and do not match the instances frozen in
+earlier modules' definitions; pinning the generic one here avoids the resulting
+definitional-equality blowup on `laurentBaseChange`. -/
+private instance (priority := 10000) algebra_canon {K L : Type*} [Field K] [Field L]
+    [Algebra K L] (A : IntermediateField K L) : Algebra K ↥A :=
+  @SubalgebraClass.toAlgebra (IntermediateField K L) K L _ _ _ _ _ _ A
+
+/-- The matching canonical `Semiring ↥A` instance for `algebra_canon`. -/
+private instance (priority := 10000) semiring_canon {K L : Type*} [Field K] [Field L]
+    [Algebra K L] (A : IntermediateField K L) : Semiring ↥A :=
+  @CommSemiring.toSemiring ↥A
+    (@SubsemiringClass.toCommSemiring (IntermediateField K L) A L _ _ _)
 
 /-- The chosen lift of a `ℚ̄`-automorphism of the `X_H(M)` function field to `ℂ`. -/
 private noncomputable def diamondLift (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (σ : xHFunctionFieldBar M H ≃ₐ[AlgebraicClosure ℚ] xHFunctionFieldBar M H) :
     XH M H ≃ₐ[ℂ] XH M H :=
-  Classical.choose (K1HBC.exists_extend (F₀ := xHFunctionField M H) σ)
+  Classical.choose (JHDescent.exists_extend (F₀ := xHFunctionField M H) σ)
 
 private theorem diamondLift_spec (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (σ : xHFunctionFieldBar M H ≃ₐ[AlgebraicClosure ℚ] xHFunctionFieldBar M H) :
     ∀ y : xHFunctionFieldBar M H,
-      diamondLift M H σ (K1HBC.phi (xHFunctionField M H) y) =
-        K1HBC.phi (xHFunctionField M H) (σ y) :=
-  Classical.choose_spec (K1HBC.exists_extend (F₀ := xHFunctionField M H) σ)
+      diamondLift M H σ (JHDescent.phi (xHFunctionField M H) y) =
+        JHDescent.phi (xHFunctionField M H) (σ y) :=
+  Classical.choose_spec (JHDescent.exists_extend (F₀ := xHFunctionField M H) σ)
 
 /-- Two `ℂ`-algebra automorphisms of a base-changed function field that agree on the
 coefficient image of the `ℚ̄`-field are equal. -/
 private theorem ext_of_agree_phi {F₀ : IntermediateField ℚ (LaurentSeries ℚ)}
-    [Fact (K1HBC.HFG (AlgebraicClosure ℚ) F₀)]
-    [Fact (K1HBC.HFG ℂ F₀)]
+    [Fact (JHDescent.HFG (AlgebraicClosure ℚ) F₀)]
+    [Fact (JHDescent.HFG ℂ F₀)]
     {τ τ' : ↥(laurentBaseChange ℂ F₀) ≃ₐ[ℂ] ↥(laurentBaseChange ℂ F₀)}
     (h : ∀ y : ↥(laurentBaseChange (AlgebraicClosure ℚ) F₀),
-      τ (K1HBC.phi F₀ y) = τ' (K1HBC.phi F₀ y)) : τ = τ' := by
+      τ (JHDescent.phi F₀ y) = τ' (JHDescent.phi F₀ y)) : τ = τ' := by
   letI : Algebra ↥(laurentBaseChange (AlgebraicClosure ℚ) F₀)
-      ↥(laurentBaseChange ℂ F₀) := (K1HBC.phi F₀).toAlgebra
+      ↥(laurentBaseChange ℂ F₀) := (JHDescent.phi F₀).toAlgebra
   apply AlgEquiv.ext
   intro x
   change τ x = τ' x
-  have htop := K1HBC.adjoin_range_algebraMap F₀
+  have htop := JHDescent.adjoin_range_algebraMap F₀
   rw [show algebraMap (↥(laurentBaseChange (AlgebraicClosure ℚ) F₀))
-      (↥(laurentBaseChange ℂ F₀)) = K1HBC.phi F₀ from rfl] at htop
-  have hx : x ∈ IntermediateField.adjoin ℂ (Set.range (K1HBC.phi F₀)) := by
+      (↥(laurentBaseChange ℂ F₀)) = JHDescent.phi F₀ from rfl] at htop
+  have hx : x ∈ IntermediateField.adjoin ℂ (Set.range (JHDescent.phi F₀)) := by
     rw [htop]
     exact trivial
   induction hx using IntermediateField.adjoin_induction with
@@ -153,8 +168,8 @@ private noncomputable def diamondAutXH (M : ℕ) [NeZero M] (H : Subgroup (ZMod 
 private theorem diamondAutXH_spec (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (d : (ZMod M)ˣ) :
     ∀ y : xHFunctionFieldBar M H,
-      diamondAutXH M H d (K1HBC.phi (xHFunctionField M H) y) =
-        K1HBC.phi (xHFunctionField M H) (diamondAutHBar M H d⁻¹ y) :=
+      diamondAutXH M H d (JHDescent.phi (xHFunctionField M H) y) =
+        JHDescent.phi (xHFunctionField M H) (diamondAutHBar M H d⁻¹ y) :=
   diamondLift_spec M H (diamondAutHBar M H d⁻¹)
 
 private abbrev GammaHGL (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
@@ -241,13 +256,13 @@ private theorem isIntegralQExp_F14H (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)�
 
 private theorem phi_coeffEmb_Qb (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     {y : LaurentSeries ℚ} (hy : y ∈ xHFunctionField M H) :
-    K1HBC.phi (xHFunctionField M H)
+    JHDescent.phi (xHFunctionField M H)
         ⟨coeffEmb (AlgebraicClosure ℚ) y,
           coeffEmb_mem_laurentBaseChange (AlgebraicClosure ℚ) hy⟩ =
       (⟨coeffEmb ℂ y, coeffEmb_mem_laurentBaseChange ℂ hy⟩ : XH M H) := by
   apply Subtype.ext
-  change coeffMap K1HBC.sigmaR (coeffEmb (AlgebraicClosure ℚ) y) = coeffEmb ℂ y
-  exact K1HBC.coeffMap_sigma_coeffEmb y
+  change coeffMap JHDescent.sigmaR (coeffEmb (AlgebraicClosure ℚ) y) = coeffEmb ℂ y
+  exact JHDescent.coeffMap_sigma_coeffEmb y
 
 private instance instNormalizesGammaH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     DiamondLift.Normalizes (CongruenceSubgroup.Gamma0 M) (CohCarrier.GammaH M H) :=
@@ -428,12 +443,12 @@ private theorem diamondAutXH_ratio
     ⟨coeffEmb ℂ (intSeriesC ℚ pf / intSeriesC ℚ pg),
       coeffEmb_mem_laurentBaseChange ℂ
         (div_mem_qExpFunctionFieldC F G hF hG hG0)⟩
-  have hphi : K1HBC.phi (xHFunctionField M H) ratioQ = ratioC := by
+  have hphi : JHDescent.phi (xHFunctionField M H) ratioQ = ratioC := by
     apply Subtype.ext
-    change coeffMap K1HBC.sigmaR
+    change coeffMap JHDescent.sigmaR
         (coeffEmb (AlgebraicClosure ℚ) (intSeriesC ℚ pf / intSeriesC ℚ pg)) =
       coeffEmb ℂ (intSeriesC ℚ pf / intSeriesC ℚ pg)
-    exact K1HBC.coeffMap_sigma_coeffEmb _
+    exact JHDescent.coeffMap_sigma_coeffEmb _
   have hspec := diamondAutXH_spec M H e⁻¹ ratioQ
   rw [inv_inv] at hspec
   have hσQ' : diamondAutHBar M H e ratioQ =
@@ -662,7 +677,7 @@ private theorem diamondAutXH_fixes_cuspJq (M : ℕ) [NeZero M] (H : Subgroup (ZM
     exact coeffEmb_mem_laurentBaseChange (AlgebraicClosure ℚ) h
   have hfix := PrincipalClosure.diamond_j (M := M) (H := H)
     (heckeDiamondInputsHAll M H) d⁻¹ hjF
-  have hphi : K1HBC.phi (xHFunctionField M H)
+  have hphi : JHDescent.phi (xHFunctionField M H)
       ⟨coeffEmb (AlgebraicClosure ℚ) (jqModC ℚ), hjF⟩ = cuspJqXH M H := by
     have h1 := phi_coeffEmb_Qb M H (y := jqModC ℚ) (by rw [jqModC_rat]; exact hjq)
     -- the subtype value of coeffEmb Qb (jqModC ℚ) is definitionally coeffEmb Qb jq
@@ -733,18 +748,18 @@ private theorem algHom_ext_of_agree_phi_bottom
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ]
     {F G : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)}
     (h : ∀ y : xHFunctionFieldBar M H,
-      F (K1HBC.phi (xHFunctionField M H) y) =
-        G (K1HBC.phi (xHFunctionField M H) y)) : F = G := by
+      F (JHDescent.phi (xHFunctionField M H) y) =
+        G (JHDescent.phi (xHFunctionField M H) y)) : F = G := by
   apply AlgHom.ext
   intro x
-  have htop := K1HBC.adjoin_range_algebraMap (F₀ := xHFunctionField M H)
+  have htop := JHDescent.adjoin_range_algebraMap (F₀ := xHFunctionField M H)
   letI : Algebra ↥(laurentBaseChange (AlgebraicClosure ℚ) (xHFunctionField M H))
       ↥(laurentBaseChange ℂ (xHFunctionField M H)) :=
-    (K1HBC.phi (xHFunctionField M H)).toAlgebra
+    (JHDescent.phi (xHFunctionField M H)).toAlgebra
   have htop' : IntermediateField.adjoin ℂ
-      (Set.range (K1HBC.phi (xHFunctionField M H))) = ⊤ := htop
+      (Set.range (JHDescent.phi (xHFunctionField M H))) = ⊤ := htop
   have hx : x ∈ IntermediateField.adjoin ℂ
-      (Set.range (K1HBC.phi (xHFunctionField M H))) := by
+      (Set.range (JHDescent.phi (xHFunctionField M H))) := by
     rw [htop']
     exact trivial
   induction hx using IntermediateField.adjoin_induction with
@@ -769,6 +784,463 @@ private noncomputable def topValHom (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)�
   map_add' _ _ := rfl
   commutes' _ := rfl
 
+private structure BridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ] where
+  α : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)
+  β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)
+  hαcoe : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)
+  hβcoe : ∀ x : XH M H,
+    (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)
+  d : (ZMod M)ˣ
+  WC : XHTop M H (M * ℓ) ≃ₐ[ℂ] XHTop M H (M * ℓ)
+  hWC_beta : ∀ x : XH M H, WC (β x) = α x
+  hWC_alpha : ∀ x : XH M H, WC (α x) = β (diamondAutXH M H d x)
+  hfinβ : FiniteAlong ℂ β
+  hsepβ : SeparableAlong ℂ β
+  ζ : ℂˣ
+  hζ : IsPrimitiveRoot (ζ : ℂ) ℓ
+  trace_qExp_proof : ∀ v : XHTop M H (M * ℓ),
+    (letI := algebraAlong β;
+     qExpand ℂ ℓ
+       ((Algebra.trace (XH M H) (XHTop M H (M * ℓ)) v : XH M H) :
+         LaurentSeries ℂ)) =
+      rootSum ζ ℓ (v : LaurentSeries ℂ) + qExpand ℂ ℓ (WC v : LaurentSeries ℂ)
+
+private theorem bridge_diffQExp_pullback_beta {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+        diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong B.β eta) =
+          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro eta
+      have h := ModularCurve.diffQExp_pullbackAlong
+        (laurentBaseChange ℂ (xHFunctionField M H)) (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) β (qExpand ℂ ℓ) (ℓ : ℂ)
+        (fun x => by
+          change (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)
+          exact hβcoe x)
+        (fun y => qEuler_qExpand ℓ y) eta
+      exact h
+
+
+private theorem bridge_diffQExp_pullback_W_beta {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+        diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong (B.WC.toAlgHom.comp B.β) eta) =
+          diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro eta
+      have h := ModularCurve.diffQExp_pullbackAlong
+        (laurentBaseChange ℂ (xHFunctionField M H)) (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (WC.toAlgHom.comp β)
+        (RingHom.id _) (1 : ℂ)
+        (fun x => by
+          change (WC (β x) : LaurentSeries ℂ) = (x : LaurentSeries ℂ)
+          rw [hWC_beta x]
+          exact hαcoe x)
+        (fun y => by
+          rw [RingHom.id_apply]
+          simp) eta
+      simpa using h
+
+
+private theorem bridge_diffQExp_pullback_W_alpha {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+        diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong (B.WC.toAlgHom.comp B.α) eta) =
+          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong (diamondAutXH M H B.d).toAlgHom eta)) := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro eta
+      have hcomp : (WC.toAlgHom.comp α) =
+          β.comp (diamondAutXH M H d).toAlgHom := by
+        apply AlgHom.ext
+        intro x
+        exact hWC_alpha x
+      rw [hcomp]
+      rw [← AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong
+        (ψ := (diamondAutXH M H d).toAlgHom) (σ := β) eta]
+      exact bridge_diffQExp_pullback_beta B (Differential.pullbackAlong
+        (diamondAutXH M H d).toAlgHom eta)
+
+
+private theorem bridge_twist_fix {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ (j : ℕ) (z : LaurentSeries ℂ),
+        twist (B.ζ ^ j) (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ z) =
+          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ z := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro j z
+      rw [map_mul, twist_C]
+      congr 1
+      have hpow : (ζ ^ j : ℂˣ) ^ ℓ = 1 := by
+        apply Units.ext
+        rw [Units.val_pow_eq_pow_val, Units.val_one, Units.val_pow_eq_pow_val]
+        change ((ζ : ℂ) ^ j) ^ ℓ = 1
+        rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
+      exact twist_qExpand_of_pow_eq_one (ζ ^ j) ℓ hpow z
+
+
+private noncomputable def bridgeMC {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    Ω[XHTop M H (M * ℓ)⁄ℂ] → Prop :=
+  let S := laurentBaseChange ℂ (xHFunctionField M H)
+  let T := laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))
+  fun xi => ∀ v : XHTop M H (M * ℓ),
+    HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+      (diffQExp S (Differential.traceAlong B.β (v • xi))) =
+    rootSum B.ζ ℓ ((v : LaurentSeries ℂ) * diffQExp T xi) +
+      HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+        (diffQExp T (Differential.pullbackAlong B.WC.toAlgHom (v • xi)))
+
+private theorem bridge_MC_base {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+        (bridgeMC B) (Differential.pullbackAlong B.β eta) := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro eta v
+      rw [Differential.traceAlong_smul_pullbackAlong β hsepβ v eta]
+      rw [diffQExp_smul]
+      rw [map_mul]
+      rw [trace_qExp_proof v]
+      rw [bridge_diffQExp_pullback_beta B]
+      rw [show (v : LaurentSeries ℂ) * (HahnSeries.C (ℓ : ℂ) *
+          qExpand ℂ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta)) =
+          (v : LaurentSeries ℂ) * (HahnSeries.C (ℓ : ℂ) *
+            qExpand ℂ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta)) from rfl]
+      rw [rootSum_mul_of_fixed ζ ℓ (v : LaurentSeries ℂ)
+        (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta))
+        (fun j => bridge_twist_fix B j (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta))]
+      rw [Differential.pullbackAlong_smul]
+      rw [AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong]
+      rw [diffQExp_smul]
+      rw [bridge_diffQExp_pullback_W_beta B]
+      rw [map_mul]
+      rw [show (qExpand ℂ ℓ) (((WC.toAlgHom) v : XHTop M H (M * ℓ)) :
+          LaurentSeries ℂ) = (qExpand ℂ ℓ) ((WC v : XHTop M H (M * ℓ)) :
+            LaurentSeries ℂ) from rfl]
+      ring
+
+
+private theorem bridge_MC_smul {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ (xi : Ω[XHTop M H (M * ℓ)⁄ℂ]), (bridgeMC B) xi →
+        ∀ u' : XHTop M H (M * ℓ), (bridgeMC B) (u' • xi) := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro xi hxi u' v
+      have e1 : v • (u' • xi) = (v * u') • xi := smul_smul v u' xi
+      have e2 : (v : LaurentSeries ℂ) * diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (u' • xi) =
+          ((v * u' : XHTop M H (M * ℓ)) : LaurentSeries ℂ) * diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) xi := by
+        rw [diffQExp_smul, ← mul_assoc]
+        rfl
+      rw [e1, e2]
+      exact hxi (v * u')
+
+
+private theorem bridge_MC_add {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ (xi1 xi2 : Ω[XHTop M H (M * ℓ)⁄ℂ]), (bridgeMC B) xi1 → (bridgeMC B) xi2 →
+        (bridgeMC B) (xi1 + xi2) := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro xi1 xi2 h1 h2 v
+      let L : Ω[XHTop M H (M * ℓ)⁄ℂ] → LaurentSeries ℂ := fun xi =>
+        HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+          (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+            (Differential.traceAlong β (v • xi)))
+      let R : Ω[XHTop M H (M * ℓ)⁄ℂ] → LaurentSeries ℂ := fun xi =>
+        rootSum ζ ℓ ((v : LaurentSeries ℂ) *
+          diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) xi) +
+          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+            (diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ)))
+              (Differential.pullbackAlong WC.toAlgHom (v • xi)))
+      change L (xi1 + xi2) = R (xi1 + xi2)
+      have hL : L (xi1 + xi2) = L xi1 + L xi2 := by
+        simp only [L, smul_add, map_add, mul_add]
+      have hR : R (xi1 + xi2) = R xi1 + R xi2 := by
+        simp only [R, smul_add, map_add, mul_add, rootSum_add]
+        abel
+      have h1v : L xi1 = R xi1 := h1 v
+      have h2v : L xi2 = R xi2 := h2 v
+      rw [hL, hR, h1v, h2v]
+
+
+private theorem bridge_MC_zero {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    (bridgeMC B) 0 := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro v
+      simp only [smul_zero, map_zero, mul_zero, rootSum_zero, add_zero]
+
+
+private theorem bridge_MC_all {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ xi : Ω[XHTop M H (M * ℓ)⁄ℂ], (bridgeMC B) xi := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro xi
+      letI : Algebra (XH M H) (XHTop M H (M * ℓ)) := algebraAlong β
+      haveI : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := hfinβ
+      haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * ℓ)) := hsepβ
+      haveI : Algebra.FormallyEtale (XH M H) (XHTop M H (M * ℓ)) :=
+        Algebra.FormallyEtale.of_isSeparable _ _
+      obtain ⟨t, rfl⟩ :=
+        (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale
+          ℂ (XH M H) (XHTop M H (M * ℓ))).surjective xi
+      induction t using TensorProduct.inductionOn with
+      | tmul u' eta =>
+          rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_apply,
+            KaehlerDifferential.mapBaseChange_tmul]
+          exact bridge_MC_smul B _ (bridge_MC_base B eta) u'
+      | add x y hx hy =>
+          rw [map_add]
+          exact bridge_MC_add B _ _ hx hy
+
+
+private theorem bridge_key_induction {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+    ∀ eta : Ω[XH M H⁄ℂ],
+      HahnSeries.C (ℓ : ℂ) *
+          qExpand ℂ ℓ
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+              (Differential.correspondence B.β B.α eta)) =
+        rootSum B.ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) +
+          HahnSeries.C (ℓ : ℂ) *
+            (HahnSeries.C (ℓ : ℂ) *
+              qExpand ℂ ℓ (qExpand ℂ ℓ
+                (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                  (Differential.pullbackAlong (diamondAutXH M H B.d).toAlgHom eta)))) := by
+      let α := B.α
+      let β := B.β
+      let hαcoe := B.hαcoe
+      let hβcoe := B.hβcoe
+      let d := B.d
+      let WC := B.WC
+      let hWC_beta := B.hWC_beta
+      let hWC_alpha := B.hWC_alpha
+      let hfinβ := B.hfinβ
+      let hsepβ := B.hsepβ
+      let ζ := B.ζ
+      let hζ := B.hζ
+      let trace_qExp_proof := B.trace_qExp_proof
+      intro eta
+      have key : ∀ eta : Ω[XH M H⁄ℂ],
+        eta ∈ Submodule.span (XH M H)
+          (Set.range (KaehlerDifferential.D ℂ (XH M H))) →
+        ∀ f : XH M H,
+          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+            (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.correspondence B.β B.α (f • eta))) =
+          rootSum B.ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • eta)) +
+            HahnSeries.C (ℓ : ℂ) * (HahnSeries.C (ℓ : ℂ) *
+              qExpand ℂ ℓ (qExpand ℂ ℓ
+                (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong
+                  (diamondAutXH M H B.d).toAlgHom (f • eta))))) := by
+        intro eta heta
+        induction heta using Submodule.span_induction with
+        | mem eta h =>
+            obtain ⟨g, rfl⟩ := h
+            intro f
+            have hM := bridge_MC_all B (KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)) (α f)
+            have hW2 : diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ)))
+                (Differential.pullbackAlong WC.toAlgHom
+                  ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) =
+                HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+                  (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong
+                    (diamondAutXH M H d).toAlgHom
+                    (f • KaehlerDifferential.D ℂ (XH M H) g))) := by
+              have e1 : (α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g) =
+                  Differential.pullbackAlong α
+                    (f • KaehlerDifferential.D ℂ (XH M H) g) := by
+                rw [Differential.pullbackAlong_smul, Differential.pullbackAlong_D]
+              rw [e1, AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong]
+              exact bridge_diffQExp_pullback_W_alpha B
+                (f • KaehlerDifferential.D ℂ (XH M H) g)
+            have hleft : diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.correspondence β α
+                (f • KaehlerDifferential.D ℂ (XH M H) g)) =
+                diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.traceAlong β
+                  ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) := by
+              rw [Differential.correspondence_apply, Differential.pullbackAlong_smul,
+                Differential.pullbackAlong_D]
+            have hroot : rootSum ζ ℓ
+                (((α f : XHTop M H (M * ℓ)) : LaurentSeries ℂ) *
+                  diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) =
+                rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • KaehlerDifferential.D ℂ (XH M H) g)) := by
+              rw [diffQExp_D, diffQExp_smul_D]
+              congr 1
+              rw [hαcoe f, hαcoe g]
+            calc
+              HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+                  (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.correspondence β α
+                    (f • KaehlerDifferential.D ℂ (XH M H) g))) =
+                  HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+                    (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.traceAlong β
+                      ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)))) := by
+                    rw [hleft]
+              _ = rootSum ζ ℓ
+                    (((α f : XHTop M H (M * ℓ)) : LaurentSeries ℂ) *
+                      diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) +
+                    HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+                      (diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong WC.toAlgHom
+                        ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)))) := hM
+              _ = rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                    (f • KaehlerDifferential.D ℂ (XH M H) g)) +
+                    HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+                      (diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong WC.toAlgHom
+                        ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)))) := by
+                    rw [hroot]
+              _ = rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                    (f • KaehlerDifferential.D ℂ (XH M H) g)) +
+                    HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+                      (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
+                        (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong
+                          (diamondAutXH M H d).toAlgHom
+                          (f • KaehlerDifferential.D ℂ (XH M H) g)))) := by
+                    rw [hW2]
+              _ = rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+                    (f • KaehlerDifferential.D ℂ (XH M H) g)) +
+                    HahnSeries.C (ℓ : ℂ) *
+                      (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ (qExpand ℂ ℓ
+                        (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong
+                          (diamondAutXH M H d).toAlgHom
+                          (f • KaehlerDifferential.D ℂ (XH M H) g))))) := by
+                    rw [map_mul (qExpand ℂ ℓ), qExpand_C]
+        | zero =>
+            intro f
+            simp [rootSum_zero]
+        | add x y hx hy ihx ihy =>
+            intro f
+            have hfs : f • (x + y) = f • x + f • y := smul_add f x y
+            have hc : Differential.correspondence β α (f • (x + y)) =
+                Differential.correspondence β α (f • x) +
+                  Differential.correspondence β α (f • y) := by
+              rw [hfs, map_add]
+            have hp : Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+                  (f • (x + y)) =
+                Differential.pullbackAlong (diamondAutXH M H d).toAlgHom (f • x) +
+                  Differential.pullbackAlong (diamondAutXH M H d).toAlgHom (f • y) := by
+              rw [hfs, map_add]
+            have hL_add : diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.correspondence β α (f • (x + y))) =
+                diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.correspondence β α (f • x)) +
+                  diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.correspondence β α (f • y)) := by
+              rw [hc, map_add]
+            have hR_add : rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • (x + y))) =
+                rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • x)) +
+                  rootSum ζ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (f • y)) := by
+              rw [hfs, map_add, rootSum_add]
+            have hP_add : qExpand ℂ ℓ (qExpand ℂ ℓ
+                  (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+                    (f • (x + y))))) =
+                qExpand ℂ ℓ (qExpand ℂ ℓ
+                  (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+                    (f • x)))) +
+                qExpand ℂ ℓ (qExpand ℂ ℓ
+                  (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+                    (f • y)))) := by
+              rw [hp, map_add (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))), map_add (qExpand ℂ ℓ),
+                map_add (qExpand ℂ ℓ)]
+            rw [hL_add, map_add (qExpand ℂ ℓ), mul_add, hR_add, hP_add,
+              mul_add, mul_add, ihx f, ihy f]
+            ring
+        | smul a x hx ihx =>
+            intro f
+            rw [smul_smul]
+            exact ihx (f * a)
+      have h := key eta (by rw [KaehlerDifferential.span_range_derivation]; trivial) 1
+      simpa using h
+
+
 private noncomputable def heckeLevelWitness_standard
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
@@ -777,8 +1249,8 @@ private noncomputable def heckeLevelWitness_standard
       (ModularCurve.heckeBetaHBar ℂ M H ℓ) := by
   classical
   haveI : Fact ℓ.Prime := ⟨hℓ⟩
-  let α := ModularCurve.heckeAlphaHBar ℂ M H ℓ
-  let β := ModularCurve.heckeBetaHBar ℂ M H ℓ
+  let α : XH M H →ₐ[ℂ] XHTop M H (M * ℓ) := ModularCurve.heckeAlphaHBar ℂ M H ℓ
+  let β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ) := ModularCurve.heckeBetaHBar ℂ M H ℓ
   let d : (ZMod M)ˣ := CohCarrier.unitOfPrimeNotDvd hℓ hℓM
   have h0 : HeckeBetaHDefined M H ℓ :=
     ModularCurve.HeckeInputsHAll.heckeBetaHDefined (M := M) (H := H) (ℓ := ℓ)
@@ -814,39 +1286,39 @@ private noncomputable def heckeLevelWitness_standard
       exact AlgEquiv.apply_symm_apply _ y
     rw [hσ]
   let WC : XHTop M H (M * ℓ) ≃ₐ[ℂ] XHTop M H (M * ℓ) :=
-    Classical.choose (K1HBC.exists_extend
+    Classical.choose (JHDescent.exists_extend
       (F₀ := xHTopFunctionFieldC ℚ M H (M * ℓ)) WQ)
   have hWCspec : ∀ y : ↥(laurentBaseChange (AlgebraicClosure ℚ)
         (xHTopFunctionFieldC ℚ M H (M * ℓ))),
-      WC (K1HBC.phi (xHTopFunctionFieldC ℚ M H (M * ℓ)) y) =
-        K1HBC.phi (xHTopFunctionFieldC ℚ M H (M * ℓ)) (WQ y) :=
-    Classical.choose_spec (K1HBC.exists_extend
+      WC (JHDescent.phi (xHTopFunctionFieldC ℚ M H (M * ℓ)) y) =
+        JHDescent.phi (xHTopFunctionFieldC ℚ M H (M * ℓ)) (WQ y) :=
+    Classical.choose_spec (JHDescent.exists_extend
       (F₀ := xHTopFunctionFieldC ℚ M H (M * ℓ)) WQ)
   have hWC_beta_phi : ∀ y : xHFunctionFieldBar M H,
-      WC (β (K1HBC.phi (xHFunctionField M H) y)) =
-        α (K1HBC.phi (xHFunctionField M H) y) := by
+      WC (β (JHDescent.phi (xHFunctionField M H) y)) =
+        α (JHDescent.phi (xHFunctionField M H) y) := by
     intro y
-    have hβphi := K1HBC.phi_heckeBetaHBar (M := M) (H := H) (ℓ := ℓ) h0 y
-    rw [show β (K1HBC.phi (xHFunctionField M H) y) =
-      K1HBC.phi (xHTopFunctionFieldC ℚ M H (M * ℓ))
+    have hβphi := JHDescent.phi_heckeBetaHBar (M := M) (H := H) (ℓ := ℓ) h0 y
+    rw [show β (JHDescent.phi (xHFunctionField M H) y) =
+      JHDescent.phi (xHTopFunctionFieldC ℚ M H (M * ℓ))
         (ModularCurve.heckeBetaHBar (AlgebraicClosure ℚ) M H ℓ y) from hβphi.symm]
     rw [hWCspec, hWQβ]
-    exact (K1HBC.phi_heckeAlphaHBar (M := M) (H := H) (ℓ := ℓ) y).symm
+    exact JHDescent.phi_heckeAlphaHBar (M := M) (H := H) (ℓ := ℓ) y
   have hWC_beta : ∀ x : XH M H, WC (β x) = α x := by
     have hEq : WC.toAlgHom.comp β = α :=
       algHom_ext_of_agree_phi_bottom M H ℓ (fun y => hWC_beta_phi y)
     intro x
     exact DFunLike.congr_fun hEq x
   have hWC_alpha_phi : ∀ y : xHFunctionFieldBar M H,
-      WC (α (K1HBC.phi (xHFunctionField M H) y)) =
-        β (diamondAutXH M H d (K1HBC.phi (xHFunctionField M H) y)) := by
+      WC (α (JHDescent.phi (xHFunctionField M H) y)) =
+        β (diamondAutXH M H d (JHDescent.phi (xHFunctionField M H) y)) := by
     intro y
-    have hαphi := K1HBC.phi_heckeAlphaHBar (M := M) (H := H) (ℓ := ℓ) y
-    rw [show α (K1HBC.phi (xHFunctionField M H) y) =
-      K1HBC.phi (xHTopFunctionFieldC ℚ M H (M * ℓ))
+    have hαphi := JHDescent.phi_heckeAlphaHBar (M := M) (H := H) (ℓ := ℓ) y
+    rw [show α (JHDescent.phi (xHFunctionField M H) y) =
+      JHDescent.phi (xHTopFunctionFieldC ℚ M H (M * ℓ))
         (ModularCurve.heckeAlphaHBar (AlgebraicClosure ℚ) M H ℓ y) from hαphi.symm]
     rw [hWCspec, hWQα]
-    have hβphi := K1HBC.phi_heckeBetaHBar (M := M) (H := H) (ℓ := ℓ) h0
+    have hβphi := JHDescent.phi_heckeBetaHBar (M := M) (H := H) (ℓ := ℓ) h0
       (diamondAutHBar M H d⁻¹ y)
     rw [hβphi]
     rw [diamondAutXH_spec M H d y]
@@ -909,7 +1381,6 @@ private noncomputable def heckeLevelWitness_standard
     fun x => ModularCurve.coe_heckeAlphaHBar (L := ℂ) M H ℓ x
   have trace_qExp_proof : ∀ v : XHTop M H (M * ℓ),
       (letI := algebraAlong β;
-       letI : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := hfinβ;
        qExpand ℂ ℓ
          ((Algebra.trace (XH M H) (XHTop M H (M * ℓ)) v : XH M H) :
            LaurentSeries ℂ)) =
@@ -1038,269 +1509,21 @@ private noncomputable def heckeLevelWitness_standard
               qExpand ℂ ℓ (qExpand ℂ ℓ
                 (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
                   (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom eta)))) := by
-    let S := laurentBaseChange ℂ (xHFunctionField M H)
-    let T := laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))
-    have hcoefS : ∀ z : XH M H, (z : LaurentSeries ℂ) = (z : S) := fun _ => rfl
-    have hcoefT : ∀ z : XHTop M H (M * ℓ), (z : LaurentSeries ℂ) = (z : T) := fun _ => rfl
-    have diffQExp_pullback_beta : ∀ eta : Ω[XH M H⁄ℂ],
-        diffQExp T (Differential.pullbackAlong β eta) =
-          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ (diffQExp S eta) := by
-      intro eta
-      have h := ModularCurve.diffQExp_pullbackAlong
-        (laurentBaseChange ℂ (xHFunctionField M H)) T β (qExpand ℂ ℓ) (ℓ : ℂ)
-        (fun x => by
-          change (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)
-          exact hβcoe x)
-        (fun y => qEuler_qExpand ℓ y) eta
-      exact h
-    have diffQExp_pullback_W_beta : ∀ eta : Ω[XH M H⁄ℂ],
-        diffQExp T (Differential.pullbackAlong (WC.toAlgHom.comp β) eta) =
-          diffQExp S eta := by
-      intro eta
-      have h := ModularCurve.diffQExp_pullbackAlong
-        (laurentBaseChange ℂ (xHFunctionField M H)) T (WC.toAlgHom.comp β)
-        (RingHom.id _) (1 : ℂ)
-        (fun x => by
-          change (WC (β x) : LaurentSeries ℂ) = (x : LaurentSeries ℂ)
-          rw [hWC_beta x]
-          exact hαcoe x)
-        (fun y => by
-          rw [RingHom.id_apply]
-          simp) eta
-      simpa using h
-    have diffQExp_pullback_W_alpha : ∀ eta : Ω[XH M H⁄ℂ],
-        diffQExp T (Differential.pullbackAlong (WC.toAlgHom.comp α) eta) =
-          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-            (diffQExp S (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom eta)) := by
-      intro eta
-      have hcomp : (WC.toAlgHom.comp α) =
-          β.comp (diamondAutXH M H d).toAlgHom := by
-        apply AlgHom.ext
-        intro x
-        exact hWC_alpha x
-      rw [hcomp]
-      rw [← AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong
-        (ψ := (diamondAutXH M H d).toAlgHom) (σ := β) eta]
-      exact diffQExp_pullback_beta (Differential.pullbackAlong
-        (diamondAutXH M H d).toAlgHom eta)
-    have twist_fix : ∀ (j : ℕ) (z : LaurentSeries ℂ),
-        twist (ζ ^ j) (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ z) =
-          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ z := by
-      intro j z
-      rw [map_mul, twist_C]
-      congr 1
-      have hpow : (ζ ^ j : ℂˣ) ^ ℓ = 1 := by
-        apply Units.ext
-        rw [Units.val_pow_eq_pow_val, Units.val_one, Units.val_pow_eq_pow_val]
-        change ((ζ : ℂ) ^ j) ^ ℓ = 1
-        rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
-      exact twist_qExpand_of_pow_eq_one (ζ ^ j) ℓ hpow z
-    let MC : Ω[XHTop M H (M * ℓ)⁄ℂ] → Prop := fun xi =>
-      ∀ v : XHTop M H (M * ℓ),
-        HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-          (diffQExp S (Differential.traceAlong β (v • xi))) =
-        rootSum ζ ℓ ((v : LaurentSeries ℂ) * diffQExp T xi) +
-          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-            (diffQExp T (Differential.pullbackAlong WC.toAlgHom (v • xi)))
-    have MC_base : ∀ eta : Ω[XH M H⁄ℂ],
-        MC (Differential.pullbackAlong β eta) := by
-      intro eta v
-      rw [Differential.traceAlong_smul_pullbackAlong β hsepβ v eta]
-      rw [diffQExp_smul]
-      rw [map_mul]
-      rw [trace_qExp_proof v]
-      rw [diffQExp_pullback_beta]
-      rw [show (v : LaurentSeries ℂ) * (HahnSeries.C (ℓ : ℂ) *
-          qExpand ℂ ℓ (diffQExp S eta)) =
-          (v : LaurentSeries ℂ) * (HahnSeries.C (ℓ : ℂ) *
-            qExpand ℂ ℓ (diffQExp S eta)) from rfl]
-      rw [rootSum_mul_of_fixed ζ ℓ (v : LaurentSeries ℂ)
-        (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ (diffQExp S eta))
-        (fun j => twist_fix j (diffQExp S eta))]
-      rw [Differential.pullbackAlong_smul]
-      rw [AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong]
-      rw [diffQExp_smul]
-      rw [diffQExp_pullback_W_beta]
-      rw [map_mul]
-      rw [show (qExpand ℂ ℓ) (((WC.toAlgHom) v : XHTop M H (M * ℓ)) :
-          LaurentSeries ℂ) = (qExpand ℂ ℓ) ((WC v : XHTop M H (M * ℓ)) :
-            LaurentSeries ℂ) from rfl]
-      ring
-    have MC_smul : ∀ (xi : Ω[XHTop M H (M * ℓ)⁄ℂ]), MC xi →
-        ∀ u' : XHTop M H (M * ℓ), MC (u' • xi) := by
-      intro xi hxi u' v
-      have e1 : v • (u' • xi) = (v * u') • xi := smul_smul v u' xi
-      have e2 : (v : LaurentSeries ℂ) * diffQExp T (u' • xi) =
-          ((v * u' : XHTop M H (M * ℓ)) : LaurentSeries ℂ) * diffQExp T xi := by
-        rw [diffQExp_smul, ← mul_assoc]
-        rfl
-      rw [e1, e2]
-      exact hxi (v * u')
-    have MC_add : ∀ (xi1 xi2 : Ω[XHTop M H (M * ℓ)⁄ℂ]), MC xi1 → MC xi2 →
-        MC (xi1 + xi2) := by
-      intro xi1 xi2 h1 h2 v
-      have hsmul : v • (xi1 + xi2) = v • xi1 + v • xi2 := smul_add v xi1 xi2
-      have htr : Differential.traceAlong β (v • (xi1 + xi2)) =
-          Differential.traceAlong β (v • xi1) +
-            Differential.traceAlong β (v • xi2) := by
-        rw [hsmul, map_add]
-      have hdiffS : diffQExp S (Differential.traceAlong β (v • (xi1 + xi2))) =
-          diffQExp S (Differential.traceAlong β (v • xi1)) +
-            diffQExp S (Differential.traceAlong β (v • xi2)) := by
-        rw [htr, map_add]
-      have hdiffT : diffQExp T (xi1 + xi2) = diffQExp T xi1 + diffQExp T xi2 :=
-        map_add _ _ _
-      have hpull : Differential.pullbackAlong WC.toAlgHom (v • (xi1 + xi2)) =
-          Differential.pullbackAlong WC.toAlgHom (v • xi1) +
-            Differential.pullbackAlong WC.toAlgHom (v • xi2) := by
-        rw [hsmul, map_add]
-      rw [hdiffS, map_add (qExpand ℂ ℓ), mul_add, hdiffT,
-        mul_add, rootSum_add, hpull, map_add (diffQExp T), map_add (qExpand ℂ ℓ),
-        mul_add, h1 v, h2 v]
-      ring
-    have MC_zero : MC 0 := by
-      intro v
-      simp only [smul_zero, map_zero, mul_zero, rootSum_zero, add_zero]
-    have MC_all : ∀ xi : Ω[XHTop M H (M * ℓ)⁄ℂ], MC xi := by
-      intro xi
-      letI : Algebra (XH M H) (XHTop M H (M * ℓ)) := algebraAlong β
-      haveI : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := hfinβ
-      haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * ℓ)) := hsepβ
-      haveI : Algebra.FormallyEtale (XH M H) (XHTop M H (M * ℓ)) :=
-        Algebra.FormallyEtale.of_isSeparable _ _
-      obtain ⟨t, rfl⟩ :=
-        (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale
-          ℂ (XH M H) (XHTop M H (M * ℓ))).surjective xi
-      induction t using TensorProduct.inductionOn with
-      | tmul u' eta =>
-          rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_apply,
-            KaehlerDifferential.mapBaseChange_tmul]
-          exact MC_smul _ (MC_base eta) u'
-      | add x y hx hy =>
-          rw [map_add]
-          exact MC_add _ _ hx hy
-    have key : ∀ eta : Ω[XH M H⁄ℂ],
-        eta ∈ Submodule.span (XH M H)
-          (Set.range (KaehlerDifferential.D ℂ (XH M H))) →
-        ∀ f : XH M H,
-          HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-            (diffQExp S (Differential.correspondence β α (f • eta))) =
-          rootSum ζ ℓ (diffQExp S (f • eta)) +
-            HahnSeries.C (ℓ : ℂ) * (HahnSeries.C (ℓ : ℂ) *
-              qExpand ℂ ℓ (qExpand ℂ ℓ
-                (diffQExp S (Differential.pullbackAlong
-                  (diamondAutXH M H d).toAlgHom (f • eta))))) := by
-      intro eta heta
-      induction heta using Submodule.span_induction with
-      | mem eta h =>
-          obtain ⟨g, rfl⟩ := h
-          intro f
-          have hM := MC_all (KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)) (α f)
-          have hW2 : diffQExp T
-              (Differential.pullbackAlong WC.toAlgHom
-                ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) =
-              HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-                (diffQExp S (Differential.pullbackAlong
-                  (diamondAutXH M H d).toAlgHom
-                  (f • KaehlerDifferential.D ℂ (XH M H) g))) := by
-            have e1 : (α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g) =
-                Differential.pullbackAlong α
-                  (f • KaehlerDifferential.D ℂ (XH M H) g) := by
-              rw [Differential.pullbackAlong_smul, Differential.pullbackAlong_D]
-            rw [e1, AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong]
-            exact diffQExp_pullback_W_alpha
-              (f • KaehlerDifferential.D ℂ (XH M H) g)
-          have hleft : diffQExp S (Differential.correspondence β α
-              (f • KaehlerDifferential.D ℂ (XH M H) g)) =
-              diffQExp S (Differential.traceAlong β
-                ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) := by
-            rw [Differential.correspondence_apply, Differential.pullbackAlong_smul,
-              Differential.pullbackAlong_D]
-          have hroot : rootSum ζ ℓ
-              (((α f : XHTop M H (M * ℓ)) : LaurentSeries ℂ) *
-                diffQExp T (KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) =
-              rootSum ζ ℓ (diffQExp S (f • KaehlerDifferential.D ℂ (XH M H) g)) := by
-            rw [diffQExp_D, diffQExp_smul_D]
-            congr 1
-          calc
-            HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-                (diffQExp S (Differential.correspondence β α
-                  (f • KaehlerDifferential.D ℂ (XH M H) g))) =
-                HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-                  (diffQExp S (Differential.traceAlong β
-                    ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)))) := by
-                  rw [hleft]
-            _ = rootSum ζ ℓ
-                  (((α f : XHTop M H (M * ℓ)) : LaurentSeries ℂ) *
-                    diffQExp T (KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g))) +
-                  HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-                    (diffQExp T (Differential.pullbackAlong WC.toAlgHom
-                      ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)))) := hM
-            _ = rootSum ζ ℓ (diffQExp S
-                  (f • KaehlerDifferential.D ℂ (XH M H) g)) +
-                  HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-                    (diffQExp T (Differential.pullbackAlong WC.toAlgHom
-                      ((α f) • KaehlerDifferential.D ℂ (XHTop M H (M * ℓ)) (α g)))) := by
-                  rw [hroot]
-            _ = rootSum ζ ℓ (diffQExp S
-                  (f • KaehlerDifferential.D ℂ (XH M H) g)) +
-                  HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-                    (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
-                      (diffQExp S (Differential.pullbackAlong
-                        (diamondAutXH M H d).toAlgHom
-                        (f • KaehlerDifferential.D ℂ (XH M H) g)))) := by
-                  rw [hW2]
-            _ = rootSum ζ ℓ (diffQExp S
-                  (f • KaehlerDifferential.D ℂ (XH M H) g)) +
-                  HahnSeries.C (ℓ : ℂ) *
-                    (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ (qExpand ℂ ℓ
-                      (diffQExp S (Differential.pullbackAlong
-                        (diamondAutXH M H d).toAlgHom
-                        (f • KaehlerDifferential.D ℂ (XH M H) g))))) := by
-                  rw [map_mul (qExpand ℂ ℓ), qExpand_C]
-      | zero =>
-          intro f
-          simp [rootSum_zero]
-      | add x y hx hy =>
-          intro f
-          have hfs : f • (x + y) = f • x + f • y := smul_add f x y
-          have hc : Differential.correspondence β α (f • (x + y)) =
-              Differential.correspondence β α (f • x) +
-                Differential.correspondence β α (f • y) := by
-            rw [hfs, map_add]
-          have hp : Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
-                (f • (x + y)) =
-              Differential.pullbackAlong (diamondAutXH M H d).toAlgHom (f • x) +
-                Differential.pullbackAlong (diamondAutXH M H d).toAlgHom (f • y) := by
-            rw [hfs, map_add]
-          have hL_add : diffQExp S (Differential.correspondence β α (f • (x + y))) =
-              diffQExp S (Differential.correspondence β α (f • x)) +
-                diffQExp S (Differential.correspondence β α (f • y)) := by
-            rw [hc, map_add]
-          have hR_add : rootSum ζ ℓ (diffQExp S (f • (x + y))) =
-              rootSum ζ ℓ (diffQExp S (f • x)) +
-                rootSum ζ ℓ (diffQExp S (f • y)) := by
-            rw [hfs, map_add, rootSum_add]
-          have hP_add : qExpand ℂ ℓ (qExpand ℂ ℓ
-                (diffQExp S (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
-                  (f • (x + y))))) =
-              qExpand ℂ ℓ (qExpand ℂ ℓ
-                (diffQExp S (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
-                  (f • x)))) +
-              qExpand ℂ ℓ (qExpand ℂ ℓ
-                (diffQExp S (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
-                  (f • y)))) := by
-            rw [hp, map_add (diffQExp S), map_add (qExpand ℂ ℓ),
-              map_add (qExpand ℂ ℓ)]
-          rw [hL_add, map_add (qExpand ℂ ℓ), mul_add, hR_add, hP_add,
-            mul_add, mul_add, hx f, hy f]
-          ring
-      | smul a x hx =>
-          intro f
-          rw [smul_smul]
-          exact hx (f * a)
-    have h := key eta (by rw [KaehlerDifferential.span_range_derivation]; trivial) 1
-    simpa using h
+    let B : BridgeData M H ℓ :=
+      { α := α
+        β := β
+        hαcoe := hαcoe
+        hβcoe := hβcoe
+        d := d
+        WC := WC
+        hWC_beta := hWC_beta
+        hWC_alpha := hWC_alpha
+        hfinβ := hfinβ
+        hsepβ := hsepβ
+        ζ := ζ
+        hζ := hζ
+        trace_qExp_proof := trace_qExp_proof }
+    exact bridge_key_induction B
   refine
     { ζ := ζ
       hζ := hζ

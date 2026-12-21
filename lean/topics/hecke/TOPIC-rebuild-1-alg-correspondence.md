@@ -242,8 +242,9 @@ Landed so far (all touched modules build green):
   so its closure remains 0 Hecke-named modules (743 modules audited). The old
   `CuspFormFirstKind.diffQExp_FX_injective` fill is gone. Both modules typecheck
   directly with the project heartbeat cap (`lake env lean -DmaxHeartbeats=4000000
-  FLTForHuman/ModularCurve/ModularCurveBridgeInterface.lean` and the Instance file);
-  no `sorry` remains in either file.
+  FLTForHuman/ModularCurve/ModularCurveBridgeInterface.lean` and the Instance file)
+  and `lake build FLTForHuman.ModularCurve.ModularCurveBridgeInstance` completed
+  green (exit 0); no `sorry` remains in either file.
 
 The remaining work is Layer 3 (`QExpCorrespondence` and matching, then the PeriodLattice
 stability rewiring); see §5 for the revised stage plan.
