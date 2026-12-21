@@ -85,9 +85,8 @@ theorem qEuler_ofPowerSeries (p : PowerSeries R) :
     simp [thetaPS, PowerSeries.coeff_mk]
 
 theorem coeffMap_qEuler (f : R →+* S) (x : LaurentSeries R) :
-    coeffMap f (qEuler R x) = qEuler S (coeffMap f x) := by
-  ext m
-  simp
+    coeffMap f (qEuler R x) = qEuler S (coeffMap f x) :=
+  ModularCurve.coeffMap_qEuler f x
 
 theorem coeffMap_ofPowerSeries_eq (f : R →+* S) (p : PowerSeries R) :
     coeffMap f (ofPowerSeries ℤ R p) = ofPowerSeries ℤ S (p.map f) := by

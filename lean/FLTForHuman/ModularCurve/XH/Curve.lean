@@ -36,7 +36,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-open AlgebraicCurve UpperHalfPlane
+open AlgebraicCurve UpperHalfPlane CongruenceSubgroup
 
 open scoped MatrixGroups
 
@@ -45,6 +45,10 @@ namespace ModularCurve
 /-- The complex function field of `X_H(M)`. -/
 abbrev XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : Type :=
   ↥(laurentBaseChange ℂ (xHFunctionField M H))
+
+/-- The complex function field of the top curve `X_H(M) ∩ X_0(t)`. -/
+abbrev XHTop (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (t : ℕ) : Type :=
+  ↥(laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H t))
 
 /-- The weight-two cusp forms on `Γ_H(M)`. -/
 abbrev SH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : Type :=
@@ -68,12 +72,12 @@ theorem exists_transcendental_xH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
 theorem isCurveOver_xH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     IsCurveOver ℂ (laurentBaseChange ℂ (xHFunctionField M H)) := by
   obtain ⟨x, hx, hfin⟩ := exists_transcendental_xH M H
-  haveI := hfin
+  have := hfin
   have halg : Algebra.IsAlgebraic
       (IntermediateField.adjoin ℂ
         ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
       (laurentBaseChange ℂ (xHFunctionField M H)) := Algebra.IsAlgebraic.of_finite _ _
-  haveI := halg
+  have := halg
   have hsep : Algebra.IsSeparable
       (IntermediateField.adjoin ℂ
         ({x} : Set (laurentBaseChange ℂ (xHFunctionField M H))))
@@ -100,6 +104,46 @@ theorem isCurveOver_XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : IsCurveO
 theorem hasPrincipalDivisors_XH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     HasPrincipalDivisors ℂ (XH M H) := by
   have hcov : IsCurveOver ℂ (XH M H) := isCurveOver_XH M H
+  exact hcov.hasPrincipalDivisors
+
+/-- `X_H(M) ∩ X_0(Mℓ)` has a transcendental generator of finite degree over `ℂ`. -/
+theorem exists_transcendental_XHTop (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (ℓ : ℕ) [NeZero ℓ] :
+    ∃ x : XHTop M H (M * ℓ), Transcendental ℂ x ∧
+      FiniteDimensional
+        (IntermediateField.adjoin ℂ ({x} : Set (XHTop M H (M * ℓ))))
+        (XHTop M H (M * ℓ)) := by
+  have : NeZero (M * ℓ) := ⟨mul_ne_zero (NeZero.ne M) (NeZero.ne ℓ)⟩
+  have hT : ModularGroup.T ∈ CohCarrier.GammaH M H ⊓ Gamma0 (M * ℓ) := by
+    refine Subgroup.mem_inf.mpr ⟨CohCarrier.translation_mem_GammaH M H, ?_⟩
+    rw [CongruenceSubgroup.Gamma0_mem]
+    simp [ModularGroup.T]
+  have : (CohCarrier.GammaH M H ⊓ Gamma0 (M * ℓ)).FiniteIndex := by
+    refine Subgroup.finiteIndex_of_le (H := Gamma1 (M * ℓ)) (le_inf ?_ (Gamma1_in_Gamma0 _))
+    exact (Gamma1_le_of_dvd (dvd_mul_right M ℓ)).trans (CohCarrier.Gamma1_le_GammaH M H)
+  exact ModularCurve.JOneES.exists_transcendental_finiteDimensional_laurentBaseChange ℂ
+    (CohCarrier.GammaH M H ⊓ Gamma0 (M * ℓ)) hT
+
+/-- `X_H(M) ∩ X_0(Mℓ)` is a curve over `ℂ`. -/
+instance isCurveOver_XHTop (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (ℓ : ℕ) [NeZero ℓ] : IsCurveOver ℂ (XHTop M H (M * ℓ)) := by
+  obtain ⟨x, hx, hfin⟩ := exists_transcendental_XHTop M H ℓ
+  have := hfin
+  have halg : Algebra.IsAlgebraic
+      (IntermediateField.adjoin ℂ ({x} : Set (XHTop M H (M * ℓ))))
+      (XHTop M H (M * ℓ)) :=
+    Algebra.IsAlgebraic.of_finite _ _
+  have := halg
+  have hsep : Algebra.IsSeparable
+      (IntermediateField.adjoin ℂ ({x} : Set (XHTop M H (M * ℓ))))
+      (XHTop M H (M * ℓ)) :=
+    Algebra.IsAlgebraic.isSeparable_of_perfectField
+  exact AlgebraicCurve.isCurveOver_of_transcendental hx hfin hsep
+
+/-- `X_H(M) ∩ X_0(Mℓ)` has principal divisors of degree zero. -/
+theorem hasPrincipalDivisors_XHTop (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (ℓ : ℕ) [NeZero ℓ] : HasPrincipalDivisors ℂ (XHTop M H (M * ℓ)) := by
+  have hcov : IsCurveOver ℂ (XHTop M H (M * ℓ)) := isCurveOver_XHTop M H ℓ
   exact hcov.hasPrincipalDivisors
 
 /-- Every place of `X_H(M)` has degree one. -/

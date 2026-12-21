@@ -23,6 +23,7 @@ The sealed fields are:
 The tracking note is `lean/topics/hecke/TOPIC-period-comparison-decoupling.md`.
 -/
 import FLTForHuman.ModularCurve.XH.Curve
+import FLTForHuman.ModularCurve.QExpCalculus
 import FLTForHuman.ModularForms.Defs.GammaH
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.RiemannSurface.PlaceLineBundles
@@ -46,6 +47,19 @@ namespace ModularCurve
 structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) where
   /-- The period-normalized differential dictionary `S₂(Γ_H) ≃ H⁰(X_H, Ω¹)`. -/
   diffEquiv : SH M H ≃ₗ[ℂ] FirstKind (XH M H)
+  /-- `diffEquiv` reads through the `q`-expansion differential at infinity, with the
+  period normalization `(2πi)⁻¹`. -/
+  diffQExp_diffEquiv :
+    ∀ f : SH M H,
+      diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+          (diffEquiv f : Ω[XH M H⁄ℂ]) =
+        (2 * ↑Real.pi * Complex.I)⁻¹ •
+          HahnSeries.ofPowerSeries ℤ ℂ
+            (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ))
+  /-- The `q`-expansion differential is injective on `Ω[XH M H⁄ℂ]`. -/
+  diffQExp_injective :
+    Function.Injective
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)))
   /-- The Hermitian cell pairing on first-kind differentials. -/
   hermitianPair : FirstKind (XH M H) → FirstKind (XH M H) → ℂ
   /-- Additivity in the first argument. -/

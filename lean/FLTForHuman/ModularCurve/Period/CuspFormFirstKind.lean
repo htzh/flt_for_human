@@ -253,39 +253,13 @@ theorem diffQExp_map_baseChange (ω : Ω[↥(FB M H)⁄ℚbar]) :
     ModularCurve.diffQExp (FX M H)
         (KaehlerDifferential.map ℚbar ℂ ↥(FB M H) ↥(FX M H) ω) =
       ModularCurve.coeffMap iota0 (ModularCurve.diffQExp (FB M H) ω) := by
-  have hspan : ω ∈ Submodule.span ↥(FB M H)
-      (Set.range (KaehlerDifferential.D ℚbar ↥(FB M H))) := by
-    rw [KaehlerDifferential.span_range_derivation]
-    exact Submodule.mem_top
-  induction hspan using Submodule.span_induction with
-  | mem x hx =>
-      rcases hx with ⟨y, rfl⟩
-      rw [KaehlerDifferential.map_D, ModularCurve.diffQExp_D, ModularCurve.diffQExp_D]
-      change ModularCurve.qEuler ℂ ((iotaF M H y : ↥(FX M H)) : LaurentSeries ℂ) =
-        ModularCurve.coeffMap iota0
-          (ModularCurve.qEuler ℚbar (y : LaurentSeries ℚbar))
-      rw [coe_iotaF, ModularCurve.QExpansionLift.coeffMap_qEuler]
-  | zero =>
-      simp only [map_zero]
-  | add a b _ _ ha hb =>
-      simp only [map_add, ha, hb]
-  | smul f a _ ha =>
-      rw [LinearMap.map_smul]
-      change ModularCurve.diffQExp (FX M H)
-        (algebraMap ↥(FB M H) ↥(FX M H) f •
-          KaehlerDifferential.map ℚbar ℂ ↥(FB M H) ↥(FX M H) a) =
-        ModularCurve.coeffMap iota0 (ModularCurve.diffQExp (FB M H) (f • a))
-      rw [ModularCurve.diffQExp_smul (FB M H) f a,
-        ModularCurve.diffQExp_smul (FX M H)
-          (algebraMap ↥(FB M H) ↥(FX M H) f)
-          (KaehlerDifferential.map ℚbar ℂ ↥(FB M H) ↥(FX M H) a)]
-      rw [map_mul, ha]
-      change ((iotaF M H f : ↥(FX M H)) : LaurentSeries ℂ) *
-          ModularCurve.coeffMap iota0
-            (ModularCurve.diffQExp (FB M H) a) =
-        ModularCurve.coeffMap iota0 (f : LaurentSeries ℚbar) *
-          ModularCurve.coeffMap iota0 (ModularCurve.diffQExp (FB M H) a)
-      rw [coe_iotaF]
+  exact ModularCurve.diffQExp_map_baseChange (K := ℚbar) (L := ℂ)
+    (F₁ := FB M H) (F₂ := FX M H)
+    (by
+      intro x
+      change ((iotaF M H x : FX M H) : LaurentSeries ℂ) =
+        coeffMap iota0 (x : LaurentSeries ℚbar)
+      exact coe_iotaF M H x) ω
 
 end Main
 

@@ -1,6 +1,6 @@
 # Rebuilt Hecke layer — first target scoping: algebraic correspondence and period-lattice stability
 
-**Status: scoping note (no Lean code landed yet).**
+**Status: Stage 0, Stage 1, and Milestone M1 landed (2026-12-21); Stage 2/3 pending.**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Owner:** this session.
 
@@ -37,6 +37,59 @@ The expensive part is not the period lattice: it is the **XH q-expansion formula
 `trace_β ∘ pullback_α`**. Ported templates exist (the X1 correspondence port and the
 unported FLT `ModLH` engine), but there is no XH version in the port. This is the main
 effort and the main source of estimate variance.
+
+---
+
+## 0. Implementation progress (Stage 0, Stage 1, and M1 landed)
+
+Decisions adopted from the 2026-12-21 review:
+
+* Option A structuring: clean general theorem under `AlgebraicCurve/AbelJacobi/`, new
+  rebuilt layer under `FLTForHuman/Hecke/`, `B`-parameterized layer kept separate from
+  the eventual instance wiring.
+* `sturmVanishing` is not used for uniqueness; `diffQExp_injective` is exposed in
+  `ModularCurveBridgeData` and used instead.
+* The legacy `XH/QExpandNorm.lean` Atkin–Lehner witness is accepted for Stage 2; it has
+  no circular dependency on `PeriodLatticeComparison` or the Bridge Instance.
+* Stage 3 will be validated first on `H = ⊤` (trivial character), then general-`H`
+  diamond intertwining is added.
+
+Landed so far (all touched modules build green):
+
+* `AlgebraicCurve/AbelJacobi/CorrespondencePeriodLattice.lean`
+  — general basis-free `periodLattice_correspondence_stable` from
+  `CorrespondenceVec` and `PeriodLatticeReal`; closure 225 port modules / 0 Hecke-named.
+* `ModularCurve/XH/Curve.lean`
+  — `XHTop` abbreviation plus `exists_transcendental_XHTop`, `isCurveOver_XHTop`,
+  `hasPrincipalDivisors_XHTop`.
+* `ModularCurve/QExpCalculus.lean`
+  — `rootSum`/`sum_zpow_pow`/`rootSum_coeff` moved here from
+  `ModularCurve/X1/HeckeCorrespondence.lean`; canonical `coeffMap_qEuler` added.
+  The X1 file now uses the shared declarations.
+* `ModularCurve/Period/QExpansionDiff.lean`
+  — generic `diffQExp_map_baseChange` added; `CuspFormFirstKind`'s M/H-specific
+  theorem is now a one-line wrapper around it. The `coeffMap_qEuler` copies in
+  `QExpansionDifferentialLift` and `X1/DiamondCorrespondence` delegate to the
+  canonical QExpCalculus theorem.
+* `ModularCurve/ModularCurveBridgeInterface.lean` / `...Instance.lean`
+  — `diffQExp_diffEquiv` and `diffQExp_injective` added and filled. The Interface
+  closure is 282 port modules / 0 Hecke-named modules.
+* `Hecke/AlgHeckeCorrespondence.lean`
+  — `heckeCorrespondenceFirstKind` and
+  `heckeCorrespondenceFirstKind_periodLattice_stable`; closure 271 / 7 Hecke-named
+  (legacy `XH/HeckeInputs` and its `ModularForms` dependencies).
+* `Hecke/CuspFormHecke.lean`
+  — `qCoeff_heckeTLinH`, the diamond-twisted q-expansion law of the legacy
+  `CuspForm.heckeTLinH`; closure 20 / 12 Hecke-named (the legacy `GammaHHecke`
+  chain).
+* `Hecke/PeriodLatticeStability.lean`
+  — Milestone M1: `transportedHeckeOperator` and
+  `transportedHeckeOperator_dualMap_mem_lattice`, composing `B.latticeEq` with the
+  algebraic correspondence stability theorem; closure 304 / 8 Hecke-named.
+
+Stage 2 (XH q-exp correspondence engine) and Stage 3 (matching `T_alg` with the
+legacy `T_mod` and the final `hecke_dualMap_mem_lattice`) remain. No new module has been
+wired into `spec/check_port.py` yet.
 
 ---
 

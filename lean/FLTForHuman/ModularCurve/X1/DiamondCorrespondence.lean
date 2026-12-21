@@ -89,9 +89,8 @@ theorem ofPowerSeries_coeff_negSucc (p : PowerSeries R) (n : ℕ) :
   simp
 
 theorem coeffMap_qEuler (f : R →+* S) (x : LaurentSeries R) :
-    coeffMap f (qEuler R x) = qEuler S (coeffMap f x) := by
-  ext k
-  rw [coeffMap_coeff, qEuler_coeff, qEuler_coeff, coeffMap_coeff, map_mul, map_intCast]
+    coeffMap f (qEuler R x) = qEuler S (coeffMap f x) :=
+  ModularCurve.coeffMap_qEuler f x
 
 theorem qEuler_ofPowerSeries (p : PowerSeries R) :
     qEuler R (ofPowerSeries ℤ R p) =

@@ -73,63 +73,6 @@ with the 934 row (the pin proves it twice, once per `S_` file). The port proves 
 `AlgebraicCurve/Differential/AutTrace.lean` (namespace `AlgebraicCurve.Differential`), which
 this module imports; nothing of it is copied here. -/
 
-section RootSum
-
-variable {R : Type*} [Field R]
-
-theorem twist_C (c : Rˣ) (r : R) : twist c (C r) = C r := by
-  show qTwist c (single 0 r) = single 0 r
-  rw [qTwist_single]; simp
-
-def rootSum (u : Rˣ) (ℓ : ℕ) (x : LaurentSeries R) : LaurentSeries R :=
-  ∑ j ∈ Finset.range ℓ, twist (u ^ j) x
-
-theorem rootSum_apply (u : Rˣ) (ℓ : ℕ) (x : LaurentSeries R) :
-    rootSum u ℓ x = ∑ j ∈ Finset.range ℓ, twist (u ^ j) x := rfl
-
-theorem rootSum_add (u : Rˣ) (ℓ : ℕ) (x y : LaurentSeries R) :
-    rootSum u ℓ (x + y) = rootSum u ℓ x + rootSum u ℓ y := by
-  simp only [rootSum, map_add, Finset.sum_add_distrib]
-
-theorem rootSum_zero (u : Rˣ) (ℓ : ℕ) : rootSum u ℓ (0 : LaurentSeries R) = 0 := by
-  simp only [rootSum, map_zero, Finset.sum_const_zero]
-
-theorem rootSum_C_mul (u : Rˣ) (ℓ : ℕ) (r : R) (x : LaurentSeries R) :
-    rootSum u ℓ (C r * x) = C r * rootSum u ℓ x := by
-  simp only [rootSum, map_mul, twist_C, Finset.mul_sum]
-
-theorem rootSum_mul_of_fixed (u : Rˣ) (ℓ : ℕ) (x y : LaurentSeries R)
-    (hy : ∀ j : ℕ, twist (u ^ j) y = y) : rootSum u ℓ (x * y) = rootSum u ℓ x * y := by
-  rw [rootSum_apply, rootSum_apply, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_mul, hy]
-
-theorem sum_zpow_pow {ζ : R} {ℓ : ℕ} (hζ : IsPrimitiveRoot ζ ℓ) (n : ℤ) :
-    ∑ j ∈ Finset.range ℓ, (ζ ^ n) ^ j = if (ℓ : ℤ) ∣ n then (ℓ : R) else 0 := by
-  split_ifs with h
-  · rw [(hζ.zpow_eq_one_iff_dvd n).mpr h]
-    simp
-  · have hne : ζ ^ n ≠ 1 := fun h' => h ((hζ.zpow_eq_one_iff_dvd n).mp h')
-    rw [geom_sum_eq hne]
-    have : (ζ ^ n) ^ ℓ = 1 := by
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hζ.pow_eq_one, one_zpow]
-    rw [this, sub_self, zero_div]
-
-theorem rootSum_coeff {ζ : R} {ℓ : ℕ} (hζ : IsPrimitiveRoot ζ ℓ) (hz : ζ ≠ 0)
-    (x : LaurentSeries R) (n : ℤ) :
-    (rootSum (Units.mk0 ζ hz) ℓ x).coeff n = if (ℓ : ℤ) ∣ n then (ℓ : R) * x.coeff n else 0 := by
-  rw [rootSum_apply, HahnSeries.coeff_sum]
-  simp only [twist_coeff]
-  rw [← Finset.sum_mul]
-  have h : ∀ j ∈ Finset.range ℓ, (((Units.mk0 ζ hz ^ j) ^ n : Rˣ) : R) = (ζ ^ n) ^ j := by
-    intro j _
-    rw [Units.val_zpow_eq_zpow_val, Units.val_pow_eq_pow_val, Units.val_mk0, ← zpow_natCast,
-      ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
-  rw [Finset.sum_congr rfl h, sum_zpow_pow hζ n]
-  split_ifs <;> simp
-
-end RootSum
-
 section TwistPS
 
 local notation "Qb" => AlgebraicClosure ℚ

@@ -341,12 +341,14 @@ Two new modules implement the freeze:
 
 ### 7.1 `ModularCurve/ModularCurveBridgeInterface.lean` (0 Hecke imports)
 
-Imports only `XH.Curve`, `Defs.GammaH`, `PeriodOf`, `RiemannSurface.PlaceLineBundles`
-and `RiemannSurface.CellHermitianPairing`.  It defines
+Imports only `XH.Curve`, `Defs.GammaH`, `PeriodOf`, `QExpCalculus`,
+`RiemannSurface.PlaceLineBundles` and `RiemannSurface.CellHermitianPairing`.  It defines
 
 ```lean
 structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) where
   diffEquiv : SH M H ≃ₗ[ℂ] FirstKind (XH M H)
+  diffQExp_diffEquiv : ...  -- q-expansion of `diffEquiv`, with `(2πi)⁻¹`
+  diffQExp_injective : ...  -- `diffQExp` is injective on `Ω[XH M H⁄ℂ]`
   hermitianPair : FirstKind (XH M H) → FirstKind (XH M H) → ℂ
   hermitianPair_add_left : ...
   hermitianPair_smul_left : ...
@@ -361,7 +363,8 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
   riemannRoch : ...      -- RiemannSurface.LineBundle.riemannRoch_ofDivisor
 ```
 
-Closure: **730 modules / 0 Hecke-named modules**.
+Closure: **0 Hecke-named modules** (282 port modules in the local graph; the
+Stage-1 additions are `QExpCalculus` and the two q-exp fields).
 
 Notes on the two fields that carry choices:
 

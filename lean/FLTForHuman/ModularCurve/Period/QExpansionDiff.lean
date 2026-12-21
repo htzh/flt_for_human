@@ -127,6 +127,37 @@ theorem eq_qExpansionDiffAlong_of_isQExpansionDiffAlong {K F L : Type*} [Field K
 
 end QExpansionDiff
 
+/-- **Base change of the `q`-expansion differential along a function-field base change.**
+If `algebraMap F₁ F₂` is the coefficient map of `algebraMap K L` on Laurent series, then
+`diffQExp` commutes with the Kähler base-change map. -/
+theorem diffQExp_map_baseChange
+    {K L : Type*} [Field K] [Field L] [Algebra K L]
+    (F₁ : IntermediateField K (LaurentSeries K))
+    (F₂ : IntermediateField L (LaurentSeries L))
+    [Algebra K F₂] [Algebra F₁ F₂]
+    [IsScalarTower K F₁ F₂] [IsScalarTower K L F₂] [SMulCommClass L F₁ F₂]
+    (hι : ∀ x : F₁, ((algebraMap F₁ F₂ x : F₂) : LaurentSeries L) =
+      coeffMap (algebraMap K L) (x : LaurentSeries K))
+    (ω : Ω[F₁⁄K]) :
+    diffQExp F₂ (KaehlerDifferential.map K L F₁ F₂ ω) =
+      coeffMap (algebraMap K L) (diffQExp F₁ ω) := by
+  have hspan : ω ∈ Submodule.span F₁ (Set.range (KaehlerDifferential.D K F₁)) := by
+    rw [KaehlerDifferential.span_range_derivation]
+    exact Submodule.mem_top
+  induction hspan using Submodule.span_induction with
+  | mem x hx =>
+      rcases hx with ⟨y, rfl⟩
+      rw [KaehlerDifferential.map_D, diffQExp_D, diffQExp_D, hι y]
+      exact (coeffMap_qEuler (algebraMap K L) (y : LaurentSeries K)).symm
+  | zero => simp only [map_zero]
+  | add a b _ _ ha hb => simp only [map_add, ha, hb]
+  | smul f a _ ha =>
+      rw [LinearMap.map_smul]
+      rw [← IsScalarTower.algebraMap_smul (R := F₁) (A := F₂) f]
+      rw [diffQExp_smul F₂ (algebraMap F₁ F₂ f)
+          (KaehlerDifferential.map K L F₁ F₂ a),
+        diffQExp_smul F₁ f a, map_mul, ha, hι f]
+
 /-! ### The `q`-expansion differential along a place extension
 
 The pin's `S_` copy

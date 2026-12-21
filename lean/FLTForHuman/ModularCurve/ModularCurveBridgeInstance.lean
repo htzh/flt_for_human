@@ -55,6 +55,8 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
   let E : SH M H ≃ₗ[ℂ] FirstKind (XH M H) := PeriodDictionary.periodNormalizedEquiv M H
   refine
     { diffEquiv := E
+      diffQExp_diffEquiv := ?_
+      diffQExp_injective := ?_
       hermitianPair := fun θ₁ θ₂ => RiemannSurface.cellPair 𝒟 θ₁ θ₂
       hermitianPair_add_left := ?_
       hermitianPair_smul_left := ?_
@@ -65,6 +67,38 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       latticeEq := ?_
       sturmVanishing := ?_
       riemannRoch := ?_ }
+  · intro f
+    have hE : (E f : Ω[XH M H⁄ℂ]) =
+        PeriodDictionary.periodNormalization •
+          (CuspFormFirstKind.cuspFormFirstKindEquiv M H f : Ω[XH M H⁄ℂ]) := by
+      change (PeriodDictionary.periodNormalizedEquiv M H f : Ω[XH M H⁄ℂ]) =
+        PeriodDictionary.periodNormalization •
+          (CuspFormFirstKind.cuspFormFirstKindEquiv M H f : Ω[XH M H⁄ℂ])
+      exact congrArg
+        (fun x : FirstKind (XH M H) => (x : Ω[XH M H⁄ℂ]))
+        (PeriodDictionary.periodNormalizedEquiv_apply M H f)
+    rw [hE]
+    rw [← IsScalarTower.algebraMap_smul (R := ℂ)
+      (A := laurentBaseChange ℂ (xHFunctionField M H))
+      PeriodDictionary.periodNormalization
+      (CuspFormFirstKind.cuspFormFirstKindEquiv M H f : Ω[XH M H⁄ℂ])]
+    rw [ModularCurve.diffQExp_smul (laurentBaseChange ℂ (xHFunctionField M H))
+      (algebraMap ℂ (laurentBaseChange ℂ (xHFunctionField M H))
+        PeriodDictionary.periodNormalization)
+      (CuspFormFirstKind.cuspFormFirstKindEquiv M H f : Ω[XH M H⁄ℂ])]
+    rw [CuspFormFirstKind.cuspFormFirstKindEquiv_diffQExp M H f]
+    change ((algebraMap ℂ (laurentBaseChange ℂ (xHFunctionField M H))
+        PeriodDictionary.periodNormalization :
+          XH M H) : LaurentSeries ℂ) *
+        HahnSeries.ofPowerSeries ℤ ℂ
+          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)) =
+      PeriodDictionary.periodNormalization •
+        HahnSeries.ofPowerSeries ℤ ℂ
+          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ))
+    rw [IntermediateField.coe_algebraMap_apply]
+    rw [algebraMap_laurentSeries_eq_single, ← HahnSeries.C_apply,
+      HahnSeries.C_mul_eq_smul]
+  · exact CuspFormFirstKind.diffQExp_FX_injective M H
   · intro θ₁ θ₁' θ₂
     exact RiemannSurface.cellPair_add_left hfg hF 𝒟 θ₁ θ₁' θ₂
   · intro c θ₁ θ₂
