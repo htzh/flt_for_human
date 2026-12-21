@@ -4,7 +4,8 @@
 cusp-order bridge, `diffQExp_injective` on regular differentials, `diamondOp`), and
 Layer 2 Part 2 (`diamondAut`/`diffEquiv_diamond` + `HeckeLevelWitness`) landed
 (2026-12-21); three-layer architecture adopted (2026-12-21); Layer 3
-(`QExpCorrespondence` and matching) pending.**
+(`QExpCorrespondence`, matching, and period-lattice stability) landed
+(2026-12-21); Layer 4 wiring/retirement remaining.**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Owner:** this session.
 
@@ -246,9 +247,41 @@ Landed so far (all touched modules build green):
   and `lake build FLTForHuman.ModularCurve.ModularCurveBridgeInstance` completed
   green (exit 0); no `sorry` remains in either file.
 
-The remaining work is Layer 3 (`QExpCorrespondence` and matching, then the PeriodLattice
-stability rewiring); see §5 for the revised stage plan.
-No new module has been wired into `spec/check_port.py` yet.
+* `Hecke/QExpCorrespondence.lean` — **Layer 3 landed.** Proves the `X_H`
+  correspondence `q`-expansion formula from `B.heckeLevelWitness.coeff_identity`
+  and `B.heckeLevelWitness_diamond`:
+  `diffQExp_correspondence_coeff` (arbitrary Kähler differential),
+  `diffQExp_correspondenceFirstKind_coeff` (`FirstKind` form), and
+  `diffQExp_correspondence_smul_D_coeff` (the `f • D j` corollary using
+  `B.diffQExp_diamondAut`). Closure = Interface cone + itself (290 port modules);
+  adds zero forbidden modules.
+* `Hecke/PeriodLatticeStability.lean` — **Layer 3 matching and stability landed.**
+  `diffEquiv_hecke_comm` matches `CuspForm.heckeTLinH 2 hℓ hℓM` with
+  `heckeCorrespondenceFirstKind` by comparing `q`-expansions via
+  `B.diffQExp_diffEquiv`, `qCoeff_heckeTLinH`, `B.diamondOp_qExpansion`, and
+  `QExpCorrespondence`, then `B.diffQExp_injective`. `hecke_dualMap_mem_lattice`
+  derives `T_mod.dualMap w ∈ ΛH M H` from `diffEquiv_hecke_comm`, `B.latticeEq`,
+  and `heckeCorrespondenceFirstKind_periodLattice_stable`. The M1 transported
+  operator is retained. Closure 323 port modules. Both modules build green with
+  `lake build` and contain no `sorry`; no new module is wired into
+  `spec/check_port.py` yet.
+* **Layer 3 import-cone audit (2026-12-21).** Direct imports of every
+  `FLTForHuman/Hecke/` module contain none of `Analysis/`, `RiemannSurface/`,
+  `QExpandNorm`, `CuspFormFirstKind`, `PeriodLatticeComparison`,
+  `ModularCurveBridgeInstance`, `JHDescent`, or `Period.HeckeStability`. Full
+  transitive cone of `FLTForHuman/Hecke/` (323 port modules): `QExpandNorm`,
+  `CuspFormFirstKind`, `PeriodLatticeComparison`, `ModularCurveBridgeInstance`,
+  `JHDescent`, `HeckeStability` all **0**. The 23 `RiemannSurface/` and 5
+  `Analysis/` modules in the full cone are inherited through the sealed
+  `ModularCurveBridgeInterface` Layer 1 cone (289 modules) and the pre-existing
+  general correspondence engine (`AlgHeckeCorrespondence`); neither new Layer 3
+  module adds a forbidden module beyond the Interface cone except the same
+  pre-existing `Analysis.Complex.CircleIntegralDivDeriv` already present in the
+  old `AlgHeckeCorrespondence` closure.
+
+The remaining work is Layer 4 (thin instance wiring, retiring the old
+`Period.HeckeStability` contour theorem, and checker/note cleanup); see §5 for the
+revised stage plan.
 
 ---
 
