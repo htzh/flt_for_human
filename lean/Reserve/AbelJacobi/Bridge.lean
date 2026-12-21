@@ -16,15 +16,24 @@ comparison (`ChosenPathComparison`) together with the membership of the loop per
 `SegmentPathsProjected`, and `latticeIdentified_iff` says that is exactly what remains of the lattice
 clause of row 26.
 
-**Status: retired 2026-12-07, kept as the record.** Nothing in the port, and nothing in
-`FLTForHuman/`, depends on this module. The modular mouth is proved without it
-(`ModularCurve/Period/AbelJacobiMap.lean`), and the D–S rows that consume the modular interface read it
-through `periodLatticeOf` / `periodAlongOf` directly rather than by identifying the two lattices; the plan
-is `topics/deligneSerre/PLAN-consumers-clearance.md`. The mathematics — the dictionary, its segment
-compatibility, and the lattice comparison — is kept because a future consumer of both spellings may want
-the definitions, and a docstring above that presents the bridge as a live step is stale.
+**Status: retired as a live consumer route (2026-12-07), but the comparison is now closed.**
+Nothing in the port, and nothing in `FLTForHuman/`, depends on this module. The modular mouth is proved
+without it (`ModularCurve/Period/AbelJacobiMap.lean`), and the D–S rows that consume the modular interface
+read it through `periodLatticeOf` / `periodAlongOf` directly rather than by identifying the two lattices;
+the plan is `topics/deligneSerre/PLAN-consumers-clearance.md`. The mathematics — the dictionary, its
+segment compatibility, and the lattice comparison — is kept because a future consumer of both spellings
+may want the definitions.
+
+The two inputs of `ExactBridge` are now supplied unconditionally for the period-normalized dictionary:
+`exactBridge_periodDictionary` and `latticeIdentified_periodDictionary` below prove them using the
+lattice comparison in `PeriodLatticeComparison.lean` and the projected-segment identity from
+`PeriodDictionary.lean`. The old false chart predicates (`ChartsReadSegments`,
+`ReadDifferentialNormalized`) have been removed; the corrected hypotheses live in `PeriodDictionary` as
+`PtChartedHolomorphic` and `PtPullbackCompatible`, and `segmentPathsProjected_of_chartedPullback` below
+is the replacement reduction.
 -/
 import Reserve.AbelJacobi.Uniformization
+import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -372,94 +381,19 @@ section Dictionary
 
 variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) [IsFunctionField ℂ (XH M H)]
 
-/-- **The places of a segment form a path.** The dictionary's place map carries the straight
-segment from `τ₀` to `τ₁` in the upper half plane to a continuous path of places between the
-corresponding places. This is the path-lifting half of the uniformisation: without it the place
-space knows only that *some* path exists between two places, never which. -/
-def PlacePathOfSegments (D : Dict M H) : Prop :=
-  ∀ τ₀ τ₁ : UpperHalfPlane, ∃ σ : Path (D.pt τ₀) (D.pt τ₁),
-    ∀ t : unitInterval, σ t = D.pt (ModularCurve.segmentPath τ₀ τ₁ (t : ℝ))
-
-/-- **The chart at a place of a segment reads the segment coordinate.** For a fixed time `t₀`, the
-chart at the place over `τ(t₀)` assigns to the neighbouring places over `τ(t)` the complex number
-`τ(t)` itself. This is the analytic half of the uniformisation: the dictionary's charts are the
-upper half plane's own coordinate, not merely charts with the same order readings. -/
-def ChartsReadSegments (D : Dict M H) : Prop :=
-  ∀ (τ₀ τ₁ : UpperHalfPlane) (t₀ : unitInterval), ∀ᶠ t : unitInterval in 𝓝 t₀,
-    extChartAt 𝓘(ℂ, ℂ) (D.pt (ModularCurve.segmentPath τ₀ τ₁ (t₀ : ℝ)))
-        (D.pt (ModularCurve.segmentPath τ₀ τ₁ (t : ℝ))) =
-      ModularCurve.segmentPoint τ₀ τ₁ (t : ℝ)
-
-/-- **The normalized dictionary.** In the chart at the place over `τ`, the differential `Φ f` reads
-as the cusp form `f` itself — conceptually `Φ f = pt^*(f dτ)`, stated at the level of the chart
-reading of the coefficient, which is what a path integral of `Φ f` is computed from. -/
-def ReadDifferentialNormalized (Φ : DictEquiv M H) (D : Dict M H) : Prop :=
-  ∀ (τ : UpperHalfPlane) (f : SH M H), ∀ᶠ z in 𝓝 ((τ : ℂ)),
-    (D.pt τ).readDifferential (Φ f : Ω[(XH M H)⁄ℂ]) z = (f (UpperHalfPlane.ofComplex z) : ℂ)
-
-/-- **The exact projected-segment identity, from the three dictionary properties.** With the
-projected segment a path and its chart reading the segment coordinate, a primitive `F` of `f`
-composed with the segment is a primitive of `Φ f` along the projected path, so the path integral is
-the endpoint difference `F τ₁ - F τ₀`, which is the modular segment integral. -/
-theorem segmentPathsProjected_of_dictionary (Φ : DictEquiv M H) (D : Dict M H)
-    (hpath : PlacePathOfSegments M H D) (hchart : ChartsReadSegments M H D)
-    (hread : ReadDifferentialNormalized M H Φ D) :
-    SegmentPathsProjected M H Φ D := by
-  intro τ₀ τ₁
-  obtain ⟨σ, hσ⟩ := hpath τ₀ τ₁
-  have hchartσ : ∀ t₀ : unitInterval, ∀ᶠ t : unitInterval in 𝓝 t₀,
-      extChartAt 𝓘(ℂ, ℂ) (σ t₀) (σ t) = ModularCurve.segmentPoint τ₀ τ₁ (t : ℝ) := by
-    intro t₀
-    filter_upwards [hchart τ₀ τ₁ t₀] with t ht
-    rw [hσ t₀, hσ t]
-    exact ht
-  refine ⟨σ, fun f => ?_⟩
-  obtain ⟨F, hF⟩ := ModularCurve.exists_hasEquivariantPrimitiveOf (CohCarrier.GammaH M H) f
-  let G : unitInterval → ℂ :=
-    fun t => F (UpperHalfPlane.ofComplex (ModularCurve.segmentPoint τ₀ τ₁ (t : ℝ)))
-  have hpos : ∀ t : unitInterval, ∀ᶠ z in 𝓝 (ModularCurve.segmentPoint τ₀ τ₁ (t : ℝ)), 0 < z.im :=
-    fun t => (isOpen_lt continuous_const Complex.continuous_im).mem_nhds
-      (ModularCurve.segmentPoint_im_pos τ₀ τ₁ (t : ℝ))
-  have hprim : IsPrimitiveAlong (Φ f : Ω[(XH M H)⁄ℂ]) σ G := by
-    intro t₀
-    have hcentre : extChartAt 𝓘(ℂ, ℂ) (σ t₀) (σ t₀) =
-        ModularCurve.segmentPoint τ₀ τ₁ (t₀ : ℝ) :=
-      (hchartσ t₀).self_of_nhds
-    refine ⟨fun z => F (UpperHalfPlane.ofComplex z), ?_, ?_⟩
-    · rw [hcentre]
-      have hreads : ∀ᶠ z in 𝓝 (ModularCurve.segmentPoint τ₀ τ₁ (t₀ : ℝ)),
-          (σ t₀).readDifferential (Φ f : Ω[(XH M H)⁄ℂ]) z =
-            (f (UpperHalfPlane.ofComplex z) : ℂ) := by
-        rw [← ModularCurve.coe_segmentPath, hσ t₀]
-        exact hread (ModularCurve.segmentPath τ₀ τ₁ (t₀ : ℝ)) f
-      filter_upwards [hreads, hpos t₀] with z hz hzpos
-      rw [hz]
-      have hderiv := hF.1 (UpperHalfPlane.ofComplex z)
-      rwa [show ((UpperHalfPlane.ofComplex z : UpperHalfPlane) : ℂ) = z from
-        congrArg UpperHalfPlane.coe (UpperHalfPlane.ofComplex_apply_of_im_pos hzpos)] at hderiv
-    · filter_upwards [hchartσ t₀] with t ht
-      rw [ht]
-  have hpoint0 : ModularCurve.segmentPoint τ₀ τ₁ (0 : ℝ) = (τ₀ : ℂ) := by
-    rw [ModularCurve.segmentPoint_eq_of_mem ⟨le_rfl, zero_le_one⟩]
-    push_cast
-    ring
-  have hpoint1 : ModularCurve.segmentPoint τ₀ τ₁ (1 : ℝ) = (τ₁ : ℂ) := by
-    rw [ModularCurve.segmentPoint_eq_of_mem ⟨zero_le_one, le_rfl⟩]
-    push_cast
-    ring
-  have hG1 : G 1 = F τ₁ := by
-    show F (UpperHalfPlane.ofComplex (ModularCurve.segmentPoint τ₀ τ₁ ((1 : unitInterval) : ℝ))) =
-      F τ₁
-    rw [show ((1 : unitInterval) : ℝ) = 1 from rfl, hpoint1, UpperHalfPlane.ofComplex_apply]
-  have hG0 : G 0 = F τ₀ := by
-    show F (UpperHalfPlane.ofComplex (ModularCurve.segmentPoint τ₀ τ₁ ((0 : unitInterval) : ℝ))) =
-      F τ₀
-    rw [show ((0 : unitInterval) : ℝ) = 0 from rfl, hpoint0, UpperHalfPlane.ofComplex_apply]
-  calc pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) σ
-      = G 1 - G 0 := CellPeriods.pathIntegral_eq_of_isPrimitiveAlong hprim
-    _ = F τ₁ - F τ₀ := by rw [hG1, hG0]
-    _ = ModularCurve.periodAlongOf (CohCarrier.GammaH M H) τ₀ τ₁ f :=
-        (ModularCurve.periodAlongOf_eq_sub (CohCarrier.GammaH M H) f hF.1 τ₀ τ₁).symm
+/-- **The exact projected-segment identity from the corrected local analytic dictionary.**
+The chart-holomorphy and local pullback laws are stated intrinsically in `PeriodDictionary`
+(as `PtChartedHolomorphic` and `PtPullbackCompatible`), using the actual chart coordinate at
+the place and the chain rule for its derivative.  This is the replacement for the old
+over-strong predicates that incorrectly identified the extended chart with the identity
+coordinate and evaluated `readDifferential` at the absolute point `τ` rather than at the
+chart centre. -/
+theorem segmentPathsProjected_of_chartedPullback
+    (Φ : DictEquiv M H) (D : Dict M H)
+    (hholo : PeriodDictionary.PtChartedHolomorphic D)
+    (hpull : PeriodDictionary.PtPullbackCompatible D Φ) :
+    SegmentPathsProjected M H Φ D :=
+  PeriodDictionary.segmentPathsProjected_of_dictionary D Φ hholo hpull
 
 end Dictionary
 
@@ -531,6 +465,55 @@ theorem exists_segmentCompatible_dual_map_periodLattice_eq_of_exact (D : Dict M 
   obtain ⟨Φ, hexact, hloop⟩ := h
   exact ⟨Φ, segmentCompatible_of_exact M H Φ D hexact hloop,
     latticeIdentified_of_exact M H Φ D hexact hloop⟩
+
+/-- The projected-segment identity for the period-normalized dictionary, in the bridge's
+vocabulary. -/
+theorem segmentPathsProjected_periodDictionary (D : Dict M H) :
+    SegmentPathsProjected M H (PeriodDictionary.periodNormalizedEquiv M H) D :=
+  PeriodDictionary.segmentPathsProjected_periodDictionary M H D
+
+/-- The loop-period half of the bridge for the period-normalized dictionary.  The period
+lattices of `X_H(M)` and of `Γ_H(M)` are identified by
+`PeriodLatticeComparison.periodNormalizedEquiv_map_periodLattice_eq`, so every curve loop
+period is a modular period. -/
+theorem loopPeriods_periodDictionary (D : Dict M H) :
+    LoopPeriods M H D (PeriodDictionary.periodNormalizedEquiv M H) := by
+  intro τ γ
+  let Φ : DictEquiv M H := PeriodDictionary.periodNormalizedEquiv M H
+  have hmem : Φ.dualMap (periodAlong γ) ∈
+      Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ)
+        (periodLattice (XH M H)) := by
+    refine Submodule.mem_map.mpr ⟨periodAlong γ, ?_, rfl⟩
+    exact Submodule.subset_span ⟨⟨D.pt τ, γ⟩, rfl⟩
+  rw [ModularCurve.PeriodLatticeComparison.periodNormalizedEquiv_map_periodLattice_eq D] at hmem
+  exact hmem
+
+/-- **The exact bridge is realized** by the period-normalized dictionary. -/
+theorem exactBridge_periodDictionary (D : Dict M H) : ExactBridge M H D :=
+  ⟨PeriodDictionary.periodNormalizedEquiv M H,
+    segmentPathsProjected_periodDictionary M H D,
+    loopPeriods_periodDictionary M H D⟩
+
+/-- **The lattice identification is realized** by the period-normalized dictionary. -/
+theorem latticeIdentified_periodDictionary (D : Dict M H) :
+    LatticeIdentified M H (PeriodDictionary.periodNormalizedEquiv M H) :=
+  latticeIdentified_of_exact M H _ D
+    (segmentPathsProjected_periodDictionary M H D)
+    (loopPeriods_periodDictionary M H D)
+
+/-- **The segment compatibility is realized** by the period-normalized dictionary. -/
+theorem segmentCompatible_periodDictionary (D : Dict M H) :
+    SegmentCompatible (PeriodDictionary.periodNormalizedEquiv M H) D :=
+  segmentCompatible_of_exact M H _ D
+    (segmentPathsProjected_periodDictionary M H D)
+    (loopPeriods_periodDictionary M H D)
+
+/-- **The point-level comparison is realized** by the period-normalized dictionary. -/
+theorem chosenPathComparison_periodDictionary (D : Dict M H) :
+    ChosenPathComparison M H D (PeriodDictionary.periodNormalizedEquiv M H) :=
+  chosenPathComparison_of_exact M H _ D
+    (segmentPathsProjected_periodDictionary M H D)
+    (loopPeriods_periodDictionary M H D)
 
 end Closure
 

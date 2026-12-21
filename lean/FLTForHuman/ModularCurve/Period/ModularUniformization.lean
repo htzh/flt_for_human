@@ -776,6 +776,27 @@ theorem exists_abelJacobiUniformization
     intro z φ φ' hφ hz
     exact abelJacobi_conj D z φ φ' hφ hz
 
+/-- The modular Abel–Jacobi uniformization, with its value on the divisor presented by an
+exponent of `ℍ` recorded.  This is the form consumed by the comparison of the modular and
+curve period lattices. -/
+theorem exists_abelJacobi_bijective_mapDomain
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (D : ModularCurve.ComplexPlaceDictionaryOf (CohCarrier.GammaH M H)
+      (ModularCurve.xHFunctionField M H)) :
+    ∃ v : Pic0 ℂ (ModularCurve.XH M H) →+
+        (Module.Dual ℂ (ModularCurve.SH M H) ⧸
+          ModularCurve.periodLatticeOf (CohCarrier.GammaH M H)),
+      Function.Bijective v ∧
+      ∀ (c : UpperHalfPlane →₀ ℤ)
+        (hdeg : Divisor.degree (Finsupp.mapDomain D.pt c : Divisor ℂ (ModularCurve.XH M H)) = 0),
+        v (Pic0.mk ⟨Finsupp.mapDomain D.pt c, hdeg⟩) =
+          Submodule.Quotient.mk (p := ModularCurve.periodLatticeOf (CohCarrier.GammaH M H))
+            (ModularCurve.PeriodSum.periodSum c) := by
+  refine ⟨abelJacobi D, ⟨abelJacobi_injective D, abelJacobi_surjective D⟩, ?_⟩
+  intro c hdeg
+  rw [abelJacobi_mk]
+  exact ajClass_mapDomain D c
+
 end FinalTheorem
 
 end ModularUniformization

@@ -110,6 +110,7 @@ import FLTForHuman.ModularForms.ConjInvolution
 import FLTForHuman.ModularForms.Defs.GammaH
 import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
 import FLTForHuman.ModularCurve.XH.GAGA
+import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Basic
 
@@ -742,7 +743,75 @@ theorem exists_segmentCompatible_dual_map_periodLattice_eq
       (ModularCurve.xHFunctionField M H)) :
     ∃ Φ : SH M H ≃ₗ[ℂ] FirstKind (XH M H), SegmentCompatible Φ D ∧
       Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ) (periodLattice (XH M H)) =
-        ΛH M H := sorry
+        ΛH M H := by
+  classical
+  let Φ : SH M H ≃ₗ[ℂ] FirstKind (XH M H) :=
+    PeriodDictionary.periodNormalizedEquiv M H
+  have hlat : Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ)
+      (periodLattice (XH M H)) = ΛH M H :=
+    ModularCurve.PeriodLatticeComparison.periodNormalizedEquiv_map_periodLattice_eq D
+  refine ⟨Φ, ?_, hlat⟩
+  intro τ₀ τ₁ γ
+  have hproj := PeriodDictionary.segmentPathsProjected_periodDictionary M H D
+  let σ₀ : Path (D.pt UpperHalfPlane.I) (D.pt τ₀) :=
+    Classical.choose (hproj UpperHalfPlane.I τ₀)
+  let σ₁ : Path (D.pt UpperHalfPlane.I) (D.pt τ₁) :=
+    Classical.choose (hproj UpperHalfPlane.I τ₁)
+  have hσ₀ : ∀ f : SH M H,
+      pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) σ₀ =
+        ModularCurve.periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ₀ f :=
+    Classical.choose_spec (hproj UpperHalfPlane.I τ₀)
+  have hσ₁ : ∀ f : SH M H,
+      pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) σ₁ =
+        ModularCurve.periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ₁ f :=
+    Classical.choose_spec (hproj UpperHalfPlane.I τ₁)
+  let b : Path (D.pt τ₀) (D.pt τ₁) := σ₀.symm.trans σ₁
+  let L : Path (D.pt τ₀) (D.pt τ₀) := b.trans γ.symm
+  refine ⟨- Φ.dualMap (periodAlong L), ?_, ?_⟩
+  · have hmem : periodAlong L ∈ periodLattice (XH M H) :=
+      Submodule.subset_span ⟨⟨D.pt τ₀, L⟩, rfl⟩
+    have hm : Φ.dualMap (periodAlong L) ∈
+        Submodule.map (Φ.dualMap.toLinearMap.restrictScalars ℤ)
+          (periodLattice (XH M H)) :=
+      Submodule.mem_map_of_mem (f := Φ.dualMap.toLinearMap.restrictScalars ℤ)
+        (p := periodLattice (XH M H)) hmem
+    rw [hlat] at hm
+    exact neg_mem hm
+  · intro f
+    have hreg : ∀ (P Q : Place ℂ (XH M H)) (δ : Path P Q) (t : unitInterval),
+        0 ≤ (δ t).ordDifferential (Φ f : Ω[(XH M H)⁄ℂ]) := fun P Q δ t =>
+      ordDifferential_nonneg_of_mem_regularDifferentials (Φ f).2 (δ t)
+    have hbI : pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) b =
+        -pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) σ₀ +
+          pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) σ₁ := by
+      have htr := pathIntegral_trans (Φ f : Ω[(XH M H)⁄ℂ]) σ₀.symm σ₁
+        (hreg _ _ σ₀.symm) (hreg _ _ σ₁)
+      have hsym := CellPeriods.pathIntegral_symm (Φ f : Ω[(XH M H)⁄ℂ]) σ₀
+      show pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) b = _
+      rw [show b = σ₀.symm.trans σ₁ from rfl, htr, hsym]
+    have hL : pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) L =
+        pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) b -
+          pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) γ := by
+      have htr := pathIntegral_trans (Φ f : Ω[(XH M H)⁄ℂ]) b γ.symm
+        (hreg _ _ b) (hreg _ _ γ.symm)
+      have hsym := CellPeriods.pathIntegral_symm (Φ f : Ω[(XH M H)⁄ℂ]) γ
+      show pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) L = _
+      rw [show L = b.trans γ.symm from rfl, htr, hsym]
+      ring
+    have hγ : pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) γ =
+        pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) b -
+          pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) L := by
+      rw [hL]; ring
+    have hLval : (Φ.dualMap (periodAlong L)) f =
+        pathIntegral (Φ f : Ω[(XH M H)⁄ℂ]) L := rfl
+    have hseg : ModularCurve.periodAlongOf (CohCarrier.GammaH M H) τ₀ τ₁ f =
+        ModularCurve.periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ₁ f -
+          ModularCurve.periodAlongOf (CohCarrier.GammaH M H) UpperHalfPlane.I τ₀ f :=
+      ModularCurve.periodAlongOf_endpoints (CohCarrier.GammaH M H) f
+        UpperHalfPlane.I τ₀ τ₁
+    rw [hγ, hbI, hσ₀ f, hσ₁ f, hseg]
+    simp only [LinearMap.neg_apply, hLval]
+    ring
 
 end Bridge
 
