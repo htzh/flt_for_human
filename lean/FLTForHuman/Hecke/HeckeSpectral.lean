@@ -16,9 +16,6 @@ algebraic correspondence coefficient formula of `QExpCorrespondence`.
 import FLTForHuman.Hecke.AlgHeckeCorrespondence
 import FLTForHuman.Hecke.QExpCorrespondence
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
 import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
 
 set_option autoImplicit false
@@ -305,7 +302,7 @@ private lemma diamondOpV_inv_apply (d : (ZMod M)ˣ) (x : V) :
   have h := LinearMap.congr_fun (diamondOpV_inv_comp d) x
   simpa using h
 
-private lemma diamondOpV_inner (d : (ZMod M)ˣ) (x y : V) :
+lemma diamondOpV_inner (d : (ZMod M)ˣ) (x y : V) :
     ⟪diamondOpV hb.data d x, diamondOpV hb.data d y⟫_ℂ = ⟪x, y⟫_ℂ := by
   obtain ⟨f₁, rfl⟩ := hb.data.diffEquiv.surjective x
   obtain ⟨f₂, rfl⟩ := hb.data.diffEquiv.surjective y
@@ -315,7 +312,7 @@ private lemma diamondOpV_inner (d : (ZMod M)ˣ) (x y : V) :
   rw [diamondOpV_diffEquiv, diamondOpV_diffEquiv]
   exact hb.data.hermitianPair_diamond_unitary d f₂ f₁
 
-private lemma diamondOpV_adjoint_eq (d : (ZMod M)ˣ) :
+lemma diamondOpV_adjoint_eq (d : (ZMod M)ˣ) :
     (diamondOpV hb.data d).adjoint = diamondOpV hb.data d⁻¹ := by
   symm
   apply (LinearMap.eq_adjoint_iff (diamondOpV hb.data d⁻¹) (diamondOpV hb.data d)).mpr
@@ -327,19 +324,19 @@ private lemma diamondOpV_adjoint_eq (d : (ZMod M)ˣ) :
     _ = ⟪x, diamondOpV hb.data d y⟫_ℂ := by
       rw [diamondOpV_apply_inv]
 
-private lemma diamondOpV_star_eq (d : (ZMod M)ˣ) :
+lemma diamondOpV_star_eq (d : (ZMod M)ˣ) :
     star (diamondOpV hb.data d) = diamondOpV hb.data d⁻¹ := by
   rw [LinearMap.star_eq_adjoint]
   exact diamondOpV_adjoint_eq d
 
-private lemma diamondOpV_isStarNormal (d : (ZMod M)ˣ) :
+lemma diamondOpV_isStarNormal (d : (ZMod M)ˣ) :
     IsStarNormal (diamondOpV hb.data d) := by
   rw [isStarNormal_iff, diamondOpV_star_eq, commute_iff_eq]
   ext x
   simp [diamondOpV_apply_inv, diamondOpV_inv_apply]
 
 
-private lemma heckeTOpV_hermitian_adjoint {ℓ : ℕ} [NeZero ℓ]
+lemma heckeTOpV_hermitian_adjoint {ℓ : ℕ} [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (θ₁ θ₂ : V) :
     hb.data.hermitianPair (heckeTOpV (M := M) (H := H) ℓ θ₁) θ₂ =
       hb.data.hermitianPair θ₁
@@ -364,7 +361,7 @@ private lemma heckeTOpV_hermitian_adjoint {ℓ : ℕ} [NeZero ℓ]
         (diamondOpV_diffEquiv hb.data _ f₂).symm] at hlaw
   exact hlaw
 
-private lemma heckeTOpV_adjoint_eq {ℓ : ℕ} [NeZero ℓ]
+lemma heckeTOpV_adjoint_eq {ℓ : ℕ} [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     (heckeTOpV (M := M) (H := H) ℓ).adjoint =
       (heckeTOpV (M := M) (H := H) ℓ).comp
@@ -381,7 +378,7 @@ private lemma heckeTOpV_adjoint_eq {ℓ : ℕ} [NeZero ℓ]
     hb.data.hermitianPair (heckeTOpV (M := M) (H := H) ℓ y) x
   exact (heckeTOpV_hermitian_adjoint (hb := hb) hℓ hℓM y x).symm
 
-private lemma heckeTOpV_star_eq {ℓ : ℕ} [NeZero ℓ]
+lemma heckeTOpV_star_eq {ℓ : ℕ} [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     star (heckeTOpV (M := M) (H := H) ℓ) =
       (heckeTOpV (M := M) (H := H) ℓ).comp
@@ -422,7 +419,7 @@ private lemma heckeTOpV_comm_diamond {ℓ : ℕ} [NeZero ℓ]
     _ = ((diamondOpV hb.data k).comp (heckeTOpV (M := M) (H := H) ℓ))
           (hb.data.diffEquiv f) := rfl
 
-private lemma heckeTOpV_isStarNormal {ℓ : ℕ} [NeZero ℓ]
+lemma heckeTOpV_isStarNormal {ℓ : ℕ} [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     IsStarNormal (heckeTOpV (M := M) (H := H) ℓ) := by
   rw [isStarNormal_iff, heckeTOpV_star_eq (hb := hb) hℓ hℓM, commute_iff_eq]
@@ -913,6 +910,42 @@ theorem goodHeckeAlgebra_isReduced : IsReduced (goodHeckeAlgebra hb) := by
   simpa [OrthonormalBasis.coe_toBasis] using h
 
 end SpectralApplication
+
+section SpectralWrappers
+
+/-- Explicit-`B` wrapper for the good Hecke eigenbasis theorem. -/
+theorem exists_orthonormalBasis_goodHecke_of_data (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (B : ModularCurveBridgeData M H) :
+    letI : HasBridge M H := ⟨B⟩
+    ∃ (b : OrthonormalBasis
+          (Fin (Module.finrank ℂ (FirstKind (XH M H)))) ℂ (FirstKind (XH M H)))
+      (χ : GenIdx M → Fin (Module.finrank ℂ (FirstKind (XH M H))) → ℂ),
+      ∀ (g : GenIdx M) (j : Fin (Module.finrank ℂ (FirstKind (XH M H)))),
+        genOp ⟨B⟩ g (b j) = χ g j • b j := by
+  let : HasBridge M H := ⟨B⟩
+  exact exists_orthonormalBasis_goodHecke (M := M) (H := H) (hb := ⟨B⟩)
+
+/-- Explicit-`B` wrapper for diagonalizability of the good Hecke algebra. -/
+theorem goodHeckeAlgebra_diagonalizable_of_data (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (B : ModularCurveBridgeData M H) :
+    letI : HasBridge M H := ⟨B⟩
+    ∃ (b : OrthonormalBasis
+          (Fin (Module.finrank ℂ (FirstKind (XH M H)))) ℂ (FirstKind (XH M H))),
+      ∀ L ∈ goodHeckeAlgebra (⟨B⟩ : HasBridge M H),
+        ∃ a : Fin (Module.finrank ℂ (FirstKind (XH M H))) → ℂ,
+          ∀ j, L (b j) = a j • b j := by
+  let : HasBridge M H := ⟨B⟩
+  exact goodHeckeAlgebra_diagonalizable (M := M) (H := H) (hb := ⟨B⟩)
+
+/-- Explicit-`B` wrapper for reducedness of the good Hecke algebra. -/
+theorem goodHeckeAlgebra_isReduced_of_data (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (B : ModularCurveBridgeData M H) :
+    letI : HasBridge M H := ⟨B⟩
+    IsReduced (goodHeckeAlgebra (⟨B⟩ : HasBridge M H)) := by
+  let : HasBridge M H := ⟨B⟩
+  exact goodHeckeAlgebra_isReduced (M := M) (H := H) (hb := ⟨B⟩)
+
+end SpectralWrappers
 
 end Hecke
 end ModularCurve

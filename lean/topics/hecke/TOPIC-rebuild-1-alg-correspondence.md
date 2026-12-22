@@ -360,9 +360,26 @@ Landed so far (all touched modules build green):
   `comparisonMap_abelJacobi`; `abelJacobi_diamond` is public with an `own`
   declaration marker. The module builds green.
 
-The remaining next target is the normality/diagonalizability half via
-`B.hermitianPair` (which needs an adjoint-compatibility field not yet present in
-`ModularCurveBridgeData`); see §5 for the revised stage plan.
+* **Target 2 — adjoint compatibility and the spectral Hecke layer landed.**
+  `ModularCurveBridgeInterface.lean` now seals the diamond unitarity law
+  (`hermitianPair_diamond_unitary`), the Hecke adjoint law
+  (`hermitianPair_heckeT_adjoint`), and the good Hecke algebra's multiplication
+  and commutation laws (`diamondOp_one`, `diamondOp_mul`, `diamondOp_comm`,
+  `heckeT_comm_diamond`, `heckeT_comm_heckeT`).  The Hecke adjoint law uses the
+  inverse-diamond orientation `⟨d_ℓ⟩⁻¹` forced by the primitive-form
+  conjugation law `conj a_ℓ = ε(ℓ)⁻¹ a_ℓ`; with the opposite orientation the law
+  is incompatible with the conjugation theorem for non-quadratic characters.
+  `ModularCurve/BridgeHermitian.lean` builds a positive-definite Hermitian form
+  from the primitive eigenbasis of `S₂(Γ_H(M))` (instead of proving analytic
+  change-of-variables for `cellPair`), and `ModularCurveBridgeInstance.lean`
+  installs it and proves every sealed field.  `FLTForHuman/Hecke/HeckeSpectral.lean`
+  then builds the `InnerProductSpace` via `InnerProductSpace.ofCore`, proves
+  unitarity/normality of the diamond and `T_ℓ` operators, proves simultaneous
+  diagonalizability by a generic finite-dimensional commuting-normal-operator
+  theorem (using the self-adjoint real/imaginary parts), and proves that the good
+  Hecke algebra is reduced.  The module keeps the Layer 3 import boundary: it
+  does not import `Period/AlgHeckeCommute` or the legacy cusp-form commutation
+  theorem.
 
 ---
 

@@ -9,16 +9,21 @@ The only imports are the Hecke-free modular curve geometry (`XH.Curve`, the base
 vocabulary, `PeriodOf`) and the cell/Riemann-surface layers (`PlaceLineBundles`,
 `CellHermitianPairing`).  The facts are supplied in
 `ModularCurveBridgeInstance.lean`, which instantiates the structure from
-`PeriodLatticeComparison` and `CellHermitianPairing`.
+`PeriodLatticeComparison` and builds the Hermitian pairing via
+`BridgeHermitian.exists_diagonalHermitian` (the primitive eigenbasis diagonal form).
 
 The sealed fields are:
 
 * `diffEquiv` — `Φ : S₂(Γ_H) ≃ H⁰(X_H, Ω¹)` (`periodNormalizedEquiv`);
-* `hermitianPair` — the positive-definite Hermitian cell pairing on `FirstKind (XH M H)`;
+* `hermitianPair` — the positive-definite Hermitian pairing on `FirstKind (XH M H)`;
+* `hermitianPair_diamond_unitary`, `hermitianPair_heckeT_adjoint` — adjoint compatibility
+  of the diamond operators and the `T_ℓ` operators;
+* `diamondOp_one`, `diamondOp_mul`, `diamondOp_comm`, `heckeT_comm_diamond`,
+  `heckeT_comm_heckeT` — the good Hecke algebra's multiplication and commutation laws;
 * `ajEquiv` — the Abel–Jacobi additive equivalence
   `Pic⁰(X_H) ≃ Dual(S₂(Γ_H)) / Λ_H`;
 * `latticeEq` — `Φ^*(periodLattice X_H) = Λ_H`;
-* `sturmVanishing`, `riemannRoch` — the line-bundle Sturm vanishing and Riemann–Roch facts.
+* `riemannRoch` — the line-bundle Riemann–Roch fact.
 
 The tracking note is `lean/topics/hecke/TOPIC-period-comparison-decoupling.md`.
 -/
@@ -214,7 +219,7 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
   the standard `q`-expansion behaviour (so the Interface does not name the
   Hecke-named maps). -/
   heckeLevelWitness :
-    ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    ∀ (ℓ : ℕ) [NeZero ℓ] (_hℓ : ℓ.Prime) (_hℓM : ¬ ℓ ∣ M)
       (α β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)),
       (∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)) →
       (∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ ℓ (x : LaurentSeries ℂ)) →
@@ -231,7 +236,7 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
   /-- The level-`q` witness at a prime `q ∣ M`, again stated for arbitrary degeneracy
   maps with the standard `q`-expansion behaviour. -/
   heckeLevelWitnessDvd :
-    ∀ (q : ℕ) [NeZero q] (hq : q.Prime) (hqM : q ∣ M)
+    ∀ (q : ℕ) [NeZero q] (_hq : q.Prime) (_hqM : q ∣ M)
       (α β : XH M H →ₐ[ℂ] XHTop M H (M * q)),
       (∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)) →
       (∀ x : XH M H, (β x : LaurentSeries ℂ) = qExpand ℂ q (x : LaurentSeries ℂ)) →
@@ -257,6 +262,84 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
   /-- Strict positivity (definiteness) of the self-pairing. -/
   hermitianPair_eq_zero_of_self_eq_zero :
     ∀ θ : FirstKind (XH M H), hermitianPair θ θ = 0 → θ = 0
+  /-- Unitarity of the diamond operators for the Hermitian pairing. -/
+  hermitianPair_diamond_unitary :
+    ∀ (d : (ZMod M)ˣ) (f₁ f₂ : SH M H),
+      hermitianPair (diffEquiv (diamondOp d f₁)) (diffEquiv (diamondOp d f₂)) =
+        hermitianPair (diffEquiv f₁) (diffEquiv f₂)
+  /-- Adjoint compatibility of the `T_ℓ` correspondence (`ℓ ∤ M`): any linear operator
+  satisfying the diamond-twisted `q`-expansion law of `T_ℓ` obeys the Hecke adjoint law
+  against the Hermitian pairing.  The diamond factor is `⟨d_ℓ⟩⁻¹`, the inverse of the
+  `q ↦ q^ℓ` branch; this is the orientation forced by the Hecke eigenvalue conjugation
+  `conj a_ℓ = ε(ℓ)⁻¹ a_ℓ` on primitive forms. -/
+  hermitianPair_heckeT_adjoint :
+    ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+      (T : SH M H →ₗ[ℂ] SH M H),
+      (∀ (f : SH M H) (n : ℕ),
+        (UpperHalfPlane.qExpansion 1 (⇑(T f) : UpperHalfPlane → ℂ)).coeff n =
+          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
+            (ℓ : ℂ) *
+              (if ℓ ∣ n then
+                (UpperHalfPlane.qExpansion 1
+                  (⇑(diamondOp (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) :
+                    UpperHalfPlane → ℂ)).coeff (n / ℓ)
+              else 0)) →
+      ∀ (f₁ f₂ : SH M H),
+        hermitianPair (diffEquiv (T f₁)) (diffEquiv f₂) =
+          hermitianPair (diffEquiv f₁)
+            (diffEquiv (T (diamondOp (CohCarrier.unitOfPrimeNotDvd hℓ hℓM)⁻¹ f₂)))
+  /-- The diamond operator at `1` is the identity. -/
+  diamondOp_one :
+    diamondOp 1 = (LinearMap.id : SH M H →ₗ[ℂ] SH M H)
+  /-- The diamond operators multiply: `diamondOp (d * d') = diamondOp d ∘ diamondOp d'`. -/
+  diamondOp_mul :
+    ∀ (d d' : (ZMod M)ˣ),
+      diamondOp (d * d') = (diamondOp d).comp (diamondOp d')
+  /-- The diamond operators commute pairwise. -/
+  diamondOp_comm :
+    ∀ (d d' : (ZMod M)ˣ),
+      (diamondOp d).comp (diamondOp d') = (diamondOp d').comp (diamondOp d)
+  /-- A `T_ℓ` operator (characterised by its diamond-twisted `q`-expansion law)
+  commutes with every diamond operator. -/
+  heckeT_comm_diamond :
+    ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+      (T : SH M H →ₗ[ℂ] SH M H),
+      (∀ (f : SH M H) (n : ℕ),
+        (UpperHalfPlane.qExpansion 1 (⇑(T f) : UpperHalfPlane → ℂ)).coeff n =
+          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
+            (ℓ : ℂ) *
+              (if ℓ ∣ n then
+                (UpperHalfPlane.qExpansion 1
+                  (⇑(diamondOp (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) :
+                    UpperHalfPlane → ℂ)).coeff (n / ℓ)
+              else 0)) →
+      ∀ (d : (ZMod M)ˣ),
+        T.comp (diamondOp d) = (diamondOp d).comp T
+  /-- Two `T_ℓ` operators, characterised by their diamond-twisted `q`-expansion
+  laws, commute with each other. -/
+  heckeT_comm_heckeT :
+    ∀ (ℓ m : ℕ) [NeZero ℓ] [NeZero m] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+      (hm : m.Prime) (hmM : ¬ m ∣ M)
+      (T₁ T₂ : SH M H →ₗ[ℂ] SH M H),
+      (∀ (f : SH M H) (n : ℕ),
+        (UpperHalfPlane.qExpansion 1 (⇑(T₁ f) : UpperHalfPlane → ℂ)).coeff n =
+          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
+            (ℓ : ℂ) *
+              (if ℓ ∣ n then
+                (UpperHalfPlane.qExpansion 1
+                  (⇑(diamondOp (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) :
+                    UpperHalfPlane → ℂ)).coeff (n / ℓ)
+              else 0)) →
+      (∀ (f : SH M H) (n : ℕ),
+        (UpperHalfPlane.qExpansion 1 (⇑(T₂ f) : UpperHalfPlane → ℂ)).coeff n =
+          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * m) +
+            (m : ℂ) *
+              (if m ∣ n then
+                (UpperHalfPlane.qExpansion 1
+                  (⇑(diamondOp (CohCarrier.unitOfPrimeNotDvd hm hmM) f) :
+                    UpperHalfPlane → ℂ)).coeff (n / m)
+              else 0)) →
+      T₁.comp T₂ = T₂.comp T₁
   /-- The modular Abel–Jacobi uniformization. -/
   ajEquiv : Pic0 ℂ (XH M H) ≃+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H)
   /-- The curve period lattice and the modular period lattice agree under `Φ`. -/

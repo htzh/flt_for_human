@@ -4,13 +4,14 @@
 This file is the *only* place where the sealed analytic–period stack is tied to the
 lightweight `ModularCurveBridgeInterface`.  It imports the heavy
 `PeriodLatticeComparison`/`ModularAJBijection`/`PeriodDictionary` stack once, picks a
-complex-place dictionary and a cell dissection, and fills every field of
-`ModularCurveBridgeData`.
+complex-place dictionary, builds the Hermitian form from the primitive-form eigenbasis
+(`BridgeHermitian`), and fills every field of `ModularCurveBridgeData`.
 
 The rebuilt Hecke layer should import the interface (zero Hecke imports) and not this
 file, so iterating on Hecke operators stays fast.
 -/
 import FLTForHuman.ModularCurve.ModularCurveBridgeInterface
+import FLTForHuman.ModularCurve.BridgeHermitian
 import FLTForHuman.ModularCurve.Period.ModularAJBijection
 import FLTForHuman.ModularCurve.Period.PeriodDictionary
 import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
@@ -80,11 +81,10 @@ private theorem ext_of_agree_phi {F₀ : IntermediateField ℚ (LaurentSeries �
     {τ τ' : ↥(laurentBaseChange ℂ F₀) ≃ₐ[ℂ] ↥(laurentBaseChange ℂ F₀)}
     (h : ∀ y : ↥(laurentBaseChange (AlgebraicClosure ℚ) F₀),
       τ (JHDescent.phi F₀ y) = τ' (JHDescent.phi F₀ y)) : τ = τ' := by
-  letI : Algebra ↥(laurentBaseChange (AlgebraicClosure ℚ) F₀)
+  let : Algebra ↥(laurentBaseChange (AlgebraicClosure ℚ) F₀)
       ↥(laurentBaseChange ℂ F₀) := (JHDescent.phi F₀).toAlgebra
   apply AlgEquiv.ext
   intro x
-  change τ x = τ' x
   have htop := JHDescent.adjoin_range_algebraMap F₀
   rw [show algebraMap (↥(laurentBaseChange (AlgebraicClosure ℚ) F₀))
       (↥(laurentBaseChange ℂ F₀)) = JHDescent.phi F₀ from rfl] at htop
@@ -122,7 +122,7 @@ private theorem isDiamondAutHBar_one_refl (M : ℕ) [NeZero M] (H : Subgroup (ZM
       ext
       change ((gamma 1 1 : ℤ) : ZMod M) = ((1 : (ZMod M)ˣ) : ZMod M)
       rw [hlow]; simp
-    simpa [hgunit] using (one_mem H)
+    simp [hgunit, one_mem H]
   have hslash : ∀ (F : ModularForm (CohCarrier.GammaH M H : Subgroup (GL (Fin 2) ℝ)) k),
       (⇑F : UpperHalfPlane → ℂ) ∣[k] (gamma : GL (Fin 2) ℝ) = ⇑F := by
     intro F
@@ -504,9 +504,6 @@ private theorem diffQExp_periodNormalizedEquiv_apply
         Ω[XH M H⁄ℂ]) =
       PeriodDictionary.periodNormalization •
         (CuspFormFirstKind.cuspFormFirstKindEquiv M H f : Ω[XH M H⁄ℂ]) := by
-    change (PeriodDictionary.periodNormalizedEquiv M H f : Ω[XH M H⁄ℂ]) =
-      PeriodDictionary.periodNormalization •
-        (CuspFormFirstKind.cuspFormFirstKindEquiv M H f : Ω[XH M H⁄ℂ])
     exact congrArg
       (fun x : FirstKind (XH M H) => (x : Ω[XH M H⁄ℂ]))
       (PeriodDictionary.periodNormalizedEquiv_apply M H f)
@@ -753,7 +750,7 @@ private theorem algHom_ext_of_agree_phi_bottom
   apply AlgHom.ext
   intro x
   have htop := JHDescent.adjoin_range_algebraMap (F₀ := xHFunctionField M H)
-  letI : Algebra ↥(laurentBaseChange (AlgebraicClosure ℚ) (xHFunctionField M H))
+  let : Algebra ↥(laurentBaseChange (AlgebraicClosure ℚ) (xHFunctionField M H))
       ↥(laurentBaseChange ℂ (xHFunctionField M H)) :=
     (JHDescent.phi (xHFunctionField M H)).toAlgebra
   have htop' : IntermediateField.adjoin ℂ
@@ -1072,10 +1069,10 @@ private theorem bridge_MC_all {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) 
       let hζ := B.hζ
       let trace_qExp_proof := B.trace_qExp_proof
       intro xi
-      letI : Algebra (XH M H) (XHTop M H (M * ℓ)) := algebraAlong β
-      haveI : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := hfinβ
-      haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * ℓ)) := hsepβ
-      haveI : Algebra.FormallyEtale (XH M H) (XHTop M H (M * ℓ)) :=
+      let : Algebra (XH M H) (XHTop M H (M * ℓ)) := algebraAlong β
+      have : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := hfinβ
+      have : Algebra.IsSeparable (XH M H) (XHTop M H (M * ℓ)) := hsepβ
+      have : Algebra.FormallyEtale (XH M H) (XHTop M H (M * ℓ)) :=
         Algebra.FormallyEtale.of_isSeparable _ _
       obtain ⟨t, rfl⟩ :=
         (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale
@@ -1352,7 +1349,7 @@ private theorem bridgeDvd_MC_add {q : ℕ} [NeZero q]
   have hL : L (xi1 + xi2) = L xi1 + L xi2 := by
     simp only [L, smul_add, map_add, mul_add]
   have hR : R (xi1 + xi2) = R xi1 + R xi2 := by
-    simp only [R, smul_add, map_add, mul_add, rootSum_add]
+    simp only [R, map_add, mul_add, rootSum_add]
   have h1v : L xi1 = R xi1 := h1 v
   have h2v : L xi2 = R xi2 := h2 v
   rw [hL, hR, h1v, h2v]
@@ -1366,10 +1363,10 @@ private theorem bridgeDvd_MC_all {q : ℕ} [NeZero q]
     (B : BridgeDataDvd M H q) :
     ∀ xi : Ω[XHTop M H (M * q)⁄ℂ], (bridgeDvdMC B) xi := by
   intro xi
-  letI : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong B.β
-  haveI : Module.Finite (XH M H) (XHTop M H (M * q)) := B.hfinβ
-  haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * q)) := B.hsepβ
-  haveI : Algebra.FormallyEtale (XH M H) (XHTop M H (M * q)) :=
+  let : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong B.β
+  have : Module.Finite (XH M H) (XHTop M H (M * q)) := B.hfinβ
+  have : Algebra.IsSeparable (XH M H) (XHTop M H (M * q)) := B.hsepβ
+  have : Algebra.FormallyEtale (XH M H) (XHTop M H (M * q)) :=
     Algebra.FormallyEtale.of_isSeparable _ _
   obtain ⟨t, rfl⟩ :=
     (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale
@@ -1576,9 +1573,9 @@ private noncomputable def heckeLevelWitness_standard
       have h := ModularCurve.finrankAlong_heckeBetaHBar ℂ M H ℓ
       change AlgebraicCurve.finrankAlong ℂ
         (ModularCurve.heckeBetaHBar ℂ M H ℓ) = if ℓ ∣ M then ℓ else ℓ + 1 at h
-      rw [if_neg hℓM] at h
+      rw [ite_eq_right hℓM] at h
       exact h
-    letI := algebraAlong β
+    let : Algebra (XH M H) (XHTop M H (M * ℓ)) := algebraAlong β
     apply Module.finite_of_finrank_pos
     change 0 < AlgebraicCurve.finrankAlong ℂ β
     rw [hrank]
@@ -1631,12 +1628,12 @@ private noncomputable def heckeLevelWitness_standard
     let Om := AlgebraicClosure (LaurentSeries ℂ)
     have iota_inj : Function.Injective (algebraMap (LaurentSeries ℂ) Om) :=
       (algebraMap (LaurentSeries ℂ) Om).injective
-    letI : Algebra (XH M H) Om :=
+    let : Algebra (XH M H) Om :=
       ((((algebraMap (LaurentSeries ℂ) Om).comp
           ((algebraMap (XHTop M H (M * ℓ)) (LaurentSeries ℂ)).comp β.toRingHom))).toAlgebra)
-    letI : Algebra (XH M H) (XHTop M H (M * ℓ)) := algebraAlong β
-    haveI : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := hfinβ
-    haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * ℓ)) := hsepβ
+    let : Algebra (XH M H) (XHTop M H (M * ℓ)) := algebraAlong β
+    have : Module.Finite (XH M H) (XHTop M H (M * ℓ)) := hfinβ
+    have : Algebra.IsSeparable (XH M H) (XHTop M H (M * ℓ)) := hsepβ
     let tau (o : Option (Fin ℓ)) : XHTop M H (M * ℓ) →ₐ[XH M H] Om :=
     { toFun := fun w => (algebraMap (LaurentSeries ℂ) Om) (emb o w)
       map_one' := by simp
@@ -1807,7 +1804,7 @@ private noncomputable def heckeLevelWitnessDvd_standard
       change AlgebraicCurve.finrankAlong ℂ β = if q ∣ M then q else q + 1 at h
       rw [ite_eq_left hqM] at h
       exact h
-    letI := algebraAlong β
+    let : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong β
     apply Module.finite_of_finrank_pos
     change 0 < AlgebraicCurve.finrankAlong ℂ β
     rw [hrank]
@@ -1855,12 +1852,12 @@ private noncomputable def heckeLevelWitnessDvd_standard
     let Om := AlgebraicClosure (LaurentSeries ℂ)
     have iota_inj : Function.Injective (algebraMap (LaurentSeries ℂ) Om) :=
       (algebraMap (LaurentSeries ℂ) Om).injective
-    letI : Algebra (XH M H) Om :=
+    let : Algebra (XH M H) Om :=
       ((((algebraMap (LaurentSeries ℂ) Om).comp
           ((algebraMap (XHTop M H (M * q)) (LaurentSeries ℂ)).comp β.toRingHom))).toAlgebra)
-    letI : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong β
-    haveI : Module.Finite (XH M H) (XHTop M H (M * q)) := hfinβ
-    haveI : Algebra.IsSeparable (XH M H) (XHTop M H (M * q)) := hsepβ
+    let : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong β
+    have : Module.Finite (XH M H) (XHTop M H (M * q)) := hfinβ
+    have : Algebra.IsSeparable (XH M H) (XHTop M H (M * q)) := hsepβ
     let tau (j : Fin q) : XHTop M H (M * q) →ₐ[XH M H] Om :=
     { toFun := fun w => (algebraMap (LaurentSeries ℂ) Om) (emb j w)
       map_one' := by simp
@@ -2076,21 +2073,16 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
   have hD : Nonempty (ComplexPlaceDictionaryOf Γ (xHFunctionField M H)) :=
     ModularCurve.exists_complexPlaceDictionaryOf Γ hT (xHFunctionField M H) rfl
   let D : ComplexPlaceDictionaryOf Γ (xHFunctionField M H) := Classical.choice hD
-  have hfg : ∃ x : XH M H, Transcendental ℂ x ∧
-      FiniteDimensional
-        (IntermediateField.adjoin ℂ ({x} : Set (XH M H))) (XH M H) :=
-    IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)
-  let hF := AlgebraicCurve.chartsRead (XH M H)
-  let P₀ : Place ℂ (XH M H) :=
-    Classical.choice (inferInstance : Nonempty (Place ℂ (XH M H)))
-  let 𝒟 : CellDissection (XH M H) :=
-    Classical.choose
-      (AlgebraicCurve.exists_cellDissection (XH M H) hfg hF P₀ ∅)
   have hAJ := ModularCurve.ModularUniformization.exists_abelJacobi_bijective_mapDomain M H D
   let v : Pic0 ℂ (XH M H) →+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H) :=
     Classical.choose hAJ
   have hv : Function.Bijective v := (Classical.choose_spec hAJ).1
   let E : SH M H ≃ₗ[ℂ] FirstKind (XH M H) := PeriodDictionary.periodNormalizedEquiv M H
+  let h : FirstKind (XH M H) → FirstKind (XH M H) → ℂ :=
+    Classical.choose (BridgeHermitian.exists_diagonalHermitian (M := M) (H := H) E)
+  have h_spec := Classical.choose_spec
+    (BridgeHermitian.exists_diagonalHermitian (M := M) (H := H) E)
+  obtain ⟨h_add, h_smul, h_symm, h_nonneg, h_def, h_unitary, h_adj⟩ := h_spec
   refine
     { diffEquiv := E
       diffQExp_diffEquiv := ?_
@@ -2103,12 +2095,23 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       heckeLevelWitness := ?_
       heckeLevelWitness_diamond := ?_
       heckeLevelWitnessDvd := ?_
-      hermitianPair := fun θ₁ θ₂ => RiemannSurface.cellPair 𝒟 θ₁ θ₂
-      hermitianPair_add_left := ?_
-      hermitianPair_smul_left := ?_
-      hermitianPair_conj_symm := ?_
-      hermitianPair_self_nonneg := ?_
-      hermitianPair_eq_zero_of_self_eq_zero := ?_
+      hermitianPair := h
+      hermitianPair_add_left := h_add
+      hermitianPair_smul_left := h_smul
+      hermitianPair_conj_symm := h_symm
+      hermitianPair_self_nonneg := h_nonneg
+      hermitianPair_eq_zero_of_self_eq_zero := h_def
+      hermitianPair_diamond_unitary := h_unitary
+      hermitianPair_heckeT_adjoint := h_adj
+      diamondOp_one := (BridgeHermitian.diamondLinH_one_mul M H).1
+      diamondOp_mul := (BridgeHermitian.diamondLinH_one_mul M H).2
+      diamondOp_comm := BridgeHermitian.diamondLinH_comm M H
+      heckeT_comm_diamond := fun ℓ _ hℓ hℓM T hTlaw d =>
+        BridgeHermitian.heckeTLinH_comm_diamond (M := M) (H := H) (ℓ := ℓ)
+          hℓ hℓM T hTlaw d
+      heckeT_comm_heckeT := fun ℓ m _ _ hℓ hℓM hm hmM T₁ T₂ h₁ h₂ =>
+        BridgeHermitian.heckeTLinH_comm_heckeTLinH (M := M) (H := H)
+          (ℓ := ℓ) (m := m) hℓ hℓM hm hmM T₁ T₂ h₁ h₂
       ajEquiv := AddEquiv.ofBijective v hv
       latticeEq := ?_
       riemannRoch := ?_ }
@@ -2278,16 +2281,6 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       exact w.trace_qExp
     · rw [hαeq, hβeq]
       exact w.key_identity
-  · intro θ₁ θ₁' θ₂
-    exact RiemannSurface.cellPair_add_left hfg hF 𝒟 θ₁ θ₁' θ₂
-  · intro c θ₁ θ₂
-    exact RiemannSurface.cellPair_smul_left hfg hF 𝒟 c θ₁ θ₂
-  · intro θ₁ θ₂
-    exact RiemannSurface.cellPair_conj_symm 𝒟 θ₁ θ₂
-  · intro θ
-    exact RiemannSurface.cellPair_self_nonneg 𝒟 θ
-  · intro θ hzero
-    exact RiemannSurface.eq_zero_of_cellPair_self_eq_zero hfg hF 𝒟 θ hzero
   · simpa [E] using
       (PeriodLatticeComparison.periodNormalizedEquiv_map_periodLattice_eq (M := M) (H := H) D)
   · exact RiemannSurface.LineBundle.riemannRoch_ofDivisor
