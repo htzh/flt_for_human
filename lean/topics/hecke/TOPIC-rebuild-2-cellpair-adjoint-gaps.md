@@ -729,7 +729,7 @@ asset gap notes follow:**
   skeleton + chartwise additivity), unless one takes the intrinsic integral as
   the definition and accepts a longer equivalence proof.
 
-**Step 2.3 (finite maps, branch points, local sheets) is the largest gap.**
+**Step 2.3 (finite maps, branch points, local sheets) — superseded by §6.4; this whole step has now landed.**
 
 - `Differential/PushPull.lean` still only gives the field-embedding sum
   `pullbackAlong_traceAlong_eq_sum_lifts`; it does **not** provide local
@@ -764,6 +764,19 @@ Realistic scope for Step 2.3: the clean proof is several hundred lines and
 needs a deliberate choice between the coordinate-covering route and a
 Hensel/inverse-function local-branch route.  The proposal's "two 10-line local
 integral calculations" sit on top of the unpriced local-sheet theorem.
+
+Landed across `FiniteMapSheets.lean` and `CellFunctoriality.lean`:
+matched local-sheet trivialization
+(`exists_local_sheet_trivialization`, `sheet_fiberAlong_eq_image`), the local
+pullback/trace coefficient identities
+(`coeffIn_pullbackAlong_sheet`, `coeffIn_traceAlong_sheet`), and the global
+transformation laws
+(`intrinsicPair_pullbackAlong`, `intrinsicPair_traceAlong_left`,
+`cellPair_pullbackAlong`, `cellPair_traceAlong_left`).  The global laws use a
+countable disjointification of matched-sheet neighborhoods, finite bad-set
+excision, and the local coefficient identities; the `cellPair` forms are
+derived from the `intrinsicPair` forms via `cellPair_eq_intrinsicPair`.
+`lake build FLTForHuman.RiemannSurface.CellFunctoriality` is green.
 
 ### 6.3 Phase 3: wiring prerequisites and retirement blockers
 
@@ -854,7 +867,7 @@ the open-cell integrals to the canonical charts of `ℰ` via generalized
 analytic-chart change of variables and the density transition law.  The module
 builds green with no warnings.
 
-**Step 2.3 — local sheet trivialization from the single-coordinate covering.**
+**Step 2.3 — local sheet trivialization from the single-coordinate covering (landed all stages this session).**
 
 The suggested route is sound and avoids rebuilding covering-space theory:
 
