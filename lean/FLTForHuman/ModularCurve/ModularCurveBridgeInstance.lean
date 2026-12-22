@@ -2103,15 +2103,6 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       hermitianPair_eq_zero_of_self_eq_zero := h_def
       hermitianPair_diamond_unitary := h_unitary
       hermitianPair_heckeT_adjoint := h_adj
-      diamondOp_one := (BridgeHermitian.diamondLinH_one_mul M H).1
-      diamondOp_mul := (BridgeHermitian.diamondLinH_one_mul M H).2
-      diamondOp_comm := BridgeHermitian.diamondLinH_comm M H
-      heckeT_comm_diamond := fun ℓ _ hℓ hℓM T hTlaw d =>
-        BridgeHermitian.heckeTLinH_comm_diamond (M := M) (H := H) (ℓ := ℓ)
-          hℓ hℓM T hTlaw d
-      heckeT_comm_heckeT := fun ℓ m _ _ hℓ hℓM hm hmM T₁ T₂ h₁ h₂ =>
-        BridgeHermitian.heckeTLinH_comm_heckeTLinH (M := M) (H := H)
-          (ℓ := ℓ) (m := m) hℓ hℓM hm hmM T₁ T₂ h₁ h₂
       ajEquiv := AddEquiv.ofBijective v hv
       latticeEq := ?_
       riemannRoch := ?_ }

@@ -18,8 +18,6 @@ The sealed fields are:
 * `hermitianPair` — the positive-definite Hermitian pairing on `FirstKind (XH M H)`;
 * `hermitianPair_diamond_unitary`, `hermitianPair_heckeT_adjoint` — adjoint compatibility
   of the diamond operators and the `T_ℓ` operators;
-* `diamondOp_one`, `diamondOp_mul`, `diamondOp_comm`, `heckeT_comm_diamond`,
-  `heckeT_comm_heckeT` — the good Hecke algebra's multiplication and commutation laws;
 * `ajEquiv` — the Abel–Jacobi additive equivalence
   `Pic⁰(X_H) ≃ Dual(S₂(Γ_H)) / Λ_H`;
 * `latticeEq` — `Φ^*(periodLattice X_H) = Λ_H`;
@@ -288,58 +286,6 @@ structure ModularCurveBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) 
         hermitianPair (diffEquiv (T f₁)) (diffEquiv f₂) =
           hermitianPair (diffEquiv f₁)
             (diffEquiv (T (diamondOp (CohCarrier.unitOfPrimeNotDvd hℓ hℓM)⁻¹ f₂)))
-  /-- The diamond operator at `1` is the identity. -/
-  diamondOp_one :
-    diamondOp 1 = (LinearMap.id : SH M H →ₗ[ℂ] SH M H)
-  /-- The diamond operators multiply: `diamondOp (d * d') = diamondOp d ∘ diamondOp d'`. -/
-  diamondOp_mul :
-    ∀ (d d' : (ZMod M)ˣ),
-      diamondOp (d * d') = (diamondOp d).comp (diamondOp d')
-  /-- The diamond operators commute pairwise. -/
-  diamondOp_comm :
-    ∀ (d d' : (ZMod M)ˣ),
-      (diamondOp d).comp (diamondOp d') = (diamondOp d').comp (diamondOp d)
-  /-- A `T_ℓ` operator (characterised by its diamond-twisted `q`-expansion law)
-  commutes with every diamond operator. -/
-  heckeT_comm_diamond :
-    ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
-      (T : SH M H →ₗ[ℂ] SH M H),
-      (∀ (f : SH M H) (n : ℕ),
-        (UpperHalfPlane.qExpansion 1 (⇑(T f) : UpperHalfPlane → ℂ)).coeff n =
-          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
-            (ℓ : ℂ) *
-              (if ℓ ∣ n then
-                (UpperHalfPlane.qExpansion 1
-                  (⇑(diamondOp (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) :
-                    UpperHalfPlane → ℂ)).coeff (n / ℓ)
-              else 0)) →
-      ∀ (d : (ZMod M)ˣ),
-        T.comp (diamondOp d) = (diamondOp d).comp T
-  /-- Two `T_ℓ` operators, characterised by their diamond-twisted `q`-expansion
-  laws, commute with each other. -/
-  heckeT_comm_heckeT :
-    ∀ (ℓ m : ℕ) [NeZero ℓ] [NeZero m] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
-      (hm : m.Prime) (hmM : ¬ m ∣ M)
-      (T₁ T₂ : SH M H →ₗ[ℂ] SH M H),
-      (∀ (f : SH M H) (n : ℕ),
-        (UpperHalfPlane.qExpansion 1 (⇑(T₁ f) : UpperHalfPlane → ℂ)).coeff n =
-          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
-            (ℓ : ℂ) *
-              (if ℓ ∣ n then
-                (UpperHalfPlane.qExpansion 1
-                  (⇑(diamondOp (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) :
-                    UpperHalfPlane → ℂ)).coeff (n / ℓ)
-              else 0)) →
-      (∀ (f : SH M H) (n : ℕ),
-        (UpperHalfPlane.qExpansion 1 (⇑(T₂ f) : UpperHalfPlane → ℂ)).coeff n =
-          (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * m) +
-            (m : ℂ) *
-              (if m ∣ n then
-                (UpperHalfPlane.qExpansion 1
-                  (⇑(diamondOp (CohCarrier.unitOfPrimeNotDvd hm hmM) f) :
-                    UpperHalfPlane → ℂ)).coeff (n / m)
-              else 0)) →
-      T₁.comp T₂ = T₂.comp T₁
   /-- The modular Abel–Jacobi uniformization. -/
   ajEquiv : Pic0 ℂ (XH M H) ≃+ (Module.Dual ℂ (SH M H) ⧸ ΛH M H)
   /-- The curve period lattice and the modular period lattice agree under `Φ`. -/

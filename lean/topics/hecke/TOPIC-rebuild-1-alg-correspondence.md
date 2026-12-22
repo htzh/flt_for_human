@@ -9,6 +9,7 @@ Layer 2 Part 2 (`diamondAut`/`diffEquiv_diamond` + `HeckeLevelWitness`) landed
 algebraic `periodLatticeOf_gammaH_heckeDiamondStable`, and retirement of the legacy
 contour proof in `Period/HeckeStability.lean`) landed (2026-12-21).**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
+**Follow-up:** [TOPIC-rebuild-2-cellpair-adjoint-gaps.md](TOPIC-rebuild-2-cellpair-adjoint-gaps.md) — audit of the `PrimitiveFormBasis`-leak fix via `CellHermitianPairing.cellPair`: clean assets, import-cone leak paths, and the gaps in the automorphism/pullback/trace-adjunction route.
 **Owner:** this session.
 
 This note scopes the first rebuilt-Hecke target described in the request:
