@@ -335,6 +335,16 @@ The remaining 26 Hecke-named modules are all under `FLTForHuman.ModularForms`:
 `AbelJacobiMap` (7 modules) and `QExpansionDifferentialLift` (3) contain only a subset
 of the same `ModularForms` chain.
 
+**Update (2026-12-21).** The `CuspFormDifferentialGammaH → PrimitiveFormBasis` edge
+and the independent `CongruenceSubgroupLattice → NormSqPow` edge are cut (see
+`TOPIC-rebuild-1-alg-correspondence.md` §9.1). The
+`PeriodLatticeComparison`/`ModularCurveBridgeInstance` cones now contain zero
+`PrimitiveFormBasis`, `NebentypusEigenbasis`, `Petersson*`, or `NormSq*` modules;
+the remaining Hecke-named modules in those cones are the modular-curve/Hecke
+definition and commutation layer (`GammaHHecke`, `HeckeQCoeff`,
+`HeckeInvariance`, `HeckeNebentypus`, etc.), not the primitive-form/Petersson
+eigenbasis chain. The weight-two switch gap survey is in the same §9.2.
+
 ## 7. Phase 3 — freezing behind `ModularCurveBridgeData` (landed)
 
 Two new modules implement the freeze:

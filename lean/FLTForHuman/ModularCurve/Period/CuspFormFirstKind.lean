@@ -416,7 +416,7 @@ private lemma trace_restrictCuspH (w : CuspForm (ΓHGL M H) 2) :
 
 private lemma one_mem_strictPeriods_Γ1GL :
     (1 : ℝ) ∈ (Γ1GL M).strictPeriods := by
-  exact GammaHFormBasis.one_mem_strictPeriods_Gamma1 M
+  exact OmegaGammaHCharZeroProof.one_mem_strictPeriods M
 
 private def qCoeffLM (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.HasDetOne]
     (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) (k : ℤ) (m : ℕ) :

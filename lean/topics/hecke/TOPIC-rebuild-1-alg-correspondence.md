@@ -10,6 +10,9 @@ algebraic `periodLatticeOf_gammaH_heckeDiamondStable`, and retirement of the leg
 contour proof in `Period/HeckeStability.lean`) landed (2026-12-21); Phase 3
 cellPair wiring, direct `T_ℓ`/diamond commutation, and legacy retirement landed
 (2026-12-21, see `TOPIC-rebuild-2-cellpair-adjoint-gaps.md` §6.5).**
+**Follow-up (2026-12-21):** the remaining transitive leak into
+`ModularCurveBridgeInstance` is cut (see §9.1); the weight-two switch was surveyed and
+reported as a gap rather than attempted (§9.2).
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Follow-up:** [TOPIC-rebuild-2-cellpair-adjoint-gaps.md](TOPIC-rebuild-2-cellpair-adjoint-gaps.md) — audit of the `PrimitiveFormBasis`-leak fix via `CellHermitianPairing.cellPair`: clean assets, import-cone leak paths, and the gaps in the automorphism/pullback/trace-adjunction route.
 **Owner:** this session.
@@ -1198,3 +1201,126 @@ Unported FLT templates (pinned `aa2d8b3`):
   `..._trace_along_heckeBetaModLH_of_dvd.lean` (329 lines) — the `ℓ ∣ M` variants.
 * `Theorems/Thm_ModularCurve_coeff_diffQExp_heckeDiffModLH_of_not_dvd_of_charP.lean`
   and its `trace` sibling — wrapper statements.
+
+
+---
+
+## 9. Follow-up (2026-12-21): transitive leak cut and weight-two switch survey
+
+### 9.1 Transitive leak cut landed
+
+Two independent paths kept `PrimitiveFormBasis` / `ModularForms.Analytic.Petersson*`
+in the `ModularCurveBridgeInstance` cone:
+
+1. `CuspFormDifferentialGammaH` imported `PrimitiveFormBasis` directly (and used
+   `X1.RegularDifferentialsCuspForm`, whose cone reached `Petersson*` through
+   `GenusBound → AtkinLehnerLowering → NebentypusSeparation → CongruenceSubgroupLattice →
+   NormSqPow → PeterssonCoset → Petersson`).
+2. `NumberTheory.ModularForms.CongruenceSubgroupLattice` imported
+   `ModularForms.Analytic.NormSqPow` only for the inclusion
+   `CuspForm.LiNormSq.Gamma_le_Gamma1`. That inclusion is already homed as
+   `CongruenceSubgroup.Gamma_le_Gamma1` in
+   `NumberTheory.ModularForms.CongruenceSubgroupOrder`; the hub now imports that
+   module (and `Mathlib.RingTheory.Int.Basic` directly for `Int.Prime.dvd_mul'`) and
+   uses `CongruenceSubgroup.Gamma_le_Gamma1`. This removes the whole `NormSqPow` /
+   `Petersson*` branch from every module importing the congruence-subgroup lattice.
+
+The cut in `ModularCurve/Period/CuspFormDifferentialGammaH.lean` replaces the
+eigenbasis/tensor-equivalence argument in `exists_reg_F1`: it now invokes
+`ModularCurve.exists_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion`
+(`ModularCurve/QExpansionDifferentialLift.lean`) to get the `ℚ̄`-differential with the
+required `q`-expansion, and
+`ModularCurve.mem_regularDifferentials_x1FunctionFieldBar_of_coeffMap_diffQExp_eq_qExpansion`
+(`ModularCurve/X1/GenusBound.lean`) for regularity, then transports the existence
+along `x1FunctionFieldBar_eq` by `Eq.rec`. The module no longer imports
+`ModularForms.PrimitiveFormBasis` or `X1.RegularDifferentialsCuspForm` (its local cone
+drops from 383 to 326 modules). The formerly transitive use of
+`GammaHFormBasis.one_mem_strictPeriods_Gamma1` in `CuspFormFirstKind` is replaced by the
+local `OmegaGammaHCharZeroProof.one_mem_strictPeriods M`, and `CuspFormFirstKind`
+continues to build green.
+
+Post-cut source import-cone audit (`Petersson*`, `PrimitiveFormBasis`,
+`NebentypusEigenbasis`, `NormSq*` all zero):
+
+| module | cone size | leak hits |
+|---|---:|---:|
+| `Hecke.CuspFormHecke` | 21 | 0 |
+| `Hecke.QExpCorrespondence` | 290 | 0 |
+| `Hecke.AlgHeckeCorrespondence` | 273 | 0 |
+| `Hecke.PeriodLatticeStability` | 324 | 0 |
+| `Hecke.HeckeCommute` | 353 | 0 |
+| `Hecke.HeckeSpectral` | 372 | 0 |
+| `ModularCurve.Period.CuspFormDifferentialGammaH` | 326 | 0 |
+| `ModularCurve.Period.CuspFormFirstKind` | 421 | 0 |
+| `ModularCurve.Period.PeriodDictionary` | 474 | 0 |
+| `ModularCurve.Period.PeriodLatticeComparison` | 515 | 0 |
+| `ModularCurve.ModularCurveBridgeInstance` | 844 | 0 |
+
+Build/check record: `lake build` of the two edited modules
+(`CuspFormDifferentialGammaH`, `CongruenceSubgroupLattice`) and then of
+`CuspFormFirstKind` is green; the five direct importers of
+`CongruenceSubgroupLattice` (`PeakedAuxiliary`, `QExpansionSlashCoeff`,
+`X1/HeckeDegree`, `XH/HeckeDegree`) and `ModularCurveBridgeInstance` typecheck
+directly; no new warning is introduced in the edited modules.
+
+No module became newly orphaned after the cut, so none was moved to
+`Reserve/HeckeRefactor/` in this pass. The remaining direct live importers of
+`PrimitiveFormBasis` are `ModularForms.WeightTwoMultiplicityOne`,
+`ModularCurve.Period.AlgHeckeCommute`, and
+`LanglandsTunnell.WeightOneLiftNebentypusExists` (the last import appears unused, but
+that file was left for a separate build-checked cleanup). `PrimitiveFormBasis` is
+also the subject of the pinned `spec/ModularFormsSetAF68AConsumer.lean`, and
+`RegularDifferentialsCuspForm` is still consumed by `X1/HeckeDiamondCuspForm`, so
+neither is retired here. Likewise `NormSqPow` remains live through
+`RestrictAlongPt`, `LanglandsTunnell.WeightOneLiftCentralScalar`, and
+`PrimitiveFormLevelReduction`.
+
+### 9.2 Weight-two switch survey: gap reported, not attempted
+
+The pinned `WeightTwoMultiplicityOne` headline
+`CuspForm.nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one` is much
+stronger than a reduced/diagonalizable good Hecke algebra. For every finite set `S`
+it asks for:
+
+* a one-generator module basis of the weight-two `Γ_H(M)` cusp-form space over the
+  `ℂ`-algebra generated by `T_ℓ` (`ℓ` prime, `ℓ ∤ M`, `ℓ ∉ S`), `U_q` (`q ∣ M`),
+  and the diamonds; and
+* every character of that algebra to have a one-dimensional simultaneous eigenspace.
+
+`Hecke/HeckeSpectral.lean` currently supplies only:
+the good Hecke operators `T_ℓ` (`ℓ ∤ M`) and diamonds on `FirstKind (XH M H)`
+(via the sealed `B`), their common orthonormal eigenbasis, and reducedness of that
+good Hecke algebra. The missing pieces are concrete:
+
+* **`U_q` and bad-prime structure.** `HeckeSpectral` has no `U_q` operator, no
+  adjoint/normality law for `U_q` in the sealed Hermitian pairing, and no
+  `U_q`-commutation/eigenbasis statement. `Hecke/HeckeCommute.lean` covers only
+  `T_ℓ`/diamonds. Reducedness of the good algebra does not give one-dimensional
+  simultaneous eigenspaces: oldforms `g(dτ)` with `d > 1` have `a_1 = 0` and are
+  good-Hecke eigenvectors with the same good eigenvalues as `g`; the pinned proof
+  separates them through the `U_q` divisor string (`Ur`/`cyclic`) and the
+  Atkin–Lehner–Li primitive-form basis. `qCoeff_heckeTLinH` and
+  `B.diffQExp_injective` control only q-expansions and cannot recover the missing
+  `U_q`/bad-prime separation or the `a_1 ≠ 0` normalization for an arbitrary
+  good-Hecke eigenform.
+* **Arbitrary excluded finite sets `S`.** Even after full Hecke eigenforms are
+  available, the pinned statement also needs the strong-multiplicity-one
+  coefficient separation for spectra agreeing away from a finite set of primes, not
+  just reducedness of the full algebra.
+* **Eichler–Shimura cohomology.** `WeightTwoCohomology` additionally needs the
+  period map `exists_eichlerShimura_H1_gammaH` to parabolic cohomology, its Hecke
+  equivariance and range identification, and the `Fin 2` eigenbasis; none of this is
+  supplied by `HeckeSpectral`.
+* **Pinned consumers.** The old statements are still consumed by the pinned
+  `spec/ModularFormsSetAF68AConsumer.lean`, `...AF68BConsumer.lean`, and
+  `...AF70BConsumer.lean` (as well as the Langlands–Tunnell / primitive-form
+  stacks `LanglandsTunnell/WeightOneLiftNebentypusExists.lean` and
+  `WeightOneLiftCentralScalar.lean`), and `PrimitiveFormBasis` is itself the
+  subject of a pinned spec module. Switching them off the legacy Petersson stack
+  would require either a new proof of the full pinned Atkin–Lehner–Li /
+  multiplicity-one headline or a separate new theorem surface for the spec
+  consumers.
+
+Accordingly no replacement theorem for `WeightTwoMultiplicityOne` /
+`WeightTwoCohomology` is attempted in this pass, and both modules together with the
+`ModularForms/Analytic/Petersson*` stack remain in `FLTForHuman/`.

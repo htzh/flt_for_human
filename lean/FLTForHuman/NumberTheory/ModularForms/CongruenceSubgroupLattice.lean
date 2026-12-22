@@ -37,10 +37,11 @@
   * `det_eq` — `ModularForm.HeckeRepresentatives.det_eq`
     (`FLTForHuman/ModularForms/Defs/HeckeRepresentatives.lean`), same statement modulo the
     binder's name; the port's seven private copies are not added to;
-  * `Gamma_le_Gamma1` — `CuspForm.LiNormSq.Gamma_le_Gamma1`
-    (`FLTForHuman/ModularForms/Analytic/NormSqPow.lean`), the same statement
-    `Gamma M ≤ Gamma1 M` with `M` a section variable of the port module, so it is applied
-    as `... (M := N)` at its one use site.
+  * `Gamma_le_Gamma1` — `CongruenceSubgroup.Gamma_le_Gamma1`
+    (`FLTForHuman/NumberTheory/ModularForms/CongruenceSubgroupOrder.lean`), the mathlib
+    supplement home.  (The old import of `Analytic/NormSqPow.lean` pulled the live
+    `Petersson*` stack into the `CongruenceSubgroupLattice` cone for this one inclusion;
+    the inclusion is already homed in `CongruenceSubgroupOrder`.)
 
   The pin's umbrella mathlib import is replaced by the targeted list below; its
   3,200,000-heartbeat override and its `p2m_reactivate` line are not carried
@@ -55,8 +56,9 @@ spec-pin: P2M/Sol/S_CongruenceSubgroup_exists_finset_transversal_adapted_T_S.lea
 spec-pin: P2M/Sol/S_CongruenceSubgroup_mem_or_neg_mem_Gamma1_iff_and_exists_T_zpow_S_inv_iff.lean
 spec-pin: P2M/Sol/S_CongruenceSubgroup_relIndex_gamma1_inf_gamma0_mul_of_dvd.lean
 -/
-import FLTForHuman.ModularForms.Analytic.NormSqPow
+import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
 import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+import Mathlib.RingTheory.Int.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.GroupTheory.Index
@@ -210,7 +212,7 @@ lemma Up_mem_G {x : ℤ} (hx : ((N / p ^ N.factorization p : ℕ) : ℤ) ∣ x) 
 
 omit [NeZero N] in
 lemma Gamma_le_G : Gamma N ≤ G N p := fun _γ hγ =>
-  Subgroup.mem_sup_left ⟨CuspForm.LiNormSq.Gamma_le_Gamma1 (M := N) hγ,
+  Subgroup.mem_sup_left ⟨CongruenceSubgroup.Gamma_le_Gamma1 (n := N) hγ,
     Gamma_le_Gamma_of_dvd (Nat.ordCompl_dvd N p) hγ⟩
 
 include hp hpN

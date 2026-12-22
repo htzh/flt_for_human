@@ -973,3 +973,33 @@ contain no `PrimitiveFormBasis`, `Petersson*`, or `BridgeHermitian`.
   Build checks: `ModularCurveBridgeInstance`, `ModularUniformizationBase`,
   `Pic0Equivariance`, `ModularUniformization`, and the four moved
   `Reserve.HeckeRefactor.*` targets build green.
+
+### 6.6 Follow-up (2026-12-21): transitive leak cut; weight-two gap
+
+The second leak path recorded above is now cut:
+
+* `ModularCurve/Period/CuspFormDifferentialGammaH.lean` no longer imports
+  `ModularForms.PrimitiveFormBasis` or `ModularCurve/X1/RegularDifferentialsCuspForm`.
+  Its `exists_reg_F1` now uses
+  `ModularCurve.exists_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion`
+  (`ModularCurve/QExpansionDifferentialLift.lean`) plus
+  `ModularCurve.mem_regularDifferentials_x1FunctionFieldBar_of_coeffMap_diffQExp_eq_qExpansion`
+  (`ModularCurve/X1/GenusBound.lean`) instead of the eigenbasis/tensor-equivalence
+  argument. `CuspFormFirstKind`'s previously transitive
+  `GammaHFormBasis.one_mem_strictPeriods_Gamma1` use is now the local
+  `OmegaGammaHCharZeroProof.one_mem_strictPeriods`.
+* `NumberTheory/ModularForms/CongruenceSubgroupLattice.lean` imported
+  `ModularForms.Analytic.NormSqPow` only for
+  `CuspForm.LiNormSq.Gamma_le_Gamma1`; it now imports
+  `NumberTheory/ModularForms/CongruenceSubgroupOrder.lean` (plus
+  `Mathlib.RingTheory.Int.Basic`) and uses `CongruenceSubgroup.Gamma_le_Gamma1`.
+  This removes the independent `Petersson*` branch from every lattice importer.
+
+Post-cut source audit: the cones of `CuspFormDifferentialGammaH`,
+`CuspFormFirstKind`, `PeriodDictionary`, `PeriodLatticeComparison`, and
+`ModularCurveBridgeInstance` contain zero `PrimitiveFormBasis`, `Petersson*`,
+`NebentypusEigenbasis`, or `NormSq*` modules (Instance cone 844 modules). No module
+became newly orphaned, so no retirement to `Reserve/HeckeRefactor/` was needed. The
+full build/check record and the weight-two switch gap survey (why `HeckeSpectral`
+does not yet close the pinned `WeightTwoMultiplicityOne` / `WeightTwoCohomology`
+headlines) are in `TOPIC-rebuild-1-alg-correspondence.md` §9.

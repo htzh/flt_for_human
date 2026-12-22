@@ -10,11 +10,16 @@ form `f` of level `Γ_H(M)` produces a *regular* differential `x • d j` on
 (`P2M/Sol/S_ModularCurve_smul_D_mem_regularDifferentials_qExpFunctionFieldC_algebraicClosure_of_mul_thetaL_jqModC_eq.lean`,
 583 lines; the `Theorems/` wrapper of the same name carries the statement).
 
-The proof is the pin's, declaration for declaration. `qExpansionDiffAlong` is `diffQExp` on a
-`q`-expansion function field; the pin's tensor equivalence
-`ℂ ⊗[ℚ̄] Ω_reg(x1FunctionFieldBar M) ≃ S₂(Γ₁(M))` turns a `ℚ̄`-basis of the regular differentials
-into a `q`-coefficient comparison at level `Γ₁(M)`, which exhibits the required numerator; and
-regularity descends from `Γ₁(M)` to `Γ_H(M)` along the finite extension, through the order
+The proof is the pin's, declaration for declaration, except for the level-one comparison
+`exists_reg_F1`: instead of constructing the tensor equivalence
+`ℂ ⊗[ℚ̄] Ω_reg(x1FunctionFieldBar M) ≃ S₂(Γ₁(M))` from a Hecke eigenbasis, it uses the two
+`q`-expansion-to-differential rows `exists_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion`
+(`QExpansionDifferentialLift`) and
+`mem_regularDifferentials_x1FunctionFieldBar_of_coeffMap_diffQExp_eq_qExpansion` (`X1.GenusBound`).
+Thus this module no longer imports `ModularForms.PrimitiveFormBasis` or
+`X1.RegularDifferentialsCuspForm`, cutting the `PrimitiveFormBasis`/`Petersson*` leak into the
+bridge instance. `qExpansionDiffAlong` is `diffQExp` on a `q`-expansion function field, and
+regularity still descends from `Γ₁(M)` to `Γ_H(M)` along the finite extension through the order
 formula for `ordDifferential` under a Kähler map.
 
 The pin declares no public helper here: every row below is the pin's own internal lemma, kept
@@ -33,12 +38,12 @@ spec-pin: P2M/Sol/S_ModularCurve_smul_D_mem_regularDifferentials_qExpFunctionFie
 import FLTForHuman.ModularCurve.Period.QExpansionDiff
 import FLTForHuman.ModularCurve.Period.QExpansionDerivative
 import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
+import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+import FLTForHuman.ModularCurve.X1.GenusBound
 import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.Defs.Jq
 import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularForms.PrimitiveFormBasis
 import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
 import FLTForHuman.AlgebraicCurve.Differential.Coefficient
 import FLTForHuman.AlgebraicCurve.Differential.Hurwitz
@@ -322,105 +327,39 @@ theorem exists_reg_F1 (g : S2 M) (a : ℕ → ℤ)
   haveI : Algebra.IsAlgebraic ℚ ℚbar := AlgebraicClosure.isAlgebraic ℚ
   let ι₀ : ℚbar →+* ℂ := (IsAlgClosed.lift (R := ℚ) (S := ℚbar) (M := ℂ)).toRingHom
   letI : Algebra ℚbar ℂ := ι₀.toAlgebra
-  have key : ∀ E : IntermediateField ℚbar (LaurentSeries ℚbar), E = x1FunctionFieldBar M →
-      ∃ e : ℂ ⊗[ℚbar] ↥(regularDifferentials ℚbar E) ≃ₗ[ℂ] S2 M,
-        ∀ ω : ↥(regularDifferentials ℚbar E),
-          coeffMap ι₀ (diffQExp E (ω : Ω[E⁄ℚbar])) =
-            HahnSeries.ofPowerSeries ℤ ℂ (qExpansion 1 ⇑(e (1 ⊗ₜ ω))) := by
-    rintro E rfl
-    exact exists_linearEquiv_tensor_regularDifferentials_x1FunctionFieldBar_cuspForm M ι₀
-  obtain ⟨e, he⟩ := key (F1 M) (x1FunctionFieldBar_eq M).symm
-  let b := Module.Free.chooseBasis ℚbar ↥(Reg M)
-  let bC := Algebra.TensorProduct.basis ℂ b
-  set t : ℂ ⊗[ℚbar] ↥(Reg M) := e.symm g with htdef
-  set c : Module.Free.ChooseBasisIndex ℚbar ↥(Reg M) → ℂ := fun i => bC.repr t i with hcdef
-  set s := (bC.repr t).support with hsdef
-  have ht : t = ∑ i ∈ s, c i • ((1 : ℂ) ⊗ₜ[ℚbar] (b i)) := by
-    conv_lhs => rw [← bC.linearCombination_repr t, Finsupp.linearCombination_apply, Finsupp.sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Algebra.TensorProduct.basis_apply]
-  let G : Module.Free.ChooseBasisIndex ℚbar ↥(Reg M) → ℤ → ℚbar :=
-    fun i n => (qE1 ((b i : ↥(Reg M)) : Ω[F1 M⁄ℚbar])).coeff n
-  have hG : ∀ i n, G i n = (qE1 ((b i : ↥(Reg M)) : Ω[F1 M⁄ℚbar])).coeff n := fun _ _ => rfl
-  have hGι : ∀ i (n : ℤ), ι₀ (G i n) =
-      (HahnSeries.ofPowerSeries ℤ ℂ (qExpansion 1 ⇑(e (1 ⊗ₜ (b i))))).coeff n := by
-    intro i n
-    have h1 := congrArg (fun z : LaurentSeries ℂ => z.coeff n) (he (b i))
-    simp only [coeffMap_coeff] at h1
-    rw [← h1, hG, qE_eq_diffQExp]
-  have hGneg : ∀ i (n : ℤ), n < 0 → G i n = 0 := by
-    intro i n hn
-    apply ι₀.injective
-    rw [hGι, ofPowerSeries_coeff_of_neg _ hn, map_zero]
-  have hGnat : ∀ i (n : ℕ), ι₀ (G i n) = qCoeff (⇑(e (1 ⊗ₜ (b i))) : ℍ → ℂ) n := by
-    intro i n
-    rw [hGι, HahnSeries.ofPowerSeries_apply_coeff]
-    rfl
-  have hrel : ∀ n : ℕ, ∑ i ∈ s, c i * ι₀ (G i n) = ι₀ (a n) := by
+  have hrange : ∀ n : ℕ,
+      (UpperHalfPlane.qExpansion 1 (⇑g : ℍ → ℂ)).coeff n ∈ ι₀.range := by
     intro n
-    have h1 : (a n : ℂ) = NebentypusFormBasis.qCoeffLin M 2 n g := by
-      rw [NebentypusFormBasis.qCoeffLin_apply, ha]
-    rw [map_intCast, h1, ← e.apply_symm_apply g, ← htdef, ht, map_sum, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [LinearEquiv.map_smul, LinearMap.map_smul, smul_eq_mul,
-      NebentypusFormBasis.qCoeffLin_apply, hGnat]
-  have hind : ∀ d : Module.Free.ChooseBasisIndex ℚbar ↥(Reg M) → ℚbar,
-      (∀ n : ℕ, ∑ i ∈ s, d i * G i n = 0) → ∀ i ∈ s, d i = 0 := by
-    intro d hd
-    have hω : qE1 ((∑ i ∈ s, d i • b i : ↥(Reg M)) : Ω[F1 M⁄ℚbar]) = 0 := by
+    refine ⟨(a n : ℚbar), ?_⟩
+    rw [map_intCast, ← ha n]
+    rfl
+  have hP : ∃ ω : Ω[x1FunctionFieldBar M⁄ℚbar],
+      ω ∈ AlgebraicCurve.regularDifferentials ℚbar (x1FunctionFieldBar M) ∧
+      qExpansionDiffAlong (IntermediateField.val (x1FunctionFieldBar M)) ω = red a := by
+    obtain ⟨ω, hω⟩ :=
+      ModularCurve.exists_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion M ι₀ g hrange
+    have hωreg : ω ∈ AlgebraicCurve.regularDifferentials ℚbar (x1FunctionFieldBar M) :=
+      ModularCurve.mem_regularDifferentials_x1FunctionFieldBar_of_coeffMap_diffQExp_eq_qExpansion
+        M ι₀ g ω hω
+    refine ⟨ω, hωreg, ?_⟩
+    have hqexp : HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 (⇑g : ℍ → ℂ)) =
+        HahnSeries.ofPowerSeries ℤ ℂ
+          (PowerSeries.mk fun n => (a n : ℂ)) := by
+      congr 1
       ext n
-      rw [HahnSeries.coeff_zero, coeff_qE1_sum_smul]
-      simp_rw [← hG]
-      rcases lt_or_ge n 0 with hn | hn
-      · exact Finset.sum_eq_zero fun i _ => by rw [hGneg i n hn, mul_zero]
-      · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-        exact hd m
-    have hω0 : (∑ i ∈ s, d i • b i : ↥(Reg M)) = 0 := by
-      apply Subtype.ext
-      rw [Submodule.coe_zero]
-      exact qE1_injective M (hω.trans (map_zero _).symm)
-    exact linearIndependent_iff'.mp b.linearIndependent s d hω0
-  set W : Submodule ℚbar ℂ := LinearMap.range (Algebra.linearMap ℚbar ℂ) with hWdef
-  have hcW : ∀ i ∈ s, c i ∈ W := by
-    let B' := Module.Free.chooseBasis ℚbar (ℂ ⧸ W)
-    have hcoord : ∀ l, ∀ i ∈ s, B'.repr (W.mkQ (c i)) l = 0 := by
-      intro l
-      refine hind (fun i => B'.repr (W.mkQ (c i)) l) ?_
-      intro n
-      let φ : ℂ →ₗ[ℚbar] ℚbar := (B'.coord l) ∘ₗ W.mkQ
-      have hφ : ∀ z, φ z = B'.repr (W.mkQ z) l := fun z => rfl
-      have h0 : φ (ι₀ (a n)) = 0 := by
-        have hmem : ι₀ (a n) ∈ W := ⟨a n, rfl⟩
-        rw [hφ, Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero W).mpr hmem, map_zero,
-          Finsupp.zero_apply]
-      rw [← hrel n, map_sum] at h0
-      rw [← h0]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [show c i * ι₀ (G i n) = G i n • c i from by rw [Algebra.smul_def, mul_comm]; rfl,
-        LinearMap.map_smul, smul_eq_mul, mul_comm, hφ]
-    intro i hi
-    have hq : W.mkQ (c i) = 0 := by
-      rw [← B'.repr.map_eq_zero_iff]
-      ext l
-      rw [hcoord l i hi, Finsupp.zero_apply]
-    rw [Submodule.mkQ_apply] at hq
-    exact (Submodule.Quotient.mk_eq_zero W).mp hq
-  choose! c' hc' using fun i (hi : i ∈ s) => LinearMap.mem_range.mp (hcW i hi)
-  refine ⟨((∑ i ∈ s, c' i • b i : ↥(Reg M)) : Ω[F1 M⁄ℚbar]), Submodule.coe_mem _, ?_⟩
-  ext n
-  rw [coeff_qE1_sum_smul]
-  simp_rw [← hG]
-  rcases lt_or_ge n 0 with hn | hn
-  · rw [red_coeff_neg a hn]
-    exact Finset.sum_eq_zero fun i _ => by rw [hGneg i n hn, mul_zero]
-  · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-    rw [red_coeff_nat]
-    refine ι₀.injective ?_
-    calc ι₀ (∑ i ∈ s, c' i * G i m) = ∑ i ∈ s, c i * ι₀ (G i m) := by
-          rw [map_sum]
-          exact Finset.sum_congr rfl fun i hi => by
-            rw [map_mul, show ι₀ (c' i) = c i from hc' i hi]
-      _ = ι₀ (a m) := hrel m
+      simpa [ModularFormClass.qCoeff, PowerSeries.coeff_mk] using ha n
+    have hred : ModularCurve.coeffMap ι₀ (red a) =
+        HahnSeries.ofPowerSeries ℤ ℂ (PowerSeries.mk fun n => (a n : ℂ)) := by
+      rw [red, ModularCurve.QExpansionLift.coeffMap_ofPowerSeries_eq]
+      congr 1
+      ext n
+      simp
+    apply ModularCurve.coeffMap_injective (f := ι₀) ι₀.injective
+    rw [ModularCurve.qExpansionDiffAlong_val_eq_diffQExp, hω, hred, hqexp]
+  exact Eq.rec (motive := fun E (_ : x1FunctionFieldBar M = E) =>
+      ∃ ω : Ω[E⁄ℚbar], ω ∈ AlgebraicCurve.regularDifferentials ℚbar E ∧
+        qExpansionDiffAlong (IntermediateField.val E) ω = red a)
+    hP (x1FunctionFieldBar_eq M)
 
 end LevelOne
 
