@@ -1002,4 +1002,7 @@ Post-cut source audit: the cones of `CuspFormDifferentialGammaH`,
 became newly orphaned, so no retirement to `Reserve/HeckeRefactor/` was needed. The
 full build/check record and the weight-two switch gap survey (why `HeckeSpectral`
 does not yet close the pinned `WeightTwoMultiplicityOne` / `WeightTwoCohomology`
-headlines) are in `TOPIC-rebuild-1-alg-correspondence.md` §9.
+headlines) are in `TOPIC-rebuild-1-alg-correspondence.md` §9. The planned
+weight-two route without `Petersson*` — including the correction to the naive
+`B_q ∘ U_q` q-expansion shortcut and the one-prime/multi-prime Atkin–Lehner–Li
+argument — is recorded as a plan only in §9.3 there; no Lean work was done on it.

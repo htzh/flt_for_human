@@ -1324,3 +1324,63 @@ good Hecke algebra. The missing pieces are concrete:
 Accordingly no replacement theorem for `WeightTwoMultiplicityOne` /
 `WeightTwoCohomology` is attempted in this pass, and both modules together with the
 `ModularForms/Analytic/Petersson*` stack remain in `FLTForHuman/`.
+
+### 9.3 Plan only (not started): weight-two `PrimitiveFormBasis` without `Petersson*`
+
+**Status: plan recorded only; no Lean edits in this pass.** This is the planned
+route to rebuild the weight-two `PrimitiveFormBasis` / `WeightTwoMultiplicityOne` /
+`WeightTwoCohomology` layer inside the sealed stack, without importing
+`Petersson*` or `PeterssonPeriodPairing`.
+
+**What is already supplied.** In weight two the only genuine analytic input needed
+by `PrimitiveFormBasis` is a positive-definite Hermitian form on `S_2(Γ_H(M))` for
+which every diamond ⟨d⟩ is unitary and `T_ℓ^* = ⟨d_ℓ⟩^{-1} T_ℓ` for `ℓ ∤ M`.
+That input is already supplied by `CellHermitianPairing` + `CellFunctoriality`
+(`ModularCurveBridgeData.hermitianPair`, `hermitianPair_diamond_unitary`,
+`hermitianPair_heckeT_adjoint`) and by `Hecke/HeckeSpectral.lean` (simultaneous
+diagonalizability of the good Hecke and diamond operators). The remaining piece is
+Atkin–Lehner's Lemma together with invariance of `S_2^old`; this is purely
+algebraic/group-theoretic and uses zero `Petersson*` integrals and zero
+`MeasureTheory`.
+
+**Correction to the q-expansion/trace shortcut.** The planned q-expansion/trace
+shortcut must not be stated as “show on q-expansions using
+`B.diffQExp_injective` + `HeckeLevelWitnessDvd` for `U_q` and trace along
+`X_1(M) → X_1(M/q)`” with inclusion–exclusion on `B_q ∘ U_q` at level `M`. It fails
+already for composite `M = p₁ p₂`: take `g₁ ∈ S_2(Γ₀(p₂))` and
+`g₂ ∈ S_2(Γ₀(p₁))`, and set
+`f(τ) = g₁(p₁ τ) + g₂(p₂ τ) ∈ S_2(Γ₀(p₁ p₂))`. Then `a_n(f) = 0` for every
+`gcd(n, p₁ p₂) = 1`, yet `U_{p₁}(f)(τ) = g₁(τ) + (U_{p₁} g₂)(p₂ τ)` still has level
+`p₁ p₂`, and `B_{p₁}(U_{p₁}(f))` has level `p₁² p₂` rather than `p₁ p₂`. Hence
+`B_q(U_q f)` does not in general land in `S_2(Γ₁(M/q))` or even `S_2(Γ₁(M))`, and
+inclusion–exclusion with `B_q ∘ U_q` fails directly at level `M`.
+
+**What the real proof of Atkin–Lehner's Lemma needs (still zero `Petersson*` / zero
+integrals).**
+
+1. **One-prime lemma.** If `f ∈ S_2(Γ₁(M))` satisfies `a_n(f) = 0` for all `n`
+   not divisible by a single prime `p ∣ M`, then `g(τ) := f(τ / p)` lies in
+   `S_2(Γ₁(M/p))` (or in the appropriate `Γ₁(M/p) ∩ Γ₀(p)` subgroup depending on
+   whether `p² ∤ M`), because conjugating `Γ₁(M)` by
+   `diag(p, 1)` and adjoining `τ ↦ τ + 1` generates the level-`M/p` group by
+   elementary `SL₂(ℤ)` matrix generation.
+2. **Multi-prime induction (Atkin–Lehner–Li).** Pass to level `M · p₂` via the
+   `p₂`-sieving map `f ↦ f - B_{p₂}(U_{p₂}(f))` (which kills all coefficients with
+   `p₂ ∣ n`, leaving only `p₁`-divisible coefficients so the one-prime lemma applies
+   at `p₁`), then descend back from level `M p₂` to level `M` using the
+   level-intersection / slash-matrix generation lemma (zero integrals; purely
+   `SL₂(ℤ)` / `q`-expansion + `CuspForm` slash algebra).
+
+Alternatively, the same argument can be carried out directly on `CuspForm` slash
+invariance without touching `Petersson*`, and the resulting `S_2^old` / `S_2^new`
+decomposition transported through `B.diffEquiv` and `cellPair`.
+
+**Boundary split.**
+
+* **Weight 2** (`PrimitiveFormBasis`, `WeightTwoMultiplicityOne`,
+  `WeightTwoCohomology`): belongs entirely inside the sealed Riemann-surface +
+  `CellFunctoriality` + `HeckeSpectral` + `SL₂(ℤ)`-slash wall, with zero
+  `Petersson*`.
+* **Higher weights `k > 2`** inside `LanglandsTunnell`
+  (`WeightOneLiftNebentypusExists`): stays quarantined inside the automorphy /
+  `MeasureTheory` cone alongside Rankin–Selberg.
