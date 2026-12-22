@@ -35,7 +35,7 @@ import Reserve.ModularConverseAbel.ModularCurve.Period.ResidueAssembly
 import FLTForHuman.ModularCurve.Period.MeromorphicSmulEq
 import Reserve.ModularConverseAbel.ModularCurve.Period.MultiplierGammaH
 import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormMultiplier
-import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
+import Reserve.HeckeRefactor.PeterssonPeriodPairing
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import FLTForHuman.ModularCurve.Analytic.PeterssonPairing
 import Mathlib.Analysis.Meromorphic.Order

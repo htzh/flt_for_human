@@ -9,12 +9,12 @@ with `ℓ ∤ M` and the diamond operators) is a commuting family of normal oper
 so it is simultaneously diagonalizable in an orthonormal eigenbasis and is reduced
 (semisimple).
 
-No analysis, `CuspFormFirstKind`, or `QExpandNorm` is imported here: the algebraic
-input is the sealed interface fields and the algebraic correspondence coefficient
-formula of `QExpCorrespondence`.  The five good-Hecke commutation laws come from
-`Hecke/HeckeCommute.lean`; that module still imports the legacy cusp-form commutation
-theorem from `ModularForms/PrimitiveFormBasis.lean` as a temporary bridge (see the
-Phase 1 note there).
+No analysis, `CuspFormFirstKind`, `QExpandNorm`, or `PrimitiveFormBasis` is imported
+here: the algebraic input is the sealed interface fields and the algebraic
+correspondence coefficient formula of `QExpCorrespondence`.  The five good-Hecke
+commutation laws come from `Hecke/HeckeCommute.lean`, where they are proved directly
+from the `Γ_H(M)` Hecke/diamond definitions and the `Γ₁` slash compatibility of
+`heckeTLinOne`.
 -/
 import FLTForHuman.Hecke.AlgHeckeCorrespondence
 import FLTForHuman.Hecke.HeckeCommute

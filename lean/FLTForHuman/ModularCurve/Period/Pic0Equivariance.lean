@@ -12,10 +12,12 @@ import FLTForHuman.Hecke.PeriodLatticeStability
 import FLTForHuman.Hecke.InstanceWiring
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
 import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
-import FLTForHuman.ModularCurve.Period.ModularUniformization
+import FLTForHuman.ModularCurve.Period.ModularUniformizationBase
 import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
 
 set_option autoImplicit false
+set_option linter.style.haveILetI false
+set_option linter.overlappingInstances false
 
 noncomputable section
 
@@ -58,7 +60,6 @@ basis-free `periodLattice`. -/
 theorem curveAJ_correspondence_sub_mem
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     {F' : Type*} [Field F'] [Algebra ℂ F'] [IsCurveOver ℂ F']
-    [HasPrincipalDivisors ℂ F']
     (φ ψ : XH M H →ₐ[ℂ] F') (hφ : φ.toRingHom.IsIntegral)
     (hψ : ψ.toRingHom.IsIntegral) (hfin : FiniteAlong ℂ ψ)
     (P₀ : Place ℂ (XH M H)) (E : Divisor ℂ (XH M H))

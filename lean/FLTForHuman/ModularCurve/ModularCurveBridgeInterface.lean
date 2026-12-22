@@ -9,8 +9,8 @@ The only imports are the Hecke-free modular curve geometry (`XH.Curve`, the base
 vocabulary, `PeriodOf`) and the cell/Riemann-surface layers (`PlaceLineBundles`,
 `CellHermitianPairing`).  The facts are supplied in
 `ModularCurveBridgeInstance.lean`, which instantiates the structure from
-`PeriodLatticeComparison` and builds the Hermitian pairing via
-`BridgeHermitian.exists_diagonalHermitian` (the primitive eigenbasis diagonal form).
+`PeriodLatticeComparison` and builds the Hermitian pairing as the cell-area pairing
+`RiemannSurface.cellPair` from `CellHermitianPairing` / `CellFunctoriality`.
 
 The sealed fields are:
 

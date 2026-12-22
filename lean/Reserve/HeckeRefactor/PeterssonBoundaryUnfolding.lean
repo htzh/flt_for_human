@@ -45,7 +45,7 @@ import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
 import FLTForHuman.ModularForms.Analytic.GammaFundamentalSetBoundary
 import FLTForHuman.ModularForms.Analytic.LevelOneResidue
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
+import Reserve.HeckeRefactor.PeterssonPeriodPairing
 import FLTForHuman.ModularForms.FundamentalDomainStokes
 import Mathlib.NumberTheory.ModularForms.Bounds
 

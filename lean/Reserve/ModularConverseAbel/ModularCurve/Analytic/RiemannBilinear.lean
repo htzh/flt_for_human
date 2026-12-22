@@ -13,7 +13,7 @@
   spec-pin: Theorems/Thm_ModularCurve_sum_periodOf_mul_edgeIntegral_eq_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_sum_periodOf_mul_edgeIntegral_eq_zero.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.PeterssonBoundaryUnfolding
+import Reserve.HeckeRefactor.PeterssonBoundaryUnfolding
 
 set_option autoImplicit false
 

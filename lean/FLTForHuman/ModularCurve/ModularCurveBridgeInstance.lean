@@ -4,14 +4,15 @@
 This file is the *only* place where the sealed analytic–period stack is tied to the
 lightweight `ModularCurveBridgeInterface`.  It imports the heavy
 `PeriodLatticeComparison`/`ModularAJBijection`/`PeriodDictionary` stack once, picks a
-complex-place dictionary, builds the Hermitian form from the primitive-form eigenbasis
-(`BridgeHermitian`), and fills every field of `ModularCurveBridgeData`.
+complex-place dictionary, builds the Hermitian form as the cell-area pairing
+`RiemannSurface.cellPair` (with its functoriality from `CellFunctoriality`), and fills
+every field of `ModularCurveBridgeData`.
 
 The rebuilt Hecke layer should import the interface (zero Hecke imports) and not this
 file, so iterating on Hecke operators stays fast.
 -/
 import FLTForHuman.ModularCurve.ModularCurveBridgeInterface
-import FLTForHuman.ModularCurve.BridgeHermitian
+import FLTForHuman.RiemannSurface.CellFunctoriality
 import FLTForHuman.ModularCurve.Period.ModularAJBijection
 import FLTForHuman.ModularCurve.Period.PeriodDictionary
 import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
@@ -30,9 +31,11 @@ import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
 import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
 import FLTForHuman.AlgebraicCurve.Differential.AutTrace
 import FLTForHuman.ModularCurve.HeckeDiamondCommute
+import FLTForHuman.Hecke.CuspFormHecke
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
+set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -2066,6 +2069,130 @@ private theorem diffEquiv_diamond_of_integral
         Ω[XH M H⁄ℂ]))
   rw [hL, hR]
 
+private theorem finrankAlong_algEquiv_one {F : Type} [Field F] [Algebra ℂ F]
+    (σ : F ≃ₐ[ℂ] F) :
+    AlgebraicCurve.finrankAlong ℂ (σ : F →ₐ[ℂ] F) = 1 := by
+  have hcomp : ((σ.symm : F →ₐ[ℂ] F).comp (σ : F →ₐ[ℂ] F)) = AlgHom.id ℂ F := by
+    ext x
+    simp
+  have h := AlgebraicCurve.finrankAlong_comp (K := ℂ)
+    (φ := (σ : F →ₐ[ℂ] F)) (χ := (σ.symm : F →ₐ[ℂ] F))
+  rw [hcomp, AlgebraicCurve.finrankAlong_id] at h
+  have hdvd : AlgebraicCurve.finrankAlong ℂ (σ : F →ₐ[ℂ] F) ∣ 1 :=
+    ⟨AlgebraicCurve.finrankAlong ℂ (σ.symm : F →ₐ[ℂ] F), h⟩
+  exact Nat.dvd_one.mp hdvd
+
+private theorem cellPair_pullbackAlong_algEquiv {F : Type} [Field F] [Algebra ℂ F]
+    [IsFunctionField ℂ F] [CharZero F] (𝒟 : CellDissection F) (σ : F ≃ₐ[ℂ] F)
+    (θ₁ θ₂ : FirstKind F) :
+    RiemannSurface.cellPair 𝒟
+      ⟨Differential.pullbackAlong (σ : F →ₐ[ℂ] F) (θ₁ : Ω[F⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem (σ : F →ₐ[ℂ] F)
+          (RingHom.isIntegral_of_surjective _ σ.surjective)
+          (finiteAlong_of_surjective _ σ.surjective)
+          (IsFunctionField.exists_transcendental (K := ℂ) (F := F)) θ₁.2⟩
+      ⟨Differential.pullbackAlong (σ : F →ₐ[ℂ] F) (θ₂ : Ω[F⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem (σ : F →ₐ[ℂ] F)
+          (RingHom.isIntegral_of_surjective _ σ.surjective)
+          (finiteAlong_of_surjective _ σ.surjective)
+          (IsFunctionField.exists_transcendental (K := ℂ) (F := F)) θ₂.2⟩ =
+      RiemannSurface.cellPair 𝒟 θ₁ θ₂ := by
+  have hfg := IsFunctionField.exists_transcendental (K := ℂ) (F := F)
+  have hF := AlgebraicCurve.chartsRead F
+  have hint : (σ : F →ₐ[ℂ] F).toRingHom.IsIntegral :=
+    RingHom.isIntegral_of_surjective _ σ.surjective
+  have hfin : AlgebraicCurve.FiniteAlong ℂ (σ : F →ₐ[ℂ] F) :=
+    finiteAlong_of_surjective _ σ.surjective
+  have hsep : AlgebraicCurve.SeparableAlong ℂ (σ : F →ₐ[ℂ] F) :=
+    AlgebraicCurve.separableAlong_of_charZero _ hint
+  have hdeg : AlgebraicCurve.finrankAlong ℂ (σ : F →ₐ[ℂ] F) = 1 :=
+    finrankAlong_algEquiv_one σ
+  have h := RiemannSurface.cellPair_pullbackAlong (F := F) (F' := F)
+    hfg hF hfg hF (σ : F →ₐ[ℂ] F) hint hfin hsep 𝒟 𝒟 θ₁ θ₂
+  rw [hdeg] at h
+  simpa using h
+
+private theorem coeff_diffQExp_periodNormalizedEquiv
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (f : SH M H) (n : ℤ) :
+    (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+      ((PeriodDictionary.periodNormalizedEquiv M H f : FirstKind (XH M H)) :
+        Ω[XH M H⁄ℂ])).coeff n =
+      PeriodDictionary.periodNormalization *
+        (if 0 ≤ n then
+          ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) n.toNat else 0) := by
+  rw [diffQExp_periodNormalizedEquiv_apply]
+  rw [HahnSeries.C_mul_eq_smul, HahnSeries.coeff_smul, smul_eq_mul]
+  congr 1
+  unfold qExpForm
+  by_cases hn : 0 ≤ n
+  · rw [ite_eq_left hn]
+    have hcast : n = ((n.toNat : ℕ) : ℤ) := (Int.toNat_of_nonneg hn).symm
+    rw [hcast, HahnSeries.ofPowerSeries_apply_coeff]
+    rfl
+  · rw [ite_eq_right hn]
+    have hneg : n < 0 := lt_of_not_ge hn
+    exact ModularCurve.coe_powerSeries_coeff_of_neg
+      (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)) hneg
+
+private theorem diamondAutXH_inv (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (d : (ZMod M)ˣ) :
+    diamondAutXH M H d⁻¹ = (diamondAutXH M H d)⁻¹ := by
+  refine ext_of_agree_phi (F₀ := xHFunctionField M H) (τ := diamondAutXH M H d⁻¹)
+    (τ' := (diamondAutXH M H d)⁻¹) ?_
+  intro y
+  rw [diamondAutXH_spec M H d⁻¹ y, inv_inv]
+  let z : XH M H := JHDescent.phi (xHFunctionField M H) (diamondAutHBar M H d y)
+  have hz : diamondAutXH M H d z = JHDescent.phi (xHFunctionField M H) y := by
+    dsimp [z]
+    rw [diamondAutXH_spec M H d (diamondAutHBar M H d y)]
+    have hmul := XHDiaMul.diamondAutHBar_mul (M := M) (H := H) d⁻¹ d
+    rw [inv_mul_cancel, diamondAutHBar_one] at hmul
+    have hy := congrArg
+      (fun e : xHFunctionFieldBar M H ≃ₐ[AlgebraicClosure ℚ] xHFunctionFieldBar M H =>
+        e y) hmul
+    have hy' := congrArg (JHDescent.phi (xHFunctionField M H)) hy.symm
+    simpa [z] using hy'
+  have hinv : (diamondAutXH M H d)⁻¹ (JHDescent.phi (xHFunctionField M H) y) = z := by
+    rw [← hz]
+    exact (diamondAutXH M H d).symm_apply_apply z
+  exact hinv.symm
+
+private theorem heckeTLinH_eq_of_qExpLaw_local
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    {ℓ : ℕ} [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (T : SH M H →ₗ[ℂ] SH M H)
+    (hTlaw : ∀ (f : SH M H) (n : ℕ),
+      (UpperHalfPlane.qExpansion 1 (⇑(T f) : UpperHalfPlane → ℂ)).coeff n =
+        (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
+          (ℓ : ℂ) *
+            (if ℓ ∣ n then
+              (UpperHalfPlane.qExpansion 1
+                (⇑(CuspForm.diamondLinH (H := H) 2
+                  (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) :
+                  UpperHalfPlane → ℂ)).coeff (n / ℓ)
+            else 0)) :
+    T = CuspForm.heckeTLinH (H := H) 2 hℓ hℓM := by
+  apply LinearMap.ext
+  intro f
+  apply ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_GammaH M H)
+  intro n
+  change (UpperHalfPlane.qExpansion 1 (⇑(T f) : UpperHalfPlane → ℂ)).coeff n =
+    (UpperHalfPlane.qExpansion 1
+      (⇑(CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f) : UpperHalfPlane → ℂ)).coeff n
+  rw [hTlaw f n]
+  have hlaw := ModularCurve.Hecke.qCoeff_heckeTLinH M H hℓ hℓM f n
+  change (UpperHalfPlane.qExpansion 1
+      (⇑(CuspForm.heckeTLinH 2 hℓ hℓM f) : UpperHalfPlane → ℂ)).coeff n =
+    ((UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
+      (ℓ : ℂ) *
+        (if ℓ ∣ n then
+          (UpperHalfPlane.qExpansion 1
+            (⇑(CuspForm.diamondLinH 2
+              (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) : UpperHalfPlane → ℂ)).coeff
+            (n / ℓ)
+        else 0)) at hlaw
+  rw [hlaw]
+
 noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
   classical
   let Γ : Subgroup SL(2, ℤ) := CohCarrier.GammaH M H
@@ -2078,11 +2205,351 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
     Classical.choose hAJ
   have hv : Function.Bijective v := (Classical.choose_spec hAJ).1
   let E : SH M H ≃ₗ[ℂ] FirstKind (XH M H) := PeriodDictionary.periodNormalizedEquiv M H
-  let h : FirstKind (XH M H) → FirstKind (XH M H) → ℂ :=
-    Classical.choose (BridgeHermitian.exists_diagonalHermitian (M := M) (H := H) E)
-  have h_spec := Classical.choose_spec
-    (BridgeHermitian.exists_diagonalHermitian (M := M) (H := H) E)
-  obtain ⟨h_add, h_smul, h_symm, h_nonneg, h_def, h_unitary, h_adj⟩ := h_spec
+  have hEdiamond : ∀ (d : (ZMod M)ˣ) (f : SH M H),
+      (E (CuspForm.diamondLinH 2 d f) : Ω[XH M H⁄ℂ]) =
+        Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+          (E f : Ω[XH M H⁄ℂ]) := by
+    intro d f
+    classical
+    obtain ⟨n, T, a, ha, hspan⟩ := CuspFormFirstKind.exists_spanning_qCoeff_intCast M H
+    let incl : FirstKind (XH M H) →ₗ[ℂ] Ω[XH M H⁄ℂ] :=
+      (AlgebraicCurve.regularDifferentials ℂ (XH M H)).subtype
+    let L : SH M H →ₗ[ℂ] Ω[XH M H⁄ℂ] :=
+      incl.comp (E.toLinearMap.comp (CuspForm.diamondLinH 2 d))
+    let R : SH M H →ₗ[ℂ] Ω[XH M H⁄ℂ] :=
+      (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom).comp
+        (incl.comp E.toLinearMap)
+    change L f = R f
+    have hLR : L = R := by
+      apply LinearMap.ext
+      intro g
+      have hg : g ∈ Submodule.span ℂ (Set.range T) := by rw [hspan]; trivial
+      induction hg using Submodule.span_induction with
+      | mem x hx =>
+        obtain ⟨i, rfl⟩ := hx
+        let pf : PowerSeries ℤ := PowerSeries.mk (a i)
+        have hfint : IsIntegralQExp
+            (ModularFormClass.modularForm (T i) : UpperHalfPlane → ℂ) pf := by
+          rw [IsIntegralQExp]
+          ext m
+          rw [PowerSeries.coeff_map, PowerSeries.coeff_mk, eq_intCast]
+          change ((a i m : ℤ) : ℂ) =
+            ModularFormClass.qCoeff (⇑(T i) : UpperHalfPlane → ℂ) m
+          exact (ha i m).symm
+        exact diffEquiv_diamond_of_integral M H d (T i) pf hfint
+      | zero => simp [L, R]
+      | add x y hx hy ihx ihy => simp [L, R, map_add, ihx, ihy]
+      | smul c x hx ih => simp [L, R, map_smul, ih]
+    exact congrArg (fun φ => φ f) hLR
+  have hEhecke : ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f : SH M H),
+      (E (CuspForm.heckeTLinH 2 hℓ hℓM f) : Ω[XH M H⁄ℂ]) =
+        Differential.traceAlong (ModularCurve.heckeBetaHBar ℂ M H ℓ)
+          (Differential.pullbackAlong (ModularCurve.heckeAlphaHBar ℂ M H ℓ)
+            (E f : Ω[XH M H⁄ℂ])) := by
+    intro ℓ _ hℓ hℓM f
+    apply diffQExp_injective_all M H
+    ext n
+    let d : (ZMod M)ˣ := CohCarrier.unitOfPrimeNotDvd hℓ hℓM
+    let w := heckeLevelWitness_standard M H ℓ hℓ hℓM
+    have hd : w.diamond = diamondAutXH M H d := rfl
+    have hleft := coeff_diffQExp_periodNormalizedEquiv M H
+      (CuspForm.heckeTLinH 2 hℓ hℓM f) n
+    have hterm1 := coeff_diffQExp_periodNormalizedEquiv M H f (n * ℓ)
+    have hterm2 : (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+          (E f : Ω[XH M H⁄ℂ]))).coeff (n / ℓ) =
+        PeriodDictionary.periodNormalization *
+          (if 0 ≤ n / ℓ then
+            ModularFormClass.qCoeff
+              (⇑(CuspForm.diamondLinH 2 d f) : UpperHalfPlane → ℂ)
+              (n / ℓ).toNat else 0) := by
+      rw [← hEdiamond d f]
+      exact coeff_diffQExp_periodNormalizedEquiv M H
+        (CuspForm.diamondLinH 2 d f) (n / ℓ)
+    have hc := w.coeff_identity (E f : Ω[XH M H⁄ℂ]) n
+    rw [hd] at hc
+    rw [hleft]
+    change PeriodDictionary.periodNormalization *
+        (if 0 ≤ n then
+          ModularFormClass.qCoeff
+            (⇑(CuspForm.heckeTLinH 2 hℓ hℓM f) : UpperHalfPlane → ℂ)
+            n.toNat else 0) =
+      (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
+        (Differential.correspondence (ModularCurve.heckeBetaHBar ℂ M H ℓ)
+          (ModularCurve.heckeAlphaHBar ℂ M H ℓ)
+          (E f : Ω[XH M H⁄ℂ]))).coeff n
+    rw [hc, hterm1, hterm2]
+    by_cases hn : 0 ≤ n
+    · have hℓposZ : (0 : ℤ) < (ℓ : ℤ) := by exact_mod_cast hℓ.pos
+      have hprod_nonneg : 0 ≤ n * (ℓ : ℤ) := mul_nonneg hn hℓposZ.le
+      have hnat : n = ((n.toNat : ℕ) : ℤ) := (Int.toNat_of_nonneg hn).symm
+      have htoNat_mul : (n * (ℓ : ℤ)).toNat = n.toNat * ℓ := by
+        conv_lhs => rw [hnat]
+        rfl
+      rw [ite_eq_left hn, ite_eq_left hprod_nonneg]
+      by_cases hdiv : (ℓ : ℤ) ∣ n
+      · have hdiv_nat : ℓ ∣ n.toNat := by
+          have hdiv' : (ℓ : ℤ) ∣ ((n.toNat : ℕ) : ℤ) := by
+            rw [← hnat]
+            exact hdiv
+          exact Int.natCast_dvd_natCast.mp hdiv'
+        have hquot_nonneg : 0 ≤ n / (ℓ : ℤ) := by
+          obtain ⟨k, hk⟩ := hdiv
+          rw [Int.ediv_eq_of_eq_mul_right (by exact_mod_cast (NeZero.ne ℓ)) hk]
+          have hk_nonneg : 0 ≤ k := by
+            have hprod_nonneg : 0 ≤ (ℓ : ℤ) * k := by rw [← hk]; exact hn
+            exact nonneg_of_mul_nonneg_right hprod_nonneg hℓposZ
+          exact hk_nonneg
+        have hquot_cast : n / (ℓ : ℤ) = ((n.toNat / ℓ : ℕ) : ℤ) := by
+          conv_lhs => rw [hnat]
+          exact (Int.natCast_div n.toNat ℓ).symm
+        rw [ite_eq_left hdiv, ite_eq_left hquot_nonneg, htoNat_mul, hquot_cast,
+          Int.toNat_natCast]
+        have hq := ModularCurve.Hecke.qCoeff_heckeTLinH M H hℓ hℓM f n.toNat
+        rw [ite_eq_left hdiv_nat] at hq
+        rw [hq]
+        ring
+      · have hdiv_nat : ¬ ℓ ∣ n.toNat := by
+          intro h
+          apply hdiv
+          rw [hnat]
+          exact Int.natCast_dvd_natCast.mpr h
+        rw [ite_eq_right hdiv]
+        have hq := ModularCurve.Hecke.qCoeff_heckeTLinH M H hℓ hℓM f n.toNat
+        rw [ite_eq_right hdiv_nat] at hq
+        rw [htoNat_mul]
+        rw [hq]
+        ring
+    · have hneg : n < 0 := lt_of_not_ge hn
+      have hℓposZ : (0 : ℤ) < (ℓ : ℤ) := by exact_mod_cast hℓ.pos
+      have hprod_neg : n * (ℓ : ℤ) < 0 := by nlinarith
+      have hquot_neg : n / (ℓ : ℤ) < 0 := by
+        change n.ediv (ℓ : ℤ) < 0
+        rw [Int.ediv_of_neg_of_pos hneg hℓposZ]
+        have hnonneg : 0 ≤ (-n - 1) / (ℓ : ℤ) :=
+          Int.ediv_nonneg (by omega) hℓposZ.le
+        omega
+      have hnot : ¬ 0 ≤ n / (ℓ : ℤ) := not_le.mpr hquot_neg
+      rw [ite_eq_right hn, ite_eq_right (not_le.mpr hprod_neg)]
+      by_cases hdiv : (ℓ : ℤ) ∣ n
+      · rw [ite_eq_left hdiv, ite_eq_right hnot]
+        simp
+      · rw [ite_eq_right hdiv]
+        simp
+  have hfgXH := IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)
+  have hFXH := AlgebraicCurve.chartsRead (XH M H)
+  let P₀ : Place ℂ (XH M H) :=
+    Classical.choice (inferInstance : Nonempty (Place ℂ (XH M H)))
+  let 𝒟 : CellDissection (XH M H) :=
+    Classical.choose
+      (AlgebraicCurve.exists_cellDissection (XH M H) hfgXH hFXH P₀ ∅)
+  let hpair : FirstKind (XH M H) → FirstKind (XH M H) → ℂ :=
+    fun θ₁ θ₂ => RiemannSurface.cellPair 𝒟 θ₁ θ₂
+  have hUnitary :
+      ∀ (d : (ZMod M)ˣ) (f₁ f₂ : SH M H),
+        hpair (E (CuspForm.diamondLinH 2 d f₁))
+            (E (CuspForm.diamondLinH 2 d f₂)) =
+          hpair (E f₁) (E f₂) := by
+    intro d f₁ f₂
+    haveI hchar : CharZero (XH M H) :=
+      charZero_of_injective_algebraMap (algebraMap ℂ (XH M H)).injective
+    let σ : XH M H ≃ₐ[ℂ] XH M H := diamondAutXH M H d
+    let pb : FirstKind (XH M H) → FirstKind (XH M H) := fun θ =>
+      ⟨Differential.pullbackAlong σ.toAlgHom (θ : Ω[XH M H⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem σ.toAlgHom
+          (RingHom.isIntegral_of_surjective _ σ.surjective)
+          (finiteAlong_of_surjective _ σ.surjective)
+          hfgXH θ.2⟩
+    have h1 : E (CuspForm.diamondLinH 2 d f₁) = pb (E f₁) := by
+      apply Subtype.ext
+      exact hEdiamond d f₁
+    have h2 : E (CuspForm.diamondLinH 2 d f₂) = pb (E f₂) := by
+      apply Subtype.ext
+      exact hEdiamond d f₂
+    change RiemannSurface.cellPair 𝒟
+        (E (CuspForm.diamondLinH 2 d f₁))
+        (E (CuspForm.diamondLinH 2 d f₂)) =
+      RiemannSurface.cellPair 𝒟 (E f₁) (E f₂)
+    rw [h1, h2]
+    have hscale := cellPair_pullbackAlong_algEquiv (F := XH M H) 𝒟 σ (E f₁) (E f₂)
+    convert hscale using 2
+  have hAdjoint :
+      ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+        (T : SH M H →ₗ[ℂ] SH M H),
+        (∀ (f : SH M H) (n : ℕ),
+          (UpperHalfPlane.qExpansion 1 (⇑(T f) : UpperHalfPlane → ℂ)).coeff n =
+            (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)).coeff (n * ℓ) +
+              (ℓ : ℂ) *
+                (if ℓ ∣ n then
+                  (UpperHalfPlane.qExpansion 1
+                    (⇑(CuspForm.diamondLinH (H := H) 2
+                      (CohCarrier.unitOfPrimeNotDvd hℓ hℓM) f) :
+                      UpperHalfPlane → ℂ)).coeff (n / ℓ)
+                else 0)) →
+        ∀ (f₁ f₂ : SH M H),
+          hpair (E (T f₁)) (E f₂) =
+            hpair (E f₁)
+              (E (T (CuspForm.diamondLinH (H := H) 2
+                (CohCarrier.unitOfPrimeNotDvd hℓ hℓM)⁻¹ f₂))) := by
+    intro ℓ _ hℓ hℓM T hTlaw f₁ f₂
+    have hTeq : T = CuspForm.heckeTLinH (H := H) 2 hℓ hℓM :=
+      heckeTLinH_eq_of_qExpLaw_local M H hℓ hℓM T hTlaw
+    rw [hTeq]
+    let d : (ZMod M)ˣ := CohCarrier.unitOfPrimeNotDvd hℓ hℓM
+    let α : XH M H →ₐ[ℂ] XHTop M H (M * ℓ) := ModularCurve.heckeAlphaHBar ℂ M H ℓ
+    let β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ) := ModularCurve.heckeBetaHBar ℂ M H ℓ
+    let w := heckeLevelWitness_standard M H ℓ hℓ hℓM
+    have hd : w.diamond = diamondAutXH M H d := rfl
+    obtain ⟨h0, hαint, hβint, hP, hfinα, hFI, hN⟩ :=
+      ModularCurve.heckeInputsHAlong ℂ M H ℓ
+    have hαint' : α.toRingHom.IsIntegral := hαint
+    have hfinα' : AlgebraicCurve.FiniteAlong ℂ α := hfinα
+    haveI htopFF : IsFunctionField ℂ (XHTop M H (M * ℓ)) :=
+      ⟨ModularCurve.exists_transcendental_XHTop M H ℓ⟩
+    haveI htopChar : CharZero (XHTop M H (M * ℓ)) :=
+      charZero_of_injective_algebraMap
+        (algebraMap ℂ (XHTop M H (M * ℓ))).injective
+    have hfgTop := IsFunctionField.exists_transcendental (K := ℂ)
+      (F := XHTop M H (M * ℓ))
+    have hFTop := AlgebraicCurve.chartsRead (XHTop M H (M * ℓ))
+    let P₁ : Place ℂ (XHTop M H (M * ℓ)) :=
+      Classical.choice (inferInstance : Nonempty (Place ℂ (XHTop M H (M * ℓ))))
+    let 𝒟' : CellDissection (XHTop M H (M * ℓ)) :=
+      Classical.choose
+        (AlgebraicCurve.exists_cellDissection (XHTop M H (M * ℓ)) hfgTop hFTop P₁ ∅)
+    let pbα : FirstKind (XH M H) → FirstKind (XHTop M H (M * ℓ)) := fun θ =>
+      ⟨Differential.pullbackAlong α (θ : Ω[XH M H⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem α hαint' hfinα' hfgXH θ.2⟩
+    let pbβ : FirstKind (XH M H) → FirstKind (XHTop M H (M * ℓ)) := fun θ =>
+      ⟨Differential.pullbackAlong β (θ : Ω[XH M H⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem β
+          w.beta_integral w.beta_finite hfgXH θ.2⟩
+    let trβ : FirstKind (XHTop M H (M * ℓ)) → FirstKind (XH M H) := fun v =>
+      ⟨Differential.traceAlong β (v : Ω[XHTop M H (M * ℓ)⁄ℂ]),
+        Differential.CorrespondenceRegular.traceAlong_mem β
+          w.beta_integral hfgTop v.2⟩
+    let Dinv : XH M H ≃ₐ[ℂ] XH M H := (diamondAutXH M H d).symm
+    let pbDinv : FirstKind (XH M H) → FirstKind (XH M H) := fun θ =>
+      ⟨Differential.pullbackAlong (Dinv : XH M H →ₐ[ℂ] XH M H) (θ : Ω[XH M H⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem (Dinv : XH M H →ₐ[ℂ] XH M H)
+          (RingHom.isIntegral_of_surjective _ Dinv.surjective)
+          (finiteAlong_of_surjective _ Dinv.surjective)
+          hfgXH θ.2⟩
+    let W : XHTop M H (M * ℓ) ≃ₐ[ℂ] XHTop M H (M * ℓ) := w.W
+    let pbW : FirstKind (XHTop M H (M * ℓ)) → FirstKind (XHTop M H (M * ℓ)) := fun v =>
+      ⟨Differential.pullbackAlong (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ))
+          (v : Ω[XHTop M H (M * ℓ)⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem
+          (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ))
+          (RingHom.isIntegral_of_surjective _ W.symm.surjective)
+          (finiteAlong_of_surjective _ W.symm.surjective)
+          hfgTop v.2⟩
+    have htr_adj : ∀ (v : FirstKind (XHTop M H (M * ℓ))) (θ : FirstKind (XH M H)),
+        RiemannSurface.cellPair 𝒟 (trβ v) θ =
+          RiemannSurface.cellPair 𝒟' v (pbβ θ) := by
+      intro v θ
+      convert RiemannSurface.cellPair_traceAlong_left hfgXH hFXH hfgTop hFTop
+        β w.beta_integral w.beta_finite w.beta_separable 𝒟 𝒟' v θ using 2
+    have hW_unit : ∀ v₁ v₂ : FirstKind (XHTop M H (M * ℓ)),
+        RiemannSurface.cellPair 𝒟' (pbW v₁) (pbW v₂) =
+          RiemannSurface.cellPair 𝒟' v₁ v₂ := by
+      intro v₁ v₂
+      convert cellPair_pullbackAlong_algEquiv (F := XHTop M H (M * ℓ))
+        𝒟' W.symm v₁ v₂ using 2
+    have hWα : (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ)).comp α = β := by
+      apply AlgHom.ext
+      intro x
+      change W.symm (α x) = β x
+      rw [← w.W_beta x, AlgEquiv.symm_apply_apply]
+    have hWβ : (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ)).comp β =
+        α.comp Dinv.toAlgHom := by
+      apply AlgHom.ext
+      intro x
+      change W.symm (β x) = α (Dinv x)
+      have h := w.W_alpha (Dinv x)
+      rw [hd] at h
+      have hD : diamondAutXH M H d (Dinv x) = x :=
+        (diamondAutXH M H d).apply_symm_apply x
+      rw [hD] at h
+      rw [← h, AlgEquiv.symm_apply_apply]
+    have hpbWα : ∀ θ : FirstKind (XH M H), pbW (pbα θ) = pbβ θ := by
+      intro θ
+      apply Subtype.ext
+      change Differential.pullbackAlong
+          (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ))
+          (Differential.pullbackAlong α (θ : Ω[XH M H⁄ℂ])) =
+        Differential.pullbackAlong β (θ : Ω[XH M H⁄ℂ])
+      rw [AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong
+        α (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ)), hWα]
+    have hpbWβ : ∀ θ : FirstKind (XH M H),
+        pbW (pbβ θ) = pbα (pbDinv θ) := by
+      intro θ
+      apply Subtype.ext
+      change Differential.pullbackAlong
+          (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ))
+          (Differential.pullbackAlong β (θ : Ω[XH M H⁄ℂ])) =
+        Differential.pullbackAlong α
+          (Differential.pullbackAlong (Dinv : XH M H →ₐ[ℂ] XH M H)
+            (θ : Ω[XH M H⁄ℂ]))
+      rw [AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong
+          β (W.symm : XHTop M H (M * ℓ) →ₐ[ℂ] XHTop M H (M * ℓ)),
+        AlgebraicCurve.TraceAtPoints.pullbackAlong_pullbackAlong
+          (Dinv : XH M H →ₐ[ℂ] XH M H) α]
+      rw [hWβ]
+    have hEdinv : E (CuspForm.diamondLinH 2 d⁻¹ f₂) =
+        pbDinv (E f₂) := by
+      apply Subtype.ext
+      have h := hEdiamond d⁻¹ f₂
+      rw [diamondAutXH_inv M H d] at h
+      exact h
+    let θ₁ : FirstKind (XH M H) := E f₁
+    let θ₂ : FirstKind (XH M H) := E f₂
+    have hE1 : E (CuspForm.heckeTLinH 2 hℓ hℓM f₁) = trβ (pbα θ₁) := by
+      apply Subtype.ext
+      change (E (CuspForm.heckeTLinH 2 hℓ hℓM f₁) : Ω[XH M H⁄ℂ]) =
+        Differential.traceAlong β
+          (Differential.pullbackAlong α (E f₁ : Ω[XH M H⁄ℂ]))
+      exact hEhecke ℓ hℓ hℓM f₁
+    have hE2 : E (CuspForm.heckeTLinH 2 hℓ hℓM
+          (CuspForm.diamondLinH 2 d⁻¹ f₂)) =
+        trβ (pbα (pbDinv θ₂)) := by
+      apply Subtype.ext
+      change (E (CuspForm.heckeTLinH 2 hℓ hℓM
+          (CuspForm.diamondLinH 2 d⁻¹ f₂)) : Ω[XH M H⁄ℂ]) =
+        Differential.traceAlong β
+          (Differential.pullbackAlong α
+            (Differential.pullbackAlong (Dinv : XH M H →ₐ[ℂ] XH M H)
+              (E f₂ : Ω[XH M H⁄ℂ])))
+      rw [hEhecke ℓ hℓ hℓM (CuspForm.diamondLinH 2 d⁻¹ f₂)]
+      have h2 := congrArg
+        (fun x : FirstKind (XH M H) => (x : Ω[XH M H⁄ℂ])) hEdinv
+      rw [h2]
+    change hpair (E (CuspForm.heckeTLinH 2 hℓ hℓM f₁)) (E f₂) =
+      hpair (E f₁) (E (CuspForm.heckeTLinH 2 hℓ hℓM
+        (CuspForm.diamondLinH 2 d⁻¹ f₂)))
+    rw [hE1, hE2]
+    change RiemannSurface.cellPair 𝒟 (trβ (pbα θ₁)) θ₂ =
+      RiemannSurface.cellPair 𝒟 θ₁ (trβ (pbα (pbDinv θ₂)))
+    have hB :
+        RiemannSurface.cellPair 𝒟' (pbα θ₁) (pbβ θ₂) =
+          RiemannSurface.cellPair 𝒟' (pbβ θ₁) (pbα (pbDinv θ₂)) := by
+      have h := hW_unit (pbα θ₁) (pbβ θ₂)
+      rw [hpbWα θ₁, hpbWβ θ₂] at h
+      exact h.symm
+    have hC :
+        RiemannSurface.cellPair 𝒟' (pbβ θ₁) (pbα (pbDinv θ₂)) =
+          RiemannSurface.cellPair 𝒟 θ₁ (trβ (pbα (pbDinv θ₂))) := by
+      let v : FirstKind (XHTop M H (M * ℓ)) := pbα (pbDinv θ₂)
+      calc
+        RiemannSurface.cellPair 𝒟' (pbβ θ₁) v =
+            starRingEnd ℂ (RiemannSurface.cellPair 𝒟' v (pbβ θ₁)) :=
+          RiemannSurface.cellPair_conj_symm 𝒟' v (pbβ θ₁)
+        _ = starRingEnd ℂ (RiemannSurface.cellPair 𝒟 (trβ v) θ₁) := by
+          rw [htr_adj v θ₁]
+        _ = RiemannSurface.cellPair 𝒟 θ₁ (trβ v) :=
+          (RiemannSurface.cellPair_conj_symm 𝒟 (trβ v) θ₁).symm
+    have hstep1 := htr_adj (pbα θ₁) θ₂
+    exact hstep1.trans (hB.trans hC)
   refine
     { diffEquiv := E
       diffQExp_diffEquiv := ?_
@@ -2091,18 +2558,18 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       diamondOp_qExpansion := ?_
       diamondAut := fun d => diamondAutXH M H d
       diamondAut_fixes_cuspJq := ?_
-      diffEquiv_diamond := ?_
+      diffEquiv_diamond := hEdiamond
       heckeLevelWitness := ?_
       heckeLevelWitness_diamond := ?_
       heckeLevelWitnessDvd := ?_
-      hermitianPair := h
-      hermitianPair_add_left := h_add
-      hermitianPair_smul_left := h_smul
-      hermitianPair_conj_symm := h_symm
-      hermitianPair_self_nonneg := h_nonneg
-      hermitianPair_eq_zero_of_self_eq_zero := h_def
-      hermitianPair_diamond_unitary := h_unitary
-      hermitianPair_heckeT_adjoint := h_adj
+      hermitianPair := hpair
+      hermitianPair_add_left := ?_
+      hermitianPair_smul_left := ?_
+      hermitianPair_conj_symm := ?_
+      hermitianPair_self_nonneg := ?_
+      hermitianPair_eq_zero_of_self_eq_zero := ?_
+      hermitianPair_diamond_unitary := hUnitary
+      hermitianPair_heckeT_adjoint := hAdjoint
       ajEquiv := AddEquiv.ofBijective v hv
       latticeEq := ?_
       riemannRoch := ?_ }
@@ -2149,39 +2616,6 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
     rw [CuspForm.coe_diamondLinH_apply 2 (CuspForm.stableD M H 2) d f]
   · intro d
     exact diamondAutXH_fixes_cuspJq M H d
-  · intro d f
-    classical
-    obtain ⟨n, T, a, ha, hspan⟩ := CuspFormFirstKind.exists_spanning_qCoeff_intCast M H
-    let incl : FirstKind (XH M H) →ₗ[ℂ] Ω[XH M H⁄ℂ] :=
-      (AlgebraicCurve.regularDifferentials ℂ (XH M H)).subtype
-    let L : SH M H →ₗ[ℂ] Ω[XH M H⁄ℂ] :=
-      incl.comp ((PeriodDictionary.periodNormalizedEquiv M H).toLinearMap.comp
-        (CuspForm.diamondLinH 2 d))
-    let R : SH M H →ₗ[ℂ] Ω[XH M H⁄ℂ] :=
-      (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom).comp
-        (incl.comp (PeriodDictionary.periodNormalizedEquiv M H).toLinearMap)
-    change L f = R f
-    have hLR : L = R := by
-      apply LinearMap.ext
-      intro g
-      have hg : g ∈ Submodule.span ℂ (Set.range T) := by rw [hspan]; trivial
-      induction hg using Submodule.span_induction with
-      | mem x hx =>
-        obtain ⟨i, rfl⟩ := hx
-        let pf : PowerSeries ℤ := PowerSeries.mk (a i)
-        have hfint : IsIntegralQExp
-            (ModularFormClass.modularForm (T i) : UpperHalfPlane → ℂ) pf := by
-          rw [IsIntegralQExp]
-          ext m
-          rw [PowerSeries.coeff_map, PowerSeries.coeff_mk, eq_intCast]
-          change ((a i m : ℤ) : ℂ) =
-            ModularFormClass.qCoeff (⇑(T i) : UpperHalfPlane → ℂ) m
-          exact (ha i m).symm
-        exact diffEquiv_diamond_of_integral M H d (T i) pf hfint
-      | zero => simp [L, R]
-      | add x y hx hy ihx ihy => simp [L, R, map_add, ihx, ihy]
-      | smul c x hx ih => simp [L, R, map_smul, ih]
-    exact congrArg (fun φ => φ f) hLR
   · intro ℓ _ hℓ hℓM α β hα hβ
     classical
     let w := heckeLevelWitness_standard M H ℓ hℓ hℓM
@@ -2272,6 +2706,16 @@ noncomputable def modularCurveBridgeData : ModularCurveBridgeData M H := by
       exact w.trace_qExp
     · rw [hαeq, hβeq]
       exact w.key_identity
+  · intro θ₁ θ₁' θ₂
+    exact RiemannSurface.cellPair_add_left hfgXH hFXH 𝒟 θ₁ θ₁' θ₂
+  · intro c θ₁ θ₂
+    exact RiemannSurface.cellPair_smul_left hfgXH hFXH 𝒟 c θ₁ θ₂
+  · intro θ₁ θ₂
+    exact RiemannSurface.cellPair_conj_symm 𝒟 θ₁ θ₂
+  · intro θ
+    exact RiemannSurface.cellPair_self_nonneg 𝒟 θ
+  · intro θ hzero
+    exact RiemannSurface.eq_zero_of_cellPair_self_eq_zero hfgXH hFXH 𝒟 θ hzero
   · simpa [E] using
       (PeriodLatticeComparison.periodNormalizedEquiv_map_periodLattice_eq (M := M) (H := H) D)
   · exact RiemannSurface.LineBundle.riemannRoch_ofDivisor

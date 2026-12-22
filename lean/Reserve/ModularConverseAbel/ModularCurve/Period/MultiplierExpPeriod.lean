@@ -34,7 +34,7 @@
 import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodPeterssonLattice
 import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormMultiplier
 import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.RiemannBilinearPairing
-import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
+import Reserve.HeckeRefactor.PeterssonPeriodPairing
 import Mathlib.NumberTheory.ModularForms.Bounds
 import Mathlib.NumberTheory.ModularForms.Petersson
 

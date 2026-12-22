@@ -42,7 +42,7 @@ import Reserve.ModularConverseAbel.ModularCurve.Period.ParabolicCharExpansion
 import FLTForHuman.ModularCurve.Period.ParabolicHoms
 import Reserve.ModularConverseAbel.ModularCurve.Period.RealParabolicRank
 import FLTForHuman.ModularForms.Analytic.PointStabilizer
-import FLTForHuman.ModularForms.EichlerShimura.PeterssonPeriodPairing
+import Reserve.HeckeRefactor.PeterssonPeriodPairing
 import Mathlib.Analysis.Meromorphic.Order
 
 set_option autoImplicit false

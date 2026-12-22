@@ -1,6 +1,6 @@
 # Rebuilt Hecke layer — cellPair adjoint route: findings, assets, and gaps
 
-**Status: Phase 1 landed (the five commutation seals moved to `Hecke/HeckeCommute.lean`); Phase 2/3 scoped in §6 (2026-12-21 follow-up).**
+**Status: Phase 1 landed (the five commutation seals moved to `Hecke/HeckeCommute.lean`); Phase 2 landed in `RiemannSurface/CellFunctoriality.lean`; Phase 3 wiring/retirement landed (2026-12-21 follow-up; see §6.5).**
 **Parent:** [TOPIC-rebuild-1-alg-correspondence.md](TOPIC-rebuild-1-alg-correspondence.md).
 **Related decoupling note:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 
@@ -905,3 +905,71 @@ The suggested route is sound and avoids rebuilding covering-space theory:
   scaling (each sheet contributes one copy of the base integral), and
   `cellPair_traceAlong_left` gives trace–pullback adjunction (sum over sheets,
   no degree factor).
+
+### 6.5 Phase 3 execution log (2026-12-21 follow-up)
+
+**Step 1 — `cellPair` wiring landed.** `ModularCurveBridgeInstance.lean` now uses
+`hermitianPair := RiemannSurface.cellPair 𝒟` for a chosen cell dissection `𝒟`,
+with the five Hermitian properties from `CellHermitianPairing`. The unitary law is
+`cellPair_pullbackAlong` at the degree-one automorphism `diamondAut d`
+(`finrankAlong_algEquiv_one`); the adjoint law uses `cellPair_traceAlong_left` for
+`β`, `cellPair_pullbackAlong` at the degree-one Atkin–Lehner automorphism `W⁻¹`
+from the level witness, and the witness relations `W ∘ β = α` /
+`W ∘ α = β ∘ diamond`. The temporary `diffEquiv_hecke_comm` input in the instance
+is proved directly by the witness `coeff_identity` and `diffQExp` injectivity.
+`ModularCurve/BridgeHermitian.lean` is deleted; its primitive-form basis
+dependency is gone. `FLTForHuman.ModularCurve.ModularCurveBridgeInstance` builds
+green with no new warnings.
+
+**Step 2 — temporary `PrimitiveFormBasis` import removed from Layer 3.**
+`Hecke/HeckeCommute.lean` no longer imports `ModularForms/PrimitiveFormBasis.lean`.
+The diamond commutation law `CuspForm.heckeTLinH_comm_diamond` is proved through
+the Γ₁ operator `heckeTLinOne` and its Γ₀-slash compatibility
+(`heckeTLinOne_slashOfMemGamma0`); the `T_ℓ`–`T_m` law
+`CuspForm.heckeTLinH_comm_heckeTLinH` follows by a `q`-coefficient comparison using
+the diamond commutation law and the pairwise commutation of diamonds. Transitive
+import audit: `HeckeCommute`, `HeckeSpectral`, and `PeriodLatticeStability` cones
+contain no `PrimitiveFormBasis`, `Petersson*`, or `BridgeHermitian`.
+
+**Step 3 — legacy retirement audit and cleanup.**
+
+* `ModularCurve/Period/HeckeAbelJacobi.lean` and
+  `ModularCurve/Period/AbelJacobiMapHecke.lean`: moved to
+  `Reserve/HeckeRefactor/`. The last live caller of the divisor-level row,
+  `ModularUniformization.exists_abelJacobiUniformization`, was rewired: the
+  Hecke-independent base layer (predicates, `abelJacobi_diamond`,
+  `abelJacobi_conj`, period-sum helpers) moved to
+  `ModularCurve/Period/ModularUniformizationBase.lean`, which
+  `Pic0Equivariance.lean` now imports instead of `ModularUniformization.lean`;
+  `ModularUniformization.lean` imports `ModularUniformizationBase` and
+  `Pic0Equivariance` and proves the `T_ℓ`/`U_q`/diamond clauses from
+  `algebraicAbelJacobi_modularCurveBridgeData_equivariant` plus its
+  identification with `abelJacobi`. Thus no `FLTForHuman` module imports
+  `HeckeAbelJacobi` any more.
+* `Petersson*` audit. The dead analytic chain
+  `ModularCurve/Analytic/PeterssonBoundaryUnfolding.lean` →
+  `ModularForms/EichlerShimura/PeterssonPeriodPairing.lean` →
+  `ModularCurve/Analytic/PeterssonPairing.lean` was found: the first two modules
+  were moved to `Reserve/HeckeRefactor/` and all Reserve importers retargeted.
+  `ModularCurve/Analytic/PeterssonPairing.lean` deliberately stays in
+  `FLTForHuman/` (the legacy checker registers it and the moved Reserve pairing
+  module still imports it). `ModularForms/Analytic/Petersson{,Coset,Hecke,HeckeTheorems}.lean`
+  remain live in the `HeckeEigenvalueConj`/`NormSqPow`/`PrimitiveFormBasis`/
+  `LanglandsTunnell` chain; `ModularForms/EichlerShimura/Petersson.lean` stays as
+  the definition layer consumed by `spec/ModularCurveLeavesDefConsumer.lean`; the
+  `AutomorphicForm/Adelic/*Petersson*` modules are part of the live automorphic
+  stack. None of these has a replacement in `Pic0Equivariance`/`HeckeSpectral`
+  yet, so they are not retired.
+* `WeightTwoCohomology.lean` / `WeightTwoMultiplicityOne.lean` audit: their only
+  consumers are the two pinned `spec/` consumers
+  (`ModularFormsSetAF70BConsumer`, `ModularFormsSetAF68BConsumer`) plus
+  `WeightTwoCohomology`'s use of `WeightTwoMultiplicityOne`. The new
+  `HeckeSpectral` layer proves simultaneous diagonalizability/reducedness of the
+  good Hecke algebra, not the full weight-two multiplicity-one or
+  Eichler–Shimura cohomology headlines, so no equivalent rewiring is available;
+  both modules remain in `FLTForHuman/`.
+* `spec/decl_markers.tsv` paths for the moved `PeterssonBoundaryUnfolding`
+  markers and the moved `ModularUniformization` predicates/helper were updated.
+  Build checks: `ModularCurveBridgeInstance`, `ModularUniformizationBase`,
+  `Pic0Equivariance`, `ModularUniformization`, and the four moved
+  `Reserve.HeckeRefactor.*` targets build green.

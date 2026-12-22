@@ -7,7 +7,9 @@ Layer 2 Part 2 (`diamondAut`/`diffEquiv_diamond` + `HeckeLevelWitness`) landed
 (`QExpCorrespondence`, matching, and period-lattice stability) plus the diamond and
 `q ∣ M` (`U_q`) extensions landed (2026-12-21); Layer 4 wiring (`Hecke/InstanceWiring.lean`,
 algebraic `periodLatticeOf_gammaH_heckeDiamondStable`, and retirement of the legacy
-contour proof in `Period/HeckeStability.lean`) landed (2026-12-21).**
+contour proof in `Period/HeckeStability.lean`) landed (2026-12-21); Phase 3
+cellPair wiring, direct `T_ℓ`/diamond commutation, and legacy retirement landed
+(2026-12-21, see `TOPIC-rebuild-2-cellpair-adjoint-gaps.md` §6.5).**
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Follow-up:** [TOPIC-rebuild-2-cellpair-adjoint-gaps.md](TOPIC-rebuild-2-cellpair-adjoint-gaps.md) — audit of the `PrimitiveFormBasis`-leak fix via `CellHermitianPairing.cellPair`: clean assets, import-cone leak paths, and the gaps in the automorphism/pullback/trace-adjunction route.
 **Owner:** this session.
