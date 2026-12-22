@@ -709,8 +709,10 @@ infrastructure largely exists, but it is not wired to `CellHermitianPairing`:**
   listed missing pieces (definition, integrability, chart/partition
   independence) are implemented there.
 
-**Step 2.2 (`cellPair = intrinsicPair`) has a real missing analytic lemma.  The
-cell data alone does not prove the boundary is null:**
+**Step 2.2 (`cellPair = intrinsicPair`) — this paragraph is superseded by §6.4;
+it is now landed in `RiemannSurface/CellFunctoriality.lean`.**  The original
+asset gap notes follow:**
+
 
 - `CellDissection` gives `cover : ⋃ C, carrier = univ`,
   `interior'_subset_carrier`, and disjointness of interiors
@@ -822,7 +824,7 @@ partition independence, proved through chart-transition change of variables).
 The module imports `ChartDiskCover`, `CechDolbeaultLocal`, `AnalyticSerreDuality`,
 and `BddHolo`; `FLTForHuman.RiemannSurface.CellFunctoriality` builds green.
 
-**Step 2.2 — `cell_boundary_measure_zero` + `cellPair_eq_intrinsicPair`.**
+**Step 2.2 — `cell_boundary_measure_zero` + `cellPair_eq_intrinsicPair` (landed this session).**
 
 - A cell boundary is a finite union of chart-mapped radial arcs; each is the
   image of an interval under a C¹/Lipschitz map into `ℂ`.
@@ -840,6 +842,17 @@ and `BddHolo`; `FLTForHuman.RiemannSurface.CellFunctoriality` builds green.
   compare with `intrinsicPair` via chart-transition change of variables.
 - Still a genuine new lemma cluster (~150–300 lines), but now concretely scoped
   to arcs + integral additivity.
+
+Landed in `FLTForHuman/RiemannSurface/CellFunctoriality.lean`:
+`radialRegion_boundary_measure_zero`,
+`cell_boundary_measure_zero`, and
+`cellPair_eq_intrinsicPair` (for an arbitrary `CellDissection 𝒟`, chart-disk
+cover `ℰ`, and subordinate smooth partition `ρ`).  The comparison uses the
+Hausdorff-measure argument for C¹ loop arcs, drops the cell boundary from each
+closed-cell integral, inserts the intrinsic partition of unity, and transfers
+the open-cell integrals to the canonical charts of `ℰ` via generalized
+analytic-chart change of variables and the density transition law.  The module
+builds green with no warnings.
 
 **Step 2.3 — local sheet trivialization from the single-coordinate covering.**
 

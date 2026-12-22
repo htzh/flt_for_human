@@ -17,6 +17,9 @@ import FLTForHuman.RiemannSurface.ChartDiskCover
 import FLTForHuman.RiemannSurface.CechDolbeaultLocal
 import FLTForHuman.RiemannSurface.AnalyticSerreDuality
 import FLTForHuman.RiemannSurface.BddHolo
+import Mathlib.Topology.MetricSpace.HausdorffDimension
+import Mathlib.Geometry.Euclidean.Volume.Measure
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -24,7 +27,7 @@ set_option linter.style.haveILetI false
 
 noncomputable section
 
-open scoped Manifold ContDiff Topology ComplexConjugate
+open scoped Manifold ContDiff Topology ComplexConjugate Real
 open Filter MeasureTheory Set Complex TopologicalSpace
 
 namespace RiemannSurface
@@ -731,5 +734,767 @@ theorem intrinsicPair_independent
       _ = ∫ w in (chart (Q j)).target, T2 i j w := hchange'.symm
       _ = ∫ w in chartTarget 𝒟' j, T2 i j w := htarget2.symm
   exact htrans_eq
+
+/-! ## Measure zero of radial boundaries and cell boundaries -/
+
+/-- A set in `ℂ` whose two-dimensional Hausdorff measure vanishes also has vanishing
+Lebesgue measure. -/
+private lemma volume_complex_eq_zero_of_hausdorffMeasure_two_eq_zero {s : Set ℂ}
+    (hs : MeasureTheory.Measure.hausdorffMeasure 2 s = 0) : volume s = 0 := by
+  have hvol : (volume : Measure ℂ) =
+      (MeasureTheory.Measure.euclideanHausdorffMeasure 2 : Measure ℂ) := by
+    rw [← InnerProductSpace.euclideanHausdorffMeasure_eq_volume (V := ℂ),
+      Complex.finrank_real_complex]
+  rw [hvol, MeasureTheory.Measure.euclideanHausdorffMeasure_def]
+  rw [Measure.smul_apply]
+  have hs' : MeasureTheory.Measure.hausdorffMeasure ((2 : ℕ) : ℝ) s = 0 := by
+    simpa using hs
+  rw [hs']
+  simp
+
+/-- The radial loop is `C¹` on each angular arc of a `RadialRegion`. -/
+private lemma contDiffOn_loop_arc (R : AlgebraicCurve.RadialRegion) (k : Fin R.N) :
+    ContDiffOn ℝ 1 R.loop (R.arcIcc k) := by
+  have hr : ContDiffOn ℝ 1 R.r (R.arcIcc k) :=
+    (R.hC2 k).of_le (by norm_num)
+  have hrC : ContDiffOn ℝ 1 (fun φ : ℝ => (R.r φ : ℂ)) (R.arcIcc k) :=
+    Complex.ofRealCLM.contDiff.comp_contDiffOn hr
+  have hφ : ContDiffOn ℝ 1 (fun φ : ℝ => (φ : ℂ) * Complex.I) (R.arcIcc k) :=
+    (Complex.ofRealCLM.contDiff.comp_contDiffOn contDiffOn_id).mul contDiffOn_const
+  have hexp : ContDiffOn ℝ 1 (fun φ : ℝ => Complex.exp ((φ : ℂ) * Complex.I))
+      (R.arcIcc k) := hφ.cexp
+  have hfun : R.loop = fun φ : ℝ =>
+      R.q + (R.r φ : ℂ) * Complex.exp ((φ : ℂ) * Complex.I) := by
+    funext φ
+    simp [AlgebraicCurve.RadialRegion.loop]
+  rw [hfun]
+  exact contDiffOn_const.add (hrC.mul hexp)
+
+/-- The angular intervals of a `RadialRegion` cover the whole period. -/
+private lemma radial_exists_mem_arcIcc (R : AlgebraicCurve.RadialRegion) {φ : ℝ}
+    (hφ : φ ∈ Icc (0 : ℝ) (2 * π)) :
+    ∃ k : Fin R.N, φ ∈ R.arcIcc k := by
+  have hNpos : 0 < R.N := by
+    by_contra h
+    have h0 : R.N = 0 := Nat.eq_zero_of_not_pos h
+    have hlast_eq : (Fin.last R.N : Fin (R.N + 1)) = 0 := by
+      ext
+      simp [Fin.last, h0]
+    have hzero : (0 : ℝ) = 2 * π := by
+      calc
+        (0 : ℝ) = R.φs 0 := R.hφ0.symm
+        _ = R.φs (Fin.last R.N) := by rw [hlast_eq]
+        _ = 2 * π := R.hφN
+    linarith [Real.pi_pos]
+  classical
+  let S : Finset (Fin R.N) :=
+    Finset.univ.filter (fun k => R.φs k.castSucc ≤ φ)
+  have hne : S.Nonempty := by
+    refine ⟨⟨0, hNpos⟩, ?_⟩
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_univ _, ?_⟩
+    simpa [R.hφ0] using hφ.1
+  let k := S.max' hne
+  have hkS : k ∈ S := Finset.max'_mem S hne
+  have hkle : R.φs k.castSucc ≤ φ := (Finset.mem_filter.mp hkS).2
+  refine ⟨k, hkle, ?_⟩
+  by_contra hle
+  have hlt : R.φs k.succ < φ := lt_of_not_ge hle
+  by_cases hkn : k.val + 1 < R.N
+  · let k' : Fin R.N := ⟨k.val + 1, hkn⟩
+    have hk'cast : k'.castSucc = k.succ := by
+      ext
+      simp [Fin.castSucc, Fin.succ, k']
+    have hk'le : R.φs k'.castSucc ≤ φ := by
+      rw [hk'cast]
+      exact hlt.le
+    have hk'mem : k' ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hk'le⟩
+    have hmax : k' ≤ k := Finset.le_max' S k' hk'mem
+    have hval : k'.val ≤ k.val := hmax
+    simp [k'] at hval
+  · have hval : k.val + 1 = R.N := by omega
+    have hsucc_last : k.succ = Fin.last R.N := by
+      ext
+      simp [Fin.succ, Fin.last, hval]
+    have htop : R.φs k.succ = 2 * π := by
+      rw [hsucc_last]
+      exact R.hφN
+    rw [htop] at hlt
+    exact (not_lt_of_ge hφ.2) hlt
+
+/-- The topological boundary of a radial region is a finite union of angular arcs. -/
+private lemma radial_K_sdiff_Kint_subset_arcs (R : AlgebraicCurve.RadialRegion) :
+    R.K \ R.Kint ⊆ ⋃ k : Fin R.N, R.arcSet k := by
+  intro z hz
+  rcases hz with ⟨hzK, hzKint⟩
+  rw [CellPeriods.K_eq_image R] at hzK
+  obtain ⟨⟨φ, t⟩, hmem, rfl⟩ := hzK
+  have hφI : φ ∈ Icc (0 : ℝ) (2 * π) := hmem.1
+  have htI : t ∈ Icc (0 : ℝ) 1 := hmem.2
+  have ht : t = 1 := by
+    by_contra htne
+    have hlt : t < 1 := lt_of_le_of_ne htI.2 htne
+    apply hzKint
+    have hpos : 0 < R.r φ := R.hpos φ
+    change ‖(R.q + ((t * R.r φ : ℝ) : ℂ) * exp ((φ : ℂ) * I)) - R.q‖ <
+      R.r (arg ((R.q + ((t * R.r φ : ℝ) : ℂ) * exp ((φ : ℂ) * I)) - R.q))
+    rw [add_sub_cancel_left]
+    rcases htI.1.lt_or_eq with htpos | ht0
+    · have hpos' : 0 < t * R.r φ := mul_pos htpos hpos
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos',
+        Complex.norm_exp_ofReal_mul_I, mul_one,
+        CellPeriods.periodic_apply_arg R.hper hpos' φ]
+      nlinarith
+    · rw [← ht0]
+      simp [Complex.arg_zero, R.hpos 0]
+  have hzloop : R.q + ((t * R.r φ : ℝ) : ℂ) * exp ((φ : ℂ) * I) = R.loop φ := by
+    rw [ht]
+    simp [AlgebraicCurve.RadialRegion.loop]
+  obtain ⟨k, hk⟩ := radial_exists_mem_arcIcc R hφI
+  rw [Set.mem_iUnion]
+  refine ⟨k, ?_⟩
+  refine ⟨φ, hk, ?_⟩
+  exact hzloop.symm
+
+/-- Each angular arc image has two-dimensional Hausdorff measure zero. -/
+private lemma hausdorffMeasure_two_arcSet_zero (R : AlgebraicCurve.RadialRegion)
+    (k : Fin R.N) :
+    MeasureTheory.Measure.hausdorffMeasure 2 (R.arcSet k) = 0 := by
+  have hdim : dimH (R.arcIcc k) < ((2 : NNReal) : ENNReal) := by
+    calc
+      dimH (R.arcIcc k) ≤ dimH (Set.univ : Set ℝ) := dimH_mono (subset_univ _)
+      _ = 1 := Real.dimH_univ
+      _ < 2 := by norm_num
+  have hzero : MeasureTheory.Measure.hausdorffMeasure 2 (R.arcIcc k) = 0 := by
+    have h := hausdorffMeasure_of_dimH_lt (d := (2 : NNReal)) hdim
+    rw [show ((2 : NNReal) : ℝ) = 2 by norm_num] at h
+    exact h
+  have hdiff : DifferentiableOn ℝ R.loop (R.arcIcc k) :=
+    (contDiffOn_loop_arc R k).differentiableOn (by norm_num)
+  rw [AlgebraicCurve.RadialRegion.arcSet]
+  exact hdiff.hausdorffMeasure_image_eq_zero (d := 2) (by norm_num : (0 : ℝ) ≤ 2) hzero
+
+/-- **Boundary measure zero.**  The boundary `R.K \ R.Kint` of a radial region is
+two-dimensional Lebesgue-null in chart coordinates. -/
+theorem radialRegion_boundary_measure_zero (R : AlgebraicCurve.RadialRegion) :
+    volume (R.K \ R.Kint) = 0 := by
+  have hsub := radial_K_sdiff_Kint_subset_arcs R
+  have hmeas : volume (⋃ k : Fin R.N, R.arcSet k) = 0 := by
+    refine measure_iUnion_null ?_
+    intro k
+    exact volume_complex_eq_zero_of_hausdorffMeasure_two_eq_zero
+      (hausdorffMeasure_two_arcSet_zero R k)
+  exact measure_mono_null hsub hmeas
+
+/-- **Boundary measure zero for a cell.**  The radial boundary of every cell has
+two-dimensional Lebesgue measure zero in the cell's own analytic chart. -/
+theorem cell_boundary_measure_zero (C : AlgebraicCurve.Cell F) :
+    volume (C.R.K \ C.R.Kint) = 0 :=
+  radialRegion_boundary_measure_zero C.R
+
+/-! ## Analytic chart transitions from arbitrary analytic charts -/
+
+private lemma analyticAt_chart_at (p Q : Place ℂ F) (hQ : Q ∈ (chart p).source) :
+    AnalyticAt ℂ ((chart p) ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q) := by
+  have h := Place.analyticAt_coordChange Q p Q
+    (mem_extChartAt_source (I := 𝓘(ℂ, ℂ)) Q)
+    (by simpa [chart_source_eq_extChartAt] using hQ)
+  simpa [chart] using h
+
+private lemma deriv_chart_at_ne_zero (p Q : Place ℂ F) (hQ : Q ∈ (chart p).source) :
+    deriv ((chart p) ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0 := by
+  have h := AlgebraicCurve.FibreSumProof.deriv_coordChange_ne_zero p Q
+    (by simpa [chart_source_eq_extChartAt] using hQ)
+  simpa [chart] using h
+
+/-- The inverse chart map of an analytic chart is analytic at the image point. -/
+private lemma analyticAt_inv_of_analytic (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
+    {Q : Place ℂ F} (hQ : Q ∈ ζ.source)
+    (hζa : AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q))
+    (hζd : deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0) :
+    AnalyticAt ℂ ((extChartAt 𝓘(ℂ, ℂ) Q) ∘ ζ.symm) (ζ Q) := by
+  have hQchart : Q ∈ (chart Q).source := by
+    simp [chart_source_eq_extChartAt]
+  have hchartA := analyticAt_chart_at Q Q hQchart
+  have h := CellPeriods.analyticAt_transition ζ (chart Q) hQ hζa hζd hchartA
+  simpa [chart] using h
+
+/-- The chart-coefficient transition law for two arbitrary analytic charts. -/
+private lemma coeffIn_transition_analytic
+    (ζ₁ ζ₂ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
+    (hQ₁ : Q ∈ ζ₁.source) (hQ₂ : Q ∈ ζ₂.source)
+    (hζ₁a : AnalyticAt ℂ (ζ₁ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q))
+    (hζ₁d : deriv (ζ₁ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
+    (hζ₂a : AnalyticAt ℂ (ζ₂ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q))
+    (hζ₂d : deriv (ζ₂ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
+    (θ : Ω[F⁄ℂ]) :
+    coeffIn ζ₁ θ (ζ₁ Q) =
+      coeffIn ζ₂ θ (ζ₂ Q) * deriv (ζ₂ ∘ ζ₁.symm) (ζ₁ Q) := by
+  let z := ζ₁ Q
+  let w := ζ₂ Q
+  let τ := ζ₂ ∘ ζ₁.symm
+  let eQ := extChartAt 𝓘(ℂ, ℂ) Q
+  have hzT : z ∈ ζ₁.target := ζ₁.map_source hQ₁
+  have hwT : w ∈ ζ₂.target := ζ₂.map_source hQ₂
+  have hτz : τ z = w := by
+    dsimp [τ, z, w]
+    rw [ζ₁.left_inv hQ₁]
+  have hp := CellPeriods.coeff_apply_self ζ₁ hQ₁ θ
+  have hq := CellPeriods.coeff_apply_self ζ₂ hQ₂ θ
+  rw [hp, hq]
+  have hAnQ : AnalyticAt ℂ (eQ ∘ ζ₂.symm) w := by
+    simpa [eQ, w] using analyticAt_inv_of_analytic ζ₂ hQ₂ hζ₂a hζ₂d
+  have hτa : AnalyticAt ℂ τ z :=
+    CellPeriods.analyticAt_transition ζ₁ ζ₂ hQ₁ hζ₁a hζ₁d hζ₂a
+  have hqsrc : ∀ᶠ z' in 𝓝 z, ζ₁.symm z' ∈ ζ₂.source := by
+    have hmem : ζ₁.symm z = Q := by
+      dsimp [z]
+      exact ζ₁.left_inv hQ₁
+    have hsrc := ζ₂.open_source.mem_nhds hQ₂
+    have hcont : ContinuousAt ζ₁.symm z :=
+      (ζ₁.continuousOn_symm).continuousAt (ζ₁.open_target.mem_nhds hzT)
+    rw [← hmem] at hsrc
+    exact hcont.preimage_mem_nhds hsrc
+  have hev : (eQ ∘ ζ₁.symm) =ᶠ[𝓝 z] (eQ ∘ ζ₂.symm) ∘ τ := by
+    filter_upwards [hqsrc] with z' hq''
+    show eQ (ζ₁.symm z') = eQ (ζ₂.symm (ζ₂ (ζ₁.symm z')))
+    rw [ζ₂.left_inv hq'']
+  have hAnQτ : AnalyticAt ℂ (eQ ∘ ζ₂.symm) (τ z) := by rwa [hτz]
+  have hcomp : HasDerivAt ((eQ ∘ ζ₂.symm) ∘ τ)
+      (deriv (eQ ∘ ζ₂.symm) w * deriv τ z) z := by
+    have hc := (hAnQτ.differentiableAt.hasDerivAt).comp z hτa.differentiableAt.hasDerivAt
+    rwa [hτz] at hc
+  have hder : HasDerivAt (eQ ∘ ζ₁.symm)
+      (deriv (eQ ∘ ζ₂.symm) w * deriv τ z) z :=
+    hcomp.congr_of_eventuallyEq hev
+  rw [hder.deriv]
+  ring
+
+/-- The product of two chart coefficients transforms with the real Jacobian weight,
+for two arbitrary analytic charts. -/
+private lemma density_transition_analytic
+    (ζ₁ ζ₂ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
+    (hQ₁ : Q ∈ ζ₁.source) (hQ₂ : Q ∈ ζ₂.source)
+    (hζ₁a : AnalyticAt ℂ (ζ₁ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q))
+    (hζ₁d : deriv (ζ₁ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
+    (hζ₂a : AnalyticAt ℂ (ζ₂ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q))
+    (hζ₂d : deriv (ζ₂ ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
+      (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0)
+    (θ₁ θ₂ : Ω[F⁄ℂ]) :
+    coeffIn ζ₁ θ₁ (ζ₁ Q) * conj (coeffIn ζ₁ θ₂ (ζ₁ Q)) =
+      (((|(fderiv ℝ (ζ₂ ∘ ζ₁.symm) (ζ₁ Q)).det| : ℝ) : ℂ) *
+        (coeffIn ζ₂ θ₁ (ζ₂ Q) * conj (coeffIn ζ₂ θ₂ (ζ₂ Q)))) := by
+  rw [coeffIn_transition_analytic ζ₁ ζ₂ hQ₁ hQ₂ hζ₁a hζ₁d hζ₂a hζ₂d θ₁,
+    coeffIn_transition_analytic ζ₁ ζ₂ hQ₁ hQ₂ hζ₁a hζ₁d hζ₂a hζ₂d θ₂]
+  have hτa : AnalyticAt ℂ (ζ₂ ∘ ζ₁.symm) (ζ₁ Q) :=
+    CellPeriods.analyticAt_transition ζ₁ ζ₂ hQ₁ hζ₁a hζ₁d hζ₂a
+  have hdiff : DifferentiableAt ℂ (ζ₂ ∘ ζ₁.symm) (ζ₁ Q) := hτa.differentiableAt
+  have hdet := abs_det_fderiv_complex' (ζ₂ ∘ ζ₁.symm) hdiff
+  have hnorm : (deriv (ζ₂ ∘ ζ₁.symm) (ζ₁ Q) *
+      conj (deriv (ζ₂ ∘ ζ₁.symm) (ζ₁ Q))) =
+      ((|(fderiv ℝ (ζ₂ ∘ ζ₁.symm) (ζ₁ Q)).det| : ℝ) : ℂ) := by
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, ← hdet]
+  calc
+    (coeffIn ζ₂ θ₁ (ζ₂ Q) * deriv (ζ₂ ∘ ζ₁.symm) (ζ₁ Q)) *
+        conj (coeffIn ζ₂ θ₂ (ζ₂ Q) * deriv (ζ₂ ∘ ζ₁.symm) (ζ₁ Q)) =
+      (coeffIn ζ₂ θ₁ (ζ₂ Q) * conj (coeffIn ζ₂ θ₂ (ζ₂ Q))) *
+        (deriv (ζ₂ ∘ ζ₁.symm) (ζ₁ Q) *
+          conj (deriv (ζ₂ ∘ ζ₁.symm) (ζ₁ Q))) := by
+        rw [map_mul]; ring
+    _ = _ := by rw [hnorm]; ring
+
+/-- Change of variables for the image of an open set under the transition between
+two arbitrary charts. -/
+private lemma integral_image_chartTransition
+    (e₁ e₂ : OpenPartialHomeomorph (Place ℂ F) ℂ)
+    {D : Set ℂ} (hDopen : IsOpen D)
+    (hDsub : D ⊆ e₁.target)
+    (hDsrc : ∀ z ∈ D, e₁.symm z ∈ e₂.source)
+    (hDana : ∀ z ∈ D, AnalyticAt ℂ (e₂ ∘ e₁.symm) z)
+    (φ : ℂ → ℂ) :
+    ∫ w in ((e₂ ∘ e₁.symm) '' D), φ w =
+      ∫ z in D, |(fderiv ℝ (e₂ ∘ e₁.symm) z).det| • φ ((e₂ ∘ e₁.symm) z) := by
+  classical
+  let τ := e₂ ∘ e₁.symm
+  refine MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul
+    (μ := volume) (f := τ) (f' := fun z => fderiv ℝ τ z) (s := D)
+    hDopen.measurableSet ?_ ?_ φ
+  · intro z hz
+    have hdiff : DifferentiableAt ℝ τ z :=
+      (hDana z hz).differentiableAt.restrictScalars ℝ
+    exact hdiff.hasFDerivAt.hasFDerivWithinAt
+  · intro z₁ hz₁ z₂ hz₂ h
+    have h₁ : e₂ (e₁.symm z₁) = e₂ (e₁.symm z₂) := h
+    have h₂ : e₁.symm z₁ = e₁.symm z₂ :=
+      e₂.injOn (hDsrc z₁ hz₁) (hDsrc z₂ hz₂) h₁
+    calc z₁ = e₁ (e₁.symm z₁) := (e₁.right_inv (hDsub hz₁)).symm
+      _ = e₁ (e₁.symm z₂) := by rw [h₂]
+      _ = z₂ := e₁.right_inv (hDsub hz₂)
+
+private lemma isOpen_radialRegion_Kint (R : AlgebraicCurve.RadialRegion) :
+    IsOpen R.Kint := by
+  rw [isOpen_iff_mem_nhds]
+  intro z hz
+  rcases eq_or_ne z R.q with rfl | hzne
+  · obtain ⟨m, M, hm, hmin, hmax⟩ :=
+      CellPeriods.exists_bounds R.hcont R.hper R.hpos
+    refine Filter.mem_of_superset (Metric.ball_mem_nhds R.q hm) ?_
+    intro w hw
+    have hw' : ‖w - R.q‖ < m := by
+      simpa [Metric.mem_ball, dist_eq_norm] using hw
+    exact lt_of_lt_of_le hw' (hmin (arg (w - R.q)))
+  · have hsubne : z - R.q ≠ 0 := sub_ne_zero.mpr hzne
+    have hshift : ContinuousAt (fun w : ℂ => w - R.q) z :=
+      continuousAt_id.sub continuousAt_const
+    have harg0 : ContinuousAt (fun w : ℂ => R.r (arg w)) (z - R.q) :=
+      CellPeriods.continuousAt_r_arg R.hcont R.hper hsubne
+    have harg : ContinuousAt (fun w : ℂ => R.r (arg (w - R.q))) z :=
+      harg0.comp (f := fun w : ℂ => w - R.q) (x := z) hshift
+    have hfcont : ContinuousAt
+        (fun w : ℂ => ‖w - R.q‖ - R.r (arg (w - R.q))) z :=
+      (hshift.norm).sub harg
+    have hz' : ‖z - R.q‖ - R.r (arg (z - R.q)) < 0 := sub_lt_zero.mpr hz
+    have hnhd : {w : ℂ | ‖w - R.q‖ - R.r (arg (w - R.q)) < 0} ∈ 𝓝 z :=
+      hfcont.preimage_mem_nhds (isOpen_Iio.mem_nhds hz')
+    refine Filter.mem_of_superset hnhd fun w hw => ?_
+    show ‖w - R.q‖ < R.r (arg (w - R.q))
+    exact sub_lt_zero.mp hw
+
+private lemma isOpen_cell_interior' (C : AlgebraicCurve.Cell F) :
+    IsOpen C.interior' :=
+  C.ζ.isOpen_image_symm_of_subset_target (isOpen_radialRegion_Kint C.R)
+    (fun _ hz => C.hKt (CellPeriods.Kint_subset_K C.R hz))
+
+private lemma cell_carrier_sdiff_interior_subset_skeleton (𝒟 : CellDissection F)
+    {C : 𝒟.ιC} {x : Place ℂ F}
+    (hx : x ∈ (𝒟.cell C).carrier) (hxi : x ∉ (𝒟.cell C).interior') :
+    x ∈ 𝒟.skeleton := by
+  rcases hx with ⟨z, hzK, rfl⟩
+  have hznot : z ∉ (𝒟.cell C).R.Kint := by
+    intro hzKint
+    exact hxi ⟨z, hzKint, rfl⟩
+  have hzbd : z ∈ (𝒟.cell C).R.K \ (𝒟.cell C).R.Kint := ⟨hzK, hznot⟩
+  have hzarcs := radial_K_sdiff_Kint_subset_arcs (𝒟.cell C).R hzbd
+  rw [Set.mem_iUnion] at hzarcs
+  obtain ⟨k, hk⟩ := hzarcs
+  rw [CellDissection.skeleton, Set.mem_iUnion]
+  exact ⟨⟨C, k⟩, ⟨z, hk, rfl⟩⟩
+
+private lemma volume_chart_image_skeleton_inter_zero (𝒟 : CellDissection F)
+    (q : Place ℂ F) {U : Set (Place ℂ F)} (hU : U ⊆ (chart q).source) :
+    volume ((chart q) '' (𝒟.skeleton ∩ U)) = 0 := by
+  classical
+  have hsub : (chart q) '' (𝒟.skeleton ∩ U) ⊆
+      ⋃ p : (Σ C : 𝒟.ιC, Fin (𝒟.cell C).R.N),
+        (chart q) '' ((𝒟.cell p.1).arc p.2 ∩ U) := by
+    intro w hw
+    rcases hw with ⟨x, hxskel, rfl⟩
+    have hx := hxskel.1
+    rw [CellDissection.skeleton, Set.mem_iUnion] at hx
+    obtain ⟨p, hp⟩ := hx
+    rw [Set.mem_iUnion]
+    exact ⟨p, x, ⟨hp, hxskel.2⟩, rfl⟩
+  refine measure_mono_null hsub ?_
+  refine measure_iUnion_null ?_
+  rintro ⟨C, k⟩
+  let R := (𝒟.cell C).R
+  let τ : ℂ → ℂ := (chart q) ∘ (𝒟.cell C).ζ.symm
+  let A : Set ℂ := {z | z ∈ R.arcSet k ∧ (𝒟.cell C).ζ.symm z ∈ U}
+  have hAzero : volume A = 0 := by
+    refine measure_mono_null ?_ (volume_complex_eq_zero_of_hausdorffMeasure_two_eq_zero
+      (hausdorffMeasure_two_arcSet_zero R k))
+    intro z hz
+    exact hz.1
+  have hdiffA : DifferentiableOn ℝ τ A := by
+    intro z hzA
+    have hzK : z ∈ (𝒟.cell C).R.K := by
+      rcases hzA.1 with ⟨φ, hφ, rfl⟩
+      exact CellPeriods.loop_mem_K (𝒟.cell C).R φ
+    let Q := (𝒟.cell C).ζ.symm z
+    have hQζ : Q ∈ (𝒟.cell C).ζ.source :=
+      (𝒟.cell C).ζ.map_target ((𝒟.cell C).hKt hzK)
+    have hQq : Q ∈ (chart q).source := hU hzA.2
+    have hτa : AnalyticAt ℂ τ z := by
+      have h := CellPeriods.analyticAt_transition (𝒟.cell C).ζ (chart q) hQζ
+        ((𝒟.cell C).analytic Q hQζ) ((𝒟.cell C).deriv_ne Q hQζ)
+        (analyticAt_chart_at q Q hQq)
+      have hζQ : (𝒟.cell C).ζ Q = z := (𝒟.cell C).ζ.right_inv ((𝒟.cell C).hKt hzK)
+      simpa [τ, Q, hζQ] using h
+    exact (hτa.differentiableAt.restrictScalars ℝ).differentiableWithinAt
+  have himg : (chart q) '' ((𝒟.cell C).arc k ∩ U) = τ '' A := by
+    ext w
+    constructor
+    · rintro ⟨x, ⟨⟨z, hzk, rfl⟩, hxU⟩, rfl⟩
+      exact ⟨z, ⟨hzk, hxU⟩, rfl⟩
+    · rintro ⟨z, ⟨hzk, hzU⟩, rfl⟩
+      exact ⟨(𝒟.cell C).ζ.symm z, ⟨⟨z, hzk, rfl⟩, hzU⟩, rfl⟩
+  have hzero : volume (τ '' A) = 0 :=
+    MeasureTheory.addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero
+      (μ := volume) (f := τ) (s := A) hdiffA hAzero
+  rw [himg]
+  exact hzero
+
+private lemma chartTarget_eq_chart_image_innerDisk
+    (ℰ : ChartDiskCover (Place ℂ F)) (j : Fin ℰ.n) :
+    chartTarget ℰ j = (chart (ℰ.center j)) ''
+      ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F)) := by
+  ext w
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨x, hx, (chart_apply_eq_extChartAt (ℰ.center j) x).symm⟩
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨x, hx, chart_apply_eq_extChartAt (ℰ.center j) x⟩
+
+/-! ## Comparison of `cellPair` and `intrinsicPair` -/
+
+/-- **Cell-pair comparison.**  For any cell dissection, chart-disk cover and subordinate
+smooth partition of unity, the cell-sum Hermitian pairing agrees with the intrinsic
+chart-integral pairing. -/
+theorem cellPair_eq_intrinsicPair
+    (hfg : ∃ x : F, Transcendental ℂ x ∧
+      FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
+    (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
+      MeromorphicAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
+          (extChartAt 𝓘(ℂ, ℂ) v v) ∧
+      meromorphicOrderAt
+          (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
+          (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
+    (𝒟 : CellDissection F)
+    (ℰ : ChartDiskCover (Place ℂ F))
+    (ρ : SmoothCoverPartition ℰ)
+    (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) :
+    cellPair 𝒟 θ₁ θ₂ = intrinsicPair ℰ ρ θ₁ θ₂ := by
+  classical
+  let q : Fin ℰ.n → Place ℂ F := ℰ.center
+  let φ : Fin ℰ.n → ℂ → ℂ := fun j w =>
+    partitionRead ρ.rho (q j) j w *
+      coeffIn (chart (q j)) (θ₁ : Ω[F⁄ℂ]) w *
+        conj (coeffIn (chart (q j)) (θ₂ : Ω[F⁄ℂ]) w)
+  let cden : 𝒟.ιC → ℂ → ℂ := fun C z =>
+    coeffIn (𝒟.cell C).ζ (θ₁ : Ω[F⁄ℂ]) z *
+      conj (coeffIn (𝒟.cell C).ζ (θ₂ : Ω[F⁄ℂ]) z)
+  let g : 𝒟.ιC → Fin ℰ.n → ℂ → ℂ := fun C j z =>
+    cden C z * ((ρ.rho j ((𝒟.cell C).ζ.symm z) : ℝ) : ℂ)
+  let D : 𝒟.ιC → Fin ℰ.n → Set ℂ := fun C j =>
+    {z : ℂ | z ∈ (𝒟.cell C).R.Kint ∧
+      (𝒟.cell C).ζ.symm z ∈ ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F))}
+  let τ : 𝒟.ιC → Fin ℰ.n → ℂ → ℂ := fun C j =>
+    (chart (q j)) ∘ (𝒟.cell C).ζ.symm
+  let E : 𝒟.ιC → Fin ℰ.n → Set ℂ := fun C j => τ C j '' D C j
+  have hcont_rho : ∀ j : Fin ℰ.n,
+      Continuous (fun x : Place ℂ F => ((ρ.rho j x : ℝ) : ℂ)) := by
+    intro j
+    exact Complex.continuous_ofReal.comp (ρ.smooth j).continuous
+  have hcont_cden : ∀ C : 𝒟.ιC,
+      ContinuousOn (cden C) (𝒟.cell C).R.K := by
+    intro C
+    have h1 := continuousOn_coeffIn_of_mem hfg hF (𝒟.cell C) θ₁.2
+    have h2 := Complex.continuous_conj.comp_continuousOn'
+      (continuousOn_coeffIn_of_mem hfg hF (𝒟.cell C) θ₂.2)
+    exact h1.mul h2
+  have hcont_g : ∀ (C : 𝒟.ιC) (j : Fin ℰ.n),
+      ContinuousOn (g C j) (𝒟.cell C).R.K := by
+    intro C j
+    have hsymm : ContinuousOn (𝒟.cell C).ζ.symm (𝒟.cell C).R.K :=
+      (𝒟.cell C).ζ.continuousOn_symm.mono fun _ hz => (𝒟.cell C).hKt hz
+    have hrhoK : ContinuousOn
+        (fun z : ℂ => ((ρ.rho j ((𝒟.cell C).ζ.symm z) : ℝ) : ℂ))
+        (𝒟.cell C).R.K :=
+      (hcont_rho j).comp_continuousOn hsymm
+    exact (hcont_cden C).mul hrhoK
+  have hint_g_K : ∀ (C : 𝒟.ιC) (j : Fin ℰ.n),
+      IntegrableOn (g C j) (𝒟.cell C).R.K volume := by
+    intro C j
+    exact (hcont_g C j).integrableOn_compact
+      (CellPeriods.isCompact_K (𝒟.cell C).R)
+  have hint_g_Kint : ∀ (C : 𝒟.ιC) (j : Fin ℰ.n),
+      IntegrableOn (g C j) (𝒟.cell C).R.Kint volume := by
+    intro C j
+    exact (hint_g_K C j).mono_set (CellPeriods.Kint_subset_K (𝒟.cell C).R)
+  have hcell : cellPair 𝒟 θ₁ θ₂ =
+      ∑ C : 𝒟.ιC, ∑ j : Fin ℰ.n, ∫ z in D C j, g C j z := by
+    unfold cellPair
+    refine Finset.sum_congr rfl fun C _ => ?_
+    change ∫ z in (𝒟.cell C).R.K, cden C z =
+      ∑ j : Fin ℰ.n, ∫ z in D C j, g C j z
+    have hKint : ∫ z in (𝒟.cell C).R.K, cden C z =
+        ∫ z in (𝒟.cell C).R.Kint, cden C z := by
+      have hnull := cell_boundary_measure_zero (F := F) (𝒟.cell C)
+      have hsub := CellPeriods.Kint_subset_K (𝒟.cell C).R
+      have hae : (𝒟.cell C).R.Kint =ᵐ[volume] (𝒟.cell C).R.K := by
+        rw [ae_eq_set]
+        refine ⟨?_, hnull⟩
+        have hempty : (𝒟.cell C).R.Kint \ (𝒟.cell C).R.K = ∅ := by
+          ext z
+          simp only [Set.mem_sdiff, Set.mem_empty_iff_false, iff_false, not_and]
+          intro hzKint hzKnot
+          exact hzKnot (hsub hzKint)
+        rw [hempty]
+        simp
+      exact (setIntegral_congr_set hae).symm
+    have hpoint : Set.EqOn (cden C)
+        (fun z : ℂ => ∑ j : Fin ℰ.n, g C j z) (𝒟.cell C).R.Kint := by
+      intro z hz
+      have hsum := ρ.sum_eq_one ((𝒟.cell C).ζ.symm z)
+      calc
+        cden C z = cden C z *
+            ((∑ j : Fin ℰ.n, ρ.rho j ((𝒟.cell C).ζ.symm z) : ℝ) : ℂ) := by
+          rw [hsum]
+          simp
+        _ = ∑ j : Fin ℰ.n, g C j z := by
+          rw [Complex.ofReal_sum, Finset.mul_sum]
+    have hsum_int :
+        ∫ z in (𝒟.cell C).R.Kint, (fun z : ℂ => ∑ j : Fin ℰ.n, g C j z) z =
+          ∑ j : Fin ℰ.n, ∫ z in (𝒟.cell C).R.Kint, g C j z :=
+      integral_finsetSum Finset.univ (fun j _ => hint_g_Kint C j)
+    have hDint : ∀ j : Fin ℰ.n,
+        ∫ z in (𝒟.cell C).R.Kint, g C j z = ∫ z in D C j, g C j z := by
+      intro j
+      have hDsub : D C j ⊆ (𝒟.cell C).R.Kint := fun z hz => hz.1
+      have hzero : ∀ z ∈ (𝒟.cell C).R.Kint \ D C j, g C j z = 0 := by
+        intro z hz
+        have hzKint := hz.1
+        have hznot : (𝒟.cell C).ζ.symm z ∉
+            ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F)) := by
+          intro hmem
+          exact hz.2 ⟨hzKint, hmem⟩
+        have hrho0 : ρ.rho j ((𝒟.cell C).ζ.symm z) = 0 := by
+          by_contra hne
+          have hmem : (𝒟.cell C).ζ.symm z ∈ Function.support (ρ.rho j) :=
+            Function.mem_support.mpr hne
+          exact hznot (ρ.support j (subset_tsupport (ρ.rho j) hmem))
+        simp [g, hrho0]
+      exact setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
+        (isOpen_radialRegion_Kint (𝒟.cell C).R).measurableSet hDsub hzero
+    calc
+      ∫ z in (𝒟.cell C).R.K, cden C z =
+          ∫ z in (𝒟.cell C).R.Kint, cden C z := hKint
+      _ = ∫ z in (𝒟.cell C).R.Kint, ∑ j : Fin ℰ.n, g C j z :=
+        setIntegral_congr_fun (isOpen_radialRegion_Kint (𝒟.cell C).R).measurableSet hpoint
+      _ = ∑ j : Fin ℰ.n, ∫ z in (𝒟.cell C).R.Kint, g C j z := hsum_int
+      _ = ∑ j : Fin ℰ.n, ∫ z in D C j, g C j z :=
+        Finset.sum_congr rfl fun j _ => hDint j
+  have hD_to_E : ∀ (C : 𝒟.ιC) (j : Fin ℰ.n),
+      ∫ z in D C j, g C j z = ∫ w in E C j, φ j w := by
+    intro C j
+    have hDopen : IsOpen (D C j) := by
+      have hpre : IsOpen ((𝒟.cell C).ζ.target ∩
+          (𝒟.cell C).ζ.symm ⁻¹'
+            ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F))) :=
+        (𝒟.cell C).ζ.continuousOn_symm.isOpen_inter_preimage
+          (𝒟.cell C).ζ.open_target (ℰ.innerDisk j).isOpen
+      have hDeq : D C j = (𝒟.cell C).R.Kint ∩
+          ((𝒟.cell C).ζ.target ∩
+            (𝒟.cell C).ζ.symm ⁻¹'
+              ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F))) := by
+        ext z
+        constructor
+        · intro hz
+          exact ⟨hz.1, (𝒟.cell C).hKt (CellPeriods.Kint_subset_K (𝒟.cell C).R hz.1), hz.2⟩
+        · rintro ⟨h1, _, h2⟩
+          exact ⟨h1, h2⟩
+      rw [hDeq]
+      exact (isOpen_radialRegion_Kint (𝒟.cell C).R).inter hpre
+    have hDsub : D C j ⊆ (𝒟.cell C).ζ.target := by
+      intro z hz
+      exact (𝒟.cell C).hKt (CellPeriods.Kint_subset_K (𝒟.cell C).R hz.1)
+    have hDsrc : ∀ z ∈ D C j,
+        (𝒟.cell C).ζ.symm z ∈ (chart (q j)).source := by
+      intro z hz
+      have hsrcEx := ℰ.inner_subset_chart_source j hz.2
+      rw [chart_source_eq_extChartAt]
+      exact hsrcEx
+    have hDana : ∀ z ∈ D C j, AnalyticAt ℂ (τ C j) z := by
+      intro z hz
+      have hzK := CellPeriods.Kint_subset_K (𝒟.cell C).R hz.1
+      have hzT := (𝒟.cell C).hKt hzK
+      let Q := (𝒟.cell C).ζ.symm z
+      have hQζ : Q ∈ (𝒟.cell C).ζ.source := (𝒟.cell C).ζ.map_target hzT
+      have hQq : Q ∈ (chart (q j)).source := hDsrc z hz
+      have h := CellPeriods.analyticAt_transition (𝒟.cell C).ζ (chart (q j)) hQζ
+        ((𝒟.cell C).analytic Q hQζ) ((𝒟.cell C).deriv_ne Q hQζ)
+        (analyticAt_chart_at (q j) Q hQq)
+      have hQz : (𝒟.cell C).ζ Q = z := (𝒟.cell C).ζ.right_inv hzT
+      simpa [τ, Q, hQz] using h
+    have hchange := integral_image_chartTransition ((𝒟.cell C).ζ) (chart (q j))
+      hDopen hDsub hDsrc hDana (φ j)
+    have hpoint : Set.EqOn (g C j)
+        (fun z : ℂ => |(fderiv ℝ (τ C j) z).det| • φ j (τ C j z)) (D C j) := by
+      intro z hz
+      have hzKint := hz.1
+      have hzK := CellPeriods.Kint_subset_K (𝒟.cell C).R hzKint
+      have hzT : z ∈ (𝒟.cell C).ζ.target := (𝒟.cell C).hKt hzK
+      let Q := (𝒟.cell C).ζ.symm z
+      have hQζ : Q ∈ (𝒟.cell C).ζ.source := (𝒟.cell C).ζ.map_target hzT
+      have hQq : Q ∈ (chart (q j)).source := hDsrc z hz
+      have hζQ : (𝒟.cell C).ζ Q = z := (𝒟.cell C).ζ.right_inv hzT
+      have hden := density_transition_analytic ((𝒟.cell C).ζ) (chart (q j))
+        hQζ hQq ((𝒟.cell C).analytic Q hQζ) ((𝒟.cell C).deriv_ne Q hQζ)
+        (analyticAt_chart_at (q j) Q hQq) (deriv_chart_at_ne_zero (q j) Q hQq)
+        (θ₁ : Ω[F⁄ℂ]) (θ₂ : Ω[F⁄ℂ])
+      have hden' : cden C z =
+          (((|(fderiv ℝ (τ C j) z).det| : ℝ) : ℂ) *
+            (coeffIn (chart (q j)) (θ₁ : Ω[F⁄ℂ]) (τ C j z) *
+              conj (coeffIn (chart (q j)) (θ₂ : Ω[F⁄ℂ]) (τ C j z)))) := by
+        simpa [cden, τ, Q, hζQ, (𝒟.cell C).ζ.left_inv hQζ] using hden
+      have hpart : partitionRead ρ.rho (q j) j (τ C j z) =
+          ((ρ.rho j ((𝒟.cell C).ζ.symm z) : ℝ) : ℂ) := by
+        have hleft : (extChartAt 𝓘(ℂ, ℂ) (q j)).symm (τ C j z) =
+            (𝒟.cell C).ζ.symm z := by
+          simp only [τ, Function.comp_apply]
+          rw [← chart_symm_apply_eq_extChartAt_symm (q j)
+            ((chart (q j)) ((𝒟.cell C).ζ.symm z))]
+          exact (chart (q j)).left_inv hQq
+        unfold partitionRead partitionChart
+        rw [hleft]
+      calc
+        g C j z = cden C z * ((ρ.rho j ((𝒟.cell C).ζ.symm z) : ℝ) : ℂ) := rfl
+        _ = (((|(fderiv ℝ (τ C j) z).det| : ℝ) : ℂ) *
+              (coeffIn (chart (q j)) (θ₁ : Ω[F⁄ℂ]) (τ C j z) *
+                conj (coeffIn (chart (q j)) (θ₂ : Ω[F⁄ℂ]) (τ C j z)))) *
+              partitionRead ρ.rho (q j) j (τ C j z) := by
+              rw [hden', hpart]
+        _ = |(fderiv ℝ (τ C j) z).det| • φ j (τ C j z) := by
+              simp [φ, Complex.real_smul]
+              ring
+    calc
+      ∫ z in D C j, g C j z =
+          ∫ z in D C j, |(fderiv ℝ (τ C j) z).det| • φ j (τ C j z) :=
+        setIntegral_congr_fun hDopen.measurableSet hpoint
+      _ = ∫ w in E C j, φ j w := hchange.symm
+  have hsum_j : ∀ j : Fin ℰ.n,
+      ∑ C : 𝒟.ιC, ∫ z in D C j, g C j z = ∫ w in chartTarget ℰ j, φ j w := by
+    intro j
+    have hEeq : ∀ C : 𝒟.ιC, E C j =
+        (chart (q j)) '' ((𝒟.cell C).interior' ∩
+          ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F))) := by
+      intro C
+      ext w
+      constructor
+      · rintro ⟨z, hz, rfl⟩
+        refine ⟨(𝒟.cell C).ζ.symm z, ⟨⟨z, hz.1, rfl⟩, hz.2⟩, rfl⟩
+      · rintro ⟨x, ⟨hxint, hxdisk⟩, rfl⟩
+        rcases hxint with ⟨z, hzKint, rfl⟩
+        exact ⟨z, ⟨hzKint, hxdisk⟩, rfl⟩
+    have hEopen : ∀ C : 𝒟.ιC, IsOpen (E C j) := by
+      intro C
+      rw [hEeq C]
+      have hUopen : IsOpen ((𝒟.cell C).interior' ∩
+          ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F))) :=
+        (isOpen_cell_interior' (𝒟.cell C)).inter (ℰ.innerDisk j).isOpen
+      have hUSub : ((𝒟.cell C).interior' ∩
+          ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F))) ⊆
+          (chart (q j)).source := by
+        intro x hx
+        have hsrcEx := ℰ.inner_subset_chart_source j hx.2
+        rw [chart_source_eq_extChartAt]
+        exact hsrcEx
+      exact (chart (q j)).isOpen_image_of_subset_source hUopen hUSub
+    have hEsub : ∀ C : 𝒟.ιC, E C j ⊆ chartTarget ℰ j := by
+      intro C w hw
+      rw [hEeq C] at hw
+      rcases hw with ⟨x, hx, rfl⟩
+      rw [chartTarget_eq_chart_image_innerDisk]
+      exact ⟨x, hx.2, rfl⟩
+    have hdisj : Pairwise (Function.onFun Disjoint fun C : 𝒟.ιC => E C j) := by
+      intro C C' hne
+      change Disjoint (E C j) (E C' j)
+      rw [Set.disjoint_left]
+      intro w hwC hwC'
+      rw [hEeq C] at hwC
+      rw [hEeq C'] at hwC'
+      rcases hwC with ⟨x, ⟨hxintC, hxdiskC⟩, rfl⟩
+      rcases hwC' with ⟨x', ⟨hxintC', hxdiskC'⟩, hxx'⟩
+      have hxsrc : x ∈ (chart (q j)).source := by
+        have hsrcEx := ℰ.inner_subset_chart_source j hxdiskC
+        rwa [chart_source_eq_extChartAt]
+      have hx'src : x' ∈ (chart (q j)).source := by
+        have hsrcEx := ℰ.inner_subset_chart_source j hxdiskC'
+        rwa [chart_source_eq_extChartAt]
+      have hxeq : x' = x := (chart (q j)).injOn hx'src hxsrc hxx'
+      have hxintC'x : x ∈ (𝒟.cell C').interior' := by
+        rw [← hxeq]
+        exact hxintC'
+      have hCC : C' = C := CellPeriods.eq_of_mem_interior'' hxintC
+        (CellPeriods.interior'_subset_carrier _ hxintC'x)
+      exact hne hCC.symm
+    have hTsub : chartTarget ℰ j \ (⋃ C : 𝒟.ιC, E C j) ⊆
+        (chart (q j)) '' (𝒟.skeleton ∩
+          ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F))) := by
+      intro w hw
+      rcases hw with ⟨hwT, hwnot⟩
+      rw [chartTarget_eq_chart_image_innerDisk] at hwT
+      rcases hwT with ⟨x, hxdisk, rfl⟩
+      refine ⟨x, ⟨?_, hxdisk⟩, rfl⟩
+      by_contra hxskel
+      have hxcover : x ∈ ⋃ C : 𝒟.ιC, (𝒟.cell C).carrier := by
+        rw [𝒟.cover]
+        trivial
+      rw [Set.mem_iUnion] at hxcover
+      obtain ⟨C, hxC⟩ := hxcover
+      by_cases hxint : x ∈ (𝒟.cell C).interior'
+      · apply hwnot
+        rw [Set.mem_iUnion]
+        refine ⟨C, ?_⟩
+        rw [hEeq C]
+        exact ⟨x, ⟨hxint, hxdisk⟩, rfl⟩
+      · exact hxskel (cell_carrier_sdiff_interior_subset_skeleton 𝒟 hxC hxint)
+    have hUsub : ((ℰ.innerDisk j : Opens (Place ℂ F)) : Set (Place ℂ F)) ⊆
+        (chart (q j)).source := by
+      intro x hx
+      have hsrcEx := ℰ.inner_subset_chart_source j hx
+      rw [chart_source_eq_extChartAt]
+      exact hsrcEx
+    have hnull : volume (chartTarget ℰ j \ ⋃ C : 𝒟.ιC, E C j) = 0 :=
+      measure_mono_null hTsub (volume_chart_image_skeleton_inter_zero 𝒟 (q j) hUsub)
+    have hint_chart : IntegrableOn (φ j) (chartTarget ℰ j) volume := by
+      have hbase := integrableOn_chartTarget_partition_mul_density (F := F) hfg hF ℰ j
+        (ρ.rho j) (fun _ : Place ℂ F => (1 : ℝ)) (ρ.smooth j) contMDiff_const θ₁.2 θ₂.2
+      simpa [φ, q, partitionRead, partitionChart, mul_assoc] using hbase
+    have hint_E : ∀ C : 𝒟.ιC, IntegrableOn (φ j) (E C j) volume :=
+      fun C => hint_chart.mono_set (hEsub C)
+    have hUnionSub : (⋃ C : 𝒟.ιC, E C j) ⊆ chartTarget ℰ j :=
+      Set.iUnion_subset hEsub
+    have hzero_ae : ∀ᵐ w ∂volume,
+        w ∈ chartTarget ℰ j \ (⋃ C : 𝒟.ιC, E C j) → φ j w = 0 := by
+      have hae := measure_eq_zero_iff_ae_notMem.mp hnull
+      filter_upwards [hae] with w hw hmem
+      exact (hw hmem).elim
+    have h1 : ∫ w in chartTarget ℰ j, φ j w =
+        ∫ w in ⋃ C : 𝒟.ιC, E C j, φ j w :=
+      setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
+        ((CechDolbeaultLocal.isOpen_chartTarget ℰ j).measurableSet.nullMeasurableSet)
+        hUnionSub hzero_ae
+    have h2 : ∫ w in ⋃ C : 𝒟.ιC, E C j, φ j w =
+        ∑ C : 𝒟.ιC, ∫ w in E C j, φ j w :=
+      integral_iUnion_fintype (fun C => (hEopen C).measurableSet) hdisj hint_E
+    calc
+      ∑ C : 𝒟.ιC, ∫ z in D C j, g C j z =
+          ∑ C : 𝒟.ιC, ∫ w in E C j, φ j w :=
+        Finset.sum_congr rfl fun C _ => hD_to_E C j
+      _ = ∫ w in ⋃ C : 𝒟.ιC, E C j, φ j w := h2.symm
+      _ = ∫ w in chartTarget ℰ j, φ j w := h1.symm
+  have hintrinsic : intrinsicPair ℰ ρ θ₁ θ₂ =
+      ∑ j : Fin ℰ.n, ∫ w in chartTarget ℰ j, φ j w := by
+    unfold intrinsicPair
+    rfl
+  calc
+    cellPair 𝒟 θ₁ θ₂ =
+        ∑ C : 𝒟.ιC, ∑ j : Fin ℰ.n, ∫ z in D C j, g C j z := hcell
+    _ = ∑ j : Fin ℰ.n, ∑ C : 𝒟.ιC, ∫ z in D C j, g C j z := Finset.sum_comm
+    _ = ∑ j : Fin ℰ.n, ∫ w in chartTarget ℰ j, φ j w :=
+      Finset.sum_congr rfl fun j _ => hsum_j j
+    _ = intrinsicPair ℰ ρ θ₁ θ₂ := hintrinsic.symm
 
 end RiemannSurface
