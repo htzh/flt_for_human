@@ -48,6 +48,7 @@
   `ModularForms/Analytic/PeterssonCoset.lean` (definition layer set P1), not re-derived.
 -/
 import FLTForHuman.ModularForms.Analytic.NormSqPow
+import FLTForHuman.ModularForms.HeckeQCoeff
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import Mathlib.Algebra.Field.ZMod
@@ -436,86 +437,101 @@ theorem heckeMatrix_smul_heckeDiag_smul (hp : p ≠ 0) (σ : ℍ) :
   field_simp
   ring
 
+-- q-expansion replacement for the `y^k` decay branch: if `F` is fixed up to a
+-- scalar by `τ ↦ p² τ`, then every `q`-coefficient of `F` vanishes by strong
+-- induction.
+private theorem eq_zero_of_comp_heckeDiag_sq [NeZero M] (hp : p.Prime)
+    (F : CuspForm Γ₁(M) k) {c : ℂ}
+    (h : (⇑F : ℍ → ℂ) = c • (fun τ : ℍ => F (heckeDiagMatrix (p ^ 2) • τ))) :
+    F = 0 := by
+  classical
+  have hM : (1 : ℝ) ∈ (Γ₁(M)).strictPeriods := one_mem_strictPeriods M
+  have hp0 : p ≠ 0 := hp.ne_zero
+  have hd0 : p ^ 2 ≠ 0 := pow_ne_zero 2 hp0
+  have hF : HasQCoeff (⇑F : ℍ → ℂ) :=
+    hasQCoeff_of_hasSum (ModularFormClass.hasSum_qCoeff F hM)
+  have hG : HasQCoeff (fun τ : ℍ => F (heckeDiagMatrix (p ^ 2) • τ)) :=
+    hasSum_qCoeff_comp_heckeDiagMatrix_smul hd0 hF
+  have hq0 : ModularFormClass.qCoeff (⇑F : ℍ → ℂ) 0 = 0 :=
+    CuspFormClass.qExpansion_coeff_zero (f := F) one_pos hM
+  have hrec : ∀ n : ℕ, ModularFormClass.qCoeff (⇑F : ℍ → ℂ) n =
+      c * (if p ^ 2 ∣ n then ModularFormClass.qCoeff (⇑F : ℍ → ℂ) (n / p ^ 2) else 0) := by
+    intro n
+    have hq : ModularFormClass.qCoeff (⇑F : ℍ → ℂ) n =
+        ModularFormClass.qCoeff (c • (fun τ : ℍ => F (heckeDiagMatrix (p ^ 2) • τ))) n :=
+      congrArg (fun f : ℍ → ℂ => ModularFormClass.qCoeff f n) h
+    rw [hq, ModularFormClass.qCoeff_const_smul_of_hasSum hG c n,
+      UpperHalfPlane.qCoeff_comp_heckeDiagMatrix_smul hF hd0 n]
+  have hzero : ∀ n : ℕ, ModularFormClass.qCoeff (⇑F : ℍ → ℂ) n = 0 := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      by_cases hn : n = 0
+      · subst hn; exact hq0
+      · have hnpos : 0 < n := Nat.pos_of_ne_zero hn
+        rw [hrec n]
+        by_cases hdvd : p ^ 2 ∣ n
+        · rw [ite_eq_left hdvd]
+          have hp2gt : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num : (2 : ℕ) ≠ 0) hp.one_lt
+          have hlt : n / p ^ 2 < n := Nat.div_lt_self hnpos hp2gt
+          rw [ih (n / p ^ 2) hlt, mul_zero]
+        · rw [ite_eq_right hdvd, mul_zero]
+  apply ModularFormClass.eq_of_forall_qCoeff_eq (f := F) (g := 0) hM
+  intro n
+  rw [hzero n, ModularFormClass.qCoeff, FunLike.coe_zero,
+    UpperHalfPlane.qExpansion_zero, map_zero]
+
+-- Weight-two form of the vanishing branch, stated with the `τ ↦ p² τ` slash.
+theorem eq_zero_of_slash_heckeDiag_sq_eq [NeZero M] (hp : p.Prime)
+    (F : CuspForm Γ₁(M) 2) {c : ℂ}
+    (h : (⇑F : ℍ → ℂ) = c • ((⇑F : ℍ → ℂ) ∣[(2 : ℤ)] heckeDiagMatrix (p ^ 2))) :
+    F = 0 := by
+  have hd0 : p ^ 2 ≠ 0 := pow_ne_zero 2 hp.ne_zero
+  refine eq_zero_of_comp_heckeDiag_sq (M := M) (p := p) hp F
+    (c := c * ((p ^ 2 : ℕ) : ℂ)) ?_
+  funext τ
+  have hτ := congrFun h τ
+  rw [Pi.smul_apply, smul_eq_mul] at hτ
+  rw [slash_heckeDiagMatrix_apply (2 : ℤ) hd0] at hτ
+  rw [show (2 : ℤ) - 1 = (1 : ℤ) by norm_num, zpow_one] at hτ
+  rw [Pi.smul_apply, smul_eq_mul, hτ]
+  ring
+
 -- pin: eq_zero_of_slash_delta_eq (S_CuspForm_norm_sq_lt_of_hasNebentypus_qCoeff_hecke_eigen.lean:631)
--- the `Fact (IsCusp OnePoint.infty (Γ₁(M)))` binding is load-bearing: it is the instance
--- argument of `CuspFormClass.zero_at_infty` / `IsZeroAtImInfty.petersson_isZeroAtImInfty_left`.
 theorem eq_zero_of_slash_delta_eq [NeZero M] (hp : p.Prime) (F : CuspForm Γ₁(M) k) {e : ℂ}
     (he : ‖e‖ = 1)
     (h : (⇑F : ℍ → ℂ) ∣[k] heckeMatrix p 0 = e • ((⇑F : ℍ → ℂ) ∣[k] heckeDiagMatrix p)) :
     F = 0 := by
-  have hp0 : p ≠ 0 := hp.ne_zero
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  set ψ : ℍ → ℍ := fun σ => heckeDiagMatrix p • (heckeDiagMatrix p • σ) with hψ
-
-  have hpt : ∀ σ : ℍ, ‖F σ‖ = (p : ℝ) ^ k * ‖F (ψ σ)‖ := by
-    intro σ
-    have h1 := congrFun h (heckeDiagMatrix p • σ)
-    rw [slash_heckeMatrix_apply k hp0, heckeMatrix_smul_heckeDiag_smul hp0, Pi.smul_apply, smul_eq_mul,
-      slash_heckeDiagMatrix_apply k hp0] at h1
-    have h2 := congrArg (fun z : ℂ => ‖z‖) h1
-    simp only [norm_mul, norm_inv, Complex.norm_natCast, he, one_mul, Complex.norm_zpow] at h2
-    have h3 : ‖F σ‖ = (p : ℝ) * ((p : ℝ) ^ (k - 1) * ‖F (ψ σ)‖) := by
-      rw [← h2, ← mul_assoc, mul_inv_cancel₀ hpR.ne', one_mul]
-    rw [h3, ← mul_assoc]
-    congr 1
-    rw [mul_comm, ← zpow_add_one₀ hpR.ne', sub_add_cancel]
-  have him : ∀ σ : ℍ, (ψ σ).im = (p : ℝ) ^ 2 * σ.im := by
-    intro σ
-    simp only [hψ, im_heckeDiag_smul hp0]
+  have _ := he
+  refine eq_zero_of_comp_heckeDiag_sq (M := M) (p := p) hp F
+    (c := e * (p : ℂ) ^ k) ?_
+  funext s
+  have hτ := congrFun h (heckeDiagMatrix p • s)
+  rw [slash_heckeMatrix_apply k hp.ne_zero 0, heckeMatrix_smul_heckeDiag_smul hp.ne_zero,
+    Pi.smul_apply, smul_eq_mul, slash_heckeDiagMatrix_apply k hp.ne_zero] at hτ
+  have hcomp : heckeDiagMatrix p • (heckeDiagMatrix p • s) =
+      heckeDiagMatrix (p ^ 2) • s := by
+    apply UpperHalfPlane.ext
+    rw [coe_heckeDiagMatrix_smul hp.ne_zero, coe_heckeDiagMatrix_smul hp.ne_zero,
+      coe_heckeDiagMatrix_smul (pow_ne_zero 2 hp.ne_zero)]
+    push_cast
     ring
-
-  have hdens : ∀ σ : ℍ, dens k ⇑F (ψ σ) = dens k ⇑F σ := by
-    intro σ
-    unfold dens
-    rw [him σ, hpt σ]
-    have hpk : (p : ℝ) ^ k ≠ 0 := zpow_ne_zero k hpR.ne'
-    rw [mul_zpow, show ((p : ℝ) ^ 2) ^ k = (p : ℝ) ^ k * (p : ℝ) ^ k by
-      rw [← mul_zpow, sq]]
-    field_simp
-  have hiter : ∀ (n : ℕ) (σ : ℍ), dens k ⇑F (ψ^[n] σ) = dens k ⇑F σ ∧
-      (ψ^[n] σ).im = ((p : ℝ) ^ 2) ^ n * σ.im := by
-    intro n
-    induction n with
-    | zero => intro σ; simp
-    | succ n ih =>
-      intro σ
-      rw [Function.iterate_succ_apply', hdens, him, (ih σ).1, (ih σ).2, pow_succ]
-      exact ⟨rfl, by ring⟩
-
-  have : Fact (IsCusp OnePoint.infty (Γ₁(M))) :=
-    ⟨(Γ₁(M)).isCusp_of_mem_strictPeriods one_pos (one_mem_strictPeriods M)⟩
-  have hZ : IsZeroAtImInfty (UpperHalfPlane.petersson k ⇑F ⇑F) :=
-    UpperHalfPlane.IsZeroAtImInfty.petersson_isZeroAtImInfty_left k Γ₁(M)
-      (CuspFormClass.zero_at_infty F) F
-  have hZ' : Tendsto (UpperHalfPlane.petersson k ⇑F ⇑F) atImInfty (nhds 0) := hZ
-
-  have hall : ∀ σ : ℍ, F σ = 0 := by
-    intro σ
-    have hseq : Tendsto (fun n : ℕ => ψ^[n] σ) atTop atImInfty := by
-      rw [atImInfty, Filter.tendsto_comap_iff]
-      have : (UpperHalfPlane.im ∘ fun n : ℕ => ψ^[n] σ) = fun n : ℕ => ((p : ℝ) ^ 2) ^ n * σ.im := by
-        funext n; exact (hiter n σ).2
-      rw [this]
-      have h1 : (1 : ℝ) < (p : ℝ) ^ 2 := by
-        have : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
-        nlinarith
-      exact (tendsto_pow_atTop_atTop_of_one_lt h1).atTop_mul_const σ.im_pos
-    have hlim := hZ'.comp hseq
-    have hconst : (UpperHalfPlane.petersson k ⇑F ⇑F ∘ fun n : ℕ => ψ^[n] σ)
-        = fun _ => ((dens k ⇑F σ : ℝ) : ℂ) := by
-      funext n
-      simp only [Function.comp_apply, petersson_self_eq_dens, (hiter n σ).1]
-    rw [hconst] at hlim
-    have h0 : ((dens k ⇑F σ : ℝ) : ℂ) = 0 := tendsto_nhds_unique tendsto_const_nhds hlim
-    have h0' : dens k ⇑F σ = 0 := by exact_mod_cast h0
-    unfold dens at h0'
-    have hy : 0 < σ.im ^ k := zpow_pos σ.im_pos _
-    have : ‖F σ‖ ^ 2 = 0 := by
-      rcases mul_eq_zero.mp h0' with h | h
-      · exact h
-      · exact absurd h hy.ne'
-    simpa using this
-  exact DFunLike.ext F 0 fun σ => by simpa using hall σ
+  rw [hcomp] at hτ
+  have hpC : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hFs : F s = e * (p : ℂ) ^ k * F (heckeDiagMatrix (p ^ 2) • s) := by
+    have h1 : (p : ℂ) * ((p : ℂ)⁻¹ * F s) =
+        (p : ℂ) * (e * ((p : ℂ) ^ (k - 1) * F (heckeDiagMatrix (p ^ 2) • s))) := by
+      rw [hτ]
+    rw [← mul_assoc, mul_inv_cancel₀ hpC, one_mul] at h1
+    rw [h1]
+    have hz : (p : ℂ) * (p : ℂ) ^ (k - 1) = (p : ℂ) ^ k := by
+      rw [mul_comm, ← zpow_add_one₀ hpC, sub_add_cancel]
+    calc
+      (p : ℂ) * (e * ((p : ℂ) ^ (k - 1) * F (heckeDiagMatrix (p ^ 2) • s)))
+          = e * ((p : ℂ) * (p : ℂ) ^ (k - 1)) * F (heckeDiagMatrix (p ^ 2) • s) := by
+              ring
+      _ = e * (p : ℂ) ^ k * F (heckeDiagMatrix (p ^ 2) • s) := by rw [hz]
+  rw [Pi.smul_apply, smul_eq_mul, hFs]
 
 end decay
 

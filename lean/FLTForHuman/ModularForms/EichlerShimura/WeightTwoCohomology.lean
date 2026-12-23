@@ -28,7 +28,7 @@
 import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
 import FLTForHuman.ModularForms.CohCarrier.CharInvolution
 import FLTForHuman.ModularForms.WeightTwoMultiplicityOne
-import FLTForHuman.ModularForms.PrimitiveFormExistence
+import FLTForHuman.ModularForms.ConjInvolution
 import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf

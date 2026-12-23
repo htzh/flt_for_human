@@ -1223,6 +1223,8 @@ Unported FLT templates (pinned `aa2d8b3`):
 
 ## 9. Follow-up (2026-12-21): transitive leak cut and weight-two switch survey
 
+**Weight-two switch findings:** findings on `WeightTwoCohomology`'s dependency surface and `WeightTwoMultiplicityOne`'s S-excluded step are recorded in [TOPIC-rebuild-3-weight-two-switch.md](TOPIC-rebuild-3-weight-two-switch.md).
+
 ### 9.1 Transitive leak cut landed
 
 Two independent paths kept `PrimitiveFormBasis` / `ModularForms.Analytic.Petersson*`
