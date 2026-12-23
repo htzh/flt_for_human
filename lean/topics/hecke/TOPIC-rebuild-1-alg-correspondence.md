@@ -1436,6 +1436,32 @@ typechecks with no warnings and builds as
 `PrimitiveFormBasis` / `WeightTwoMultiplicityOne` consumer layer above this
 module.
 
+### 9.3.2 Landed second block: `Hecke/WeightTwoNewforms.lean` (2026-12-22)
+
+`FLTForHuman/Hecke/WeightTwoNewforms.lean` transports the `Γ_H(M)` oldform space
+to `FirstKind (XH M H)` and proves good-Hecke invariance:
+
+* `oldformFirstKind M H` is the image of `CuspForm.oldformSpaceGammaH M H`
+  under `periodNormalizedEquiv M H`, and `newformFirstKind M H` is its
+  orthogonal complement for `hermitianInnerProductSpace M H` (the instance
+  from `Hecke/HeckeSpectral.lean`).
+* `qCoeff_raiseLevelMap` and `diamond_raiseLevelMap` give the `q`-coefficient
+  law of the raising maps and their compatibility with diamond operators.
+* `heckeTLinH_oldformSpaceGammaH` and `diamondLinH_oldformSpaceGammaH` prove
+  that `T_ℓ` (`ℓ ∤ M`) and all diamonds map `oldformSpaceGammaH M H` into
+  itself, using `qCoeff_heckeTLinH`, `coe_raiseLevel`, and the raising/diamond
+  compatibility.
+* Transporting through `periodNormalizedEquiv`, and using
+  `heckeTOpV_star_eq` (`T_ℓ^* = T_ℓ ∘ ⟨d_ℓ⟩⁻¹`), gives
+  `heckeTOpV_oldformFirstKind`, `heckeTOpV_star_oldformFirstKind`,
+  `diamondOpV_oldformFirstKind`, and their adjoint/star versions.
+* `heckeTOpV_newformFirstKind` and `diamondOpV_newformFirstKind` follow from
+  the general orthogonality lemma: an operator whose adjoint preserves a
+  subspace preserves its orthogonal complement.
+
+The module contains no `sorry` and typechecks warning-free via
+`lake env lean FLTForHuman/Hecke/WeightTwoNewforms.lean`.
+
 ## 10. Bridge scaffolding removed and the permanent `Modular/Interface` wall (2026-12-22)
 
 The bundle-parameter wall of §§0–9 is retired.  The former files
