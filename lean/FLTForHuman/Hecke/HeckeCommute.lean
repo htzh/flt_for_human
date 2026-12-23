@@ -386,6 +386,258 @@ theorem heckeT_comm_heckeT (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
   simpa [LinearMap.comp_apply] using
     CuspForm.heckeTLinH_comm_heckeTLinH M H hℓ hℓM hm hmM f
 
+/-! ## Commutation laws for `U_q` (`q ∣ M`) -/
+
+/-- On `Γ₁(M)`-cusp forms, `U_q` (`q ∣ M`) commutes with slashing by `Γ₀(M)`. -/
+private theorem heckeU_slashOfMemGamma0_gamma1
+    (M : ℕ) [NeZero M] (k : ℤ) {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
+    {γ : SL(2, ℤ)} (hγ : γ ∈ CongruenceSubgroup.Gamma0 M)
+    (g : CuspForm (CongruenceSubgroup.Gamma1 M) k) :
+    (ModularForm.heckeU k q (⇑g : UpperHalfPlane → ℂ)) ∣[k]
+        (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ) =
+      ModularForm.heckeU k q
+        ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+          (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) := by
+  classical
+  have hq0 : q ≠ 0 := hq.ne_zero
+  have : NeZero q := ⟨hq0⟩
+  have hcM : ((γ 1 0 : ℤ) : ZMod M) = 0 := by
+    simpa using CongruenceSubgroup.Gamma0_mem.mp hγ
+  have hcq : ((γ 1 0 : ℤ) : ZMod q) = 0 := by
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hcM ⊢
+    exact (Int.natCast_dvd_natCast.mpr hqM).trans hcM
+  have hcocycle : ∀ x : ZMod q,
+      ∃ g' : SL(2, ℤ), (M : ℤ) ∣ g' 1 0 ∧
+        ((g' 1 1 : ℤ) : ZMod M) = ((γ 1 1 : ℤ) : ZMod M) ∧
+        ModularForm.heckeMatrix q x.val *
+            Matrix.SpecialLinearGroup.mapGL ℝ γ =
+          Matrix.SpecialLinearGroup.mapGL ℝ g' *
+            ModularForm.heckeMatrix q
+              (ModularForm.HeckeRepresentatives.affinePerm γ hcq x).val := by
+    intro x
+    have had : ((γ 0 0 : ℤ) : ZMod q) * ((γ 1 1 : ℤ) : ZMod q) = 1 := by
+      have := congrArg (Int.cast : ℤ → ZMod q)
+        (ModularForm.HeckeRepresentatives.det_eq γ)
+      push_cast at this
+      rw [hcq] at this
+      linear_combination this
+    set y : ZMod q := ModularForm.HeckeRepresentatives.affinePerm γ hcq x with hy
+    obtain ⟨g', hc', hd', hmul⟩ := ModularForm.HeckeRepresentatives.heckeMatrix_mul_of_eq
+      hq0 γ x y (by
+        rw [hy, ModularForm.HeckeRepresentatives.affinePerm_apply, hcq, mul_zero,
+          add_zero]
+        linear_combination
+          (-(((γ 0 1 : ℤ) : ZMod q)) - x * ((γ 1 1 : ℤ) : ZMod q)) * had)
+    have hM0 : (M : ℤ) ∣ γ 1 0 :=
+      (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hcM
+    refine ⟨g', ?_, ?_, hmul⟩
+    · rw [hc']
+      exact dvd_mul_of_dvd_right hM0 q
+    · rw [hd']
+      push_cast
+      rw [hcM, zero_mul, sub_zero]
+  have hslash : ∀ g' : SL(2, ℤ), (M : ℤ) ∣ g' 1 0 →
+      ((g' 1 1 : ℤ) : ZMod M) = ((γ 1 1 : ℤ) : ZMod M) →
+      ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+          (Matrix.SpecialLinearGroup.mapGL ℝ g' : GL (Fin 2) ℝ)) =
+        ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+          (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) := by
+    intro g' hg'0 hg'1
+    have hγ' : g' ∈ CongruenceSubgroup.Gamma0 M :=
+      CongruenceSubgroup.Gamma0_mem.mpr
+        ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hg'0)
+    have hunit : CohCarrier.gamma0Units M ⟨g', hγ'⟩ =
+        CohCarrier.gamma0Units M ⟨γ, hγ⟩ := by
+      apply Units.ext
+      rw [CohCarrier.val_gamma0Units, CohCarrier.val_gamma0Units]
+      exact hg'1
+    have hgInv : ∀ δ ∈ (CohCarrier.GammaH M ⊥ : Subgroup (GL (Fin 2) ℝ)),
+        (⇑g : UpperHalfPlane → ℂ) ∣[k] δ = ⇑g := by
+      intro δ hδ
+      have hδ' : δ ∈ (CongruenceSubgroup.Gamma1 M : Subgroup (GL (Fin 2) ℝ)) := by
+        rwa [CohCarrier.GammaH_bot M] at hδ
+      exact SlashInvariantFormClass.slash_action_eq g δ hδ'
+    have h := CohCarrier.slash_mapGL_eq_of_gamma0Units_eq (k := k) (H := ⊥) hgInv
+      ⟨g', hγ'⟩ ⟨γ, hγ⟩ hunit 1
+    simpa using h
+  calc
+    (ModularForm.heckeU k q (⇑g : UpperHalfPlane → ℂ)) ∣[k]
+        (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)
+        = ∑ x : ZMod q,
+            ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+              (ModularForm.heckeMatrix q x.val)) ∣[k]
+              (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ) := by
+          rw [ModularForm.HeckeRepresentatives.heckeU_eq_sum_zmod k ⇑g,
+            SlashAction.sum_slash]
+    _ = ∑ x : ZMod q,
+          ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+            (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) ∣[k]
+            (ModularForm.heckeMatrix q
+              (ModularForm.HeckeRepresentatives.affinePerm γ hcq x).val) := by
+          refine Finset.sum_congr rfl fun x _ => ?_
+          obtain ⟨g', hg'0, hg'1, hmul⟩ := hcocycle x
+          calc
+            ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+                (ModularForm.heckeMatrix q x.val)) ∣[k]
+                (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)
+                = (⇑g : UpperHalfPlane → ℂ) ∣[k]
+                    (ModularForm.heckeMatrix q x.val *
+                      Matrix.SpecialLinearGroup.mapGL ℝ γ) := by
+                    rw [SlashAction.slash_mul]
+            _ = (⇑g : UpperHalfPlane → ℂ) ∣[k]
+                  (Matrix.SpecialLinearGroup.mapGL ℝ g' *
+                    ModularForm.heckeMatrix q
+                      (ModularForm.HeckeRepresentatives.affinePerm γ hcq x).val) := by
+                    rw [hmul]
+            _ = ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+                  (Matrix.SpecialLinearGroup.mapGL ℝ g' : GL (Fin 2) ℝ)) ∣[k]
+                  (ModularForm.heckeMatrix q
+                    (ModularForm.HeckeRepresentatives.affinePerm γ hcq x).val) := by
+                    rw [SlashAction.slash_mul]
+            _ = ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+                  (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) ∣[k]
+                  (ModularForm.heckeMatrix q
+                    (ModularForm.HeckeRepresentatives.affinePerm γ hcq x).val) := by
+                    rw [hslash g' hg'0 hg'1]
+    _ = ∑ y : ZMod q,
+          ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+            (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) ∣[k]
+            (ModularForm.heckeMatrix q y.val) :=
+          Equiv.sum_comp (ModularForm.HeckeRepresentatives.affinePerm γ hcq)
+            (fun y : ZMod q =>
+              ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+                (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) ∣[k]
+                (ModularForm.heckeMatrix q y.val))
+    _ = ModularForm.heckeU k q
+          ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+            (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ)) := by
+          rw [ModularForm.HeckeRepresentatives.heckeU_eq_sum_zmod k
+            ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+              (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ))]
+
+/-- `U_q` (`q ∣ M`) commutes with every diamond operator on `Γ_H(M)`-cusp forms. -/
+theorem CuspForm.heckeU_comm_diamond
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (k : ℤ) {q : ℕ}
+    (hq : q.Prime) (hqM : q ∣ M) (d : (ZMod M)ˣ)
+    (f : CuspForm (CohCarrier.GammaH M H) k) :
+    CuspForm.heckeULinH (H := H) k q (CuspForm.diamondLinH (H := H) k d f) =
+      CuspForm.diamondLinH (H := H) k d
+        (CuspForm.heckeULinH (H := H) k q f) := by
+  classical
+  obtain ⟨g, hg⟩ := CuspForm.exists_gamma1_coe_eq_of_gammaH M H k f
+  let γd : SL(2, ℤ) := (CohCarrier.gammaLift M d : SL(2, ℤ))
+  have hγd : γd ∈ CongruenceSubgroup.Gamma0 M := (CohCarrier.gammaLift M d).2
+  have hslash := heckeU_slashOfMemGamma0_gamma1 M k hq hqM hγd g
+  apply DFunLike.coe_injective
+  calc
+    (⇑(CuspForm.heckeULinH (H := H) k q
+        (CuspForm.diamondLinH (H := H) k d f)) : UpperHalfPlane → ℂ)
+        = ModularForm.heckeU k q
+            (⇑(CuspForm.diamondLinH (H := H) k d f) : UpperHalfPlane → ℂ) := by
+          rw [CuspForm.coe_heckeULinH_apply k (CuspForm.stableU M H k hq hqM)]
+    _ = ModularForm.heckeU k q
+          ((⇑g : UpperHalfPlane → ℂ) ∣[k]
+            (Matrix.SpecialLinearGroup.mapGL ℝ γd : GL (Fin 2) ℝ)) := by
+          rw [CuspForm.coe_diamondLinH_apply k (CuspForm.stableD M H k) d f, ← hg]
+    _ = (ModularForm.heckeU k q (⇑g : UpperHalfPlane → ℂ)) ∣[k]
+          (Matrix.SpecialLinearGroup.mapGL ℝ γd : GL (Fin 2) ℝ) := hslash.symm
+    _ = (ModularForm.heckeU k q (⇑f : UpperHalfPlane → ℂ)) ∣[k]
+          (Matrix.SpecialLinearGroup.mapGL ℝ γd : GL (Fin 2) ℝ) := by
+          rw [hg]
+    _ = (⇑(CuspForm.heckeULinH (H := H) k q f) : UpperHalfPlane → ℂ) ∣[k]
+          (Matrix.SpecialLinearGroup.mapGL ℝ γd : GL (Fin 2) ℝ) := by
+          rw [CuspForm.coe_heckeULinH_apply k (CuspForm.stableU M H k hq hqM)]
+    _ = ⇑(CuspForm.diamondLinH (H := H) k d
+          (CuspForm.heckeULinH (H := H) k q f)) := by
+          rw [CuspForm.coe_diamondLinH_apply k (CuspForm.stableD M H k) d
+            (CuspForm.heckeULinH (H := H) k q f)]
+
+/-- `U_q` (`q ∣ M`) commutes with `T_ℓ` (`ℓ ∤ M`) on `Γ_H(M)`-cusp forms. -/
+theorem CuspForm.heckeU_comm_heckeT
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    {ℓ q : ℕ} [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (hq : q.Prime) (hqM : q ∣ M) (f : SH M H) :
+    CuspForm.heckeTLinH (H := H) 2 hℓ hℓM
+        (CuspForm.heckeULinH (H := H) 2 q f) =
+      CuspForm.heckeULinH (H := H) 2 q
+        (CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f) := by
+  classical
+  apply eq_of_qExpansion_eq
+  ext n
+  change ModularFormClass.qCoeff
+      (⇑(CuspForm.heckeTLinH (H := H) 2 hℓ hℓM
+        (CuspForm.heckeULinH (H := H) 2 q f)) : UpperHalfPlane → ℂ) n =
+    ModularFormClass.qCoeff
+      (⇑(CuspForm.heckeULinH (H := H) 2 q
+        (CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f)) : UpperHalfPlane → ℂ) n
+  let d : (ZMod M)ˣ := CohCarrier.unitOfPrimeNotDvd hℓ hℓM
+  have hℓq : Nat.Coprime ℓ q := by
+    have hne : ℓ ≠ q := by
+      intro h
+      apply hℓM
+      rw [h]
+      exact hqM
+    exact (Nat.coprime_primes hℓ hq).2 hne
+  have hdiv : ℓ ∣ n * q ↔ ℓ ∣ n := hℓq.dvd_mul_right
+  have hquot : ∀ hn : ℓ ∣ n, (n * q) / ℓ = (n / ℓ) * q := by
+    intro hn
+    obtain ⟨k, rfl⟩ := hn
+    rw [Nat.mul_assoc, Nat.mul_div_cancel_left (k * q) hℓ.pos,
+      Nat.mul_div_cancel_left k hℓ.pos]
+  have hcommD := CuspForm.heckeU_comm_diamond M H 2 hq hqM d f
+  have hDcoeff : ModularFormClass.qCoeff
+      (⇑(CuspForm.diamondLinH (H := H) 2 d
+        (CuspForm.heckeULinH (H := H) 2 q f)) : UpperHalfPlane → ℂ) (n / ℓ) =
+      ModularFormClass.qCoeff
+        (⇑(CuspForm.heckeULinH (H := H) 2 q
+          (CuspForm.diamondLinH (H := H) 2 d f)) : UpperHalfPlane → ℂ) (n / ℓ) := by
+    rw [hcommD.symm]
+  rw [Hecke.qCoeff_heckeTLinH M H hℓ hℓM (CuspForm.heckeULinH (H := H) 2 q f) n,
+    Hecke.qCoeff_heckeULinH M H hq hqM
+      (CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f) n,
+    Hecke.qCoeff_heckeULinH M H hq hqM f (n * ℓ),
+    Hecke.qCoeff_heckeTLinH M H hℓ hℓM f (n * q)]
+  have hstep : ModularFormClass.qCoeff
+        (⇑(CuspForm.diamondLinH (H := H) 2 d
+          (CuspForm.heckeULinH (H := H) 2 q f)) : UpperHalfPlane → ℂ) (n / ℓ) =
+      ModularFormClass.qCoeff
+        (⇑(CuspForm.diamondLinH (H := H) 2 d f) : UpperHalfPlane → ℂ)
+        ((n / ℓ) * q) := by
+    rw [hDcoeff]
+    exact Hecke.qCoeff_heckeULinH M H hq hqM
+      (CuspForm.diamondLinH (H := H) 2 d f) (n / ℓ)
+  rw [hstep, show (n * q) * ℓ = (n * ℓ) * q by ring]
+  by_cases hℓn : ℓ ∣ n
+  · have hℓnq : ℓ ∣ n * q := hdiv.mpr hℓn
+    rw [ite_eq_left hℓn, ite_eq_left hℓnq, hquot hℓn]
+  · have hℓnq : ¬ ℓ ∣ n * q := fun h => hℓn (hdiv.mp h)
+    rw [ite_eq_right hℓn, ite_eq_right hℓnq]
+
+/-- `U_q` and `U_r` commute for primes `q, r ∣ M`. -/
+theorem CuspForm.heckeU_comm_heckeU
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    {q r : ℕ} (hq : q.Prime) (hqM : q ∣ M)
+    (hr : r.Prime) (hrM : r ∣ M) (f : SH M H) :
+    CuspForm.heckeULinH (H := H) 2 q (CuspForm.heckeULinH (H := H) 2 r f) =
+      CuspForm.heckeULinH (H := H) 2 r
+        (CuspForm.heckeULinH (H := H) 2 q f) := by
+  classical
+  apply eq_of_qExpansion_eq
+  ext n
+  change ModularFormClass.qCoeff
+      (⇑(CuspForm.heckeULinH (H := H) 2 q
+        (CuspForm.heckeULinH (H := H) 2 r f)) : UpperHalfPlane → ℂ) n =
+    ModularFormClass.qCoeff
+      (⇑(CuspForm.heckeULinH (H := H) 2 r
+        (CuspForm.heckeULinH (H := H) 2 q f)) : UpperHalfPlane → ℂ) n
+  rw [Hecke.qCoeff_heckeULinH M H hq hqM (CuspForm.heckeULinH (H := H) 2 r f) n,
+    Hecke.qCoeff_heckeULinH M H hr hrM f (n * q),
+    Hecke.qCoeff_heckeULinH M H hr hrM (CuspForm.heckeULinH (H := H) 2 q f) n,
+    Hecke.qCoeff_heckeULinH M H hq hqM f (n * r)]
+  congr 1
+  ring
+
+
 end ModularCurve
 
 end

@@ -1462,6 +1462,51 @@ to `FirstKind (XH M H)` and proves good-Hecke invariance:
 The module contains no `sorry` and typechecks warning-free via
 `lake env lean FLTForHuman/Hecke/WeightTwoNewforms.lean`.
 
+### 9.3.3 Landed second half: multiplicity one, spectral basis, `U_q`, and primitive decomposition (2026-12-22)
+
+`Hecke/HeckeCommute.lean` now proves the three `U_q` commutation laws directly,
+without importing the legacy primitive-form basis:
+
+* `CuspForm.heckeU_comm_diamond` — `U_q` commutes with every diamond;
+* `CuspForm.heckeU_comm_heckeT` — `U_q` commutes with `T_ℓ` (`ℓ ∤ M`);
+* `CuspForm.heckeU_comm_heckeU` — `U_q` commutes with `U_r` (`q, r ∣ M`).
+
+`Hecke/WeightTwoNewforms.lean` now contains the second half:
+
+* `newformSpaceGammaH M H` is the preimage of `newformFirstKind M H` under
+  `periodNormalizedEquiv`, and
+  `oldformSpaceGammaH_inf_newformSpaceGammaH_eq_bot` proves the old/new
+  intersection is zero.
+* `restrict_adjoint_eq` and the ambient commutation lemmas on `genOp` yield
+  `newformGenOp` on `newformFirstKind M H` and
+  `exists_orthonormalBasis_newformFirstKind`: an orthonormal simultaneous
+  eigenbasis of all good `T_ℓ` and diamonds on the newform subspace.
+* `qCoeff_coprime_eq_zero_of_goodHecke_eigenform_a1_eq_zero` proves the
+  strong-induction recurrence for coprime coefficients from `a₁ = 0`;
+  `qCoeff_one_ne_zero_of_eigenform_newform` combines it with
+  `atkinLehner_oldform_gammaH_of_qCoeff_coprime_eq_zero` and the trivial
+  old/new intersection, so every nonzero newform eigenform has `a₁ ≠ 0`.
+* `eq_smul_of_eigenform_newform` and
+  `eq_of_eigenform_newform_qCoeff_one_eq_one` give multiplicity one on the
+  newform subspace; `eq_smul_of_eigenvector_newformFirstKind` transports it to
+  the simultaneous eigenspaces on `newformFirstKind`.
+* `heckeULinH_eigenform_of_newform` proves `U_q` preserves the good-Hecke and
+  diamond eigenvalues of a newform eigenform;
+  `heckeULinH_apply_eq_qCoeff_smul_of_newform` gives `U_q f = a_q(f) f` once
+  `U_q f` is known to remain in the newform subspace, recorded as the explicit
+  hypothesis `hU_new` (the standard `U_q`-stability of the newform subspace).
+* `normalizedNewformSpan_eq_newformSpaceGammaH` shows the `a₁ = 1` newform
+  vectors span the newform subspace, and the well-founded recursive space
+  `raisedNewformSpan` satisfies `raisedNewformSpan_eq_top`: every
+  `S₂(Γ_H(M))` form is a linear combination of normalized newforms raised from
+  divisors of the level, by strong induction on `M` using the old/new
+  decomposition and `oldformSpaceGammaH`.
+
+Import audit: running `rg -n` with the forbidden patterns
+`import FLTForHuman\.Modular\.Analysis`, `Petersson`, `PrimitiveFormBasis` over
+`FLTForHuman/Hecke` returns no hits.  Both `Hecke/HeckeCommute.lean` and
+`Hecke/WeightTwoNewforms.lean` contain no `sorry` and typecheck warning-free.
+
 ## 10. Bridge scaffolding removed and the permanent `Modular/Interface` wall (2026-12-22)
 
 The bundle-parameter wall of §§0–9 is retired.  The former files
