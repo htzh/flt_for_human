@@ -429,3 +429,434 @@ and `cellPair_pullbackAlong` already covers the `β_q` finite morphism; the work
 is the new weight-two proof and the auxiliary-level/subgroup bookkeeping, not a
 new analytic theorem and not Rankin–Selberg.
 
+
+## 4. Pre-implementation audit of the Step 2/3 blueprint
+
+**Status: audited; no Lean edits.** The blueprint is not ready to hand to an
+implementation pass unchanged. The `NormSqLt` idea is sound after correcting its
+hypotheses and the `X_H` convention; the `NormSqPow` idea and the Step 3 import
+drop both contain hard specification errors. The exact `WeightTwoNormBounds.lean`
+module does not exist yet.
+
+### 4.1 `H` convention is reversed in the blueprint
+
+`XH M ⊥ = X₁(M)`, while `XH M ⊤ = X₀(M)` (`CohCarrier.GammaH_bot`,
+`CohCarrier.GammaH_top`). The blueprint repeatedly writes
+`periodNormalizedEquiv M ⊤ f` for `f ∈ S₂(Γ₁(M))` and
+`exists_orthonormalBasis_newformFirstKind N ⊤` for level-`Γ₁(N)` newforms.
+Both should be `⊥` for `Γ₁`, or the target level's `H` in the general
+`Γ_H` statement. With `⊤`, the statements are about `Γ₀`, not `Γ₁`, and the
+period dictionary type does not match a `Γ₁` cusp form.
+
+For an arbitrary target `Γ_H(M)`, lower-level newforms must use
+`H_N = H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd ...))`, not `⊤`.
+
+### 4.2 Step 2A (`NormSqLt`) — sound core, wrong hypothesis
+
+The blueprint states `a_{np}(f) = λ_p a_n(f)` for all `n`, calling it
+`U_p f = λ_p f` at `X₁(M) ∩ X₀(Mp)`. That is the `U_p`-shift law at the top
+level. For a nonzero Hecke eigenform at level `M` with `p ∤ M`, this is
+inconsistent with the usual `T_p` law: at `n = 1` it gives `a_p = λ_p`, and at
+`n = p` the `T_p` relation gives
+`a_{p²} + p^{k-1} ε(p) a₁ = a_p²`; substituting `a_{p²} = λ_p a_p = λ_p²`
+forces `p^{k-1} ε(p) = 0` (in weight two, `p ε(p) = 0`), impossible.
+
+The correct target is the existing `NormSqLt` hypothesis:
+
+`a_{pn} + ε(p) p^{k-1} [p ∣ n] a_{n/p} = a_p a_n`,
+
+equivalently `CuspForm.heckeTLinH 2 hp hpM f = a_p • f`. In the cell-pair proof,
+`tr_β(α^*ω) = Φ(T_p f) = a_p ω`; the rest of the Cauchy–Schwarz argument then
+works:
+
+- `α, β : X_H(M) → X_Top(Mp)` both have degree `p+1` when `p ∤ M`
+  (`finrankAlong_heckeAlphaHBar`, `finrankAlong_heckeBetaHBar`);
+- `cellPair_pullbackAlong` gives
+  `‖α^*ω‖² = ‖β^*ω‖² = (p+1)‖ω‖²`;
+- `cellPair_traceAlong_left` gives
+  `|⟨tr_β(α^*ω), ω⟩| = |a_p| ‖ω‖² ≤ (p+1)‖ω‖²`;
+- equality in Cauchy–Schwarz gives `β^*ω = c α^*ω` with `|c| = 1`; comparing
+  the `q¹` coefficient gives `0 = c a₁` (or, without normalization, induction
+  on `p`-adic support forces all coefficients of `f` to vanish), contradicting
+  `f ≠ 0`.
+
+Consequences for the blueprint:
+
+- The `U_p`/`W_p`/`η₁ = ε(p) β^*ω` formulation is unnecessary. The untwisted
+  pair `α^*ω`, `β^*ω` already proves the strict bound for any nonzero `f`
+  with the `T_p` law; no nebentypus character, no newness at `M`, and no
+  `a₁ = 1` are needed.
+- Step 1 (`eq_zero_of_slash_heckeDiag_sq_eq`) is **not used** in this cell-pair
+  argument. It was needed to replace the old analytic equality branch; the
+  cell-pair equality branch dies directly from `q`-expansion. If the analytic
+  `NormSqLt` module leaves the cone, Step 1 is left outside the new cone (which
+  is fine for other consumers).
+- The `W_p α = β σ_{d_p}` bullet has a convention issue: in
+  `heckeLevelWitness_standard`, `diamond = diamondAutXH M H d` with
+  `d = unitOfPrimeNotDvd p`, and `diffEquiv_diamond` gives
+  `σ_d^*ω = ε(d) ω = ε(p) ω`, not `ε(p)⁻¹ ω` (unless `d⁻¹` is chosen). This
+  does not affect the untwisted proof.
+- Missing packaging, but small: no bundled `InnerProductSpace` instance on
+  `FirstKind (XHTop M H (M*p))`; one must reuse the `hermitianCore` construction
+  for the chosen top cell dissection or use algebraic Cauchy–Schwarz. The
+  public pullback `q`-expansion lemmas for `α^*`, `β^*` on the top field are
+  also not packaged (only the private bridge lemmas and the public
+  `diffQExp_pullbackAlong`); `diffQExp` is available on the top field, and
+  injectivity is not needed for the contradiction, only equality of
+  `q`-coefficients.
+
+Recommended pinned shape: a weight-two `Γ_H` statement with `f ≠ 0`,
+`p ∤ M`, and either the `T_p` q-coefficient recurrence or
+`CuspForm.heckeTLinH ... f = a • f`, concluding
+`‖a‖² < ((p : ℝ) + 1)²`. This is a stronger, cleaner replacement than the
+blueprint's nebentypus/U_p statement and feeds `SMOGamma1` directly.
+
+### 4.3 Step 2B (`NormSqPow`) — the blueprint does not match the theorem
+
+The actual target is
+`CuspForm.norm_sq_eq_pow_of_qCoeff_mul_eq_of_not_factorsThrough`
+(`Analytic/NormSqPow.lean:1063`), at `k = 2`:
+
+- `hε : ¬ ε.FactorsThrough (M / q)` is a **character** hypothesis, not
+  "`f` does not factor through a proper level `M/q`". It says the conductor of
+  `ε` at `q` reaches the `q`-part of `M`.
+- The hypothesis on `f` is only `g ≠ 0`, `HasNebentypus ε g`, and
+  `a_{qn} = a a_n`; no newness of the form and no `a₁ = 1` are assumed.
+- The conclusion is `‖a‖² = q^{k-1}` (at weight two `= q`). The alternatives
+  listed in the blueprint (`λ_q = 0` when `q² ∣ M` or `ε` imprimitive) belong
+  to different algebraic branches: `λ_q = 0` for a primitive form with
+  `q² ∣ M` and `ε` factoring through `M/q` comes from
+  `IsPrimitiveForm.qCoeff_eq_zero_of_dvd_div` in the `LiCaseOne` proof, and the
+  imprimitive-character branch is the disjunction in `NebentypusQCoeffSq`.
+  `NormSqPow` itself does not state either alternative.
+
+The blueprint's geometric identification of `B_q` is not correct:
+
+- `heckeLevelWitnessDvd_standard M H q` maps
+  `X_H(M) → X_Top(Mq)` (not `X_1(M/q) → X_1(M)`), with degree `q` when
+  `q ∣ M` and `q+1` otherwise (`finrankAlong_heckeBetaHBar`).
+- Under `periodNormalizedEquiv`, the level-raising map `B_q` from level
+  `M/q` to `M` is pullback along the morphism `X₁(M) → X₁(M/q)` given by
+  `τ ↦ qτ` (not a morphism in the opposite direction). Its degree is
+  `[Γ₁(M/q) : Γ₁(M)]`, which for prime `q` is `q² - 1` when `q ∤ M/q` and
+  `q²` when `q ∣ M/q` — not `q`. The differential normalization contributes the
+  `1/q` factor, so the norm scaling of `Φ(B_q g)` is respectively
+  `(q² - 1)/q²` or `1`, not `1/q`.
+- The project has no Atkin–Lehner automorphism `W_q` on `X₁(M)` for a proper
+  divisor `q ∣ M`; `HeckeLevelWitness` supplies `W` only on `X_Top` for a good
+  prime `ℓ ∤ M`, and `HeckeLevelWitnessDvd` has no `W` field. The available
+  Fricke involution is the full-level `W_M` (`ModularCurve/XH/FrickeAlgEquiv.lean`),
+  not a `W_q` on `X₁(M)`.
+
+More importantly, the algebraic identity used in the actual `NormSqPow` proof is
+not the `NebentypusQCoeffSq` trForm identity and is not a `B_q`/`W_q` identity.
+It is `sum_slash_tGL` / `sum_apply_tGL_smul`:
+
+`∑_{u=0}^{q-1} F |[k] tGL q u = a * q^(2-k) • (F |[k] heckeDiagMatrix q)`,
+
+where `tGL q u = [[1, u/q], [0, 1]]`. At weight two this gives
+`V = a • F |[2] diag q`. The norm proof then needs:
+
+1. `⟨V, V⟩ = q ⟨F, F⟩` from orthogonality of the `tGL q u` translates
+   (root-of-unity sum / character orthogonality using `hε`);
+2. `‖F |[2] diag q‖² = ‖F‖²` (the `q^{k-2}` scaling is `1` in weight two).
+
+In the analytic proof these are computed on the auxiliary groups `Lam0(M,q)`
+and `Gamma(M)`, not on `X_H(M)`; `tGL q u` is not an automorphism of `X₁(M)` and
+the translate norm identity uses `pair_slash_tGL_tGL`, `pair_slash` for
+`heckeDiagMatrix q`, and the conjugacy index equality. This is exactly the
+auxiliary-subgroup caveat already recorded in §3.3(2). The blueprint's
+`B_q`/`W_q` norm laws therefore do not prove `NormSqPow` and cannot be combined
+with `NebentypusQCoeffSq` to obtain it.
+
+What is already available and clean:
+
+- the algebraic part `sum_apply_tGL_smul`, `sum_slash_tGL` and the `tGL` basic
+  lemmas can be extracted from `NormSqPow.lean` into a clean algebraic module
+  (they use slash/q-expansion, not Petersson);
+- `PrimitiveQCoeffNorm` and `NebentypusQCoeffSq` are already clean (their cones
+  have no `Petersson*`/`NormSq*`/`PrimitiveFormBasis` hits);
+- `WeightTwoNewforms` supplies `U_q` preservation and adjointness on the
+  newform space (`heckeUOpV_newformFirstKind`, `heckeUTransposeFirstKind_eq_adjoint`),
+  but no identity computing `U_q^* U_q` or `‖a_q‖²` on newforms.
+
+A real cell-pair `NormSqPow` still needs either (a) a cell-pair computation of
+the translates/diagonal on the auxiliary `Lam0`/`Gamma` levels, or (b) a new
+eigenvalue/norm identity for `U_q` on primitive packets built from the newform
+space; neither exists in the tree. Keeping the analytic `NormSqPow` leaf is the
+only zero-new-math option, but it leaves the `Petersson*` leak in the cone.
+
+### 4.4 Step 3 — `nonempty_datum` and the import drop
+
+The import-cone arithmetic is correct in one narrow sense: removing the direct
+imports `PrimitiveFormBasis` and `PrimitiveFormLevelReduction` from
+`WeightTwoMultiplicityOne` drops its transitive cone from 123 modules with 7
+`Petersson*`/`NormSq*`/`PrimitiveFormBasis` hits to 76 modules with 0 hits (the
+remaining imports `Gamma1CuspStructure`, `Defs.PrimitiveFormGamma1`, etc. are
+clean). But the blueprint's claim that this can be done while "keeping lines
+116–558 unchanged" is not true as written:
+
+- `WeightTwoMultiplicityOne.lean:314` uses
+  `CuspForm.IsPrimitiveForm.level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq`
+  from `PrimitiveFormLevelReduction.lean:1717`; line 84 uses
+  `exists_isPrimitiveForm_basis...` from `PrimitiveFormBasis.lean:743`.
+  Both imports must be removed, so either line 314 must change to a new
+  clean-module theorem name, or the same fully qualified name must be
+  re-declared in a clean module and must not coexist in any import environment
+  with the old module. The latter is a name-collision hazard; a new theorem
+  name plus a one-line change is safer.
+- Reproving the SMO theorem is a large port, not a "plug in". The current proof
+  is `SMOGamma1.level_eq_of_lcm_eq` plus `LiCaseOne.main` in
+  `PrimitiveFormLevelReduction.lean`, and it directly uses
+  `NormSqLt` (line 1663), `NebentypusQCoeffSq` (line 1594), and
+  `NormSqPow` (line 803). It also imports `PrimitiveFormSlash` and
+  `NewformDecomposition`, whose cones already contain
+  `Analytic/Petersson*` (via `NebentypusEigenbasis`/`HeckeEigenvalueConj`).
+  A clean SMO port must avoid those modules or replace the used lemmas with
+  clean `WeightTwoNewforms`/`Hecke` versions. Clean dependencies available:
+  `WeightTwoNewforms`, `NebentypusDirectSum`, `AtkinLehnerLowering`,
+  `HeckeDiagDegeneracy`, `HeckeULevel`, `HeckeNebentypusExistence`,
+  `HeckePrelude`, `QCoeff`, `PrimitiveQCoeffNorm`, `NebentypusQCoeffSq`,
+  `NebentypusSeparation`. Dirty dependencies to avoid or rehome:
+  `PrimitiveFormSlash`, `NewformDecomposition`, `NebentypusEigenbasis`,
+  `Analytic/HeckeEigenvalueConj`, `NormSqLt`, `NormSqPow`.
+
+The proposed `nonempty_datum` construction has these gaps:
+
+1. **Wrong lower-level subgroup.** As in §4.1, `exists_orthonormalBasis_newformFirstKind N ⊤`
+   produces `Γ₀(N)` newforms. For `Γ₁(N)` use `⊥`; for arbitrary target `H`
+   use the mapped subgroup `H_N`. Using `⊤` for the arbitrary-`H` headline
+   loses the `H`-invariance condition.
+2. **No primitive-form bridge.** `WeightTwoNewforms` has no
+   `HasNebentypus`, `IsEigenformWith`, `IsPrimitiveForm`, or
+   `hεH`-triviality statement. Converting a normalized newform in
+   `newformSpaceGammaH` into the `g i`, `ε i` and `hprim` fields of `Datum`
+   requires proving that the diamond eigencharacter is a `DirichletCharacter`,
+   that `HasNebentypus ε i (g i)` holds, and that the newform is primitive
+   (`IsPrimitiveForm`), including nonexistence of an eigenpacket at a proper
+   divisor. These bridge lemmas are not in `Hecke/WeightTwoNewforms.lean`.
+3. **`hspan` is not "direct".** `raisedNewformSpan` is defined recursively
+   using both `raiseLevelMap` and `includeLevelMap`, whereas `Datum` uses the
+   flat family `G i d = g i (d τ)` for `d ∣ M / L i`. One must prove the
+   flat span equals the recursive span (induction), and for arbitrary `H`
+   match the mapped subgroups. Also `G i d` is not literally
+   `CuspForm.raiseLevelMap M d ... (g i)` unless `L i = M / d`; for general
+   `d` it is an inclusion followed by a raise (or slash by `diag d`).
+4. **`hli` is not supplied by existing assets.** `WeightTwoNewforms` proves
+   `raisedNewformSpan_eq_top` (a span statement), not linear independence of
+   the raised newform packets. The cell-pair orthogonality of distinct packets
+   `V_i ⊥ V_j` is not proved there; only the old/new orthogonal splitting at a
+   fixed level and an orthonormal basis of `newformFirstKind` are available.
+   `NebentypusSeparation.linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne`
+   is clean, but its hypothesis requires a good prime with differing
+   coefficients for every pair; the existing primitive-form construction gets
+   that from `PrimitiveFormBasis.sep`, which invokes the very SMO theorem being
+   reproved. Within-packet triangularity (`a_d(G i d) = 1`, `a_m(G i d) = 0`
+   for `d ∤ m`) is plausible and can be done from `qCoeff_raiseLevelMap`;
+   cross-packet separation/orthogonality is the missing piece. `hdist` is also
+   not automatic from an orthonormal basis and needs a same-level multiplicity
+   one argument (available via `eq_of_eigenform_newform_qCoeff_one_eq_one`).
+5. **`hT`, `hD`, `hU` are derivations, not direct consequences.** They can be
+   recovered from q-expansion uniqueness and the eigenlaws of `g i` at level
+   `L i`, using `qCoeff_raiseLevelMap`, `diamond_raiseLevelMap`,
+   `qCoeff_heckeTLinH`, `qCoeff_heckeULinH`, and the `U_q` laws of
+   `WeightTwoNewforms`; but the `q | d`, `q ∤ d ∧ q | L i`, and
+   `q ∤ d ∧ q ∤ L i` cases (and the `changeLevel ε_i` at level `M`) must be
+   proved explicitly.
+
+### 4.5 Option tradeoffs
+
+1. **Full retirement (meets the stated goal).** Correct the 2A statement, find
+   a genuine cell-pair proof of weight-two `NormSqPow`, and build a clean
+   weight-two SMO/`LiCaseOne` port plus the newform-to-`IsPrimitiveForm` and
+   packet-orthogonality bridges. This is the only option that yields 0
+   `Petersson*`/`NormSq*`/`PrimitiveFormBasis` hits in the
+   `WeightTwoCohomology` cone. Highest effort: the `NormSqPow` geometry and the
+   SMO port, not 2A, are the blockers.
+2. **Land only corrected 2A and keep analytic `NormSqPow`.** Low risk and useful
+   increment, but the cone still contains `NormSqPow` and the four
+   `Analytic/Petersson*` modules, so the isolation claim fails. Worth doing as
+   an intermediate commit if 2A is pinned separately.
+3. **Keep both analytic norm leaves and only replace `nonempty_datum`.**
+   `nonempty_datum` still needs hprim packet separation; using the old
+   primitive-form existence theorem re-imports the analytic cone anyway.
+   Likely no path to the goal without reproving the SMO/norm leaves.
+4. **Restate `WeightTwoCohomology` algebraically on `FirstKind` /
+   `periodNormalizedEquiv`.** Avoids the analytic period-map/parabolic-cohomology
+   statement but changes the theorem surface and the pinned spec consumers, and
+   `WeightTwoMultiplicityOne` still needs S-excluded separation of newform
+   packets. This is a different project, not a cheaper implementation of the
+   current blueprint.
+5. **Build an analytic-to-cellPair norm bridge and transport the existing
+   proofs.** Would avoid reproving the `Lam0`/`Gamma` geometry, but no bridge
+   theorem `xhHermitianPair (Φ f) (Φ g) = pair ...` exists; building it is
+   itself a nontrivial integral/cell comparison and would keep the analytic
+   stack in the development cone (though possibly not in the final consumer
+   cone if separated).
+
+Recommended ordering: pin the exact weight-two statements and `H` choices
+first; implement and review the corrected 2A theorem; then either commit to a
+real cell-pair `NormSqPow` design or explicitly keep that leaf analytic and
+adjust the Step 3 promise. Do not hand the Step 2B/Step 3 blueprint to an
+implementation agent as-is.
+
+## 5. Follow-up assessment: mathematics vs modular-curve bridge scope
+
+**Status: assessment recorded 2026-12-23; no Lean edits.**
+
+The §4 audit is correct. The corrected Step 2A (`NormSqLt` via `cellPair`, using
+the untwisted `α^*ω`/`β^*ω` Cauchy–Schwarz argument and the `H = ⊥` convention
+for `X₁`) is the clean, low-risk win. The remaining blockers in Step 2B/Step 3
+are real, but their nature needs to be stated precisely.
+
+### 5.1 Why Steps 2B and 3 are not swaps
+
+- **Step 2B (`NormSqPow`) does not reduce to `B_q`/`W_q` on `X₁(M)`.**
+  The hypothesis `hε : ¬ ε.FactorsThrough (M / q)` is a conductor condition on
+  the character `ε`, covering both `q ∥ M` and higher prime powers `q^e ∣ M`.
+  The proof is driven by the `tGL q u = [[1, u/q], [0, 1]]` translate sum
+  `V = ∑_u F |[2] tGL q u = a_q • (F |[2] heckeDiagMatrix q)`. Its norm
+  identities use `tGL`-translate orthogonality on the auxiliary groups
+  `Lam0(M, q)` and `Gamma(M)`. Neither `HeckeLevelWitnessDvd` nor the full-level
+  Fricke involution `W_M` supplies those identities directly on `X₁(M)`; a
+  proper-divisor Atkin–Lehner `W_q` on `X₁(M)` does not exist in the tree.
+
+- **Step 3 (`nonempty_datum` + `SMOGamma1`) is a real port, not an import
+  swap.** Replacing `PrimitiveFormBasis` and `PrimitiveFormLevelReduction`
+  requires:
+  1. extracting the algebraic `sum_apply_tGL_smul` / `sum_slash_tGL` lemmas out
+     of `NormSqPow.lean`, and porting `SMOGamma1` away from
+     `NewformDecomposition` / `PrimitiveFormSlash` (whose cones reach
+     `NebentypusEigenbasis` / `Petersson*`);
+  2. building the missing `WeightTwoNewforms → Datum` bridges:
+     `HasNebentypus` (Dirichlet character from the diamond eigencharacter),
+     `IsPrimitiveForm` (`hprim`), flat-vs-recursive span (`hspan`), and packet
+     independence (`hli`).
+
+  One simplification is available for `hli` once SMO separates distinct packets
+  at some good prime `ℓ ∤ M`: `T_ℓ` is normal for `cellPair` and preserves each
+  raised packet `V_i`, so distinct packets lie in distinct `T_ℓ`-eigenspaces
+  and are automatically `cellPair`-orthogonal. This gives `hli` from
+  within-packet triangularity without needing `NebentypusSeparation`.
+
+### 5.2 Recommended next move
+
+- Commit/checkpoint the corrected Step 2A and the already-landed
+  `ConjInvolution` import fix in `WeightTwoCohomology`.
+- **Avoid Option 5** (bridging analytic `pair` to `xhHermitianPair`):
+  no such comparison theorem exists, building it is a nontrivial integral/cell
+  comparison, and it keeps the analytic stack in the development cone.
+- **Avoid Option 3** (keeping both analytic norm leaves while swapping
+  `nonempty_datum`): it does not eliminate the `Petersson*` cone, and
+  `nonempty_datum` still needs primitive-packet separation.
+
+There are two coherent paths from here:
+
+1. **Option 1 — full `Petersson*` retirement.** Design the weight-two
+   `NormSqPow` proof cleanly first: either instantiate `FirstKind`/`cellPair` on
+   the auxiliary `Gamma(M)`/`Lam0(M, q)` curves (reusing
+   `FullLevelFunctionField.lean` for `Gamma(M)`), or prove the `U_q`-norm
+   identity for primitive `ε` via a `CellFunctoriality` cover model of
+   `Lam0(M, q)`. Only then port `SMOGamma1` and `nonempty_datum`.
+2. **Option 2 — keep the S-excluded headline quarantined and wire direct
+   consumers.** Keep `WeightTwoMultiplicityOne` / `WeightTwoCohomology` (with
+   arbitrary `S`) on the analytic backend for now, and wire new modularity /
+   elliptic-curve / `S = ∅` Eichler–Shimura consumers directly onto
+   `WeightTwoNewforms` + `CellHodgeBijection` + `latticeEq`.
+
+Option 2 is the right immediate call: the general `X(Γ)` +
+`GL₂⁺(ℚ)`-morphism infrastructure is substantial modular-curve plumbing solely
+to serve the `S`-excluded `NormSqPow` leaf, whereas `WeightTwoNewforms` +
+`NormSqLt` + `CellHodgeBijection` already gives the full weight-two newform,
+Hecke, and Eichler–Shimura theory at level `M`.
+
+### 5.3 `CellFunctoriality` is general; the `ModularCurve` bridge is not
+
+The Riemann-surface + line-bundle layer (`RiemannSurface/`) is already fully
+general:
+
+- `cellPair`, `cellPair_pullbackAlong`, `cellPair_traceAlong_left`,
+  `HoloLineBundle.pullback`, and `CanonicalAndPullback` work for any complex
+  curve `Place ℂ F` and any finite separable morphism `φ : F →ₐ[ℂ] F'`
+  (including degree-one `AlgEquiv` isomorphisms).
+
+The scope limitation lives in the modular-curve bridge (`ModularCurve/` and the
+current `Modular/Interface/` entry points):
+
+- it is specialized to the `Γ_H(M)` family (`XH M H`) and the two standard
+  degeneracy maps `α_ℓ, β_ℓ : X_H(M) → X_Top(Mℓ)`;
+- it does not expose a uniform `diffEquiv : S₂(Γ) ≃ₗ FirstKind (X(Γ))` for
+  arbitrary congruence subgroups `Γ ≤ SL₂(ℤ)`;
+- it does not package `GL₂⁺(ℚ)`-conjugation/slash maps `F ↦ F |₂ α` between
+  `Γ` and `α⁻¹ Γ α` as algebraic field morphisms `X(Γ) →ₐ[ℂ] X(Γ')`.
+
+### 5.4 Why `NormSqLt` succeeded and `NormSqPow` hits the wall
+
+- `NormSqLt` only needs the good `α_p, β_p : X_H(M) → X_Top(Mp)` maps already
+  exposed by `HeckeLevelWitness` and `Modular/Interface/CellPairing.lean`.
+- `NormSqPow` uses the translate identity
+  `∑_{u=0}^{q-1} F |[2] t_u = a_q • (F |[2] diag(1, q))` with
+  `t_u = tGL q u = [[1, u/q], [0, 1]]`. Since `t_u` and `diag(1, q)` do not
+  stabilize `Γ₁(M)`, the intermediate forms live on the auxiliary congruence
+  curves `X(Γ(M))` and `X(Λ₀(M, q))`. The proof uses the fact that `t_u`,
+  `diag(1, q)`, and `Γ₁(M)/Γ(M)` act as algebraic morphisms/isomorphisms
+  between those curves, under which `cellPair` transforms by covering degree,
+  and character orthogonality makes the `t_u`-translates mutually orthogonal.
+  The current bridge does not instantiate `FirstKind`/`diffEquiv` on
+  `Λ₀(M, q)` or `Γ(M)`, nor does it package `F ↦ F |₂ α` as a function-field
+  morphism for general `α ∈ GL₂⁺(ℚ)`.
+
+### 5.5 Do not claim weight-two `NormSqPow` “has to go through FDs”
+
+Mathematically, nothing in weight-two `NormSqPow` requires fundamental-domain
+integrals or upper-half-plane measure theory. What `NormSqPow` expresses is
+`GL₂⁺(ℚ)`-covariance of `cellPair` across the modular-curve tower:
+
+- every `α ∈ GL₂⁺(ℚ)` induces an algebraic morphism/isomorphism between compact
+  modular curves `X(Γ') → X(Γ)`, pulling back holomorphic `1`-forms via
+  `F ↦ F |₂ α`;
+- because `cellPair` is an intrinsic Riemann-surface invariant,
+  `CellFunctoriality.cellPair_pullbackAlong` makes it transform purely by
+  covering degree across the entire `GL₂⁺(ℚ)`-tower, not only along the two
+  standard maps `α_ℓ, β_ℓ`;
+- on the full-level curve `X(Mq)` (or `X(Mq²)`, already available as a normal
+  cover of `SL₂(ℤ)` via `FullLevelFunctionField.lean`), both `tGL q u` and
+  `heckeDiagMatrix q` map `Γ(Mq)` (or `Γ(Mq²)`) into `Γ₁(M)`, so `F`,
+  `F |₂ tGL q u`, and `F |₂ diag q` all pull back to `FirstKind` differentials
+  on a single `X(N)` curve; no separate `Lam0(M, q)` model is needed;
+- `‖F |₂ diag q‖² = ‖F‖²` is then `cellPair_pullbackAlong` comparing covering
+  degrees, and orthogonality of the `tGL q u` translates is unitarity of the
+  `SL₂(ℤ)`-deck action on `FirstKind (X(N))` (`cellPair_pullbackAlong_algEquiv`)
+  combined with character orthogonality under `¬ ε.FactorsThrough (M / q)`.
+
+Thus `NormSqLt` went through immediately only because `XH M H` +
+`XHTop M H (M * ℓ)` already exposed `α_p` and `β_p`, while `NormSqPow` uses
+`GL₂⁺(ℚ)`-maps outside the `XH` sub-family, landing in the full-level tower
+`X(N)`.
+
+### 5.6 How to state the deferred-`NormSqPow` boundary honestly
+
+If Option 2 is taken and `NormSqPow` stays on `PeterssonCoset` for now, describe
+it as a **modular-curve interface scope boundary**, not a mathematical
+limitation:
+
+- **Mathematics:** weight-two `Hecke`, `Newforms`, `Eichler–Shimura`,
+  `NormSqLt`, and `NormSqPow` all belong to compact Riemann-surface differential
+  geometry (`FirstKind` + `cellPair` + `GL₂⁺(ℚ)`-covariance on the modular
+  tower).
+- **Current engineering boundary:** the rebuilt modular-curve bridge models only
+  the `XH M H` family and its `α/β` degeneracies (the former
+  `ModularCurveBridgeData` scaffolding is gone; the same scope now sits in
+  `ModularCurve/XH` + `Modular/Interface`). Everything inside that sub-tower
+  (`HeckeCommute`, `HeckeSpectral`, `WeightTwoNewforms`, `hU_new`, `NormSqLt`)
+  runs through `cellPair` with zero `Petersson*`. The single isolated
+  `S`-excluded `NormSqPow` leaf—which invokes the `GL₂⁺(ℚ)`-translates
+  `tGL q u` and `diag q` outside the `XH` family—remains on the
+  `PeterssonCoset` (fundamental-domain) backend until
+  `FullLevelFunctionField` (`X(N)`) and `GL₂⁺(ℚ)`-slash morphisms are wired into
+  `CellFunctoriality`.
+
+This states the truth cleanly: the `NormSqPow` island currently sits on
+fundamental-domain integrals because of the `X(Γ)`/`GL₂⁺(ℚ)` bridge scope, not
+because the underlying mathematics is outside the Riemann-surface + bundle
+framework.
