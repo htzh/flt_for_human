@@ -22,6 +22,7 @@ import FLTForHuman.Modular.Algebra.CuspFormHecke
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 
 set_option autoImplicit false
+set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -148,6 +149,123 @@ theorem diamond_raiseLevelMap (M e : ℕ) [NeZero M] [NeZero (M / e)]
     exact congrArg (fun F : UpperHalfPlane → ℂ => (e : ℂ)⁻¹ • F) hinner
   exact congrFun hfun τ
 
+/-- Diamond operators commute with the level-inclusion maps, with the diamond
+parameter reduced modulo `M / e`. -/
+theorem diamond_includeLevelMap (M e : ℕ) [NeZero M] [NeZero (M / e)]
+    (H : Subgroup (ZMod M)ˣ) (he : e ∣ M)
+    (g : CuspForm (CohCarrier.GammaH (M / e)
+      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he)))) 2)
+    (u : (ZMod M)ˣ) :
+    CuspForm.diamondLinH (H := H) 2 u (CuspForm.includeLevelMap M e H he 2 g) =
+      CuspForm.includeLevelMap M e H he 2
+        (CuspForm.diamondLinH
+          (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2
+          (ZMod.unitsMap (Nat.div_dvd_of_dvd he) u) g) := by
+  classical
+  let L : ℕ := M / e
+  let H' : Subgroup (ZMod L)ˣ := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))
+  let v : (ZMod L)ˣ := ZMod.unitsMap (Nat.div_dvd_of_dvd he) u
+  have hgInv : ∀ γ ∈ (CohCarrier.GammaH L H' : Subgroup (GL (Fin 2) ℝ)),
+      (⇑g : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] γ = ⇑g :=
+    fun γ hγ => SlashInvariantFormClass.slash_action_eq g γ hγ
+  have hγM0 : (CohCarrier.gammaLift M u : SL(2, ℤ)) ∈ CongruenceSubgroup.Gamma0 L := by
+    have hM0 : (CohCarrier.gammaLift M u : SL(2, ℤ)) ∈ CongruenceSubgroup.Gamma0 M :=
+      (CohCarrier.gammaLift M u).2
+    rw [CongruenceSubgroup.Gamma0_mem] at hM0 ⊢
+    exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+      ((Int.natCast_dvd_natCast.mpr (Nat.div_dvd_of_dvd he)).trans
+        ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hM0))
+  let ρM : CongruenceSubgroup.Gamma0 L :=
+    ⟨(CohCarrier.gammaLift M u : SL(2, ℤ)), hγM0⟩
+  have hunit : CohCarrier.gamma0Units L ρM =
+      CohCarrier.gamma0Units L (CohCarrier.gammaLift L v) := by
+    rw [CohCarrier.gamma0Units_gammaLift]
+    apply Units.ext
+    rw [CohCarrier.val_gamma0Units]
+    change ((CohCarrier.gammaLift M u : SL(2, ℤ)) 1 1 : ℤ) = (v : ZMod L)
+    rw [show (v : ZMod L) = (ZMod.unitsMap (Nat.div_dvd_of_dvd he) u : ZMod L) from rfl,
+      ZMod.unitsMap_val]
+    have hu : (u : ZMod M) =
+        (((CohCarrier.gammaLift M u : SL(2, ℤ)) 1 1 : ℤ) : ZMod M) := by
+      have h := congrArg (fun w : (ZMod M)ˣ => (w : ZMod M))
+        (CohCarrier.gamma0Units_gammaLift (M := M) u)
+      exact h.symm
+    rw [hu, ZMod.cast_intCast (Nat.div_dvd_of_dvd he)]
+  have hslash := CohCarrier.slash_mapGL_eq_of_gamma0Units_eq (k := (2 : ℤ)) (H := H')
+    hgInv ρM (CohCarrier.gammaLift L v) hunit 1
+  have hslash' : (⇑g : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
+        ((Matrix.SpecialLinearGroup.mapGL ℝ (ρM : SL(2, ℤ)) : GL (Fin 2) ℝ)) =
+      (⇑g : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
+        ((Matrix.SpecialLinearGroup.mapGL ℝ
+          (CohCarrier.gammaLift L v : SL(2, ℤ)) : GL (Fin 2) ℝ)) := by
+    simpa using hslash
+  apply CuspForm.ext
+  intro τ
+  have hL : (⇑(CuspForm.diamondLinH (H := H) 2 u
+        (CuspForm.includeLevelMap M e H he 2 g)) : UpperHalfPlane → ℂ) =
+      (⇑g : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
+        ((Matrix.SpecialLinearGroup.mapGL ℝ (ρM : SL(2, ℤ)) : GL (Fin 2) ℝ)) := by
+    rw [CuspForm.coe_diamondLinH_apply 2 (CuspForm.stableD M H 2) u,
+      CuspForm.coe_includeLevelMap M e H he 2 g]
+  have hR : (⇑(CuspForm.includeLevelMap M e H he 2
+        (CuspForm.diamondLinH (H := H') 2 v g)) : UpperHalfPlane → ℂ) =
+      (⇑g : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
+        ((Matrix.SpecialLinearGroup.mapGL ℝ
+          (CohCarrier.gammaLift L v : SL(2, ℤ)) : GL (Fin 2) ℝ)) := by
+    rw [CuspForm.coe_includeLevelMap M e H he 2,
+      CuspForm.coe_diamondLinH_apply 2 (CuspForm.stableD L H' 2) v g]
+  exact congrFun (hL.trans (hslash'.trans hR.symm)) τ
+
+/-- The `T_ℓ` q-expansion law is compatible with level inclusion. -/
+private lemma heckeTLinH_includeLevelMap (M e : ℕ) [NeZero M] [NeZero (M / e)]
+    (H : Subgroup (ZMod M)ˣ) (he : e ∣ M)
+    {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (g : CuspForm (CohCarrier.GammaH (M / e)
+      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he)))) 2) :
+    CuspForm.heckeTLinH (H := H) 2 hℓ hℓM (CuspForm.includeLevelMap M e H he 2 g) =
+      CuspForm.includeLevelMap M e H he 2
+        (CuspForm.heckeTLinH
+          (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2 hℓ
+          (fun hdiv => hℓM (dvd_trans hdiv (Nat.div_dvd_of_dvd he))) g) := by
+  classical
+  let L : ℕ := M / e
+  let H' : Subgroup (ZMod L)ˣ := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))
+  let dM : (ZMod M)ˣ := CohCarrier.unitOfPrimeNotDvd hℓ hℓM
+  have hℓL : ¬ ℓ ∣ L :=
+    fun hdiv => hℓM (dvd_trans hdiv (Nat.div_dvd_of_dvd he))
+  let dL : (ZMod L)ˣ := CohCarrier.unitOfPrimeNotDvd hℓ hℓL
+  have hunit : ZMod.unitsMap (Nat.div_dvd_of_dvd he) dM = dL := by
+    apply Units.ext
+    rw [ZMod.unitsMap_val]
+    simp [dM, dL, CohCarrier.unitOfPrimeNotDvd]
+    exact ZMod.cast_natCast (Nat.div_dvd_of_dvd he) ℓ
+  apply ModularFormClass.eq_of_forall_qCoeff_eq
+    (CuspForm.one_mem_strictPeriods_GammaH_levelLowering M H)
+  intro n
+  rw [qCoeff_heckeTLinH M H hℓ hℓM (CuspForm.includeLevelMap M e H he 2 g) n,
+    CuspForm.qCoeff_includeLevelMap M e H he 2 g (n * ℓ)]
+  by_cases hℓn : ℓ ∣ n
+  · rw [ite_eq_left hℓn]
+    have hd := diamond_includeLevelMap M e H he g dM
+    rw [hunit] at hd
+    have hcoeff : ModularFormClass.qCoeff
+        (⇑(CuspForm.diamondLinH (H := H) 2 dM
+          (CuspForm.includeLevelMap M e H he 2 g)) : UpperHalfPlane → ℂ) (n / ℓ) =
+        ModularFormClass.qCoeff
+          (⇑(CuspForm.diamondLinH (H := H') 2 dL g) : UpperHalfPlane → ℂ) (n / ℓ) := by
+      rw [hd]
+      exact CuspForm.qCoeff_includeLevelMap M e H he 2
+        (CuspForm.diamondLinH (H := H') 2 dL g) (n / ℓ)
+    rw [hcoeff,
+      CuspForm.qCoeff_includeLevelMap M e H he 2
+        (CuspForm.heckeTLinH (H := H') 2 hℓ (fun hdiv => hℓM (dvd_trans hdiv (Nat.div_dvd_of_dvd he))) g) n,
+      qCoeff_heckeTLinH L H' hℓ hℓL g n, ite_eq_left hℓn]
+  · rw [ite_eq_right hℓn, mul_zero, add_zero,
+      CuspForm.qCoeff_includeLevelMap M e H he 2
+        (CuspForm.heckeTLinH (H := H') 2 hℓ (fun hdiv => hℓM (dvd_trans hdiv (Nat.div_dvd_of_dvd he))) g) n,
+      qCoeff_heckeTLinH L H' hℓ hℓL g n, ite_eq_right hℓn]
+    simp
+
 /-! ## Good-Hecke and diamond invariance on the oldform space -/
 
 /-- The `T_ℓ` q-expansion law is compatible with level raising. -/
@@ -255,7 +373,7 @@ theorem heckeTLinH_oldformSpaceGammaH (M : ℕ) [NeZero M]
       CuspForm.oldformSpaceGammaH M H)
     ?_ ?_ ?_ ?_ hf
   · intro v hv
-    obtain ⟨e, he, hne, g, rfl⟩ := hv
+    obtain ⟨e, he, hne, hgen⟩ := hv
     have he0 : e ≠ 0 := by
       rintro rfl
       exact NeZero.ne M (Nat.eq_zero_of_zero_dvd he)
@@ -265,11 +383,17 @@ theorem heckeTLinH_oldformSpaceGammaH (M : ℕ) [NeZero M]
     have : NeZero (M / e) := ⟨hL0⟩
     have hℓL : ¬ ℓ ∣ M / e :=
       fun hdiv => hℓM (dvd_trans hdiv (Nat.div_dvd_of_dvd he))
-    rw [heckeTLinH_raiseLevelMap M e H he hℓ hℓM g]
-    exact Submodule.subset_span
-      ⟨e, he, hne,
-        CuspForm.heckeTLinH
-          (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2 hℓ hℓL g, rfl⟩
+    rcases hgen with ⟨g, rfl⟩ | ⟨g, rfl⟩
+    · rw [heckeTLinH_raiseLevelMap M e H he hℓ hℓM g]
+      exact Submodule.subset_span
+        ⟨e, he, hne, Or.inl ⟨
+          CuspForm.heckeTLinH
+            (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2 hℓ hℓL g, rfl⟩⟩
+    · rw [heckeTLinH_includeLevelMap M e H he hℓ hℓM g]
+      exact Submodule.subset_span
+        ⟨e, he, hne, Or.inr ⟨
+          CuspForm.heckeTLinH
+            (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2 hℓ hℓL g, rfl⟩⟩
   · rw [map_zero]
     exact Submodule.zero_mem _
   · intro x y _hx _hy ihx ihy
@@ -292,7 +416,7 @@ theorem diamondLinH_oldformSpaceGammaH (M : ℕ) [NeZero M]
       CuspForm.oldformSpaceGammaH M H)
     ?_ ?_ ?_ ?_ hf
   · intro v hv
-    obtain ⟨e, he, hne, g, rfl⟩ := hv
+    obtain ⟨e, he, hne, hgen⟩ := hv
     have he0 : e ≠ 0 := by
       rintro rfl
       exact NeZero.ne M (Nat.eq_zero_of_zero_dvd he)
@@ -300,12 +424,19 @@ theorem diamondLinH_oldformSpaceGammaH (M : ℕ) [NeZero M]
       (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne M)) he)
         (Nat.pos_of_ne_zero he0)).ne'
     have : NeZero (M / e) := ⟨hL0⟩
-    rw [diamond_raiseLevelMap M e H he g d]
-    exact Submodule.subset_span
-      ⟨e, he, hne,
-        CuspForm.diamondLinH
-          (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2
-          (ZMod.unitsMap (Nat.div_dvd_of_dvd he) d) g, rfl⟩
+    rcases hgen with ⟨g, rfl⟩ | ⟨g, rfl⟩
+    · rw [diamond_raiseLevelMap M e H he g d]
+      exact Submodule.subset_span
+        ⟨e, he, hne, Or.inl ⟨
+          CuspForm.diamondLinH
+            (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2
+            (ZMod.unitsMap (Nat.div_dvd_of_dvd he) d) g, rfl⟩⟩
+    · rw [diamond_includeLevelMap M e H he g d]
+      exact Submodule.subset_span
+        ⟨e, he, hne, Or.inr ⟨
+          CuspForm.diamondLinH
+            (H := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd he))) 2
+            (ZMod.unitsMap (Nat.div_dvd_of_dvd he) d) g, rfl⟩⟩
   · rw [map_zero]
     exact Submodule.zero_mem _
   · intro x y _hx _hy ihx ihy
@@ -801,44 +932,6 @@ theorem heckeULinH_eigenform_of_newform
             rw [hfD d]
       _ = eps d • CuspForm.heckeULinH (H := H) 2 q f := by
             rw [map_smul]
-
-/-- On a normalized newform eigenform which is `U_q`-stable, `U_q f = a_q(f) f`. -/
-theorem heckeULinH_apply_eq_qCoeff_smul_of_newform
-    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (f : SH M H)
-    (hf_new : f ∈ newformSpaceGammaH M H)
-    (lam : GoodPrime M → ℂ) (eps : (ZMod M)ˣ → ℂ)
-    (hfT : ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M),
-      CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f = lam ⟨ℓ, hℓ, hℓM⟩ • f)
-    (hfD : ∀ d : (ZMod M)ˣ,
-      CuspForm.diamondLinH (H := H) 2 d f = eps d • f)
-    (hf0 : f ≠ 0)
-    (hf1 : ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) 1 = 1)
-    {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
-    (hU_new : CuspForm.heckeULinH (H := H) 2 q f ∈ newformSpaceGammaH M H) :
-    CuspForm.heckeULinH (H := H) 2 q f =
-      ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) q • f := by
-  classical
-  have hΓ : (1 : ℝ) ∈
-      ((CohCarrier.GammaH M H : Subgroup SL(2, ℤ)) :
-        Subgroup (GL (Fin 2) ℝ)).strictPeriods :=
-    CuspForm.one_mem_strictPeriods_GammaH_levelLowering M H
-  obtain ⟨hUT, hUD⟩ := heckeULinH_eigenform_of_newform M H f lam eps hfT hfD hq hqM
-  obtain ⟨c, hc⟩ := eq_smul_of_eigenform_newform M H f
-    (CuspForm.heckeULinH (H := H) 2 q f) hf_new hU_new lam eps
-    hfT hfD hUT hUD hf0
-  have hcval : c = ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) q := by
-    -- Compare the first coefficients of `U_q f = c • f`.
-    have hq1 : ModularFormClass.qCoeff
-        (⇑(CuspForm.heckeULinH (H := H) 2 q f) : UpperHalfPlane → ℂ) 1 = c := by
-      have := congrArg (fun h : SH M H =>
-        ModularFormClass.qCoeff (⇑h : UpperHalfPlane → ℂ) 1) hc
-      rw [qCoeff_smul_SH M H c f 1, hf1] at this
-      simpa using this
-    rw [← hq1]
-    simpa using qCoeff_heckeULinH M H hq hqM f 1
-  rw [hc, hcval]
-
 
 /-- The adjoint of the restriction of an operator to an invariant subspace is
 the restriction of the ambient adjoint. -/
@@ -1342,11 +1435,11 @@ theorem sup_oldformSpace_newformSpace_eq_top (M : ℕ) [NeZero M]
   have hfs : f = s := ((periodNormalizedEquiv M H).injective hsf).symm
   rwa [hfs]
 
-/-- The space spanned by normalized newforms raised from all proper divisors of
-the level, together with normalized newforms at the current level. -/
+/-- The space spanned by normalized newforms raised or included from all proper
+divisors of the level, together with normalized newforms at the current level. -/
 noncomputable def raisedNewformSpan (M : ℕ) [NeZero M]
     (H : Subgroup (ZMod M)ˣ) : Submodule ℂ (SH M H) :=
-  normalizedNewformSpan M H ⊔
+  (normalizedNewformSpan M H ⊔
     ⨆ (d : {d : ℕ // d ∣ M ∧ d ≠ 1}),
       let hL : NeZero (M / d.1) := ⟨fun h0 => by
         have hmul : d.1 * (M / d.1) = M := Nat.mul_div_cancel' d.2.1
@@ -1354,17 +1447,26 @@ noncomputable def raisedNewformSpan (M : ℕ) [NeZero M]
         exact NeZero.ne M hmul.symm⟩
       Submodule.map (CuspForm.raiseLevelMap M d.1 H d.2.1 2)
         (@raisedNewformSpan (M / d.1) hL
+          (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd d.2.1))))) ⊔
+    ⨆ (d : {d : ℕ // d ∣ M ∧ d ≠ 1}),
+      let hL : NeZero (M / d.1) := ⟨fun h0 => by
+        have hmul : d.1 * (M / d.1) = M := Nat.mul_div_cancel' d.2.1
+        rw [h0, mul_zero] at hmul
+        exact NeZero.ne M hmul.symm⟩
+      Submodule.map (CuspForm.includeLevelMap M d.1 H d.2.1 2)
+        (@raisedNewformSpan (M / d.1) hL
           (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd d.2.1))))
 termination_by M
 decreasing_by
-  have hd0 : d.1 ≠ 0 := by
-    intro h0
-    have hdvd : d.1 ∣ M := d.2.1
-    rw [h0] at hdvd
-    exact NeZero.ne M (Nat.eq_zero_of_zero_dvd hdvd)
-  have hd1 : 1 < d.1 :=
-    Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨hd0, d.2.2⟩
-  exact Nat.div_lt_self (Nat.pos_of_ne_zero (NeZero.ne M)) hd1
+  all_goals
+    have hd0 : d.1 ≠ 0 := by
+      intro h0
+      have hdvd : d.1 ∣ M := d.2.1
+      rw [h0] at hdvd
+      exact NeZero.ne M (Nat.eq_zero_of_zero_dvd hdvd)
+    have hd1 : 1 < d.1 :=
+      Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨hd0, d.2.2⟩
+    exact Nat.div_lt_self (Nat.pos_of_ne_zero (NeZero.ne M)) hd1
 
 /-- Strong-induction auxiliary for the primitive-form decomposition. -/
 theorem raisedNewformSpan_eq_top_aux :
@@ -1385,7 +1487,8 @@ theorem raisedNewformSpan_eq_top_aux :
     rcases Submodule.mem_sup.mp hf_sup with ⟨fo, hfo, fn, hfn, hsum⟩
     have hnew_le : normalizedNewformSpan M H ≤ raisedNewformSpan M H := by
       rw [raisedNewformSpan]
-      exact le_sup_left
+      intro x hx
+      exact Submodule.mem_sup_left (Submodule.mem_sup_left hx)
     have hnorm_eq : normalizedNewformSpan M H = newformSpaceGammaH M H :=
       normalizedNewformSpan_eq_newformSpaceGammaH M H
     have hfn_raised : fn ∈ raisedNewformSpan M H :=
@@ -1394,7 +1497,7 @@ theorem raisedNewformSpan_eq_top_aux :
       refine Submodule.span_induction
         (p := fun v _ => v ∈ raisedNewformSpan M H) ?_ ?_ ?_ ?_ hfo
       · intro v hv
-        obtain ⟨d, hd, hne, g, rfl⟩ := hv
+        obtain ⟨d, hd, hne, hgen⟩ := hv
         have hd0 : d ≠ 0 := by
           intro h0
           rw [h0] at hd
@@ -1407,15 +1510,25 @@ theorem raisedNewformSpan_eq_top_aux :
           intro h0
           rw [h0, mul_zero] at hmul
           exact NeZero.ne M hmul.symm
-        have hg : g ∈ @raisedNewformSpan (M / d) ⟨hL0⟩
-            (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) := by
-          rw [ih (M / d) hlt hL0]
-          trivial
-        rw [raisedNewformSpan]
-        refine Submodule.mem_sup_right ?_
-        refine Submodule.mem_iSup_of_mem ⟨d, hd, hne⟩ ?_
-        dsimp only
-        refine Submodule.mem_map.mpr ⟨g, hg, rfl⟩
+        rcases hgen with ⟨g, rfl⟩ | ⟨g, rfl⟩
+        · have hg : g ∈ @raisedNewformSpan (M / d) ⟨hL0⟩
+              (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) := by
+            rw [ih (M / d) hlt hL0]
+            trivial
+          rw [raisedNewformSpan]
+          refine Submodule.mem_sup_left (Submodule.mem_sup_right ?_)
+          refine Submodule.mem_iSup_of_mem ⟨d, hd, hne⟩ ?_
+          dsimp only
+          refine Submodule.mem_map.mpr ⟨g, hg, rfl⟩
+        · have hg : g ∈ @raisedNewformSpan (M / d) ⟨hL0⟩
+              (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) := by
+            rw [ih (M / d) hlt hL0]
+            trivial
+          rw [raisedNewformSpan]
+          refine Submodule.mem_sup_right ?_
+          refine Submodule.mem_iSup_of_mem ⟨d, hd, hne⟩ ?_
+          dsimp only
+          refine Submodule.mem_map.mpr ⟨g, hg, rfl⟩
       · rw [raisedNewformSpan]
         exact Submodule.zero_mem _
       · intro x y _hx _hy ihx ihy
@@ -1426,6 +1539,872 @@ theorem raisedNewformSpan_eq_top_aux :
       Submodule.add_mem _ hfo_raised hfn_raised
     rw [← hsum]
     exact hsum_mem
+
+/-! ## Good-Hecke eigencharacters and invariance of the oldform space -/
+
+/-- A cusp form which is a simultaneous eigenvector for all good Hecke operators
+and diamond operators. -/
+private def IsGoodEigenCusp (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (f : SH M H) (χ : GenIdx M → ℂ) : Prop :=
+  (∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M),
+      CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f =
+        χ (Sum.inl ⟨ℓ, hℓ, hℓM⟩) • f) ∧
+    (∀ d : (ZMod M)ˣ,
+      CuspForm.diamondLinH (H := H) 2 d f = χ (Sum.inr d) • f)
+
+/-- A first-kind differential which is a simultaneous eigenvector for all good
+Hecke operators and diamond operators. -/
+private def IsGoodEigenFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (x : FirstKind (XH M H))
+    (χ : GenIdx M → ℂ) : Prop :=
+  ∀ g : GenIdx M, genOp (M := M) (H := H) g x = χ g • x
+
+/-- A simultaneous eigenvector of the good Hecke/diamond correspondences pulls
+back to a simultaneous eigenform, without any newform-space hypothesis. -/
+private theorem eigenform_of_genOp_eigenvector_all
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (f : SH M H) (x : FirstKind (XH M H))
+    (hEf : periodNormalizedEquiv M H f = x)
+    (χ : GenIdx M → ℂ)
+    (hxE : IsGoodEigenFirstKind M H x χ) :
+    IsGoodEigenCusp M H f χ := by
+  constructor
+  · intro ℓ _ hℓ hℓM
+    apply (periodNormalizedEquiv M H).injective
+    rw [map_smul]
+    change periodNormalizedEquiv M H
+        (CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f) =
+      χ (Sum.inl ⟨ℓ, hℓ, hℓM⟩) • periodNormalizedEquiv M H f
+    rw [diffEquiv_hecke_comm M H hℓ hℓM f]
+    change heckeTOpV (M := M) (H := H) ℓ (periodNormalizedEquiv M H f) =
+      χ (Sum.inl ⟨ℓ, hℓ, hℓM⟩) • periodNormalizedEquiv M H f
+    rw [hEf]
+    simpa [genOp] using hxE (Sum.inl ⟨ℓ, hℓ, hℓM⟩)
+  · intro d
+    apply (periodNormalizedEquiv M H).injective
+    rw [map_smul]
+    change periodNormalizedEquiv M H
+        (CuspForm.diamondLinH (H := H) 2 d f) =
+      χ (Sum.inr d) • periodNormalizedEquiv M H f
+    rw [← diamondOpV_periodNormalizedEquiv_apply M H d f]
+    rw [hEf]
+    simpa [genOp] using hxE (Sum.inr d)
+
+/-- Conversely, a simultaneous good-Hecke/diamond eigenform pulls forward to a
+simultaneous eigenvector in `FirstKind`. -/
+private theorem isGoodEigen_periodNormalizedEquiv
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (f : SH M H) (χ : GenIdx M → ℂ)
+    (hf : IsGoodEigenCusp M H f χ) :
+    IsGoodEigenFirstKind M H (periodNormalizedEquiv M H f) χ := by
+  rintro (⟨ℓ, hℓ⟩ | d)
+  · have hℓ0 : NeZero ℓ := ⟨hℓ.1.ne_zero⟩
+    change heckeCorrespondenceFirstKind M H ℓ (periodNormalizedEquiv M H f) =
+      χ (Sum.inl ⟨ℓ, hℓ.1, hℓ.2⟩) • periodNormalizedEquiv M H f
+    rw [← diffEquiv_hecke_comm M H hℓ.1 hℓ.2 f]
+    change periodNormalizedEquiv M H
+        (CuspForm.heckeTLinH (H := H) 2 hℓ.1 hℓ.2 f) =
+      χ (Sum.inl ⟨ℓ, hℓ.1, hℓ.2⟩) • periodNormalizedEquiv M H f
+    rw [hf.1 ℓ hℓ.1 hℓ.2, map_smul]
+  · change diamondOpV (M := M) (H := H) d (periodNormalizedEquiv M H f) =
+      χ (Sum.inr d) • periodNormalizedEquiv M H f
+    rw [diamondOpV_periodNormalizedEquiv_apply, hf.2 d, map_smul]
+
+/-- The character obtained by restricting a level-`M` character to the source
+level `M / d` (and transporting diamond characters along `unitsMap`). -/
+private noncomputable def liftChar {M d : ℕ} [NeZero M] [NeZero (M / d)]
+    (hd : d ∣ M) (χ : GenIdx (M / d) → ℂ) : GenIdx M → ℂ
+  | Sum.inl ℓ =>
+      χ (Sum.inl ⟨ℓ.1, ℓ.2.1,
+        fun hdiv => ℓ.2.2 (dvd_trans hdiv (Nat.div_dvd_of_dvd hd))⟩)
+  | Sum.inr u => χ (Sum.inr (ZMod.unitsMap (Nat.div_dvd_of_dvd hd) u))
+
+private theorem raiseLevelMap_isGoodEigenCusp (M d : ℕ) [NeZero M] [NeZero (M / d)]
+    (H : Subgroup (ZMod M)ˣ) (hd : d ∣ M)
+    (f : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))))
+    (χ : GenIdx (M / d) → ℂ)
+    (hf : IsGoodEigenCusp (M / d)
+      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) f χ) :
+    IsGoodEigenCusp M H (CuspForm.raiseLevelMap M d H hd 2 f)
+      (liftChar hd χ) := by
+  let H' : Subgroup (ZMod (M / d))ˣ := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))
+  constructor
+  · intro ℓ _ hℓ hℓM
+    have hℓL : ¬ ℓ ∣ M / d :=
+      fun hdiv => hℓM (dvd_trans hdiv (Nat.div_dvd_of_dvd hd))
+    rw [heckeTLinH_raiseLevelMap M d H hd hℓ hℓM f]
+    rw [show (liftChar hd χ) (Sum.inl ⟨ℓ, hℓ, hℓM⟩) =
+        χ (Sum.inl ⟨ℓ, hℓ, hℓL⟩) from rfl]
+    rw [hf.1 ℓ hℓ hℓL, map_smul]
+  · intro u
+    rw [diamond_raiseLevelMap M d H hd f u]
+    rw [show (liftChar hd χ) (Sum.inr u) =
+        χ (Sum.inr (ZMod.unitsMap (Nat.div_dvd_of_dvd hd) u)) from rfl]
+    rw [hf.2 (ZMod.unitsMap (Nat.div_dvd_of_dvd hd) u), map_smul]
+
+private theorem includeLevelMap_isGoodEigenCusp (M d : ℕ) [NeZero M] [NeZero (M / d)]
+    (H : Subgroup (ZMod M)ˣ) (hd : d ∣ M)
+    (f : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))))
+    (χ : GenIdx (M / d) → ℂ)
+    (hf : IsGoodEigenCusp (M / d)
+      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) f χ) :
+    IsGoodEigenCusp M H (CuspForm.includeLevelMap M d H hd 2 f)
+      (liftChar hd χ) := by
+  let H' : Subgroup (ZMod (M / d))ˣ := H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))
+  constructor
+  · intro ℓ _ hℓ hℓM
+    have hℓL : ¬ ℓ ∣ M / d :=
+      fun hdiv => hℓM (dvd_trans hdiv (Nat.div_dvd_of_dvd hd))
+    rw [heckeTLinH_includeLevelMap M d H hd hℓ hℓM f]
+    rw [show (liftChar hd χ) (Sum.inl ⟨ℓ, hℓ, hℓM⟩) =
+        χ (Sum.inl ⟨ℓ, hℓ, hℓL⟩) from rfl]
+    rw [hf.1 ℓ hℓ hℓL, map_smul]
+  · intro u
+    rw [diamond_includeLevelMap M d H hd f u]
+    rw [show (liftChar hd χ) (Sum.inr u) =
+        χ (Sum.inr (ZMod.unitsMap (Nat.div_dvd_of_dvd hd) u)) from rfl]
+    rw [hf.2 (ZMod.unitsMap (Nat.div_dvd_of_dvd hd) u), map_smul]
+
+private lemma neZero_div_of_dvd_ne_one {M d : ℕ} [NeZero M]
+    (hd : d ∣ M) (_hne : d ≠ 1) : NeZero (M / d) := by
+  have hd0 : d ≠ 0 := by
+    intro h0
+    exact NeZero.ne M (Nat.eq_zero_of_zero_dvd (h0 ▸ hd))
+  exact ⟨(Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne M)) hd)
+    (Nat.pos_of_ne_zero hd0)).ne'⟩
+
+/-- The set of good-Hecke/diamond eigenvectors obtained by raising or including
+a good-Hecke/diamond eigenform from a proper divisor level. -/
+private noncomputable def oldEigenGenerators (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) : Set (FirstKind (XH M H)) :=
+  {z | ∃ (d : ℕ) (hd : d ∣ M) (hne : d ≠ 1),
+    letI : NeZero (M / d) := neZero_div_of_dvd_ne_one hd hne
+    ∃ (g : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))))
+      (ψ : GenIdx (M / d) → ℂ),
+      IsGoodEigenCusp (M / d)
+        (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) g ψ ∧
+      (z = periodNormalizedEquiv M H
+          (CuspForm.raiseLevelMap M d H hd 2 g) ∨
+       z = periodNormalizedEquiv M H
+          (CuspForm.includeLevelMap M d H hd 2 g))}
+
+private theorem oldEigenGenerators_spec (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {z : FirstKind (XH M H)}
+    (hz : z ∈ oldEigenGenerators M H) :
+    ∃ ψ : GenIdx M → ℂ, IsGoodEigenFirstKind M H z ψ := by
+  obtain ⟨d, hd, hne, g, ψ, hg, hz | hz⟩ := hz
+  all_goals haveI : NeZero (M / d) := neZero_div_of_dvd_ne_one hd hne
+  · refine ⟨liftChar hd ψ, ?_⟩
+    rw [hz]
+    exact isGoodEigen_periodNormalizedEquiv M H _ (liftChar hd ψ)
+      (raiseLevelMap_isGoodEigenCusp M d H hd g ψ hg)
+  · refine ⟨liftChar hd ψ, ?_⟩
+    rw [hz]
+    exact isGoodEigen_periodNormalizedEquiv M H _ (liftChar hd ψ)
+      (includeLevelMap_isGoodEigenCusp M d H hd g ψ hg)
+
+/-- A degenerate old eigenform image lies in the span of the eigen-generators. -/
+private theorem degenerate_mem_span_oldEigenGenerators
+    (M d : ℕ) [NeZero M] [NeZero (M / d)]
+    (H : Subgroup (ZMod M)ˣ) (hd : d ∣ M) (_hne : d ≠ 1)
+    (D : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) →ₗ[ℂ] SH M H)
+    (hD : ∀ (f : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))))
+      (ψ : GenIdx (M / d) → ℂ),
+      IsGoodEigenCusp (M / d)
+        (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))) f ψ →
+      periodNormalizedEquiv M H (D f) ∈ oldEigenGenerators M H) :
+    ∀ g : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))),
+      periodNormalizedEquiv M H (D g) ∈
+        Submodule.span ℂ (oldEigenGenerators M H) := by
+  classical
+  intro g
+  let H' : Subgroup (ZMod (M / d))ˣ :=
+    H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))
+  obtain ⟨b, χb, hχb⟩ := exists_orthonormalBasis_goodHecke (M := M / d) (H := H')
+  let f : Fin (Module.finrank ℂ (FirstKind (XH (M / d) H'))) →
+      SH (M / d) H' := fun j =>
+    (periodNormalizedEquiv (M / d) H').symm (b j : FirstKind (XH (M / d) H'))
+  have hEf : ∀ j, periodNormalizedEquiv (M / d) H' (f j) =
+      (b j : FirstKind (XH (M / d) H')) := fun j =>
+    (periodNormalizedEquiv (M / d) H').apply_symm_apply _
+  have hg_eq : g = ∑ j, b.repr (periodNormalizedEquiv (M / d) H' g) j • f j := by
+    apply (periodNormalizedEquiv (M / d) H').injective
+    rw [map_sum]
+    calc
+      periodNormalizedEquiv (M / d) H' g =
+          ∑ j, b.repr (periodNormalizedEquiv (M / d) H' g) j •
+            (b j : FirstKind (XH (M / d) H')) := (b.sum_repr _).symm
+      _ = ∑ j, periodNormalizedEquiv (M / d) H'
+            (b.repr (periodNormalizedEquiv (M / d) H' g) j • f j) := by
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [map_smul, hEf j]
+  have hDg : D g = ∑ j, b.repr (periodNormalizedEquiv (M / d) H' g) j • D (f j) := by
+    conv_lhs => rw [hg_eq]
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun j _ => map_smul D _ (f j)
+  rw [hDg, map_sum]
+  refine Submodule.sum_mem _ fun j _ => ?_
+  rw [map_smul]
+  have hfEig : IsGoodEigenCusp (M / d) H' (f j) (fun g' => χb g' j) := by
+    apply eigenform_of_genOp_eigenvector_all (M := M / d) (H := H') (f j)
+      (b j : FirstKind (XH (M / d) H')) (hEf j) (fun g' => χb g' j)
+    intro g'
+    exact hχb g' j
+  exact Submodule.smul_mem _ _ (Submodule.subset_span
+    (hD (f j) (fun g' => χb g' j) hfEig))
+
+private theorem raise_mem_span_oldEigenGenerators
+    (M d : ℕ) [NeZero M] [NeZero (M / d)]
+    (H : Subgroup (ZMod M)ˣ) (hd : d ∣ M) (hne : d ≠ 1)
+    (g : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) :
+    periodNormalizedEquiv M H (CuspForm.raiseLevelMap M d H hd 2 g) ∈
+      Submodule.span ℂ (oldEigenGenerators M H) := by
+  refine degenerate_mem_span_oldEigenGenerators M d H hd hne
+    (CuspForm.raiseLevelMap M d H hd 2) ?_ g
+  intro f ψ hf
+  exact show periodNormalizedEquiv M H
+    (CuspForm.raiseLevelMap M d H hd 2 f) ∈ oldEigenGenerators M H from
+      ⟨d, hd, hne, f, ψ, hf, Or.inl rfl⟩
+
+private theorem include_mem_span_oldEigenGenerators
+    (M d : ℕ) [NeZero M] [NeZero (M / d)]
+    (H : Subgroup (ZMod M)ˣ) (hd : d ∣ M) (hne : d ≠ 1)
+    (g : SH (M / d) (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) :
+    periodNormalizedEquiv M H (CuspForm.includeLevelMap M d H hd 2 g) ∈
+      Submodule.span ℂ (oldEigenGenerators M H) := by
+  refine degenerate_mem_span_oldEigenGenerators M d H hd hne
+    (CuspForm.includeLevelMap M d H hd 2) ?_ g
+  intro f ψ hf
+  exact show periodNormalizedEquiv M H
+    (CuspForm.includeLevelMap M d H hd 2 f) ∈ oldEigenGenerators M H from
+      ⟨d, hd, hne, f, ψ, hf, Or.inr rfl⟩
+
+private theorem oldformFirstKind_le_span_oldEigenGenerators
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+    oldformFirstKind M H ≤ Submodule.span ℂ (oldEigenGenerators M H) := by
+  classical
+  intro x hx
+  have hw : (periodNormalizedEquiv M H).symm x ∈
+      CuspForm.oldformSpaceGammaH M H := (mem_oldformFirstKind_iff M H x).mp hx
+  have hEx : periodNormalizedEquiv M H ((periodNormalizedEquiv M H).symm x) = x :=
+    (periodNormalizedEquiv M H).apply_symm_apply x
+  rw [← hEx]
+  refine Submodule.span_induction
+    (p := fun f _ => periodNormalizedEquiv M H f ∈
+      Submodule.span ℂ (oldEigenGenerators M H))
+    ?_ ?_ ?_ ?_ hw
+  · intro v hv
+    obtain ⟨d, hd, hne, hgen⟩ := hv
+    haveI : NeZero (M / d) := neZero_div_of_dvd_ne_one hd hne
+    rcases hgen with ⟨g, rfl⟩ | ⟨g, rfl⟩
+    · exact raise_mem_span_oldEigenGenerators M d H hd hne g
+    · exact include_mem_span_oldEigenGenerators M d H hd hne g
+  · rw [map_zero]
+    exact Submodule.zero_mem _
+  · intro a b _ _ iha ihb
+    rw [map_add]
+    exact Submodule.add_mem _ iha ihb
+  · intro c a _ iha
+    rw [map_smul]
+    exact Submodule.smul_mem _ c iha
+
+/-- In an orthonormal eigenbasis of the good Hecke algebra, the coefficients of
+an eigenvector with character `ψ` vanish on basis vectors with another
+character. -/
+private theorem eigen_repr_eq_zero_of_ne
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (b : OrthonormalBasis (Fin (Module.finrank ℂ (FirstKind (XH M H)))) ℂ
+      (FirstKind (XH M H)))
+    (χb : GenIdx M → Fin (Module.finrank ℂ (FirstKind (XH M H))) → ℂ)
+    (hχb : ∀ (g : GenIdx M) (j : Fin (Module.finrank ℂ (FirstKind (XH M H)))),
+      genOp (M := M) (H := H) g (b j) = χb g j • b j)
+    {y : FirstKind (XH M H)} {ψ : GenIdx M → ℂ}
+    (hy : IsGoodEigenFirstKind M H y ψ)
+    {j : Fin (Module.finrank ℂ (FirstKind (XH M H)))}
+    (hne : ∃ g : GenIdx M, ψ g ≠ χb g j) :
+    b.repr y j = 0 := by
+  classical
+  obtain ⟨g, hg⟩ := hne
+  have hsum := b.sum_repr y
+  have heq : (∑ k, (ψ g * b.repr y k) • b k) =
+      ∑ k, (b.repr y k * χb g k) • b k := by
+    calc
+      (∑ k, (ψ g * b.repr y k) • b k) =
+          ψ g • (∑ k, b.repr y k • b k) := by
+            rw [Finset.smul_sum]
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [smul_smul]
+      _ = ψ g • y := by rw [hsum]
+      _ = genOp (M := M) (H := H) g y := (hy g).symm
+      _ = genOp (M := M) (H := H) g (∑ k, b.repr y k • b k) := by rw [hsum]
+      _ = ∑ k, b.repr y k • (χb g k • b k) := by
+            rw [map_sum]
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [map_smul, hχb g k]
+      _ = ∑ k, (b.repr y k * χb g k) • b k := by
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [smul_smul]
+  have hdiff : (∑ k, ((ψ g * b.repr y k) -
+        (b.repr y k * χb g k)) • b k) = 0 := by
+    simp_rw [sub_smul]
+    rw [Finset.sum_sub_distrib, heq, sub_self]
+  have hlin := (Fintype.linearIndependent_iff.mp b.toBasis.linearIndependent)
+    (fun k => (ψ g * b.repr y k) - (b.repr y k * χb g k)) hdiff j
+  by_contra hcj
+  apply hg
+  have hmul : (ψ g - χb g j) * b.repr y j = 0 := by
+    linear_combination hlin
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right hcj)
+
+/-- If a nonzero eigenvector with character `χ` lies in the span of a set of
+eigenvectors, then some *nonzero* vector in that set has character `χ`. -/
+private theorem exists_nonzero_eigen_mem_span
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    {x : FirstKind (XH M H)} {χ : GenIdx M → ℂ}
+    (hx : IsGoodEigenFirstKind M H x χ) (hx0 : x ≠ 0)
+    (S : Set (FirstKind (XH M H)))
+    (hS : ∀ z ∈ S, ∃ ψ : GenIdx M → ℂ, IsGoodEigenFirstKind M H z ψ)
+    (hxspan : x ∈ Submodule.span ℂ S) :
+    ∃ z ∈ S, z ≠ 0 ∧ IsGoodEigenFirstKind M H z χ := by
+  classical
+  obtain ⟨b, χb, hχb⟩ := exists_orthonormalBasis_goodHecke (M := M) (H := H)
+  by_contra h
+  push Not at h
+  have hS_support : ∀ z ∈ S, ∀ j, (fun g => χb g j) = χ →
+      b.repr z j = 0 := by
+    intro z hz j hχj
+    by_cases hz0 : z = 0
+    · subst hz0
+      simp
+    · obtain ⟨ψ, hψ⟩ := hS z hz
+      have hne : ∃ g : GenIdx M, ψ g ≠ χb g j := by
+        by_contra hnone
+        push Not at hnone
+        have hψχ : ψ = χ := by
+          funext g
+          rw [← congrFun hχj g]
+          exact hnone g
+        exact h z hz hz0 (hψχ ▸ hψ)
+      exact eigen_repr_eq_zero_of_ne M H b χb hχb hψ hne
+  let K : Submodule ℂ (FirstKind (XH M H)) :=
+    { carrier := {v | ∀ j, (fun g => χb g j) = χ → b.repr v j = 0}
+      zero_mem' := by intro j _; simp
+      add_mem' := by
+        intro u v hu hv j hj
+        rw [OrthonormalBasis.repr_apply_apply, inner_add_right,
+          ← OrthonormalBasis.repr_apply_apply, ← OrthonormalBasis.repr_apply_apply,
+          hu j hj, hv j hj, add_zero]
+      smul_mem' := by
+        intro c u hu j hj
+        rw [OrthonormalBasis.repr_apply_apply, inner_smul_right,
+          ← OrthonormalBasis.repr_apply_apply, hu j hj, mul_zero] }
+  have hSle : S ⊆ (K : Set (FirstKind (XH M H))) := fun z hz j hj =>
+    hS_support z hz j hj
+  have hxK : x ∈ K := Submodule.span_le.mpr hSle hxspan
+  have hzero_repr : b.repr x = 0 := by
+    ext j
+    by_cases hj : (fun g => χb g j) = χ
+    · exact hxK j hj
+    · have hne : ∃ g : GenIdx M, χ g ≠ χb g j :=
+        Function.ne_iff.mp (Ne.symm hj)
+      exact eigen_repr_eq_zero_of_ne M H b χb hχb hx hne
+  exact hx0 (b.repr.injective (by simpa using hzero_repr))
+
+private theorem isGoodEigenCusp_sub_smul (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {f g : SH M H} {χ : GenIdx M → ℂ}
+    (hf : IsGoodEigenCusp M H f χ) (hg : IsGoodEigenCusp M H g χ)
+    (c : ℂ) : IsGoodEigenCusp M H (f - c • g) χ := by
+  constructor
+  · intro ℓ _ hℓ hℓM
+    rw [map_sub, map_smul, hf.1 ℓ hℓ hℓM, hg.1 ℓ hℓ hℓM,
+      smul_sub, smul_smul, smul_smul, mul_comm c]
+  · intro d
+    rw [map_sub, map_smul, hf.2 d, hg.2 d,
+      smul_sub, smul_smul, smul_smul, mul_comm c]
+
+/-- Every oldform eigenvector has an oldform eigenvector with the same character
+and nonzero first `q`-coefficient; proved by strong induction on the level. -/
+private theorem exists_old_eigen_cusp_a1_ne_zero_aux :
+    ∀ (M : ℕ) (hM : M ≠ 0),
+      letI : NeZero M := ⟨hM⟩
+      ∀ (H : Subgroup (ZMod M)ˣ)
+        (x : FirstKind (XH M H)) (χ : GenIdx M → ℂ),
+        x ∈ oldformFirstKind M H →
+        IsGoodEigenFirstKind M H x χ → x ≠ 0 →
+        ∃ y : SH M H, y ∈ CuspForm.oldformSpaceGammaH M H ∧
+          IsGoodEigenCusp M H y χ ∧
+          ModularFormClass.qCoeff (⇑y : UpperHalfPlane → ℂ) 1 ≠ 0 := by
+  intro M
+  induction M using Nat.strong_induction_on with
+  | h M ih =>
+    intro hM
+    letI : NeZero M := ⟨hM⟩
+    intro H x χ hx_old hx_eig hx_ne
+    classical
+    have hxspan : x ∈ Submodule.span ℂ (oldEigenGenerators M H) :=
+      oldformFirstKind_le_span_oldEigenGenerators M H hx_old
+    obtain ⟨z, hzS, hz0, hzEig⟩ :=
+      exists_nonzero_eigen_mem_span M H hx_eig hx_ne (oldEigenGenerators M H)
+        (fun z hz => oldEigenGenerators_spec M H hz) hxspan
+    obtain ⟨d, hd, hne, g, ψ, hg, hzform⟩ := hzS
+    haveI : NeZero (M / d) := neZero_div_of_dvd_ne_one hd hne
+    let H' : Subgroup (ZMod (M / d))ˣ :=
+      H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd))
+    have hlift : liftChar hd ψ = χ := by
+      funext g'
+      have h2 : IsGoodEigenFirstKind M H z (liftChar hd ψ) := by
+        rcases hzform with hz | hz
+        · rw [hz]
+          exact isGoodEigen_periodNormalizedEquiv M H _
+            (liftChar hd ψ)
+            (raiseLevelMap_isGoodEigenCusp M d H hd g ψ hg)
+        · rw [hz]
+          exact isGoodEigen_periodNormalizedEquiv M H _
+            (liftChar hd ψ)
+            (includeLevelMap_isGoodEigenCusp M d H hd g ψ hg)
+      have hsub : (liftChar hd ψ g' - χ g') • z = 0 := by
+        rw [sub_smul, ← h2 g', ← hzEig g', sub_self]
+      by_contra hval
+      apply hz0
+      exact (smul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr hval)
+    have hg0 : g ≠ 0 := by
+      intro hzero
+      apply hz0
+      rcases hzform with hz | hz
+      · rw [hz, hzero]
+        simp
+      · rw [hz, hzero]
+        simp
+    by_cases ha1 : ModularFormClass.qCoeff (⇑g : UpperHalfPlane → ℂ) 1 = 0
+    · have hg_old : g ∈ CuspForm.oldformSpaceGammaH (M / d) H' := by
+        apply CuspForm.atkinLehner_oldform_gammaH_of_qCoeff_coprime_eq_zero H' g
+        intro n hn
+        exact qCoeff_coprime_eq_zero_of_goodHecke_eigenform_a1_eq_zero
+          (M / d) H' g (fun p => ψ (Sum.inl p)) (fun u => ψ (Sum.inr u))
+          hg.1 hg.2 ha1 n hn
+      have hg_first_old : periodNormalizedEquiv (M / d) H' g ∈
+          oldformFirstKind (M / d) H' :=
+        Submodule.mem_map.mpr ⟨g, hg_old, rfl⟩
+      have hg_first_eig : IsGoodEigenFirstKind (M / d) H'
+          (periodNormalizedEquiv (M / d) H' g) ψ :=
+        isGoodEigen_periodNormalizedEquiv (M / d) H' g ψ hg
+      have hg_ne : periodNormalizedEquiv (M / d) H' g ≠ 0 := by
+        intro hzero
+        apply hg0
+        apply (periodNormalizedEquiv (M / d) H').injective
+        rw [hzero, map_zero]
+      have hd0 : d ≠ 0 := by
+        intro h0
+        exact NeZero.ne M (Nat.eq_zero_of_zero_dvd (h0 ▸ hd))
+      have hd1 : 1 < d := Nat.one_lt_iff_ne_zero_and_ne_one.mpr ⟨hd0, hne⟩
+      have hL_lt : M / d < M :=
+        Nat.div_lt_self (Nat.pos_of_ne_zero hM) hd1
+      have hL0 : M / d ≠ 0 := NeZero.ne (M / d)
+      obtain ⟨yL, hyL_old, hyL_eig, hyL_a1⟩ :=
+        ih (M / d) hL_lt hL0 H' (periodNormalizedEquiv (M / d) H' g) ψ
+          hg_first_old hg_first_eig hg_ne
+      refine ⟨CuspForm.includeLevelMap M d H hd 2 yL, ?_, ?_, ?_⟩
+      · exact Submodule.subset_span
+          ⟨d, hd, hne, Or.inr ⟨yL, rfl⟩⟩
+      · have hinc := includeLevelMap_isGoodEigenCusp M d H hd yL ψ hyL_eig
+        simpa [hlift] using hinc
+      · simpa [CuspForm.coe_includeLevelMap] using hyL_a1
+    · refine ⟨CuspForm.includeLevelMap M d H hd 2 g, ?_, ?_, ?_⟩
+      · exact Submodule.subset_span
+          ⟨d, hd, hne, Or.inr ⟨g, rfl⟩⟩
+      · have hinc := includeLevelMap_isGoodEigenCusp M d H hd g ψ hg
+        simpa [hlift] using hinc
+      · simpa [CuspForm.coe_includeLevelMap] using ha1
+
+private theorem genOp_oldformFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (g : GenIdx M) :
+    ∀ x ∈ oldformFirstKind M H, genOp (M := M) (H := H) g x ∈ oldformFirstKind M H := by
+  rcases g with ⟨ℓ, hℓ⟩ | d
+  · have : NeZero ℓ := ⟨hℓ.1.ne_zero⟩
+    simpa [genOp] using heckeTOpV_oldformFirstKind M H hℓ.1 hℓ.2
+  · simpa [genOp] using diamondOpV_oldformFirstKind M H d
+
+private theorem genOp_star_oldformFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (g : GenIdx M) :
+    ∀ x ∈ oldformFirstKind M H,
+      star (genOp (M := M) (H := H) g) x ∈ oldformFirstKind M H := by
+  intro x hx
+  rcases g with ⟨ℓ, hℓ⟩ | d
+  · have : NeZero ℓ := ⟨hℓ.1.ne_zero⟩
+    change star (heckeTOpV (M := M) (H := H) ℓ) x ∈ oldformFirstKind M H
+    exact heckeTOpV_star_oldformFirstKind M H hℓ.1 hℓ.2 x hx
+  · change star (diamondOpV (M := M) (H := H) d) x ∈ oldformFirstKind M H
+    exact diamondOpV_star_oldformFirstKind M H d x hx
+
+private theorem genOp_adjoint_oldformFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (g : GenIdx M) :
+    ∀ x ∈ oldformFirstKind M H,
+      (genOp (M := M) (H := H) g).adjoint x ∈ oldformFirstKind M H := by
+  intro x hx
+  rw [← LinearMap.star_eq_adjoint]
+  exact genOp_star_oldformFirstKind M H g x hx
+
+private noncomputable def oldformGenOp (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (g : GenIdx M) :
+    oldformFirstKind M H →ₗ[ℂ] oldformFirstKind M H :=
+  (genOp (M := M) (H := H) g).restrict (genOp_oldformFirstKind M H g)
+
+private lemma oldformGenOp_commute (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (g h : GenIdx M) :
+    Commute (oldformGenOp M H g) (oldformGenOp M H h) := by
+  rw [Commute]
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  change genOp (M := M) (H := H) g
+      (genOp (M := M) (H := H) h (x : FirstKind (XH M H))) =
+    genOp (M := M) (H := H) h
+      (genOp (M := M) (H := H) g (x : FirstKind (XH M H)))
+  exact congrArg
+    (fun L : FirstKind (XH M H) →ₗ[ℂ] FirstKind (XH M H) =>
+      L (x : FirstKind (XH M H)))
+    (genOp_comm_eq M H g h)
+
+private lemma oldformGenOp_star_commute (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (g h : GenIdx M) :
+    Commute (star (oldformGenOp M H g)) (oldformGenOp M H h) := by
+  have hstar_eq : star (oldformGenOp M H g) =
+      (star (genOp (M := M) (H := H) g)).restrict
+        (genOp_star_oldformFirstKind M H g) := by
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    change (star ((genOp (M := M) (H := H) g).restrict
+        (genOp_oldformFirstKind M H g))) x =
+      (star (genOp (M := M) (H := H) g)) (x : FirstKind (XH M H))
+    rw [LinearMap.star_eq_adjoint]
+    change (LinearMap.adjoint ((genOp (M := M) (H := H) g).restrict
+        (genOp_oldformFirstKind M H g))) x =
+      (star (genOp (M := M) (H := H) g)) (x : FirstKind (XH M H))
+    have hadj := LinearMap.congr_fun
+      (restrict_adjoint_eq (genOp_oldformFirstKind M H g)
+        (genOp_adjoint_oldformFirstKind M H g)) x
+    rw [hadj]
+    change ((genOp (M := M) (H := H) g).adjoint)
+        (x : FirstKind (XH M H)) =
+      (star (genOp (M := M) (H := H) g)) (x : FirstKind (XH M H))
+    rw [LinearMap.star_eq_adjoint]
+  rw [hstar_eq, Commute]
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  change (star (genOp (M := M) (H := H) g))
+      (genOp (M := M) (H := H) h (x : FirstKind (XH M H))) =
+    genOp (M := M) (H := H) h
+      ((star (genOp (M := M) (H := H) g)) (x : FirstKind (XH M H)))
+  exact congrArg
+    (fun L : FirstKind (XH M H) →ₗ[ℂ] FirstKind (XH M H) =>
+      L (x : FirstKind (XH M H)))
+    (genOp_star_comm_eq M H g h)
+
+private theorem exists_orthonormalBasis_oldformFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) :
+    ∃ (b : OrthonormalBasis
+        (Fin (Module.finrank ℂ (oldformFirstKind M H))) ℂ
+        (oldformFirstKind M H))
+      (χ : GenIdx M → Fin (Module.finrank ℂ (oldformFirstKind M H)) → ℂ),
+      ∀ (g : GenIdx M) (j : Fin (Module.finrank ℂ (oldformFirstKind M H))),
+        oldformGenOp M H g (b j) = χ g j • b j := by
+  classical
+  exact exists_orthonormalBasis_common_eigen
+    (T := oldformGenOp M H)
+    (fun g h _ => oldformGenOp_commute M H g h)
+    (fun g h => oldformGenOp_star_commute M H g h)
+
+/-- The bad-prime Hecke correspondence `U_q` on first-kind differentials. -/
+noncomputable def heckeUOpV (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (q : ℕ) [NeZero q] : FirstKind (XH M H) →ₗ[ℂ] FirstKind (XH M H) :=
+  heckeCorrespondenceFirstKind M H q
+
+private theorem heckeUOpV_comm_genOp (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    ∀ g : GenIdx M,
+      (heckeUOpV M H q).comp (genOp (M := M) (H := H) g) =
+        (genOp (M := M) (H := H) g).comp (heckeUOpV M H q) := by
+  intro g
+  rcases g with ⟨ℓ, hℓ⟩ | d
+  · have hℓ0 : NeZero ℓ := ⟨hℓ.1.ne_zero⟩
+    apply LinearMap.ext
+    intro x
+    obtain ⟨f, rfl⟩ := (periodNormalizedEquiv M H).surjective x
+    change heckeCorrespondenceFirstKind M H q
+        (heckeCorrespondenceFirstKind M H ℓ (periodNormalizedEquiv M H f)) =
+      heckeCorrespondenceFirstKind M H ℓ
+        (heckeCorrespondenceFirstKind M H q (periodNormalizedEquiv M H f))
+    rw [← diffEquiv_hecke_comm M H hℓ.1 hℓ.2 f,
+      ← diffEquiv_heckeU_comm M H hq hqM
+        (CuspForm.heckeTLinH (H := H) 2 hℓ.1 hℓ.2 f),
+      ← diffEquiv_heckeU_comm M H hq hqM f,
+      ← diffEquiv_hecke_comm M H hℓ.1 hℓ.2
+        (CuspForm.heckeULinH (H := H) 2 q f),
+      CuspForm.heckeU_comm_heckeT M H hℓ.1 hℓ.2 hq hqM f]
+  · apply LinearMap.ext
+    intro x
+    obtain ⟨f, rfl⟩ := (periodNormalizedEquiv M H).surjective x
+    change heckeCorrespondenceFirstKind M H q
+        (diamondOpV (M := M) (H := H) d (periodNormalizedEquiv M H f)) =
+      diamondOpV (M := M) (H := H) d
+        (heckeCorrespondenceFirstKind M H q (periodNormalizedEquiv M H f))
+    rw [diamondOpV_periodNormalizedEquiv_apply M H d f,
+      ← diffEquiv_heckeU_comm M H hq hqM
+        (CuspForm.diamondLinH (H := H) 2 d f),
+      ← diffEquiv_heckeU_comm M H hq hqM f,
+      diamondOpV_periodNormalizedEquiv_apply M H d
+        (CuspForm.heckeULinH (H := H) 2 q f),
+      CuspForm.heckeU_comm_diamond M H 2 hq hqM d f]
+
+private theorem heckeUTransposeFirstKind_eq_adjoint (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    heckeUTransposeFirstKind M H q hq hqM = (heckeUOpV M H q).adjoint := by
+  apply (LinearMap.eq_adjoint_iff
+    (heckeUTransposeFirstKind M H q hq hqM) (heckeUOpV M H q)).mpr
+  intro x y
+  change xhHermitianPair M H y
+      (heckeUTransposeFirstKind M H q hq hqM x) =
+    xhHermitianPair M H (heckeUOpV M H q y) x
+  have h := xhHermitianPair_heckeU_adjoint M H q hq hqM y x
+  change xhHermitianPair M H (heckeUOpV M H q y) x =
+    xhHermitianPair M H y (heckeUTransposeFirstKind M H q hq hqM x) at h
+  exact h.symm
+
+private theorem heckeUOpV_comm_star_genOp (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) (g : GenIdx M) :
+    (heckeUOpV M H q).comp (star (genOp (M := M) (H := H) g)) =
+      (star (genOp (M := M) (H := H) g)).comp (heckeUOpV M H q) := by
+  rcases g with ⟨ℓ, hℓ⟩ | d
+  · have hstar : star (genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩)) =
+        (genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩)).comp
+          (genOp (M := M) (H := H)
+            (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹)) := by
+      have : NeZero ℓ := ⟨hℓ.1.ne_zero⟩
+      simpa [genOp] using heckeTOpV_star_eq (M := M) (H := H) hℓ.1 hℓ.2
+    rw [hstar]
+    have hA := heckeUOpV_comm_genOp M H hq hqM (Sum.inl ⟨ℓ, hℓ⟩)
+    have hC := heckeUOpV_comm_genOp M H hq hqM
+      (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹)
+    calc
+      (heckeUOpV M H q).comp
+          ((genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩)).comp
+            (genOp (M := M) (H := H)
+              (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹)))
+          = ((heckeUOpV M H q).comp
+              (genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩))).comp
+              (genOp (M := M) (H := H)
+                (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹)) := by
+            rw [LinearMap.comp_assoc]
+      _ = ((genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩)).comp
+              (heckeUOpV M H q)).comp
+              (genOp (M := M) (H := H)
+                (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹)) := by
+            rw [hA]
+      _ = (genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩)).comp
+              ((heckeUOpV M H q).comp
+                (genOp (M := M) (H := H)
+                  (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹))) := by
+            rw [LinearMap.comp_assoc]
+      _ = (genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩)).comp
+              ((genOp (M := M) (H := H)
+                (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹)).comp
+                (heckeUOpV M H q)) := by
+            rw [hC]
+      _ = ((genOp (M := M) (H := H) (Sum.inl ⟨ℓ, hℓ⟩)).comp
+              (genOp (M := M) (H := H)
+                (Sum.inr (CohCarrier.unitOfPrimeNotDvd hℓ.1 hℓ.2)⁻¹))).comp
+              (heckeUOpV M H q) := by
+            rw [LinearMap.comp_assoc]
+  · have hstar : star (genOp (M := M) (H := H) (Sum.inr d)) =
+        genOp (M := M) (H := H) (Sum.inr d⁻¹) := by
+      simpa [genOp] using diamondOpV_star_eq (M := M) (H := H) d
+    rw [hstar]
+    exact heckeUOpV_comm_genOp M H hq hqM (Sum.inr d⁻¹)
+
+private theorem heckeUTransposeFirstKind_comm_genOp (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) (g : GenIdx M) :
+    (heckeUTransposeFirstKind M H q hq hqM).comp (genOp (M := M) (H := H) g) =
+      (genOp (M := M) (H := H) g).comp
+        (heckeUTransposeFirstKind M H q hq hqM) := by
+  have hUB := heckeUOpV_comm_star_genOp M H hq hqM g
+  have hTake := congrArg LinearMap.adjoint hUB
+  rw [LinearMap.adjoint_comp, LinearMap.adjoint_comp] at hTake
+  have hBad : (star (genOp (M := M) (H := H) g)).adjoint =
+      genOp (M := M) (H := H) g := by
+    rw [← LinearMap.star_eq_adjoint]
+    simp
+  have hUad : (heckeUOpV M H q).adjoint =
+      heckeUTransposeFirstKind M H q hq hqM :=
+    (heckeUTransposeFirstKind_eq_adjoint M H hq hqM).symm
+  rw [hBad, hUad] at hTake
+  exact hTake.symm
+
+private theorem heckeUTransposeFirstKind_oldformFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    ∀ x ∈ oldformFirstKind M H,
+      heckeUTransposeFirstKind M H q hq hqM x ∈ oldformFirstKind M H := by
+  classical
+  let T := heckeUTransposeFirstKind M H q hq hqM
+  have hT_eig : ∀ (x : FirstKind (XH M H)) (χ : GenIdx M → ℂ),
+      IsGoodEigenFirstKind M H x χ →
+        IsGoodEigenFirstKind M H (T x) χ := by
+    intro x χ hx g
+    calc
+      genOp (M := M) (H := H) g (T x) =
+          T (genOp (M := M) (H := H) g x) :=
+        (LinearMap.congr_fun
+          (heckeUTransposeFirstKind_comm_genOp M H hq hqM g) x).symm
+      _ = T (χ g • x) := by rw [hx g]
+      _ = χ g • T x := by rw [map_smul]
+  obtain ⟨b, χb, hχb⟩ := exists_orthonormalBasis_oldformFirstKind M H
+  have hTbj : ∀ j, T (b j : FirstKind (XH M H)) ∈ oldformFirstKind M H := by
+    intro j
+    let x : FirstKind (XH M H) := b j
+    have hx_old : x ∈ oldformFirstKind M H := (b j).2
+    have hx_eig : IsGoodEigenFirstKind M H x (fun g => χb g j) := by
+      intro g
+      have h := congrArg
+        (fun y : oldformFirstKind M H => (y : FirstKind (XH M H))) (hχb g j)
+      simpa [oldformGenOp, x] using h
+    have hx_ne : x ≠ 0 := by
+      intro hzero
+      have hnorm := b.orthonormal.1 j
+      have hbj : b j = 0 := Subtype.ext hzero
+      rw [hbj] at hnorm
+      simp at hnorm
+    obtain ⟨y, hy_old, hy_eig, hy_a1⟩ :=
+      exists_old_eigen_cusp_a1_ne_zero_aux M (NeZero.ne M) H x
+        (fun g => χb g j) hx_old hx_eig hx_ne
+    let Tx : FirstKind (XH M H) := T x
+    let Tx_cusp : SH M H := (periodNormalizedEquiv M H).symm Tx
+    have hETx : periodNormalizedEquiv M H Tx_cusp = Tx :=
+      (periodNormalizedEquiv M H).apply_symm_apply Tx
+    have hTx_eig_first : IsGoodEigenFirstKind M H Tx (fun g => χb g j) :=
+      hT_eig x (fun g => χb g j) hx_eig
+    have hTx_cusp_eig : IsGoodEigenCusp M H Tx_cusp (fun g => χb g j) :=
+      eigenform_of_genOp_eigenvector_all M H Tx_cusp Tx hETx _ hTx_eig_first
+    let c : ℂ := ModularFormClass.qCoeff (⇑Tx_cusp : UpperHalfPlane → ℂ) 1 /
+      ModularFormClass.qCoeff (⇑y : UpperHalfPlane → ℂ) 1
+    let Hform : SH M H := Tx_cusp - c • y
+    have hH_eig : IsGoodEigenCusp M H Hform (fun g => χb g j) :=
+      isGoodEigenCusp_sub_smul M H hTx_cusp_eig hy_eig c
+    have hH_a1 : ModularFormClass.qCoeff
+        (⇑Hform : UpperHalfPlane → ℂ) 1 = 0 := by
+      dsimp [Hform]
+      rw [qCoeff_sub_SH, qCoeff_smul_SH]
+      dsimp [c]
+      field_simp [hy_a1]
+      ring
+    have hH_old : Hform ∈ CuspForm.oldformSpaceGammaH M H := by
+      apply CuspForm.atkinLehner_oldform_gammaH_of_qCoeff_coprime_eq_zero H Hform
+      intro n hn
+      exact qCoeff_coprime_eq_zero_of_goodHecke_eigenform_a1_eq_zero M H Hform
+        (fun p => χb (Sum.inl p) j) (fun d => χb (Sum.inr d) j)
+        hH_eig.1 hH_eig.2 hH_a1 n hn
+    have hTx_eq : Tx = periodNormalizedEquiv M H (Hform + c • y) := by
+      have h1 : periodNormalizedEquiv M H Hform =
+          Tx - c • periodNormalizedEquiv M H y := by
+        dsimp [Hform, Tx_cusp]
+        rw [map_sub, map_smul, (periodNormalizedEquiv M H).apply_symm_apply Tx]
+      rw [map_add, h1, map_smul]
+      exact (sub_add_cancel Tx (c • periodNormalizedEquiv M H y)).symm
+    have hTx_mem : Tx ∈ oldformFirstKind M H := by
+      rw [hTx_eq]
+      exact Submodule.mem_map.mpr
+        ⟨Hform + c • y,
+          Submodule.add_mem _ hH_old (Submodule.smul_mem _ c hy_old), rfl⟩
+    change Tx ∈ oldformFirstKind M H
+    exact hTx_mem
+  intro x hx
+  have hxrepr : x = ∑ j, b.repr ⟨x, hx⟩ j • (b j : FirstKind (XH M H)) := by
+    have h := congrArg
+      (fun y : oldformFirstKind M H => (y : FirstKind (XH M H)))
+      (b.sum_repr ⟨x, hx⟩)
+    simpa using h.symm
+  rw [hxrepr, map_sum]
+  refine Submodule.sum_mem _ fun j _ => ?_
+  rw [map_smul]
+  exact Submodule.smul_mem _ _ (hTbj j)
+
+private theorem heckeUOpV_adjoint_oldformFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    ∀ x ∈ oldformFirstKind M H,
+      (heckeUOpV M H q).adjoint x ∈ oldformFirstKind M H := by
+  intro x hx
+  rw [← heckeUTransposeFirstKind_eq_adjoint M H hq hqM]
+  exact heckeUTransposeFirstKind_oldformFirstKind M H hq hqM x hx
+
+/-- `U_q` (`q ∣ M`) preserves the newform subspace. -/
+theorem heckeUOpV_newformFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    ∀ x ∈ newformFirstKind M H,
+      heckeUOpV M H q x ∈ newformFirstKind M H := by
+  intro x hx
+  change x ∈ (oldformFirstKind M H)ᗮ at hx
+  change heckeUOpV M H q x ∈ (oldformFirstKind M H)ᗮ
+  rw [Submodule.mem_orthogonal] at hx ⊢
+  intro u hu
+  rw [← LinearMap.adjoint_inner_left (heckeUOpV M H q) x u]
+  exact hx ((heckeUOpV M H q).adjoint u)
+    (heckeUOpV_adjoint_oldformFirstKind M H hq hqM u hu)
+
+/-- `U_q` (`q ∣ M`) preserves `newformSpaceGammaH`. -/
+theorem heckeULinH_mem_newformSpaceGammaH (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    ∀ f ∈ newformSpaceGammaH M H,
+      CuspForm.heckeULinH (H := H) 2 q f ∈ newformSpaceGammaH M H := by
+  intro f hf
+  have hx : periodNormalizedEquiv M H f ∈ newformFirstKind M H :=
+    (mem_newformSpaceGammaH_iff M H f).mp hf
+  rw [mem_newformSpaceGammaH_iff]
+  rw [diffEquiv_heckeU_comm M H hq hqM f]
+  change heckeUOpV M H q (periodNormalizedEquiv M H f) ∈ newformFirstKind M H
+  exact heckeUOpV_newformFirstKind M H hq hqM _ hx
+
+/-- On a normalized newform eigenform, `U_q f = a_q(f) f`. -/
+theorem heckeULinH_apply_eq_qCoeff_smul_of_newform
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (f : SH M H)
+    (hf_new : f ∈ newformSpaceGammaH M H)
+    (lam : GoodPrime M → ℂ) (eps : (ZMod M)ˣ → ℂ)
+    (hfT : ∀ (ℓ : ℕ) [NeZero ℓ] (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M),
+      CuspForm.heckeTLinH (H := H) 2 hℓ hℓM f = lam ⟨ℓ, hℓ, hℓM⟩ • f)
+    (hfD : ∀ d : (ZMod M)ˣ,
+      CuspForm.diamondLinH (H := H) 2 d f = eps d • f)
+    (hf0 : f ≠ 0)
+    (hf1 : ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) 1 = 1)
+    {q : ℕ} (hq : q.Prime) (hqM : q ∣ M) :
+    CuspForm.heckeULinH (H := H) 2 q f =
+      ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) q • f := by
+  classical
+  haveI : NeZero q := ⟨hq.ne_zero⟩
+  have hU_mem : CuspForm.heckeULinH (H := H) 2 q f ∈ newformSpaceGammaH M H :=
+    heckeULinH_mem_newformSpaceGammaH M H hq hqM f hf_new
+  obtain ⟨hUT, hUD⟩ := heckeULinH_eigenform_of_newform M H f lam eps hfT hfD hq hqM
+  obtain ⟨c, hc⟩ := eq_smul_of_eigenform_newform M H f
+    (CuspForm.heckeULinH (H := H) 2 q f) hf_new hU_mem lam eps
+    hfT hfD hUT hUD hf0
+  have hcval : c = ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) q := by
+    -- Compare the first coefficients of `U_q f = c • f`.
+    have hq1 : ModularFormClass.qCoeff
+        (⇑(CuspForm.heckeULinH (H := H) 2 q f) : UpperHalfPlane → ℂ) 1 = c := by
+      have := congrArg (fun h : SH M H =>
+        ModularFormClass.qCoeff (⇑h : UpperHalfPlane → ℂ) 1) hc
+      rw [qCoeff_smul_SH M H c f 1, hf1] at this
+      simpa using this
+    rw [← hq1]
+    simpa using qCoeff_heckeULinH M H hq hqM f 1
+  rw [hc, hcval]
 
 /-- **Primitive-form decomposition.**  Every weight-two cusp form on `Γ_H(M)` is
 a linear combination of normalized newforms raised from divisors of the level. -/

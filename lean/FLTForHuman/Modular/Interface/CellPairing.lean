@@ -13,6 +13,7 @@ import FLTForHuman.Modular.Interface.HeckeWitness
 import FLTForHuman.RiemannSurface.CellFunctoriality
 import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
 import FLTForHuman.AlgebraicCurve.Differential.AutTrace
+import FLTForHuman.Hecke.AlgHeckeCorrespondence
 import FLTForHuman.ModularCurve.XH.Inputs
 import FLTForHuman.ModularCurve.XH.QExpandNorm
 import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
@@ -513,6 +514,118 @@ theorem xhHermitianPair_heckeT_adjoint (M : ℕ) [NeZero M] (H : Subgroup (ZMod 
         (RiemannSurface.cellPair_conj_symm 𝒟 (trβ v) θ₁).symm
   have hstep1 := htr_adj (pbα θ₁) θ₂
   exact hstep1.trans (hB.trans hC)
+
+/-- The transpose correspondence `tr_α ∘ β^*` of the bad-prime Hecke
+correspondence `U_q` (`q ∣ M`) on first-kind differentials. -/
+noncomputable def heckeUTransposeFirstKind (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (q : ℕ) [NeZero q]
+    (hq : q.Prime) (hqM : q ∣ M) :
+    FirstKind (XH M H) →ₗ[ℂ] FirstKind (XH M H) := by
+  let h := ModularCurve.heckeInputsHAlong ℂ M H q
+  let w := ModularCurve.heckeLevelWitnessDvd_standard M H q hq hqM
+  exact Differential.correspondenceFirstKind
+    (ModularCurve.heckeAlphaHBar ℂ M H q)
+    (ModularCurve.heckeBetaHBar ℂ M H q)
+    h.snd.fst w.beta_integral w.beta_finite
+    (IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H))
+
+/-- **Adjointness of `U_q` (`q ∣ M`) for the cell Hermitian pairing**: the
+cell-pair adjoint of `ModularCurve.Hecke.heckeCorrespondenceFirstKind M H q` is the transpose
+correspondence `tr_α ∘ β^*`. -/
+theorem xhHermitianPair_heckeU_adjoint (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) :
+    ∀ (q : ℕ) [NeZero q] (hq : q.Prime) (hqM : q ∣ M)
+      (x y : FirstKind (XH M H)),
+      xhHermitianPair M H (ModularCurve.Hecke.heckeCorrespondenceFirstKind M H q x) y =
+        xhHermitianPair M H x
+          (heckeUTransposeFirstKind M H q hq hqM y) := by
+  classical
+  intro q _ hq hqM x y
+  let hfgXH := IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)
+  let hFXH := AlgebraicCurve.chartsRead (XH M H)
+  let 𝒟 : CellDissection (XH M H) := xhCellDissection M H
+  obtain ⟨h0, hαint, hβintHecke, hP, hfinα, hFI, hN⟩ :=
+    ModularCurve.heckeInputsHAlong ℂ M H q
+  let w := ModularCurve.heckeLevelWitnessDvd_standard M H q hq hqM
+  have hβint : (ModularCurve.heckeBetaHBar ℂ M H q).toRingHom.IsIntegral :=
+    w.beta_integral
+  have hfinβ : AlgebraicCurve.FiniteAlong ℂ
+      (ModularCurve.heckeBetaHBar ℂ M H q) := w.beta_finite
+  have hsepβ : AlgebraicCurve.SeparableAlong ℂ
+      (ModularCurve.heckeBetaHBar ℂ M H q) := w.beta_separable
+  have hsepα : AlgebraicCurve.SeparableAlong ℂ
+      (ModularCurve.heckeAlphaHBar ℂ M H q) :=
+    AlgebraicCurve.separableAlong_of_charZero _ hαint
+  haveI htopFF : IsFunctionField ℂ (XHTop M H (M * q)) :=
+    ⟨ModularCurve.exists_transcendental_XHTop M H q⟩
+  haveI htopChar : CharZero (XHTop M H (M * q)) :=
+    charZero_of_injective_algebraMap
+      (algebraMap ℂ (XHTop M H (M * q))).injective
+  have hfgTop := IsFunctionField.exists_transcendental (K := ℂ)
+    (F := XHTop M H (M * q))
+  have hFTop := AlgebraicCurve.chartsRead (XHTop M H (M * q))
+  let P₁ : Place ℂ (XHTop M H (M * q)) :=
+    Classical.choice (inferInstance : Nonempty (Place ℂ (XHTop M H (M * q))))
+  let 𝒟' : CellDissection (XHTop M H (M * q)) :=
+    Classical.choose
+      (AlgebraicCurve.exists_cellDissection (XHTop M H (M * q)) hfgTop hFTop P₁ ∅)
+  let α : XH M H →ₐ[ℂ] XHTop M H (M * q) :=
+    ModularCurve.heckeAlphaHBar ℂ M H q
+  let β : XH M H →ₐ[ℂ] XHTop M H (M * q) :=
+    ModularCurve.heckeBetaHBar ℂ M H q
+  let pbα : FirstKind (XH M H) → FirstKind (XHTop M H (M * q)) := fun θ =>
+    ⟨Differential.pullbackAlong α (θ : Ω[XH M H⁄ℂ]),
+      Differential.CorrespondenceRegular.pullbackAlong_mem α hαint hfinα hfgXH θ.2⟩
+  let pbβ : FirstKind (XH M H) → FirstKind (XHTop M H (M * q)) := fun θ =>
+    ⟨Differential.pullbackAlong β (θ : Ω[XH M H⁄ℂ]),
+      Differential.CorrespondenceRegular.pullbackAlong_mem β hβint hfinβ hfgXH θ.2⟩
+  let trα : FirstKind (XHTop M H (M * q)) → FirstKind (XH M H) := fun v =>
+    ⟨Differential.traceAlong α (v : Ω[XHTop M H (M * q)⁄ℂ]),
+      Differential.CorrespondenceRegular.traceAlong_mem α hαint hfgTop v.2⟩
+  let trβ : FirstKind (XHTop M H (M * q)) → FirstKind (XH M H) := fun v =>
+    ⟨Differential.traceAlong β (v : Ω[XHTop M H (M * q)⁄ℂ]),
+      Differential.CorrespondenceRegular.traceAlong_mem β hβint hfgTop v.2⟩
+  have htrα : ∀ (v : FirstKind (XHTop M H (M * q)))
+      (θ : FirstKind (XH M H)),
+      RiemannSurface.cellPair 𝒟 (trα v) θ =
+        RiemannSurface.cellPair 𝒟' v (pbα θ) := by
+    intro v θ
+    convert RiemannSurface.cellPair_traceAlong_left hfgXH hFXH hfgTop hFTop
+      α hαint hfinα hsepα 𝒟 𝒟' v θ using 2
+  have htrβ : ∀ (v : FirstKind (XHTop M H (M * q)))
+      (θ : FirstKind (XH M H)),
+      RiemannSurface.cellPair 𝒟 (trβ v) θ =
+        RiemannSurface.cellPair 𝒟' v (pbβ θ) := by
+    intro v θ
+    convert RiemannSurface.cellPair_traceAlong_left hfgXH hFXH hfgTop hFTop
+      β hβint hfinβ hsepβ 𝒟 𝒟' v θ using 2
+  have hU : ModularCurve.Hecke.heckeCorrespondenceFirstKind M H q x = trβ (pbα x) := by
+    apply Subtype.ext
+    change Differential.correspondence β α (x : Ω[XH M H⁄ℂ]) =
+      Differential.traceAlong β
+        (Differential.pullbackAlong α (x : Ω[XH M H⁄ℂ]))
+    rfl
+  have hT : heckeUTransposeFirstKind M H q hq hqM y = trα (pbβ y) := by
+    apply Subtype.ext
+    change Differential.correspondence α β (y : Ω[XH M H⁄ℂ]) =
+      Differential.traceAlong α
+        (Differential.pullbackAlong β (y : Ω[XH M H⁄ℂ]))
+    rfl
+  change xhHermitianPair M H (ModularCurve.Hecke.heckeCorrespondenceFirstKind M H q x) y =
+    xhHermitianPair M H x (heckeUTransposeFirstKind M H q hq hqM y)
+  rw [hU, hT]
+  change RiemannSurface.cellPair 𝒟 (trβ (pbα x)) y =
+    RiemannSurface.cellPair 𝒟 x (trα (pbβ y))
+  calc
+    RiemannSurface.cellPair 𝒟 (trβ (pbα x)) y =
+        RiemannSurface.cellPair 𝒟' (pbα x) (pbβ y) :=
+      htrβ (pbα x) y
+    _ = starRingEnd ℂ (RiemannSurface.cellPair 𝒟' (pbβ y) (pbα x)) :=
+      RiemannSurface.cellPair_conj_symm 𝒟' (pbβ y) (pbα x)
+    _ = starRingEnd ℂ (RiemannSurface.cellPair 𝒟 (trα (pbβ y)) x) := by
+      rw [htrα (pbβ y) x]
+    _ = RiemannSurface.cellPair 𝒟 x (trα (pbβ y)) :=
+      (RiemannSurface.cellPair_conj_symm 𝒟 (trα (pbβ y)) x).symm
 
 end ModularCurve
 

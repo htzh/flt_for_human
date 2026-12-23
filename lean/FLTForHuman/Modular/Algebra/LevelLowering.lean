@@ -324,6 +324,168 @@ theorem qCoeff_raiseLevelGamma1 {M d : ℕ} [NeZero M] (hd : d ∣ M) (k : ℤ)
     rw [Nat.mul_div_cancel' hd, mul_one]
   exact CuspForm.DegeneracyGamma1.qCoeff_stretch hd0 hdMN g n
 
+/-! ## Level-inclusion (identity) degeneracy maps -/
+
+/-- `Γ₁(N)` is contained in `Γ₁(M)` when `M ∣ N`. -/
+private lemma Gamma1_le_of_dvd {M d : ℕ} (hd : d ∣ M) :
+    CongruenceSubgroup.Gamma1 M ≤ CongruenceSubgroup.Gamma1 (M / d) := by
+  intro γ hγ
+  rw [CongruenceSubgroup.Gamma1_mem] at hγ ⊢
+  obtain ⟨h00, h11, h10⟩ := hγ
+  have h00' : ((γ 0 0 : ℤ) : ZMod (M / d)) = 1 := by
+    have h := congrArg (ZMod.castHom (Nat.div_dvd_of_dvd hd) (ZMod (M / d))) h00
+    rw [map_one] at h
+    simpa only [ZMod.castHom_apply, ZMod.cast_intCast (Nat.div_dvd_of_dvd hd)] using h
+  have h11' : ((γ 1 1 : ℤ) : ZMod (M / d)) = 1 := by
+    have h := congrArg (ZMod.castHom (Nat.div_dvd_of_dvd hd) (ZMod (M / d))) h11
+    rw [map_one] at h
+    simpa only [ZMod.castHom_apply, ZMod.cast_intCast (Nat.div_dvd_of_dvd hd)] using h
+  have h10' : ((γ 1 0 : ℤ) : ZMod (M / d)) = 0 := by
+    have h := congrArg (ZMod.castHom (Nat.div_dvd_of_dvd hd) (ZMod (M / d))) h10
+    rw [map_zero] at h
+    simpa only [ZMod.castHom_apply, ZMod.cast_intCast (Nat.div_dvd_of_dvd hd)] using h
+  exact ⟨h00', h11', h10'⟩
+
+/-- The inclusion (identity) degeneracy map `S_k(Γ₁(M / d)) → S_k(Γ₁(M))`. -/
+def includeLevelGamma1 {M d : ℕ} [NeZero M] (hd : d ∣ M) (k : ℤ) :
+    CuspForm (CongruenceSubgroup.Gamma1 (M / d)) k →ₗ[ℂ]
+      CuspForm (CongruenceSubgroup.Gamma1 M) k where
+  toFun g :=
+    { toFun := ⇑g
+      slash_action_eq' := by
+        intro γ hγ
+        obtain ⟨γ0, hγ0, rfl⟩ := Subgroup.mem_map.mp hγ
+        exact SlashInvariantFormClass.slash_action_eq g _
+          (Subgroup.mem_map_of_mem _ (Gamma1_le_of_dvd hd hγ0))
+      holo' := CuspFormClass.holo g
+      zero_at_cusps' := by
+        intro c hc
+        have : NeZero (M / d) := by
+          have hd0 : d ≠ 0 := by
+            rintro rfl
+            exact NeZero.ne M (Nat.eq_zero_of_zero_dvd hd)
+          exact ⟨(Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne M)) hd)
+            (Nat.pos_of_ne_zero hd0)).ne'⟩
+        have hcSL : IsCusp c 𝒮ℒ :=
+          (Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
+            (CongruenceSubgroup.Gamma1 M)).mp hc
+        exact CuspFormClass.zero_at_cusps g
+          ((Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
+            (CongruenceSubgroup.Gamma1 (M / d))).mpr hcSL) }
+  map_add' f g := DFunLike.coe_injective <| by
+    change (⇑(f + g) : UpperHalfPlane → ℂ) = ⇑f + ⇑g
+    rw [FunLike.coe_add]
+  map_smul' c f := DFunLike.coe_injective <| by
+    change (⇑(c • f) : UpperHalfPlane → ℂ) = c • ⇑f
+    rw [FunLike.coe_smul]
+
+/-- The `Γ₁`-level inclusion map has the same underlying function. -/
+@[simp] theorem coe_includeLevelGamma1 {M d : ℕ} [NeZero M] (hd : d ∣ M) (k : ℤ)
+    (g : CuspForm (CongruenceSubgroup.Gamma1 (M / d)) k) :
+    (⇑(includeLevelGamma1 (M := M) (d := d) hd k g) : UpperHalfPlane → ℂ) = ⇑g :=
+  rfl
+
+/-- The inclusion map preserves `q`-coefficients. -/
+theorem qCoeff_includeLevelGamma1 {M d : ℕ} [NeZero M] (hd : d ∣ M) (k : ℤ)
+    (g : CuspForm (CongruenceSubgroup.Gamma1 (M / d)) k) (n : ℕ) :
+    ModularFormClass.qCoeff (includeLevelGamma1 (M := M) (d := d) hd k g) n =
+      ModularFormClass.qCoeff g n :=
+  rfl
+
+/-- The inclusion (identity) degeneracy map for compatible `Γ_H` subgroups. -/
+def includeLevel {M d : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+    {H' : Subgroup (ZMod (M / d))ˣ} (hd : d ∣ M)
+    (hcomp : UnitCompatible H H' (Nat.div_dvd_of_dvd hd)) (k : ℤ) :
+    CuspForm (CohCarrier.GammaH (M / d) H') k →ₗ[ℂ]
+      CuspForm (CohCarrier.GammaH M H) k where
+  toFun g :=
+    { toFun := ⇑g
+      slash_action_eq' := by
+        intro γ hγ
+        obtain ⟨γ0, hγ0, rfl⟩ := Subgroup.mem_map.mp hγ
+        obtain ⟨hγ0M, hγH⟩ := CohCarrier.mem_GammaH_iff.mp hγ0
+        have hγ0L : γ0 ∈ CongruenceSubgroup.Gamma0 (M / d) := by
+          rw [CongruenceSubgroup.Gamma0_mem] at hγ0M ⊢
+          have := congrArg (ZMod.castHom (Nat.div_dvd_of_dvd hd) (ZMod (M / d))) hγ0M
+          simpa using this
+        have hγ' : γ0 ∈ CohCarrier.GammaH (M / d) H' := by
+          rw [CohCarrier.mem_GammaH_iff]
+          refine ⟨hγ0L, ?_⟩
+          have hunit : CohCarrier.gamma0Units (M / d) ⟨γ0, hγ0L⟩ =
+              ZMod.unitsMap (Nat.div_dvd_of_dvd hd)
+                (CohCarrier.gamma0Units M ⟨γ0, hγ0M⟩) := by
+            apply Units.ext
+            rw [CohCarrier.val_gamma0Units, ZMod.unitsMap_val, CohCarrier.val_gamma0Units]
+            change ((γ0 1 1 : ℤ) : ZMod (M / d)) =
+              ZMod.castHom (Nat.div_dvd_of_dvd hd) (ZMod (M / d))
+                ((γ0 1 1 : ℤ) : ZMod M)
+            simp
+          rw [hunit]
+          exact hcomp _ hγH
+        exact SlashInvariantFormClass.slash_action_eq g _
+          (Subgroup.mem_map_of_mem _ hγ')
+      holo' := CuspFormClass.holo g
+      zero_at_cusps' := by
+        intro c hc
+        have : NeZero (M / d) := by
+          have hd0 : d ≠ 0 := by
+            rintro rfl
+            exact NeZero.ne M (Nat.eq_zero_of_zero_dvd hd)
+          exact ⟨(Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne M)) hd)
+            (Nat.pos_of_ne_zero hd0)).ne'⟩
+        have hcSL : IsCusp c 𝒮ℒ :=
+          (Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
+            (CohCarrier.GammaH M H)).mp hc
+        exact CuspFormClass.zero_at_cusps g
+          ((Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
+            (CohCarrier.GammaH (M / d) H')).mpr hcSL) }
+  map_add' f g := DFunLike.coe_injective <| by
+    change (⇑(f + g) : UpperHalfPlane → ℂ) = ⇑f + ⇑g
+    rw [FunLike.coe_add]
+  map_smul' c f := DFunLike.coe_injective <| by
+    change (⇑(c • f) : UpperHalfPlane → ℂ) = c • ⇑f
+    rw [FunLike.coe_smul]
+
+/-- The inclusion map for the projected subgroups `H.map (unitsMap)`. -/
+def includeLevelMap (M d : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (hd : d ∣ M) (k : ℤ) :
+    CuspForm (CohCarrier.GammaH (M / d)
+      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) k →ₗ[ℂ]
+      CuspForm (CohCarrier.GammaH M H) k :=
+  includeLevel hd (fun _ hu => Subgroup.mem_map_of_mem _ hu) k
+
+/-- The `Γ_H` inclusion map has the same underlying function. -/
+@[simp] theorem coe_includeLevel {M d : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+    {H' : Subgroup (ZMod (M / d))ˣ} (hd : d ∣ M)
+    (hcomp : UnitCompatible H H' (Nat.div_dvd_of_dvd hd)) (k : ℤ)
+    (g : CuspForm (CohCarrier.GammaH (M / d) H') k) :
+    (⇑(includeLevel hd hcomp k g) : UpperHalfPlane → ℂ) = ⇑g :=
+  rfl
+
+/-- The `Γ_H` inclusion map preserves `q`-coefficients. -/
+theorem qCoeff_includeLevel {M d : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+    {H' : Subgroup (ZMod (M / d))ˣ} (hd : d ∣ M)
+    (hcomp : UnitCompatible H H' (Nat.div_dvd_of_dvd hd)) (k : ℤ)
+    (g : CuspForm (CohCarrier.GammaH (M / d) H') k) (n : ℕ) :
+    ModularFormClass.qCoeff (includeLevel hd hcomp k g) n =
+      ModularFormClass.qCoeff g n :=
+  rfl
+
+@[simp] theorem coe_includeLevelMap (M d : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (hd : d ∣ M) (k : ℤ)
+    (g : CuspForm (CohCarrier.GammaH (M / d)
+      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) k) :
+    (⇑(includeLevelMap M d H hd k g) : UpperHalfPlane → ℂ) = ⇑g :=
+  rfl
+
+theorem qCoeff_includeLevelMap (M d : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (hd : d ∣ M) (k : ℤ)
+    (g : CuspForm (CohCarrier.GammaH (M / d)
+      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) k) (n : ℕ) :
+    ModularFormClass.qCoeff (includeLevelMap M d H hd k g) n =
+      ModularFormClass.qCoeff g n :=
+  rfl
+
 /-! ## `Γ₁`/`Γ_H` restriction helpers -/
 
 /-- Restrict a `Γ_H(M)`-cusp form to a `Γ₁(M)`-cusp form (same function). -/
@@ -640,22 +802,30 @@ theorem exists_eq_raiseLevel_prime_of_qCoeff_eq_zero
 
 /-! ## Oldform spaces and multi-prime decomposition -/
 
-/-- The weight-two oldform space for `Γ₁(M)`, the span of the images of all
-raising maps `B_d` with `d ∣ M`, `d > 1`. -/
+/-- The weight-two oldform space for `Γ₁(M)`: the span of the images of both
+degeneracy maps (`V_d` = `raiseLevelGamma1` and the level inclusion) from all
+proper divisor levels `d ∣ M`, `d > 1`. -/
 def oldformSpaceGamma1 (M : ℕ) [NeZero M] :
     Submodule ℂ (CuspForm (CongruenceSubgroup.Gamma1 M) 2) :=
   Submodule.span ℂ {v | ∃ (d : ℕ) (hd : d ∣ M), d ≠ 1 ∧
-    ∃ g : CuspForm (CongruenceSubgroup.Gamma1 (M / d)) 2,
-      v = raiseLevelGamma1 (M := M) (d := d) (k := 2) hd g}
+    ((∃ g : CuspForm (CongruenceSubgroup.Gamma1 (M / d)) 2,
+        v = raiseLevelGamma1 (M := M) (d := d) (k := 2) hd g) ∨
+      (∃ g : CuspForm (CongruenceSubgroup.Gamma1 (M / d)) 2,
+        v = includeLevelGamma1 (M := M) (d := d) (k := 2) hd g))}
 
-/-- The weight-two oldform space for `Γ_H(M)`: the span of the images of the
-raising maps from the projected unit groups at proper divisor levels. -/
+/-- The weight-two oldform space for `Γ_H(M)`: the span of the images of both
+degeneracy maps (`V_d` = `raiseLevelMap` and the level inclusion) from the
+projected unit groups at proper divisor levels.  In particular it includes the
+`d = 1`/inclusion component of lower-level forms viewed at level `M`. -/
 def oldformSpaceGammaH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     Submodule ℂ (CuspForm (CohCarrier.GammaH M H) 2) :=
   Submodule.span ℂ {v | ∃ (d : ℕ) (hd : d ∣ M), d ≠ 1 ∧
-    ∃ g : CuspForm (CohCarrier.GammaH (M / d)
-      (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) 2,
-      v = raiseLevelMap M d H hd 2 g}
+    ((∃ g : CuspForm (CohCarrier.GammaH (M / d)
+        (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) 2,
+        v = raiseLevelMap M d H hd 2 g) ∨
+      (∃ g : CuspForm (CohCarrier.GammaH (M / d)
+        (H.map (ZMod.unitsMap (Nat.div_dvd_of_dvd hd)))) 2,
+        v = includeLevelMap M d H hd 2 g))}
 
 private lemma qCoeff_add_Gamma1 {M : ℕ} [NeZero M]
     (f g : CuspForm (CongruenceSubgroup.Gamma1 M) 2) (n : ℕ) :
@@ -709,7 +879,7 @@ theorem atkinLehner_oldform_of_qCoeff_coprime_eq_zero
   refine Submodule.sum_mem _ fun p hp => ?_
   rw [dite_eq_left hp]
   refine Submodule.subset_span ⟨p, Nat.dvd_of_mem_primeFactors hp,
-    (Nat.prime_of_mem_primeFactors hp).ne_one, g p, rfl⟩
+    (Nat.prime_of_mem_primeFactors hp).ne_one, Or.inl ⟨g p, rfl⟩⟩
 
 private lemma coe_raiseLevelGamma1 {M d : ℕ} [NeZero M] (hd : d ∣ M) (k : ℤ)
     (g : CuspForm (CongruenceSubgroup.Gamma1 (M / d)) k) :
@@ -1062,7 +1232,7 @@ theorem atkinLehner_oldform_gammaH_of_qCoeff_coprime_eq_zero
   refine Submodule.sum_mem _ fun p hp => ?_
   rw [dite_eq_left hp]
   refine Submodule.subset_span ⟨p, Nat.dvd_of_mem_primeFactors hp,
-    (Nat.prime_of_mem_primeFactors hp).ne_one, gHfun p hp, rfl⟩
+    (Nat.prime_of_mem_primeFactors hp).ne_one, Or.inl ⟨gHfun p hp, rfl⟩⟩
 
 
 end CuspForm

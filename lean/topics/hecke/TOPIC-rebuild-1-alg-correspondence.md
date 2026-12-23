@@ -22,6 +22,12 @@ with the analytic construction in `FLTForHuman/Modular/Analysis/DiamondHelpers.l
 The Hecke layer imports `Modular.Interface.*` and `Modular.Algebra.*` directly;
 it never imports `Modular.Analysis.*`. See §10 for the file map, API, and import
 audit.
+**Weight-two newform rebuild (2026-12-22).** `Hecke/HeckeCommute.lean` gains
+the `U_q` commutation laws, `Hecke/WeightTwoNewforms.lean` gains multiplicity
+one, the newform orthonormal eigenbasis, the corrected oldform space
+(including the `d = 1` inclusion oldforms, §9.3.4), the unconditional
+`U_q`-eigenform statement and the primitive-form decomposition
+(§§9.3.3–9.3.5).
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Follow-up:** [TOPIC-rebuild-2-cellpair-adjoint-gaps.md](TOPIC-rebuild-2-cellpair-adjoint-gaps.md) — audit of the `PrimitiveFormBasis`-leak fix via `CellHermitianPairing.cellPair`: clean assets, import-cone leak paths, and the gaps in the automorphism/pullback/trace-adjunction route.
 **Owner:** this session.
@@ -1415,11 +1421,13 @@ decomposition transported through `B.diffEquiv` and `cellPair`.
   `DS575Sol` names;
 * `atkinLehner_oldform_of_qCoeff_coprime_eq_zero` and
   `oldformSpaceGamma1`: multi-prime decomposition into the span of the
-  images of `B_d` (`d ∣ M`, `d ≠ 1`);
+  images of `B_d` (`d ∣ M`, `d ≠ 1`); the oldform space was later widened to
+  also include the level-inclusion degenerate images (§9.3.4);
 * `atkinLehner_oldform_gammaH_of_qCoeff_coprime_eq_zero` and
   `oldformSpaceGammaH`: the `Γ_H` version, obtained by averaging the `Γ₁`
   decomposition over `H` using the diamond operators `diamondUnit` (with
-  `diamondUnit_mul` and `raiseLevelGamma1_diamond`).
+  `diamondUnit_mul` and `raiseLevelGamma1_diamond`), likewise widened to
+  include the inclusion oldforms in §9.3.4.
 
 The elementary lower-unipotent and translation group block was moved out of
 `ModularForms.NebentypusSeparation` into `Modular/Algebra/Gamma1Group.lean`;
@@ -1492,9 +1500,9 @@ without importing the legacy primitive-form basis:
   the simultaneous eigenspaces on `newformFirstKind`.
 * `heckeULinH_eigenform_of_newform` proves `U_q` preserves the good-Hecke and
   diamond eigenvalues of a newform eigenform;
-  `heckeULinH_apply_eq_qCoeff_smul_of_newform` gives `U_q f = a_q(f) f` once
-  `U_q f` is known to remain in the newform subspace, recorded as the explicit
-  hypothesis `hU_new` (the standard `U_q`-stability of the newform subspace).
+  `heckeULinH_apply_eq_qCoeff_smul_of_newform` gives `U_q f = a_q(f) f`
+  (originally conditional on an explicit `hU_new`; the hypothesis was later
+  discharged in §9.3.5 after the oldform-space repair).
 * `normalizedNewformSpan_eq_newformSpaceGammaH` shows the `a₁ = 1` newform
   vectors span the newform subspace, and the well-founded recursive space
   `raisedNewformSpan` satisfies `raisedNewformSpan_eq_top`: every
@@ -1506,6 +1514,81 @@ Import audit: running `rg -n` with the forbidden patterns
 `import FLTForHuman\.Modular\.Analysis`, `Petersson`, `PrimitiveFormBasis` over
 `FLTForHuman/Hecke` returns no hits.  Both `Hecke/HeckeCommute.lean` and
 `Hecke/WeightTwoNewforms.lean` contain no `sorry` and typecheck warning-free.
+
+### 9.3.4 Defect repair: the `d = 1` inclusion oldforms (2026-12-22)
+
+The oldform spaces in `Modular/Algebra/LevelLowering.lean` originally spanned
+only the raising maps `B_d` (`raiseLevelGamma1`, `raiseLevelMap`), for
+`d ∣ M`, `d ≠ 1`.  This omitted the *identity/inclusion* degeneracy component
+from each proper divisor level `M / d`: a lower-level form `g` can be viewed at
+level `M` either as `g(dτ)` (the raising map) or as `g(τ)` itself (the level
+inclusion).  Consequently the oldform space was too small, its orthogonal
+complement `newformSpaceGammaH` was too large, and the explicit hypothesis
+`hU_new` in `heckeULinH_apply_eq_qCoeff_smul_of_newform` was not a theorem of
+the defective oldform definition.
+
+**Concrete counterexample to the old definition.**  Take `M = 22`, `H = ⊤`,
+`q = 2`.  `S₂(Γ₀(11))` is one-dimensional, spanned by a normalized newform `g`;
+the levels `2` and `1` have no weight-two cusp forms, so the old definition
+gave `oldformSpaceGammaH 22 ⊤ = span {B₂g}` with `B₂g(τ) = g(2τ)`.  Write
+`I g` for `g` viewed at level 22.  Then `U₂(B₂g) = I g`.  If `W` is the
+level-22 Fricke involution and `T = tr_α ∘ pb_β` is the transpose
+correspondence, the algebraic Fricke relation gives `T = W U₂ W`; classical
+Fricke slash gives `W(B₂g) = (λ/2) I g` and `W(I g) = 2λ B₂g`, where
+`W₁₁g = λ g` and `λ² = 1`.  Using the level-11 `T₂` q-expansion law
+`a_{2n}(g) = a₂(g)a_n(g) - 2a_{n/2}(g)`, one obtains
+`U₂(I g) = a₂(g) I g - 2 B₂g`, hence
+`T(B₂g) = a₂(g) B₂g - (1/2) I g`.
+This is not in `oldformFirstKind`: its q-coefficient at `n = 1` is `-1/2 ≠ 0`,
+while every oldform generator with `d > 1` has zero q-coefficient at `n = 1`.
+By the cell-pair trace/pullback adjunction, `T` is the adjoint of `U₂`, so
+`U₂` does not preserve the old `newformFirstKind`; dropping `hU_new` would
+therefore have produced a false statement.
+
+**Correction landed.**  `Modular/Algebra/LevelLowering.lean` now defines the
+inclusion degeneracy maps `includeLevelGamma1`, `includeLevel`, and
+`includeLevelMap` (same underlying function, with q-coefficient and coherence
+lemmas), and both `oldformSpaceGamma1` and `oldformSpaceGammaH` span the images
+of *both* degeneracy maps for `d ∣ M`, `d ≠ 1`.  In `Hecke/WeightTwoNewforms.lean`:
+
+* `diamond_includeLevelMap` and `heckeTLinH_includeLevelMap` prove the
+  diamond and `T_ℓ` compatibility on inclusion generators;
+* `heckeTLinH_oldformSpaceGammaH` and `diamondLinH_oldformSpaceGammaH` handle
+  both `Or.inl` (raising) and `Or.inr` (inclusion) generators;
+* `raisedNewformSpan` now also takes the `includeLevelMap` images of lower
+  levels, and `raisedNewformSpan_eq_top` still holds by the same strong
+  induction, covering the full corrected oldform space.
+
+All affected files typecheck warning-free with no `sorry`, and the import
+audit over `FLTForHuman/Hecke` remains clean.
+
+### 9.3.5 Closure of `hU_new`
+
+With the inclusion oldforms in place, `hU_new` is now discharged unconditionally:
+
+* `Modular/Interface/CellPairing.lean` adds
+  `heckeUTransposeFirstKind` and `xhHermitianPair_heckeU_adjoint`, identifying
+  the cell-pair adjoint of `heckeCorrespondenceFirstKind M H q` (`q ∣ M`) with
+  the transpose correspondence `tr_α ∘ β^*`, using
+  `cellPair_traceAlong_left` and the `q ∣ M` witness.
+* `Hecke/WeightTwoNewforms.lean` proves that the transpose preserves the
+  corrected oldform space: the oldform good-Hecke eigenvectors are organized by
+  `oldEigenGenerators` and an orthonormal eigenbasis of `oldformFirstKind`; an
+  oldform eigenvector with a nonzero first coefficient is handled by subtracting
+  a scalar multiple from its transpose and applying
+  `qCoeff_coprime_eq_zero_of_goodHecke_eigenform_a1_eq_zero` and
+  `atkinLehner_oldform_gammaH_of_qCoeff_coprime_eq_zero`.  The zero-first-
+  coefficient case descends by strong induction on the level through the
+  inclusion map.
+* Hence `heckeUOpV_newformFirstKind` follows from
+  `orthogonal_preserved_of_adjoint_preserved`,
+  `heckeULinH_mem_newformSpaceGammaH` follows through `diffEquiv_heckeU_comm`,
+  and `heckeULinH_apply_eq_qCoeff_smul_of_newform` no longer takes `hU_new`.
+
+The proof of `heckeULinH_apply_eq_qCoeff_smul_of_newform` uses the local
+membership term `hU_mem` obtained from `heckeULinH_mem_newformSpaceGammaH`; the
+identifier `hU_new` no longer appears as an assumption or local hypothesis in
+the statement/proof.
 
 ## 10. Bridge scaffolding removed and the permanent `Modular/Interface` wall (2026-12-22)
 
@@ -1526,7 +1609,7 @@ The public entry points live under `FLTForHuman/Modular/Interface/`:
 | `CuspOrder.lean` | `cuspJqXH`, `cuspInftyXH`, `ordDifferential_cuspInfty_of_diffQExp_eq_zero`, `diffQExp_injective` |
 | `DiamondDictionary.lean` | `diamondAutXH` (constructed in `Modular/Analysis/DiamondHelpers.lean` and re-exported), `diamondAutXH_fixes_cuspJq`, `diffEquiv_diamond`, `diffQExp_diamondAut` |
 | `HeckeWitness.lean` | `HeckeLevelWitness`, `HeckeLevelWitnessDvd`, their `coeff_identity` theorems, `heckeLevelWitness_standard`, `heckeLevelWitnessDvd_standard`, `heckeLevelWitness_diamond` |
-| `CellPairing.lean` | `xhHermitianPair`, its five Hermitian axioms (`xhHermitianPair_add_left`, `_smul_left`, `_conj_symm`, `_self_nonneg`, `_eq_zero_of_self_eq_zero`), `xhHermitianPair_diamond_unitary`, `xhHermitianPair_heckeT_adjoint` |
+| `CellPairing.lean` | `xhHermitianPair`, its five Hermitian axioms (`xhHermitianPair_add_left`, `_smul_left`, `_conj_symm`, `_self_nonneg`, `_eq_zero_of_self_eq_zero`), `xhHermitianPair_diamond_unitary`, `xhHermitianPair_heckeT_adjoint`, `heckeUTransposeFirstKind`, `xhHermitianPair_heckeU_adjoint` |
 
 The analytic/`ℍ`-side helpers backing these live in
 `FLTForHuman/Modular/Analysis/DiamondHelpers.lean` (`E4H`, `E6H`, `DeltaH`,
