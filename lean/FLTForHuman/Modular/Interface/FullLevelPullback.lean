@@ -496,6 +496,87 @@ theorem gamma_le_fullLevelDiagSubgroup (M q : ℕ) [NeZero M] [NeZero q] :
   all_goals try (rw [mul_comm]; exact_mod_cast hc)
   all_goals ring
 
+/-- Entrywise description of the diagonal conjugate: it is the intersection
+`Γ₁(M) ⊓ Γ₀(M q)`. -/
+theorem fullLevelDiagSubgroup_eq_inf (M q : ℕ) [NeZero M] [NeZero q] :
+    fullLevelDiagSubgroup M q =
+      CongruenceSubgroup.Gamma1 M ⊓ CongruenceSubgroup.Gamma0 (M * q) := by
+  ext γ
+  constructor
+  · intro hγ
+    obtain ⟨γ₁, hγ₁, h00, h01, h10, h11⟩ := mem_conjGL_diag_entry hγ
+    rw [Subgroup.mem_inf]
+    constructor
+    · rw [CongruenceSubgroup.Gamma1_mem]
+      obtain ⟨h1, h2, h3⟩ := (CongruenceSubgroup.Gamma1_mem M γ₁).mp hγ₁
+      refine ⟨?_, ?_, ?_⟩
+      · rw [← h00]; exact h1
+      · rw [← h11]; exact h2
+      · have h := congrArg (fun z : ℤ => (z : ZMod M)) h10
+        simp only [Int.cast_mul, Int.cast_natCast] at h
+        rw [← h, h3, mul_zero]
+    · rw [CongruenceSubgroup.Gamma0_mem]
+      have hγ₁10 : ((γ₁ 1 0 : ℤ) : ZMod M) = 0 :=
+        ((CongruenceSubgroup.Gamma1_mem M γ₁).mp hγ₁).2.2
+      obtain ⟨t, ht⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (γ₁ 1 0) M).mp hγ₁10
+      rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
+      refine ⟨t, ?_⟩
+      rw [← h10, ht]
+      push_cast
+      ring
+  · intro hγ
+    rw [Subgroup.mem_inf] at hγ
+    obtain ⟨hγ1, hγ0⟩ := hγ
+    rw [fullLevelDiagSubgroup, CongruenceSubgroup.mem_conjGL]
+    have h1 := (CongruenceSubgroup.Gamma1_mem M γ).mp hγ1
+    have h0 : ((γ 1 0 : ℤ) : ZMod (M * q)) = 0 :=
+      (CongruenceSubgroup.Gamma0_mem (N := M * q)).mp hγ0
+    have hdvd : ((M * q : ℕ) : ℤ) ∣ γ 1 0 :=
+      (ZMod.intCast_zmod_eq_zero_iff_dvd (γ 1 0) (M * q)).mp h0
+    have hq0 : (q : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne q
+    have hdvdq : (q : ℤ) ∣ γ 1 0 := by
+      obtain ⟨t, ht⟩ := hdvd
+      refine ⟨(M : ℤ) * t, ?_⟩
+      rw [ht]
+      push_cast
+      ring
+    let c : ℤ := γ 1 0 / (q : ℤ)
+    have hc : (q : ℤ) * c = γ 1 0 := Int.mul_ediv_cancel' hdvdq
+    have hcM : (M : ℤ) ∣ c := by
+      obtain ⟨t, ht⟩ := hdvd
+      refine ⟨t, ?_⟩
+      apply mul_left_cancel₀ hq0
+      rw [hc, ht]
+      push_cast
+      ring
+    let γ₁ : SL(2, ℤ) := ⟨!![γ 0 0, (q : ℤ) * γ 0 1; c, γ 1 1], by
+      rw [Matrix.det_fin_two_of]
+      have hdetγ := Matrix.det_fin_two γ.1
+      rw [γ.2] at hdetγ
+      rw [← hc] at hdetγ
+      rw [show γ 0 0 * γ 1 1 - (q : ℤ) * γ 0 1 * c =
+          γ 0 0 * γ 1 1 - γ 0 1 * ((q : ℤ) * c) by ring]
+      exact hdetγ.symm⟩
+    have hγ₁ : γ₁ ∈ CongruenceSubgroup.Gamma1 M := by
+      rw [CongruenceSubgroup.Gamma1_mem]
+      refine ⟨?_, ?_, ?_⟩
+      · change ((γ 0 0 : ℤ) : ZMod M) = 1
+        exact h1.1
+      · change ((γ 1 1 : ℤ) : ZMod M) = 1
+        exact h1.2.1
+      · change (c : ZMod M) = 0
+        exact (ZMod.intCast_zmod_eq_zero_iff_dvd c M).mpr hcM
+    refine ⟨γ₁, hγ₁, ?_⟩
+    rw [eq_mul_inv_iff_mul_eq]
+    apply Units.ext
+    rw [Units.val_mul, Units.val_mul, val_coe_SL_eq, val_coe_SL_eq,
+      ModularForm.val_heckeDiagMatrix (NeZero.ne q)]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [γ₁, Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply]
+    all_goals try (rw [mul_comm]; exact_mod_cast hc)
+    all_goals ring
+
 /-- `q ↦ q ^ q` maps the rational `q`-expansion function field of `Γ₁(M)` into that of
 `conjGL Γ₁(M) (diag q)`. -/
 theorem qExpand_mem_qExpFunctionFieldC_Gamma1 (M q : ℕ) [NeZero M] [NeZero q]

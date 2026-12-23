@@ -1334,3 +1334,604 @@ Remaining gaps: the root-of-unity-twisted `tGL q u` field map/pullback (or a sou
 dictionary route on `Γ_H(Mq,H)` with `q ∣ M`), its `q`-expansion comparison with
 `CuspForm.HeckeTGL.sum_slash_tGL`, the subgroup-index/degree bookkeeping, and the
 character/orthogonality theorem for `u ≠ v`.
+
+### 6.9 Feasibility audit: deck-action bypass, degree cancellation, and nebentypus orthogonality (2026-12-23)
+
+**Status: audited; the proposed bypass is not sound as stated.** The sound matrix, subgroup,
+non-membership, and degree-counterexample layer has been landed in the new module
+`FLTForHuman/Modular/Interface/FullLevelTGLObstruction.lean` (and one subgroup-identity lemma
+in `FullLevelPullback.lean`). No `tGL` pullback, no degree-cancellation identity, and no
+orthogonality theorem was added.
+
+#### 6.9.1 Matrix identities and the `SL(2, ℤ)` obstruction
+
+Verified against `ModularForms/Defs/HeckeOperator.lean` and `ModularForms/HeckeTGL.lean`:
+
+- `ModularForm.heckeDiagMatrix q` has matrix `!![q, 0; 0, 1]` and determinant `q`
+  (`val_heckeDiagMatrix`, `det_heckeDiagMatrix`). For `q > 1` it is not in the image of
+  `Matrix.SpecialLinearGroup.mapGL ℝ` (`not_exists_mapGL_eq_heckeDiagMatrix`, proved by
+  comparing determinants). Hence it is not an element of `SL(2, ℤ)` and cannot perform an inner
+  conjugation there.
+- `CuspForm.HeckeTGL.tGL q u` has matrix `!![1, u / q; 0, 1]` and determinant `1`
+  (`val_tGL`, `det_tGL`). The exact conjugation identities landed are
+
+  - `heckeDiagMatrix_inv_mul_T_zpow_mul_heckeDiagMatrix`:
+    `(heckeDiagMatrix q)⁻¹ * mapGL (T ^ u) * heckeDiagMatrix q = tGL q u`;
+  - `heckeDiagMatrix_mul_T_zpow_mul_inv`:
+    `heckeDiagMatrix q * mapGL (T ^ u) * (heckeDiagMatrix q)⁻¹ = mapGL (T ^ (q * u))`.
+
+  Thus the proposal's displayed identity has the inverse on the wrong side and mixes
+  `diag(1, q)` with `heckeDiagMatrix q = diag(q, 1)` (they are scalar-equivalent with
+  determinant scaling). `heckeDiagMatrix q` itself conjugates `T` to `T ^ q`, not to
+  `tGL q 1`. The phrase "conjugate of `T` inside `SL(2, ℤ)` up to scaling" is therefore false:
+  the conjugating matrix has determinant `q`.
+- `not_exists_mapGL_eq_tGL` proves that for `q ≠ 0` and `¬ (q : ℤ) ∣ u`, there is no
+  `γ : SL(2, ℤ)` with `mapGL ℝ γ = tGL q u`. Indeed the `(0, 1)` entry is `u / q`, which has
+  to be an integer, forcing `q ∣ u`. Conversely `tGL_eq_mapGL_T_zpow_of_dvd` proves
+  `tGL q u = mapGL (T ^ (u / q))` when `q ∣ u` (via `Int.mul_ediv_cancel_left`).
+- The full-level deck group is indexed by `SL(2, ℤ)` (`deckHomXN`), with kernel
+  `Γ(N) ⊔ {±1}` (`deckHomXN_ker`). Consequently `tGL q u` is not a deck automorphism of
+  `XN N` when `q ∤ u`. When `q ∣ u`, `tGL q u = T ^ (u / q)` is in `SL(2, ℤ)` but also lies in
+  every `Γ₁(M)` (all powers of `T` are in `Γ₁(M)`; cf. `X1DiamondRational.T_mem_Gamma1`,
+  `T_pow_mem_Gamma1`, and `T_mem_Gamma1_local` in `FullLevelPullback.lean`), so it acts
+  trivially on the `X₁(M)`-image rather than giving a new twist.
+
+#### 6.9.2 The `q_N` vs `q_1` arithmetic
+
+The actual `q`-expansion conventions are:
+
+- Mathlib's `UpperHalfPlane.qExpansion h` uses the local parameter
+  `q_h = exp(2π i τ / h)` (`Mathlib/NumberTheory/ModularForms/QExpansion.lean`).
+- `ModularCurve.qExpand N` sends `q ↦ q ^ N` (`qExpand_coeff_mul`, `qExpand_single`).
+- `qExpXN N` is the width-`N` embedding of `XN N`; on `j` it is
+  `qExpand ℂ N (jqModC ℂ)` (`qExpXN_jGen`), and on the `X₁(M)`-subfield
+  `qExpXN_fullLevelIncludeHom` gives `qExpand ℂ N` of the width-one `q`-expansion. Thus in the
+  Laurent-series variable `q_N`, standard `q_1 = q_N ^ N` corresponds to `qExpand N`.
+- The deck action of `T` is precomposition with `T⁻¹`, i.e. `τ ↦ τ - 1`
+  (`FieldGalois`/`deckHomXN` choice), so it multiplies `q_N` by `ζ_N⁻¹ = exp(-2π i / N)`.
+  It therefore multiplies `q_1 = q_N ^ N` by `(ζ_N⁻¹)^N = 1`.
+- More generally, `T ^ a` acts on `q_N` by `ζ_N⁻¹ ^ a`, and on `q_N ^ N` by
+  `ζ_N ^ (-a N) = 1` for every integer `a`. In particular `T ^ (N / q)` acts on `q_N` by
+  `ζ_q⁻¹ = exp(-2π i / q)`, but on `q_1 = q_N ^ N` by
+  `exp(-2π i N / q)`, not by `ζ_q = exp(2π i / q)`. The proposal's claim that `T ^ (N / q)`
+  twists `q_1` by `ζ_q` is arithmetically false.
+- Existing analytic checks with the same conventions: `CuspForm.HeckeTGL.qParam_tGL_smul`
+  says `tGL q u` multiplies `qParam 1` by `ζ_q ^ u`; `qParam_heckeDiag_smul` says
+  `heckeDiagMatrix q` sends `qParam 1` to `qParam 1 ^ q`; and
+  `ModularCurve.QExpN.qParam_T_pow_smul` says `T ^ b` multiplies `qParam h` by
+  `expRoot h ^ b`.
+- The tree exposes only `deckHomXN_ker` and `deckHomXN_fixedField` for the deck action; there
+  is no theorem computing `qExpXN N (deckHomXN N γ x)` as a `qTwist` or as a `qExpand`
+  substitution. In particular the proposed "1. T is a deck automorphism" step does not give a
+  theorem about `F |₂ tGL q u`. Moreover `T ∈ Γ₁(M)` acts trivially on every function of `q_1`,
+  so it fixes the `X₁(M)`-subfield and its pullbacks; it cannot move `ω_0` to a `u ≠ 0`
+  translate. The deck-action bypass cannot produce the `ζ_q^u` twist of `q_1`; this is the same
+  rational-`q`-expansion obstruction recorded in §6.8.3, now visible at the level of `T`-powers.
+
+#### 6.9.3 Degree normalization and the `C q` factor
+
+- `AlgebraicCurve.finrankAlong ℂ φ` is the degree `[F' : φ(F)]` (`AlgebraicCurve/Defs/Correspondence.lean`),
+  and `RiemannSurface.cellPair_pullbackAlong` multiplies the source `cellPair` by
+  `(finrankAlong ℂ φ : ℂ)`.
+- The landed subgroup identity `fullLevelDiagSubgroup_eq_inf` proves
+  `fullLevelDiagSubgroup M q = Γ₁(M) ⊓ Γ₀(M q)` (under `[NeZero M] [NeZero q]`), extending the
+  containment `gamma_le_fullLevelDiagSubgroup`. Hence
+  `fullLevelDiagSubgroup_le_Gamma1` and `fullLevelDiagSubgroup_le_Gamma0` hold.
+  The tree still does not prove the numerical `finrankAlong` of `fullLevelIncludeHom` or
+  `fullLevelDiagHom`. Their ratio, when the image subfields are identified with the
+  corresponding modular-curve subfields, is the relative index
+  `[Γ₁(M) ⊔ {±1} : Γ' ⊔ {±1}]` with `Γ' = fullLevelDiagSubgroup M q` (the quotient of the
+  inclusion degree by the diagonal degree); it is not a constant `q` in general.
+- Concrete counterexample landed as `fullLevelDiagSubgroup_one_two` and
+  `fullLevelDiagSubgroup_one_two_index`: for `M = 1`, `q = 2`,
+  `fullLevelDiagSubgroup 1 2 = Γ₀(2)`, and `(fullLevelDiagSubgroup 1 2).index = 3` by
+  `ModularForm.Gamma0_two_index_eq_three`. The ratio of the diagonal degree to the inclusion
+  degree is therefore `3`, whereas the `q`-chain-rule factor is `2`; they do not cancel.
+  (Existing `finrankAlong_heckeAlphaHBar`/`finrankAlong_heckeAlphaHBar_of_dvd` and
+  `finrankAlong_heckeBetaHBar` are for `X_H`-to-`X_H` maps, not for the full-level maps here.)
+- The factor `C q` in `qExpansionDiffAlong_fullLevelDiagPullback` is genuine and matches the
+  weight-two slash/chain rule, not a degree normalization error. By
+  `CuspFormFirstKind.cuspFormFirstKindEquiv_diffQExp`, `diffQExp` of a dictionary differential
+  is `HahnSeries.ofPowerSeries (qExpansion 1 F)`; the diagonal formula has
+  `C N * C q * qExpand N (qExpand q (diffQExp η))`. The `C q` is the Jacobian of `q ↦ q ^ q`
+  (equivalently the weight-`k` factor `q ^ (k - 1)` at `k = 2`; compare
+  `ModularCurve.coe_qExpansion_shift` for the `heckeDiagMatrix` shift). It has nothing to do
+  with `finrankAlong`.
+- `PeriodDictionary.periodNormalizedEquiv` is the `X_H`-dictionary scaled by the nonzero
+  constant `periodNormalization = (2π i)⁻¹` (`PeriodDictionary.periodNormalizedEquiv_apply`);
+  it is not a full-level degree normalization. The proposed statement that the extra `C q`
+  cancels a `finrankAlong` factor of `1/q` or `q` is therefore mixing two different
+  normalizations and is unsupported; with the `M = 1, q = 2` counterexample the numerical
+  factors are `3` and `2`.
+
+#### 6.9.4 Orthogonality and the Nebentypus route
+
+- Deck unitarity (`xnHermitianPair_pullbackAlong_algEquiv`) says every deck automorphism
+  preserves `xnHermitianPair N`; it does not identify the `u`-indexed translates or imply
+  `⟨ω_u, ω_v⟩ = 0` for `u ≠ v`. `xnHermitianPair` is an arbitrary cell pairing on `XN N`;
+  its scaling from `XH M ⊥` is by `finrankAlong`, with the distinct factors from §6.9.3.
+- For `γ_d ∈ Γ₀(M)`, `deckHomXN N γ_d` is indeed an automorphism of `XN N` because every
+  element of `SL(2, ℤ)` is in the deck group. The subgroup `Γ₁(M)` is normal in `Γ₀(M)`
+  (`ModularForm.Level.conj_mem_Gamma1`), and the tree has the algebraic diamond action
+  `diamondAutXH` / `diamondFirstKind` on `FirstKind (XH M ⊥)` with
+  `diamondFirstKind_diffEquiv`. The nebentypus scalar law on the form side is available as
+  `CuspForm.HasNebentypus.diamondLinOne_apply_eq_smul` and
+  `CuspForm.coe_diamondLinH_and_coe_heckeTLinH_and_coe_heckeULinH_of_hasNebentypus`.
+  Thus "`γ_d` acts by a scalar on a single `ω_F`" is supported on the `X_H` side; what is not
+  present is the compatibility identifying this `diamondFirstKind` action with
+  `deckHomXN N γ_d` on `fullLevelPullback` of `η_F`, nor any action on `tGL`-translate
+  differentials `ω_u`.
+- Blockers for the proposed Fourier transform:
+  1. The `ω_u` are still not constructed: an algebraic `X₁(M) → X(N)` map for `tGL q u` is
+     obstructed by the rational `q`-expansion twist (§6.8.3), and the deck group cannot supply
+     it (§6.9.1–6.9.2).
+  2. `T` fixes `ω_F` (it lies in `Γ₁(M)`), and `T ^ (N / q)` fixes `q_1` and hence fixes the
+     `X₁(M)`-subfield; there is no `SL(2, ℤ)` deck element acting as `u ↦ u + 1` on the
+     `u`-index. The Fourier transform over `u ∈ ZMod q` used in `NormSqPow` is an identity
+     about `tGL q u` slash translates, not about `T`-powers on `XN N`.
+  3. Even granting scalar `ε(d)`-eigenvalues for each `ω_u`, scalar multiplication does not
+     relate `ω_u` for different `u`; the averaging argument needs the group action
+     `γ_d * tGL q u * γ_d⁻¹ = tGL q (d u)` up to a subgroup element (implemented in the
+     analytic proof by `tConj`/`exists_lowCocycle` and `tGL_mul_eq` in `NormSqPow`), which here would
+     require the missing `tGL` field maps.
+- Exact hypotheses if this is pursued: `q` prime with `q ∣ M`, a nonzero
+  `F : CuspForm (Γ₁(M)) 2`, `ε : DirichletCharacter ℂ M` with `HasNebentypus ε F` and
+  `¬ ε.FactorsThrough (M / q)` (plus the coefficient relation
+  `qCoeff F (q * n) = a * qCoeff F n` for the `norm_sq_eq` conclusion). The tree has
+  `CuspForm.LiNormSq.exists_unit_of_not_factorsThrough` (in `NormSqPow.lean`),
+  `CuspForm.LiNormSq.phi_mul`, `CuspForm.LiNormSq.sum_range_eq_sum_zmod`,
+  `CuspForm.LiNormSq.tGL_mul_eq`, `CuspForm.LiNormSq.mapGL_tConj`,
+  `CuspForm.LiNormSq.heckeDiag_mul_eq`, `CuspForm.LiNormSq.heckeDiag_mul_eq'`,
+  `CuspForm.LiNormSq.tEquiv`, `CuspForm.LiNormSq.dEquiv` and
+  `CuspForm.LiNormSq.norm_sq_eq`, all for the analytic `pair` on
+  `Lam0`, not for `FirstKind`/`cellPair`; no `xnHermitianPair`-orthogonality or `FirstKind`
+  analogue is present. The proposal's use of `¬ ε.FactorsThrough (M / q)` therefore does not
+  connect to the existing full-level layer.
+
+#### 6.9.5 Sound plan
+
+The sound partial layer to keep is the algebraic one landed here. A genuine route to the
+weight-two norm computation still has to do one of the following:
+
+1. build the rational/cyclotomic `tGL q u` field maps and their pullbacks (the open item from
+   §6.8.3, e.g. via the `Γ_H(Mq, H)` dictionary or a full `GL_2⁺(ℚ)` slash-as-pullback
+   construction), then compare with `CuspForm.HeckeTGL.sum_slash_tGL` through
+   `qExpansionDiffAlong_qExpXN_injective`; or
+2. work on the `X_H`/`Lam0` side where the analytic `NormSqPow` algebra already exists, and
+   prove the missing `FirstKind`/`cellPair` correspondence and the degree normalization
+   (including the exact `finrankAlong` of the relevant `diag`/`tGL` maps).
+
+In either case the T-deck conjugation shortcut of the proposal is unavailable, and the degree
+cancellation and orthogonality steps must be replaced by actual subgroup-index and
+character/group-action computations.
+
+#### 6.9.6 Verification and landed declarations
+
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.FullLevelPullback`
+  exits `0` (only pre-existing warnings from replayed imports; no warnings from
+  `FullLevelPullback.lean`).
+- `LEAN_NUM_THREADS=3 timeout 110 lake env lean FLTForHuman/Modular/Interface/FullLevelTGLObstruction.lean`
+  exits `0` with no warnings.
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.FullLevelTGLObstruction`
+  exits `0` (only pre-existing warnings from replayed imports; no warnings from
+  `FullLevelTGLObstruction.lean`).
+
+Landed in `FullLevelPullback.lean`: `fullLevelDiagSubgroup_eq_inf`.
+
+Landed in `FLTForHuman/Modular/Interface/FullLevelTGLObstruction.lean` (namespace
+`ModularCurve.FullLevel`): `heckeDiagMatrix_inv_mul_T_zpow_mul_heckeDiagMatrix`,
+`heckeDiagMatrix_mul_T_zpow_mul_inv`, `not_exists_mapGL_eq_tGL`,
+`tGL_eq_mapGL_T_zpow_of_dvd`, `not_exists_mapGL_eq_heckeDiagMatrix`,
+`fullLevelDiagSubgroup_le_Gamma1`, `fullLevelDiagSubgroup_le_Gamma0`,
+`fullLevelDiagSubgroup_one_two`, `fullLevelDiagSubgroup_one_two_index`.
+
+Remaining gaps: the actual `tGL q u` field map/pullback (still blocked by the root-of-unity
+twist), the exact `finrankAlong` formulas for `fullLevelIncludeHom` and
+`fullLevelDiagHom`, the `q`-expansion comparison with `sum_slash_tGL`, the deck/diamond
+compatibility on `fullLevelPullback`, and the character/orthogonality step for `u ≠ v`.
+
+### 6.10 Follow-up audit: `tGL` conjugation containment, `q`-index, and `C q` normalization (2026-12-23)
+
+**Status: audited; only the sound group/subgroup layer is landed.** The proposed construction of
+`fullLevelTGLHom` through a `LevelN.ring` holomorphy/invariance characterization is not feasible
+in the current tree: that characterization theorem does not exist. The displayed matrix
+computation is correct in the weaker form `... ≤ Γ(M)`, and the `q ∣ M` index ratio `q` is for
+the first time landed as a subgroup theorem. No `fullLevelTGLHom`, no degree-`finrankAlong`
+equality, and no `C q` cancellation identity was added.
+
+#### 6.10.1 Matrix conjugation containment: direction and exact entry sizes
+
+The displayed computation is correct after reading it entrywise. For `γ ∈ Γ(M q²)` (so
+`γ 0 0 = 1 + M q² a₀`, `γ 0 1 = M q² b₀`, `γ 1 0 = M q² c₀`, `γ 1 1 = 1 + M q² d₀`) one gets
+
+- `tGL q u * γ * tGL q u⁻¹` has `(0,0) = 1 + M q (q a₀ + u c₀)`,
+  `(0,1) = M (q² b₀ + u q (d₀ - a₀) - u² c₀)`,
+  `(1,0) = M q² c₀`, `(1,1) = 1 + M q (q d₀ - u c₀)`;
+- `tGL q u⁻¹ * γ * tGL q u` has `(0,0) = 1 + M q (q a₀ - u c₀)`,
+  `(0,1) = M (q² b₀ + u q (a₀ - d₀) - u² c₀)`,
+  `(1,0) = M q² c₀`, `(1,1) = 1 + M q (q d₀ + u c₀)`.
+
+Thus both orientations land in `Γ(M)` unconditionally. Landed in
+`FullLevelTGLObstruction.lean`:
+
+- `gamma_le_conjGL_tGL`: `Γ(M q²) ≤ conjGL (Γ M) (tGL q u)` (equivalently
+  `tGL q u * γ * tGL q u⁻¹ ∈ Γ(M)` for `γ ∈ Γ(M q²)`);
+- `gamma_le_conjGL_tGL_inv`: `Γ(M q²) ≤ conjGL (Γ M) (tGL q u)⁻¹`.
+
+Two corrections to the proposal:
+
+- The upper-right entry is divisible by `M`, not by `M q`, so the claimed strengthening
+  `≤ Γ(M q)` when `q ∣ M` is false. For example `M = 2`, `q = 2`, `u = 1`,
+  `γ = [[1,0],[8,1]] ∈ Γ(8)` gives `tGL 2 1⁻¹ * γ * tGL 2 1 = [[-3,-2],[8,5]]`, whose `(0,1)`
+  entry is `-2`, not divisible by `M q = 4`. (For `M = 1`, `q = 2`, `u = 1`,
+  `γ = [[1,0],[4,1]] ∈ Γ(4)` gives `[[-1,-1],[4,3]]`, not in `Γ(2)`.)
+- `tGL` does not normalize `Γ(N)`: for `M = 1, q = 2, u = 1` and `γ = [[1,0],[4,1]] ∈ Γ(4)`,
+  `tGL 2 1 * γ * tGL 2 1⁻¹ = [[3,-1],[4,-1]]`, not in `Γ(4)` (its `(0,0)` entry is `3 ≠ 1 mod 4`).
+
+The containment `Γ(M q²) ≤ ... ≤ Γ(M) ≤ Γ₁(M)` (using
+`CongruenceSubgroup.Gamma_le_Gamma1`) does imply that for `h` a `Γ₁(M)`-invariant function,
+`h ∘ (τ ↦ τ + u/q)` is `Γ(N)`-invariant. It does **not** by itself produce an algebraic map
+between the function fields.
+
+#### 6.10.2 The missing `LevelN.ring` membership characterization
+
+The proposal's Step 1 assumes that `LevelN.ring N` is characterized by holomorphy on `ℍ`,
+`Γ(N)`-invariance, and meromorphicity at the cusps. This is not available in the tree:
+
+- `ModularCurve.LevelN.ring N` is **defined** as
+  `Algebra.adjoin ℂ (generators N)` where `generators N` consists of `jAnalytic` and the Fricke
+  functions `fricke N v` (`ModularCurve/LevelN/FunctionField.lean:40-56`).
+- The available membership consequences are one-way: `mdifferentiable_of_mem`/`analyticOnNhd_up`
+  (`LevelN/Prelude.lean`, `LevelN/FieldGalois.lean`), `smul_eq_self_of_mem`/`apply_smul_of_mem`,
+  `periodic_of_mem`, `exists_isBoundedAtImInfty_mul_pow`, and closure under `precomp` by
+  elements of `SL(2, ℤ)` (`precomp_mem`, with `comp_smul_mem` private). There is no converse theorem
+  `holomorphic + Γ(N)-invariant + meromorphic at cusps → ∈ ring N`, and no `mem_ring` or
+  equality-of-rings characterization. A search over `ModularCurve/LevelN` finds only
+  `Algebra.adjoin` closure and these one-way maps.
+- Consequently, even after proving `h ∘ tGL` is `Γ(N)`-invariant, the tree has no theorem
+  placing `h ∘ tGL` in `LevelN.ring (M q²)` or `XN (M q²)`. `XH M ⊥` is itself a `q`-expansion
+  field (`laurentBaseChange ℂ (qExpFunctionFieldC ℚ Γ₁(M))`, via
+  `CohCarrier.GammaH_bot`), not a ring of functions on `ℍ`, so there is no direct membership map
+  to reuse.
+
+The rational-`q`-expansion obstruction therefore remains: the function `h ∘ (τ ↦ τ + u/q)` has
+`q`-expansion `qTwist (ζ_q^u) (qExpansion h)`, which is not rational for general `u, q`. The
+existing `LevelN.exists_algHom_laurentBaseChange_apply_eq_qExpand` has only the untwisted
+`qExpand ℂ N` formula and requires a source subgroup containing `Γ(N)` and `T`; it cannot be
+applied to the non-`SL(2, ℤ)` matrix `tGL q u`. No sound Lean construction of `fullLevelTGLHom`
+is currently available.
+
+#### 6.10.3 Composition order with `fullLevelDiagHom` and `deckHomXN`
+
+- `qExpXN_fullLevelDiagHom` is
+  `qExpXN N (fullLevelDiagHom M q N hN u) = qExpand ℂ N (qExpand ℂ q (u : LaurentSeries ℂ))`,
+  i.e. on the width-one variable `q₁` it is `q₁ ↦ q₁ ^ q` (the map `τ ↦ q τ`).
+- The tree exposes only `deckHomXN_ker` and `deckHomXN_fixedField` for `deckHomXN N`; no theorem
+  computes `qExpXN N (deckHomXN N γ x)` as a `qTwist` or `qExpand` substitution. In any case,
+  even if `deckHomXN N (T ^ u)` is applied after `fullLevelDiagHom`, on functions it is
+  precomposition with `τ ↦ τ ∓ u`. Since `h` is `1`-periodic (`T ∈ Γ₁(M)`), one gets
+  `h(q (τ ∓ u)) = h(q τ ∓ q u) = h(q τ)`: the composition collapses back to
+  `fullLevelDiagHom`. It cannot produce `h (τ + u/q)`.
+- To realize the conjugation `tGL q u = (heckeDiagMatrix q)⁻¹ * T^u * heckeDiagMatrix q` as
+  precomposition one would need a map for `(heckeDiagMatrix q)⁻¹` (`τ ↦ τ/q`) on the target
+  side. `deckHomXN N` only accepts elements of `SL(2, ℤ)`; `not_exists_mapGL_eq_tGL` shows that
+  `tGL q u` is not of that form for `q ∤ u`; when `q ∣ u`,
+  `tGL_eq_mapGL_T_zpow_of_dvd` identifies it with `T ^ (u / q)`, which lies in `Γ₁(M)` and acts
+  trivially on the `X₁(M)`-image. Thus no composition through available deck elements gives
+  the requested map.
+
+#### 6.10.4 Degree/index and the `C q` normalization
+
+- The subgroup identity from §6.9 is available:
+  `fullLevelDiagSubgroup M q = Γ₁(M) ⊓ Γ₀(M q)` (`fullLevelDiagSubgroup_eq_inf`).
+  For `q ∣ M`, the new theorem `fullLevelDiagSubgroup_relIndex_Gamma1_of_dvd` proves
+  `(fullLevelDiagSubgroup M q).relIndex (Γ₁ M) = q`, from
+  `CongruenceSubgroup.relIndex_gamma1_inf_gamma0_mul_of_dvd`. This verifies the proposal's index
+  `q` in the case `q ∣ M` (the case relevant to `NormSqPow`).
+- For prime `q` with `¬ q ∣ M`, the existing theorem
+  `ModularCurve.finrankAlong_heckeAlphaOneBar` has value
+  `if q ∣ M then q else q + 1` (its docstring identifies this with the `X₁`-row index), and
+  `fullLevelDiagSubgroup_one_two`/`fullLevelDiagSubgroup_one_two_index` gives the concrete
+  `M = 1, q = 2` index `3 = q + 1`. The proposal's `q` versus `q + 1` dichotomy is therefore
+  consistent at the subgroup/degree level; the `q ∣ M` case is landed as a standalone subgroup
+  index theorem here, while the `q ∤ M` statement is the existing `finrankAlong_heckeAlphaOneBar`
+  result and the `M = 1, q = 2` subgroup calculation.
+- The **exact** `finrankAlong` values of `fullLevelIncludeHom` and `fullLevelDiagHom` are still not
+  proved in the tree. Their ratio, once one identifies `fullLevelDiagBase` as the degree-one
+  field isomorphism `X₁(M) ≃ X(Γ')` and matches field degrees with subgroup indices, would be
+  `[Γ₁(M) ⊔ {±1} : Γ' ⊔ {±1}] = [Γ₁(M) : Γ']` (both `Γ₁(M)` and `Γ'` either contain `-1` or
+  both do not, for the present congruence groups). For prime `q ∣ M`, this is `q` by the landed
+  relative-index theorem, so the proposal's "`(1/q)` degree ratio" for the diagonal map over the
+  inclusion is correct at the index level. Missing: the `finrankAlong`-to-index bridge for these
+  full-level maps and the proof that `fullLevelDiagBase` is an isomorphism (the rational
+  `q ↦ q^q` map is injective and is expected to be onto the `Γ'`-field, but this is not packaged
+  as an `AlgEquiv`).
+- The `C q` factor in `qExpansionDiffAlong_fullLevelDiagPullback` is genuine and is **not** a
+  norm-square `q²` attached to `xnHermitianPair`:
+  - it matches the weight-two slash scalar in `slash_heckeDiagMatrix_apply`
+    (`(F ∣[2] heckeDiagMatrix q) τ = q * F (q τ)`) and the `qEuler` chain rule; equivalently
+    `ModularCurve.coe_qExpansion_shift` for weight `k = 2` has the same `C (q ^ (k - 1))`
+    factor;
+  - `qExpansionDiffAlong` is a `q`-expansion comparison map, not the pairing. The cell-pair
+    identity `RiemannSurface.cellPair_pullbackAlong` scales the source pairing only by
+    `finrankAlong ℂ φ`. It does not multiply by any `q²` from `C q`; deriving that would require
+    a separate identity `fullLevelDiagPullback η = q • something` in
+    `FirstKind (XN N)`, which is not proved and is not a literal consequence of the
+    `q`-expansion formula (the `q` is inside the `q ↦ q^q` substitution and `C q`).
+- `F ∣[2] heckeDiagMatrix q` is **not** generally a `CuspForm (Γ₁(M)) 2`: `heckeDiagMatrix q`
+  does not normalize `Γ₁(M)`. Indeed `F ∣[2] D` is invariant under
+  `Γ' = conjGL (Γ₁ M) D = Γ₁(M) ⊓ Γ₀(M q)` (the stabilizer condition is
+  `D γ D⁻¹ ∈ Γ₁(M)`), not under all of `Γ₁(M)`. Hence
+  `PeriodDictionary.periodNormalizedEquiv M ⊥ (F ∣[2] diag(q,1))` is not well-typed in general:
+  `periodNormalizedEquiv M ⊥` is the dictionary for `CuspForm (Γ_H(M, ⊥)) 2 = S₂(Γ₁(M))`, while
+  the diagonal slash lies in `S₂(Γ')`. A dictionary for `Γ'` has to be used instead (note that
+  `Γ'` is a `Γ_H(M q, H)` group for the reduction kernel
+  `H = ker ((Z/Mq)ˣ → (Z/M)ˣ)`, for which `CuspFormFirstKind.cuspFormFirstKindEquiv` exists,
+  and `heckeAlphaOneBar`/`heckeBetaOneBar` in `ModularCurve/X1/` provide the
+  inclusion/`q ↦ q^q` maps at level `Γ₁`; no comparison with `fullLevelDiagPullback` is in the
+  tree). Also `fullLevelDiagPullback η` lives in `FirstKind (XN N)` while
+  `periodNormalizedEquiv` lives in `FirstKind (XH M ⊥)`, so a literal equality is type-incorrect;
+  a comparison would require composing with a level inclusion and using
+  `qExpansionDiffAlong_qExpXN_injective`, plus the missing `Γ'` dictionary and the missing
+  `finrankAlong` identities.
+- Therefore the proposed chain
+  "`qExpansionDiffAlong` contributes `‖C q‖² = q²`, `cellPair_pullbackAlong` contributes
+  `(1/q)`, product `q`, cancelling the Fourier factor" is not a valid derivation in the current
+  tree. The factor `q` in the slash formula and the factor `C q` in the `q`-expansion formula are
+  the same weight-two factor, not two independent factors; and `C q` is not a scalar multiple of
+  a `FirstKind` element on which `xnHermitianPair` could be evaluated.
+
+#### 6.10.5 Sound plan
+
+1. To construct `fullLevelTGLHom`, either prove the missing `LevelN.ring` membership
+   characterization and then verify `h ∘ tGL ∈ ring N`, or construct the twisted map through a
+   `Γ_H(Mq,H)`/rational-to-cyclotomic dictionary. The matrix containment alone is insufficient;
+   the `T`-deck composition route is blocked by composition order and the absence of the
+   `D⁻¹` map.
+2. The `q ∣ M` subgroup index ratio `q` is now formalized; the next algebraic step is to prove
+   the `finrankAlong`-to-index bridge for `fullLevelIncludeHom`/`fullLevelDiagHom` and the
+   `fullLevelDiagBase` isomorphism (or directly compare the degrees).
+3. For the normalization, use the dictionary for `S₂(Γ')` (or the `Γ_H(Mq,H)` dictionary) for
+   `F ∣[2] diag(q,1)`, compare with `fullLevelDiagPullback` via
+   `qExpansionDiffAlong_qExpXN_injective`, and apply `cellPair_pullbackAlong` with the actual
+   degrees; do not assign a `q²` norm to `C q` from `q`-expansions.
+4. The `tGL` translates `ω_u` and the character/orthogonality step remain open exactly as in
+   §6.9.5; nothing in this follow-up removes the need for the twisted field maps.
+
+#### 6.10.6 Verification and landed declarations
+
+- `LEAN_NUM_THREADS=3 timeout 110 lake env lean FLTForHuman/Modular/Interface/FullLevelTGLObstruction.lean`
+  exits `0` with no warnings.
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.FullLevelTGLObstruction`
+  exits `0` (only pre-existing warnings from replayed imports; no warnings from this module).
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.FullLevelPullback`
+  was rerun after the §6.9 edit and exits `0`.
+
+Landed in `FullLevelTGLObstruction.lean`: `gamma_le_conjGL_tGL`,
+`gamma_le_conjGL_tGL_inv`, `fullLevelDiagSubgroup_relIndex_Gamma1_of_dvd` (plus the private
+helper `intCast_zmod_eq_one_iff_dvd`). Existing results cited: `fullLevelDiagSubgroup_eq_inf`,
+`fullLevelDiagSubgroup_one_two`, `fullLevelDiagSubgroup_one_two_index`,
+`CongruenceSubgroup.relIndex_gamma1_inf_gamma0_mul_of_dvd`,
+`ModularCurve.finrankAlong_heckeAlphaOneBar`, `LevelN.ring`/`generators` (`FunctionField.lean`),
+`precomp_mem` (with `comp_smul_mem` private), `qExpXN_fullLevelDiagHom`,
+`qExpansionDiffAlong_fullLevelDiagPullback`, `slash_heckeDiagMatrix_apply`,
+`coe_qExpansion_shift`, `periodNormalizedEquiv`, and `cellPair_pullbackAlong`.
+
+Remaining gaps: `fullLevelTGLHom` (blocked by the missing `LevelN.ring` membership
+characterization and the rational twist), exact `finrankAlong` formulas for the full-level
+inclusion/diagonal maps, the `fullLevelDiagBase` isomorphism, the dictionary comparison for
+`F ∣[2] diag(q,1)` on `Γ'`, and the `tGL`-translate/orthogonality step.
+
+### 6.11 Feasibility audit: the `Γ_H(Mq, ker)` dictionary, `tGL` normalizer, and the missing norm-computation steps (2026-12-23)
+
+**Status: audited; the sound group/form/function-field layer is landed, but the proposed
+`NormSqPow` route is not yet feasible.** The proposal's group-theoretic and form-theoretic
+claims are verified (for the most part; one displayed matrix entry needs correction), and the
+claimed function-field identification `XHTop M ⊥ (M q) = XH (M q) (ker)` is landed. However,
+the norm computation still needs three new layers that are not in the tree: an algebraic
+automorphism of `XH (M q) (diagKernel M q)` for `tGL q u`, compatibility of
+`periodNormalizedEquiv` with `tGL`/diagonal slash, and the character-orthogonality identity on
+`FirstKind`. The old analytic `pair` and the new `cellPair` still have no comparison theorem,
+so the existing `NormSqPow` proof cannot be transferred as it stands.
+
+**Landed module.** `FLTForHuman/Modular/Interface/GammaHDiagKernel.lean` (namespace
+`ModularCurve.FullLevel`) declares: `diagKernel`, `diagKernel_eq_ker`,
+`fullLevelDiagSubgroup_eq_gammaH`, `mem_gammaH_diagKernel_iff`, `gammaH_le_Gamma1`,
+`gammaH_le_conjGL_tGL_of_dvd`, `gammaH_le_conjGL_tGL_inv_of_dvd`,
+`conjGL_gammaH_tGL_eq`, `conjGL_gammaH_tGL_inv_eq`, `restrictToGammaH`,
+`diagSlashCusp`, `tGLSlashCusp`, `coe_restrictToGammaH`, `coe_diagSlashCusp`,
+`coe_tGLSlashCusp`, `xHTopFunctionFieldC_bot_mul_eq_diagKernel`,
+`xHTopLBC_bot_mul_eq_diagKernel`, and `xHTopEquivXH`. Only `tGLSlashCusp` needs `q ∣ M`;
+the subgroup/field identities and `restrictToGammaH`/`diagSlashCusp` do not.
+
+#### 6.11.1 The exact subgroup identity
+
+`CohCarrier.GammaH N H` is `(H.comap (gamma0Units N)).map (Gamma0 N).subtype`
+(`Modular/Algebra/GammaH.lean`). The character `gamma0Units N` reads the **lower-right**
+entry `A 1 1 mod N` (its inverse field is the upper-left entry; see
+`Modular/Algebra/Gamma0Units.lean`). Thus `GammaH N H` imposes `A 1 1 mod N ∈ H` in addition
+to `A ∈ Γ₀(N)` (lower-left `0 mod N`). It is **not** a condition on both diagonal entries
+independently: for `γ ∈ Γ₀(N)` and `A 1 1 ≡ 1 (mod M)`, the determinant forces
+`A 0 0 ≡ 1 (mod M)`. Also `GammaH N ⊥ = Γ₁(N)` (`CohCarrier.GammaH_bot`).
+
+Let
+```
+diagKernel M q = (⊥ : Subgroup (ZMod M)ˣ).comap (ZMod.unitsMap (dvd_mul_right M q)).
+```
+This is definitionally `(ZMod.unitsMap (dvd_mul_right M q)).ker` (`diagKernel_eq_ker`).
+`fullLevelDiagSubgroup_eq_gammaH` proves, for `[NeZero M] [NeZero q]` (no `q ∣ M` needed),
+```
+fullLevelDiagSubgroup M q = CohCarrier.GammaH (M * q) (diagKernel M q).
+```
+The proof is the already available chain `fullLevelDiagSubgroup_eq_inf` +
+`GammaH_bot` + `CohCarrier.gammaH_inf_gamma0_mul_eq_gammaH_comap_unitsMap M q ⊥`; it is an
+equality of subgroups, not merely a containment. `mem_gammaH_diagKernel_iff` reads it
+entrywise as `(M*q : ℤ) ∣ A 1 0` and `((A 1 1 : ℤ) : ZMod M) = 1`. Consequently
+`gammaH_le_Gamma1 : GammaH (M*q) (diagKernel M q) ≤ Γ₁ M` follows from
+`fullLevelDiagSubgroup_le_Gamma1`, also without `q ∣ M`.
+
+`CuspFormFirstKind.cuspFormFirstKindEquiv`, `PeriodDictionary.periodNormalizedEquiv`,
+and `xhHermitianPair` all take arbitrary `N` with `[NeZero N]` and arbitrary
+`H : Subgroup (ZMod N)ˣ`. For `N = M*q` one needs `[NeZero (M*q)]` (obtained from
+`[NeZero M] [NeZero q]`); no prime or divisibility hypothesis is needed for the dictionary.
+
+#### 6.11.2 Forms in `S₂(Γ_H(Mq, diagKernel M q))`
+
+For `F : CuspForm (Gamma1 M) k`:
+- `restrictToGammaH M q F` is `F` viewed in `CuspForm (GammaH (M*q) (diagKernel M q)) k`,
+  with underlying function `⇑F` (`coe_restrictToGammaH`);
+- `diagSlashCusp M q F` has underlying function `F ∣[k] heckeDiagMatrix q`
+  (`coe_diagSlashCusp`), and needs **no** `q ∣ M`; it is built by restricting
+  `CuspForm.translate F (heckeDiagMatrix q)` along
+  `GammaH ≤ conjGL (Gamma1 M) (heckeDiagMatrix q) = fullLevelDiagSubgroup M q`;
+- for `hqM : q ∣ M`, `tGLSlashCusp M q hqM u F` has underlying function
+  `F ∣[k] tGL q u` (`coe_tGLSlashCusp`), built by restricting
+  `CuspForm.translate F (tGL q u)` along `GammaH ≤ conjGL (Gamma1 M) (tGL q u)`, which follows
+  from `gammaH_le_conjGL_tGL_of_dvd` and `gammaH_le_Gamma1`.
+
+Thus `F`, `F ∣[2] heckeDiagMatrix q`, and every `F ∣[2] tGL q u` (`q ∣ M`) are indeed
+weight-two cusp forms for `Γ_H(Mq, diagKernel M q)`, and `periodNormalizedEquiv (M*q) (diagKernel M q)`
+applies to each of them directly.
+
+#### 6.11.3 Exact `tGL` normalization and the matrix-entry correction
+
+For `q ∣ M` and `u : ℤ`, both conjugation orientations normalize
+`Γ = GammaH (M*q) (diagKernel M q)`:
+```
+gammaH_le_conjGL_tGL_of_dvd    : Γ ≤ conjGL Γ (tGL q u)
+gammaH_le_conjGL_tGL_inv_of_dvd: Γ ≤ conjGL Γ (tGL q u)⁻¹
+conjGL_gammaH_tGL_eq           : conjGL Γ (tGL q u) = Γ
+conjGL_gammaH_tGL_inv_eq       : conjGL Γ (tGL q u)⁻¹ = Γ
+```
+The inverse direction is the first with `-u` using `tGL_inv`.
+
+Entrywise, write `γ = !![a, b; M q c, d] ∈ Γ`, so `a ≡ d ≡ 1 (mod M)` and
+`a d - b (M q c) = 1`. With `tGL q u = !![1, u/q; 0, 1]`:
+```
+tGL q u * γ * (tGL q u)⁻¹ =
+  !![a + u M c, b + (u/q)(d - a) - u² (M/q) c; M q c, d - u M c],
+(tGL q u)⁻¹ * γ * tGL q u =
+  !![a - u M c, b + (u/q)(a - d) - u² (M/q) c; M q c, d + u M c].
+```
+The proposal's displayed inverse-conjugation matrix had `- u² M c` in the upper-right
+entry; the exact term is `- u² (M/q) c` (equivalently `-(u/q)² (M q c)`). Since `q ∣ M` and
+`M ∣ (d - a)` (because `a ≡ d ≡ 1 (mod M)`), both `(u/q)(d-a)` and `u² (M/q) c` are integers;
+`a ± uMc ≡ d ± uMc ≡ 1 (mod M)` and the lower-left entry stays `M q c`. Hence the entries
+above are integral and lie in `Γ`. This is independent from the earlier §6.10 failure for
+`Γ(M q)`: there the upper-right was only proved divisible by `M`; here no upper-right
+congruence is required, only integrality, which is exactly what `q ∣ M` supplies.
+
+#### 6.11.4 `XHTop` versus `XH(Mq, diagKernel)` and the degree `q`
+
+For `H = ⊥`, the existing `ModularCurve.xHTopFunctionFieldC_mul_eq_xHFunctionField_comap_unitsMap`
+gives
+```
+xHTopFunctionFieldC ℚ M ⊥ (M q) = xHFunctionField (M q) (diagKernel M q)
+```
+(landed as `xHTopFunctionFieldC_bot_mul_eq_diagKernel`), and after base change to `ℂ`
+(`xHTopLBC_bot_mul_eq_diagKernel`, with `xHTopEquivXH : XHTop M ⊥ (M q) ≃ₐ[ℂ] XH (M q) (diagKernel M q)`).
+Thus `heckeBetaHBar ℂ M ⊥ q : XH M ⊥ → XHTop M ⊥ (M q)` has target the same field as
+`XH (M q) (diagKernel M q)`. Its degree is governed by the existing
+`ModularCurve.finrankAlong_heckeBetaHBar`: for `[Fact q.Prime]`
+```
+finrankAlong L (heckeBetaHBar L M H q) = if q ∣ M then q else q + 1.
+```
+So for prime `q ∣ M` the degree is `q`, matching the landed
+`fullLevelDiagSubgroup_relIndex_Gamma1_of_dvd` (`(fullLevelDiagSubgroup M q).relIndex (Γ₁ M) = q`,
+which holds for **all** `q ∣ M`, no primality needed). The identification of
+`heckeBetaHBar` with `fullLevelDiagBase` (both have `q`-expansion `qExpand ℂ q`) and the
+exact `finrankAlong` of `fullLevelDiagBase`/`fullLevelIncludeHom` are not proved in the tree;
+`fullLevelDiagBase` lives in the rational `q`-expansion model, while `heckeBetaHBar` is the
+`X_H`-model map with a proved degree. `HeckeBetaHDefined M ⊥ q` is supplied by
+`ModularCurve.HeckeInputsHAll.heckeBetaHDefined` (in `XH/HeckeInputs.lean`, not imported by
+the new module), so the `q ↦ q^q` branch is the defined one; this packaging was not added.
+
+#### 6.11.5 What is still missing (exact blockers)
+
+1. **No field automorphism for `tGL q u` on `XH (M q) (diagKernel M q)`.** The proposal's
+   statement that `tGL` normalizes the group is true, and unlike §6.10 the *complex*
+   function field is not obstructed by the rational twist: for any `Γ_H(N,H)`, ratios of
+   `q`-expansions of modular forms for the group lie in
+   `laurentBaseChange ℂ (xHFunctionField N H)` (`qExpansion_div_mem_laurentBaseChange_xHFunctionField`),
+   and `laurentBaseChange_qExpFunctionFieldC_eq` identifies this with `qExpFunctionFieldC ℂ`.
+   Hence one can define the ratio-field pullback for any GL(2, ℝ)-normalizer by generalizing
+   `DiamondLift.pull` from its current `γ : SL(2, ℤ)` / `Normalizes Δ Γ` signature to a
+   rational GL matrix, using `ModularForm.translate` for the slash form. That generalization is
+   **not** in the tree: `diamondAutXH` only covers `d ∈ (ZMod N)ˣ` normalizing `Γ_H(N,H)`;
+   `FrickeAlgEquiv` covers only the Fricke matrix; `heckeBetaHBar` is a map to `XHTop` (and
+   falls back to `heckeAlphaHBar` unless `HeckeBetaHDefined`), not an endomorphism; the
+   general `DiamondLift.sigma` only applies to `SL(2,ℤ)` normalizers and over `ℚ` needs
+   `RationalSlash`, which fails for the non-integral twist by `tGL` (the `q`-expansion
+   coefficients become cyclotomic). Thus a new normalizer-slash-automorphism theorem is
+   missing; it is mathematically sound and apparently formalizable with `qExpansion_div_mem_laurentBaseChange_xHFunctionField`
+   and the ratio-field engine, but was not implemented here.
+
+2. **No compatibility of `periodNormalizedEquiv`/`cuspFormFirstKindEquiv` with slash
+   pullbacks.** The tree has `diffEquiv_diamond` only for `diamondLinH` and `diamondAutXH`.
+   There is no theorem of the form
+   `periodNormalizedEquiv N H (f ∣[2] g) = pullbackAlong σ_g (periodNormalizedEquiv N H f)`
+   for `g = tGL q u` or `g = heckeDiagMatrix q`. For the diagonal map, the ingredients
+   `diffQExp_pullbackAlong`, `qEuler_qExpand`, `coe_qExpansion_shift`, and
+   `cellPair_pullbackAlong` exist, but the dictionary comparison is not packaged; in
+   particular the pullback along `heckeBetaDiagXH` must have `q ↦ q^q` and the weight-2
+   factor `C q`, and the exact identification with the `fullLevelDiagBase` model remains
+   unwritten.
+
+3. **No character-orthogonality / translate-pairing theorem on `FirstKind`.** Even assuming
+   the automorphism in (1), `xhHermitianPair` unitarity only gives invariance under the
+   automorphism, not the orthogonality sum. The analytic proof of `norm_sq_eq` uses the
+   form relation `(F ∣ tGL u) ∣ γ' = ε(d₀) • (F ∣ tGL u')` from `exists_lowCocycle` and
+   `HasNebentypus`, then averages over `u ∈ ZMod q` using
+   `exists_unit_of_not_factorsThrough` and `¬ ε.FactorsThrough (M / q)`. On the
+   `FirstKind` side there is no theorem translating this relation through
+   `periodNormalizedEquiv` (which itself needs the missing compatibility in (2)), nor any
+   `pair`-versus-`cellPair` comparison. Existing `xhHermitianPair_diamond_unitary`,
+   `xhHermitianPair_heckeT_adjoint`, `xhHermitianPair_heckeU_adjoint` cover only diamond
+   automorphisms and `T_ℓ`/`U_q` correspondences at one level; they do not relate the
+   `tGL` translates. A new theorem is required; it is not a consequence of the existing
+   pairing lemmas.
+
+4. **The old analytic `NormSqPow` does not transfer directly.** There is no theorem
+   `xhHermitianPair (periodNormalizedEquiv f) (periodNormalizedEquiv g) = pair ...` (the
+   warning in §3.3 remains); a fresh proof of the weight-two norm identity on
+   `FirstKind (XH (M q) (diagKernel M q))` is necessary. Its remaining steps are exactly
+   (1) translation invariance of the pairing under `tGL`, (2) the diagonal pullback
+   scaling by the degree `[Γ₁(M) : Γ_H(M q, diagKernel M q)] = q`, and (3) the
+   character/orthogonality identity `∑_{w ∈ ZMod q} Φ(w) = Φ(0)` from the
+   `¬ ε.FactorsThrough (M/q)` hypothesis. None of the three is currently available on
+   `FirstKind`; the proposal's phrase "you don't need a tGL function-field morphism" is
+   therefore too optimistic for the pairing computation.
+
+5. **Prime versus arbitrary `q`; `q ∣ M` versus `q² ∣ M`.** The subgroup identity
+   `fullLevelDiagSubgroup M q = Γ_H (M q) (diagKernel M q)`, its entrywise description,
+   `gammaH_le_Gamma1`, and the index `q` of
+   `fullLevelDiagSubgroup_relIndex_Gamma1_of_dvd` hold for all `q` with `[NeZero q]` and
+   `q ∣ M` (no primality). The `tGL` normalization and the CuspForm memberships
+   `restrictToGammaH`/`diagSlashCusp` work for all `q` (normalization only for `q ∣ M`).
+   Primality is needed only for the Hecke-degree formula `finrankAlong_heckeBetaHBar` and
+   for the `NormSqPow` hypotheses (`hℓ : ℓ.Prime`, `¬ ε.FactorsThrough (M / ℓ)`); the
+   `q ² ∣ M` versus `q ∥ M` distinction is irrelevant to the subgroup identity and the
+   index `q` (both cases satisfy `q ∣ M`), and the index is `q` in both. In the main
+   `NormSqPow` theorem the parameter is a prime `q` dividing `M`, so the proposed
+   `Γ_H(Mq, ker)` group covers exactly the relevant case.
+
+6. **`F ∣₂ heckeDiagMatrix q` on the new subgroup.** The proposal's first bullet is
+   correct: `F ∣[2] heckeDiagMatrix q` is a `Γ_H (Mq) (diagKernel M q)`-form
+   (`diagSlashCusp`), not a `Γ₁(M)`-form; its invariance subgroup is exactly
+   `Γ₁(M) ⊓ Γ₀(M q)` (the diagonal conjugate). The dictionary on `XH (M q) (diagKernel M q)`
+   is the correct one, not `periodNormalizedEquiv M ⊥`; the latter would be type-incorrect
+   for `F ∣[2] diag` as recorded in §6.10.4.
+
+#### 6.11.6 Verification
+
+- `LEAN_NUM_THREADS=3 timeout 110 lake env lean FLTForHuman/Modular/Interface/GammaHDiagKernel.lean`
+  exits `0` with no warnings from the new module.
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.GammaHDiagKernel`
+  exits `0` (pre-existing warnings only from imported modules; none from
+  `GammaHDiagKernel.lean`).
+
+Remaining gaps: the `tGL` field automorphism on `XH (M q) (diagKernel M q)` (including its
+q-expansion action), dictionary compatibility with slash pullbacks, the
+`pair`-versus-`cellPair` comparison, the character-orthogonality step on `FirstKind`, and the
+exact `finrankAlong`/model identification of `fullLevelDiagBase` with
+`heckeBetaDiagXH`.
