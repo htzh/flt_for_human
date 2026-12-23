@@ -1935,3 +1935,124 @@ q-expansion action), dictionary compatibility with slash pullbacks, the
 `pair`-versus-`cellPair` comparison, the character-orthogonality step on `FirstKind`, and the
 exact `finrankAlong`/model identification of `fullLevelDiagBase` with
 `heckeBetaDiagXH`.
+
+### 6.12 Landed: normalizer automorphism, `tGL`/diagonal dictionary compatibility, and diagonal norm scaling (2026-12-23)
+
+**Status: first complete algebraic package landed.**  The normalizer-slash automorphism
+on `XH N H`, its `q`-expansion compatibility for `tGL q u`, the diagonal dictionary
+compatibility with `heckeBetaHBar` / `xHTopEquivXH`, and the weight-two diagonal norm
+scaling `q` are now formalized.  The only remaining piece of the proposed three-step
+route is the character-orthogonality/translate-pairing step on `FirstKind`.
+
+#### 6.12.1 Normalizer action on `XH N H` (`GammaHNormalizer.lean`)
+
+New module `FLTForHuman/Modular/Interface/GammaHNormalizer.lean`:
+
+- `modularFormSlashNormalizer` / `cuspFormSlashNormalizer`: slash by a normalizer
+  `g : GL (Fin 2) ℝ` of `Γ_H(N, H)`, with underlying functions `f ∣[k] g`
+  (`coe_modularFormSlashNormalizer`, `coe_cuspFormSlashNormalizer`).
+- `NormalizerRatio.pull`, `pull_eq`, `pull_mem`, `pullField`, `homRing`, `homAlg`:
+  the ratio-field pullback on `qExpFunctionFieldC ℂ (Γ_H(N, H))`, obtained from
+  `RatioFieldOfGroup.isRatio_of_mem` and the `q`-expansion ratio membership
+  `qExpansion_div_mem_laurentBaseChange_xHFunctionField`.  Unlike the rational
+  `DiamondLift.Ratio` engine it works over `ℂ`, so no `RationalSlash` hypothesis is
+  needed; the weight-two determinant scalar `|det g|` cancels in ratios.
+- `normalizerHomXH` (any `Γ_H(N, H) ≤ conjGL Γ g` with `0 < det g`) and
+  `normalizerEquivXH` (an automorphism when both `Γ ≤ conjGL Γ g` and
+  `Γ ≤ conjGL Γ g⁻¹`).  The two containment directions are taken as separate
+  arguments; the earlier proposal's single `conjGL Γ g = Γ` inverse inference is
+  not used (and no general `conjGL_inv_eq_of_eq` was proved).  For `tGL q u` both
+  directions are supplied by `gammaH_le_conjGL_tGL_of_dvd` and
+  `gammaH_le_conjGL_tGL_inv_of_dvd`.
+- `coe_normalizerEquivXH_apply` identifies the underlying Laurent series with
+  `NormalizerRatio.pull`.  `coe_normalizerEquivXH_apply_eq_of_qL_slash` extends a
+  ring endomorphism `ρ` of `LaurentSeries ℂ` that matches the slash on every
+  `q`-expansion to the whole function field.
+- `tGLAutXH` is the resulting automorphism of `XH (M * q) (diagKernel M q)` for
+  `q ∣ M`; `xhHermitianPair_tGL_unitary` gives unitarity of its first-kind pullback
+  for the cell pairing.
+
+New public cell-pairing lemmas in `FLTForHuman/Modular/Interface/CellPairing.lean`:
+
+- `finrankAlong_algEquiv_eq_one` and
+  `finrankAlong_algEquiv_eq_one_of_equiv`: an isomorphism of function fields has
+  `finrankAlong = 1`.
+- `xhHermitianPair_pullbackAlongFirstKind_algEquiv`: unitarity of pullback along any
+  `ℂ`-automorphism of `XH M H`.
+- `xhHermitianPair_pullbackAlong_eq_finrankAlong`: pullback along a finite separable
+  integral morphism `XH M H → XH M' H'` scales `xhHermitianPair` by
+  `(finrankAlong ℂ φ : ℂ)`.
+
+#### 6.12.2 `tGL q u` dictionary compatibility (`GammaHTGLDictionary.lean`)
+
+New module `FLTForHuman/Modular/Interface/GammaHTGLDictionary.lean`:
+
+- `tGLUnit q u : ℂˣ` (the root of unity `exp (2π i u / q)`) and
+  `qParam_tGL_smul_int`: `qParam (tGL q u • τ) = qParam τ * tGLUnit q u` for
+  arbitrary `u : ℤ`.
+- `qL_slash_tGL`: the `q`-expansion of `f ∣[k] tGL q u` is
+  `qTwist (tGLUnit q u) (qL f)` (proved coefficientwise from the `q`-expansion
+  presentation; no `Petersson` or analytic input).
+- `qEuler_qTwist`: `qEuler (qTwist u x) = qTwist u (qEuler x)`.
+- `diffEquiv_tGLSlashCusp`: under `periodNormalizedEquiv`,
+  `cuspFormSlashNormalizer ... (tGL q u) f` equals the pullback along
+  `normalizerEquivXH ... (tGL q u)` of `periodNormalizedEquiv ... f`.
+- `diffEquiv_tGLSlashCusp_diagKernel`: the `Γ_H(Mq, diagKernel M q)` specialisation
+  in terms of `tGLAutXH`.
+
+#### 6.12.3 Diagonal dictionary compatibility and norm scaling (`GammaHDiagDictionary.lean`)
+
+New module `FLTForHuman/Modular/Interface/GammaHDiagDictionary.lean`:
+
+- `diagPullback : XH M ⊥ →ₐ[ℂ] XH (M * q) (diagKernel M q)` is
+  `xHTopEquivXH` composed with `heckeBetaHBar ℂ M ⊥ q`; `coe_diagPullback` proves
+  its `q`-expansion is `qExpand ℂ q` (using `HeckeInputsHAll.heckeBetaHDefined`).
+- `coe_xHTopEquivXH` records that `xHTopEquivXH` is the identity on the underlying
+  Laurent series.
+- `cuspGamma1OfBot` transfers `F : SH M ⊥` to a `Γ₁(M)`-form by subgroup inclusion
+  (avoiding dependent `Eq.rec` casts), with `coe_cuspGamma1OfBot = ⇑F`.
+- `qL_diagSlashCusp` computes the `q`-expansion of `F ∣[2] diag(q)` as
+  `C q * qExpand q (qL F)`, and `diffEquiv_diagSlashCusp` identifies the diagonal
+  dictionary with pullback along `diagPullback`:
+  `periodNormalizedEquiv (Mq) (diagKernel M q) (diagSlashCusp F) =
+   pullback (diagPullback) (periodNormalizedEquiv M ⊥ F)`.
+- `xhHermitianPair_diagSlashCusp` (for prime `q ∣ M`) gives the norm scaling
+  `⟨ω_diag, ω_diag⟩ = q * ⟨ω_F, ω_F⟩` by combining `diffEquiv_diagSlashCusp`,
+  `xhHermitianPair_pullbackAlong_eq_finrankAlong`, and the exact degree
+  `finrankAlong ℂ (diagPullback M q) = 1 * q = q` from
+  `finrankAlong_heckeBetaHBar` (using the `q ∣ M` branch).  No additional `C q`
+  fudge factor or `fullLevelDiagBase` degree identification is needed on this route.
+
+#### 6.12.4 Verification
+
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.GammaHNormalizer`
+  exits `0` (no warnings from the new module).
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.GammaHTGLDictionary`
+  exits `0` (no warnings from the new modules).
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.GammaHDiagDictionary`
+  exits `0` (no warnings from the new module).
+- Direct `lake env lean` checks of `CellPairing.lean`, `GammaHNormalizer.lean`,
+  `GammaHTGLDictionary.lean`, and `GammaHDiagDictionary.lean` all exit `0` with no
+  output.
+
+#### 6.12.5 Remaining gap and audit of the `γ_k` proposal
+
+The remaining step of the three-step route is the character-orthogonality relation
+on `FirstKind (XH (M * q) (diagKernel M q))`: for `ω_u :=
+periodNormalizedEquiv (cuspFormSlashNormalizer ... (tGL q u) ...)` one still needs
+the conjugation relation of `γ_d ∈ Γ₀(M)` (with `d ≡ 1 mod M/q`) with the `tGL q u`
+translates, and then `∃ unit ∉ image` / `¬ ε.FactorsThrough (M/q)` to deduce
+`⟨ω_u, ω_v⟩ = 0` for `u ≠ v`.  Unitarity of `tGLAutXH` alone does not supply this
+relation.
+
+The later proposal using `γ_k = !![1, 0; M k, 1]` is **not** implemented in this
+increment.  Its group-theoretic claim should be checked entrywise before use: for
+`γ = !![a, b; M q c, d] ∈ Γ₁(M) ⊓ Γ₀(M q)` one has
+`a - d = M u`, and the lower-left entry of `γ_k γ γ_k⁻¹` is
+`M k (a - d) + M q c - M^2 k^2 b = M^2 k u + M q c - M^2 k^2 b`, which is not
+automatically divisible by `M q`.  For example `M = 1`, `q = 2`, `k = 1` and
+`γ = !![1, 1; 2, 3] ∈ Γ₀(2)` give
+`γ_k γ γ_k⁻¹ = !![0, 1; -1, 4] ∉ Γ₀(2)`.  Thus `γ_k` normalizes `Γ` only under
+extra divisibility hypotheses on `k` (or a different choice of normalizer); no Lean
+theorem asserting this normalization or the claimed `δ(w,k)` relation was landed
+here.

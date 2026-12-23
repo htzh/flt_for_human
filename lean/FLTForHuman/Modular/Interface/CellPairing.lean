@@ -102,6 +102,26 @@ private noncomputable def xhCellDissection (M : ℕ) [NeZero M] (H : Subgroup (Z
       (IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H))
       (AlgebraicCurve.chartsRead (XH M H)) (xhBasePlace M H) ∅)
 
+/-- The degree of an automorphism of a function field is `1`. -/
+theorem finrankAlong_algEquiv_eq_one {F : Type} [Field F] [Algebra ℂ F]
+    (σ : F ≃ₐ[ℂ] F) :
+    AlgebraicCurve.finrankAlong ℂ (σ : F →ₐ[ℂ] F) = 1 :=
+  finrankAlong_algEquiv_one σ
+
+/-- The degree of an isomorphism between two function fields is `1`. -/
+theorem finrankAlong_algEquiv_eq_one_of_equiv {F F' : Type*} [Field F] [Field F']
+    [Algebra ℂ F] [Algebra ℂ F'] (σ : F ≃ₐ[ℂ] F') :
+    AlgebraicCurve.finrankAlong ℂ (σ : F →ₐ[ℂ] F') = 1 := by
+  have hcomp : ((σ.symm : F' →ₐ[ℂ] F).comp (σ : F →ₐ[ℂ] F')) = AlgHom.id ℂ F := by
+    ext x
+    simp
+  have h := AlgebraicCurve.finrankAlong_comp (K := ℂ)
+    (φ := (σ : F →ₐ[ℂ] F')) (χ := (σ.symm : F' →ₐ[ℂ] F))
+  rw [hcomp, AlgebraicCurve.finrankAlong_id] at h
+  have hdvd : AlgebraicCurve.finrankAlong ℂ (σ : F →ₐ[ℂ] F') ∣ 1 :=
+    ⟨AlgebraicCurve.finrankAlong ℂ (σ.symm : F' →ₐ[ℂ] F), h⟩
+  exact Nat.dvd_one.mp hdvd
+
 /-- The cell Hermitian pairing on first-kind differentials of `X_H(M)`. -/
 noncomputable def xhHermitianPair (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     FirstKind (XH M H) → FirstKind (XH M H) → ℂ :=
@@ -177,6 +197,57 @@ theorem xhHermitianPair_diamond_unitary (M : ℕ) [NeZero M]
     RiemannSurface.cellPair 𝒟 (E f₁) (E f₂)
   rw [h1, h2]
   have hscale := cellPair_pullbackAlong_algEquiv (F := XH M H) 𝒟 σ (E f₁) (E f₂)
+  convert hscale using 2
+
+/-- Pull-back scaling for a finite separable morphism between two `X_H` curves. -/
+theorem xhHermitianPair_pullbackAlong_eq_finrankAlong
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+    (M' : ℕ) [NeZero M'] (H' : Subgroup (ZMod M')ˣ)
+    (φ : XH M H →ₐ[ℂ] XH M' H')
+    (hint : φ.toRingHom.IsIntegral)
+    (hfin : AlgebraicCurve.FiniteAlong ℂ φ)
+    (hsep : AlgebraicCurve.SeparableAlong ℂ φ)
+    (θ₁ θ₂ : FirstKind (XH M H)) :
+    xhHermitianPair M' H'
+      ⟨Differential.pullbackAlong φ (θ₁ : Ω[XH M H⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem φ hint hfin
+          (IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)) θ₁.2⟩
+      ⟨Differential.pullbackAlong φ (θ₂ : Ω[XH M H⁄ℂ]),
+        Differential.CorrespondenceRegular.pullbackAlong_mem φ hint hfin
+          (IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)) θ₂.2⟩ =
+    (AlgebraicCurve.finrankAlong ℂ φ : ℂ) * xhHermitianPair M H θ₁ θ₂ := by
+  classical
+  have hfg := IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)
+  have hfg' := IsFunctionField.exists_transcendental (K := ℂ) (F := XH M' H')
+  have hF := AlgebraicCurve.chartsRead (XH M H)
+  have hF' := AlgebraicCurve.chartsRead (XH M' H')
+  exact RiemannSurface.cellPair_pullbackAlong (F := XH M H) (F' := XH M' H')
+    hfg hF hfg' hF' φ hint hfin hsep
+    (xhCellDissection M H) (xhCellDissection M' H') θ₁ θ₂
+
+/-- Unitarity of the cell pairing under pull-back along any `ℂ`-automorphism of `X_H(M)`. -/
+theorem xhHermitianPair_pullbackAlongFirstKind_algEquiv (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) (σ : XH M H ≃ₐ[ℂ] XH M H)
+    (θ₁ θ₂ : FirstKind (XH M H)) :
+    xhHermitianPair M H (Hecke.pullbackAlongFirstKind M H σ θ₁)
+        (Hecke.pullbackAlongFirstKind M H σ θ₂) =
+      xhHermitianPair M H θ₁ θ₂ := by
+  classical
+  haveI : CharZero (XH M H) :=
+    charZero_of_injective_algebraMap (algebraMap ℂ (XH M H)).injective
+  let pb : FirstKind (XH M H) → FirstKind (XH M H) := fun θ =>
+    ⟨Differential.pullbackAlong σ.toAlgHom (θ : Ω[XH M H⁄ℂ]),
+      Differential.CorrespondenceRegular.pullbackAlong_mem σ.toAlgHom
+        (RingHom.isIntegral_of_surjective _ σ.surjective)
+        (finiteAlong_of_surjective _ σ.surjective)
+        (IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)) θ.2⟩
+  have hp : ∀ θ : FirstKind (XH M H),
+      Hecke.pullbackAlongFirstKind M H σ θ = pb θ := fun _ => Subtype.ext rfl
+  rw [hp θ₁, hp θ₂]
+  change RiemannSurface.cellPair (xhCellDissection M H) (pb θ₁) (pb θ₂) =
+    RiemannSurface.cellPair (xhCellDissection M H) θ₁ θ₂
+  have hscale := cellPair_pullbackAlong_algEquiv (F := XH M H)
+    (xhCellDissection M H) σ θ₁ θ₂
   convert hscale using 2
 
 
