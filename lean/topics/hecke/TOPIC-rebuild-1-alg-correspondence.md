@@ -1395,6 +1395,47 @@ decomposition transported through `B.diffEquiv` and `cellPair`.
   (`WeightOneLiftNebentypusExists`): stays quarantined inside the automorphy /
   `MeasureTheory` cone alongside Rankin–Selberg.
 
+### 9.3.1 Landed first block: `Modular/Algebra/LevelLowering.lean` (2026-12-22)
+
+`FLTForHuman/Modular/Algebra/LevelLowering.lean` now contains the pure
+`SL₂(ℤ)` / `CuspForm`-slash level-lowering algebra for weight two, with no
+`Petersson*` and no analytic integral:
+
+* `UnitCompatible`, `raiseLevel`, `raiseLevelMap`, and `raiseLevelGamma1`:
+  the degeneracy raising maps `B_d` (`B_d g(τ) = g(d τ)`) for compatible
+  `Γ_H` subgroups and for `Γ₁`, with `raiseLevel_apply`,
+  `qCoeff_raiseLevel`, `raiseLevelGamma1_apply`, and
+  `qCoeff_raiseLevelGamma1`;
+* `exists_eq_raiseLevel_prime_of_qCoeff_eq_zero`: one-prime Atkin--Lehner
+  descent. A weight-two `Γ₁(M)` cusp form supported on `p`-multiples is
+  `B_p g` for `g(τ) = f(τ / p)` at level `Γ₁(M / p)`.  The proof uses
+  `lowForm`, the stabilizer subgroup of the slash action, the lower-unipotent
+  conjugation identity, and the elementary `Γ(M/p) ≤ Γ₁(M) ⊔ ⟨lowU(M/p)⟩`
+  generation (then the `T`-factor decomposition giving `Γ₁(M/p)`), with no
+  `DS575Sol` names;
+* `atkinLehner_oldform_of_qCoeff_coprime_eq_zero` and
+  `oldformSpaceGamma1`: multi-prime decomposition into the span of the
+  images of `B_d` (`d ∣ M`, `d ≠ 1`);
+* `atkinLehner_oldform_gammaH_of_qCoeff_coprime_eq_zero` and
+  `oldformSpaceGammaH`: the `Γ_H` version, obtained by averaging the `Γ₁`
+  decomposition over `H` using the diamond operators `diamondUnit` (with
+  `diamondUnit_mul` and `raiseLevelGamma1_diamond`).
+
+The elementary lower-unipotent and translation group block was moved out of
+`ModularForms.NebentypusSeparation` into `Modular/Algebra/Gamma1Group.lean`;
+the remaining separation development uses the descriptive namespace
+`CuspForm.LevelLoweringSeparation`, and no `DS575Sol` token remains in the
+Lean sources.
+
+The module imports only pure-level-lowering/algebra prerequisites; its full
+import cone is 44 modules, with zero `Petersson*`, `PrimitiveFormBasis`,
+`NormSq*`, `NebentypusEigenbasis`, or `Modular.Analysis` modules.  It
+typechecks with no warnings and builds as
+`LEAN_NUM_THREADS=3 lake build FLTForHuman.Modular.Algebra.LevelLowering`
+(green, no `sorry`).  The remaining weight-two work is the
+`PrimitiveFormBasis` / `WeightTwoMultiplicityOne` consumer layer above this
+module.
+
 ## 10. Bridge scaffolding removed and the permanent `Modular/Interface` wall (2026-12-22)
 
 The bundle-parameter wall of §§0–9 is retired.  The former files

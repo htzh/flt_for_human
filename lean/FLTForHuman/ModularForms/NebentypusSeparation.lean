@@ -17,6 +17,7 @@
   spec-pin: Theorems/Thm_CuspForm_linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne.lean
   spec-pin: P2M/Sol/S_CuspForm_linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne.lean
 -/
+import FLTForHuman.Modular.Algebra.Gamma1Group
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 import FLTForHuman.ModularForms.HeckeNebentypus
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
@@ -31,7 +32,9 @@ noncomputable section
 
 noncomputable section
 
-namespace DS575Sol
+namespace CuspForm.LevelLoweringSeparation
+
+open CuspForm.Gamma1Group
 
 open CongruenceSubgroup ModularForm SlashInvariantForm Matrix MatrixGroups Function OnePoint Matrix.SpecialLinearGroup Matrix.GeneralLinearGroup
 
@@ -287,67 +290,6 @@ lemma E_sub_self_mem (U : Submodule ℂ (CuspForm 𝒢(N) k)) (v : CuspForm 𝒢
 
 end Average
 
-section Group
-
-def gL (m : ℤ) : SL(2, ℤ) := ModularGroup.S * ModularGroup.T ^ m * ModularGroup.S⁻¹
-
-
-lemma coe_gL (m : ℤ) : (gL m : Matrix (Fin 2) (Fin 2) ℤ) = !![1, 0; -m, 1] := by
-  rw [gL, ModularGroup.S_inv, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul, ModularGroup.coe_T_zpow, Matrix.SpecialLinearGroup.coe_neg,
-    ModularGroup.coe_S]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-lemma gL_apply (m : ℤ) (i j : Fin 2) : (gL m) i j = !![(1 : ℤ), 0; -m, 1] i j := by
-  rw [← coe_gL]
-
-lemma gL_mem_Gamma (m : ℕ) : gL (m : ℤ) ∈ CongruenceSubgroup.Gamma m := by
-  rw [Gamma_mem]; simp [gL_apply]
-
-lemma gL_comm (m m' : ℤ) : gL m * gL m' = gL m' * gL m := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_gL, coe_gL]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
-
-lemma comm_gL_eq_one (m m' : ℤ) : gL m * gL m' * (gL m)⁻¹ * (gL m')⁻¹ = 1 := by
-  rw [gL_comm, mul_inv_cancel_right, mul_inv_cancel]
-
-lemma conj_gL_mem_Gamma (N : ℕ) {h : SL(2, ℤ)} (hh : h ∈ Gamma1 N) (c : ℤ)
-    (hbc : (N : ℤ) ∣ h 0 1 * c) : h * gL c * h⁻¹ * (gL c)⁻¹ ∈ CongruenceSubgroup.Gamma N := by
-  rw [Gamma_mem']
-  simp only [map_mul, map_inv]
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-  rw [Gamma1_mem] at hh
-  obtain ⟨ha, hd, hc0⟩ := hh
-  have hbc' : ((h 0 1 : ℤ) : ZMod N) * (c : ZMod N) = 0 := by
-    rw [← Int.cast_mul, ZMod.intCast_zmod_eq_zero_iff_dvd]; exact hbc
-  have hcb : (c : ZMod N) * ((h 0 1 : ℤ) : ZMod N) = 0 := by rw [mul_comm]; exact hbc'
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, gL_apply, ha, hd, hc0,
-      mul_neg, neg_mul, hbc', hcb]
-
-lemma T_zpow_mem_Gamma1 (N : ℕ) (b : ℤ) : ModularGroup.T ^ b ∈ Gamma1 N := by
-  rw [Gamma1_mem]; simp [ModularGroup.coe_T_zpow]
-
-lemma T_zpow_neg_mul_mem_Gamma {M : ℕ} {m : SL(2, ℤ)} (hm : m ∈ Gamma1 M) :
-    ModularGroup.T ^ (-(m 0 1)) * m ∈ CongruenceSubgroup.Gamma M := by
-  rw [Gamma1_mem] at hm
-  obtain ⟨ha, hd, hc⟩ := hm
-  rw [Gamma_mem]
-  have e : ∀ i j, (ModularGroup.T ^ (-(m 0 1)) * m) i j
-      = !![m 0 0 - m 0 1 * m 1 0, m 0 1 - m 0 1 * m 1 1; m 1 0, m 1 1] i j := by
-    intro i j
-    show ((ModularGroup.T ^ (-(m 0 1)) * m : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) i j = _
-    rw [Matrix.SpecialLinearGroup.coe_mul, ModularGroup.coe_T_zpow]
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-  simp only [e, of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
-  push_cast
-  rw [ha, hd, hc]
-  exact ⟨by ring, by ring, rfl, rfl⟩
-
-end Group
 
 section Induction
 
@@ -581,7 +523,7 @@ theorem main (F : ℕ → CuspForm 𝒢(N) k)
 
 end Induction
 
-end DS575Sol
+end CuspForm.LevelLoweringSeparation
 
 end
 
@@ -601,7 +543,7 @@ theorem exists_sum_eq_forall_gamma1_div_slash_eq
       (∀ p ∈ N.primeFactors, ∀ γ ∈ Gamma1 (N / p),
         (⇑(G p) : UpperHalfPlane → ℂ) ∣[k] γ = ⇑(G p)) ∧
       ∑ p ∈ N.primeFactors, G p = ∑ p ∈ N.primeFactors, F p :=
-  DS575Sol.main N F hF hsum
+  CuspForm.LevelLoweringSeparation.main N F hF hsum
 
 end CuspForm
 
