@@ -1,6 +1,6 @@
 # Rebuilt Hecke layer — weight-two switch: `WeightTwoCohomology` and the S-excluded step
 
-**Status: tracking note; initial findings recorded 2026-12-22; full-level bridge follow-up recorded and first assets landed 2026-12-23.**
+**Status: tracking note; initial findings recorded 2026-12-22; full-level bridge follow-up recorded and first assets landed 2026-12-23; the `S₂(Γ(N)) ≃ FirstKind (XN N)` shortcut audit is recorded in §6.7.**
 **Parent:** [TOPIC-rebuild-1-alg-correspondence.md](TOPIC-rebuild-1-alg-correspondence.md).
 **Previous:** [TOPIC-rebuild-2-cellpair-adjoint-gaps.md](TOPIC-rebuild-2-cellpair-adjoint-gaps.md).
 
@@ -1055,3 +1055,142 @@ for the weight-two cell-pair argument.
 - No live module imports the deleted `EichlerShimura/Petersson.lean`, and the only
   `spec/` consumer of it (`spec/ModularCurveLeavesDefConsumer.lean`) is deleted. The
   `spec/` consumer policy for the rest of the rebuild is deletion, not repair.
+
+### 6.7 Shortcut audit: `S₂(Γ(N)) ≃ FirstKind (XN N)` via dimension equality (2026-12-23)
+
+**Status: audited; the proposed shortcut is not viable with the current tree. The sound partial
+layer (the inclusion pullback `X_H(M, ⊥) → X(N)`) is landed in
+`FLTForHuman/Modular/Interface/FullLevelPullback.lean`.** No equivalence under a dimension
+hypothesis and no `sorry` was added.
+
+#### 6.7.1 What the tree and mathlib actually provide
+
+- **Finite-dimensionality on the form side is available.** `CuspForm.finiteDimensional_of_isArithmetic`
+  (`FLTForHuman/ModularForms/WeightOne/Basic.lean`) gives
+  `FiniteDimensional ℂ (CuspForm (CongruenceSubgroup.Gamma N) 2)` for every `N`; it is already used
+  in `ModularCurve/LevelN/GenusFF.lean` and `ModularCurve/Period/PeriodLatticeBasis.lean`.
+- **The curve side has its genus.** `FullLevel.lean` supplies `IsFunctionField ℂ (XN N)`, hence
+  `Algebra.EssFiniteType`, `IsCurveOver`, and `HasCanonicalDivisor` instances
+  (`AlgebraicCurve/AbelJacobi/Surface.lean`). Consequently
+  `AlgebraicCurve.finite_and_finrank_regularDifferentials_eq_genus` gives
+  `finrank ℂ (FirstKind (XN N)) = genus ℂ (XN N)`; this is recorded as
+  `FullLevel.finrank_firstKind_eq_genus_XN`.
+- **The existing injection gives only an inequality.** `xnDiffToCusp_injective` yields
+  `finrank ℂ (FirstKind (XN N)) ≤ finrank ℂ (CuspForm (CongruenceSubgroup.Gamma N) 2)`, recorded as
+  `FullLevel.finrank_firstKind_le_finrank_cuspForm_Gamma`. The opposite inequality is the missing
+  half of the dictionary.
+- **The linear-algebra step is available, but under another name.** There is no
+  `LinearMap.bijective_of_injective_of_finrank_eq` in the tree or mathlib. Mathlib has
+  `LinearMap.linearEquivOfInjective` (`Mathlib/LinearAlgebra/FiniteDimensional/Lemmas.lean`)
+  with type `(f : V →ₗ[K] V₂) (hf : Injective f) (hdim : finrank K V = finrank K V₂) : V ≃ₗ[K] V₂`,
+  plus `LinearMap.injective_iff_surjective_of_finrank_eq_finrank` and
+  `LinearMap.ker_eq_bot_iff_range_eq_top_of_finrank_eq_finrank`. All require the exact equality
+  `finrank K V = finrank K V₂`; none produces it.
+- **No exact genus or dimension formula for `Γ(N)` is present.** Mathlib has only the level-one
+  `ModularForm.dimension_level_one`; the tree has Sturm bounds (`ModularForms/SturmBound.lean`),
+  finite-dimensionality for arithmetic subgroups, and the `X_H`-family dictionary
+  `CuspFormFirstKind.cuspFormFirstKindEquiv` (which gives the exact dimension equality for
+  `Γ_H(M, H)` because it contains `Γ₁(M)`). `LevelN/GenusFF.lean` proves only the lower bound
+  `ModularCurve.LevelN.twelve_mul_add_mul_index_le_genusFF` and its transport
+  `ModularCurve.twelve_mul_add_mul_index_le_finrank_cuspForm_Gamma`. The needed upper bound
+  `finrank ℂ (CuspForm (Gamma N) 2) ≤ genus ℂ (XN N)` (equivalently the exact valence/dimension
+  formula for `S₂(Γ(N))`, or its genus computation) is absent.
+- **Riemann–Hurwitz tools exist but the exact fibre data do not.** The tree has the exact
+  ramification-sum identity `AlgebraicCurve.finsum_ramificationIndexAlong_sub_one_eq`
+  (`sum_{w} (e_w - 1) = 2 * finrank Ω¹_reg - 2 + 2 * [F : K(f)]`) and
+  `AlgebraicCurve.Place.sum_ramification_evalAt_eq`, plus the fundamental fibre identity
+  `AlgebraicCurve.Place.sum_ramificationIndex_mul_inertiaDeg_fiberOver`. However, the exact
+  number and ramification indices of the places over `j = 0`, `j = 1728`, and `j = ∞` on `X(N)`
+  are not available, nor is a numerical formula for
+  `(CongruenceSubgroup.Gamma N ⊔ Subgroup.zpowers (-1 : SL(2, ℤ))).index` or the exact cusp count.
+  `LevelN/SpecialRamification.exists_place_ord_jGen_le_two_three_level` gives only bounds
+  `ord(j) ≤ 3`, `ord(j - 1728) ≤ 2`, and cusp pole order bounded by `N`, and `GenusFF` uses only
+  the orbit lower bounds `3 * T₀.card ≤ index`, `2 * T₁.card ≤ index`,
+  `N * T₂.card ≤ index` together with the inequality
+  `AlgebraicCurve.sum_ord_sub_one_le_two_mul_genusFF_of_isSeparable`.
+- **Verdict.** The proposal's linear-algebra step is correct and cheap, but its Step 1 requires
+  the exact dimension equality `finrank ℂ (CuspForm (Gamma N) 2) = finrank ℂ (FirstKind (XN N))`,
+  which is precisely the nontrivial part of the full-level dictionary. Closing it needs either
+  exact genus/valence data (exact index, cusp count, and ramification over the three special
+  points) or a direct construction of a right inverse of `xnDiffToCusp` (a `q`-expansion inverse,
+  or the `ω_f = x • D(j)` construction). Neither exists in the tree; the shortcut does not
+  bypass that work and is not feasible in this session.
+
+#### 6.7.2 "Even Better": what is true about the pullbacks
+
+- **Identity inclusion pullback: available and landed.** For `M ∣ N`, the inclusion
+  `Γ(N) ≤ Γ_H(M, ⊥) = Γ₁(M)` gives `Γ(N) ≤ Γ_H(M, ⊥)` (private
+  `FullLevel.gamma_le_gammaH_bot`). Applying
+  `LevelN.exists_algHom_laurentBaseChange_apply_eq_qExpand` with `Γ = Γ_H(M, ⊥)` and
+  `T ∈ Γ_H(M, ⊥)` yields
+
+  `fullLevelIncludeHom (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) : XH M ⊥ →ₐ[ℂ] XN N`
+
+  with the defining formula
+
+  `qExpXN N (fullLevelIncludeHom M N hMN u) = qExpand ℂ N u`
+
+  (`FullLevel.qExpXN_fullLevelIncludeHom`). Finiteness and integrality are proved locally using
+  `AlgebraicCurve.finiteDimensional_adjoin_of_transcendental` and the `IsFunctionField` witnesses
+  (private `finiteAlong_of_exists` and `isIntegral_of_finiteAlong`).
+- **Pullback on first-kind differentials: available and landed.**
+
+  `fullLevelPullback (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) : FirstKind (XH M ⊥) →ₗ[ℂ] FirstKind (XN N)`
+
+  is `Differential.pullbackAlong` restricted through
+  `Differential.CorrespondenceRegular.pullbackAlong_mem`, with coercion lemma
+  `FullLevel.coe_fullLevelPullback`.
+- **`q`-expansion compatibility: available and landed.**
+
+  `FullLevel.qExpansionDiffAlong_fullLevelPullback` states
+
+  `qExpansionDiffAlong (qExpXN N) (fullLevelPullback M N hMN η) = HahnSeries.C (N : ℂ) * qExpand ℂ N (diffQExp (FX M ⊥) η)`.
+
+  The proof identifies the linear map with the canonical `q`-expansion differential through
+  `IsQExpansionDiffAlong` uniqueness, `qEuler_qExpand`, and `qEuler_eq_thetaL`.
+  `FullLevel.qExpansionDiffAlong_fullLevelPullback_cuspFormFirstKindEquiv` specializes this to
+  `η = CuspFormFirstKind.cuspFormFirstKindEquiv M ⊥ f`, giving the `q`-expansion of the pulled-back
+  dictionary differential in terms of `ofPowerSeries (qExpansion 1 f)`. The
+  `periodNormalizedEquiv` version is the same formula multiplied by the constant
+  `PeriodDictionary.periodNormalization`.
+- **Injectivity of the full-level `q`-expansion differential: available and landed.**
+  `FullLevel.qExpansionDiffAlong_qExpXN_injective` proves
+  `Function.Injective (ModularCurve.qExpansionDiffAlong (qExpXN N))` by
+  `KaehlerDifferential.exists_unique_smul_D_of_transcendental` and the nonvanishing of
+  `thetaL ℂ (qExpand ℂ N (jqModC ℂ))`. This is the comparison tool needed once the twisted
+  pullbacks exist.
+- **What is still missing for the `tGL`/`diag` sum identity.** The field maps
+  `X₁(M) → X(N)` corresponding to `α = heckeDiagMatrix q` and `α = tGL q u` (or any
+  `α ∈ GL₂⁺(ℚ)` with the required subgroup inclusion) are not packaged. The theorem
+  `exists_algHom_laurentBaseChange_apply_eq_qExpand` only supplies the plain group-inclusion map
+  `u ↦ u(q^N)`, i.e. the `α = I` case; it does not build the substituted map `u ↦ u ∘ α`.
+  For `diag(q)` one can imagine factoring `u ↦ u(q^q)` through `qExpand ℚ q` into
+  `X(α⁻¹ Γ₁(M) α)` and then applying the inclusion theorem to that subgroup (it contains
+  `Γ(N)` and `T`), using `qExpand_image_intFormRatiosC_subset` for the membership and subgroup
+  arithmetic; this is not done. The `tGL q u` case additionally needs the root-of-unity
+  `qTwist` substitution and the corresponding conjugated subgroup; not done. Hence the sum
+  identity `∑_{u<q} ω_u = a_q · ω_diag` inside `FirstKind (XN (M * q^2))` cannot yet be stated
+  with lifted `ω_u` and `ω_diag`, and `CuspForm.HeckeTGL.sum_slash_tGL` remains a statement about
+  cusp forms only. The landed inclusion pullback, its `q`-expansion compatibility, and
+  `qExpansionDiffAlong_qExpXN_injective` are the sound partial infrastructure toward it.
+- **Consequence for `NormSqPow`.** The inclusion pullback from `XH M ⊥` into
+  `XN (M * q^2)` is available, but the `tGL`/`diag` pullbacks and their `cellPair` scaling are
+  still open; the "Even Better" route is therefore only partially constructed.
+
+#### 6.7.3 Verification
+
+- `LEAN_NUM_THREADS=3 timeout 110 lake env lean FLTForHuman/Modular/Interface/FullLevelPullback.lean`
+  exits `0` with no warnings from the module.
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.FullLevelPullback`
+  exits `0` with no warnings from the module (the earlier non-quiet `lake build` hit the 110 s
+  limit while replaying the thousands of already-built imports, before reaching the new file;
+  `-q` avoids that output overhead).
+- Declarations landed in `FLTForHuman/Modular/Interface/FullLevelPullback.lean` (namespace
+  `ModularCurve.FullLevel`): `gamma_le_gammaH_bot`, `fullLevelIncludeHom_exists`,
+  `fullLevelIncludeHom`, `qExpXN_fullLevelIncludeHom`, `fullLevelIncludeHom_finite`,
+  `fullLevelIncludeHom_integral`, `fullLevelPullback`, `coe_fullLevelPullback`,
+  `qExpansionDiffAlong_qExpXN_injective`, `qExpansionDiffAlong_comp_pullback`,
+  `qExpansionDiffAlong_fullLevelPullback`,
+  `qExpansionDiffAlong_fullLevelPullback_cuspFormFirstKindEquiv`,
+  `finrank_firstKind_le_finrank_cuspForm_Gamma`, `finrank_firstKind_eq_genus_XN`.
+
