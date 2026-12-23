@@ -1,8 +1,14 @@
 # Rebuilt Hecke layer — weight-two switch: `WeightTwoCohomology` and the S-excluded step
 
-**Status: tracking note; initial findings recorded 2026-12-22; no Lean edits.**
+**Status: tracking note; initial findings recorded 2026-12-22; full-level bridge follow-up recorded and first assets landed 2026-12-23.**
 **Parent:** [TOPIC-rebuild-1-alg-correspondence.md](TOPIC-rebuild-1-alg-correspondence.md).
 **Previous:** [TOPIC-rebuild-2-cellpair-adjoint-gaps.md](TOPIC-rebuild-2-cellpair-adjoint-gaps.md).
+
+**Full-level bridge follow-up (2026-12-23).** Section 6 records the decision to build the
+full-level `X(N)` + `GL₂⁺(ℚ)` bridge rather than keep the Option 2 quarantine; the deletion
+of the vacuous `ModularForms/EichlerShimura/Petersson.lean` and its only spec consumer; the
+first landed full-level interface assets; and the exact remaining gaps. **Policy: affected
+`spec/` consumers are deleted rather than fixed** when their surface is retired or vacuous.
 
 This note tracks two questions:
 
@@ -93,11 +99,13 @@ period-map or Hecke-equivariance content.
 
 There are two different Petersson files:
 
-- `ModularForms/EichlerShimura/Petersson.lean` defines `CuspForm.petersson` and
-  `peterssonOf`. It is **not** in the `WeightTwoCohomology` import cone and is
-  imported only by `spec/ModularCurveLeavesDefConsumer.lean` (line 30). Retiring
-  that file is independent of `WeightTwoNewforms` and affects only that spec
-  consumer.
+- `ModularForms/EichlerShimura/Petersson.lean` defined `CuspForm.petersson` and
+  `peterssonOf`. It was **not** in the `WeightTwoCohomology` import cone and was
+  imported nowhere in `FLTForHuman`; its only consumer was
+  `spec/ModularCurveLeavesDefConsumer.lean` (line 30). **Deleted 2026-12-23
+  together with that spec consumer**; the retired `spec-pin:` lines now live in
+  the header-only record `Reserve/ModularForms/EichlerShimuraPeterssonPins.lean`
+  (declares nothing, imports nothing). No live module needed updating.
 - The analytic stack actually in the `WeightTwoCohomology` cone is:
   `ModularForms/Analytic/Petersson.lean`, `PeterssonCoset.lean`,
   `PeterssonHecke.lean`, `PeterssonHeckeTheorems.lean`, `NormSqPow.lean`,
@@ -764,11 +772,13 @@ There are two coherent paths from here:
    elliptic-curve / `S = ∅` Eichler–Shimura consumers directly onto
    `WeightTwoNewforms` + `CellHodgeBijection` + `latticeEq`.
 
-Option 2 is the right immediate call: the general `X(Γ)` +
-`GL₂⁺(ℚ)`-morphism infrastructure is substantial modular-curve plumbing solely
-to serve the `S`-excluded `NormSqPow` leaf, whereas `WeightTwoNewforms` +
-`NormSqLt` + `CellHodgeBijection` already gives the full weight-two newform,
-Hecke, and Eichler–Shimura theory at level `M`.
+Option 2 was the recommended immediate call at the time of this section: the
+general `X(Γ)` + `GL₂⁺(ℚ)`-morphism infrastructure is substantial modular-curve
+plumbing solely to serve the `S`-excluded `NormSqPow` leaf, whereas
+`WeightTwoNewforms` + `NormSqLt` + `CellHodgeBijection` already gives the full
+weight-two newform, Hecke, and Eichler–Shimura theory at level `M`.
+**Update (2026-12-23):** this recommendation is superseded. The full-level bridge
+is now the chosen path; see §6.
 
 ### 5.3 `CellFunctoriality` is general; the `ModularCurve` bridge is not
 
@@ -860,3 +870,188 @@ This states the truth cleanly: the `NormSqPow` island currently sits on
 fundamental-domain integrals because of the `X(Γ)`/`GL₂⁺(ℚ)` bridge scope, not
 because the underlying mathematics is outside the Riemann-surface + bundle
 framework.
+
+
+## 6. Full-level `X(N)` + `GL₂⁺(ℚ)` bridge: decision, landed assets, and gaps
+
+**Status: decision recorded and first assets landed 2026-12-23.** This section supersedes
+the Option 2 recommendation in §5.2.
+
+### 6.1 Decision and consumer policy
+
+The full-level bridge is the chosen architecture. The split backend (`NormSqLt` on
+`cellPair` over `X_H(M)`, `NormSqPow` on fundamental-domain integrals over `Lam0(M, q)`
+and `Γ(M)`) is to be replaced by one ambient full-level curve `X(N)` and
+`GL₂⁺(ℚ)`-slash pullbacks, so that weight-two Hecke, newform, Eichler–Shimura, and
+multiplicity-one arguments are one `cellPair` covariance story on compact Riemann
+surfaces.
+
+**Spec/consumer policy:** any `spec/` consumer whose surface is retired, vacuous, or
+changed by this rebuild is **deleted rather than repaired**. Consumers are test files,
+not library modules. The policy applies already to the retired `Petersson.lean` (below)
+and will apply to any `spec/` file that consumes a statement surface this bridge
+replaces; no effort is spent preserving an obsolete consumer.
+
+### 6.2 Deletion of `EichlerShimura/Petersson.lean`
+
+`FLTForHuman/ModularForms/EichlerShimura/Petersson.lean` is deleted. It:
+
+- defined `CuspForm.peterssonIntegrand`/`petersson` and the `…Of` general-level pair by
+  integrating mathlib's pointwise Petersson density over the standard fundamental
+  domain (`ModularGroup.fd`);
+- was imported by **no** `FLTForHuman` module (its only importer was
+  `spec/ModularCurveLeavesDefConsumer.lean`);
+- was vacuous for the rebuilt weight-two theory, whose pairing is `cellPair` on compact
+  modular curves.
+
+The only affected `spec/` consumer, `spec/ModularCurveLeavesDefConsumer.lean`, is
+**deleted** (not repaired). Its other zones had no remaining live role after the weight-two
+switch.
+
+The deleted module's two `spec-pin:` lines are carried by the header-only record
+`Reserve/ModularForms/EichlerShimuraPeterssonPins.lean` (declares nothing, imports
+nothing), so `frontier.py` keeps both pin sources counted as ported and does not propose
+them for a second port. `Definitions/Def_ModularCurve_PeriodOf.lean` was already also
+wired live by `FLTForHuman/ModularForms/EichlerShimura/PeriodOf.lean`; the repeated line is
+harmless and records the retired header verbatim. `Reserve/README.md` records the file.
+
+### 6.3 Correction: `FullLevelFunctionField.lean` is not `X(N)`
+
+The blueprint in the request says `X(Mq)` or `X(Mq²)` is "already available via
+`FullLevelFunctionField.lean`". That is a naming trap:
+
+- `ModularCurve/FullLevelFunctionField.lean` works with
+  `ModularCurve.modularFunctionFieldFullC K N`, which is
+  `IntermediateField.adjoin K (divisorExpansionsC K N)` where
+  `divisorExpansionsC K N = { qExpand K d (jqModC K) | d ∣ N }`. This is the
+  **degeneracy-full `X₀(N)`** field: it adjoins `j(q^d)` for all `d ∣ N`, all of which
+  are `Γ₀(N)`-invariant, and it is the target of the `X₀(N)` degree/root theory
+  (`modularFunctionFieldC_eq_modularFunctionFieldFullC`, `FinrankDedekindPsi`).
+- The actual full-level `X(N)` function field is the fraction field of
+  `ModularCurve.LevelN.ring N` (the `ℂ`-subalgebra of `ℍ → ℂ` generated by
+  `jAnalytic` and the Fricke functions `fricke N v`), with `q`-expansion embedding
+  `LevelN.exists_algHom_laurentSeries_qExpansion`, `SL(2, ℤ)` deck action and kernel
+  `Γ(N) ⊔ {±1}` (`LevelN.exists_monoidHom_algEquiv_fixedField_eq_adjoin`), and
+  `q`-expansion in the width-`N` parameter. The `qExpFunctionFieldC K (Γ N)` API is not a
+  substitute: `IsIntegralQExp` is tied to `qExpansion 1`, which is only the correct
+  expansion when `T ∈ Γ`, and `T ∉ Γ(N)` for `N > 1`.
+
+All references to `X(N)` below mean the `LevelN` field.
+
+### 6.4 Landed assets (2026-12-23)
+
+**`FLTForHuman/Modular/Interface/FullLevel.lean`** (new). It exposes the full-level
+curve interface alongside `Modular/Interface/CellPairing.lean`:
+
+- `FullLevel.XN N := FractionRing (LevelN.ring N)`, with `Field`, `Algebra ℂ`,
+  `IsFunctionField ℂ`, and hence `IsCurveOver ℂ` instances;
+- `FullLevel.qExpXN N : XN N →ₐ[ℂ] LaurentSeries ℂ`, with `qExpXN_jGen` sending `j` to
+  `qExpand ℂ N (jqModC ℂ)`;
+- `FullLevel.FirstKindXN N`, `FullLevel.xnHermitianPair N`, its additivity, `ℂ`-linearity,
+  conjugate symmetry, nonnegativity and definiteness;
+- `FullLevel.xnHermitianPair_pullbackAlong_algEquiv`: **every** `ℂ`-automorphism of
+  `XN N` is unitary for the cell pairing via `cellPair_pullbackAlong` and
+  `finrankAlong = 1`; in particular the `SL(2, ℤ)` deck action is unitary;
+- `FullLevel.deckHomXN N : SL(2, ℤ) →* (XN N ≃ₐ[ℂ] XN N)`, with
+  `deckHomXN_ker` (`Γ(N) ⊔ {±1}`) and `deckHomXN_fixedField` (`ℂ(j)`);
+- `FullLevel.xnDiffToCusp N : regularDifferentials ℂ (XN N) →ₗ[ℂ] S₂(Γ(N))` and
+  `xnDiffToCusp_injective`, re-exported from `LevelN.CuspFormAssembly.Φ`.
+
+What is **not** yet available is the full dictionary
+`CuspForm (Γ N) 2 ≃ₗ[ℂ] FirstKind (XN N)`. The injection `xnDiffToCusp` is the only
+direction in the tree (`LevelN/Differentials.lean`, pin
+`exists_linearMap_regularDifferentials_cuspForm_injective`). The reverse direction
+needs either a `ℂ`-linear inverse or (integrally) an integral `q`-expansion basis of
+`S₂(Γ(N))`; neither exists. `CuspFormFirstKind.lean` proves the equivalence only for the
+`X_H(M)` family because `Γ_H(M)` contains `Γ₁(M)` and trace from the `Γ₁` integral basis
+supplies the spanning family; `Γ(N)` is not in that family and tracing from `Γ₁(N)` does
+not span: for example `S₂(Γ₁(7)) = 0` while `S₂(Γ(7)) ≠ 0` (genus of `X(7)` is `3`).
+So Step 1 is only partially landed and remains the first blocker.
+
+**`FLTForHuman/ModularForms/HeckeTGL.lean`** (new, namespace `CuspForm.HeckeTGL`). The
+algebraic `tGL` block and the translate-sum identity are extracted from
+`Analytic/NormSqPow.lean` with no `Petersson*`, `NormSq*`, `Lam0`, or `pair` import
+closure:
+
+- `tGL`, `val_tGL`, `det_tGL`, `det_tGL_pos`, `tGL_add`, `tGL_zero`, `tGL_neg_mul`,
+  `tGL_inv`, `tGL_smul`, `slash_tGL_apply`;
+- `one_mem_strictPeriods`, `hasSum_F`, `qParam_tGL_smul`, `qParam_heckeDiag_smul`,
+  `geom_sum_root`;
+- `sum_apply_tGL_smul` and `sum_slash_tGL`:
+  `∑_{u < ℓ} (F ∣[k] tGL ℓ u) = a * ℓ^(2-k) • (F ∣[k] heckeDiagMatrix ℓ)` for
+  `F ∈ S_k(Γ₁(M))` with `qCoeff F (ℓ * n) = a * qCoeff F n`.
+
+The proof is the root-of-unity sum on the `q`-expansion and uses no analytic
+continuation. The module is not yet imported by `NormSqPow.lean`; it is the clean home
+for the weight-two cell-pair argument.
+
+### 6.5 Remaining implementation gaps
+
+1. **Step 1 — full-level dictionary.** Prove
+   `CuspForm (Γ N) 2 ≃ₗ[ℂ] FirstKind (XN N)` with `q`-expansion compatibility. Since the
+   injection `xnDiffToCusp` already exists, the cleanest route is to construct a
+   `ℂ`-linear right inverse (or an explicit `ω_f = x • D(j)` with `x ∈ XN N` from the
+   `q`-expansion of `f`, then show regularity and surjectivity). This requires a
+   `q`-expansion-to-function-field step for `Γ(N)` analogous to
+   `CuspFormFirstKind.exists_injective_regularDifferentials`/`exists_cuspForm_of_mem_regularDifferentials_bar`,
+   but on `XN N = Frac(LevelN.ring N)` with the width-`N` expansion. No integral basis of
+   `S₂(Γ(N))` is currently required over `ℂ` if one works with `XN N` directly, but a
+   concrete construction of `x` (modularity of `f / j'`) is new mathematics here.
+   A `ℂ`-linear dimension argument (`finrank S₂(Γ(N)) = finrank FirstKind (XN N)`) alone
+   would also close surjectivity if both sides are finite-dimensional and the injection
+   is known; the missing input is `finrank S₂(Γ(N)) ≤ genus X(N)` (the existing
+   `LevelN.GenusFF` inequality is the other direction).
+2. **Step 2 — `GL₂⁺(ℚ)` slash-as-pullback.** Package `F ↦ F |₂ α` for
+   `α ∈ GL₂⁺(ℚ)` as a finite separable field morphism `X(N) →ₐ[ℂ] X(N')` (or
+   `X(Γ) →ₐ[ℂ] X(Γ')` in the `X_H` family), compatible with `diffEquiv` and
+   `cellPair_pullbackAlong`. `cellPair_pullbackAlong` is already general
+   (`RiemannSurface/CellFunctoriality.lean`); the missing part is the modular-curve
+   bridge: currently only `heckeAlphaHBar`, `heckeBetaHBar`, `diamondAutXH`, Fricke, and
+   the `XHTop` automorphisms are algebraic maps. For `NormSqPow` only
+   `tGL q u` and `heckeDiagMatrix q` are needed, landing in `X(Mq²)`. A concrete
+   proposal is to first build the slash automorphism for a normalizer element
+   `α ∈ GL₂⁺(ℚ)` of `Γ(N)` (or of a `Γ_H` subgroup) via the `q`-expansion/function field
+   dictionary, matching the `diamondAutXH`/`Fricke` pattern; then identify the slash
+   pullback on `FirstKind` by `q`-expansion (or via the full dictionary from Step 1) and
+   derive the `cellPair` scaling from `cellPair_pullbackAlong`.
+3. **Step 3 — weight-two `NormSqPow` on the full-level / `X_H` cover.** Using
+   `HeckeTGL.sum_slash_tGL`, the remaining cell-pair ingredients are:
+   - the translate automorphisms `tGL q u` on the ambient level (`X(N)`, or a suitable
+     `X_H(N, H)` subgroup containing `Γ(N)`), and the `diag q` finite morphism to
+     `X₁(M)`;
+   - the `q`-expansion dictionary matching the forms `F |₂ tGL q u` and `F |₂ diag q` to
+     `FirstKind` differentials;
+   - the analogue of the analytic character orthogonality (`phi_mul`,
+     `pair_slash_tGL_tGL`, `sum_range_eq_sum_zmod`) on `cellPair`, using the deck
+     action (unitary by `xnHermitianPair_pullbackAlong_algEquiv`) and the character
+     hypothesis `¬ ε.FactorsThrough (M / q)`, then the equality bound
+     `‖a_q‖² = q` at weight two.
+   A research shortcut worth testing before the full `X(N)` dictionary: for `q ∣ M`,
+   set `N = M q²` and let `H` be the kernel of the reduction map
+   `(Z/N)ˣ → (Z/M)ˣ` (units congruent to `1` modulo `M`). Then
+   `Γ_H(N, H) = {γ : γ ∈ Γ₀(N), γ 0 0 ≡ γ 1 1 ≡ 1 (mod M)}` lies inside `Γ₁(M)`,
+   and direct entrywise conjugation shows that `F`, `F |₂ tGL q u` (all `u`), and
+   `F |₂ diag(q)` are all `Γ_H(N, H)`-forms; moreover `tGL q u` normalizes
+   `Γ_H(N, H)` and `diag(q)` induces a finite morphism `X_H(N, H) → X₁(M)`. Thus the
+   existing `CuspFormFirstKind` dictionary on the `X_H` family might carry the whole
+   `NormSqPow` norm computation without the full `X(N)` dictionary. This route is not
+   yet proved: it still needs the normalizer automorphism packaging for `tGL q u`, the
+   `diag` morphism and the character/orthogonality step, and it does not replace the
+   full-level bridge if uniformity of the whole weight-two interface is the goal.
+4. **Step 4 — clean `SMOGamma1` + `WeightTwoNewforms → Datum` port.** Once the two
+   algebraic norm bounds (`NormSqLt` and `NormSqPow`) are on `cellPair`, port
+   `SMOGamma1` onto them (removing `NewformDecomposition`/`PrimitiveFormSlash` dirty
+   dependencies) and bridge `WeightTwoNewforms` into `WeightTwoMultiplicityOne`'s `Datum`.
+   As recorded in §5.1, `hli` can be recovered from `T_ℓ`-normality for `cellPair` plus
+   within-packet triangularity once SMO separates distinct packets at a good prime. This
+   step is not started.
+
+### 6.6 Verified facts from the new modules
+
+- `FLTForHuman/Modular/Interface/FullLevel.lean` builds (`lake build
+  FLTForHuman.Modular.Interface.FullLevel`).
+- `FLTForHuman/ModularForms/HeckeTGL.lean` elaborates standalone; it is the extracted
+  algebraic `sum_slash_tGL` layer.
+- No live module imports the deleted `EichlerShimura/Petersson.lean`, and the only
+  `spec/` consumer of it (`spec/ModularCurveLeavesDefConsumer.lean`) is deleted. The
+  `spec/` consumer policy for the rest of the rebuild is deletion, not repair.

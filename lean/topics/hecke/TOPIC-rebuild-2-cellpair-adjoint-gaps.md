@@ -955,8 +955,10 @@ contain no `PrimitiveFormBasis`, `Petersson*`, or `BridgeHermitian`.
   `FLTForHuman/` (the legacy checker registers it and the moved Reserve pairing
   module still imports it). `ModularForms/Analytic/Petersson{,Coset,Hecke,HeckeTheorems}.lean`
   remain live in the `HeckeEigenvalueConj`/`NormSqPow`/`PrimitiveFormBasis`/
-  `LanglandsTunnell` chain; `ModularForms/EichlerShimura/Petersson.lean` stays as
-  the definition layer consumed by `spec/ModularCurveLeavesDefConsumer.lean`; the
+  `LanglandsTunnell` chain; `ModularForms/EichlerShimura/Petersson.lean` and its
+  only consumer `spec/ModularCurveLeavesDefConsumer.lean` were **deleted** on
+  2026-12-23 (the pin lines moved to `Reserve/ModularForms/EichlerShimuraPeterssonPins.lean`;
+  see `TOPIC-rebuild-3-weight-two-switch.md` §6.2); the
   `AutomorphicForm/Adelic/*Petersson*` modules are part of the live automorphic
   stack. None of these has a replacement in `Pic0Equivariance`/`HeckeSpectral`
   yet, so they are not retired.
