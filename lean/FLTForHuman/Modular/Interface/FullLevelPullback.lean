@@ -18,9 +18,11 @@ We also record that `qExpansionDiffAlong (qExpXN N)` is injective.  This is the 
 ingredient needed to compare differential identities in `FirstKind (XN N)` through their
 `q`-expansions once the twisted pullbacks (`tGL q u`, `heckeDiagMatrix q`) are available.
 
-What is not here: the field maps `X₁(M) → X(N)` attached to `heckeDiagMatrix q` and
-`tGL q u`, and the exact dimension equality / full dictionary.  See
-`topics/hecke/TOPIC-rebuild-3-weight-two-switch.md` §6.7 for the audit.
+Section 2 adds the diagonal Hecke map `fullLevelDiagHom M q N hN : XH M ⊥ →ₐ[ℂ] XN N`
+for `hN : N = M * q ^ 2`, its pullback `fullLevelDiagPullback`, and their `q`-expansion
+formulas.  The field map for `tGL q u` is not built here: its root-of-unity twist does not
+preserve the rational `q`-expansion model.  See
+`topics/hecke/TOPIC-rebuild-3-weight-two-switch.md` §6.7–§6.8 for the audits.
 -/
 import FLTForHuman.Modular.Interface.FullLevel
 import FLTForHuman.ModularCurve.LevelN.AlgHomQExpand
@@ -343,5 +345,419 @@ theorem finrank_firstKind_eq_genus_XN (N : ℕ) [NeZero N] :
     Module.finrank ℂ (FirstKind (XN N)) = AlgebraicCurve.genus ℂ (XN N) :=
   (AlgebraicCurve.finite_and_finrank_regularDifferentials_eq_genus
     (K := ℂ) (F := XN N)).2
+
+/-! ## The diagonal Hecke pullback `X₁(M) → X(M q²)`
+
+The map `τ ↦ q τ` induces an isomorphism `X₁(M) ≃ X(Γ')` onto the curve of the
+conjugated subgroup `Γ' = conjGL Γ₁(M) (heckeDiagMatrix q)`, and `Γ(M q²) ≤ Γ'`.  The
+`q`-expansion substitution is the rational `q ↦ q ^ q` rescaling
+`qExpand_image_intFormRatiosC_subset`, so the induced field map can be base-changed and
+composed with `LevelN.exists_algHom_laurentBaseChange_apply_eq_qExpand` to land in `X(M q²)`.
+
+The root-of-unity twist needed for `tGL q u` is *not* built here: it changes rational
+`q`-expansions to cyclotomic ones, so it does not preserve `qExpFunctionFieldC ℚ Γ₁(M)`
+as a rational `q`-expansion field.  See `topics/hecke/TOPIC-rebuild-3-weight-two-switch.md`
+§6.8 for the obstruction and the degree audit.
+-/
+
+/-- The subgroup conjugated from `Γ₁(M)` by `heckeDiagMatrix q`. -/
+noncomputable def fullLevelDiagSubgroup (M q : ℕ) : Subgroup SL(2, ℤ) :=
+  CongruenceSubgroup.conjGL (CongruenceSubgroup.Gamma1 M)
+    (ModularForm.heckeDiagMatrix q)
+
+private theorem val_coe_SL_eq (g : SL(2, ℤ)) :
+    ((g : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
+      (g : Matrix (Fin 2) (Fin 2) ℤ).map (algebraMap ℤ ℝ) := rfl
+
+private theorem T_mem_Gamma1_local (M : ℕ) :
+    ModularGroup.T ∈ CongruenceSubgroup.Gamma1 M := by
+  rw [CongruenceSubgroup.Gamma1_mem M]
+  simp [ModularGroup.T]
+
+/-- Membership in `conjGL Γ₁(M) (diag q)`, read entrywise. -/
+private theorem mem_conjGL_diag_entry {M q : ℕ} [NeZero q] {γ : SL(2, ℤ)}
+    (hγ : γ ∈ fullLevelDiagSubgroup M q) :
+    ∃ γ₁ ∈ CongruenceSubgroup.Gamma1 M,
+      γ₁ 0 0 = γ 0 0 ∧ γ₁ 0 1 = (q : ℤ) * γ 0 1 ∧
+      (q : ℤ) * γ₁ 1 0 = γ 1 0 ∧ γ₁ 1 1 = γ 1 1 := by
+  rw [fullLevelDiagSubgroup, CongruenceSubgroup.mem_conjGL] at hγ
+  obtain ⟨γ₁, hγ₁, hEq⟩ := hγ
+  have hmul : (γ₁ : GL (Fin 2) ℝ) * (ModularForm.heckeDiagMatrix q : GL (Fin 2) ℝ) =
+      (ModularForm.heckeDiagMatrix q : GL (Fin 2) ℝ) * (γ : GL (Fin 2) ℝ) := by
+    have hEq' : (γ₁ : GL (Fin 2) ℝ) =
+        (ModularForm.heckeDiagMatrix q : GL (Fin 2) ℝ) * (γ : GL (Fin 2) ℝ) *
+          (ModularForm.heckeDiagMatrix q : GL (Fin 2) ℝ)⁻¹ := hEq
+    rw [hEq']
+    group
+  have hmat : ((γ₁ : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) *
+      ((ModularForm.heckeDiagMatrix q : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) =
+      ((ModularForm.heckeDiagMatrix q : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) *
+        ((γ : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) := by
+    have h := congrArg (fun z : GL (Fin 2) ℝ => ((z : Matrix (Fin 2) (Fin 2) ℝ))) hmul
+    simpa using h
+  rw [val_coe_SL_eq, val_coe_SL_eq, ModularForm.val_heckeDiagMatrix (NeZero.ne q)] at hmat
+  have hqR : (q : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne q
+  refine ⟨γ₁, hγ₁, ?_, ?_, ?_, ?_⟩
+  · have h := congrFun (congrFun hmat 0) 0
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply] at h
+    have hr : (γ₁ 0 0 : ℝ) = (γ 0 0 : ℝ) := by
+      apply mul_left_cancel₀ (a := (q : ℝ)) hqR
+      simpa [mul_comm] using h
+    exact_mod_cast hr
+  · have h := congrFun (congrFun hmat 0) 1
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply] at h
+    exact_mod_cast h
+  · have h := congrFun (congrFun hmat 1) 0
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply] at h
+    have hr : (q : ℝ) * (γ₁ 1 0 : ℝ) = (γ 1 0 : ℝ) := by
+      simpa [mul_comm] using h
+    exact_mod_cast hr
+  · have h := congrFun (congrFun hmat 1) 1
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply] at h
+    exact_mod_cast h
+
+/-- The diagonal conjugate of `Γ₁(M)` contains `T`. -/
+theorem T_mem_fullLevelDiagSubgroup (M q : ℕ) [NeZero q] :
+    ModularGroup.T ∈ fullLevelDiagSubgroup M q := by
+  rw [fullLevelDiagSubgroup, CongruenceSubgroup.mem_conjGL]
+  refine ⟨ModularGroup.T ^ (q : ℤ), ?_, ?_⟩
+  · rw [CongruenceSubgroup.Gamma1_mem M]
+    simp only [ModularGroup.coe_T_zpow, Matrix.of_apply, Matrix.cons_val',
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      Int.cast_one, Int.cast_zero, and_self]
+  · rw [eq_mul_inv_iff_mul_eq]
+    apply Units.ext
+    rw [Units.val_mul, Units.val_mul, val_coe_SL_eq, val_coe_SL_eq,
+      ModularForm.val_heckeDiagMatrix (NeZero.ne q), ModularGroup.coe_T_zpow]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply]
+
+/-- The diagonal conjugate of `Γ₁(M)` contains `Γ(M q²)`. -/
+theorem gamma_le_fullLevelDiagSubgroup (M q : ℕ) [NeZero M] [NeZero q] :
+    CongruenceSubgroup.Gamma (M * q ^ 2) ≤ fullLevelDiagSubgroup M q := by
+  intro γ hγ
+  rw [CongruenceSubgroup.Gamma_mem] at hγ
+  obtain ⟨h00z, h01z, h10z, h11z⟩ := hγ
+  rw [fullLevelDiagSubgroup, CongruenceSubgroup.mem_conjGL]
+  have hdvd : ((M * q ^ 2 : ℕ) : ℤ) ∣ γ 1 0 := by
+    have h := (ZMod.intCast_zmod_eq_zero_iff_dvd (γ 1 0) (M * q ^ 2)).mp ?_
+    · exact h
+    · simpa using h10z
+  have hq0 : (q : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne q
+  have hq : (q : ℤ) ∣ γ 1 0 := by
+    have hqcast : (q : ℤ) ∣ ((M * q ^ 2 : ℕ) : ℤ) := by
+      push_cast
+      exact ⟨(M : ℤ) * q, by ring⟩
+    exact hqcast.trans hdvd
+  let c : ℤ := γ 1 0 / (q : ℤ)
+  have hc : (q : ℤ) * c = γ 1 0 := Int.mul_ediv_cancel' hq
+  have hdet : (γ 0 0 * γ 1 1 - (q : ℤ) * γ 0 1 * c) = 1 := by
+    have hdetγ := Matrix.det_fin_two γ.1
+    rw [γ.2] at hdetγ
+    rw [← hc] at hdetγ
+    linarith
+  let γ₁ : SL(2, ℤ) := ⟨!![γ 0 0, (q : ℤ) * γ 0 1; c, γ 1 1], by
+    rw [Matrix.det_fin_two_of]
+    exact hdet⟩
+  have hγ₁ : γ₁ ∈ CongruenceSubgroup.Gamma1 M := by
+    rw [CongruenceSubgroup.Gamma1_mem M]
+    have h00m : ((γ 0 0 : ℤ) : ZMod M) = 1 := by
+      have h := congrArg (ZMod.castHom (Nat.dvd_mul_right M (q ^ 2)) (ZMod M)) h00z
+      rw [map_one] at h
+      simpa using h
+    have h11m : ((γ 1 1 : ℤ) : ZMod M) = 1 := by
+      have h := congrArg (ZMod.castHom (Nat.dvd_mul_right M (q ^ 2)) (ZMod M)) h11z
+      rw [map_one] at h
+      simpa using h
+    have hcm : (c : ZMod M) = 0 := by
+      rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
+      obtain ⟨t, ht⟩ := hdvd
+      refine ⟨q * t, ?_⟩
+      apply mul_left_cancel₀ hq0
+      rw [hc, ht]
+      push_cast
+      ring
+    refine ⟨?_, ?_, ?_⟩
+    · change ((γ 0 0 : ℤ) : ZMod M) = 1
+      exact h00m
+    · change ((γ 1 1 : ℤ) : ZMod M) = 1
+      exact h11m
+    · change (c : ZMod M) = 0
+      exact hcm
+  refine ⟨γ₁, hγ₁, ?_⟩
+  rw [eq_mul_inv_iff_mul_eq]
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, val_coe_SL_eq, val_coe_SL_eq,
+    ModularForm.val_heckeDiagMatrix (NeZero.ne q)]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [γ₁, Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply]
+  all_goals try (rw [mul_comm]; exact_mod_cast hc)
+  all_goals ring
+
+/-- `q ↦ q ^ q` maps the rational `q`-expansion function field of `Γ₁(M)` into that of
+`conjGL Γ₁(M) (diag q)`. -/
+theorem qExpand_mem_qExpFunctionFieldC_Gamma1 (M q : ℕ) [NeZero M] [NeZero q]
+    {x : LaurentSeries ℚ}
+    (hx : x ∈ ModularCurve.qExpFunctionFieldC ℚ (CongruenceSubgroup.Gamma1 M)) :
+    ModularCurve.qExpand ℚ q x ∈ ModularCurve.qExpFunctionFieldC ℚ
+      (fullLevelDiagSubgroup M q) := by
+  have hsubset : ModularCurve.qExpand ℚ q ''
+      ModularCurve.intFormRatiosC ℚ (CongruenceSubgroup.Gamma1 M) ⊆
+      ModularCurve.intFormRatiosC ℚ (fullLevelDiagSubgroup M q) :=
+    ModularCurve.qExpand_image_intFormRatiosC_subset ℚ (T_mem_Gamma1_local M) q
+      (fun _ hγ => mem_conjGL_diag_entry hγ)
+  have hle : (ModularCurve.qExpFunctionFieldC ℚ (CongruenceSubgroup.Gamma1 M)).map
+      (ModularCurve.qExpandAlg ℚ q) ≤
+      ModularCurve.qExpFunctionFieldC ℚ (fullLevelDiagSubgroup M q) := by
+    rw [ModularCurve.qExpFunctionFieldC, IntermediateField.adjoin_map,
+      IntermediateField.adjoin_le_iff]
+    rintro _ ⟨y, hy, rfl⟩
+    exact ModularCurve.intFormRatiosC_subset ℚ (fullLevelDiagSubgroup M q)
+      (hsubset ⟨y, hy, rfl⟩)
+  exact hle ⟨x, hx, rfl⟩
+
+private theorem qExpand_mem_xHFunctionField (M q : ℕ) [NeZero M] [NeZero q]
+    {x : LaurentSeries ℚ} (hx : x ∈ xHFunctionField M ⊥) :
+    ModularCurve.qExpand ℚ q x ∈ ModularCurve.qExpFunctionFieldC ℚ
+      (fullLevelDiagSubgroup M q) := by
+  have hx' : x ∈ ModularCurve.qExpFunctionFieldC ℚ (CongruenceSubgroup.Gamma1 M) := by
+    change x ∈ ModularCurve.qExpFunctionFieldC ℚ (CohCarrier.GammaH M ⊥) at hx
+    rwa [CohCarrier.GammaH_bot M] at hx
+  exact qExpand_mem_qExpFunctionFieldC_Gamma1 M q hx'
+
+/-- The base-changed `q ↦ q ^ q` map `X₁(M) → X(conjGL Γ₁(M) (diag q))`. -/
+noncomputable def fullLevelDiagBase (M q : ℕ) [NeZero M] [NeZero q] :
+    XH M ⊥ →ₐ[ℂ]
+      ModularCurve.laurentBaseChange ℂ
+        (ModularCurve.qExpFunctionFieldC ℚ (fullLevelDiagSubgroup M q)) where
+  toFun x :=
+    ⟨ModularCurve.qExpand ℂ q (x : LaurentSeries ℂ),
+      ModularCurve.qExpand_mem_laurentBaseChange q
+        (fun y hy => qExpand_mem_xHFunctionField M q hy) x.2⟩
+  map_one' := Subtype.ext (map_one _)
+  map_mul' _ _ := Subtype.ext (map_mul _ _ _)
+  map_zero' := Subtype.ext (map_zero _)
+  map_add' _ _ := Subtype.ext (map_add _ _ _)
+  commutes' a := Subtype.ext <| by
+    show ModularCurve.qExpand ℂ q (algebraMap ℂ (LaurentSeries ℂ) a) =
+      algebraMap ℂ (LaurentSeries ℂ) a
+    rw [ModularCurve.algebraMap_laurentSeries_eq_single,
+      ModularCurve.qExpand_single, mul_zero]
+
+@[simp] theorem coe_fullLevelDiagBase (M q : ℕ) [NeZero M] [NeZero q]
+    (x : XH M ⊥) :
+    ((fullLevelDiagBase M q x :
+        ModularCurve.laurentBaseChange ℂ
+          (ModularCurve.qExpFunctionFieldC ℚ (fullLevelDiagSubgroup M q))) :
+      LaurentSeries ℂ) =
+      ModularCurve.qExpand ℂ q (x : LaurentSeries ℂ) :=
+  rfl
+
+private theorem fullLevelDiagHom_exists_N (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+    (hN : N = M * q ^ 2) :
+    ∃ Ψ : XH M ⊥ →ₐ[ℂ] XN N,
+      ∀ u : XH M ⊥,
+        qExpXN N (Ψ u) =
+          ModularCurve.qExpand ℂ N
+            (ModularCurve.qExpand ℂ q (u : LaurentSeries ℂ)) := by
+  have hΓ : CongruenceSubgroup.Gamma N ≤ fullLevelDiagSubgroup M q := by
+    rw [hN]
+    exact gamma_le_fullLevelDiagSubgroup M q
+  obtain ⟨Ψ, hΨ⟩ :=
+    ModularCurve.LevelN.exists_algHom_laurentBaseChange_apply_eq_qExpand
+      N (XN N) (deckHomXN N) (deckHomXN_ker N) (deckHomXN_fixedField N)
+      (qExpXN N) (qExpXN_jGen N)
+      (fullLevelDiagSubgroup M q) hΓ (T_mem_fullLevelDiagSubgroup M q)
+  refine ⟨Ψ.comp (fullLevelDiagBase M q), fun u => ?_⟩
+  rw [AlgHom.comp_apply, hΨ (fullLevelDiagBase M q u), coe_fullLevelDiagBase]
+
+/-- The diagonal Hecke map `X₁(M) → X(N)` for `N = M q²`, with `q`-expansion `q ↦ q ^ N`
+after the `q ↦ q ^ q` rescaling. -/
+noncomputable def fullLevelDiagHom (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+    (hN : N = M * q ^ 2) : XH M ⊥ →ₐ[ℂ] XN N :=
+  Classical.choose (fullLevelDiagHom_exists_N M q N hN)
+
+/-- The defining `q`-expansion formula of `fullLevelDiagHom`. -/
+theorem qExpXN_fullLevelDiagHom (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+    (hN : N = M * q ^ 2) (u : XH M ⊥) :
+    qExpXN N (fullLevelDiagHom M q N hN u) =
+      ModularCurve.qExpand ℂ N
+        (ModularCurve.qExpand ℂ q (u : LaurentSeries ℂ)) :=
+  Classical.choose_spec (fullLevelDiagHom_exists_N M q N hN) u
+
+private theorem fullLevelDiagHom_finite (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+    (hN : N = M * q ^ 2) :
+    AlgebraicCurve.FiniteAlong ℂ (fullLevelDiagHom M q N hN) :=
+  finiteAlong_of_exists
+    (IsFunctionField.exists_transcendental (K := ℂ) (F := XN N))
+    ((IsFunctionField.exists_transcendental (K := ℂ) (F := XH M ⊥)).imp
+      fun _ hx => hx.1)
+    (fullLevelDiagHom M q N hN)
+
+private theorem fullLevelDiagHom_integral (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+    (hN : N = M * q ^ 2) :
+    (fullLevelDiagHom M q N hN).toRingHom.IsIntegral :=
+  isIntegral_of_finiteAlong (fullLevelDiagHom M q N hN)
+    (fullLevelDiagHom_finite M q N hN)
+
+/-- Pullback of first-kind differentials along the diagonal Hecke map `X₁(M) → X(N)` for
+`N = M q²`. -/
+noncomputable def fullLevelDiagPullback (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+    (hN : N = M * q ^ 2) :
+    FirstKind (XH M ⊥) →ₗ[ℂ] FirstKind (XN N) :=
+  ((Differential.pullbackAlong (fullLevelDiagHom M q N hN)).comp
+      (regularDifferentials ℂ (XH M ⊥)).subtype).codRestrict
+    (regularDifferentials ℂ (XN N))
+    (fun η =>
+      Differential.CorrespondenceRegular.pullbackAlong_mem
+        (fullLevelDiagHom M q N hN)
+        (fullLevelDiagHom_integral M q N hN)
+        (fullLevelDiagHom_finite M q N hN)
+        (IsFunctionField.exists_transcendental (K := ℂ) (F := XH M ⊥)) η.2)
+
+@[simp] theorem coe_fullLevelDiagPullback (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+    (hN : N = M * q ^ 2) (η : FirstKind (XH M ⊥)) :
+    ((fullLevelDiagPullback M q N hN η : FirstKind (XN N)) : Ω[XN N⁄ℂ]) =
+      Differential.pullbackAlong (fullLevelDiagHom M q N hN) (η : Ω[XH M ⊥⁄ℂ]) :=
+  rfl
+
+/-- The `q`-expansion of the diagonal Hecke pullback of a first-kind differential. -/
+theorem qExpansionDiffAlong_fullLevelDiagPullback (M q N : ℕ)
+    [NeZero M] [NeZero q] [NeZero N] (hN : N = M * q ^ 2)
+    (η : FirstKind (XH M ⊥)) :
+    ModularCurve.qExpansionDiffAlong (qExpXN N)
+        ((fullLevelDiagPullback M q N hN η : FirstKind (XN N)) :
+          Ω[XN N⁄ℂ]) =
+      HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+        ModularCurve.qExpand ℂ N
+          (ModularCurve.qExpand ℂ q
+            (ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥)
+              (η : Ω[XH M ⊥⁄ℂ]))) := by
+  let ψ := fullLevelDiagHom M q N hN
+  let σ : XN N →ₐ[ℂ] LaurentSeries ℂ := qExpXN N
+  let d : Ω[XH M ⊥⁄ℂ] →ₗ[ℂ] LaurentSeries ℂ :=
+    (ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥)).restrictScalars ℂ
+  let φ : Ω[XH M ⊥⁄ℂ] →ₗ[ℂ] LaurentSeries ℂ :=
+    { toFun := fun η =>
+        HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+          ModularCurve.qExpand ℂ N
+            (ModularCurve.qExpand ℂ q (d η))
+      map_add' := by
+        intro a b
+        simp only [map_add, mul_add]
+      map_smul' := by
+        intro c a
+        rw [map_smul d c a]
+        change HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+            ModularCurve.qExpand ℂ N
+              (ModularCurve.qExpand ℂ q (c • d a)) =
+          c • (HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+            ModularCurve.qExpand ℂ N
+              (ModularCurve.qExpand ℂ q (d a)))
+        have hq : ModularCurve.qExpand ℂ q (c • d a) =
+            c • ModularCurve.qExpand ℂ q (d a) := by
+          rw [← HahnSeries.C_mul_eq_smul (r := c) (x := d a)]
+          rw [map_mul, ModularCurve.qExpand_C, HahnSeries.C_mul_eq_smul]
+        rw [hq, ← HahnSeries.C_mul_eq_smul (r := c)
+          (x := ModularCurve.qExpand ℂ q (d a)), map_mul, ModularCurve.qExpand_C,
+          ← HahnSeries.C_mul_eq_smul (r := c)
+            (x := HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+              ModularCurve.qExpand ℂ N (ModularCurve.qExpand ℂ q (d a)))]
+        ring }
+  have hφ : ModularCurve.IsQExpansionDiffAlong (σ.comp ψ) φ := by
+    constructor
+    · intro x
+      change HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+          ModularCurve.qExpand ℂ N
+            (ModularCurve.qExpand ℂ q
+              (ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥)
+                (KaehlerDifferential.D ℂ (XH M ⊥) x))) =
+        ModularCurve.thetaL ℂ (σ (ψ x))
+      rw [ModularCurve.diffQExp_D]
+      calc
+        HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+            ModularCurve.qExpand ℂ N
+              (ModularCurve.qExpand ℂ q
+                (ModularCurve.qEuler ℂ (x : LaurentSeries ℂ))) =
+          HahnSeries.C (N : ℂ) *
+            ModularCurve.qExpand ℂ N
+              (HahnSeries.C (q : ℂ) *
+                ModularCurve.qExpand ℂ q
+                  (ModularCurve.qEuler ℂ (x : LaurentSeries ℂ))) := by
+            rw [map_mul, ModularCurve.qExpand_C]
+            ring
+        _ = HahnSeries.C (N : ℂ) *
+            ModularCurve.qExpand ℂ N
+              (ModularCurve.qEuler ℂ
+                (ModularCurve.qExpand ℂ q (x : LaurentSeries ℂ))) := by
+            rw [← ModularCurve.qEuler_qExpand]
+        _ = ModularCurve.qEuler ℂ
+            (ModularCurve.qExpand ℂ N
+              (ModularCurve.qExpand ℂ q (x : LaurentSeries ℂ))) := by
+            rw [← ModularCurve.qEuler_qExpand]
+        _ = ModularCurve.thetaL ℂ
+            (ModularCurve.qExpand ℂ N
+              (ModularCurve.qExpand ℂ q (x : LaurentSeries ℂ))) := by
+            rw [ModularCurve.qEuler_eq_thetaL]
+        _ = ModularCurve.thetaL ℂ (σ (ψ x)) := by
+            rw [qExpXN_fullLevelDiagHom]
+    · intro f η
+      change HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+          ModularCurve.qExpand ℂ N
+            (ModularCurve.qExpand ℂ q
+              (ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥) (f • η))) =
+        σ (ψ f) * (HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+          ModularCurve.qExpand ℂ N
+            (ModularCurve.qExpand ℂ q
+              (ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥) η)))
+      rw [ModularCurve.diffQExp_smul]
+      change HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+          ModularCurve.qExpand ℂ N
+            (ModularCurve.qExpand ℂ q
+              ((f : LaurentSeries ℂ) *
+                ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥) η)) =
+        qExpXN N (fullLevelDiagHom M q N hN f) *
+          (HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+            ModularCurve.qExpand ℂ N
+              (ModularCurve.qExpand ℂ q
+                (ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥) η)))
+      rw [qExpXN_fullLevelDiagHom, map_mul, map_mul]
+      ring
+  have hEq : φ = ModularCurve.qExpansionDiffAlong (σ.comp ψ) :=
+    ModularCurve.eq_qExpansionDiffAlong_of_isQExpansionDiffAlong (σ.comp ψ) hφ
+  calc
+    ModularCurve.qExpansionDiffAlong (qExpXN N)
+        ((fullLevelDiagPullback M q N hN η : FirstKind (XN N)) :
+          Ω[XN N⁄ℂ]) =
+      (ModularCurve.qExpansionDiffAlong (qExpXN N)).comp
+        (Differential.pullbackAlong ψ) η := by
+        rw [coe_fullLevelDiagPullback]
+        rfl
+    _ = ModularCurve.qExpansionDiffAlong (σ.comp ψ) η := by
+        rw [← qExpansionDiffAlong_comp_pullback ψ σ]
+    _ = φ η := by rw [hEq]
+    _ = HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+        ModularCurve.qExpand ℂ N
+          (ModularCurve.qExpand ℂ q
+            (ModularCurve.diffQExp (CuspFormFirstKind.FX M ⊥) (η : Ω[XH M ⊥⁄ℂ]))) := rfl
+
+/-- The `q`-expansion formula for the diagonal Hecke pullback of the `Γ_H(M, ⊥)`-dictionary
+differential attached to `f ∈ S₂(Γ_H(M, ⊥))`. -/
+theorem qExpansionDiffAlong_fullLevelDiagPullback_cuspFormFirstKindEquiv
+    (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N] (hN : N = M * q ^ 2)
+    (f : CuspForm (CohCarrier.GammaH M ⊥) 2) :
+    ModularCurve.qExpansionDiffAlong (qExpXN N)
+        ((fullLevelDiagPullback M q N hN
+          (CuspFormFirstKind.cuspFormFirstKindEquiv M ⊥ f) :
+            FirstKind (XN N)) : Ω[XN N⁄ℂ]) =
+      HahnSeries.C (N : ℂ) * HahnSeries.C (q : ℂ) *
+        ModularCurve.qExpand ℂ N
+          (ModularCurve.qExpand ℂ q
+            (HahnSeries.ofPowerSeries ℤ ℂ
+              (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)))) := by
+  rw [qExpansionDiffAlong_fullLevelDiagPullback]
+  rw [CuspFormFirstKind.cuspFormFirstKindEquiv_diffQExp]
 
 end ModularCurve.FullLevel

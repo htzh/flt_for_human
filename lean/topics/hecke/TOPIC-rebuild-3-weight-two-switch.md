@@ -1194,3 +1194,143 @@ hypothesis and no `sorry` was added.
   `qExpansionDiffAlong_fullLevelPullback_cuspFormFirstKindEquiv`,
   `finrank_firstKind_le_finrank_cuspForm_Gamma`, `finrank_firstKind_eq_genus_XN`.
 
+
+### 6.8 Proposal audit and landed diagonal Hecke map (2026-12-23)
+
+**Status: audited and partially implemented.** The diagonal `diag(q)` map is sound and has
+been landed in `FLTForHuman/Modular/Interface/FullLevelPullback.lean`. The `tGL q u` map as
+proposed is blocked by the root-of-unity twist; only the rational-`q`-expansion diagonal
+construction goes through. The degree and orthogonality claims in the last bullet of the
+proposal do not follow as stated.
+
+#### 6.8.1 What the existing API actually gives
+
+- `ModularCurve.qExpand_image_intFormRatiosC_subset` takes a source `Γ` with `T ∈ Γ` and a
+  target `Γ'` satisfying the entrywise condition
+  `∀ γ ∈ Γ', ∃ γ₁ ∈ Γ, γ₁ 0 0 = γ 0 0 ∧ γ₁ 0 1 = q γ 0 1 ∧ q γ₁ 1 0 = γ 1 0 ∧ γ₁ 1 1 = γ 1 1`.
+  This is exactly `γ₁ = diag(q) * γ * diag(q)⁻¹`, i.e. `γ ∈ conjGL Γ (heckeDiagMatrix q)`.
+- `ModularCurve.LevelN.exists_algHom_laurentBaseChange_apply_eq_qExpand` consumes a
+  subgroup `Γ` with `Γ(N) ≤ Γ` and `T ∈ Γ`, together with the *rational* `q`-expansion field
+  `laurentBaseChange ℂ (qExpFunctionFieldC ℚ Γ)`, and produces a map into `K` whose
+  `q`-expansion is `qExpand ℂ N`. It has no root-of-unity/twist input: its defining formula is
+  `E (Ψ u) = qExpand ℂ N u`.
+- `qExpansionDiffAlong (qExpXN N)` is injective (`qExpansionDiffAlong_qExpXN_injective`), and
+  `qEuler_qExpand` gives `qEuler (qExpand N x) = C N * qExpand N (qEuler x)`. Thus a double
+  substitution `q ↦ q ^ q` composed with width `N` contributes a factor `C N * C q` to the
+  differential's `q`-expansion (the second factor is the derivative scaling of `q ↦ q^q`).
+
+#### 6.8.2 Landed diagonal map (`heckeDiagMatrix q`)
+
+In `FullLevelPullback.lean` (namespace `ModularCurve.FullLevel`):
+
+- `fullLevelDiagSubgroup M q := conjGL (Gamma1 M) (heckeDiagMatrix q)`.
+- `T_mem_fullLevelDiagSubgroup M q : T ∈ fullLevelDiagSubgroup M q` (using `T^q ∈ Γ₁(M)` and
+  `diag(q) * T * diag(q)⁻¹ = T^q`).
+- `gamma_le_fullLevelDiagSubgroup M q : Gamma (M * q^2) ≤ fullLevelDiagSubgroup M q`
+  (entrywise conjugation; the lower-left entry `c/q` is integral and divisible by `M` because
+  `M q² ∣ c`).
+- `qExpand_mem_qExpFunctionFieldC_Gamma1 M q : qExpand ℚ q` maps the rational
+  `q`-expansion function field of `Γ₁(M)` into that of `fullLevelDiagSubgroup M q`, via
+  `qExpand_image_intFormRatiosC_subset` and the entrywise lemma from `conjGL`.
+- `fullLevelDiagBase M q : XH M ⊥ →ₐ[ℂ] X(Γ')` with underlying series `qExpand ℂ q`;
+  `coe_fullLevelDiagBase`.
+- `fullLevelDiagHom (M q N) [NeZero M] [NeZero q] [NeZero N] (hN : N = M * q ^ 2) :
+  XH M ⊥ →ₐ[ℂ] XN N`, obtained by composing with the level-`N` embedding from
+  `exists_algHom_laurentBaseChange_apply_eq_qExpand` and choosing `Γ = fullLevelDiagSubgroup M q`.
+  The statement keeps `N` and `hN : N = M * q ^ 2` as explicit parameters; the equivalent
+  literal shape `XH M ⊥ →ₐ[ℂ] XN (M * q ^ 2)` is the specialization `N := M * q ^ 2, hN := rfl`.
+- `qExpXN_fullLevelDiagHom`: `qExpXN N (fullLevelDiagHom M q N hN u) =
+  qExpand ℂ N (qExpand ℂ q u)`.
+- `fullLevelDiagPullback M q N hN : FirstKind (XH M ⊥) →ₗ[ℂ] FirstKind (XN N)`,
+  `coe_fullLevelDiagPullback`, and
+  `qExpansionDiffAlong_fullLevelDiagPullback`:
+  `qExpansionDiffAlong (qExpXN N) (fullLevelDiagPullback η) =
+  C N * C q * qExpand ℂ N (qExpand ℂ q (diffQExp (FX M ⊥) η))`.
+  The specialization to `CuspFormFirstKind.cuspFormFirstKindEquiv M ⊥ f` is
+  `qExpansionDiffAlong_fullLevelDiagPullback_cuspFormFirstKindEquiv`.
+
+The factor `C q` is the correction to the proposal's differential formula: the base-change map
+alone sends functions by `qExpand ℂ N ∘ qExpand ℂ q`, so the differential picks up the Jacobian
+of `q ↦ q ^ q`.
+
+#### 6.8.3 The `tGL q u` obstruction
+
+Let `τ_u = tGL q u = !![1, u/q; 0, 1]`, acting as `τ ↦ τ + u/q`. The proposed construction can
+prove all subgroup facts but cannot produce the field map from the rational `q`-expansion field
+with the needed twist.
+
+- Subgroup side is not the obstruction: for `σ_u = 1 + (u/q) E₁₂` one can check entrywise that
+  `Γ(M q²) ≤ conjGL (Γ₁(M)) (tGL q u)` and `T ∈ conjGL (Γ₁(M)) (tGL q u)`, so
+  `exists_algHom_laurentBaseChange_apply_eq_qExpand` could be applied to the subgroup if a map
+  into its rational `q`-expansion field existed.
+- The twist does not preserve the rational model: replacing `τ` by `τ + u/q` multiplies the
+  coefficient of `q₁^m` by `ζ_q^{u m}`, where `ζ_q = e^{2πi/q}`. This is not rational for
+  general `m` and `q > 1`. Hence `qTwist ζ_q^u` does **not** map
+  `qExpFunctionFieldC ℚ Γ₁(M)` (or `laurentBaseChange ℂ (qExpFunctionFieldC ℚ Γ')` by a
+  rational-field argument) into itself. The map `qExpFunctionFieldC ℂ Γ'` has a
+  `qTwist`-membership only in special situations (e.g. Frobenius char-`p` in
+  `Frobenius/Defs.lean`, or the diamond-twisted q-expansion theorem with a finite field `K`
+  of characteristic `ℓ` in `XH/SlotDiamondDictionary.lean`); neither applies to `ℂ` and
+  `Γ₁(M)`. In particular the proposal's phrase "using the same
+  `exists_algHom_laurentBaseChange_apply_eq_qExpand` pattern ... sending `q₁ ↦ ζ_q^u * q_N^N`"
+  is not implementable: the existence theorem has no parameter for a unit twist and only
+  produces the untwisted `qExpand ℂ N`.
+- Also, `qTwist` on `qExpand N` is *trivial* when `q ∣ N` (since `ζ_q^{u N m} = 1`), so the
+  twist must be inserted at width 1 (`qExpand N ∘ qTwist ζ_q^u`) or by a unit `ρ` with
+  `ρ^N = ζ_q^u`; the proposal's literal statement `qTwist` on the width-`N` series is not the
+  intended map.
+- A sound way around this is possible but not landed: use the full `X_H`-family dictionary on
+  `Γ' = Γ_H(M q, H)` (with `H` the kernel of `(Z/Mq)ˣ → (Z/M)ˣ`, and `q ∣ M`) for weight-2
+  forms `F | tGL q u`, or prove that the cyclotomic-coefficient `q`-expansion lies in
+  `laurentBaseChange ℂ (qExpFunctionFieldC ℚ Γ')` using a finite integral spanning family for
+  `Γ_H` in arbitrary weight. The tree only has a weight-2 spanning theorem
+  (`CuspFormFirstKind.exists_spanning_qCoeff_intCast`) and no general `qTwist` containment
+  for the complex rational q-expansion function field. The old `NormSqPow` group
+  `Λ₀ = Lam0 M q` (with `q ∣ M`, where `tGL q u` normalizes `Λ₀`) still lacks the
+  corresponding **field** twist map; the analytic `tEquiv`/`pair_slash_tGL_tGL` layer is not a
+  replacement for that map.
+
+#### 6.8.4 Degree and orthogonality audit
+
+The proposal's final bullet is not established by the stated facts:
+
+- The maps do **not** all have degree `[Γ₁(M) : Γ(M q²)]`. `fullLevelIncludeHom M N` has image
+  `X₁(M)`, so its degree is the index of `Γ(N) ⊔ {±1}` in `Γ₁(M)`. The diagonal map has image
+  `X(Γ')` with `Γ' = conjGL Γ₁(M) (diag q) = Γ₁(M) ⊓ Γ₀(M q)` (entrywise: lower-left is
+  `c/q`), so its degree is `[Γ' : Γ(N) ⊔ {±1}]`, which differs from the inclusion degree by
+  `[Γ₁(M) : Γ'] > 1` in general (e.g. `M = 1, q = 2`: `Γ' = Γ₀(2)`, index 3 in `SL₂(ℤ)`).
+  Therefore `cellPair_pullbackAlong` gives different scaling constants for the inclusion and
+  diagonal differentials; no “all three degrees equal” comparison is available without
+  additional index computations. The `tGL q u` conjugate depends on `u` and only equals
+  `Γ₁(M) ⊓ Γ₀(M q)` under coprimality hypotheses (for `q ∣ M` and `gcd(u,q)=1`; for `u = 0`
+  it is `Γ₁(M)`), so its degree can differ from the diagonal one as well.
+- Unitarity of the `SL(2, ℤ)` deck action (`xnHermitianPair_pullbackAlong_algEquiv`) only says
+  every deck automorphism preserves the pairing. It does **not** by itself imply
+  `⟨ω_u, ω_v⟩ = 0` for `u ≠ v`: the translates are pulled back from *different* maps/isomorphisms
+  of `X₁(M)` with `X(Γ')`, and their orthogonality needs the character / root-of-unity
+  averaging (nebentypus non-factoring through `M/q` as in §6.5) or an explicit deck-character
+  decomposition. In particular, no orthogonality theorem is proved in this step.
+- The analytic `cellPair_pullbackAlong` scaling is by `finrankAlong ℂ φ` (the degree of the
+  field extension `F' / φ(F)`), so any norm comparison between the inclusion, diagonal and
+  `tGL` maps must track the relevant subgroup indices explicitly; the proposed single degree
+  `[Γ₁(M) : Γ(M q²)]` cannot be used for all three.
+
+#### 6.8.5 Verification
+
+- `LEAN_NUM_THREADS=3 timeout 100 lake env lean FLTForHuman/Modular/Interface/FullLevelPullback.lean`
+  exits `0` with no warnings from this module.
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.FullLevelPullback`
+  exits `0` (the build output contains only pre-existing warnings from replaying other modules;
+  no warnings originate in `FullLevelPullback.lean`).
+
+Landed declarations: `fullLevelDiagSubgroup`, `T_mem_fullLevelDiagSubgroup`,
+`gamma_le_fullLevelDiagSubgroup`, `qExpand_mem_qExpFunctionFieldC_Gamma1`,
+`fullLevelDiagBase`, `coe_fullLevelDiagBase`, `fullLevelDiagHom`,
+`qExpXN_fullLevelDiagHom`, `fullLevelDiagPullback`, `coe_fullLevelDiagPullback`,
+`qExpansionDiffAlong_fullLevelDiagPullback`,
+`qExpansionDiffAlong_fullLevelDiagPullback_cuspFormFirstKindEquiv`.
+
+Remaining gaps: the root-of-unity-twisted `tGL q u` field map/pullback (or a sound weight-two
+dictionary route on `Γ_H(Mq,H)` with `q ∣ M`), its `q`-expansion comparison with
+`CuspForm.HeckeTGL.sum_slash_tGL`, the subgroup-index/degree bookkeeping, and the
+character/orthogonality theorem for `u ≠ v`.
