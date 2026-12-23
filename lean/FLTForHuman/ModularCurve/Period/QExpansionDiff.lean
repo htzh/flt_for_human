@@ -15,7 +15,7 @@ spec-pin: Theorems/Thm_ModularCurve_qExpansionDiffAlong_val_eq_diffQExp.lean
 spec-pin: P2M/Sol/S_ModularCurve_qExpansionDiffAlong_val_eq_diffQExp.lean
 -/
 import FLTForHuman.ModularCurve.Period.QExpansionDerivative
-import FLTForHuman.ModularCurve.QExpCalculus
+import FLTForHuman.Modular.Algebra.QExpCalculus
 import FLTForHuman.ModularCurve.Period.ThetaMul
 import Mathlib.RingTheory.Kaehler.Basic
 import Mathlib.RingTheory.Etale.Field

@@ -18,8 +18,8 @@
   inclusion/conjugation lemmas from mathlib. A `#check` alone would not catch an
   unused-import mistake, so every item below is a proof term.
 -/
-import FLTForHuman.ModularForms.Defs.GammaH
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.GammaH
+import FLTForHuman.Modular.Algebra.Diamond
 import FLTForHuman.ModularCurve.Defs.ProjectiveLine
 import FLTForHuman.ModularCurve.Defs.PrimCosetReps
 import FLTForHuman.ModularCurve.Gamma0Index

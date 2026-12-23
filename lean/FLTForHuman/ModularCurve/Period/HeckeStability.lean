@@ -3,11 +3,11 @@
 
   The upper-half-plane contour proof of `periodLatticeOf_gammaH_heckeDiamondStable`
   and its `HeckePeriod` engine rows have been **retired**: the stability triple is
-  now proved algebraically in `FLTForHuman/Hecke/InstanceWiring.lean` from
+  now proved algebraically in `FLTForHuman/Hecke/PeriodLatticeStability.lean` from
   `Hecke/{AlgHeckeCorrespondence,QExpCorrespondence,PeriodLatticeStability}.lean`
-  and `ModularCurveBridgeData.latticeEq`.  This module keeps only the coset-family
+  and `ModularCurve.periodLattice_eq`.  This module keeps only the coset-family
   `q`-expansion helpers used by `Period/HeckeAbelJacobi.lean`, and gives the three
-  operator rows algebraic proofs through the new bridge instance.
+  operator rows algebraic proofs through the concrete public interface.
 
   `StableD`, `StableU`, `StableT` live in `ModularForms/Defs/GammaHHecke.lean`.
 
@@ -15,9 +15,9 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_periodLatticeOf_gammaH_heckeDiamondStable.lean
 -/
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.Hecke.InstanceWiring
+import FLTForHuman.Hecke.PeriodLatticeStability
 
 set_option autoImplicit false
 
@@ -71,14 +71,13 @@ theorem det_heckeTFamilyH {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) 
   | some j => exact ModularForm.det_heckeMatrix hℓ.ne_zero j
 
 /-- `T_ℓ` period row, now obtained algebraically from the rebuilt Layer 3 stability
-theorem at `B := modularCurveBridgeData M H`. -/
+theorem. -/
 theorem heckeTLinH_dualMap_period_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
     (g : CohCarrier.GammaH M H) :
     (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
   haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-  exact Hecke.hecke_dualMap_mem_lattice M H hℓ hℓM
-    (modularCurveBridgeData (M := M) (H := H)) _
+  exact Hecke.hecke_dualMap_mem_lattice M H hℓ hℓM _
     (periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) g)
 
 /-- `U_q` period row, from the rebuilt Layer 3 stability theorem. -/
@@ -87,20 +86,15 @@ theorem heckeULinH_dualMap_period_mem {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
     (CuspForm.heckeULinH 2 q).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
   haveI : NeZero q := ⟨hq.ne_zero⟩
-  exact Hecke.heckeULinH_dualMap_mem_lattice M H hq hqM
-    (modularCurveBridgeData (M := M) (H := H)) _
+  exact Hecke.heckeULinH_dualMap_mem_lattice M H hq hqM _
     (periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) g)
 
 /-- Diamond period row, from the rebuilt Layer 3 stability theorem. -/
 theorem diamondLinH_dualMap_period_mem (d : (ZMod M)ˣ) (g : CohCarrier.GammaH M H) :
     (CuspForm.diamondLinH 2 d).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
-  have h := Hecke.diamondOp_dualMap_mem_lattice M H
-    (modularCurveBridgeData (M := M) (H := H)) d _
+  exact Hecke.diamondOp_dualMap_mem_lattice M H d _
     (periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) g)
-  have hdop : (modularCurveBridgeData (M := M) (H := H)).diamondOp d =
-      CuspForm.diamondLinH 2 d := rfl
-  simpa [hdop] using h
 
 end Instances
 

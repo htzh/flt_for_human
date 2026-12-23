@@ -13,6 +13,7 @@ No tree `lake build` without user permission.
 All tool calls must finish within 2 minutes or time out.
 You are not allowed to use a loop to circumvent the 2 minutes limit.
 Exception will be explicitly granted by the user.
+Exempted lake builds on specific targets must use LEAN_NUM_THREADS=3 to limit memory thrashing.
 
 ## Dependendcy tools
 

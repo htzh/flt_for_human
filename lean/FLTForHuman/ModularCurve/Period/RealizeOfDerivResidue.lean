@@ -24,7 +24,7 @@
 import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
 import FLTForHuman.ModularCurve.LevelN.Differentials
 import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.Analysis.Complex.MeromorphicResidue
 
 set_option autoImplicit false

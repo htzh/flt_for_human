@@ -52,10 +52,10 @@ import FLTForHuman.ModularCurve.XH.FunctionField
 import FLTForHuman.ModularCurve.X1.Integral
 import FLTForHuman.ModularCurve.X1.FunctionField
 import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
 import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.Diamond
 import Mathlib.NumberTheory.ModularForms.NormTrace
 
 set_option autoImplicit false

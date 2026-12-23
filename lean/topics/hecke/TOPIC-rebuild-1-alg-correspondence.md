@@ -13,6 +13,15 @@ cellPair wiring, direct `T_ℓ`/diamond commutation, and legacy retirement lande
 **Follow-up (2026-12-21):** the remaining transitive leak into
 `ModularCurveBridgeInstance` is cut (see §9.1); the weight-two switch was surveyed and
 reported as a gap rather than attempted (§9.2).
+**Bridge scaffolding removed (2026-12-22).** The temporary `B`-parameterized
+`ModularCurveBridgeData` scaffolding is gone: `ModularCurveBridgeInterface.lean`,
+`ModularCurveBridgeInstance.lean`, and `Hecke/InstanceWiring.lean` are deleted.
+The public bridge is now the concrete, unconditional API in
+`FLTForHuman/Modular/Interface/{PeriodDictionary,CuspOrder,DiamondDictionary,HeckeWitness,CellPairing}.lean`,
+with the analytic construction in `FLTForHuman/Modular/Analysis/DiamondHelpers.lean`.
+The Hecke layer imports `Modular.Interface.*` and `Modular.Algebra.*` directly;
+it never imports `Modular.Analysis.*`. See §10 for the file map, API, and import
+audit.
 **Parent:** [TOPIC-period-comparison-decoupling.md](TOPIC-period-comparison-decoupling.md).
 **Follow-up:** [TOPIC-rebuild-2-cellpair-adjoint-gaps.md](TOPIC-rebuild-2-cellpair-adjoint-gaps.md) — audit of the `PrimitiveFormBasis`-leak fix via `CellHermitianPairing.cellPair`: clean assets, import-cone leak paths, and the gaps in the automorphism/pullback/trace-adjunction route.
 **Owner:** this session.
@@ -26,7 +35,8 @@ This note scopes the first rebuilt-Hecke target described in the request:
 3. derive period-lattice stability `T_mod.dualMap w ∈ ΛH M H` from (1), (2) and
    `B.latticeEq`.
 
-**Binding architecture decision (2026-12-21).** The interface is not the temporary
+**Binding architecture decision (2026-12-21; superseded 2026-12-22 — see §10).**
+The interface is not the temporary
 `B`-parameterized scaffolding: it is the permanent wall between **(1) Riemann
 surfaces + line bundles** (`RiemannSurface/` and `PlaceLineBundles.lean`), **(2)
 modular-curve bridge data** (`ModularCurveBridgeInterface.lean` /
@@ -1384,3 +1394,72 @@ decomposition transported through `B.diffEquiv` and `cellPair`.
 * **Higher weights `k > 2`** inside `LanglandsTunnell`
   (`WeightOneLiftNebentypusExists`): stays quarantined inside the automorphy /
   `MeasureTheory` cone alongside Rankin–Selberg.
+
+## 10. Bridge scaffolding removed and the permanent `Modular/Interface` wall (2026-12-22)
+
+The bundle-parameter wall of §§0–9 is retired.  The former files
+`ModularCurve/ModularCurveBridgeInterface.lean`,
+`ModularCurve/ModularCurveBridgeInstance.lean`, and `Hecke/InstanceWiring.lean`
+are deleted.  All bridge facts are now public, unconditional declarations; no
+`B : ModularCurveBridgeData M H` and no `HasBridge` appears anywhere in the
+Hecke or period layers.
+
+### 10.1 Public modules
+
+The public entry points live under `FLTForHuman/Modular/Interface/`:
+
+| module | concrete declarations |
+|---|---|
+| `PeriodDictionary.lean` | `periodNormalizedEquiv`, `diffQExp_periodNormalizedEquiv`, `coeff_diffQExp_periodNormalizedEquiv`, `periodLattice_eq`, `ajEquiv` |
+| `CuspOrder.lean` | `cuspJqXH`, `cuspInftyXH`, `ordDifferential_cuspInfty_of_diffQExp_eq_zero`, `diffQExp_injective` |
+| `DiamondDictionary.lean` | `diamondAutXH` (constructed in `Modular/Analysis/DiamondHelpers.lean` and re-exported), `diamondAutXH_fixes_cuspJq`, `diffEquiv_diamond`, `diffQExp_diamondAut` |
+| `HeckeWitness.lean` | `HeckeLevelWitness`, `HeckeLevelWitnessDvd`, their `coeff_identity` theorems, `heckeLevelWitness_standard`, `heckeLevelWitnessDvd_standard`, `heckeLevelWitness_diamond` |
+| `CellPairing.lean` | `xhHermitianPair`, its five Hermitian axioms (`xhHermitianPair_add_left`, `_smul_left`, `_conj_symm`, `_self_nonneg`, `_eq_zero_of_self_eq_zero`), `xhHermitianPair_diamond_unitary`, `xhHermitianPair_heckeT_adjoint` |
+
+The analytic/`ℍ`-side helpers backing these live in
+`FLTForHuman/Modular/Analysis/DiamondHelpers.lean` (`E4H`, `E6H`, `DeltaH`,
+`G14H`, `F14H`, `slash_F14H`, `qExpForm`, `diamondAutXH_mul_theta_of_integral`,
+and the `diamondAutXH` construction).  The general algebra layer lives in
+`FLTForHuman/Modular/Algebra/`: `Gamma0Units.lean`, `Diamond.lean`,
+`GammaH.lean`, `QExpCalculus.lean`, and `CuspFormHecke.lean`.  Their old paths
+under `ModularForms/`, `ModularCurve/`, and `Hecke/` were deleted outright, not
+kept as shims: all 68 direct importers of the old paths (59 in `FLTForHuman/`,
+7 in `Reserve/`, 2 in `spec/`) were rewritten to the new paths.  This pays the
+cascade-rebuild cost immediately rather than leaving compatibility shims behind.
+
+### 10.2 Updated consumers
+
+`Hecke/QExpCorrespondence.lean`, `Hecke/PeriodLatticeStability.lean`,
+`Hecke/HeckeCommute.lean`, and `Hecke/HeckeSpectral.lean` now import
+`Modular.Interface.*` (and `Modular.Algebra.*`) and call the concrete API
+directly.  `Period/Pic0Equivariance.lean`, `Period/AlgHeckeCommute.lean`,
+`Period/HeckeStability.lean`, and `Period/ModularUniformization.lean` were
+updated the same way.  The headline
+`ModularCurve.periodLatticeOf_gammaH_heckeDiamondStable` moved from the deleted
+`Hecke/InstanceWiring.lean` to `Hecke/PeriodLatticeStability.lean`;
+`spec/ModularCurveMC4Consumer.lean` imports that module.
+
+### 10.3 Import rule (permanent)
+
+* Every analytic-to-algebraic bridge fact flows through
+  `FLTForHuman/Modular/Interface/`.  Nothing in `FLTForHuman/Hecke/` (or
+  arithmetic geometry) imports `FLTForHuman/Modular/Analysis/` directly; those
+  modules import only `Modular/Interface/` and `Modular/Algebra/` for bridge
+  material.
+* `FLTForHuman/Modular/Analysis/` may import `Modular/Interface/` and the
+  Riemann-surface/period stack; `FLTForHuman/Modular/Interface/` may import
+  `Modular/Analysis/`; the two directions are not mutually recursive.
+
+Audit command (run from `lean/`):
+
+```text
+rg -n 'import FLTForHuman\.Modular\.Analysis' FLTForHuman/Hecke FLTForHuman/AlgebraicCurve
+```
+
+At the time of this change the command returns no matches, and a direct-import
+audit of `FLTForHuman/Hecke/*.lean` shows no `Modular.Analysis` import (only the
+`Modular.Interface.*` modules above, `Modular.Algebra.*`, and the pre-existing
+algebraic-geometry/`ModularForms` algebra imports).  The old symbols
+`ModularCurveBridgeData`, `modularCurveBridgeData`, `HasBridge`,
+`ModularCurveBridgeInterface`, `ModularCurveBridgeInstance`, and
+`Hecke.InstanceWiring` no longer occur in any Lean source.

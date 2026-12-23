@@ -3,7 +3,7 @@ spec-pin: Theorems/Thm_ModularCurve_exists_realizeOf_eventuallyEq_of_meromorphic
 spec-pin: P2M/Sol/S_ModularCurve_exists_realizeOf_eventuallyEq_of_meromorphic_gammaH.lean
 -/
 
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.XH.FunctionField
 import FLTForHuman.ModularForms.MeromorphicQuotient

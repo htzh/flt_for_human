@@ -47,7 +47,7 @@ import FLTForHuman.ModularCurve.JqIntegralRatios
 import FLTForHuman.ModularForms.QCoeff
 import FLTForHuman.ModularForms.JqAnalyticModel
 import FLTForHuman.ModularForms.QCoeffLevelOne
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
 import FLTForHuman.ModularCurve.StarBank.Hasse
 import Mathlib.RingTheory.PowerSeries.Basic

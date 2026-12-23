@@ -31,7 +31,7 @@
   headlines are the pin's statements verbatim.
 -/
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.WeightOne.Basic
 import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap

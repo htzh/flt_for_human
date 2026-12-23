@@ -10,7 +10,7 @@
   `Transport`/`Group`/`Invariance`/`Fricke`/`Descent`/`Algebra` sections and
   cannot be lifted individually without losing their context.
 -/
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.Diamond
 import FLTForHuman.ModularForms.WeightOne.FrickeFunction
 import FLTForHuman.ModularForms.WeightOne.LevelFraction
 import FLTForHuman.ModularForms.WeightOne.LevelN

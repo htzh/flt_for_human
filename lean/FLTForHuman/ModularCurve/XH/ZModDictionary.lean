@@ -49,7 +49,7 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_monoidHom_gamma0_algEquiv_qExpFunctionFi
 -/
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularCurve.X0.FunctionFieldFull
 import FLTForHuman.ModularCurve.QExpansionIntegrality
 import FLTForHuman.ModularCurve.X1.QExpandStretch

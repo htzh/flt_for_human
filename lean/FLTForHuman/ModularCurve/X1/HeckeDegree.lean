@@ -69,7 +69,7 @@ import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
 import FLTForHuman.ModularCurve.RelIndex.LeRelrank
 import FLTForHuman.ModularCurve.Defs.JqCoeff
 import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
 
 set_option autoImplicit false

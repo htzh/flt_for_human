@@ -23,7 +23,7 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 spec-pin: Definitions/Def_ModularCurve_XHDiamondModL.lean
 -/
 import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 
 set_option autoImplicit false
 

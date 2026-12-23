@@ -48,7 +48,7 @@ import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
 import FLTForHuman.ModularCurve.X1.FunctionField
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.QExpCalculus
+import FLTForHuman.Modular.Algebra.QExpCalculus
 import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 import FLTForHuman.AlgebraicCurve.Differential.PushPull
 import FLTForHuman.AlgebraicCurve.Differential.AutTrace

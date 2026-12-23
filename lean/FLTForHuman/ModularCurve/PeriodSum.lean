@@ -22,7 +22,7 @@ primitives directly.
 
 The tracking note is `lean/topics/hecke/TOPIC-period-comparison-decoupling.md`.
 -/
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
 

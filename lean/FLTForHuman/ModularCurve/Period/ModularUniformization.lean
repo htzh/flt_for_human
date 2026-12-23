@@ -8,7 +8,7 @@ The pin's modular mouth
 is assembled here from the Hecke-independent Abel–Jacobi layer
 (`ModularUniformizationBase`) and the algebraic Pic⁰ Hecke/diamond equivariance
 (`Pic0Equivariance`).  The Hecke `T_ℓ`/`U_q`/diamond clauses are transported from
-`algebraicAbelJacobi_modularCurveBridgeData_equivariant`, together with its
+`algebraicAbelJacobi_equivariant`, together with its
 identification with the modular Abel–Jacobi map; complex-conjugation equivariance
 is `abelJacobi_conj` from the base layer.  No divisor-level `HeckeAbelJacobi`
 row is needed.
@@ -47,27 +47,25 @@ This is the analytic-uniformization interface supplying the complex
 The former is the consumer on the Deligne–Serre weight-one modularity-lifting
 cone (at `H = ⊥`). The Hecke-input and period-lattice stability hypotheses are
 no longer assumptions of this statement: they are supplied by
-`ModularCurve.heckeInputsHAlong`, `ModularCurve.periodLatticeOf_gammaH_heckeDiamondStable`
-and the private conjugation-stability lemma above (copied from
-`Reserve/AbelJacobi/CriterionAtXH.lean` so that this module does not import the
-retired bridge interface, which contains unproved statements). -/
+`ModularCurve.heckeInputsHAlong` and the concrete unconditional
+`ModularCurve.periodLatticeOf_gammaH_heckeDiamondStable`. -/
 theorem exists_abelJacobiUniformization
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     ∃ v : XHAbelJacobiMap M H, IsAbelJacobiUniformization M H v := by
   obtain ⟨D⟩ := ModularCurve.exists_complexPlaceDictionaryOf (CohCarrier.GammaH M H)
     (CohCarrier.translation_mem_GammaH M H) (ModularCurve.xHFunctionField M H) rfl
   have heq : ModularCurve.Hecke.algebraicAbelJacobi M H
-      (modularCurveBridgeData (M := M) (H := H)) (D.pt UpperHalfPlane.I) = abelJacobi D :=
-    ModularCurve.Hecke.algebraicAbelJacobi_modularCurveBridgeData_eq M H D
+      (D.pt UpperHalfPlane.I) = abelJacobi D :=
+    ModularCurve.Hecke.algebraicAbelJacobi_eq M H D
   obtain ⟨hT, hU, hD⟩ :=
-    ModularCurve.Hecke.algebraicAbelJacobi_modularCurveBridgeData_equivariant M H D
+    ModularCurve.Hecke.algebraicAbelJacobi_equivariant M H D
   refine ⟨abelJacobi D, ?_⟩
   unfold IsAbelJacobiUniformization
   refine ⟨⟨abelJacobi_injective D, abelJacobi_surjective D⟩, ?_, ?_, ?_, ?_⟩
   · unfold IsAbelJacobiHeckeTEquivariant
     intro ℓ hℓ hℓM z φ hz
     have hz' : ModularCurve.Hecke.algebraicAbelJacobi M H
-        (modularCurveBridgeData (M := M) (H := H)) (D.pt UpperHalfPlane.I) z =
+        (D.pt UpperHalfPlane.I) z =
           Submodule.Quotient.mk φ := by
       rw [heq]; exact hz
     have h := hT ℓ hℓ hℓM z φ hz'
@@ -75,7 +73,7 @@ theorem exists_abelJacobiUniformization
   · unfold IsAbelJacobiHeckeUEquivariant
     intro q hq hqM z φ hz
     have hz' : ModularCurve.Hecke.algebraicAbelJacobi M H
-        (modularCurveBridgeData (M := M) (H := H)) (D.pt UpperHalfPlane.I) z =
+        (D.pt UpperHalfPlane.I) z =
           Submodule.Quotient.mk φ := by
       rw [heq]; exact hz
     have h := hU q hq hqM z φ hz'
@@ -83,7 +81,7 @@ theorem exists_abelJacobiUniformization
   · unfold IsAbelJacobiDiamondEquivariant
     intro d σ hσ z φ hz
     have hz' : ModularCurve.Hecke.algebraicAbelJacobi M H
-        (modularCurveBridgeData (M := M) (H := H)) (D.pt UpperHalfPlane.I) z =
+        (D.pt UpperHalfPlane.I) z =
           Submodule.Quotient.mk φ := by
       rw [heq]; exact hz
     have h := hD d σ hσ z φ hz'

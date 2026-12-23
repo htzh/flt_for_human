@@ -40,7 +40,7 @@ import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.X1.Integral
 import FLTForHuman.ModularCurve.X1.Diamond
 import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.Diamond
 import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
 
 set_option autoImplicit false

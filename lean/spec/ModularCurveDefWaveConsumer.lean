@@ -47,7 +47,7 @@
                of the MC-5 row `exists_semisimple_descent_of_trace_det_mem_range_finite`.
 -/
 
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularCurve.X1.HeckeModule
 import FLTForHuman.ModularCurve.XH.Operators
 import FLTForHuman.ModularForms.CohCarrier.Inst

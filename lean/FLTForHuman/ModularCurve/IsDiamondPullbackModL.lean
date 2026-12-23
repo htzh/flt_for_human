@@ -14,7 +14,7 @@
   spec-pin: P2M/Sol/S_ModularCurve_IsDiamondPullbackModL_apply_eq_one_iff_gamma0Units_mem.lean
 -/
 import FLTForHuman.ModularCurve.Defs.XHDiamondModL
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.CohCarrier.DiamondDivisorSum
 import FLTForHuman.ModularForms.Gamma1CuspStructure
 import FLTForHuman.ModularCurve.X1.Defs

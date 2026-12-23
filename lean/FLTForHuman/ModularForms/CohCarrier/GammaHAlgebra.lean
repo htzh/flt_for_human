@@ -50,7 +50,7 @@ import FLTForHuman.ModularForms.CohCarrier.Inst
 import FLTForHuman.ModularForms.CohCarrier.HeckeData
 import FLTForHuman.ModularForms.CohCarrier.CommTriplet
 import FLTForHuman.ModularForms.CohCarrier.Engine.CommTriplet
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularCurve.Gamma0Index
 import FLTForHuman.ModularCurve.PeriodHomPair
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices

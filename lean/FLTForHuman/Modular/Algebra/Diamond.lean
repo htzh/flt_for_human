@@ -38,7 +38,7 @@ import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.LinearCombination
-import FLTForHuman.ModularForms.Level.Gamma0Units
+import FLTForHuman.Modular.Algebra.Gamma0Units
 
 set_option autoImplicit false
 

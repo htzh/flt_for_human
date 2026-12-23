@@ -29,7 +29,7 @@ import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
 import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 
 set_option autoImplicit false

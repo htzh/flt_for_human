@@ -25,7 +25,7 @@ import Mathlib.GroupTheory.Transfer
 import Mathlib.Algebra.Module.Hom
 import Mathlib.Data.ZMod.Units
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Level.Upper
 
 set_option autoImplicit false

@@ -1,15 +1,14 @@
 /-
-Algebraic Pic⁰ Hecke/diamond equivariance from the sealed bridge.
+Algebraic Pic⁰ Hecke/diamond equivariance from the concrete period dictionary.
 
-The curve Abel–Jacobi map (modulo the algebraic period lattice) and the sealed
-dictionary `B.diffEquiv` assemble an additive map
+The curve Abel–Jacobi map (modulo the algebraic period lattice) and the concrete
+dictionary `periodNormalizedEquiv` assemble an additive map
 `Pic⁰(X_H(M)) → Dual(S₂(Γ_H)) ⧸ Λ_H`.  `CorrespondenceVec` gives the
 compatibility of the curve Abel–Jacobi map with any regular correspondence;
-transporting through `B.latticeEq` and `diffEquiv_hecke_comm` /
+transporting through `periodLattice_eq` and `diffEquiv_hecke_comm` /
 `diffEquiv_heckeU_comm` yields the Hecke equivariance of the induced map.
 -/
 import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Hecke.InstanceWiring
 import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
 import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
 import FLTForHuman.ModularCurve.Period.ModularUniformizationBase
@@ -159,91 +158,88 @@ theorem curveAJ_correspondence_sub_mem
     hinj hve
   rwa [hvu] at hv
 
-/-- The quotient equivalence on duals induced by the sealed dictionary `B`. -/
-noncomputable def dualQuotEquiv (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H) :
+/-- The quotient equivalence on duals induced by the concrete period dictionary. -/
+noncomputable def dualQuotEquiv (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     (Module.Dual ℂ (FirstKind (XH M H)) ⧸
         AlgebraicCurve.periodLattice (XH M H)) ≃+
       (Module.Dual ℂ (SH M H) ⧸ ΛH M H) :=
   let e : Module.Dual ℂ (FirstKind (XH M H)) ≃ₗ[ℤ] Module.Dual ℂ (SH M H) :=
-    B.diffEquiv.dualMap.restrictScalars ℤ
+    (periodNormalizedEquiv M H).dualMap.restrictScalars ℤ
   let q : (Module.Dual ℂ (FirstKind (XH M H)) ⧸
         AlgebraicCurve.periodLattice (XH M H)) ≃ₗ[ℤ]
       (Module.Dual ℂ (SH M H) ⧸ ΛH M H) :=
     Submodule.Quotient.equiv (AlgebraicCurve.periodLattice (XH M H)) (ΛH M H) e
-      (by simpa [e] using B.latticeEq)
+      (by simpa [e] using periodLattice_eq M H)
   q.toAddEquiv
 
 @[simp] theorem dualQuotEquiv_mk (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H)
     (u : Module.Dual ℂ (FirstKind (XH M H))) :
-    dualQuotEquiv M H B (Submodule.Quotient.mk
+    dualQuotEquiv M H (Submodule.Quotient.mk
         (p := AlgebraicCurve.periodLattice (XH M H)) u) =
-      Submodule.Quotient.mk (p := ΛH M H) (B.diffEquiv.dualMap u) := rfl
+      Submodule.Quotient.mk (p := ΛH M H) ((periodNormalizedEquiv M H).dualMap u) := rfl
 
 /-- The algebraic Abel–Jacobi map `Pic⁰(X_H(M)) → Dual(S₂(Γ_H)) ⧸ Λ_H`
-assembled from the curve Abel–Jacobi map and the sealed bridge. -/
+assembled from the curve Abel–Jacobi map and the concrete period dictionary. -/
 noncomputable def algebraicAbelJacobi (M : ℕ) [NeZero M]
-    (H : Subgroup (ZMod M)ˣ) (B : ModularCurveBridgeData M H)
+    (H : Subgroup (ZMod M)ˣ)
     (P₀ : Place ℂ (XH M H)) : XHAbelJacobiMap M H :=
-  (dualQuotEquiv M H B).toAddMonoidHom.comp (curveAJ M H P₀)
+  (dualQuotEquiv M H).toAddMonoidHom.comp (curveAJ M H P₀)
 
 @[simp] theorem algebraicAbelJacobi_mk (M : ℕ) [NeZero M]
-    (H : Subgroup (ZMod M)ˣ) (B : ModularCurveBridgeData M H)
+    (H : Subgroup (ZMod M)ˣ)
     (P₀ : Place ℂ (XH M H))
     (E : Divisor.degZero (K := ℂ) (F := XH M H)) :
-    algebraicAbelJacobi M H B P₀ (Pic0.mk E) =
+    algebraicAbelJacobi M H P₀ (Pic0.mk E) =
       Submodule.Quotient.mk (p := ΛH M H)
-        (B.diffEquiv.dualMap
+        ((periodNormalizedEquiv M H).dualMap
           (AlgebraicCurve.abelJacobi P₀ (E : Divisor ℂ (XH M H)))) := by
   simp [algebraicAbelJacobi, curveAJ_mk]
 
 /-- Transport an equality in the curve period-lattice quotient through
 `dualQuotEquiv`. -/
 private theorem dualQuotEquiv_congr_of_sub_mem {M : ℕ} [NeZero M]
-    {H : Subgroup (ZMod M)ˣ} (B : ModularCurveBridgeData M H)
+    {H : Subgroup (ZMod M)ˣ}
     {u v : Module.Dual ℂ (FirstKind (XH M H))}
     (h : u - v ∈ AlgebraicCurve.periodLattice (XH M H)) :
-    dualQuotEquiv M H B
+    dualQuotEquiv M H
         (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H)) u) =
-      dualQuotEquiv M H B
+      dualQuotEquiv M H
         (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H)) v) := by
   have hq : Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H)) u =
       Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H)) v :=
     (Submodule.Quotient.eq (AlgebraicCurve.periodLattice (XH M H))).mpr h
-  exact congrArg (dualQuotEquiv M H B) hq
+  exact congrArg (dualQuotEquiv M H) hq
 
 /-- The dualized form of `diffEquiv_hecke_comm`. -/
 private theorem diffEquiv_dualMap_heckeT
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {ℓ : ℕ} [NeZero ℓ]
-    (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (B : ModularCurveBridgeData M H)
+    (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
     (u : Module.Dual ℂ (FirstKind (XH M H))) :
-    B.diffEquiv.dualMap
+    (periodNormalizedEquiv M H).dualMap
         ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) =
-      (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (B.diffEquiv.dualMap u) := by
+      (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap ((periodNormalizedEquiv M H).dualMap u) := by
   ext f
   simp only [LinearMap.dualMap_apply, LinearEquiv.dualMap_apply]
-  exact congrArg u (diffEquiv_hecke_comm M H hℓ hℓM B f).symm
+  exact congrArg u (diffEquiv_hecke_comm M H hℓ hℓM f).symm
 
 /-- The dualized form of `diffEquiv_heckeU_comm`. -/
 private theorem diffEquiv_dualMap_heckeU
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
-    (hq : q.Prime) (hqM : q ∣ M) (B : ModularCurveBridgeData M H)
+    (hq : q.Prime) (hqM : q ∣ M)
     (u : Module.Dual ℂ (FirstKind (XH M H))) :
-    B.diffEquiv.dualMap
+    (periodNormalizedEquiv M H).dualMap
         ((heckeCorrespondenceFirstKind M H q).dualMap u) =
-      (CuspForm.heckeULinH 2 q).dualMap (B.diffEquiv.dualMap u) := by
+      (CuspForm.heckeULinH 2 q).dualMap ((periodNormalizedEquiv M H).dualMap u) := by
   ext f
   simp only [LinearMap.dualMap_apply, LinearEquiv.dualMap_apply]
-  exact congrArg u (diffEquiv_heckeU_comm M H hq hqM B f).symm
+  exact congrArg u (diffEquiv_heckeU_comm M H hq hqM f).symm
 
 /-- **Hecke `T_ℓ` equivariance of the algebraic Abel–Jacobi map.** -/
 theorem algebraicAbelJacobi_heckeT_equivariant
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H)
     (P₀ : Place ℂ (XH M H)) :
     ModularUniformization.IsAbelJacobiHeckeTEquivariant M H
-      (algebraicAbelJacobi M H B P₀) := by
+      (algebraicAbelJacobi M H P₀) := by
   classical
   intro ℓ hℓ hℓM z φ hz
   haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
@@ -260,12 +256,12 @@ theorem algebraicAbelJacobi_heckeT_equivariant
     P₀ (E : Divisor ℂ (XH M H)) (Divisor.mem_degZero.mp E.2)
   -- evaluate hz
   have hz' : Submodule.Quotient.mk (p := ΛH M H)
-        (B.diffEquiv.dualMap
+        ((periodNormalizedEquiv M H).dualMap
           (AlgebraicCurve.abelJacobi P₀ (E : Divisor ℂ (XH M H)))) =
       Submodule.Quotient.mk (p := ΛH M H) φ := by
     simpa [algebraicAbelJacobi_mk] using hz
   -- action on Pic0 is the divisor correspondence
-  show algebraicAbelJacobi M H B P₀
+  show algebraicAbelJacobi M H P₀
       (ModularCurve.heckeOperatorHAlong ℂ M H ℓ (Pic0.mk E)) =
     Submodule.Quotient.mk (p := ΛH M H)
       ((CuspForm.heckeTLinH 2 hℓ hℓM).dualMap φ)
@@ -274,11 +270,11 @@ theorem algebraicAbelJacobi_heckeT_equivariant
   -- use the curve compatibility and transport through the quotient
   let u : Module.Dual ℂ (FirstKind (XH M H)) :=
     AlgebraicCurve.abelJacobi P₀ (E : Divisor ℂ (XH M H))
-  have hstep : algebraicAbelJacobi M H B P₀
+  have hstep : algebraicAbelJacobi M H P₀
         (Pic0.mk (Pic0.degZeroCorrespondence
           (heckeBetaHBar ℂ M H ℓ) (heckeAlphaHBar ℂ M H ℓ)
           hβ hα hFI E)) =
-      dualQuotEquiv M H B
+      dualQuotEquiv M H
         (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
           ((heckeCorrespondenceFirstKind M H ℓ).dualMap u)) := by
     have hmem : AlgebraicCurve.abelJacobi P₀
@@ -296,11 +292,11 @@ theorem algebraicAbelJacobi_heckeT_equivariant
           ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) :=
       (Submodule.Quotient.eq (AlgebraicCurve.periodLattice (XH M H))).mpr hmem
     calc
-      algebraicAbelJacobi M H B P₀
+      algebraicAbelJacobi M H P₀
           (Pic0.mk (Pic0.degZeroCorrespondence
             (heckeBetaHBar ℂ M H ℓ) (heckeAlphaHBar ℂ M H ℓ)
             hβ hα hFI E)) =
-          dualQuotEquiv M H B
+          dualQuotEquiv M H
             (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
               (AlgebraicCurve.abelJacobi P₀
                 (Divisor.correspondence (heckeBetaHBar ℂ M H ℓ)
@@ -311,23 +307,23 @@ theorem algebraicAbelJacobi_heckeT_equivariant
       _ = _ := by rw [hq]
   rw [hstep]
   -- simplify the dual map equality
-  have hdual := diffEquiv_dualMap_heckeT M H hℓ hℓM B u
+  have hdual := diffEquiv_dualMap_heckeT M H hℓ hℓM u
   -- rewrite the quotient via hduality and the assumption hz'
-  have hh : dualQuotEquiv M H B
+  have hh : dualQuotEquiv M H
         (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
           ((heckeCorrespondenceFirstKind M H ℓ).dualMap u)) =
       Submodule.Quotient.mk (p := ΛH M H)
         ((CuspForm.heckeTLinH 2 hℓ hℓM).dualMap
-          (B.diffEquiv.dualMap u)) := by
+          ((periodNormalizedEquiv M H).dualMap u)) := by
     rw [dualQuotEquiv_mk]
     exact congrArg (Submodule.Quotient.mk (p := ΛH M H)) hdual
   rw [hh]
-  have hdiff : B.diffEquiv.dualMap u - φ ∈ ΛH M H :=
+  have hdiff : (periodNormalizedEquiv M H).dualMap u - φ ∈ ΛH M H :=
     (Submodule.Quotient.eq (ΛH M H)).mp hz'
-  have hst := hecke_dualMap_mem_lattice M H hℓ hℓM B
+  have hst := hecke_dualMap_mem_lattice M H hℓ hℓM
   rw [Submodule.Quotient.eq]
   have hmem' : (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap
-        (B.diffEquiv.dualMap u) -
+        ((periodNormalizedEquiv M H).dualMap u) -
       (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap φ ∈ ΛH M H := by
     rw [← map_sub]
     exact hst _ hdiff
@@ -337,10 +333,9 @@ theorem algebraicAbelJacobi_heckeT_equivariant
 /-- **Hecke `U_q` equivariance of the algebraic Abel–Jacobi map.** -/
 theorem algebraicAbelJacobi_heckeU_equivariant
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H)
     (P₀ : Place ℂ (XH M H)) :
     ModularUniformization.IsAbelJacobiHeckeUEquivariant M H
-      (algebraicAbelJacobi M H B P₀) := by
+      (algebraicAbelJacobi M H P₀) := by
   classical
   intro q hq hqM z φ hz
   haveI : NeZero q := ⟨hq.ne_zero⟩
@@ -357,12 +352,12 @@ theorem algebraicAbelJacobi_heckeU_equivariant
     P₀ (E : Divisor ℂ (XH M H)) (Divisor.mem_degZero.mp E.2)
   -- evaluate hz
   have hz' : Submodule.Quotient.mk (p := ΛH M H)
-        (B.diffEquiv.dualMap
+        ((periodNormalizedEquiv M H).dualMap
           (AlgebraicCurve.abelJacobi P₀ (E : Divisor ℂ (XH M H)))) =
       Submodule.Quotient.mk (p := ΛH M H) φ := by
     simpa [algebraicAbelJacobi_mk] using hz
   -- action on Pic0 is the divisor correspondence
-  show algebraicAbelJacobi M H B P₀
+  show algebraicAbelJacobi M H P₀
       (ModularCurve.heckeOperatorHAlong ℂ M H q (Pic0.mk E)) =
     Submodule.Quotient.mk (p := ΛH M H)
       ((CuspForm.heckeULinH 2 q).dualMap φ)
@@ -371,11 +366,11 @@ theorem algebraicAbelJacobi_heckeU_equivariant
   -- use the curve compatibility and transport through the quotient
   let u : Module.Dual ℂ (FirstKind (XH M H)) :=
     AlgebraicCurve.abelJacobi P₀ (E : Divisor ℂ (XH M H))
-  have hstep : algebraicAbelJacobi M H B P₀
+  have hstep : algebraicAbelJacobi M H P₀
         (Pic0.mk (Pic0.degZeroCorrespondence
           (heckeBetaHBar ℂ M H q) (heckeAlphaHBar ℂ M H q)
           hβ hα hFI E)) =
-      dualQuotEquiv M H B
+      dualQuotEquiv M H
         (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
           ((heckeCorrespondenceFirstKind M H q).dualMap u)) := by
     have hmem : AlgebraicCurve.abelJacobi P₀
@@ -393,11 +388,11 @@ theorem algebraicAbelJacobi_heckeU_equivariant
           ((heckeCorrespondenceFirstKind M H q).dualMap u) :=
       (Submodule.Quotient.eq (AlgebraicCurve.periodLattice (XH M H))).mpr hmem
     calc
-      algebraicAbelJacobi M H B P₀
+      algebraicAbelJacobi M H P₀
           (Pic0.mk (Pic0.degZeroCorrespondence
             (heckeBetaHBar ℂ M H q) (heckeAlphaHBar ℂ M H q)
             hβ hα hFI E)) =
-          dualQuotEquiv M H B
+          dualQuotEquiv M H
             (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
               (AlgebraicCurve.abelJacobi P₀
                 (Divisor.correspondence (heckeBetaHBar ℂ M H q)
@@ -408,23 +403,23 @@ theorem algebraicAbelJacobi_heckeU_equivariant
       _ = _ := by rw [hq]
   rw [hstep]
   -- simplify the dual map equality
-  have hdual := diffEquiv_dualMap_heckeU M H hq hqM B u
+  have hdual := diffEquiv_dualMap_heckeU M H hq hqM u
   -- rewrite the quotient via hduality and the assumption hz'
-  have hh : dualQuotEquiv M H B
+  have hh : dualQuotEquiv M H
         (Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
           ((heckeCorrespondenceFirstKind M H q).dualMap u)) =
       Submodule.Quotient.mk (p := ΛH M H)
         ((CuspForm.heckeULinH 2 q).dualMap
-          (B.diffEquiv.dualMap u)) := by
+          ((periodNormalizedEquiv M H).dualMap u)) := by
     rw [dualQuotEquiv_mk]
     exact congrArg (Submodule.Quotient.mk (p := ΛH M H)) hdual
   rw [hh]
-  have hdiff : B.diffEquiv.dualMap u - φ ∈ ΛH M H :=
+  have hdiff : (periodNormalizedEquiv M H).dualMap u - φ ∈ ΛH M H :=
     (Submodule.Quotient.eq (ΛH M H)).mp hz'
-  have hst := heckeULinH_dualMap_mem_lattice M H hq hqM B
+  have hst := heckeULinH_dualMap_mem_lattice M H hq hqM
   rw [Submodule.Quotient.eq]
   have hmem' : (CuspForm.heckeULinH 2 q).dualMap
-        (B.diffEquiv.dualMap u) -
+        ((periodNormalizedEquiv M H).dualMap u) -
       (CuspForm.heckeULinH 2 q).dualMap φ ∈ ΛH M H := by
     rw [← map_sub]
     exact hst _ hdiff
@@ -458,10 +453,10 @@ private theorem comparisonMap_injective
 
 /-- The concrete algebraic Abel–Jacobi map agrees with the modular Abel–Jacobi
 map for the chosen complex-place dictionary. -/
-theorem algebraicAbelJacobi_modularCurveBridgeData_eq
+theorem algebraicAbelJacobi_eq
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (D : ComplexPlaceDictionaryOf (CohCarrier.GammaH M H) (xHFunctionField M H)) :
-    algebraicAbelJacobi M H (modularCurveBridgeData (M := M) (H := H))
+    algebraicAbelJacobi M H
         (D.pt UpperHalfPlane.I) =
       ModularUniformization.abelJacobi D := by
   classical
@@ -471,9 +466,6 @@ theorem algebraicAbelJacobi_modularCurveBridgeData_eq
   rw [PeriodLatticeComparison.comparisonMap_abelJacobi D z]
   obtain ⟨E, rfl⟩ := Pic0.mk_surjective z
   rw [algebraicAbelJacobi_mk, PeriodLatticeComparison.comparisonMap_mk]
-  have hdiff : (modularCurveBridgeData (M := M) (H := H)).diffEquiv =
-      PeriodDictionary.periodNormalizedEquiv M H := rfl
-  rw [hdiff]
   change Submodule.Quotient.mk (p := AlgebraicCurve.periodLattice (XH M H))
       ((PeriodDictionary.periodNormalizedEquiv M H).dualMap.symm
         ((PeriodDictionary.periodNormalizedEquiv M H).dualMap
@@ -489,19 +481,15 @@ theorem algebraicAbelJacobi_diamond_equivariant
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (D : ComplexPlaceDictionaryOf (CohCarrier.GammaH M H) (xHFunctionField M H)) :
     ModularUniformization.IsAbelJacobiDiamondEquivariant M H
-      (algebraicAbelJacobi M H (modularCurveBridgeData (M := M) (H := H))
+      (algebraicAbelJacobi M H
         (D.pt UpperHalfPlane.I)) := by
   classical
   intro d σ hσ z φ hz
   have hstD : ∀ (d : (ZMod M)ˣ), ∀ v ∈ ΛH M H,
       (CuspForm.diamondLinH 2 d).dualMap v ∈ ΛH M H := by
     intro d v hv
-    have h := diamondOp_dualMap_mem_lattice M H
-      (modularCurveBridgeData (M := M) (H := H)) d v hv
-    have hdop : (modularCurveBridgeData (M := M) (H := H)).diamondOp d =
-        CuspForm.diamondLinH 2 d := rfl
-    simpa [hdop] using h
-  have hv := algebraicAbelJacobi_modularCurveBridgeData_eq M H D
+    exact diamondOp_dualMap_mem_lattice M H d v hv
+  have hv := algebraicAbelJacobi_eq M H D
   have hz' : ModularUniformization.abelJacobi D z =
       Submodule.Quotient.mk (p := ΛH M H) φ := by
     rw [← hv]
@@ -510,20 +498,20 @@ theorem algebraicAbelJacobi_diamond_equivariant
   exact ModularUniformization.abelJacobi_diamond D hstD d σ hσ z φ hz'
 
 /-- The three equivariance clauses for the concrete algebraic Abel–Jacobi map. -/
-theorem algebraicAbelJacobi_modularCurveBridgeData_equivariant
+theorem algebraicAbelJacobi_equivariant
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (D : ComplexPlaceDictionaryOf (CohCarrier.GammaH M H) (xHFunctionField M H)) :
     ModularUniformization.IsAbelJacobiHeckeTEquivariant M H
-        (algebraicAbelJacobi M H (modularCurveBridgeData (M := M) (H := H))
+        (algebraicAbelJacobi M H
           (D.pt UpperHalfPlane.I)) ∧
       ModularUniformization.IsAbelJacobiHeckeUEquivariant M H
-        (algebraicAbelJacobi M H (modularCurveBridgeData (M := M) (H := H))
+        (algebraicAbelJacobi M H
           (D.pt UpperHalfPlane.I)) ∧
       ModularUniformization.IsAbelJacobiDiamondEquivariant M H
-        (algebraicAbelJacobi M H (modularCurveBridgeData (M := M) (H := H))
+        (algebraicAbelJacobi M H
           (D.pt UpperHalfPlane.I)) :=
-  ⟨algebraicAbelJacobi_heckeT_equivariant M H _ _,
-    algebraicAbelJacobi_heckeU_equivariant M H _ _,
+  ⟨algebraicAbelJacobi_heckeT_equivariant M H (D.pt UpperHalfPlane.I),
+    algebraicAbelJacobi_heckeU_equivariant M H (D.pt UpperHalfPlane.I),
     algebraicAbelJacobi_diamond_equivariant M H D⟩
 
 end Hecke

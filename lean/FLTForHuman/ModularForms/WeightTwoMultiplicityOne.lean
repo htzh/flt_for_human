@@ -24,7 +24,7 @@ import FLTForHuman.ModularForms.PrimitiveFormBasis
 import FLTForHuman.ModularForms.Gamma1CuspStructure
 import FLTForHuman.ModularForms.PrimitiveFormLevelReduction
 import FLTForHuman.LinearAlgebra.Eigenspace.MultiplicityOne
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import Mathlib.LinearAlgebra.Eigenspace.Basic

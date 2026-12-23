@@ -107,7 +107,7 @@ import FLTForHuman.ModularCurve.XH.Operators
 import FLTForHuman.ModularCurve.XH.Inputs
 import FLTForHuman.GaloisRep.Defs.ComplexConjugation
 import FLTForHuman.ModularForms.ConjInvolution
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
 import FLTForHuman.ModularCurve.XH.GAGA
 import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison

@@ -25,7 +25,7 @@ import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
 import FLTForHuman.ModularCurve.Degree.PhiDegree
 import FLTForHuman.ModularForms.JqAnalyticModel
 import FLTForHuman.FieldTheory.AdjoinExtension
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularCurve.Defs.JqCoeff
 import FLTForHuman.ModularCurve.Defs.Jq
 import FLTForHuman.ModularCurve.X0.FunctionFieldFull

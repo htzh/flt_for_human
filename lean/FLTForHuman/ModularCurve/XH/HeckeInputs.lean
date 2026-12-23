@@ -57,7 +57,7 @@ import FLTForHuman.ModularCurve.XH.HeckeOperator
 import FLTForHuman.ModularCurve.JqIntegralRatios
 import FLTForHuman.ModularCurve.X1.QExpandStretch
 import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.HeckeQCoeff
 import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
 import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence

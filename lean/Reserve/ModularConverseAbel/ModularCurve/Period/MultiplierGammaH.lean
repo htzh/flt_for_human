@@ -40,7 +40,7 @@ import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
 import FLTForHuman.ModularCurve.RamificationGammaH
 import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
 
 set_option autoImplicit false

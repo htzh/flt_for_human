@@ -46,7 +46,7 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_isIntegralQExp_smul_of_ratCast_qExpansio
 -/
 
 import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.Diamond
 import FLTForHuman.ModularForms.WeightOne.MonicRel
 import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
 import FLTForHuman.ModularForms.WeightOne.FrickeFunction

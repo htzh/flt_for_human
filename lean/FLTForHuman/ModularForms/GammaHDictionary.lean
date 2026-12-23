@@ -37,7 +37,7 @@
   spec-pin: P2M/Sol/S_CuspForm_exists_finset_dirichlet_sum_eq_and_independent_of_gammaH.lean
 -/
 import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality

@@ -33,7 +33,7 @@ import FLTForHuman.ModularCurve.XH.FunctionField
 import FLTForHuman.ModularCurve.X1.Diamond
 import FLTForHuman.ModularCurve.Defs.Laurent
 import FLTForHuman.AlgebraicCurve.Pic0Congr
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 
 set_option autoImplicit false
 

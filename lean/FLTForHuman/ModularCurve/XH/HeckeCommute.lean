@@ -58,7 +58,7 @@ import FLTForHuman.ModularCurve.XH.FunctionField
 import FLTForHuman.ModularCurve.XH.HeckeDegree
 import FLTForHuman.ModularCurve.XH.HeckeInputs
 import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
 
 

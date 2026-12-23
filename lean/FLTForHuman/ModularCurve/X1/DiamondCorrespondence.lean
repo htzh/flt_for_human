@@ -53,13 +53,13 @@ import FLTForHuman.ModularCurve.X1.DiamondAut
 import FLTForHuman.ModularCurve.X1.DiamondLift
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.XH.Relrank
-import FLTForHuman.ModularCurve.QExpCalculus
+import FLTForHuman.Modular.Algebra.QExpCalculus
 import FLTForHuman.ModularCurve.JqIntegralRatios
 import FLTForHuman.ModularCurve.Frobenius.Defs
 import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
 import FLTForHuman.ModularForms.QCoeffLevelOne
 import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.Diamond
 import FLTForHuman.ModularForms.HeckeNebentypus
 import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
 import FLTForHuman.AlgebraicCurve.Differential.PushPull

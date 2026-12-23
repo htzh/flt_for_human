@@ -53,7 +53,7 @@
 import FLTForHuman.ModularCurve.Period.HeckeStability
 import FLTForHuman.ModularCurve.PeriodSum
 import FLTForHuman.ModularCurve.HeckeDivHBarSinglePt
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.ModularCurve.XH.Curve

@@ -51,7 +51,7 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.ZMod.Units
 import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.Diamond
 
 set_option autoImplicit false
 

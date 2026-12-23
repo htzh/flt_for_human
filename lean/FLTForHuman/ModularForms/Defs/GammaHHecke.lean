@@ -21,7 +21,7 @@
   spec-pin: Theorems/Thm_CuspForm_stableT.lean
   spec-pin: P2M/Sol/S_CuspForm_stableT.lean   -- comparable copy
 -/
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.HeckeInvariance
 import FLTForHuman.ModularForms.CuspFormSlashHecke

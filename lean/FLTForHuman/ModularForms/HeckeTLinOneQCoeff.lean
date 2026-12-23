@@ -35,7 +35,7 @@
 import FLTForHuman.ModularForms.HeckePrelude
 import FLTForHuman.ModularForms.HeckeAnalytic
 import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.Level.Diamond
+import FLTForHuman.Modular.Algebra.Diamond
 import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
 
 set_option autoImplicit false

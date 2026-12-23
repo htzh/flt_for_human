@@ -24,7 +24,7 @@ Its own pin imports resolve to the ported `Defs/Laurent.lean` (via
 Statements are transcribed verbatim; the pin's `import Mathlib` is replaced by the
 specific imports below.
 -/
-import FLTForHuman.ModularCurve.QExpCalculus
+import FLTForHuman.Modular.Algebra.QExpCalculus
 import FLTForHuman.ModularCurve.Defs.HeckeOperator
 import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
 import FLTForHuman.AlgebraicCurve.Differential.PushPull

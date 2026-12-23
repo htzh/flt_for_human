@@ -2,23 +2,26 @@
 Layer 3 — matching the algebraic Hecke correspondence with the classical
 `q`-expansion operator `CuspForm.heckeTLinH`, and period-lattice stability.
 
-* `diffEquiv_hecke_comm`: the period-normalized differential dictionary
-  intertwines `CuspForm.heckeTLinH 2 hℓ hℓM` with the algebraic correspondence
-  `heckeCorrespondenceFirstKind`.  The proof compares `q`-expansions using
-  `B.diffQExp_diffEquiv`, the `q`-expansion law `qCoeff_heckeTLinH`, the diamond
-  dictionary `B.diffEquiv_diamond` / `B.diamondOp_qExpansion`, and the algebraic
-  correspondence formula from `Hecke/QExpCorrespondence.lean`, then applies
-  `B.diffQExp_injective`.
+* `diffEquiv_hecke_comm`: the concrete period-normalized dictionary
+  `periodNormalizedEquiv` intertwines `CuspForm.heckeTLinH 2 hℓ hℓM` with the
+  algebraic correspondence `heckeCorrespondenceFirstKind`.  The proof compares
+  `q`-expansions using `diffQExp_periodNormalizedEquiv`, the `q`-expansion law
+  `qCoeff_heckeTLinH`, the diamond dictionary `diffEquiv_diamond`, and the
+  algebraic correspondence formula from `Hecke/QExpCorrespondence.lean`, then
+  applies `diffQExp_injective`.
 * `hecke_dualMap_mem_lattice`: period-lattice stability of the classical Hecke
-  operator, from `diffEquiv_hecke_comm`, `B.latticeEq`, and
+  operator, from `diffEquiv_hecke_comm`, `periodLattice_eq`, and
   `heckeCorrespondenceFirstKind_periodLattice_stable`.
 
-The earlier M1 transported operator is kept as an internal check on `B.latticeEq`.
+There is no bridge parameter `B` and no `HasBridge` instance.
 -/
 import FLTForHuman.Hecke.AlgHeckeCorrespondence
-import FLTForHuman.Hecke.CuspFormHecke
+import FLTForHuman.Modular.Algebra.CuspFormHecke
 import FLTForHuman.Hecke.QExpCorrespondence
-import FLTForHuman.ModularCurve.ModularCurveBridgeInterface
+import FLTForHuman.Modular.Interface.PeriodDictionary
+import FLTForHuman.Modular.Interface.CuspOrder
+import FLTForHuman.Modular.Interface.DiamondDictionary
+import FLTForHuman.Modular.Interface.HeckeWitness
 
 set_option autoImplicit false
 
@@ -34,119 +37,75 @@ namespace Hecke
 /-- The period-normalization scalar `(2πi)⁻¹`. -/
 private def periodNorm : ℂ := (2 * (Real.pi : ℂ) * Complex.I)⁻¹
 
-private lemma periodNorm_ne_zero : periodNorm ≠ 0 := by
-  unfold periodNorm
-  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  refine inv_ne_zero (mul_ne_zero (mul_ne_zero ?_ hpi) Complex.I_ne_zero)
-  norm_num
-
-/-- Coefficients of `diffQExp` of a `diffEquiv` image are the normalized
-`q`-expansion coefficients of the cusp form (and vanish in negative degrees). -/
-private lemma coeff_diffQExp_diffEquiv
-    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H) (f : SH M H) (n : ℤ) :
+/-- Coefficients of `diffQExp` of a `periodNormalizedEquiv` image are the
+normalized `q`-expansion coefficients of the cusp form. -/
+private lemma coeff_diffQExp_periodNormalizedEquiv
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (f : SH M H) (n : ℤ) :
     (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
-      (B.diffEquiv f : Ω[XH M H⁄ℂ])).coeff n =
+      ((periodNormalizedEquiv M H f : FirstKind (XH M H)) :
+        Ω[XH M H⁄ℂ])).coeff n =
       periodNorm *
         (if 0 ≤ n then
           ModularFormClass.qCoeff (⇑f : UpperHalfPlane → ℂ) n.toNat else 0) := by
-  rw [B.diffQExp_diffEquiv f]
-  rw [HahnSeries.coeff_smul, smul_eq_mul]
-  congr 1
-  by_cases hn : 0 ≤ n
-  · rw [ite_eq_left hn]
-    have hcast : n = ((n.toNat : ℕ) : ℤ) := (Int.toNat_of_nonneg hn).symm
-    rw [hcast, HahnSeries.ofPowerSeries_apply_coeff]
-    rfl
-  · rw [ite_eq_right hn]
-    have hneg : n < 0 := lt_of_not_ge hn
-    exact ModularCurve.coe_powerSeries_coeff_of_neg
-      (UpperHalfPlane.qExpansion 1 (⇑f : UpperHalfPlane → ℂ)) hneg
-
-/-- `B.diamondOp` and the legacy `CuspForm.diamondLinH` have the same
-`q`-coefficients, since both are slash by the same `Γ₀(M)` lift. -/
-private lemma qCoeff_diamondOp_eq
-    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H) (d : (ZMod M)ˣ) (f : SH M H) (n : ℕ) :
-    ModularFormClass.qCoeff (⇑(B.diamondOp d f) : UpperHalfPlane → ℂ) n =
-      ModularFormClass.qCoeff
-        (⇑(CuspForm.diamondLinH 2 d f) : UpperHalfPlane → ℂ) n := by
-  change (UpperHalfPlane.qExpansion 1
-      (⇑(B.diamondOp d f) : UpperHalfPlane → ℂ)).coeff n =
-    (UpperHalfPlane.qExpansion 1
-      (⇑(CuspForm.diamondLinH 2 d f) : UpperHalfPlane → ℂ)).coeff n
-  rw [B.diamondOp_qExpansion d f,
-    CuspForm.coe_diamondLinH_apply 2 (CuspForm.stableD M H 2) d f]
+  simpa [periodNorm] using
+    (ModularCurve.coeff_diffQExp_periodNormalizedEquiv M H f n)
 
 /-- Coefficients of `diffQExp` after the diamond automorphism pull-back are the
-normalized `q`-expansion coefficients of `diamondLinH 2 d f`. -/
+normalized `q`-expansion coefficients of `CuspForm.diamondLinH 2 d f`. -/
 private lemma coeff_diffQExp_pullbackAlong_diamondAut
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H) (d : (ZMod M)ˣ) (f : SH M H) (n : ℤ) :
+    (d : (ZMod M)ˣ) (f : SH M H) (n : ℤ) :
     (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
-      (Differential.pullbackAlong (B.diamondAut d).toAlgHom
-        (B.diffEquiv f : Ω[XH M H⁄ℂ]))).coeff n =
+      (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+        (periodNormalizedEquiv M H f : Ω[XH M H⁄ℂ]))).coeff n =
       periodNorm *
         (if 0 ≤ n then
           ModularFormClass.qCoeff
             (⇑(CuspForm.diamondLinH 2 d f) : UpperHalfPlane → ℂ) n.toNat else 0) := by
-  rw [← B.diffEquiv_diamond d f]
-  rw [coeff_diffQExp_diffEquiv M H B (B.diamondOp d f) n]
-  by_cases hn : 0 ≤ n
-  · rw [ite_eq_left hn, ite_eq_left hn, qCoeff_diamondOp_eq M H B d f n.toNat]
-  · rw [ite_eq_right hn, ite_eq_right hn]
+  rw [← diffEquiv_diamond M H d f]
+  exact coeff_diffQExp_periodNormalizedEquiv M H
+    (CuspForm.diamondLinH 2 d f) n
 
 /-- **Matching the algebraic correspondence with the classical Hecke operator.** -/
 theorem diffEquiv_hecke_comm
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {ℓ : ℕ} [NeZero ℓ]
-    (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
-    (B : ModularCurveBridgeData M H) :
+    (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     ∀ f : SH M H,
-      B.diffEquiv (CuspForm.heckeTLinH 2 hℓ hℓM f) =
-        heckeCorrespondenceFirstKind M H ℓ (B.diffEquiv f) := by
+      periodNormalizedEquiv M H (CuspForm.heckeTLinH 2 hℓ hℓM f) =
+        heckeCorrespondenceFirstKind M H ℓ (periodNormalizedEquiv M H f) := by
   classical
   intro f
-  apply B.diffQExp_injective
+  apply diffQExp_injective M H
   ext n
-  obtain ⟨h0, hαint, hβint, hP, hfin, hFI, hN⟩ :=
-    ModularCurve.heckeInputsHAlong ℂ M H ℓ
   let d : (ZMod M)ˣ := CohCarrier.unitOfPrimeNotDvd hℓ hℓM
-  have hαcoe : ∀ x : XH M H,
-      (ModularCurve.heckeAlphaHBar ℂ M H ℓ x : LaurentSeries ℂ) =
-        (x : LaurentSeries ℂ) :=
-    fun x => ModularCurve.coe_heckeAlphaHBar (L := ℂ) M H ℓ x
-  have hβcoe : ∀ x : XH M H,
-      (ModularCurve.heckeBetaHBar ℂ M H ℓ x : LaurentSeries ℂ) =
-        qExpand ℂ ℓ (x : LaurentSeries ℂ) :=
-    fun x => ModularCurve.coe_heckeBetaHBar (L := ℂ) M H ℓ h0 x
   have hcorr_coe :
-      ((heckeCorrespondenceFirstKind M H ℓ (B.diffEquiv f) :
+      ((heckeCorrespondenceFirstKind M H ℓ (periodNormalizedEquiv M H f) :
           FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) =
         Differential.correspondence
           (ModularCurve.heckeBetaHBar ℂ M H ℓ)
           (ModularCurve.heckeAlphaHBar ℂ M H ℓ)
-          ((B.diffEquiv f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) := rfl
+          ((periodNormalizedEquiv M H f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) := rfl
   have hcorr :
       (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
-          ((heckeCorrespondenceFirstKind M H ℓ (B.diffEquiv f) :
+          ((heckeCorrespondenceFirstKind M H ℓ (periodNormalizedEquiv M H f) :
               FirstKind (XH M H)) : Ω[XH M H⁄ℂ])).coeff n =
         (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
-            (B.diffEquiv f : Ω[XH M H⁄ℂ])).coeff (n * ℓ) +
+            ((periodNormalizedEquiv M H f : FirstKind (XH M H)) :
+              Ω[XH M H⁄ℂ])).coeff (n * ℓ) +
           (ℓ : ℂ) *
             (if (ℓ : ℤ) ∣ n then
               (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
-                (Differential.pullbackAlong (B.diamondAut d).toAlgHom
-                  (B.diffEquiv f : Ω[XH M H⁄ℂ]))).coeff (n / ℓ)
+                (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom
+                  ((periodNormalizedEquiv M H f : FirstKind (XH M H)) :
+                    Ω[XH M H⁄ℂ]))).coeff (n / ℓ)
             else 0) := by
     rw [hcorr_coe]
-    exact diffQExp_correspondence_coeff M H hℓ hℓM B
-      (ModularCurve.heckeAlphaHBar ℂ M H ℓ)
-      (ModularCurve.heckeBetaHBar ℂ M H ℓ) hαcoe hβcoe
-      ((B.diffEquiv f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) n
-  have hleft := coeff_diffQExp_diffEquiv M H B
+    exact diffQExp_correspondence_coeff M H hℓ hℓM
+      ((periodNormalizedEquiv M H f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) n
+  have hleft := coeff_diffQExp_periodNormalizedEquiv M H
     (CuspForm.heckeTLinH 2 hℓ hℓM f) n
-  have hterm1 := coeff_diffQExp_diffEquiv M H B f (n * ℓ)
-  have hterm2 := coeff_diffQExp_pullbackAlong_diamondAut M H B d f (n / ℓ)
+  have hterm1 := coeff_diffQExp_periodNormalizedEquiv M H f (n * ℓ)
+  have hterm2 := coeff_diffQExp_pullbackAlong_diamondAut M H d f (n / ℓ)
   rw [hleft, hcorr, hterm1, hterm2]
   by_cases hn : 0 ≤ n
   · have hℓposZ : (0 : ℤ) < (ℓ : ℤ) := by exact_mod_cast hℓ.pos
@@ -215,124 +174,116 @@ private theorem dualMap_conj_apply
   intro v
   simp [LinearMap.dualMap_apply, LinearEquiv.dualMap_apply]
 
-/-- **Period-lattice stability of the diamond operator `B.diamondOp d`.** -/
+/-- **Period-lattice stability of the classical diamond operator
+`CuspForm.diamondLinH 2 d`.** -/
 theorem diamondOp_dualMap_mem_lattice
-    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
-    (B : ModularCurveBridgeData M H) :
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     ∀ (d : (ZMod M)ˣ) (w : Module.Dual ℂ (SH M H)),
-      w ∈ ΛH M H → (B.diamondOp d).dualMap w ∈ ΛH M H := by
+      w ∈ ΛH M H → (CuspForm.diamondLinH 2 d).dualMap w ∈ ΛH M H := by
   classical
   intro d w hw
   have hcomp :
-      B.diamondOp d =
-        B.diffEquiv.symm.toLinearMap.comp
-          ((pullbackAlongFirstKind M H (B.diamondAut d)).comp
-            B.diffEquiv.toLinearMap) := by
+      CuspForm.diamondLinH 2 d =
+        (periodNormalizedEquiv M H).symm.toLinearMap.comp
+          ((pullbackAlongFirstKind M H (diamondAutXH M H d)).comp
+            (periodNormalizedEquiv M H).toLinearMap) := by
     apply LinearMap.ext
     intro f
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-    apply B.diffEquiv.injective
+    apply (periodNormalizedEquiv M H).injective
     rw [LinearEquiv.apply_symm_apply]
     apply Subtype.ext
-    rw [B.diffEquiv_diamond d f, coe_pullbackAlongFirstKind]
+    rw [diffEquiv_diamond M H d f, coe_pullbackAlongFirstKind]
   have hw' : w ∈ Submodule.map
-      (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+      ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
       (AlgebraicCurve.periodLattice (XH M H)) := by
-    rwa [B.latticeEq]
+    rwa [periodLattice_eq M H]
   obtain ⟨u, hu, huw⟩ := Submodule.mem_map.mp hw'
-  have hdual : (B.diamondOp d).dualMap w =
-      B.diffEquiv.dualMap
-        ((pullbackAlongFirstKind M H (B.diamondAut d)).dualMap u) := by
+  have hdual : (CuspForm.diamondLinH 2 d).dualMap w =
+      (periodNormalizedEquiv M H).dualMap
+        ((pullbackAlongFirstKind M H (diamondAutXH M H d)).dualMap u) := by
     rw [← huw, hcomp]
-    exact dualMap_conj_apply B.diffEquiv
-      (pullbackAlongFirstKind M H (B.diamondAut d)) u
+    exact dualMap_conj_apply (periodNormalizedEquiv M H)
+      (pullbackAlongFirstKind M H (diamondAutXH M H d)) u
   rw [hdual]
-  have hstab := pullbackAlongFirstKind_periodLattice_stable M H (B.diamondAut d) u hu
-  have hmem : B.diffEquiv.dualMap
-      ((pullbackAlongFirstKind M H (B.diamondAut d)).dualMap u) ∈
-      Submodule.map (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+  have hstab := pullbackAlongFirstKind_periodLattice_stable M H (diamondAutXH M H d) u hu
+  have hmem : (periodNormalizedEquiv M H).dualMap
+      ((pullbackAlongFirstKind M H (diamondAutXH M H d)).dualMap u) ∈
+      Submodule.map ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
         (AlgebraicCurve.periodLattice (XH M H)) :=
     Submodule.mem_map_of_mem hstab
-  rwa [B.latticeEq] at hmem
+  rwa [periodLattice_eq M H] at hmem
 
 /-- **Period-lattice stability of the classical Hecke operator `CuspForm.heckeTLinH`.** -/
 theorem hecke_dualMap_mem_lattice
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {ℓ : ℕ} [NeZero ℓ]
-    (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
-    (B : ModularCurveBridgeData M H) :
+    (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     ∀ w ∈ ΛH M H,
       (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap w ∈ ΛH M H := by
   classical
   have hcomp :
       (CuspForm.heckeTLinH 2 hℓ hℓM) =
-        B.diffEquiv.symm.toLinearMap.comp
-          ((heckeCorrespondenceFirstKind M H ℓ).comp B.diffEquiv.toLinearMap) := by
+        (periodNormalizedEquiv M H).symm.toLinearMap.comp
+          ((heckeCorrespondenceFirstKind M H ℓ).comp
+            (periodNormalizedEquiv M H).toLinearMap) := by
     apply LinearMap.ext
     intro f
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-    rw [← diffEquiv_hecke_comm M H hℓ hℓM B f]
-    exact (B.diffEquiv.symm_apply_apply _).symm
+    rw [← diffEquiv_hecke_comm M H hℓ hℓM f]
+    exact ((periodNormalizedEquiv M H).symm_apply_apply _).symm
   intro w hw
   have hw' : w ∈ Submodule.map
-      (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+      ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
       (AlgebraicCurve.periodLattice (XH M H)) := by
-    rwa [B.latticeEq]
+    rwa [periodLattice_eq M H]
   obtain ⟨u, hu, huw⟩ := Submodule.mem_map.mp hw'
   have hdual : (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap w =
-      B.diffEquiv.dualMap ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) := by
+      (periodNormalizedEquiv M H).dualMap
+        ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) := by
     rw [← huw, hcomp]
-    exact dualMap_conj_apply B.diffEquiv (heckeCorrespondenceFirstKind M H ℓ) u
+    exact dualMap_conj_apply (periodNormalizedEquiv M H)
+      (heckeCorrespondenceFirstKind M H ℓ) u
   rw [hdual]
   have hstab := heckeCorrespondenceFirstKind_periodLattice_stable M H ℓ u hu
-  have hmem : B.diffEquiv.dualMap ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) ∈
-      Submodule.map (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+  have hmem : (periodNormalizedEquiv M H).dualMap
+      ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) ∈
+      Submodule.map ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
         (AlgebraicCurve.periodLattice (XH M H)) :=
     Submodule.mem_map_of_mem hstab
-  rwa [B.latticeEq] at hmem
+  rwa [periodLattice_eq M H] at hmem
 
 /-- **Matching the algebraic correspondence with the classical `U_q` operator** at
 `q ∣ M`. -/
 theorem diffEquiv_heckeU_comm
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
-    (hq : q.Prime) (hqM : q ∣ M)
-    (B : ModularCurveBridgeData M H) :
+    (hq : q.Prime) (hqM : q ∣ M) :
     ∀ f : SH M H,
-      B.diffEquiv (CuspForm.heckeULinH 2 q f) =
-        heckeCorrespondenceFirstKind M H q (B.diffEquiv f) := by
+      periodNormalizedEquiv M H (CuspForm.heckeULinH 2 q f) =
+        heckeCorrespondenceFirstKind M H q (periodNormalizedEquiv M H f) := by
   classical
   intro f
-  apply B.diffQExp_injective
+  apply diffQExp_injective M H
   ext n
-  obtain ⟨h0, hαint, hβint, hP, hfin, hFI, hN⟩ :=
-    ModularCurve.heckeInputsHAlong ℂ M H q
-  have hαcoe : ∀ x : XH M H,
-      (ModularCurve.heckeAlphaHBar ℂ M H q x : LaurentSeries ℂ) =
-        (x : LaurentSeries ℂ) :=
-    fun x => ModularCurve.coe_heckeAlphaHBar (L := ℂ) M H q x
-  have hβcoe : ∀ x : XH M H,
-      (ModularCurve.heckeBetaHBar ℂ M H q x : LaurentSeries ℂ) =
-        qExpand ℂ q (x : LaurentSeries ℂ) :=
-    fun x => ModularCurve.coe_heckeBetaHBar (L := ℂ) M H q h0 x
   have hcorr_coe :
-      ((heckeCorrespondenceFirstKind M H q (B.diffEquiv f) :
+      ((heckeCorrespondenceFirstKind M H q (periodNormalizedEquiv M H f) :
           FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) =
         Differential.correspondence
           (ModularCurve.heckeBetaHBar ℂ M H q)
           (ModularCurve.heckeAlphaHBar ℂ M H q)
-          ((B.diffEquiv f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) := rfl
+          ((periodNormalizedEquiv M H f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) := rfl
   have hcorr :
       (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
-          ((heckeCorrespondenceFirstKind M H q (B.diffEquiv f) :
+          ((heckeCorrespondenceFirstKind M H q (periodNormalizedEquiv M H f) :
               FirstKind (XH M H)) : Ω[XH M H⁄ℂ])).coeff n =
         (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
-            (B.diffEquiv f : Ω[XH M H⁄ℂ])).coeff (n * q) := by
+            ((periodNormalizedEquiv M H f : FirstKind (XH M H)) :
+              Ω[XH M H⁄ℂ])).coeff (n * q) := by
     rw [hcorr_coe]
-    exact diffQExp_correspondenceDvd_coeff M H hq hqM B
-      (ModularCurve.heckeAlphaHBar ℂ M H q)
-      (ModularCurve.heckeBetaHBar ℂ M H q) hαcoe hβcoe
-      ((B.diffEquiv f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) n
-  have hleft := coeff_diffQExp_diffEquiv M H B (CuspForm.heckeULinH 2 q f) n
-  have hterm := coeff_diffQExp_diffEquiv M H B f (n * q)
+    exact diffQExp_correspondenceDvd_coeff M H hq hqM
+      ((periodNormalizedEquiv M H f : FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) n
+  have hleft := coeff_diffQExp_periodNormalizedEquiv M H
+    (CuspForm.heckeULinH 2 q f) n
+  have hterm := coeff_diffQExp_periodNormalizedEquiv M H f (n * q)
   rw [hleft, hcorr, hterm]
   by_cases hn : 0 ≤ n
   · have hqposZ : (0 : ℤ) < (q : ℤ) := by exact_mod_cast hq.pos
@@ -350,72 +301,103 @@ theorem diffEquiv_heckeU_comm
 /-- **Period-lattice stability of the classical `U_q` operator** at `q ∣ M`. -/
 theorem heckeULinH_dualMap_mem_lattice
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {q : ℕ} [NeZero q]
-    (hq : q.Prime) (hqM : q ∣ M)
-    (B : ModularCurveBridgeData M H) :
+    (hq : q.Prime) (hqM : q ∣ M) :
     ∀ w ∈ ΛH M H,
       (CuspForm.heckeULinH 2 q).dualMap w ∈ ΛH M H := by
   classical
   have hcomp :
       (CuspForm.heckeULinH 2 q) =
-        B.diffEquiv.symm.toLinearMap.comp
-          ((heckeCorrespondenceFirstKind M H q).comp B.diffEquiv.toLinearMap) := by
+        (periodNormalizedEquiv M H).symm.toLinearMap.comp
+          ((heckeCorrespondenceFirstKind M H q).comp
+            (periodNormalizedEquiv M H).toLinearMap) := by
     apply LinearMap.ext
     intro f
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-    rw [← diffEquiv_heckeU_comm M H hq hqM B f]
-    exact (B.diffEquiv.symm_apply_apply _).symm
+    rw [← diffEquiv_heckeU_comm M H hq hqM f]
+    exact ((periodNormalizedEquiv M H).symm_apply_apply _).symm
   intro w hw
   have hw' : w ∈ Submodule.map
-      (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+      ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
       (AlgebraicCurve.periodLattice (XH M H)) := by
-    rwa [B.latticeEq]
+    rwa [periodLattice_eq M H]
   obtain ⟨u, hu, huw⟩ := Submodule.mem_map.mp hw'
   have hdual : (CuspForm.heckeULinH 2 q).dualMap w =
-      B.diffEquiv.dualMap ((heckeCorrespondenceFirstKind M H q).dualMap u) := by
+      (periodNormalizedEquiv M H).dualMap
+        ((heckeCorrespondenceFirstKind M H q).dualMap u) := by
     rw [← huw, hcomp]
-    exact dualMap_conj_apply B.diffEquiv (heckeCorrespondenceFirstKind M H q) u
+    exact dualMap_conj_apply (periodNormalizedEquiv M H)
+      (heckeCorrespondenceFirstKind M H q) u
   rw [hdual]
   have hstab := heckeCorrespondenceFirstKind_periodLattice_stable M H q u hu
-  have hmem : B.diffEquiv.dualMap ((heckeCorrespondenceFirstKind M H q).dualMap u) ∈
-      Submodule.map (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+  have hmem : (periodNormalizedEquiv M H).dualMap
+      ((heckeCorrespondenceFirstKind M H q).dualMap u) ∈
+      Submodule.map ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
         (AlgebraicCurve.periodLattice (XH M H)) :=
     Submodule.mem_map_of_mem hstab
-  rwa [B.latticeEq] at hmem
+  rwa [periodLattice_eq M H] at hmem
 
-/-- Milestone M1: the transported Hecke operator on `SH M H` and its period-lattice
-stability, from `B.latticeEq` and the algebraic correspondence theorem. -/
+/-- Milestone M1: the transported Hecke operator on `SH M H`. -/
 noncomputable def transportedHeckeOperator (M : ℕ) [NeZero M]
-    (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ]
-    (B : ModularCurveBridgeData M H) :
+    (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ] :
     SH M H →ₗ[ℂ] SH M H :=
-  B.diffEquiv.symm.toLinearMap.comp
-    ((heckeCorrespondenceFirstKind M H ℓ).comp B.diffEquiv.toLinearMap)
+  (periodNormalizedEquiv M H).symm.toLinearMap.comp
+    ((heckeCorrespondenceFirstKind M H ℓ).comp
+      (periodNormalizedEquiv M H).toLinearMap)
 
 /-- **Period-lattice stability of the transported Hecke operator (M1).** -/
 theorem transportedHeckeOperator_dualMap_mem_lattice
-    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ]
-    (B : ModularCurveBridgeData M H) :
+    (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ] :
     ∀ w ∈ ΛH M H,
-      (transportedHeckeOperator M H ℓ B).dualMap w ∈ ΛH M H := by
+      (transportedHeckeOperator M H ℓ).dualMap w ∈ ΛH M H := by
   intro w hw
   have hw' : w ∈ Submodule.map
-      (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+      ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
       (AlgebraicCurve.periodLattice (XH M H)) := by
-    rwa [B.latticeEq]
+    rwa [periodLattice_eq M H]
   obtain ⟨u, hu, huw⟩ := Submodule.mem_map.mp hw'
-  have hdual : (transportedHeckeOperator M H ℓ B).dualMap w =
-      B.diffEquiv.dualMap ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) := by
+  have hdual : (transportedHeckeOperator M H ℓ).dualMap w =
+      (periodNormalizedEquiv M H).dualMap
+        ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) := by
     rw [← huw]
-    exact dualMap_conj_apply B.diffEquiv (heckeCorrespondenceFirstKind M H ℓ) u
+    exact dualMap_conj_apply (periodNormalizedEquiv M H)
+      (heckeCorrespondenceFirstKind M H ℓ) u
   rw [hdual]
   have hstab := heckeCorrespondenceFirstKind_periodLattice_stable M H ℓ u hu
-  have hmem : B.diffEquiv.dualMap ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) ∈
-      Submodule.map (B.diffEquiv.dualMap.toLinearMap.restrictScalars ℤ)
+  have hmem : (periodNormalizedEquiv M H).dualMap
+      ((heckeCorrespondenceFirstKind M H ℓ).dualMap u) ∈
+      Submodule.map ((periodNormalizedEquiv M H).dualMap.toLinearMap.restrictScalars ℤ)
         (AlgebraicCurve.periodLattice (XH M H)) :=
     Submodule.mem_map_of_mem hstab
-  rwa [B.latticeEq] at hmem
+  rwa [periodLattice_eq M H] at hmem
 
 end Hecke
+
+/-- **The period lattice of `Γ_H(M)` is stable under the Hecke operators `T_ℓ`
+(`ℓ` prime, `ℓ ∤ M`) and `U_q` (`q ∣ M`) and under the diamond operators**, proved
+through algebraic correspondences, `q`-expansions, and `periodLattice_eq` only. -/
+theorem periodLatticeOf_gammaH_heckeDiamondStable (M : ℕ) [NeZero M]
+    (H : Subgroup (ZMod M)ˣ) :
+    (∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M),
+        ∀ v ∈ periodLatticeOf (CohCarrier.GammaH M H),
+        (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap v ∈
+          periodLatticeOf (CohCarrier.GammaH M H)) ∧
+      (∀ (q : ℕ), q.Prime → q ∣ M →
+        ∀ v ∈ periodLatticeOf (CohCarrier.GammaH M H),
+        (CuspForm.heckeULinH 2 q).dualMap v ∈
+          periodLatticeOf (CohCarrier.GammaH M H)) ∧
+      (∀ (d : (ZMod M)ˣ),
+        ∀ v ∈ periodLatticeOf (CohCarrier.GammaH M H),
+        (CuspForm.diamondLinH 2 d).dualMap v ∈
+          periodLatticeOf (CohCarrier.GammaH M H)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro ℓ hℓ hℓM v hv
+    haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
+    exact Hecke.hecke_dualMap_mem_lattice M H hℓ hℓM v hv
+  · intro q hq hqM v hv
+    haveI : NeZero q := ⟨hq.ne_zero⟩
+    exact Hecke.heckeULinH_dualMap_mem_lattice M H hq hqM v hv
+  · intro d v hv
+    exact Hecke.diamondOp_dualMap_mem_lattice M H d v hv
 
 end ModularCurve
 

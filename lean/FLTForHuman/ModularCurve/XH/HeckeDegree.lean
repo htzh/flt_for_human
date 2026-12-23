@@ -97,7 +97,7 @@ import FLTForHuman.ModularCurve.RelIndex.LeRelIndex
 import FLTForHuman.ModularCurve.Degree.LaurentGlue
 import FLTForHuman.ModularCurve.Degree.Relfinrank
 import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
 import FLTForHuman.ModularCurve.Gamma0Index

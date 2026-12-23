@@ -40,8 +40,8 @@ import FLTForHuman.ModularCurve.X1.DiamondAut
 import FLTForHuman.ModularCurve.X1.QExpandStretch
 import FLTForHuman.ModularCurve.Defs.Laurent
 import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.Level.Diamond
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Algebra.GammaH
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

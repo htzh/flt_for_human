@@ -12,7 +12,7 @@
 
   spec-pin: Definitions/Def_CohCarrier_CharInvolution.lean
 -/
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularCurve.PeriodHomPair
 
 set_option autoImplicit false

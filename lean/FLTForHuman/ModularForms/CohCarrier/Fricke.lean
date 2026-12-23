@@ -25,7 +25,7 @@
 
   spec-pin: Definitions/Def_CohCarrier_Fricke.lean
 -/
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 
 set_option autoImplicit false
 

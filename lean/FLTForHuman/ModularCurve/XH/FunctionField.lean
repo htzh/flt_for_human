@@ -44,7 +44,7 @@ import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.Defs.Laurent
 import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
 import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.Elliptic.TateModule
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 

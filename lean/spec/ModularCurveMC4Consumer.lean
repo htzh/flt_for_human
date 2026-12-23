@@ -32,7 +32,7 @@
               `diamondHBar`, and the `X₁` one with `diamondOneBar`.
 -/
 
-import FLTForHuman.Hecke.InstanceWiring
+import FLTForHuman.Hecke.PeriodLatticeStability
 import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
 import FLTForHuman.ModularCurve.X1.HeckeModule
 import FLTForHuman.ModularCurve.XH.Operators

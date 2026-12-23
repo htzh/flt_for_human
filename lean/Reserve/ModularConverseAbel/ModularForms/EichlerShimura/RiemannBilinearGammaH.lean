@@ -11,7 +11,7 @@
   spec-pin: P2M/Sol/S_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int_gammaH.lean
 -/
 import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodLatticeNegOne
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.RiemannBilinearPairing
 
 set_option autoImplicit false

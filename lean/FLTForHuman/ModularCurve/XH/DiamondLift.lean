@@ -29,7 +29,7 @@ spec-pin: P2M/Sol/S_ModularCurve_heckeOperatorHAlong_diamondHBar_comm.lean   -- 
 import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
 import FLTForHuman.ModularCurve.XH.Operators
 import FLTForHuman.ModularCurve.X1.BaseChangeCover
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

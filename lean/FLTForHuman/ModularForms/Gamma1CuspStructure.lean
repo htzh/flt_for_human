@@ -23,7 +23,7 @@
   spec-pin: P2M/Sol/S_CuspForm_finiteDimensional_Gamma1.lean
 -/
 import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import FLTForHuman.ModularForms.QCoeffClass

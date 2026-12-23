@@ -67,7 +67,7 @@
 -/
 import FLTForHuman.GroupTheory.Corestriction
 import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
 import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive

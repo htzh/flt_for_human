@@ -33,7 +33,7 @@ import FLTForHuman.ModularCurve.XH.Operators
 import FLTForHuman.ModularForms.ConjInvolution
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
-import FLTForHuman.ModularForms.Defs.GammaH
+import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.GammaHHecke
 
 set_option autoImplicit false
