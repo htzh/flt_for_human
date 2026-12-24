@@ -190,4 +190,125 @@ noncomputable def gamma0QuotientEquivProjectiveLine (N : ℕ) [NeZero N] :
 
 end Gamma0
 
+section Action
+
+variable {R : Type*} [CommRing R]
+
+/-- The first-column equivalence is equivariant for the left `SL₂(R)`-actions. -/
+@[simp]
+lemma borelQuotientEquivProjectiveLine_smul (R : Type*) [CommRing R]
+    (g : Matrix.SpecialLinearGroup (Fin 2) R)
+    (q : Matrix.SpecialLinearGroup (Fin 2) R ⧸ borel R) :
+    borelQuotientEquivProjectiveLine R (g • q) =
+      g • borelQuotientEquivProjectiveLine R q := by
+  refine Quotient.inductionOn' q ?_
+  intro A
+  simp only [MulAction.Quotient.smul_mk, borelQuotientEquivProjectiveLine_mk, firstColumnClass,
+    ProjectiveLine.smul_mk]
+  apply Quotient.sound
+  refine ⟨1, ?_, ?_⟩ <;> dsimp [UnimodularRow.smul]
+  · simp [Matrix.mul_apply, Fin.sum_univ_two]
+  · simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- `SL₂(R)` acts pretransitively on `ProjectiveLine R`. -/
+instance instIsPretransitiveProjectiveLine (R : Type*) [CommRing R] :
+    MulAction.IsPretransitive (Matrix.SpecialLinearGroup (Fin 2) R) (ProjectiveLine R) where
+  exists_smul_eq x y := by
+    let e := borelQuotientEquivProjectiveLine R
+    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (Matrix.SpecialLinearGroup (Fin 2) R)
+      (e.symm x) (e.symm y)
+    refine ⟨g, ?_⟩
+    have h := congrArg e hg
+    simpa [e] using h
+
+/-- The stabilizer of the point `⟦1⟧ ∈ ℙ¹(R)` is the Borel subgroup. -/
+theorem stabilizer_pointInf (R : Type*) [CommRing R] :
+    MulAction.stabilizer (Matrix.SpecialLinearGroup (Fin 2) R)
+      (firstColumnClass (1 : Matrix.SpecialLinearGroup (Fin 2) R)) = borel R := by
+  ext g
+  rw [MulAction.mem_stabilizer_iff]
+  have hsmul : g • firstColumnClass (1 : Matrix.SpecialLinearGroup (Fin 2) R) =
+      firstColumnClass g := by
+    have h1 : firstColumnClass (1 : Matrix.SpecialLinearGroup (Fin 2) R) =
+        borelQuotientEquivProjectiveLine R
+          (QuotientGroup.mk (1 : Matrix.SpecialLinearGroup (Fin 2) R)) := by
+      rw [borelQuotientEquivProjectiveLine_mk]
+    rw [h1, ← borelQuotientEquivProjectiveLine_smul,
+      ← borelQuotientEquivProjectiveLine_mk R g]
+    congr 1
+    rw [MulAction.Quotient.smul_mk]
+    simp [smul_eq_mul]
+  rw [hsmul, firstColumnClass_eq_iff]
+  constructor
+  · intro h
+    simpa using (borel R).inv_mem h
+  · intro h
+    simpa using (borel R).inv_mem h
+
+end Action
+
+section Gamma0Action
+
+/-- The `SL₂(ℤ)`-action on `ℙ¹(ℤ/N)` obtained by composing with reduction modulo `N`. -/
+instance instMulActionSL2IntProjectiveLine (N : ℕ) :
+    MulAction (Matrix.SpecialLinearGroup (Fin 2) ℤ) (ProjectiveLine (ZMod N)) :=
+  MulAction.compHom (ProjectiveLine (ZMod N))
+    (Matrix.SpecialLinearGroup.map (n := Fin 2) (Int.castRingHom (ZMod N)))
+
+lemma quotientEquivOfEq_smul {G : Type*} [Group G] {H K : Subgroup G} (h : H = K)
+    (g : G) (q : G ⧸ H) :
+    Subgroup.quotientEquivOfEq h (g • q) =
+      g • Subgroup.quotientEquivOfEq h q := by
+  refine Quotient.inductionOn' q ?_
+  intro x
+  simp [Subgroup.quotientEquivOfEq_mk, MulAction.Quotient.smul_mk]
+
+lemma quotientComapEquiv_smul {G H : Type*} [Group G] [Group H]
+    (f : G →* H) (hf : Function.Surjective f) (K : Subgroup H)
+    (g : G) (q : G ⧸ K.comap f) :
+    quotientComapEquiv f hf K (g • q) = f g • quotientComapEquiv f hf K q := by
+  refine Quotient.inductionOn' q ?_
+  intro x
+  change QuotientGroup.mk (f (g * x)) = f g • QuotientGroup.mk (f x)
+  rw [MulAction.Quotient.smul_mk]
+  simp [smul_eq_mul, map_mul]
+
+/-- The `Γ₀(N)`-quotient equivalence is equivariant for the induced `SL₂(ℤ)`-actions. -/
+@[simp]
+lemma gamma0QuotientEquivProjectiveLine_smul (N : ℕ) [NeZero N]
+    (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ)
+    (q : Matrix.SpecialLinearGroup (Fin 2) ℤ ⧸ Gamma0 N) :
+    gamma0QuotientEquivProjectiveLine N (γ • q) =
+      γ • gamma0QuotientEquivProjectiveLine N q := by
+  simp only [gamma0QuotientEquivProjectiveLine, Equiv.trans_apply]
+  rw [quotientEquivOfEq_smul, quotientComapEquiv_smul,
+    borelQuotientEquivProjectiveLine_smul]
+  simp [MulAction.compHom_smul_def]
+
+/-- The reduction-induced `SL₂(ℤ)`-action on `ℙ¹(ℤ/N)` is pretransitive. -/
+instance instIsPretransitiveSL2IntProjectiveLine (N : ℕ) [NeZero N] :
+    MulAction.IsPretransitive (Matrix.SpecialLinearGroup (Fin 2) ℤ) (ProjectiveLine (ZMod N)) := by
+  let : MulAction (Matrix.SpecialLinearGroup (Fin 2) ℤ) (ProjectiveLine (ZMod N)) :=
+    instMulActionSL2IntProjectiveLine N
+  exact MulAction.isPretransitive_compHom
+    (f := Matrix.SpecialLinearGroup.map (n := Fin 2) (Int.castRingHom (ZMod N)))
+    (sl2_surj N)
+
+/-- The stabilizer in `SL₂(ℤ)` of `⟦1⟧ ∈ ℙ¹(ℤ/N)` is `Γ₀(N)`. -/
+@[simp]
+theorem stabilizer_pointInf_int (N : ℕ) [NeZero N] :
+    MulAction.stabilizer (Matrix.SpecialLinearGroup (Fin 2) ℤ)
+      (firstColumnClass (1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod N))) =
+      CongruenceSubgroup.Gamma0 N := by
+  ext γ
+  rw [MulAction.mem_stabilizer_iff]
+  change (Matrix.SpecialLinearGroup.map (n := Fin 2) (Int.castRingHom (ZMod N)) γ) •
+      firstColumnClass (1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) =
+      firstColumnClass (1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) ↔
+    γ ∈ CongruenceSubgroup.Gamma0 N
+  rw [← MulAction.mem_stabilizer_iff, stabilizer_pointInf (ZMod N),
+    Gamma0_eq_comap_borel N, Subgroup.mem_comap]
+
+end Gamma0Action
+
 end Modular.Algebra

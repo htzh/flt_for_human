@@ -16,6 +16,12 @@ Hermite normal form), not a cardinality transport. Consequently the old
 is no longer an import-cycle reason to keep the projective-line count in a
 separate module.
 
+Follow-up 4.2 (the left `SL₂`-action on `ProjectiveLine`, its equivariance with
+the Borel/`Γ₀` quotient, transitivity, and the stabilizer identifications) has
+also landed. The feasibility of using that action for the function-field
+generation (`ffg`) argument is scoped separately in
+[TOPIC-ffg-action-feasibility.md](TOPIC-ffg-action-feasibility.md).
+
 This file is the **public-API register** for the move and a distillation of the
 main mathematical and structural ideas. It also records why the naive formula
 `(a, b, d) ↦ ⟦(-b, a)⟧` is invalid, and how the Hermite construction replaces
@@ -100,6 +106,9 @@ Pure ring/matrix layer, no number theory:
 * `ProjectiveLine.map`, `ProjectiveLine.map_mk`, `ProjectiveLine.map_id`,
   `ProjectiveLine.map_comp`
 * `ProjectiveLine.congr` (action of a ring equivalence)
+* `isUnimodularRow_mulVec`, `UnimodularRow.smul`,
+  `instMulActionProjectiveLine`: the left `SL₂(R)`-action on `ProjectiveLine R`
+* `ProjectiveLine.smul_mk`, `ProjectiveLine.map_smul` (naturality in the ring)
 * `projectiveLineProdEquiv`:
   `ProjectiveLine (R × S) ≃ ProjectiveLine R × ProjectiveLine S`
 * `projectiveLineZModMulEquiv`:
@@ -163,11 +172,19 @@ and the other old names available to `LevelRaise`/`LeRelrank`.
 * `Gamma0_eq_comap_borel`
 * `gamma0QuotientEquivProjectiveLine`:
   `(SL₂(ℤ) ⧸ Γ₀(N)) ≃ ProjectiveLine (ZMod N)`
+* `borelQuotientEquivProjectiveLine_smul`,
+  `gamma0QuotientEquivProjectiveLine_smul` (equivariance)
+* `instIsPretransitiveProjectiveLine`,
+  `instIsPretransitiveSL2IntProjectiveLine` (transitivity)
+* `stabilizer_pointInf` (`= borel R`) and `stabilizer_pointInf_int`
+  (`= Γ₀(N)`)
+* `instMulActionSL2IntProjectiveLine` (the reduction-induced `SL₂(ℤ)`-action),
+  `quotientEquivOfEq_smul`, `quotientComapEquiv_smul`
 
 The old `Defs/ProjectiveLine.lean` shim re-exports this whole interface (including
-the `Γ₀` quotient bijection), so it is the natural drop-in replacement for
-`Defs/ProjectiveLine.lean` when the `ModularCurve` tree is ready to depend on the
-new layer directly.
+the `Γ₀` quotient bijection and the action/equivariance/stabilizer lemmas), so it
+is the natural drop-in replacement for `Defs/ProjectiveLine.lean` when the
+`ModularCurve` tree is ready to depend on the new layer directly.
 
 ### 2.5 `Modular/Algebra/PrimCosetReps.lean`
 
@@ -377,21 +394,27 @@ consume `card_primCosetReps_eq_dedekindPsi`, `card_projectiveLine_zmod`, and
 
 ## 4. Follow-ups
 
-1. Transport the `SL₂(ℤ)` action on `SL₂(ℤ) ⧸ Γ₀(N)` across
-   `gamma0QuotientEquivProjectiveLine` to an action on `ProjectiveLine (ZMod N)`,
-   and record the stabilizer/orbit lemmas needed by irreducibility/field-generation
-   arguments.
+1. **Done (Follow-up 4.2):** the left `SL₂(R)`-action on `ProjectiveLine R`,
+   equivalences/transitivity/stabilizers over `R`, and the induced `SL₂(ℤ)`-action
+   on `ProjectiveLine (ZMod N)` with equivariance and stabilizer `Γ₀(N)` are in
+   `ProjectiveLine.lean` and `BorelQuotient.lean`.
 2. Optionally make the inverse of `primCosetRepsEquivGamma0Quotient` choice-free by
    exposing the Hermite reduction algorithm explicitly (the current inverse uses
    `Classical.choose` from `exists_sl2_of_mem_primCosetReps`).
 3. If a direct row-space formula for the line attached to `(a, b, d)` is wanted in
    downstream geometry, derive it from the Hermite representative `γ` above rather
    than from the invalid uniform `(-b, a)` formula.
+4. The feasibility of using the `ℙ¹` action for the function-field generation
+   argument is scoped in
+   `topics/modular/TOPIC-ffg-action-feasibility.md`. The short verdict: the
+   index-set/transitivity/stabilizer half is landed, while the algebraic
+   root-action bridge needed for irreducibility of `cosetTwoVarPoly` is still
+   missing. Any ffg work remains an in-place refactor; no ffg module was moved.
 
 ## 5. Verification
 
-The new modules are warning-free without linter suppressions. Built with
-`LEAN_NUM_THREADS=3`:
+The new action/equivariance/stabilizer API is warning-free without linter
+suppressions. Built with `LEAN_NUM_THREADS=3`:
 
 ```text
 lake build \

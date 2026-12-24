@@ -59,7 +59,7 @@ instance unimodularRowSetoid (R : Type*) [CommRing R] : Setoid (UnimodularRow R)
         by rw [Units.val_mul, mul_assoc, h2, h2']⟩
 
 /-- The projective line over `R`: unimodular rows modulo scaling by a unit. -/
-def ProjectiveLine (R : Type*) [CommRing R] : Type _ :=
+abbrev ProjectiveLine (R : Type*) [CommRing R] : Type _ :=
   Quotient (unimodularRowSetoid R)
 
 instance instFiniteProjectiveLine [Finite R] : Finite (ProjectiveLine R) :=
@@ -145,6 +145,82 @@ def projectiveLineZModMulEquiv (M N : ℕ) (h : M.Coprime N) :
     ProjectiveLine (ZMod (M * N)) ≃ ProjectiveLine (ZMod M) × ProjectiveLine (ZMod N) :=
   (ProjectiveLine.congr (ZMod.chineseRemainder h)).trans
     (projectiveLineProdEquiv (ZMod M) (ZMod N))
+
+section Action
+
+variable {R : Type*} [CommRing R]
+
+/-- Left multiplication by `g ∈ SL₂(R)` preserves unimodularity of a pair `(x, y)`. -/
+lemma isUnimodularRow_mulVec (g : Matrix.SpecialLinearGroup (Fin 2) R) {x y : R}
+    (h : IsUnimodularRow x y) :
+    IsUnimodularRow (g.1 0 0 * x + g.1 0 1 * y) (g.1 1 0 * x + g.1 1 1 * y) := by
+  obtain ⟨a, b, hab⟩ := h
+  refine ⟨a * g.1 1 1 - b * g.1 1 0, -a * g.1 0 1 + b * g.1 0 0, ?_⟩
+  have hdet := Matrix.SpecialLinearGroup.det_coe g
+  rw [Matrix.det_fin_two] at hdet
+  calc
+    (a * g.1 1 1 - b * g.1 1 0) * (g.1 0 0 * x + g.1 0 1 * y) +
+        (-a * g.1 0 1 + b * g.1 0 0) * (g.1 1 0 * x + g.1 1 1 * y)
+      = (a * x + b * y) * (g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0) := by ring
+    _ = 1 * 1 := by rw [hab, hdet]
+    _ = 1 := one_mul 1
+
+/-- Left multiplication by `g ∈ SL₂(R)` on a unimodular row. -/
+def UnimodularRow.smul (g : Matrix.SpecialLinearGroup (Fin 2) R)
+    (v : UnimodularRow R) : UnimodularRow R :=
+  ⟨(g.1 0 0 * v.1.1 + g.1 0 1 * v.1.2,
+      g.1 1 0 * v.1.1 + g.1 1 1 * v.1.2),
+    isUnimodularRow_mulVec g v.2⟩
+
+/-- The left `SL₂(R)`-action on `ProjectiveLine R`, induced from matrix-vector
+multiplication on unimodular pairs. -/
+instance instMulActionProjectiveLine :
+    MulAction (Matrix.SpecialLinearGroup (Fin 2) R) (ProjectiveLine R) where
+  smul g := Quotient.lift (fun v => ⟦UnimodularRow.smul g v⟧) fun v₁ v₂ ⟨u, hu1, hu2⟩ => by
+    apply Quotient.sound
+    refine ⟨u, ?_, ?_⟩
+    · dsimp [UnimodularRow.smul]
+      calc
+        (u : R) * (g.1 0 0 * v₁.1.1 + g.1 0 1 * v₁.1.2)
+            = g.1 0 0 * ((u : R) * v₁.1.1) + g.1 0 1 * ((u : R) * v₁.1.2) := by ring
+        _ = g.1 0 0 * v₂.1.1 + g.1 0 1 * v₂.1.2 := by rw [hu1, hu2]
+    · dsimp [UnimodularRow.smul]
+      calc
+        (u : R) * (g.1 1 0 * v₁.1.1 + g.1 1 1 * v₁.1.2)
+            = g.1 1 0 * ((u : R) * v₁.1.1) + g.1 1 1 * ((u : R) * v₁.1.2) := by ring
+        _ = g.1 1 0 * v₂.1.1 + g.1 1 1 * v₂.1.2 := by rw [hu1, hu2]
+  one_smul q := Quotient.inductionOn q fun v => by
+    apply Quotient.sound
+    refine ⟨1, ?_, ?_⟩ <;> simp [UnimodularRow.smul]
+  mul_smul g h q := Quotient.inductionOn q fun v => by
+    apply Quotient.sound
+    refine ⟨1, ?_, ?_⟩
+    · dsimp [UnimodularRow.smul]
+      simp only [Matrix.mul_apply, Fin.sum_univ_two]
+      ring
+    · dsimp [UnimodularRow.smul]
+      simp only [Matrix.mul_apply, Fin.sum_univ_two]
+      ring
+
+@[simp]
+lemma ProjectiveLine.smul_mk (g : Matrix.SpecialLinearGroup (Fin 2) R)
+    (v : UnimodularRow R) :
+    g • (⟦v⟧ : ProjectiveLine R) = ⟦UnimodularRow.smul g v⟧ := rfl
+
+/-- Ring maps are equivariant for the `SL₂`-action on projective lines. -/
+@[simp]
+lemma ProjectiveLine.map_smul {S : Type*} [CommRing S] (f : R →+* S)
+    (g : Matrix.SpecialLinearGroup (Fin 2) R) (q : ProjectiveLine R) :
+    ProjectiveLine.map f (g • q) =
+      (Matrix.SpecialLinearGroup.map f g) • ProjectiveLine.map f q := by
+  refine Quotient.inductionOn q ?_
+  intro v
+  apply Quotient.sound
+  refine ⟨1, ?_, ?_⟩ <;> dsimp [UnimodularRow.smul]
+  · simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
+  · simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
+
+end Action
 
 end ProjectiveLine
 

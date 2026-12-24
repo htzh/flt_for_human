@@ -7,7 +7,9 @@
     `UnimodularRow`, `ProjectiveLine`, its functorial action, and the
     product/CRT splittings;
   * `FLTForHuman/Modular/Algebra/BorelQuotient.lean` — `borel`,
-    `borelQuotientEquivProjectiveLine`, `gamma0QuotientEquivProjectiveLine`.
+    `borelQuotientEquivProjectiveLine`, `gamma0QuotientEquivProjectiveLine`, and
+    the `SL₂(R)` / `SL₂(ℤ)` action, equivariance, transitivity, and stabilizer
+    lemmas.
 
   This file re-exports their declarations under the historical `ModularCurve`
   names so that no downstream signature has to change.  The mathematics is the
@@ -30,7 +32,13 @@ export Modular.Algebra (
   borel mem_borel_iff
   isUnimodularRow_firstCol firstColumnClass firstColumnClass_eq_iff
   borelQuotientEquivProjectiveLine borelQuotientEquivProjectiveLine_mk
+  isUnimodularRow_mulVec UnimodularRow.smul instMulActionProjectiveLine
+  ProjectiveLine.smul_mk ProjectiveLine.map_smul
   quotientComapEquiv Gamma0_eq_comap_borel gamma0QuotientEquivProjectiveLine
+  borelQuotientEquivProjectiveLine_smul instIsPretransitiveProjectiveLine
+  stabilizer_pointInf instMulActionSL2IntProjectiveLine quotientEquivOfEq_smul
+  quotientComapEquiv_smul gamma0QuotientEquivProjectiveLine_smul
+  instIsPretransitiveSL2IntProjectiveLine stabilizer_pointInf_int
 )
 
 end ModularCurve
