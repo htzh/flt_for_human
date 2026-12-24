@@ -2797,3 +2797,116 @@ candidate live.  What remains is:
 consumers; it was left in `FLTForHuman/` because it is not one of the retirement
 candidates and this task only switched its import.
 
+
+### 6.19 Why the analytic Petersson pairing is structural at weight one (Route B audit) (2026-12-24)
+
+**Status: mathematical audit recorded; no Lean edits.**  This section records why the
+weight-one part of the tree legitimately keeps the analytic `Analytic/Petersson*` stack,
+and why the proposed "squaring to weight two / Riemann–Roch bundle" shortcut cannot
+replace it.  It is an audit of the mathematics, not a formalized theorem.
+
+Here **Route B** is non-standard shorthand for that specific proposal: the "Squaring to
+Weight 2" / Riemann–Roch bundle trick which maps weight-one forms into weight-two forms
+by multiplication by a weight-one form `E`, and tries to obtain a weight-one pairing by
+pulling back the weight-two `cellPair` along this multiplication.  The concrete version
+audited below takes an `SL₂(ℤ)`-invariant space `V` of weight-one forms with basis
+`E₁, …, E_r` and defines `<f, g>_bundle := ∑ⱼ cellPair(Φ(f Eⱼ), Φ(g Eⱼ))`.
+
+#### 6.19.1 What Route B does prove
+
+Fix `N ≥ 3` and a finite-dimensional `SL₂(ℤ)`-invariant subspace
+`V ⊂ M₁(Γ(N))` of weight-one modular forms.  Since `Γ(N)` acts trivially on `V`, the
+weight-one slash action of `SL₂(ℤ)` factors through the finite group `SL₂(ℤ/Nℤ)`;
+averaging over that finite group gives an `SL₂(ℤ)`-invariant Hermitian inner product on
+`V`.  Choose an orthonormal basis `E₁, …, E_r` of `V`.  For `f, g ∈ S₁(Γ(N))`, each
+`f Eⱼ` is a weight-two cusp form for `Γ(N)`, so the bundle pairing
+
+```text
+<f, g>_bundle := ∑_{j=1}^r cellPair(Φ(f E_j), Φ(g E_j))
+```
+
+is well-defined.
+
+Two properties genuinely hold:
+
+1. **Positive definiteness.**  If `E₁ ≠ 0`, then `f ↦ f E₁` is injective, so
+   `<f, f>_bundle = 0` implies `f = 0`.
+2. **`SL₂(ℤ)`-unitarity (including diamonds).**  For `γ ∈ SL₂(ℤ)`,
+   `(f |₁ γ) Eⱼ = (f · (Eⱼ |₁ γ⁻¹)) |₂ γ = ∑ᵢ uⱼᵢ(γ⁻¹) (f Eᵢ) |₂ γ`
+   with `U(γ⁻¹) = (uⱼᵢ(γ⁻¹))` unitary.  Since `cellPair` is invariant under
+   `SL₂(ℤ)`-pullback on `X(N)`, summing over `j` gives
+   `<f |₁ γ, g |₁ γ>_bundle = <f, g>_bundle`.
+
+#### 6.19.2 Why Hecke adjointness and the norm bounds fail
+
+Route B does **not** give Hecke adjointness or the weight-two norm covariance laws.
+
+- **Algebraic obstruction.**  Multiplication by `Eⱼ` does not commute with the Hecke
+  correspondences or with general `GL₂⁺(ℚ)`-slash.  For
+  `δ ∈ GL₂⁺(ℚ) \ (ℚ^× SL₂(ℤ))`, one has schematically
+  `(f |₁ δ) · Eⱼ = (det δ)⁻¹ (f · (Eⱼ |₁ δ⁻¹)) |₂ δ`, and `Eⱼ |₁ δ⁻¹` need not have
+  level `N` nor stay in `V`.  For `δ = diag(p, 1)`, its level rises to `N p`.  Thus one
+  cannot push `δ` across `cellPair`; the weight-two degree/adjunction mechanism is not
+  available for `<·,·>_bundle`.
+
+- **Metric/asymptotic obstruction.**  In coordinates on `Γ(N)\ℍ`, `cellPair` integrates
+  `dτ ∧ d\barτ`, so Route B is literally
+
+  ```text
+  <f, g>_bundle = c₀ ∫_{Γ(N)\ℍ} f(τ) \bar{g(τ)} h(τ) dx dy,
+  h(τ) := ∑_{j=1}^r |Eⱼ(τ)|²,
+  ```
+
+  whereas the weight-one Petersson inner product is
+
+  ```text
+  <f, g>_Pet = ∫_{Γ(N)\ℍ} f(τ) \bar{g(τ)} (1 / Im τ) dx dy.
+  ```
+
+  For `δ = diag(q, 1)` (so `(f |₁ δ)(τ) = f(qτ)`), weight-one Petersson
+  covariant scaling is `q⁻¹` (up to subgroup index), while Route B gives a prefactor
+  `q⁻²` times an integral weighted by `h(τ'/q)`.  Matching requires
+  `h(τ'/q) = q h(τ')`, impossible at the cusp:
+  - if some `Eⱼ` is non-cuspidal, `h(iy') → C > 0` while `h(iy'/q) → C ≠ q C`, so the
+    scaling is `q⁻²`;
+  - if all `Eⱼ` are cusp forms, `h(iy')` decays like `exp(-4π y'/N)` while
+    `h(iy'/q)` decays like `exp(-4π y'/(N q))`, which is exponentially larger.
+
+  More generally, `GL₂⁺(ℚ)`-covariance would force
+  `(Im τ) · h(τ)` to be constant on `ℍ`, i.e. `∑ⱼ |Eⱼ(τ)|² = c / Im τ` for some
+  `c > 0`.  This is impossible for any finite family of holomorphic modular forms:
+  as `τ = i y → i∞`, each `Eⱼ(iy)` approaches a finite limit `cⱼ`, so
+  `y ∑ⱼ |Eⱼ(iy)|²` either grows linearly like `(∑ |cⱼ|²) y` or decays exponentially,
+  and never approaches a nonzero constant.
+
+#### 6.19.3 Consequences for `WeightOne/`
+
+Because `T_p`-adjointness fails for the bundle pairing, the three weight-one uses of
+Petersson remain structural:
+
+1. `ModularForms/NebentypusEigenbasis.lean`: distinct weight-one Hecke eigenforms of the
+   same level and nebentypus need not be orthogonal under `<·,·>_bundle`; the bundle
+   pairing does not diagonalize `T_p` on `S₁`.
+2. `ModularForms/Analytic/NormSqLt.lean`: the Cauchy–Schwarz bound on `a_p` needs the
+   `diag(p)` covariance of `pair` and the trace/pullback adjunction for `T_p`; both fail
+   for `<·,·>_bundle`.
+3. `ModularForms/Analytic/NormSqPow.lean`: the identity `|a_q|² = 1` needs the
+   `diag(q)` scaling `q⁻¹` and `tGL`-translate invariance/orthogonality; both are lost
+   when `1/Im τ` is replaced by `∑ⱼ |Eⱼ(τ)|²`.
+
+#### 6.19.4 Conceptual reason weight one differs
+
+- At `k = 2`, `S₂(Γ) ≅ H⁰(X, Ω¹_X)`, and `cellPair` is the topological/Hodge pairing
+  `∫_X ω ∧ \barη`, covariant under all finite morphisms of Riemann surfaces.
+- At `k ≥ 2`, Eichler–Shimura embeds `S_k ⊕ \bar{S_k}` into parabolic Betti cohomology
+  `H¹_par(Γ, Sym^{k-2}(ℂ²))`, which carries a purely topological, `GL₂⁺(ℚ)`-covariant
+  cup-product pairing.
+- At `k = 1`, there is no `Sym^{k-2}` (`k - 2 = -1`): weight-one forms are coherent
+  sections `H⁰(X, ω)` of a half-canonical bundle, and there is no Betti/topological
+  cup-product pairing for them.  Up to scalar multiple, the Petersson metric
+  `(Im τ) dx dy / (Im τ)²` is the unique `SL₂(ℝ)`-invariant (hence `GL₂⁺(ℚ)`-covariant)
+  pairing on weight-one modular forms.
+
+Thus keeping `ModularForms/Analytic/Petersson*` live for the `WeightOne/` stack is a
+structural mathematical necessity, not an implementation convenience, and Route B is
+not a valid replacement for the weight-one multiplicity-one/norm stack.
