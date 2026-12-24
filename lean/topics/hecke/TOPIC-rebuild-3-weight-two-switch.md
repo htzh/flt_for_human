@@ -2182,7 +2182,7 @@ split mentioned in item 2 below.
 ### 6.14 Landed: weight-two `NormSqPow` via the cell pairing on `X_H(M q, ker)` (2026-12-23)
 
 **Status: final weight-two assembly landed in a new module.** The new module
-`FLTForHuman/Modular/Interface/WeightTwoNormSqPow.lean` (namespace
+`FLTForHuman/Hecke/WeightTwoNormSqPow.lean` (namespace
 `ModularCurve.FullLevel`, plus the headline
 `CuspForm.weightTwo_norm_sq_eq_of_qCoeff_mul_eq_of_not_factorsThrough`) proves the
 weight-two norm identity `‖a‖ ^ 2 = q` from the `U_q` q-coefficient law
@@ -2285,5 +2285,260 @@ imports by the checked module.
   compile and exit `0` with no output/warnings; the `100000` copy is byte-identical to
   the landed module.
 - Final module direct check:
-  `LEAN_NUM_THREADS=3 timeout 30 lake env lean FLTForHuman/Modular/Interface/WeightTwoNormSqPow.lean`
+  `LEAN_NUM_THREADS=3 timeout 30 lake env lean FLTForHuman/Hecke/WeightTwoNormSqPow.lean`
   exits `0` with no output/warnings (11.4 s wall including imports).
+
+
+### 6.15 Partial clean stack for weight-two multiplicity one (2026-12-23)
+
+**Status: first Petersson-free prerequisite layer landed; the
+`WeightTwoCohomology` import cone is not yet clean.**  The new module
+`FLTForHuman/Hecke/WeightTwoNebentypus.lean` supplies two weight-two
+algebraic prerequisites for the strong-multiplicity-one route:
+
+- `ModularCurve.FullLevel.gamma1OfBotEquiv`: the identity linear equivalence
+  between `SH M ⊥` and `CuspForm (Γ₁ M) 2` (with `@[simp]` underlying-function
+  lemmas).
+- `CuspForm.weightTwo_exists_basis_hasNebentypus_qCoeff_hecke_eigen`: a
+  simultaneous eigenbasis of the good Hecke operators and diamonds on
+  `S₂(Γ₁(N))`, obtained directly from
+  `ModularCurve.Hecke.exists_orthonormalBasis_goodHecke`; the nebentypus is
+  reconstructed from the diamond eigenvalues using `MulChar.ofUnitHom` rather
+  than from an analytic Petersson eigenbasis.
+- `CuspForm.weightTwo_conj_heckeEigenvalue_eq_of_hasNebentypus`: for a nonzero
+  weight-two eigenform with nebentypus `ε`, prime `p ∤ M` and good `T_p`
+  eigenvalue `lam`,
+  `starRingEnd ℂ lam = ε⁻¹ (p : ZMod M) * lam`.  The proof converts to
+  `SH M ⊥`, uses the cell Hermitian pairing `xhHermitianPair` and
+  `heckeTOpV_hermitian_adjoint` (`heckeTOpV_star_eq`), cancels the nonzero
+  self-pairing, and avoids `Analytic.HeckeEigenvalueConj` / Petersson entirely.
+
+The module also records the small helper `weightTwo_qCoeff_smul` for scalar
+`q`-coefficients on `SH M ⊥`.
+
+#### 6.15.1 Verification and scan
+
+- Direct check:
+  `timeout 60 env LEAN_NUM_THREADS=3 lake env lean FLTForHuman/Hecke/WeightTwoNebentypus.lean`
+  exits `0` with no output/warnings.
+- Targeted build:
+  `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Hecke.WeightTwoNebentypus`
+  exits `0`; only pre-existing warnings from replayed imported modules
+  (`AnalyticSerreDuality`, `PeriodLatticeStability`, `X1/HeckeCommute`) appear,
+  none from `WeightTwoNebentypus.lean`.
+- The algebraic norm module was also target-built:
+  `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Hecke.WeightTwoNormSqPow`
+  exits `0` (only pre-existing warnings from replayed imports; no warning from the
+  new module).
+- Source-level transitive-import scan of `WeightTwoCohomology` (closure size
+  312) still has the old 11 dirty hits: 4 `Petersson*`
+  (`Analytic.Petersson`, `PeterssonCoset`, `PeterssonHecke`,
+  `PeterssonHeckeTheorems`), 2 `Analytic/NormSq*` (`NormSqLt`, `NormSqPow`),
+  `PrimitiveFormBasis`, and `NebentypusEigenbasis`, `NewformDecomposition`,
+  `PrimitiveFormLevelReduction`, `PrimitiveFormSlash`.
+- The same scan on `Hecke.WeightTwoNebentypus` (closure size 878) has 0
+  `Petersson*`, 0 `Analytic/NormSq*`, and 0 `PrimitiveFormBasis` hits; its only
+  `NormSq`-name match is the allowed algebraic module
+  `Hecke.WeightTwoNormSqPow`.
+
+#### 6.15.2 Remaining blockers to switching the cone
+
+1. **Algebraic strict weight-two eigenvalue bound for `p ∤ M`.**  The old
+   `CuspForm.norm_sq_lt_of_hasNebentypus_qCoeff_hecke_eigen` lives only in
+   `ModularForms/Analytic/NormSqLt.lean` and its proof uses the analytic
+   Petersson pairing `pair` on principal-level translates.  The weight-two
+   cell pairing is available on `X_H` for `Γ_H` subgroups (not for the
+   principal `Γ(Mp)` used by the old proof), so replacing this leaf needs a
+   genuinely new algebraic strict-bound argument.  `WeightTwoNormSqPow` supplies
+   the *equality* at a prime dividing the level with non-factor-through
+   character, but not the strict bound at `p ∤ M`.
+2. **Clean weight-two strong multiplicity one.**  The weight-two specialization
+   of
+   `CuspForm.IsPrimitiveForm.level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq`
+   is not yet ported to a clean module.  Its old proof depends on the strict
+   bound above plus clean weight-two versions of
+   `exists_qCoeff_eq_sum_isPrimitiveForm_of_hasNebentypus`,
+   `eq_smul_of_isPrimitiveForm_of_qCoeff_hecke_eigen`, and the two
+   `sum_slash_S_mul_T_zpow_mul_S_inv...` theorems currently in
+   `PrimitiveFormSlash.lean`.  `WeightTwoNebentypus.lean` supplies the
+   weight-two eigenbasis and conjugate-eigenvalue prerequisites for those
+   ports, but the ports themselves are not written.
+3. **Clean `WeightTwoNewforms → Datum` bridge.**  `WeightTwoMultiplicityOne.lean`
+   still imports `PrimitiveFormBasis` and `PrimitiveFormLevelReduction`; the
+   proposed `WeightTwoNewformDatum` module (building the `Datum` from
+   `Hecke.WeightTwoNewforms.exists_orthonormalBasis_newformFirstKind` and
+   `raisedNewformSpan_eq_top`, with `hprim`/`hdist`/`hspan`/`hT`/`hD`/`hU`) is
+   not yet implemented.  Consequently neither `nonempty_datum` nor `Tset_sep`
+   has been switched to clean proofs, and the `WeightTwoCohomology` cone still
+   contains the 11 dirty modules listed above.  No `sorry` or axiom was
+   introduced in the partial layer.
+
+### 6.16 Landed: complete clean weight-two switch for `WeightTwoCohomology` (2026-12-24)
+
+**Status: the switch is complete.**  The `WeightTwoCohomology` transitive import cone
+has zero `Petersson*`, zero analytic `NormSq*`, and zero `PrimitiveFormBasis` hits.
+The headline signature
+`CuspForm.nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one` is unchanged,
+and `WeightTwoCohomology.lean` and `spec/ModularFormsSetAF68BConsumer.lean` both build
+unchanged.  All landed modules are `sorry`-free and warning-free under direct Lean
+checks and targeted builds.
+
+Placement: the weight-two clean stack now lives under `FLTForHuman/Hecke/`:
+`WeightTwoNormSqPow.lean` (moved from `Modular/Interface/`),
+`WeightTwoNormBounds.lean`, `WeightTwoNewformDecomposition.lean`,
+`WeightTwoPrimitiveSlash.lean`, `WeightTwoSMO.lean`,
+`WeightTwoPrimitiveBasis.lean`, alongside the earlier `WeightTwoNebentypus.lean`.
+The module `WeightTwoNormSqPow` keeps its original namespace
+`ModularCurve.FullLevel`; only the module path/import name changed.
+
+#### 6.16.1 Algebraic strict weight-two eigenvalue bound (`Hecke/WeightTwoNormBounds.lean`)
+
+New clean module, importing no analytic module.  It defines a cell Hermitian pairing
+`xtopHermitianPair` on `FirstKind (X_Top(M p))` from a chosen cell dissection, proves
+independence of the dissection (`cellPair_dissection_irrel`), the pull-back scaling
+`xtopHermitianPair_pullback`, the trace--pull-back adjunction
+`xtopHermitianPair_trace_left`, algebraic Cauchy--Schwarz for the top pairing, and its
+equality characterization `xtopHermitianPair_eq_implies_smul` (equality forces
+proportionality of `α_p^*ω` and `β_p^*ω`).  Comparing `q`-expansion coefficients of the
+two pullbacks then forces all coefficients of `f` to vanish, contradicting `f ≠ 0`.
+
+Landed headline declarations:
+
+- `ModularCurve.weightTwo_norm_sq_lt_of_heckeTLinH`: for a nonzero weight-two
+  `Γ_H(M)`-cusp form `f` with `T_p f = a • f`, prime `p ∤ M`, one has
+  `‖a‖² < (p + 1)²`.  The proof uses the untwisted `α_p^*ω`/`β_p^*ω` Cauchy--Schwarz
+  argument on `X_Top(M p)` and the `q`-expansion contradiction; no nebentypus,
+  no normalization, and no analytic pairing is used.
+- `CuspForm.weightTwo_norm_sq_lt_of_hasNebentypus_qCoeff_hecke_eigen`: the weight-two
+  `Γ₁(M)` statement in the old `q`-coefficient-recurrence shape, obtained from the
+  `Γ_H(M, ⊥)` theorem via `cuspBotOfGamma1`.
+
+Supporting lemmas are the top-curve Hermitian-pair axioms, Cauchy--Schwarz,
+dissection independence, the `q`-expansion pullback formulas
+`diffQExp_pullback_alpha`/`diffQExp_pullback_beta`, and the coefficient comparison
+`hcoeff_eq`/`hrec`/`hnotdvd`/`hzero_all`.
+
+#### 6.16.2 Clean weight-two strong multiplicity one and decomposition stack
+
+Three clean modules port the weight-two specializations of the old generic cone:
+
+- `Hecke/WeightTwoNewformDecomposition.lean` ports the weight-two versions of
+  `CuspForm.weightTwo_exists_hasNebentypus_qCoeff_eq_sum_primeFactors_of_forall_coprime_qCoeff_eq_zero`,
+  `CuspForm.weightTwo_exists_qCoeff_eq_sum_isPrimitiveForm_of_hasNebentypus`, and
+  `CuspForm.weightTwo_eq_smul_of_isPrimitiveForm_of_qCoeff_hecke_eigen`, using the
+  clean basis `CuspForm.weightTwo_exists_basis_hasNebentypus_qCoeff_hecke_eigen`.
+- `Hecke/WeightTwoPrimitiveSlash.lean` ports the weight-two Fricke/conjugate and
+  coset-sum rows:
+  `CuspForm.weightTwo_exists_apply_eq_mul_zpow_mul_apply_of_isPrimitiveForm`,
+  `CuspForm.IsPrimitiveForm.weightTwo_sum_slash_S_mul_T_zpow_mul_S_inv_apply_eq_of_dvd`,
+  and
+  `CuspForm.IsPrimitiveForm.weightTwo_sum_slash_S_mul_T_zpow_mul_S_inv_comp_heckeDiagMatrix_apply_eq_of_not_dvd`.
+  The conjugate-eigenvalue input is the clean
+  `CuspForm.weightTwo_conj_heckeEigenvalue_eq_of_hasNebentypus` from
+  `WeightTwoNebentypus.lean`.
+- `Hecke/WeightTwoSMO.lean` ports the weight-two `LiCaseOne` power-divisibility
+  criterion and the `SMOGamma1` tower/induction.  Its leaves are the new algebraic
+  strict bound above and the clean bad-prime norm identity
+  `CuspForm.weightTwo_norm_sq_eq_of_qCoeff_mul_eq_of_not_factorsThrough`; no
+  `NormSqLt`/`NormSqPow`/`Petersson*` import remains.
+
+Headline declaration:
+
+- `CuspForm.IsPrimitiveForm.weightTwo_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq`:
+  for weight-two primitive forms at levels `M₁, M₂` with equal coefficients and
+  nebentypus values at all primes outside a finite set `S`, one has `M₁ = M₂` and
+  equal `q`-expansions.  This replaces the old generic
+  `CuspForm.IsPrimitiveForm.level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq`
+  in the clean cone under the fresh weight-two name.
+
+Related clean helper:
+`CuspForm.IsPrimitiveForm.weightTwo_pow_dvd_of_pow_dvd_of_sq_dvd_of_factorsThrough_of_forall_coprime_qCoeff_eq`.
+
+#### 6.16.3 Clean primitive-form basis and the `WeightTwoMultiplicityOne` rewire
+
+`Hecke/WeightTwoPrimitiveBasis.lean` ports the weight-two specialization of the
+primitive-form basis package, with headline
+
+- `CuspForm.weightTwo_exists_isPrimitiveForm_basis_gammaH_and_heckeTLinH_and_diamondLinH_and_heckeULinH_apply`,
+
+which produces the primitive forms, levels, characters and degeneracies with all
+`hprim`/`hdist`/`hεH`/`hG`/`hli`/`hspan`/`hT`/`hD`/`hU` fields needed by `Datum`.
+The old generic `CuspForm.exists_isPrimitiveForm_basis_...` is replaced in the clean
+cone by this weight-two version.  `HeckeOperatorCommutation` and
+`CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm` are specialized to weight two in the
+same module.
+
+`ModularForms/WeightTwoMultiplicityOne.lean` now imports
+`FLTForHuman.Hecke.WeightTwoPrimitiveBasis` and `FLTForHuman.Hecke.WeightTwoSMO`
+instead of `PrimitiveFormBasis` and `PrimitiveFormLevelReduction`:
+
+- `nonempty_datum` points to
+  `CuspForm.weightTwo_exists_isPrimitiveForm_basis_gammaH_and_heckeTLinH_and_diamondLinH_and_heckeULinH_apply M H`;
+- `Tset_sep` points to the new
+  `CuspForm.IsPrimitiveForm.weightTwo_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq`.
+
+The `Datum` structure and the headline
+`CuspForm.nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one` are unchanged.
+
+**Architecture note / gap against §6.15.**  The dedicated
+`WeightTwoNewformDatum.lean` bridge built directly from
+`Hecke.WeightTwoNewforms.exists_orthonormalBasis_newformFirstKind` and
+`raisedNewformSpan_eq_top` was not implemented.  Instead the clean
+`WeightTwoPrimitiveBasis` port supplies the same public weight-two basis theorem
+directly to `WeightTwoMultiplicityOne.nonempty_datum`, using the clean
+`WeightTwoNewformDecomposition`/`WeightTwoSMO` stack.  This meets the stated switch
+goal and keeps the headline unchanged; the direct `WeightTwoNewforms → Datum`
+construction remains an optional alternative architecture.
+
+#### 6.16.4 Verification and import-scan results
+
+All commands were run from `lean/`.
+
+- Direct Lean checks (each exits `0`, no output/warnings from the checked module):
+  - `LEAN_NUM_THREADS=3 timeout 50 lake env lean FLTForHuman/Hecke/WeightTwoNormBounds.lean`
+  - `LEAN_NUM_THREADS=3 timeout 40 lake env lean FLTForHuman/Hecke/WeightTwoNewformDecomposition.lean`
+  - `LEAN_NUM_THREADS=3 timeout 50 lake env lean FLTForHuman/Hecke/WeightTwoPrimitiveSlash.lean`
+  - `LEAN_NUM_THREADS=3 timeout 50 lake env lean FLTForHuman/Hecke/WeightTwoSMO.lean`
+  - `LEAN_NUM_THREADS=3 timeout 50 lake env lean FLTForHuman/Hecke/WeightTwoPrimitiveBasis.lean`
+  - `LEAN_NUM_THREADS=3 timeout 50 lake env lean FLTForHuman/ModularForms/WeightTwoMultiplicityOne.lean`
+- Targeted builds (each exits `0`; only pre-existing warnings from replayed imported
+  modules, none from the checked modules):
+  - `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Hecke.WeightTwoNewformDecomposition`
+  - `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Hecke.WeightTwoNormBounds`
+  - `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Hecke.WeightTwoPrimitiveSlash`
+  - `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Hecke.WeightTwoSMO`
+  - `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Hecke.WeightTwoPrimitiveBasis`
+  - `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.ModularForms.WeightTwoMultiplicityOne`
+  - `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.ModularForms.EichlerShimura.WeightTwoCohomology`
+- Spec consumer check:
+  `LEAN_NUM_THREADS=3 timeout 50 lake env lean spec/ModularFormsSetAF68BConsumer.lean`
+  exits `0` with no output/warnings.
+- Source-level transitive-import scan (from `lean/`, parsing `^import` recursively):
+  ```
+  python3 - <<'PY'
+  import os,re
+  def imports(mod):
+      p=mod.replace('.','/')+'.lean'
+      try: txt=open(p).read()
+      except FileNotFoundError: return []
+      return re.findall(r'^import\s+([\w.]+)',txt,re.M)
+  def closure(mod):
+      seen=set(); stack=[mod]
+      while stack:
+          m=stack.pop()
+          if m in seen: continue
+          seen.add(m); stack.extend(imports(m))
+      return seen
+  c=closure('FLTForHuman.ModularForms.EichlerShimura.WeightTwoCohomology')
+  print(len(c))
+  print(sorted(x for x in c if 'Petersson' in x))
+  print(sorted(x for x in c if 'NormSq' in x))
+  print(sorted(x for x in c if 'PrimitiveFormBasis' in x))
+  PY
+  ```
+  Result: closure size `1684`; `Petersson` hits `[]`; `NormSq` hits
+  `['FLTForHuman.Hecke.WeightTwoNormSqPow']` (the allowed clean algebraic module);
+  `PrimitiveFormBasis` hits `[]`.  Additional dirty-module scan also returned `[]`
+  for `PrimitiveFormLevelReduction`, `PrimitiveFormSlash`, `NebentypusEigenbasis`,
+  `Analytic.NormSq`, `Analytic.Petersson`, and `HeckeEigenvalueConj`.
+

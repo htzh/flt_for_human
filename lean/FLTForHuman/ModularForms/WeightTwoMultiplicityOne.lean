@@ -20,9 +20,9 @@
   spec-pin: Theorems/Thm_CuspForm_nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one.lean
   spec-pin: P2M/Sol/S_CuspForm_nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one.lean
 -/
-import FLTForHuman.ModularForms.PrimitiveFormBasis
+import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
 import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.PrimitiveFormLevelReduction
+import FLTForHuman.Hecke.WeightTwoSMO
 import FLTForHuman.LinearAlgebra.Eigenspace.MultiplicityOne
 import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.Defs.GammaHHecke
@@ -81,7 +81,7 @@ structure Datum where
 
 theorem nonempty_datum : Nonempty (Datum M H) := by
   obtain ⟨n, L, hL, ε, g, G, hprim, hdist, hεH, hG, hli, hspan, hT, hD, hU⟩ :=
-    CuspForm.exists_isPrimitiveForm_basis_gammaH_and_heckeTLinH_and_diamondLinH_and_heckeULinH_apply M H 2
+    CuspForm.weightTwo_exists_isPrimitiveForm_basis_gammaH_and_heckeTLinH_and_diamondLinH_and_heckeULinH_apply M H
   exact ⟨⟨n, L, hL, ε, g, G, hprim, hdist, hεH, hG, hli, hspan, hT, hD, hU⟩⟩
 
 variable {M H}
@@ -311,7 +311,7 @@ theorem Tset_sep (hSfin : S.Finite) :
       exact this
     have hLi : NeZero (𝒟.L i) := ⟨L_ne_zero 𝒟 i⟩
     have hLj : NeZero (𝒟.L j) := ⟨L_ne_zero 𝒟 j⟩
-    have key := CuspForm.IsPrimitiveForm.level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq
+    have key := CuspForm.IsPrimitiveForm.weightTwo_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq
       (𝒟.hprim i) (𝒟.hprim j) (hSfin.toFinset ∪ M.primeFactors) ha hε
     rcases 𝒟.hdist i j hij with h | ⟨m, hm⟩
     · exact h key.1
