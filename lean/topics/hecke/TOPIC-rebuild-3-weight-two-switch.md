@@ -2542,3 +2542,258 @@ All commands were run from `lean/`.
   for `PrimitiveFormLevelReduction`, `PrimitiveFormSlash`, `NebentypusEigenbasis`,
   `Analytic.NormSq`, `Analytic.Petersson`, and `HeckeEigenvalueConj`.
 
+### 6.17 Post-switch retirement scan: all 13 candidates retained (2026-12-24)
+
+**Status: no retirement executed.**  A source-level reverse-import scan of every `.lean`
+file under `lean/FLTForHuman/`, `lean/spec/`, `lean/Reserve/` (and the remaining `lean/`
+directories outside `.lake/` and `tmp/`) shows that each candidate has at least one direct
+importer inside `FLTForHuman/`, and each reaches a non-candidate live `FLTForHuman/`
+anchor.  Under the updated retirement policy, a substantive zero-consumer module would be
+moved to `Reserve/` as alternative theory and only a vacuous zero-consumer module deleted
+with its pins recorded; the scan finds no zero-consumer candidate, so neither case
+applies.  Therefore no module was moved or deleted, no `Reserve/` pin record was created,
+and no `spec/` consumer was deleted.  The only edit is this note.
+
+#### 6.17.1 Scan commands and cross-checks
+
+Run from `lean/`.  The source-level scan was:
+
+```
+python3 - <<'PY'
+import glob, re
+from collections import defaultdict, deque
+files = [f for f in glob.glob('**/*.lean', recursive=True)
+         if not f.startswith(('.lake/', 'tmp/'))]
+rev = defaultdict(list)
+for f in files:
+    for m in re.findall(r'^\s*import\s+([\w.]+)', open(f, encoding='utf-8').read(), re.M):
+        rev[m].append(f)
+def ancestors(mod):
+    seen, q = set(), deque(rev[mod])
+    while q:
+        f = q.popleft()
+        if f in seen: continue
+        seen.add(f)
+        path_mod = f[:-5].replace('/', '.')
+        q.extend(g for g in rev[path_mod] if g not in seen)
+    return seen
+# for each candidate module M: rev[M] is the direct consumer list;
+# ancestors(M) is the transitive consumer set (FLTForHuman/spec/Reserve/other).
+PY
+```
+
+The graph was cross-checked with the project's module-graph tool (all commands exit `0`):
+
+```
+python3 tools/deps/port_graph.py --no-json --include-spec --dependents FLTForHuman.ModularForms.PrimitiveFormBasis
+python3 tools/deps/port_graph.py --no-json --include-spec --dependents FLTForHuman.ModularForms.Analytic.NormSqPow
+python3 tools/deps/port_graph.py --no-json --include-spec --dependents FLTForHuman.ModularForms.Analytic.Petersson
+```
+
+The direct-consumer lists below match the tool's transitive dependents, and
+`port_graph.py` additionally reports the transitive `Reserve/` dependents
+`Reserve/HeckeRefactor/AbelJacobiMapHecke.lean` and
+`Reserve/HeckeRefactor/HeckeAbelJacobi.lean` for `Analytic/Petersson`,
+`PeterssonCoset`, and `NormSqPow` (via the live `FLTForHuman/` chain).  There are no
+direct `Reserve/` or `tools/`/other importers; `lean/play/` and `lean/presentation/`
+have zero candidate imports.
+
+#### 6.17.2 Direct consumers and disposition
+
+Paths are relative to `lean/`.  Every row ends **retained**.
+
+| candidate module | direct `FLTForHuman/` consumers | direct `spec/` consumers | direct `Reserve/`/other | live anchor / reason kept |
+|---|---|---|---|---|
+| `ModularForms/PrimitiveFormBasis.lean` | `LanglandsTunnell/WeightOneLiftNebentypusExists.lean`, `ModularCurve/Period/AlgHeckeCommute.lean` | `spec/ModularFormsSetAF68AConsumer.lean` | none | `AlgHeckeCommute` uses `CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm`; `WeightOneLiftNebentypusExists` is also a direct importer |
+| `ModularForms/PrimitiveFormLevelReduction.lean` | `ModularForms/PrimitiveFormBasis.lean` | `spec/ModularFormsSetAF67AConsumer.lean` | none | via `PrimitiveFormBasis` to the anchors above |
+| `ModularForms/NewformDecomposition.lean` | `ModularForms/PrimitiveFormBasis.lean`, `ModularForms/PrimitiveFormExistence.lean`, `ModularForms/PrimitiveFormLevelReduction.lean`, `ModularForms/PrimitiveFormSlash.lean` | `spec/ModularFormsSetAF65AConsumer.lean` | none | via `PrimitiveFormExistence` (`DeligneSerre/QCoeffGrowth`) and via `PrimitiveFormBasis` |
+| `ModularForms/NebentypusEigenbasis.lean` | `ModularForms/NewformDecomposition.lean`, `ModularForms/PrimitiveFormBasis.lean` | none direct | none | via `NewformDecomposition` / `PrimitiveFormBasis` |
+| `ModularForms/PrimitiveFormSlash.lean` | `ModularForms/PrimitiveFormLevelReduction.lean` | `spec/ModularFormsSetAF66AConsumer.lean` | none | via `PrimitiveFormLevelReduction` |
+| `ModularForms/PrimitiveFormExistence.lean` | `DeligneSerre/QCoeffGrowth.lean` | `spec/ModularFormsSetAF66BConsumer.lean` | none | `QCoeffGrowth` uses `CuspForm.exists_isPrimitiveForm_of_qCoeff_hecke_eigen` |
+| `ModularForms/Analytic/Petersson.lean` | `ModularForms/Analytic/PeterssonCoset.lean`, `ModularForms/Analytic/PeterssonHecke.lean` | none direct | none | via `PeterssonCoset` / `PeterssonHecke` to `NormSqPow` → `RestrictAlongPt` |
+| `ModularForms/Analytic/PeterssonCoset.lean` | `ModularForms/Analytic/HeckeEigenvalueConj.lean`, `ModularForms/Analytic/NormSqPow.lean`, `ModularForms/Analytic/PeterssonHecke.lean` | none direct | none | via `NormSqPow` → `ModularCurve/RestrictAlongPt` |
+| `ModularForms/Analytic/PeterssonHecke.lean` | `ModularForms/Analytic/PeterssonHeckeTheorems.lean` | none direct | none | via `PeterssonHeckeTheorems` → `HeckeEigenvalueConj` |
+| `ModularForms/Analytic/PeterssonHeckeTheorems.lean` | `ModularForms/Analytic/HeckeEigenvalueConj.lean` | none direct | none | via `HeckeEigenvalueConj` |
+| `ModularForms/Analytic/HeckeEigenvalueConj.lean` | `ModularForms/NebentypusEigenbasis.lean`, `ModularForms/PrimitiveFormSlash.lean` | `spec/ModularFormsSetAF63BConsumer.lean` | none | via `NebentypusEigenbasis` / `PrimitiveFormSlash` |
+| `ModularForms/Analytic/NormSqPow.lean` | `LanglandsTunnell/WeightOneLiftCentralScalar.lean`, `ModularCurve/RestrictAlongPt.lean`, `ModularForms/Analytic/NormSqLt.lean` | none direct | none | `RestrictAlongPt` uses `CuspForm.LiNormSq.qParam_heckeDiag_smul` |
+| `ModularForms/Analytic/NormSqLt.lean` | `ModularForms/PrimitiveFormLevelReduction.lean` | none direct | none | via `PrimitiveFormLevelReduction` → `PrimitiveFormBasis` → `AlgHeckeCommute` |
+
+Transitive `spec/` consumers of the retained surfaces are
+`spec/LocalNewvectorSetAF96Consumer.lean`, `spec/WeightOneLiftConductorConsumer.lean`,
+`spec/LanglandsTunnellSetAF96EConsumer.lean`, and `spec/SetHDHConsumer.lean` (all continue
+to test live modules).  No `spec/` file was orphaned and none was deleted.
+
+#### 6.17.3 Stale-reference check
+
+- No candidate imports itself; no same-module self reference was counted.  Text-only
+  hits in `FLTForHuman/Hecke/WeightTwoNewformDecomposition.lean`,
+  `Hecke/WeightTwoPrimitiveBasis.lean`, `Hecke/WeightTwoPrimitiveSlash.lean`,
+  `Hecke/WeightTwoSMO.lean`, `ModularForms/ConjInvolution.lean`, and
+  `ModularCurve/X1/RegularDifferentialsCuspForm.lean` are docstring/provenance text or
+  imports of the distinct clean `FLTForHuman.Hecke.*` modules, not imports of these
+  candidates.  `Hecke/WeightTwoNormSqPow` is likewise distinct from
+  `ModularForms/Analytic/NormSqPow`.
+- Two direct imports do not reference declarations of the imported candidate in their
+  bodies: `LanglandsTunnell/WeightOneLiftNebentypusExists.lean` →
+  `ModularForms.PrimitiveFormBasis` (already noted as unused in
+  [TOPIC-rebuild-1-alg-correspondence.md](TOPIC-rebuild-1-alg-correspondence.md) §9.1)
+  and `LanglandsTunnell/WeightOneLiftCentralScalar.lean` →
+  `ModularForms.Analytic.NormSqPow`.  They were left untouched: both target modules have
+  other genuine live direct consumers (`AlgHeckeCommute` and `RestrictAlongPt`), so
+  removing either import would not retire a module.  They remain candidates for a
+  separate build-checked stale-import cleanup.
+- Historical references in `lean/topics/`, `lean/logs/`, `lean/dict/`,
+  `lean/spec/METADATA-ISSUES.md`, `lean/CARRY-FORWARD.md`, and `math/` remain
+  accurate provenance while the modules are retained; `tools/` has no source importer
+  of any candidate (`tools/deps/build/port_graph.json` is generated cache data).  No
+  doc, `spec/`, `Reserve/`, or tool source needed editing.
+
+#### 6.17.4 Disposition and verification
+
+| item | result |
+|---|---|
+| modules retired or moved to `Reserve/` | none (all 13 candidates retained) |
+| `Reserve/` pin records created | none |
+| `spec/` consumers deleted or edited | none |
+| Lean modules edited | none |
+
+No Lean source or Reserve module changed, so no `lake build` or `lake env lean` was run.
+`git status --short` before this edit was clean.  The note was checked with
+`python3 tools/check_math_delimiters.py lean/topics/hecke/TOPIC-rebuild-3-weight-two-switch.md`
+(exit `0`, no delimiters reported).
+
+**Follow-up (2026-12-24):** §6.18 switches the two modular-curve importers in the
+table above (`ModularCurve/Period/AlgHeckeCommute.lean` and
+`ModularCurve/RestrictAlongPt.lean`) off the candidate stack, so the consumer table in
+§6.17.2 is the pre-switch snapshot.
+
+### 6.18 Modular-curve importers switched off the legacy stack (2026-12-24)
+
+**Status: both remaining modular-curve importers switched; no general-weight obstruction;
+no theorem statements changed.**  The two modules were inspected and found to consume the
+legacy candidates only at weight two / through a weight-independent copy of a single
+definition.
+
+#### 6.18.1 Use analysis
+
+- **`FLTForHuman/ModularCurve/Period/AlgHeckeCommute.lean`.**  The only declaration taken
+  from `ModularForms/PrimitiveFormBasis.lean` is
+  `CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H 2`, consumed at five sites:
+  `heckeCorrespondenceFirstKind_comm`, `heckeCorrespondenceFirstKind_heckeU_comm`,
+  `heckeCorrespondenceFirstKind_diamond_comm`,
+  `heckeUCorrespondenceFirstKind_diamond_comm`, and `diamondFirstKind_comm`.  All five
+  instantiations are at weight `k = 2`; the file never uses the general-weight form.
+  (`COMMq.one_mem_strictPeriods_GammaH` comes from `ModularForms/Gamma1CuspStructure.lean`,
+  which is not a candidate and remains available.)  `Hecke/WeightTwoPrimitiveBasis.lean`
+  declares the same-named weight-two theorem
+  `CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm` with no `k` argument and the same five
+  conjuncts at weight two, so the switch is local: import the clean module and drop the
+  `2` argument at all five call sites.
+- **`FLTForHuman/ModularCurve/RestrictAlongPt.lean`.**  The only declaration taken from
+  `ModularForms/Analytic/NormSqPow.lean` is `CuspForm.LiNormSq.qParam_heckeDiag_smul`,
+  used once in `hasSum_shift`.  Its statement is weight-independent (no `k` parameter) and
+  `ModularForms/HeckeTGL.lean` carries a byte-identical clean algebraic copy
+  `CuspForm.HeckeTGL.qParam_heckeDiag_smul` (module closure 11, zero candidate hits).
+  The switch is local: import `HeckeTGL`, change the qualified call and the header
+  provenance bullet.
+
+#### 6.18.2 Changes
+
+- `FLTForHuman/ModularCurve/Period/AlgHeckeCommute.lean`: import
+  `FLTForHuman.Hecke.WeightTwoPrimitiveBasis` in place of
+  `FLTForHuman.ModularForms.PrimitiveFormBasis`; drop the explicit `2` at the five
+  `CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm` call sites.  Also fixed pre-existing
+  warnings in this edited module: the unused existential binders `hℓM`/`hqM` in
+  `rebuiltHeckeGenerators` were renamed to `_hℓM`/`_hqM`, and the twelve proof-local
+  `haveI : NeZero ...` lines in `commute_of_mem_rebuiltHeckeGenerators` were changed to
+  `have : NeZero ...`.  No declaration signature or theorem statement changed.
+- `FLTForHuman/ModularCurve/RestrictAlongPt.lean`: import
+  `FLTForHuman.ModularForms.HeckeTGL` in place of
+  `FLTForHuman.ModularForms.Analytic.NormSqPow`; use
+  `CuspForm.HeckeTGL.qParam_heckeDiag_smul`; update the header provenance bullet to name
+  the clean module.
+
+#### 6.18.3 Verification
+
+Run from `lean/`:
+
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.ModularCurve.Period.AlgHeckeCommute`
+  exits `0`; no warnings from the edited module (only pre-existing warnings from replayed
+  imported modules).
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.ModularCurve.RestrictAlongPt`
+  exits `0`; no warnings from the edited module (the only output is the pre-existing
+  replay warning for the deprecated import in `AlgebraicCurve/Tate/CompletionTraceSum.lean`).
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.ModularCurve.HeckeDivHBarSinglePt`
+  exits `0`; this is the direct live consumer of `RestrictAlongPt`, and it introduces no
+  warnings or errors.
+- Source-level closure scan: `AlgHeckeCommute` closure size `1682`, candidate hits `[]`;
+  `RestrictAlongPt` closure size `634`, candidate hits `[]`.
+- Dependents scan: `AlgHeckeCommute` currently has zero direct or transitive consumers;
+  `RestrictAlongPt` has direct consumer `ModularCurve/HeckeDivHBarSinglePt.lean` and
+  transitive dependents `Reserve/HeckeRefactor/AbelJacobiMapHecke.lean`,
+  `Reserve/HeckeRefactor/HeckeAbelJacobi.lean`, and `spec/SetHDHConsumer.lean`; none of
+  them mentions an old candidate module.  No Reserve pin or `spec/` file needed editing.
+
+#### 6.18.4 Remaining live candidates and gaps after the switch
+
+Direct `FLTForHuman/` consumers remaining after the switch:
+
+- `ModularForms/PrimitiveFormBasis.lean`: `LanglandsTunnell/WeightOneLiftNebentypusExists.lean`
+  (comment-only/stale import, already noted in
+  [TOPIC-rebuild-1-alg-correspondence.md](TOPIC-rebuild-1-alg-correspondence.md) §9.1) and
+  the pinned `spec/ModularFormsSetAF68AConsumer.lean`.
+- `ModularForms/PrimitiveFormLevelReduction.lean`: `ModularForms/PrimitiveFormBasis.lean`
+  (plus pinned `spec/ModularFormsSetAF67AConsumer.lean`).
+- `ModularForms/NewformDecomposition.lean`: `ModularForms/PrimitiveFormBasis.lean`,
+  `ModularForms/PrimitiveFormExistence.lean`,
+  `ModularForms/PrimitiveFormLevelReduction.lean`,
+  `ModularForms/PrimitiveFormSlash.lean` (plus pinned
+  `spec/ModularFormsSetAF65AConsumer.lean`).
+- `ModularForms/NebentypusEigenbasis.lean`: `ModularForms/NewformDecomposition.lean`,
+  `ModularForms/PrimitiveFormBasis.lean`.
+- `ModularForms/PrimitiveFormSlash.lean`: `ModularForms/PrimitiveFormLevelReduction.lean`
+  (plus pinned `spec/ModularFormsSetAF66AConsumer.lean`).
+- `ModularForms/PrimitiveFormExistence.lean`: `DeligneSerre/QCoeffGrowth.lean`, a genuine
+  consumer of `CuspForm.exists_isPrimitiveForm_of_qCoeff_hecke_eigen` (plus pinned
+  `spec/ModularFormsSetAF66BConsumer.lean`).
+- `ModularForms/Analytic/Petersson.lean`: `ModularForms/Analytic/PeterssonCoset.lean`,
+  `ModularForms/Analytic/PeterssonHecke.lean`.
+- `ModularForms/Analytic/PeterssonCoset.lean`:
+  `ModularForms/Analytic/HeckeEigenvalueConj.lean`,
+  `ModularForms/Analytic/NormSqPow.lean`,
+  `ModularForms/Analytic/PeterssonHecke.lean`.
+- `ModularForms/Analytic/PeterssonHecke.lean`:
+  `ModularForms/Analytic/PeterssonHeckeTheorems.lean`.
+- `ModularForms/Analytic/PeterssonHeckeTheorems.lean`:
+  `ModularForms/Analytic/HeckeEigenvalueConj.lean`.
+- `ModularForms/Analytic/HeckeEigenvalueConj.lean`:
+  `ModularForms/NebentypusEigenbasis.lean`, `ModularForms/PrimitiveFormSlash.lean`
+  (plus pinned `spec/ModularFormsSetAF63BConsumer.lean`).
+- `ModularForms/Analytic/NormSqPow.lean`: `LanglandsTunnell/WeightOneLiftCentralScalar.lean`
+  (comment-only/stale import) and `ModularForms/Analytic/NormSqLt.lean`.  Its former direct
+  consumer `ModularCurve/RestrictAlongPt.lean` is now clean.
+- `ModularForms/Analytic/NormSqLt.lean`: `ModularForms/PrimitiveFormLevelReduction.lean`.
+
+**Remaining gap / next blockers.**  The two modular-curve importers no longer keep any
+candidate live.  What remains is:
+
+1. The genuine `DeligneSerre/QCoeffGrowth.lean` →
+   `ModularForms/PrimitiveFormExistence.lean` → `NewformDecomposition` /
+   `NebentypusEigenbasis` / `HeckeEigenvalueConj` chain, which keeps
+   `PrimitiveFormExistence`, `NewformDecomposition`, `NebentypusEigenbasis`,
+   `HeckeEigenvalueConj`, and the four `Analytic/Petersson*` modules live irrespective of
+   any stale import.
+2. The two stale direct imports in `LanglandsTunnell/WeightOneLiftNebentypusExists.lean`
+   (`PrimitiveFormBasis`) and `LanglandsTunnell/WeightOneLiftCentralScalar.lean`
+   (`NormSqPow`), which now keep `PrimitiveFormBasis` and `NormSqPow` directly live.
+   Removing those imports in a separate build-checked cleanup would make
+   `PrimitiveFormBasis`, `PrimitiveFormLevelReduction`, `PrimitiveFormSlash`,
+   `NormSqLt`, and (through `NormSqLt`) `NormSqPow` zero-live `FLTForHuman/` candidates;
+   under the updated policy they would need a move-to-`Reserve/` versus delete assessment
+   (substantive theory moves; only vacuous modules delete with pins preserved).  That
+   cleanup was not performed here and those files were left untouched.
+
+`ModularCurve/Period/AlgHeckeCommute.lean` itself now has no direct or transitive
+consumers; it was left in `FLTForHuman/` because it is not one of the retirement
+candidates and this task only switched its import.
+

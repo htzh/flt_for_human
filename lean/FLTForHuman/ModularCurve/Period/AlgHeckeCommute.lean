@@ -14,7 +14,7 @@ diagonalizability step; this module records the algebraic commutativity half.
 -/
 import FLTForHuman.Hecke.PeriodLatticeStability
 import FLTForHuman.ModularForms.HeckeCommute
-import FLTForHuman.ModularForms.PrimitiveFormBasis
+import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
 
 set_option autoImplicit false
 
@@ -55,7 +55,7 @@ theorem heckeCorrespondenceFirstKind_comm
         (heckeCorrespondenceFirstKind M H ℓ') =
       (heckeCorrespondenceFirstKind M H ℓ').comp
         (heckeCorrespondenceFirstKind M H ℓ) := by
-  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H 2).1
+  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H).1
     ℓ ℓ' hℓ hℓM hℓ' hℓ'M
   apply LinearMap.ext
   intro θ
@@ -130,7 +130,7 @@ theorem heckeCorrespondenceFirstKind_heckeU_comm
         (heckeCorrespondenceFirstKind M H q) =
       (heckeCorrespondenceFirstKind M H q).comp
         (heckeCorrespondenceFirstKind M H ℓ) := by
-  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H 2).2.1
+  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H).2.1
     ℓ hℓ hℓM q hq hqM
   apply LinearMap.ext
   intro θ
@@ -160,7 +160,7 @@ theorem heckeCorrespondenceFirstKind_diamond_comm
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (d : (ZMod M)ˣ) :
     (heckeCorrespondenceFirstKind M H ℓ).comp (diamondFirstKind M H d) =
       (diamondFirstKind M H d).comp (heckeCorrespondenceFirstKind M H ℓ) := by
-  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H 2).2.2.1
+  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H).2.2.1
     ℓ hℓ hℓM d
   apply LinearMap.ext
   intro θ
@@ -191,7 +191,7 @@ theorem heckeUCorrespondenceFirstKind_diamond_comm
     (hq : q.Prime) (hqM : q ∣ M) (d : (ZMod M)ˣ) :
     (heckeCorrespondenceFirstKind M H q).comp (diamondFirstKind M H d) =
       (diamondFirstKind M H d).comp (heckeCorrespondenceFirstKind M H q) := by
-  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H 2).2.2.2.1
+  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H).2.2.2.1
     q hq hqM d
   apply LinearMap.ext
   intro θ
@@ -220,7 +220,7 @@ theorem heckeUCorrespondenceFirstKind_diamond_comm
 theorem diamondFirstKind_comm (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (d d' : (ZMod M)ˣ) :
     (diamondFirstKind M H d).comp (diamondFirstKind M H d') =
       (diamondFirstKind M H d').comp (diamondFirstKind M H d) := by
-  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H 2).2.2.2.2 d d'
+  have hcomm := (CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm M H).2.2.2.2 d d'
   apply LinearMap.ext
   intro θ
   obtain ⟨f, rfl⟩ := (periodNormalizedEquiv M H).surjective θ
@@ -242,9 +242,9 @@ theorem diamondFirstKind_comm (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (d 
 noncomputable def rebuiltHeckeGenerators (M : ℕ) [NeZero M]
     (H : Subgroup (ZMod M)ˣ) :
     Set (Module.End ℂ (FirstKind (XH M H))) :=
-  {T | ∃ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M),
+  {T | ∃ (ℓ : ℕ) (hℓ : ℓ.Prime) (_hℓM : ¬ ℓ ∣ M),
       T = @heckeCorrespondenceFirstKind M _ H ℓ ⟨hℓ.ne_zero⟩} ∪
-    {U | ∃ (q : ℕ) (hq : q.Prime) (hqM : q ∣ M),
+    {U | ∃ (q : ℕ) (hq : q.Prime) (_hqM : q ∣ M),
       U = @heckeCorrespondenceFirstKind M _ H q ⟨hq.ne_zero⟩} ∪
     {D | ∃ d : (ZMod M)ˣ, D = diamondFirstKind M H d}
 
@@ -259,42 +259,42 @@ theorem commute_of_mem_rebuiltHeckeGenerators
   · rcases hT' with (⟨ℓ', hℓ', hℓ'M, hT'eq⟩ | ⟨q', hq', hq'M, hT'eq⟩) | ⟨d', hT'eq⟩
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-      haveI : NeZero ℓ' := ⟨hℓ'.ne_zero⟩
+      have : NeZero ℓ := ⟨hℓ.ne_zero⟩
+      have : NeZero ℓ' := ⟨hℓ'.ne_zero⟩
       exact heckeCorrespondenceFirstKind_comm M H hℓ hℓM hℓ' hℓ'M
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-      haveI : NeZero q' := ⟨hq'.ne_zero⟩
+      have : NeZero ℓ := ⟨hℓ.ne_zero⟩
+      have : NeZero q' := ⟨hq'.ne_zero⟩
       exact heckeCorrespondenceFirstKind_heckeU_comm M H hℓ hℓM hq' hq'M
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
+      have : NeZero ℓ := ⟨hℓ.ne_zero⟩
       exact heckeCorrespondenceFirstKind_diamond_comm M H hℓ hℓM d'
   · rcases hT' with (⟨ℓ', hℓ', hℓ'M, hT'eq⟩ | ⟨q', hq', hq'M, hT'eq⟩) | ⟨d', hT'eq⟩
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero q := ⟨hq.ne_zero⟩
-      haveI : NeZero ℓ' := ⟨hℓ'.ne_zero⟩
+      have : NeZero q := ⟨hq.ne_zero⟩
+      have : NeZero ℓ' := ⟨hℓ'.ne_zero⟩
       exact (heckeCorrespondenceFirstKind_heckeU_comm (M := M) (H := H)
         (ℓ := ℓ') (q := q) hℓ' hℓ'M hq hqM).symm
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero q := ⟨hq.ne_zero⟩
-      haveI : NeZero q' := ⟨hq'.ne_zero⟩
+      have : NeZero q := ⟨hq.ne_zero⟩
+      have : NeZero q' := ⟨hq'.ne_zero⟩
       exact heckeUCorrespondenceFirstKind_comm M H hq hqM hq' hq'M
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero q := ⟨hq.ne_zero⟩
+      have : NeZero q := ⟨hq.ne_zero⟩
       exact heckeUCorrespondenceFirstKind_diamond_comm M H hq hqM d'
   · rcases hT' with (⟨ℓ', hℓ', hℓ'M, hT'eq⟩ | ⟨q', hq', hq'M, hT'eq⟩) | ⟨d', hT'eq⟩
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero ℓ' := ⟨hℓ'.ne_zero⟩
+      have : NeZero ℓ' := ⟨hℓ'.ne_zero⟩
       exact (heckeCorrespondenceFirstKind_diamond_comm M H hℓ' hℓ'M d).symm
     · subst T; subst T'
       rw [commute_iff_eq]
-      haveI : NeZero q' := ⟨hq'.ne_zero⟩
+      have : NeZero q' := ⟨hq'.ne_zero⟩
       exact (heckeUCorrespondenceFirstKind_diamond_comm M H hq' hq'M d).symm
     · subst T; subst T'
       rw [commute_iff_eq]

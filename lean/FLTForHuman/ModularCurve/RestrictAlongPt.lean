@@ -55,7 +55,7 @@ Port notes (order HDH3).
   importing keeps them out of the diff, which is what the order asks):
   * `Place.mem_restrictAlong_iff` (`AlgebraicCurve/Defs/RestrictAlongAPI.lean`) — both pin
     copies are `Iff.rfl`; the port spells the element `f` where the pin writes `x`.
-  * `CuspForm.LiNormSq.qParam_heckeDiag_smul` (`ModularForms/Analytic/NormSqPow.lean`) —
+  * `CuspForm.HeckeTGL.qParam_heckeDiag_smul` (`ModularForms/HeckeTGL.lean`) —
     byte-identical.
   * `JOneES.JOneESNorm.one_mem_strictPeriods` (`ModularCurve/X1/FunctionField.lean`) — the
     pin's `qExpand` copy at the same statement. Not re-declared, because no declared row's
@@ -103,7 +103,7 @@ import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.Defs.Laurent
 import FLTForHuman.ModularCurve.X1.CoeffMap
 import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularForms.Analytic.NormSqPow
+import FLTForHuman.ModularForms.HeckeTGL
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.MeromorphicQuotient
 
@@ -226,7 +226,7 @@ theorem hasSum_shift [NeZero ℓ] {Γ Γ' : Subgroup SL(2, ℤ)} (hT : ModularGr
   have h1 := hasSum_qExpansion one_pos
     (SlashInvariantFormClass.periodic_comp_ofComplex g (JOneES.JOneESNorm.one_mem_strictPeriods hT))
     (ModularFormClass.holo g) (ModularFormClass.bdd_at_infty g) (heckeDiagMatrix ℓ • τ)
-  rw [CuspForm.LiNormSq.qParam_heckeDiag_smul (ℓ := ℓ) hℓ] at h1
+  rw [CuspForm.HeckeTGL.qParam_heckeDiag_smul (ℓ := ℓ) hℓ] at h1
   have h2 := h1.mul_left ((ℓ : ℂ) ^ (k - 1))
   have hinj : Function.Injective (fun n : ℕ => ℓ * n) := mul_right_injective₀ hℓ
   have hsupp : ∀ m ∉ Set.range (fun n : ℕ => ℓ * n),
