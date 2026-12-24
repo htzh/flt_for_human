@@ -5,20 +5,18 @@
 
   * `FLTForHuman/Modular/Algebra/SL2Lift.lean` — `exists_coprime_lift`,
     `exists_sl2_int_lift`, `sl2_surj`;
-  * `FLTForHuman/Modular/Algebra/ProjectiveLineCount.lean` —
+  * `FLTForHuman/Modular/Algebra/Gamma0Index.lean` —
     `card_projectiveLine_prime_pow`, `card_projectiveLine_mul`,
-    `card_projectiveLine_zmod`;
-  * `FLTForHuman/Modular/Algebra/Gamma0Index.lean` — `Gamma0_index`;
-  * `FLTForHuman/Modular/Algebra/PrimCosetReps.lean` (imported through
-    `ModularCurve/Defs/PrimCosetReps.lean`) — the independent
-    `card_primCosetReps_eq_dedekindPsi`.
+    `card_projectiveLine_zmod`, `Gamma0_index`, and the one-line corollary
+    `card_primCosetReps_eq_dedekindPsi`;
+  * `FLTForHuman/Modular/Algebra/PrimCosetReps.lean` — the constructive
+    bijections with `SL₂(ℤ) ⧸ Γ₀(N)` and `ℙ¹(ℤ/N)`.
 
   This file re-exports the historical public names under `ModularCurve` (and
   also exposes the promoted lifting lemmas `exists_coprime_lift` / `sl2_surj`).
   See `topics/modular/TOPIC-modular-algebra.md` for the public-API register.
 -/
 import FLTForHuman.Modular.Algebra.SL2Lift
-import FLTForHuman.Modular.Algebra.ProjectiveLineCount
 import FLTForHuman.Modular.Algebra.Gamma0Index
 import FLTForHuman.ModularCurve.Defs.ProjectiveLine
 import FLTForHuman.ModularCurve.Defs.PrimCosetReps

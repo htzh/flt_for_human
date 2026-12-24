@@ -1,15 +1,25 @@
 # TOPIC — the pure algebraic layer for `Γ₀(N)`, `ℙ¹(ℤ/N)`, and Dedekind ψ
 
-**Status (2026-12-23): landed.** The Dedekind-ψ/coset algebra of
-`ModularCurve/{Defs/ProjectiveLine,Defs/PrimCosetReps,Gamma0Index}.lean` has been
-moved into the pure `FLTForHuman/Modular/Algebra/` layer. The old modules remain
-as thin compatibility shims, so the historical public names under `ModularCurve`
-still resolve.
+**Status (2026-12-23): landed, with the Hermite follow-up completed.** The
+Dedekind-ψ/coset algebra of
+`ModularCurve/{Defs/ProjectiveLine,Defs/PrimCosetReps,Gamma0Index}.lean` lives
+in the pure `FLTForHuman/Modular/Algebra/` layer. The Hermite normal form
+machinery (`ModularCurve/RelIndex/Hermite.lean` and
+`LinearAlgebra/Matrix/SpecialLinearGroupHermite.lean`) has also moved into that
+layer. The old modules remain thin compatibility shims, so the historical public
+names under `ModularCurve` still resolve.
 
-This file is the **public-API register** for that move and a distillation of the
-main mathematical and structural ideas. It deliberately records one correction
-to the naive primitive-coset/projective-line formula discussed in the original
-working notes.
+The primitive-coset/projective-line bijection is now **constructive** (via the
+Hermite normal form), not a cardinality transport. Consequently the old
+`PrimCosetCount` / `divisorsAntidiagonal` proof has been eliminated, and
+`ProjectiveLineCount.lean` has been folded back into `Gamma0Index.lean`; there
+is no longer an import-cycle reason to keep the projective-line count in a
+separate module.
+
+This file is the **public-API register** for the move and a distillation of the
+main mathematical and structural ideas. It also records why the naive formula
+`(a, b, d) ↦ ⟦(-b, a)⟧` is invalid, and how the Hermite construction replaces
+it.
 
 ## 1. Module map and dependency direction
 
@@ -22,8 +32,9 @@ NumberTheory/DedekindPsi.lean
 FLTForHuman/Modular/Algebra/
   ProjectiveLine.lean
   SL2Lift.lean
+  SpecialLinearGroupHermite.lean
+  Hermite.lean
   BorelQuotient.lean
-  ProjectiveLineCount.lean
   PrimCosetReps.lean
   Gamma0Index.lean
             │
@@ -32,36 +43,51 @@ FLTForHuman/ModularCurve/
   Defs/ProjectiveLine.lean      (export shim)
   Defs/PrimCosetReps.lean       (export shim + cosetConj/cosetTwoVarPoly)
   Gamma0Index.lean              (export shim)
+  RelIndex/Hermite.lean         (export shim)
             │
             ▼
   the rest of ModularCurve (geometry, function fields, modular equations, …)
 ```
 
 The new `Modular/Algebra` files import **nothing** from `ModularCurve`. The old
-`ModularCurve` files import the new ones and re-export declarations with `export`.
-The `Modular.Algebra` namespace is new; the `ModularCurve` aliases preserve every
-existing downstream signature.
+`ModularCurve` files import the new ones and re-export declarations with `export`
+(or, for the Hermite modules, keep the root `Matrix` / old `ModularCurve.RelIndex`
+names available through a wrapper import). The `Modular.Algebra` namespace is
+new; the `ModularCurve` aliases preserve every existing downstream signature.
 
 Why this split matters: while `Modular/Algebra/*` is being edited, none of the
 geometric or function-field `.olean`s are invalidated. Only the small algebraic
 targets and (when a compatibility wrapper changes) their direct importers rebuild.
 
-### Why `PrimCosetReps.lean` also needs a count module
+### Why one count is now enough
 
-`primCosetRepsEquivProjectiveLine` is built from the two independent count facts
+`PrimCosetReps.lean` sits purely in the `Equiv` layer alongside
+`BorelQuotient.lean`:
 
-* `(primCosetReps N).card = dedekindPsi N` (the `divisorsAntidiagonal` count), and
-* `Nat.card (ProjectiveLine (ZMod N)) = dedekindPsi N` (the prime-power/CRT count).
+```text
+PrimCosetRep N
+   ≃  (SL₂(ℤ) ⧸ Γ₀(N))      [Hermite normal form]
+   ≃  ℙ¹(ℤ/N)                [Borel/first-column quotient]
+```
 
-Keeping the projective-line count in `ProjectiveLineCount.lean` avoids a cycle:
-`PrimCosetReps` can import the count, while `Gamma0Index` imports both. This is
-why the old single `Gamma0Index.lean` became `ProjectiveLineCount.lean` +
-`PrimCosetReps.lean` + `Gamma0Index.lean`.
+`PrimCosetReps.lean` therefore does not import `NumberTheory/DedekindPsi.lean`
+and does not contain any cardinality argument. `Gamma0Index.lean` imports
+`PrimCosetReps.lean` and proves:
+
+* `card_projectiveLine_zmod` (the only genuine count),
+* `Gamma0_index` from the explicit `Γ₀` quotient equivalence,
+* `card_primCosetReps_eq_dedekindPsi` as a one-line corollary of the
+  constructive bijection and `card_projectiveLine_zmod`.
+
+The former independent divisor-sum count is gone from `Modular/Algebra`; the
+generic `NumberTheory/DedekindPsi.lean` retains its own `dedekindPsiFibre` /
+`card_fibre` API for unrelated consumers.
 
 ## 2. Public-API register
 
 Every name below is available at its new `Modular.Algebra` path and, through the
-compatibility shim, at its old `ModularCurve` path.
+compatibility shim, at its old `ModularCurve` path (or old root `Matrix` path for
+the Hermite file).
 
 ### 2.1 `Modular/Algebra/ProjectiveLine.lean`
 
@@ -91,14 +117,42 @@ names above through the shim.
 The integer gcd/Bézout arithmetic for reduction modulo `N`:
 
 * `exists_coprime_lift`
+* `exists_coprime_residue`: in a residue class modulo `m`, choose an integer
+  coprime to `d`, provided no prime divides all of `b`, `d`, `m`
 * `exists_sl2_int_lift`
 * `sl2_surj` (surjectivity of `SL₂(ℤ) → SL₂(ℤ/N)`)
 
-`exists_sl2_int_lift` was public in the old `Gamma0Index.lean`;
-`exists_coprime_lift` and `sl2_surj` were private there and are promoted in the
-new layer. The old compatibility shim exports all three under `ModularCurve`.
+`exists_coprime_residue` is the arithmetic step used by the Hermite
+triple-to-coset construction. `exists_sl2_int_lift` was public in the old
+`Gamma0Index.lean`; `exists_coprime_lift` and `sl2_surj` were private there and
+are promoted in the new layer. The old compatibility shim exports them under
+`ModularCurve`.
 
-### 2.3 `Modular/Algebra/BorelQuotient.lean`
+### 2.3 `Modular/Algebra/SpecialLinearGroupHermite.lean` and `Hermite.lean`
+
+The integral Hermite normal form layer:
+
+* `Matrix.S06W2.exists_specialLinearGroup_mul_upperTriangular`
+* `Matrix.exists_specialLinearGroup_mul_upperTriangular`
+* `dMul`, `det_dMul`, `dMul_eq`, `exists_hermite`
+* `hδ`, `hA`, `hB`, `hD`, `hermite_spec`, `hA_pos`, `hB_nonneg`, `hB_lt`,
+  `hD_pos`, `hA_mul_hD`, `dMul_eq_hermite`
+* `nA`, `nB`, `nD`, `nA_cast`, `nB_cast`, `nD_cast`, `nA_ne_zero`,
+  `nD_ne_zero`, `nB_lt_nD`, `nA_mul_nD`
+* `mul_inv_mem_Gamma0_of_hermite_eq`
+* `hermite_unique`: two upper-triangular Hermite decompositions of the same
+  integral matrix are equal
+* `hermite_triple_mul_mem_Gamma0`: left multiplication by `Γ₀(N)` leaves the
+  Hermite triple unchanged
+
+The old root-`Matrix` path
+`FLTForHuman/LinearAlgebra/Matrix/SpecialLinearGroupHermite.lean` is now an
+import shim, and `FLTForHuman/ModularCurve/RelIndex/Hermite.lean` re-exports the
+`Modular.Algebra` declarations under `ModularCurve.RelIndex`. The latter keeps
+`dMul`, `nA`, `nB`, `nD`, `hA`, `hB`, `hD`, `mul_inv_mem_Gamma0_of_hermite_eq`,
+and the other old names available to `LevelRaise`/`LeRelrank`.
+
+### 2.4 `Modular/Algebra/BorelQuotient.lean`
 
 * `borel`, `mem_borel_iff`
 * `isUnimodularRow_firstCol`, `firstColumnClass`, `firstColumnClass_eq_iff`
@@ -115,34 +169,28 @@ the `Γ₀` quotient bijection), so it is the natural drop-in replacement for
 `Defs/ProjectiveLine.lean` when the `ModularCurve` tree is ready to depend on the
 new layer directly.
 
-### 2.4 `Modular/Algebra/ProjectiveLineCount.lean`
-
-* `card_projectiveLine_prime_pow`:
-  `Nat.card (ProjectiveLine (ZMod (p ^ k))) = p ^ k + p ^ (k - 1)`
-* `card_projectiveLine_mul` (CRT multiplicativity of the cardinality)
-* `card_projectiveLine_zmod`:
-  `Nat.card (ProjectiveLine (ZMod N)) = dedekindPsi N` for `N ≠ 0`
-
-The prime-power count classifies unimodular rows by whether the first coordinate
-is a unit; the non-unit first-coordinate cases contribute `p ^ (k - 1)`. The
-prime-power multiplicativity of `dedekindPsi` is imported from
-`NumberTheory/DedekindPsi.lean`, not re-proved here.
-
 ### 2.5 `Modular/Algebra/PrimCosetReps.lean`
 
-* `primCosetReps`, `mem_primCosetReps`
-* `card_primCosetReps_eq_dedekindPsi` (the independent `divisorsAntidiagonal`
-  count; its private helpers stay inside the `PrimCosetCount` namespace)
-* `PrimCosetRep` (the Finset-as-type abbreviation)
+* `primCosetReps`, `mem_primCosetReps`, `PrimCosetRep` (the Finset-as-type
+  abbreviation)
+* `nA_gcd_nB_nD`: the Hermite triple of any `γ ∈ SL₂(ℤ)` is primitive
+* `hermiteTriple_mem`: the Hermite triple lies in `primCosetReps N`
+* `exists_sl2_of_mem_primCosetReps`: every primitive triple is the Hermite
+  triple of some `γ ∈ SL₂(ℤ)`
+* `primCosetRepsEquivGamma0Quotient`:
+  `PrimCosetRep N ≃ (SL₂(ℤ) ⧸ Γ₀(N))`
 * `primCosetRepsEquivProjectiveLine`:
   `PrimCosetRep N ≃ ProjectiveLine (ZMod N)`
-* `card_primCosetReps_eq_card_projectiveLine`
+* `card_primCosetReps_eq_card_projectiveLine` (a `Nat.card_congr` corollary)
 
-The `q`-expansion definitions remain at the old location:
+There is no `PrimCosetCount` namespace and no `divisorsAntidiagonal` count. The
+`q`-expansion definitions remain at the old location:
 
 * `ModularCurve/Defs/PrimCosetReps.lean` defines `cosetConj`, `cosetConj_eq`,
-  and `cosetTwoVarPoly` (they depend on `PhiGen`/`LaurentSeries`), and re-exports
-  the pure `primCosetReps` API above.
+  and `cosetTwoVarPoly` (they depend on `PhiGen`/`LaurentSeries`), re-exports
+  the pure `primCosetReps` API above, and restates
+  `card_primCosetReps_eq_dedekindPsi` with the historical
+  `ModularCurve.dedekindPsi` right-hand side.
 * The old `ModularCurve.Gamma0_index`,
   `ModularCurve.card_projectiveLine_zmod`, and
   `ModularCurve.card_primCosetReps_eq_dedekindPsi` names all still resolve under
@@ -150,17 +198,25 @@ The `q`-expansion definitions remain at the old location:
 
 ### 2.6 `Modular/Algebra/Gamma0Index.lean`
 
+This module now contains the sole Dedekind-ψ count and its corollaries:
+
+* `card_projectiveLine_prime_pow`:
+  `Nat.card (ProjectiveLine (ZMod (p ^ k))) = p ^ k + p ^ (k - 1)`
+* `card_projectiveLine_mul` (CRT multiplicativity of the cardinality)
+* `card_projectiveLine_zmod`:
+  `Nat.card (ProjectiveLine (ZMod N)) = dedekindPsi N` for `N ≠ 0`
 * `Gamma0_index`: `(CongruenceSubgroup.Gamma0 N).index = dedekindPsi N`
+* `card_primCosetReps_eq_dedekindPsi`:
+  `(primCosetReps N).card = dedekindPsi N`, derived from
+  `primCosetRepsEquivProjectiveLine` and `card_projectiveLine_zmod`
 
 The old `ModularCurve/Gamma0Index.lean` shim exports the lifting lemmas
 `exists_coprime_lift`, `exists_sl2_int_lift`, `sl2_surj` and the prime-power/CRT
-counts `card_projectiveLine_prime_pow`, `card_projectiveLine_mul`, and restates
-`card_projectiveLine_zmod` and `Gamma0_index` with the historical
-`ModularCurve.dedekindPsi` spelling of the right-hand side (the old theorems were
-stated inside `namespace ModularCurve` after the `Defs/DedekindPsi.lean` shim came
-into scope). The old `Defs/PrimCosetReps.lean` shim likewise restates
-`card_primCosetReps_eq_dedekindPsi` with `ModularCurve.dedekindPsi`. This keeps
-definitional compatibility for downstream files that rewrite with
+counts, and restates `card_projectiveLine_zmod` and `Gamma0_index` with the
+historical `ModularCurve.dedekindPsi` spelling of the right-hand side (the old
+theorems were stated inside `namespace ModularCurve` after the
+`Defs/DedekindPsi.lean` shim came into scope). This keeps definitional
+compatibility for downstream files that rewrite with
 `ModularCurve.dedekindPsi_prime` or `ModularCurve.Gamma0_index`.
 
 ### 2.7 Left unchanged
@@ -168,7 +224,8 @@ definitional compatibility for downstream files that rewrite with
 * `FLTForHuman/NumberTheory/DedekindPsi.lean` is still the upstream home of
   `dedekindPsi`, `dedekindPsi_prime_pow`, `dedekindPsi_mul_of_coprime`,
   `dedekindPsi_mul_prime`, `dedekindPsiFibre`, `card_fibre`, `Psi`,
-  `isMultiplicative_Psi`, etc.
+  `isMultiplicative_Psi`, etc. The `Modular/Algebra` layer imports from it but
+  no longer needs `dedekindPsiFibre`/`card_fibre` for the primitive-coset count.
 * `FLTForHuman/ModularCurve/Defs/DedekindPsi.lean` is still the `ModularCurve`
   namespaced shim for the pin's `dedekindPsi` spellings.
 
@@ -204,43 +261,44 @@ quotient over `ZMod N`, yielding the explicit
 
 `SL₂(ℤ) ⧸ Γ₀(N) ≃ ℙ¹(ℤ/N)`.
 
-This is stronger than the old `Nat.card` proof: it packages the same bijection as
-an `Equiv`, so the `SL₂`-orbit/stabilizer structure is available to later
+This is stronger than a `Nat.card` proof: it packages the bijection as an
+`Equiv`, so the `SL₂`-orbit/stabilizer structure is available to later
 function-field arguments.
 
 ### 3.3 Lifting integral matrices
 
 The arithmetic engine is elementary Bézout over `ℤ`:
 
-* first lift two prescribed residues modulo `N` to coprime integers
+* lift two prescribed residues modulo `N` to coprime integers
   (`exists_coprime_lift`);
-* extend a determinant-one matrix modulo `N` to an integral determinant-one
+* lift a determinant-one matrix modulo `N` to an integral determinant-one
   matrix (`exists_sl2_int_lift`);
-* conclude surjectivity of `SL₂(ℤ) → SL₂(ℤ/N)` (`sl2_surj`).
+* conclude surjectivity of `SL₂(ℤ) → SL₂(ℤ/N)` (`sl2_surj`);
+* choose a residue coprime to `d` in a prescribed class modulo `m`
+  (`exists_coprime_residue`).
 
 No Borel or `Γ₀` machinery is imported by `SL2Lift.lean`; the lifting is pure
 `ℤ`/`ZMod` arithmetic.
 
-### 3.4 The two ψ counts
+### 3.4 One ψ count and its corollaries
 
-There are two genuinely independent counts, both ending at `dedekindPsi N`:
+The **only** genuine count now is the projective line over `ZMod N`. For a prime
+power `p^k`, split a unimodular row by whether its first coordinate is a unit.
+The unit case gives `φ(p^k)` possibilities for the second coordinate after
+normalizing; the non-unit case gives `p^(k-1)` possibilities after normalizing by
+the second coordinate. The result is `p^k + p^(k-1)`. CRT multiplicativity and the
+prime-power formula for `dedekindPsi` then give `#ℙ¹(ℤ/N) = ψ(N)`.
 
-1. **Projective line over `ZMod N`.** For a prime power `p^k`, split a
-   unimodular row by whether its first coordinate is a unit. The unit case gives
-   `φ(p^k)` possibilities for the second coordinate after normalizing; the
-   non-unit case gives `p^(k-1)` possibilities after normalizing by the second
-   coordinate. The result is `p^k + p^(k-1)`. CRT multiplicativity and the
-   prime-power formula for `dedekindPsi` then give `#ℙ¹(ℤ/N) = ψ(N)`.
-2. **Primitive coset representatives.** The divisor-sum count over
-   `N.divisorsAntidiagonal` counts the fibre over `(a, d)` as
-   `(d / gcd a d) * φ(gcd a d)`, proving `#primCosetReps N = ψ(N)` directly,
-   without passing through projective lines.
+Everything else follows without a second count:
 
-Keeping both proofs is deliberate: the second one is the pin-faithful
-combinatorial count for the function-field index set, while the first one is the
-structural count attached to the coset/projective-line bijection.
+* `Gamma0_index` uses the explicit `Equiv`
+  `SL₂(ℤ) ⧸ Γ₀(N) ≃ ℙ¹(ℤ/N)`.
+* `card_primCosetReps_eq_dedekindPsi` uses the constructive `Equiv`
+  `PrimCosetRep N ≃ ℙ¹(ℤ/N)` and `card_projectiveLine_zmod`.
+* The old divisor-sum proof over `N.divisorsAntidiagonal`
+  (`PrimCosetCount`) has been deleted from the algebraic layer.
 
-### 3.5 Correction: the naive `(-b, a)` formula is not a bijection
+### 3.5 The explicit Hermite bijection (and the invalid naive formula)
 
 The working notes proposed mapping a Hermite triple `(a, b, d)` to the line
 spanned by `(-b : ZMod N, a : ZMod N)`. That formula is **not well-defined** on
@@ -253,29 +311,51 @@ Counterexample: take `N = 6` and `(a, b, d) = (3, 0, 2)`. This triple is in
 `(N, 0, 1)`, which would map to `(0, N) = (0, 0)`.
 
 The conceptual reason: the rows of the upper-triangular matrix
-`!![a, b; 0, d]` generate a cyclic sublattice of `ℤ²` of index `N`. Its image
-modulo `N` is a cyclic line in `(ZMod N)²`, but `(-b, a)` is only a candidate
-generator of the orthogonal-complement kernel over `ℤ`; after reduction modulo
-`N` it may collapse to a non-primitive vector. For example at `(3, 0, 2)` the
-kernel modulo `6` is generated by `(1, 4)` or `(2, 3)`, not by `(0, 3)`.
+`!![a, b; 0, d]` generate a cyclic sublattice of `ℤ²` of index `N`, and its image
+modulo `N` is a cyclic line in `(ZMod N)²`. The vector `(-b, a)` is only a
+candidate generator of the orthogonal-complement kernel over `ℤ`; after
+reduction modulo `N` it may collapse to a non-primitive vector. For example at
+`(3, 0, 2)` the kernel modulo `6` is generated by `(1, 4)` or `(2, 3)`, not by
+`(0, 3)`.
 
-The correct structural description is:
+The Hermite construction avoids this by working with the normal form itself:
 
-* the row lattice `L = ℤ(a, b) + ℤ(0, d)` has index `N`;
-* the image of `L` in `(ZMod N)²` is cyclic of order `N`, hence a point of
-  `ℙ¹(ℤ/N)`;
-* a generator is obtained from a Bézout combination of the rows, or from the
-  Hermite normal form of a coset representative; it is **not** given by a single
-  uniform linear expression in `(a, b, d)` independent of the divisibility
-  pattern.
+1. For `γ ∈ SL₂(ℤ)`, let `φ(γ) = (nA N γ, nB N γ, nD N γ)` be the Hermite
+   triple of `dMul N γ = !![N, 0; 0, 1] * γ`.
+2. `hermiteTriple_mem` proves
+   `φ(γ) ∈ primCosetReps N`. The only non-obvious part is the primitivity
+   `gcd (nA) (gcd (nB) (nD)) = 1`: a common prime `p` would divide every entry
+   of the upper-triangular factor, hence every entry of `dMul N γ`, hence the
+   bottom row of `γ`; then `det γ` would be divisible by `p`, contradicting
+   `det γ = 1`.
+3. `hermite_triple_mul_mem_Gamma0` proves `φ(h γ) = φ(γ)` for `h ∈ Γ₀(N)`:
+   writing `h = !![α, β; N c, δ]`, one has
+   `diag(N, 1) * h = B * diag(N, 1)` with
+   `B = !![α, N β; c, δ] ∈ SL₂(ℤ)`, and `hermite_unique` identifies the two
+   Hermite decompositions.
+4. `mul_inv_mem_Gamma0_of_hermite_eq` gives injectivity on the relevant cosets:
+   equal Hermite triples force `γ₂ γ₁⁻¹ ∈ Γ₀(N)`.
 
-Because a constructive formula is exactly the remaining subtle point, the current
-`primCosetRepsEquivProjectiveLine` is a **noncomputable cardinality transport**:
-both sides are finite, the divisor-index count gives
-`#primCosetReps N = ψ(N)`, the CRT/projective-line count gives
-`#ℙ¹(ℤ/N) = ψ(N)`, and `Fintype.equivOfCardEq` supplies the equivalence. The
-statement is correct and the API is stable; replacing it with an explicit
-row-space/Hermite generator is a follow-up, not a prerequisite for the refactor.
+Surjectivity onto `primCosetReps N` is constructive. Given `(a, b, d)` with
+`a d = N`, `b < d` and primitive gcd, choose `y ≡ -b (mod a)` with
+`gcd(y, d) = 1` (`exists_coprime_residue`). Since `(d, y)` is coprime, extend it
+to a top row of `δ ∈ SL₂(ℤ)` with `δ 0 0 = d`, `δ 0 1 = y`
+(`IsCoprime.exists_SL2_row`). Write `b + y = a m` and set
+
+`γ = !![1, m; r a, r b + s d]`, where `!![r, s]` is the bottom row of `δ`.
+
+Then `det γ = 1` and `dMul N γ = δ * !![a, b; 0, d]`; `hermite_unique` shows
+that `φ(γ) = (a, b, d)`. This realizes the matrix identity
+`δ * !![a, b; 0, d] = !![N, 0; 0, 1] * γ` from the working notes.
+
+Finally, the standard left quotient `SL₂(ℤ) ⧸ Γ₀(N)` is matched by
+`φ(γ⁻¹)`: right multiplication invariance of `φ` becomes well-definedness on
+left cosets after the inversion. Composing
+
+`PrimCosetRep N ≃ (SL₂(ℤ) ⧸ Γ₀(N)) ≃ ProjectiveLine (ZMod N)`
+
+gives `primCosetRepsEquivProjectiveLine` without `Fintype.equivOfCardEq` and
+without any cardinality input.
 
 ### 3.6 Consequence for `cosetTwoVarPoly` and function-field generation
 
@@ -285,7 +365,7 @@ downstream files can still write
 
 `(primCosetReps N).card`,
 
-while the algebraic layer supplies both count theorems and the equivalence
+while the algebraic layer supplies the count and the explicit equivalence
 
 `primCosetReps N ≃ ℙ¹(ℤ/N)`.
 
@@ -297,38 +377,48 @@ consume `card_primCosetReps_eq_dedekindPsi`, `card_projectiveLine_zmod`, and
 
 ## 4. Follow-ups
 
-1. Replace the cardinality-transport equivalence
-   `primCosetRepsEquivProjectiveLine` with a constructive row-space/Hermite
-   generator, and prove the resulting formula is independent of the chosen
-   Bézout/Hermite representative.
-2. Transport the `SL₂(ℤ)` action on `SL₂(ℤ) ⧸ Γ₀(N)` across
+1. Transport the `SL₂(ℤ)` action on `SL₂(ℤ) ⧸ Γ₀(N)` across
    `gamma0QuotientEquivProjectiveLine` to an action on `ProjectiveLine (ZMod N)`,
    and record the stabilizer/orbit lemmas needed by irreducibility/field-generation
    arguments.
-3. If the Hermite normal form itself is needed outside the geometric tree, move
-   `ModularCurve/RelIndex/Hermite.lean` (currently pure algebra modulo its imports)
-   into `Modular/Algebra/` under the same wrapper pattern. It already imports only
-   `LinearAlgebra/Matrix/SpecialLinearGroupHermite` and congruence subgroups.
+2. Optionally make the inverse of `primCosetRepsEquivGamma0Quotient` choice-free by
+   exposing the Hermite reduction algorithm explicitly (the current inverse uses
+   `Classical.choose` from `exists_sl2_of_mem_primCosetReps`).
+3. If a direct row-space formula for the line attached to `(a, b, d)` is wanted in
+   downstream geometry, derive it from the Hermite representative `γ` above rather
+   than from the invalid uniform `(-b, a)` formula.
 
 ## 5. Verification
 
-Built with `LEAN_NUM_THREADS=3`:
+The new modules are warning-free without linter suppressions. Built with
+`LEAN_NUM_THREADS=3`:
 
 ```text
 lake build \
   FLTForHuman.Modular.Algebra.ProjectiveLine \
   FLTForHuman.Modular.Algebra.SL2Lift \
+  FLTForHuman.Modular.Algebra.SpecialLinearGroupHermite \
+  FLTForHuman.Modular.Algebra.Hermite \
   FLTForHuman.Modular.Algebra.BorelQuotient \
-  FLTForHuman.Modular.Algebra.ProjectiveLineCount \
   FLTForHuman.Modular.Algebra.PrimCosetReps \
   FLTForHuman.Modular.Algebra.Gamma0Index \
   FLTForHuman.ModularCurve.Defs.ProjectiveLine \
   FLTForHuman.ModularCurve.Defs.PrimCosetReps \
-  FLTForHuman.ModularCurve.Gamma0Index
+  FLTForHuman.ModularCurve.Gamma0Index \
+  FLTForHuman.ModularCurve.RelIndex.Hermite \
+  FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupHermite
 ```
 
-All targets are green. The old `ModularCurve` names were additionally checked
-with a temporary `#check` file importing the three compatibility modules; the
-new `Modular.Algebra` names were checked from the same file.
+All targets are green. Representative downstream consumers were also rebuilt:
 
-No `sorry` was introduced in the new modules or in the compatibility shims.
+```text
+lake build \
+  FLTForHuman.ModularForms.Gamma0TwoIndex \
+  FLTForHuman.Elliptic.PeriodPair.PrimCosetReps \
+  FLTForHuman.ModularCurve.RelIndex.LevelRaise
+```
+
+The old `ModularCurve` names were checked with a temporary `#check` file importing
+the compatibility modules; the new `Modular.Algebra` names were checked from the
+same file. No `sorry` was introduced in the new modules or in the compatibility
+shims.

@@ -99,6 +99,78 @@ theorem exists_coprime_lift (N : ℕ) [NeZero N] {c₀ d₀ : ℤ}
       have := h2.sub (h3.mul_right (N : ℤ)); rwa [add_sub_cancel_right] at this
   · push_cast; simp
 
+private def residueSel (m b d : ℤ) : ℕ :=
+  ∏ p ∈ d.natAbs.primeFactors, if (p : ℤ) ∣ m ∨ (p : ℤ) ∣ b then 1 else p
+
+private lemma dvd_residueSel {m b c : ℤ} {p : ℕ} (hc : c ≠ 0) (hp : p.Prime)
+    (hpc : (p : ℤ) ∣ c) (hpm : ¬(p : ℤ) ∣ m) (hpb : ¬(p : ℤ) ∣ b) :
+    p ∣ residueSel m b c := by
+  have hmem : p ∈ c.natAbs.primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨hp, natCast_dvd_int.mp hpc, Int.natAbs_ne_zero.mpr hc⟩
+  have h := Finset.dvd_prod_of_mem
+    (fun q : ℕ => if (q : ℤ) ∣ m ∨ (q : ℤ) ∣ b then 1 else q) hmem
+  simpa [residueSel, hpm, hpb] using h
+
+private lemma not_dvd_residueSel {m b c : ℤ} {p : ℕ} (hp : p.Prime)
+    (hcond : (p : ℤ) ∣ m ∨ (p : ℤ) ∣ b) :
+    ¬p ∣ residueSel m b c := by
+  intro hdvd
+  obtain ⟨q, hq, hpq⟩ :=
+    (Nat.Prime.prime hp).dvd_finsetProd_iff
+      (fun q : ℕ => if (q : ℤ) ∣ m ∨ (q : ℤ) ∣ b then 1 else q) |>.mp hdvd
+  have hq' : q.Prime := (Nat.mem_primeFactors.mp hq).1
+  by_cases hqcond : (q : ℤ) ∣ m ∨ (q : ℤ) ∣ b
+  · rw [ite_eq_left hqcond] at hpq
+    exact hp.one_lt.ne' (Nat.dvd_one.mp hpq)
+  · rw [ite_eq_right hqcond] at hpq
+    have hqeq : p = q := (Nat.prime_dvd_prime_iff_eq hp hq').mp hpq
+    exact hqcond (hqeq ▸ hcond)
+
+/-- In a residue class modulo `m` one can choose an integer coprime to `d`, provided
+no prime divides all three of `b`, `d`, and `m`.  This is the arithmetic step that
+turns a primitive Hermite triple into a unimodular row. -/
+theorem exists_coprime_residue {m : ℕ} [NeZero m] {b d : ℤ}
+    (H : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ b → (p : ℤ) ∣ d → ¬(p : ℤ) ∣ (m : ℤ))
+    (hd : d ≠ 0) :
+    ∃ y : ℤ, (y : ZMod m) = (-b : ZMod m) ∧ Int.gcd y d = 1 := by
+  set t : ℤ := (residueSel (m : ℤ) b d : ℤ) with ht_def
+  refine ⟨-b + (m : ℤ) * t, ?_, ?_⟩
+  · push_cast
+    simp [t]
+  · by_contra hne
+    obtain ⟨p, hp, hpdiv⟩ := Nat.exists_prime_and_dvd hne
+    have hpy : (p : ℤ) ∣ (-b + (m : ℤ) * t) :=
+      natCast_dvd_int.mpr (hpdiv.trans (Nat.gcd_dvd_left _ _))
+    have hpd : (p : ℤ) ∣ d :=
+      natCast_dvd_int.mpr (hpdiv.trans (Nat.gcd_dvd_right _ _))
+    have hpdabs : p ∣ d.natAbs := natCast_dvd_int.mp hpd
+    by_cases hpm : (p : ℤ) ∣ (m : ℤ)
+    · have hpb : (p : ℤ) ∣ b := by
+        have hmt : (p : ℤ) ∣ (m : ℤ) * t := hpm.mul_right t
+        have hb : b = (m : ℤ) * t - (-b + (m : ℤ) * t) := by ring
+        rw [hb]
+        exact hmt.sub hpy
+      exact H p hp hpb hpd hpm
+    · by_cases hpb : (p : ℤ) ∣ b
+      · have hpt : ¬p ∣ residueSel (m : ℤ) b d :=
+          not_dvd_residueSel hp (Or.inr hpb)
+        have hptZ : ¬(p : ℤ) ∣ t := fun h => hpt (natCast_dvd_int.mp h)
+        have hmt : (p : ℤ) ∣ (m : ℤ) * t := by
+          have hmul : (m : ℤ) * t = (-b + (m : ℤ) * t) + b := by ring
+          rw [hmul]
+          exact hpy.add hpb
+        have hmtNat : p ∣ ((m : ℤ) * t).natAbs := natCast_dvd_int.mp hmt
+        rw [Int.natAbs_mul] at hmtNat
+        rcases hp.prime.dvd_mul.mp hmtNat with hqm | hqt
+        · exact hpm (natCast_dvd_int.mpr (by simpa using hqm))
+        · exact hptZ (natCast_dvd_int.mpr (by simpa using hqt))
+      · have hpt : p ∣ residueSel (m : ℤ) b d :=
+          dvd_residueSel (m := (m : ℤ)) (b := b) (c := d) hd hp hpd hpm hpb
+        have hptZ : (p : ℤ) ∣ t := natCast_dvd_int.mpr hpt
+        have hmt : (p : ℤ) ∣ (m : ℤ) * t := hptZ.mul_left (m : ℤ)
+        have hb : b = (m : ℤ) * t - (-b + (m : ℤ) * t) := by ring
+        exact hpb (by rw [hb]; exact hmt.sub hpy)
+
 theorem exists_sl2_int_lift {N : ℕ} [NeZero N] {a b c d : ZMod N}
     (h : a * d - b * c = 1) :
     ∃ α β γ δ : ℤ, α * δ - β * γ = 1 ∧

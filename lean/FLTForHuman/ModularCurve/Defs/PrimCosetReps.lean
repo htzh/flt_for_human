@@ -12,6 +12,7 @@
   pure algebraic layer.  See
   `topics/modular/TOPIC-modular-algebra.md` for the public-API register.
 -/
+import FLTForHuman.Modular.Algebra.Gamma0Index
 import FLTForHuman.Modular.Algebra.PrimCosetReps
 import FLTForHuman.ModularCurve.Defs.DedekindPsi
 import FLTForHuman.ModularCurve.Defs.PhiGen
@@ -25,7 +26,8 @@ open PowerSeries HahnSeries IntermediateField Polynomial
 namespace ModularCurve
 
 export Modular.Algebra (
-  primCosetReps mem_primCosetReps PrimCosetRep primCosetRepsEquivProjectiveLine
+  primCosetReps mem_primCosetReps PrimCosetRep
+  primCosetRepsEquivGamma0Quotient primCosetRepsEquivProjectiveLine
   card_primCosetReps_eq_card_projectiveLine
 )
 
