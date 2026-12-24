@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
 import Mathlib.NumberTheory.Modular
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.FinCases
-import FLTForHuman.ModularForms.EichlerShimura.CoeffCohomology
+import FLTForHuman.Modular.Algebra.CoeffCohomology
 
 set_option autoImplicit false
 

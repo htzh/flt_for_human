@@ -7,8 +7,8 @@ Authors: FLT-for-human contributors
 import FLTForHuman.Algebra.MvPolynomialHomogeneous
 import FLTForHuman.ModularForms.Analytic.CuspBoundedness
 import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.BinaryForm
-import FLTForHuman.ModularForms.EichlerShimura.CoeffCohomology
+import FLTForHuman.Modular.Algebra.BinaryForm
+import FLTForHuman.Modular.Algebra.CoeffCohomology
 import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
 import FLTForHuman.GroupTheory.ModularGroup.Parabolic
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder

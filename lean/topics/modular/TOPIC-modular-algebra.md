@@ -24,7 +24,7 @@ generation (`ffg`) argument is scoped separately in
 [TOPIC-ffg-action-feasibility.md](TOPIC-ffg-action-feasibility.md).
 The weight-2 versus `k ≠ 2` boundary and the consolidated `WeightTwo*`/`Hecke/`
 shelf are tracked in
-[TOPIC-weight-two-vs-higher-weight.md](TOPIC-weight-two-vs-higher-weight.md).
+[TOPIC-weight-two-vs-other-weights.md](TOPIC-weight-two-vs-other-weights.md).
 
 ### Second wave (2026-12-24): the remaining 2 × 2 matrix silos
 
@@ -66,7 +66,7 @@ ProjectiveLine.lean  SL2Lift.lean  SpecialLinearGroupHermite.lean
 Hermite.lean  BorelQuotient.lean  PrimCosetReps.lean  Gamma0Index.lean
 Gamma0Units.lean  Gamma1Group.lean  GammaH.lean
 CongruenceFactorization.lean  HeckeDoubleCosets.lean  CuspStabilizers.lean
-HeckeMatrix.lean
+HeckeMatrix.lean  BinaryForm.lean  CoeffCohomology.lean
 ```
 
 `GammaH.lean` now imports `Gamma0Units.lean` directly (not `Diamond.lean`), and
@@ -713,6 +713,7 @@ and affected `spec/` consumers were deleted.
 | `ModularForms/JacobiThetaTripleProduct.lean` | `Analysis/Theta/JacobiThetaTripleProduct.lean` | Mathlib-only theta q-product identity (`jacobiTheta_two_eq_tprod`, `JTPEngine`, `JTPTannery`, `JTPDEngine`); the single importer `ModularCurve/SiegelUnit/Basic.lean` was updated. |
 | `ModularForms/HeckeTGL.lean` matrix/slash block | `Modular/Algebra/HeckeMatrix.lean` | `tGL`, `val_tGL`, `det_tGL`, `det_tGL_pos`, `tGL_add`, `tGL_zero`, `tGL_neg_mul`, `tGL_inv`, `tGL_smul`, `slash_tGL_apply` now live in `HeckeMatrix` under the existing `CuspForm.HeckeTGL` namespace; `HeckeTGL` keeps the q-expansion sum (`one_mem_strictPeriods` through `sum_slash_tGL`) and imports `HeckeMatrix`. |
 | `ModularForms/Gamma0TwoIndex.lean` | `Modular/Algebra/Gamma0Index.lean` | `Gamma0_two_index_eq_three` moved into the pure arithmetic layer as `Modular.Algebra.Gamma0_two_index_eq_three`; the old module was deleted, importers in `FullLevelTGLObstruction`, `SturmBound`, and `Reserve/ModularForms/LevelTwoCuspVanishing` were updated, and `spec/LevelTwoCuspConsumer.lean` was deleted. |
+| `ModularForms/EichlerShimura/{BinaryForm,CoeffCohomology}.lean` | `Modular/Algebra/{BinaryForm,CoeffCohomology}.lean` | Pure Tier-1 foundations: the `SL(2, ℤ)`-representation on classical binary forms and generic group coefficient cohomology/parabolic `H¹`. Neither has modular-form content. Importers `EichlerIntegral`, `PeriodMap`, and `Reserve/ModularConverseAbel/.../CoeffCocyclesSL2Z` were updated; no shim was left. |
 
 ### 6.2 Checked but left in place
 
@@ -739,7 +740,12 @@ FLTForHuman/GroupTheory/ModularGroup/FreeProduct.lean
 FLTForHuman/GroupTheory/FreeProductCrossed.lean
 FLTForHuman/Analysis/Theta/JacobiThetaTripleProduct.lean
 FLTForHuman/Modular/Algebra/HeckeMatrix.lean
+FLTForHuman/Modular/Algebra/BinaryForm.lean
+FLTForHuman/Modular/Algebra/CoeffCohomology.lean
 FLTForHuman/ModularForms/HeckeTGL.lean
+FLTForHuman/ModularForms/EichlerShimura/EichlerIntegral.lean
+FLTForHuman/ModularForms/EichlerShimura/PeriodMap.lean
+Reserve/ModularConverseAbel/ModularForms/EichlerShimura/CoeffCocyclesSL2Z.lean
 FLTForHuman/ModularCurve/RamificationEqCardStabilizer.lean
 FLTForHuman/ModularCurve/HeckeDivHBarSinglePt.lean
 FLTForHuman/Modular/Algebra/Gamma0Index.lean
@@ -749,9 +755,33 @@ Reserve/ModularForms/LevelTwoCuspVanishing.lean
 FLTForHuman/ModularCurve/Period/ParabolicHoms.lean
 FLTForHuman/ModularCurve/Period/ParabolicHomsDetermination.lean
 FLTForHuman/ModularForms/EichlerShimura/PeriodHomParabolic.lean
-FLTForHuman/ModularForms/EichlerShimura/PeriodMap.lean
 FLTForHuman/ModularCurve/SiegelUnit/Basic.lean
 ```
 
 The only stale-path strings left in the tree are historical comments; no
 `FLTForHuman` module imports the old paths.
+
+### 6.4 Frontier invariance (`--ds`)
+
+The canonical Deligne–Serre reading was run on the working tree and on the
+closure snapshot of the last pre-refactor porting effort (`0ecde41`, the commit
+just before the modular-refactor sequence):
+
+```text
+python3 tools/deps/frontier.py --ds --ready --include-leaves --rank-by silo --top 0 --json
+```
+
+Both readings are identical (JSON byte-for-byte equal; only `--port-root` differed):
+
+| reading | frontier | frontier in cone | needed | literal |
+|---|---:|---:|---:|---:|
+| closure `0ecde41` | 2581 / 1,191,972 | 2048 / 951,086 | 45 / 28,228 | 55 / 31,087 |
+| after extractions | 2581 / 1,191,972 | 2048 / 951,086 | 45 / 28,228 | 55 / 31,087 |
+
+The closure ready shelf is two rows (`exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH`,
+926 lines; `exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf`,
+302 lines), and the leaves shelf is two `TateCurve` rows (`point_mul_eq_add_of_norm_le_one`,
+471 lines; `point_mul_eq_add_of_norm_eq_one`, 247 lines). The `needed` split by namespace is
+`ModularCurve.` 36 / 24,603, `DeligneSerre.` 3 / 1,017, `CuspForm.` 2 / 855,
+`TateCurve.` 2 / 718, `WeierstrassCurve.` 2 / 1,035. So the refactor has not moved the
+`--ds` frontier.

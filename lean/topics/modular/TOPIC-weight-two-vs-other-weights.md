@@ -1,10 +1,10 @@
-# TOPIC — weight 2 vs `k ≠ 2`: the WeightTwo/Hecke shelf and the R/S-stack boundary
+# TOPIC — weight 2 vs the other weights (`k ≠ 2`, including `k = 1`): the WeightTwo/Hecke shelf and the R/S-stack boundary
 
 **Status (2026-12-24): the `WeightTwo*` family is consolidated under
 `FLTForHuman/Hecke/`, and the weight-2 boundary is recorded here.** This file is
 the tracker for the split between weight-two modules (specialised to the
-first-kind differential carrier) and the general-weight `k ≠ 2` stack. It does
-not propose moving any general-weight module.
+first-kind differential carrier) and every other weight `k ≠ 2` — both `k = 1`
+and higher weights `k > 2`. It does not propose moving any general-weight module.
 
 **Parent:** [TOPIC-modular-algebra.md](TOPIC-modular-algebra.md).  
 **Weight-two history:** [../hecke/TOPIC-rebuild-3-weight-two-switch.md](../hecke/TOPIC-rebuild-3-weight-two-switch.md)
@@ -21,15 +21,17 @@ operators act on that carrier (`Hecke/AlgHeckeCorrespondence.lean`,
 `Hecke/WeightTwoNewforms.lean`, `Hecke/WeightTwoNormBounds.lean`,
 `Hecke/WeightTwoNormSqPow.lean`).
 
-For `k ≠ 2` there is no corresponding `FirstKind`-style carrier in the current
-R/S stack. The general-weight modules instead use the `BinaryForm` /
+For `k ≠ 2` — including `k = 1`, not only higher weights `k > 2` — there is no
+corresponding `FirstKind`-style carrier in the current R/S stack. The general-weight modules instead use the `BinaryForm` /
 coefficient-cohomology / period-map vocabulary
-(`ModularForms/EichlerShimura/{BinaryForm,CoeffCohomology,EichlerIntegral,PeriodMap}.lean`)
+(`Modular/Algebra/{BinaryForm,CoeffCohomology}.lean` and
+`ModularForms/EichlerShimura/{EichlerIntegral,PeriodMap}.lean`)
 and the generic `CuspForm Γ k` / slash / `q`-expansion API. Consequently:
 
 * weight 2 can be rebuilt on the current Riemann-surface + `cellPair` stack;
-* general `k ≠ 2` cannot be reduced to that stack, and the R/S stack does not
-  supply a reduction between weight 2 and higher weights;
+* every other weight `k ≠ 2` (both `k = 1` and `k > 2`) cannot be reduced to that
+  stack, and the R/S stack supplies no reduction between weight 2 and any other
+  weight;
 * the common layer is only the generic modular-form/slash/`q`-expansion API
   (`CuspForm`, `ModularForm`, `ModularFormClass.qCoeff`, slash actions), not an
   analytic carrier.
@@ -102,7 +104,7 @@ tier-boundary decision:
 * `FLTForHuman/ModularForms/ConjInvolution.lean` — general-`k` `conjOf` API with a
   weight-2 period law; it is not a `WeightTwo*` module.
 
-## 3. General-weight / `k ≠ 2` modules left outside `Hecke/`
+## 3. Other-weight / `k ≠ 2` modules left outside `Hecke/` (including `k = 1`)
 
 These stay on their existing shelves; the new topic does not migrate them:
 
@@ -114,7 +116,9 @@ These stay on their existing shelves; the new topic does not migrate them:
   `HeckePrelude.lean`, `HeckeQCoeff.lean`, `Analytic/{Petersson*,NormSqLt,NormSqPow}.lean`,
   and the rest of `ModularForms/`.
 * **General-weight Eichler–Shimura vocabulary:**
-  `ModularForms/EichlerShimura/{BinaryForm,CoeffCohomology,EichlerIntegral,PeriodMap}.lean`.
+  `Modular/Algebra/{BinaryForm,CoeffCohomology}.lean` (the Tier-1 binary-form
+  representation and coefficient cohomology) and
+  `ModularForms/EichlerShimura/{EichlerIntegral,PeriodMap}.lean`.
 * **Weight 1 and higher-weight automorphic/converse work:**
   `ModularForms/WeightOne/*`, `LanglandsTunnell/WeightOneLift*.lean`, and the
   `LanglandsTunnell` analytic stacks.

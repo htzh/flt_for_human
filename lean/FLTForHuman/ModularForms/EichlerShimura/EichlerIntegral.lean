@@ -5,8 +5,8 @@ Authors: FLT-for-human contributors
 -/
 
 import FLTForHuman.ModularForms.Analytic.CuspBoundedness
-import FLTForHuman.ModularForms.EichlerShimura.BinaryForm
-import FLTForHuman.ModularForms.EichlerShimura.CoeffCohomology
+import FLTForHuman.Modular.Algebra.BinaryForm
+import FLTForHuman.Modular.Algebra.CoeffCohomology
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
 import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
