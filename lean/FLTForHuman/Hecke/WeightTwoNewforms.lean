@@ -17,8 +17,8 @@ maps.  Transporting through `periodNormalizedEquiv` and using the adjoint formul
 -/
 import FLTForHuman.Hecke.HeckeSpectral
 import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Modular.Algebra.LevelLowering
-import FLTForHuman.Modular.Algebra.CuspFormHecke
+import FLTForHuman.Modular.Forms.LevelLowering
+import FLTForHuman.Modular.Forms.CuspFormHecke
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 
 set_option autoImplicit false

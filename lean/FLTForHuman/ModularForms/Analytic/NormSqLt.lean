@@ -56,7 +56,7 @@ import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.NumberTheory.ModularForms.Bounds
 import Mathlib.Tactic.LinearCombination
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 
 set_option autoImplicit false
 

@@ -1403,9 +1403,9 @@ decomposition transported through `B.diffEquiv` and `cellPair`.
   (`WeightOneLiftNebentypusExists`): stays quarantined inside the automorphy /
   `MeasureTheory` cone alongside Rankin–Selberg.
 
-### 9.3.1 Landed first block: `Modular/Algebra/LevelLowering.lean` (2026-12-22)
+### 9.3.1 Landed first block: `Modular/Forms/LevelLowering.lean` (2026-12-22)
 
-`FLTForHuman/Modular/Algebra/LevelLowering.lean` now contains the pure
+`FLTForHuman/Modular/Forms/LevelLowering.lean` now contains the pure
 `SL₂(ℤ)` / `CuspForm`-slash level-lowering algebra for weight two, with no
 `Petersson*` and no analytic integral:
 
@@ -1441,7 +1441,7 @@ The module imports only pure-level-lowering/algebra prerequisites; its full
 import cone is 44 modules, with zero `Petersson*`, `PrimitiveFormBasis`,
 `NormSq*`, `NebentypusEigenbasis`, or `Modular.Analysis` modules.  It
 typechecks with no warnings and builds as
-`LEAN_NUM_THREADS=3 lake build FLTForHuman.Modular.Algebra.LevelLowering`
+`LEAN_NUM_THREADS=3 lake build FLTForHuman.Modular.Forms.LevelLowering`
 (green, no `sorry`).  The remaining weight-two work is the
 `PrimitiveFormBasis` / `WeightTwoMultiplicityOne` consumer layer above this
 module.
@@ -1519,7 +1519,7 @@ Import audit: running `rg -n` with the forbidden patterns
 
 ### 9.3.4 Defect repair: the `d = 1` inclusion oldforms (2026-12-22)
 
-The oldform spaces in `Modular/Algebra/LevelLowering.lean` originally spanned
+The oldform spaces in `Modular/Forms/LevelLowering.lean` originally spanned
 only the raising maps `B_d` (`raiseLevelGamma1`, `raiseLevelMap`), for
 `d ∣ M`, `d ≠ 1`.  This omitted the *identity/inclusion* degeneracy component
 from each proper divisor level `M / d`: a lower-level form `g` can be viewed at
@@ -1547,7 +1547,7 @@ By the cell-pair trace/pullback adjunction, `T` is the adjoint of `U₂`, so
 `U₂` does not preserve the old `newformFirstKind`; dropping `hU_new` would
 therefore have produced a false statement.
 
-**Correction landed.**  `Modular/Algebra/LevelLowering.lean` now defines the
+**Correction landed.**  `Modular/Forms/LevelLowering.lean` now defines the
 inclusion degeneracy maps `includeLevelGamma1`, `includeLevel`, and
 `includeLevelMap` (same underlying function, with q-coefficient and coherence
 lemmas), and both `oldformSpaceGamma1` and `oldformSpaceGammaH` span the images

@@ -23,7 +23,7 @@ import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 import Mathlib.NumberTheory.DirichletCharacter.Basic
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularForms.HeckeAnalytic
 import FLTForHuman.ModularForms.HeckeCusps
 

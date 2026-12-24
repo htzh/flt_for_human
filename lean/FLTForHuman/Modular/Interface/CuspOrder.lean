@@ -9,7 +9,7 @@ concrete, unconditional forms of the former `ModularCurveBridgeData` fields
 `RiemannSurface/PlaceLineBundles.lean`, not through `CuspFormFirstKind`.
 -/
 import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Series.QExpCalculus
 import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
 import FLTForHuman.RiemannSurface.PlaceLineBundles

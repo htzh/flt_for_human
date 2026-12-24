@@ -55,7 +55,7 @@ import FLTForHuman.ModularCurve.JqIntegralRatios
 import FLTForHuman.Modular.Algebra.GammaH
 import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
 import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import Mathlib.NumberTheory.ModularForms.NormTrace
 
 set_option autoImplicit false

@@ -24,7 +24,7 @@ import FLTForHuman.ModularCurve.X1.DiamondAut
 import FLTForHuman.ModularCurve.X1.BaseChangeCover
 import FLTForHuman.ModularCurve.X1.HeckeModule
 import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

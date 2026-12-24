@@ -11,7 +11,7 @@ import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 import Mathlib.NumberTheory.DirichletCharacter.Basic
 import Mathlib.NumberTheory.ModularForms.SlashActions
 import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularForms.QCoeff
 
 set_option autoImplicit false

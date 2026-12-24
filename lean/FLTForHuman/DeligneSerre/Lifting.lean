@@ -25,7 +25,7 @@ import FLTForHuman.ModularForms.HeckeEigenNebentypus
 import FLTForHuman.ModularForms.Eisenstein.WeightOneMultiplier
 import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
 import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularCurve.Defs.Gamma0Away
 import FLTForHuman.ModularCurve.Defs.IharaIota
 import FLTForHuman.ModularCurve.Defs.IharaAmalgam

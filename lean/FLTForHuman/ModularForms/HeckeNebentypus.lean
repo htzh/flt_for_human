@@ -15,7 +15,7 @@
   automorphy factor.
 -/
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 
 set_option autoImplicit false
 

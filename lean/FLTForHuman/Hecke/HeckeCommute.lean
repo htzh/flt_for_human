@@ -14,7 +14,7 @@ directly for the classical cusp-form operators (`CuspForm.diamondLinH`,
 
 No bridge parameter `B` appears here.
 -/
-import FLTForHuman.Modular.Algebra.CuspFormHecke
+import FLTForHuman.Modular.Forms.CuspFormHecke
 import FLTForHuman.ModularCurve.XH.Curve
 import FLTForHuman.ModularForms.GammaHDictionary
 import FLTForHuman.ModularForms.HeckeTLinOneQCoeff

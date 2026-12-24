@@ -49,7 +49,7 @@
 
 import FLTForHuman.ModularForms.HeckeFiniteness.LowWeight
 import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularForms.Defs.IntegralStructure
 import Mathlib.NumberTheory.ModularForms.NormTrace
 import Mathlib.NumberTheory.ModularForms.Cusps

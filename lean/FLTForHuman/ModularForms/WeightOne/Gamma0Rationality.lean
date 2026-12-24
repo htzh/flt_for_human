@@ -39,7 +39,7 @@
 -/
 
 import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularForms.WeightOne.MonicRel
 import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
 import FLTForHuman.ModularForms.WeightOne.FrickeFunction

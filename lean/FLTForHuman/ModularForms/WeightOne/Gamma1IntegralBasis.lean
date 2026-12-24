@@ -32,7 +32,7 @@
 -/
 
 import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
 import Mathlib.Algebra.Algebra.Hom.Rat
 import Mathlib.Analysis.Analytic.IsolatedZeros

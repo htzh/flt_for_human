@@ -16,7 +16,7 @@ cell-pairing strong-multiplicity-one route:
 -/
 import FLTForHuman.Hecke.HeckeSpectral
 import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Modular.Algebra.LevelLowering
+import FLTForHuman.Modular.Forms.LevelLowering
 import FLTForHuman.Hecke.WeightTwoNormSqPow
 
 set_option autoImplicit false

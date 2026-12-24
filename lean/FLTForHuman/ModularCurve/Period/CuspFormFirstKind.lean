@@ -15,7 +15,7 @@ import FLTForHuman.ModularCurve.Period.CuspFormRegularDifferentials
 import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
 import FLTForHuman.ModularCurve.X1.IntegralityDifferential
 import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Series.QExpCalculus
 import FLTForHuman.ModularCurve.QExpansionDifferentialLift
 import FLTForHuman.ModularCurve.X1.CoeffMap
 import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed

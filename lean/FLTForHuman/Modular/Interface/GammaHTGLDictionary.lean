@@ -7,7 +7,7 @@ period dictionary transport along `normalizerEquivXH` with the root-of-unity twi
 `diffEquiv_tGLSlashCusp`.
 -/
 import FLTForHuman.Modular.Interface.GammaHNormalizer
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Series.QExpCalculus
 import FLTForHuman.ModularForms.HeckeTGL
 import FLTForHuman.ModularForms.HeckeQCoeff
 

@@ -24,7 +24,7 @@ import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
 import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
 import FLTForHuman.AlgebraicCurve.Differential.AutTrace
 import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
-import FLTForHuman.Modular.Algebra.CuspFormHecke
+import FLTForHuman.Modular.Forms.CuspFormHecke
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

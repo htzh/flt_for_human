@@ -34,7 +34,7 @@
   every consumer; here they have one home.
 
   No re-exports. The pin's character block — `Gamma0_d_mul_a`, `gamma0Units`,
-  `val_gamma0Units` — has one home, `ModularForms/Level/Gamma0Units.lean`, under
+  `val_gamma0Units` — has one home, `Modular/Algebra/Gamma0Units.lean`, under
   the pin's own names and in `namespace CohCarrier`; this module imports it and
   declares nothing of it again. So there is no port-level alias in front of the
   character: `gamma0Units` here names the definition.
@@ -51,7 +51,7 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.ZMod.Units
 import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Algebra.Gamma0Units
 
 set_option autoImplicit false
 

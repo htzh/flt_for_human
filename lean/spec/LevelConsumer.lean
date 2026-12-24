@@ -19,7 +19,7 @@
   unused-import mistake, so every item below is a proof term.
 -/
 import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularCurve.Defs.ProjectiveLine
 import FLTForHuman.ModularCurve.Defs.PrimCosetReps
 import FLTForHuman.ModularCurve.Gamma0Index

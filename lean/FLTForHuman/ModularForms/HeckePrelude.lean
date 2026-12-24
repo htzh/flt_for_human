@@ -22,7 +22,7 @@
   the two pin files; the port's home for its repeated vocabulary is
   `FLTForHuman.ModularForms.Level.Diamond`, imported below.
 -/
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
 import FLTForHuman.ModularForms.HeckeAnalytic
 import FLTForHuman.ModularForms.HeckeQCoeff

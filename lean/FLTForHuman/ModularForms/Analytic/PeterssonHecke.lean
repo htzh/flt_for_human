@@ -53,7 +53,7 @@ import FLTForHuman.ModularForms.Analytic.PeterssonCoset
 import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.ModularForms.Level.Upper
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
 import Mathlib.Analysis.Complex.Basic

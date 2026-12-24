@@ -22,8 +22,8 @@
 -/
 import FLTForHuman.Modular.Algebra.Gamma1Group
 import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Modular.Algebra.Diamond
-import FLTForHuman.Modular.Algebra.CuspFormHecke
+import FLTForHuman.Modular.Forms.Diamond
+import FLTForHuman.Modular.Forms.CuspFormHecke
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 import FLTForHuman.ModularForms.AtkinLehnerLowering
 

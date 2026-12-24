@@ -9,7 +9,7 @@ import FLTForHuman.Modular.Interface.GammaHDiagKernel
 import FLTForHuman.Modular.Interface.CellPairing
 import FLTForHuman.ModularCurve.XH.HeckeInputs
 import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Series.QExpCalculus
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

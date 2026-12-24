@@ -14,9 +14,9 @@ coefficients then forces all coefficients of `f` to vanish, contradicting `f ≠
 -/
 import FLTForHuman.Modular.Interface.CellPairing
 import FLTForHuman.Modular.Interface.PeriodDictionary
-import FLTForHuman.Modular.Algebra.CuspFormHecke
-import FLTForHuman.Modular.Algebra.LevelLowering
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Forms.CuspFormHecke
+import FLTForHuman.Modular.Forms.LevelLowering
+import FLTForHuman.Modular.Series.QExpCalculus
 import FLTForHuman.ModularCurve.XH.HeckeDegree
 import FLTForHuman.Hecke.PeriodLatticeStability
 import FLTForHuman.Hecke.WeightTwoNormSqPow

@@ -25,7 +25,7 @@ import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
 import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
 import FLTForHuman.AlgebraicCurve.Differential.AutTrace
 import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Modular.Algebra.CuspFormHecke
+import FLTForHuman.Modular.Forms.CuspFormHecke
 import FLTForHuman.ModularForms.Defs.GammaHHecke
 
 set_option autoImplicit false

@@ -16,7 +16,7 @@ import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
 import FLTForHuman.ModularCurve.Defs.QAdicPlace
 import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
 import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Series.QExpCalculus
 import FLTForHuman.Modular.Algebra.GammaH
 
 set_option autoImplicit false

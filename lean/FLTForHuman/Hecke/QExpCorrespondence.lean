@@ -20,7 +20,7 @@ where `d_ℓ` is the prime-to-`M` unit `ℓ mod M`.  The coefficient identity is
 import FLTForHuman.Modular.Interface.CuspOrder
 import FLTForHuman.Modular.Interface.DiamondDictionary
 import FLTForHuman.Modular.Interface.HeckeWitness
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Series.QExpCalculus
 import FLTForHuman.ModularCurve.XH.Curve
 
 set_option autoImplicit false

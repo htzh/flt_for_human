@@ -47,7 +47,7 @@ import FLTForHuman.ModularCurve.HeckeDiamondCommute
 import FLTForHuman.ModularCurve.QExpansionDifferentialLift
 import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
 import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.Modular.Algebra.Diamond
+import FLTForHuman.Modular.Forms.Diamond
 import FLTForHuman.AlgebraicCurve.Pic0.CorrespondenceFaithful
 import FLTForHuman.AlgebraicCurve.Differential.FreeAlgebraLift
 import FLTForHuman.ModularForms.HeckeTLinOneQCoeff

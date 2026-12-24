@@ -16,7 +16,7 @@ Layer 3 — matching the algebraic Hecke correspondence with the classical
 There is no bridge parameter `B` and no `HasBridge` instance.
 -/
 import FLTForHuman.Hecke.AlgHeckeCorrespondence
-import FLTForHuman.Modular.Algebra.CuspFormHecke
+import FLTForHuman.Modular.Forms.CuspFormHecke
 import FLTForHuman.Hecke.QExpCorrespondence
 import FLTForHuman.Modular.Interface.PeriodDictionary
 import FLTForHuman.Modular.Interface.CuspOrder

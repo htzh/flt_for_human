@@ -12,7 +12,7 @@ import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
 import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
 import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Modular.Algebra.CuspFormHecke
+import FLTForHuman.Modular.Forms.CuspFormHecke
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

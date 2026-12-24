@@ -15,7 +15,7 @@ import FLTForHuman.Modular.Interface.GammaHLowerUnipotent
 import FLTForHuman.Modular.Interface.LowerUnipotentCocycle
 import FLTForHuman.ModularForms.HeckeTGL
 import FLTForHuman.ModularCurve.XH.HeckeDegree
-import FLTForHuman.Modular.Algebra.QExpCalculus
+import FLTForHuman.Modular.Series.QExpCalculus
 import Mathlib.NumberTheory.DirichletCharacter.Basic
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 

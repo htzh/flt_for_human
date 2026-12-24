@@ -51,6 +51,44 @@ The generic orbit-stabilizer engine itself stays in
 `AlgebraicCurve` (so `ModularCurve` only instantiates it) is the next,
 independent wave.
 
+### Tier boundary (2026-12-24): pure algebra below the analytic/form layers
+
+`Modular/Algebra/` is the **pure Tier-1 shelf**.  Every file in it imports only
+Mathlib, `NumberTheory/` supplements, or other `Modular/Algebra/` files — never
+`Modular.Analysis`, `Modular.Interface`, `ModularCurve`, `Hecke`, or
+`ModularForms`.  Concretely, the Tier-1 files are:
+
+```text
+ProjectiveLine.lean  SL2Lift.lean  SpecialLinearGroupHermite.lean
+Hermite.lean  BorelQuotient.lean  PrimCosetReps.lean  Gamma0Index.lean
+Gamma0Units.lean  Gamma1Group.lean  GammaH.lean
+CongruenceFactorization.lean  HeckeDoubleCosets.lean  CuspStabilizers.lean
+HeckeMatrix.lean
+```
+
+`GammaH.lean` now imports `Gamma0Units.lean` directly (not `Diamond.lean`), and
+`HeckeDoubleCosets.lean` uses the pure `HeckeMatrix.lean` rather than
+`ModularForms/Defs/HeckeOperator.lean`.  This keeps the group/matrix foundation
+importable by `Modular/Analysis`, `Modular/Interface`, `ModularCurve`, and
+`ModularForms` without a cycle.
+
+The modular-form/analytic algebra that previously sat in `Modular/Algebra/` has
+moved up to its proper tier:
+
+```text
+FLTForHuman/Modular/Forms/
+  CuspFormHecke.lean      (was Modular/Algebra/CuspFormHecke.lean)
+  Diamond.lean            (was Modular/Algebra/Diamond.lean)
+  LevelLowering.lean      (was Modular/Algebra/LevelLowering.lean)
+FLTForHuman/Modular/Series/
+  QExpCalculus.lean       (was Modular/Algebra/QExpCalculus.lean)
+```
+
+The Tier-1 files carry no holomorphic/slash/q-expansion imports; anything that
+does depends on Mathlib modular forms or the project's analytic layers and
+therefore belongs in `Modular/Forms/` or `Modular/Series/`, not in
+`Modular/Algebra/`.
+
 ### Compatibility and spec-consumer policy
 
 * Old paths under `ModularCurve/` and `ModularForms/` may stay as thin
@@ -61,6 +99,10 @@ independent wave.
   rather than updating it; spec consumers are audit artefacts, not library
   targets.  (No spec consumer was affected by the second wave: the old public
   names remain available through the shims.)
+* When a module is genuinely dead (zero remaining importers) and is deleted,
+  preserve its `spec-pin:` header lines in a header-only module under
+  `lean/Reserve/` so the same port is not repeated by a future pass.  The
+  Reserve stub carries provenance only, not proofs or declarations.
 
 This file is the **public-API register** for the move and a distillation of the
 main mathematical and structural ideas. It also records why the naive formula
@@ -75,17 +117,28 @@ The dependency DAG stays one-way:
 NumberTheory/DedekindPsi.lean
             │
             ▼
-FLTForHuman/Modular/Algebra/
-  ProjectiveLine.lean
+FLTForHuman/Modular/Algebra/          (Tier 1: pure, imports no project
+  ProjectiveLine.lean                  analysis / forms / ModularCurve)
   SL2Lift.lean
   SpecialLinearGroupHermite.lean
   Hermite.lean
   BorelQuotient.lean
   PrimCosetReps.lean
   Gamma0Index.lean
+  Gamma0Units.lean
+  Gamma1Group.lean
+  GammaH.lean
+  HeckeMatrix.lean
   CongruenceFactorization.lean
   HeckeDoubleCosets.lean
   CuspStabilizers.lean
+            │
+            ├──────────────────────────────┐
+            ▼                              ▼
+FLTForHuman/Modular/Forms/       FLTForHuman/Modular/Series/
+  CuspFormHecke.lean               QExpCalculus.lean
+  Diamond.lean
+  LevelLowering.lean
             │
             ▼
 FLTForHuman/ModularCurve/
@@ -104,11 +157,13 @@ FLTForHuman/ModularCurve/
   the rest of ModularCurve (geometry, function fields, modular equations, …)
 ```
 
-The new `Modular/Algebra` files import **nothing** from `ModularCurve`. The old
-`ModularCurve` files import the new ones and re-export declarations with `export`
-(or, for the Hermite modules, keep the root `Matrix` / old `ModularCurve.RelIndex`
-names available through a wrapper import). The `Modular.Algebra` namespace is
-new; the `ModularCurve` aliases preserve every existing downstream signature.
+The new Tier-1 `Modular/Algebra` files import **nothing** from
+`ModularForms`, `Modular.Analysis`, `Modular.Interface`, `ModularCurve`, or
+`Hecke`.  The old `ModularCurve` files import the new ones and re-export
+declarations with `export` (or, for the Hermite modules, keep the root `Matrix` /
+old `ModularCurve.RelIndex` names available through a wrapper import).  The
+`Modular.Algebra` namespace is new; the `ModularCurve` aliases preserve every
+existing downstream signature.
 
 Why this split matters: while `Modular/Algebra/*` is being edited, none of the
 geometric or function-field `.olean`s are invalidated. Only the small algebraic
@@ -355,7 +410,24 @@ analytic `discriminant_div_discriminant_heckeDiagMatrix_smul`;
 `ModularCurve/RamificationEqCardStabilizer.lean` imports the moved stabilizer
 facts from this module and keeps only the analytic ramification argument.
 
-### 2.10 Left unchanged
+### 2.10 `Modular/Algebra/HeckeMatrix.lean`
+
+The pure matrix-definition layer carved out of
+`ModularForms/Defs/HeckeOperator.lean` (which now imports it):
+
+* `upperTriangularGL`, `val_upperTriangularGL`
+* `heckeMatrix`, `heckeDiagMatrix`, `val_heckeMatrix`, `val_heckeDiagMatrix`,
+  `heckeMatrix_zero`, `heckeDiagMatrix_zero`
+* `det_heckeMatrix`, `det_heckeDiagMatrix`, `det_heckeMatrix_pos`,
+  `det_heckeDiagMatrix_pos`
+* `denom_heckeMatrix`, `denom_heckeDiagMatrix`
+* `coe_heckeMatrix_smul`, `coe_heckeDiagMatrix_smul`
+
+Keeping these definitions in `Modular/Algebra/` is what lets
+`HeckeDoubleCosets.lean` avoid importing the `ModularForms` tree; the historical
+`ModularForm.*` names are unchanged.
+
+### 2.11 Left unchanged
 
 * `FLTForHuman/NumberTheory/DedekindPsi.lean` is still the upstream home of
   `dedekindPsi`, `dedekindPsi_prime_pow`, `dedekindPsi_mul_of_coprime`,
@@ -591,3 +663,33 @@ lake build \
 
 No `sorry` was introduced.  The old `ModularCurve` public names are preserved by
 aliases/`export`, so no `lean/spec/` consumer needed deletion in this wave.
+
+### Tier-boundary verification (2026-12-24)
+
+The pure-matrix split was built green with `LEAN_NUM_THREADS=3`:
+
+```text
+lake build \
+  FLTForHuman.Modular.Algebra.HeckeMatrix \
+  FLTForHuman.Modular.Algebra.GammaH \
+  FLTForHuman.Modular.Algebra.CongruenceFactorization \
+  FLTForHuman.Modular.Algebra.HeckeDoubleCosets \
+  FLTForHuman.ModularForms.Defs.HeckeOperator \
+  FLTForHuman.Modular.Forms.CuspFormHecke \
+  FLTForHuman.Modular.Forms.Diamond \
+  FLTForHuman.Modular.Forms.LevelLowering \
+  FLTForHuman.Modular.Series.QExpCalculus \
+  FLTForHuman.Modular.Interface.CuspOrder \
+  FLTForHuman.ModularCurve.XH.DiamondLift
+```
+
+The import check
+
+```text
+rg '^import FLTForHuman\.(ModularForms|Modular\.Analysis|Modular\.Interface|ModularCurve|Hecke)' \
+  FLTForHuman/Modular/Algebra
+```
+
+returns no hits.  `GammaH.lean` now depends on `Gamma0Units.lean` rather than
+`Diamond.lean`, and `HeckeDoubleCosets.lean` depends on `HeckeMatrix.lean` rather
+than on the `ModularForms` tree.

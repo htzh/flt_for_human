@@ -26,7 +26,7 @@ import Mathlib.Tactic
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
 import FLTForHuman.Modular.Algebra.CongruenceFactorization
 import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.HeckeOperator
+import FLTForHuman.Modular.Algebra.HeckeMatrix
 
 set_option autoImplicit false
 
