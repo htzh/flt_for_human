@@ -223,7 +223,7 @@ private noncomputable def cuspToForm {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
     (f : CuspForm Γ k) : ModularForm Γ k :=
   ModularFormClass.modularForm f
 
-@[simp] theorem coe_cuspToForm {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
+@[simp] private theorem coe_cuspToForm {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
     (f : CuspForm Γ k) : (⇑(cuspToForm f) : ℍ → ℂ) = ⇑f := rfl
 
 private noncomputable def e4Restr (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ) :

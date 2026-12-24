@@ -1941,8 +1941,10 @@ exact `finrankAlong`/model identification of `fullLevelDiagBase` with
 **Status: first complete algebraic package landed.**  The normalizer-slash automorphism
 on `XH N H`, its `q`-expansion compatibility for `tGL q u`, the diagonal dictionary
 compatibility with `heckeBetaHBar` / `xHTopEquivXH`, and the weight-two diagonal norm
-scaling `q` are now formalized.  The only remaining piece of the proposed three-step
-route is the character-orthogonality/translate-pairing step on `FirstKind`.
+scaling `q` are now formalized.  At the time of §6.12 the only remaining piece of the
+proposed three-step route was the character-orthogonality/translate-pairing step on
+`FirstKind`; that step is now supplied in §6.14 (with the lower-unipotent layer of
+§6.13), so the §6.12.5 gap list below is retained as history only.
 
 #### 6.12.1 Normalizer action on `XH N H` (`GammaHNormalizer.lean`)
 
@@ -2035,15 +2037,20 @@ New module `FLTForHuman/Modular/Interface/GammaHDiagDictionary.lean`:
   `GammaHTGLDictionary.lean`, and `GammaHDiagDictionary.lean` all exit `0` with no
   output.
 
-#### 6.12.5 Remaining gap and audit of the `γ_k` proposal
+#### 6.12.5 Remaining gap at the time of §6.12 and audit of the `γ_k` proposal (historical)
 
-The remaining step of the three-step route is the character-orthogonality relation
-on `FirstKind (XH (M * q) (diagKernel M q))`: for `ω_u :=
-periodNormalizedEquiv (cuspFormSlashNormalizer ... (tGL q u) ...)` one still needs
-the conjugation relation of `γ_d ∈ Γ₀(M)` (with `d ≡ 1 mod M/q`) with the `tGL q u`
-translates, and then `∃ unit ∉ image` / `¬ ε.FactorsThrough (M/q)` to deduce
+**Historical; superseded.**  The gap below was the state at the end of §6.12.  It was
+subsequently closed by the lower-unipotent dictionary of §6.13 and the character
+orthogonality/norm identity of §6.14; it is not a current blocker.
+
+At the end of §6.12 the remaining step of the three-step route was the
+character-orthogonality relation on `FirstKind (XH (M * q) (diagKernel M q))`: for
+`ω_u := periodNormalizedEquiv (cuspFormSlashNormalizer ... (tGL q u) ...)` one still
+needed the conjugation relation of `γ_d ∈ Γ₀(M)` (with `d ≡ 1 mod M/q`) with the
+`tGL q u` translates, and then `∃ unit ∉ image` / `¬ ε.FactorsThrough (M/q)` to deduce
 `⟨ω_u, ω_v⟩ = 0` for `u ≠ v`.  Unitarity of `tGLAutXH` alone does not supply this
-relation.
+relation.  (Now supplied in §6.14: the single unit `d₀ ≡ 1 (mod M/q)` with
+`ε(d₀) ≠ 1` gives the recurrence and the vanishing sum for both divisibility cases.)
 
 The later proposal using `γ_k = !![1, 0; M k, 1]` was **not** implemented in this
 increment; it is superseded by §6.13.  Its group-theoretic claim should be checked entrywise before use: for
@@ -2065,9 +2072,9 @@ formalized: for `q ∣ M` the lower-unipotent matrix `γ_k = !![1, 0; M k, 1]` n
 `Γ_H(M q, diagKernel M q)` in both conjugation directions, its induced automorphism of
 `XH (M q) (diagKernel M q)` is compatible with the period dictionary, and its first-kind
 pullback is unitary.  The lower-cocycle matrix arithmetic and the pointwise nebentypus
-slash relation are also landed.  The character-orthogonality summation and the final
-weight-two norm identity `‖a_q‖² = q` are **not** proved; the exact gaps are listed in
-§6.13.3.
+slash relation are also landed.  At the end of §6.13 the character-orthogonality
+summation and the final weight-two norm identity `‖a_q‖² = q` were **not yet** proved;
+the gaps are recorded in §6.13.3 and are now closed by §6.14.
 
 #### 6.13.1 Lower-unipotent normalizer and dictionary (`GammaHLowerUnipotent.lean`)
 
@@ -2124,9 +2131,16 @@ The hypothesis on `(w, w')` is exactly the integrality of the upper-right entry 
 with `w'` chosen so that `w ≡ w' (1 + w k (M / q)) (mod q)`, the multiplier is
 `ε((1 + w k (M / q))⁻¹)`, the conjugate multiplier when `ε` has unit values.
 
-#### 6.13.3 Remaining gaps
+#### 6.13.3 Remaining gaps at the time of §6.13 (historical; superseded by §6.14)
 
-1. **Pointwise relation to `FirstKind` translates.**  There is no theorem yet transferring
+**Historical; all three gaps below are closed by §6.14.**  This list records the state
+at the end of §6.13 for provenance and is not a current blocker list: the pointwise
+translate relation and summation are in `WeightTwoNormSqPow.lean`, and the final norm
+identity is `weightTwo_norm_sq_eq_of_qCoeff_mul_eq_of_not_factorsThrough`.  The
+single-unit argument of §6.14.2 also supersedes the separate `q² ∣ M` / `q ∥ M` CRT
+split mentioned in item 2 below.
+
+1. **Pointwise relation to `FirstKind` translates.**  At the time of §6.13 there was no theorem yet transferring
    `slash_lowerCocycle_of_hasNebentypus` through `periodNormalizedEquiv` to
    `Φ(w) = ε(dd γ') • Φ(w')` for the translates of a `Γ₁(M)`-form on
    `XH (M q) (diagKernel M q)`.  One must restrict `F` from `Γ₁(M)` to
@@ -2135,23 +2149,23 @@ with `w'` chosen so that `w ≡ w' (1 + w k (M / q)) (mod q)`, the multiplier is
    available (`xhHermitianPair_tGL_unitary`, `xhHermitianPair_lowerUnipotent_unitary`), but
    the restricted-form dictionary compatibility and the translate identification are not
    packaged.
-2. **Choice of `w'`, summation and the two case splits.**  The cocycle theorem needs the
-   explicit divisibility hypothesis on `(w, w')`; choosing `w'` as a function of `w` and
-   proving the required bijection/orthogonality of the `w`-indexed translates is not done.
-   In particular neither the `q² ∣ M` case using `¬ ε.FactorsThrough (M / q)` nor the `q ∥ M`
-   case via a CRT decomposition `ε = ε_q ⊗ ε_m` is formalized, and
-   `lowerCocycle_d_eq_inv` is not yet connected to the conjugate multiplier
-   `conj (ε (1 + w k (M / q)))` in the sum over `w ∈ (ℤ/qℤ)ˣ`.  (The pointwise choice
-   `w' = w` works when `q² ∣ M`, while for `q ∥ M` one must solve the congruence
-   `w ≡ w' (1 + w k m) (mod q)`; the resulting map on units need not be a bijection and
-   `1 + w k m` can fail to be a unit modulo `M` for some `w`.)
-3. **Final norm identity `‖a_q‖² = q`.**  This has not been derived from
-   `CuspForm.HeckeTGL.sum_slash_tGL` and `xhHermitianPair_diagSlashCusp`: the translate-sum
-   identity is currently a form-level statement for `Γ₁(M)` and has not been transported to
-   `FirstKind (XH (M q) (diagKernel M q))`; the orthogonality/cross-term computation of the
-   cell pairing of the translates is missing; and the final comparison with the diagonal
-   norm scaling is not written.  No `sorry` and no new `NormSqPow` norm statement has been
-   added.
+2. **Choice of `w'`, summation and the two case splits.**  At the time of §6.13 the
+   cocycle theorem needed the explicit divisibility hypothesis on `(w, w')`; choosing `w'`
+   as a function of `w` and proving the required bijection/orthogonality of the
+   `w`-indexed translates was not done.  In particular neither the `q² ∣ M` case using
+   `¬ ε.FactorsThrough (M / q)` nor the `q ∥ M` case via a CRT decomposition
+   `ε = ε_q ⊗ ε_m` was formalized, and `lowerCocycle_d_eq_inv` was not yet connected to
+   the conjugate multiplier `conj (ε (1 + w k (M / q)))` in the sum over `w ∈ (ℤ/qℤ)ˣ`.
+   (§6.14 instead uses a single `d₀ ≡ 1 (mod M/q)` with `ε(d₀) ≠ 1` and the bijection
+   `w ↦ w d₀`, so the `q² ∣ M` / `q ∥ M` CRT split and the pointwise choice of `w'` are
+   not needed.)
+3. **Final norm identity `‖a_q‖² = q`.**  At the time of §6.13 this had not been derived
+   from `CuspForm.HeckeTGL.sum_slash_tGL` and `xhHermitianPair_diagSlashCusp`: the
+   translate-sum identity was a form-level statement for `Γ₁(M)` and had not been
+   transported to `FirstKind (XH (M q) (diagKernel M q))`; the orthogonality/cross-term
+   computation of the cell pairing of the translates was missing; and the final comparison
+   with the diagonal norm scaling was not written.  At that point no `sorry` and no new
+   `NormSqPow` norm statement had been added; the statement and proof are now in §6.14.
 
 #### 6.13.4 Verification
 
@@ -2163,3 +2177,113 @@ with `w'` chosen so that `w ≡ w' (1 + w k (M / q)) (mod q)`, the multiplier is
   and `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.LowerUnipotentCocycle`
   exit `0` (only pre-existing warnings from replayed imported modules; none from the new
   modules).
+
+
+### 6.14 Landed: weight-two `NormSqPow` via the cell pairing on `X_H(M q, ker)` (2026-12-23)
+
+**Status: final weight-two assembly landed in a new module.** The new module
+`FLTForHuman/Modular/Interface/WeightTwoNormSqPow.lean` (namespace
+`ModularCurve.FullLevel`, plus the headline
+`CuspForm.weightTwo_norm_sq_eq_of_qCoeff_mul_eq_of_not_factorsThrough`) proves the
+weight-two norm identity `‖a‖ ^ 2 = q` from the `U_q` q-coefficient law
+`qCoeff g (q * n) = a * qCoeff g n`, assuming `¬ ε.FactorsThrough (M / q)`. No `sorry`;
+no analytic/Petersson input is used. The proof is algebraic and uses only the
+normalizer/period-dictionary package, `CuspForm.HeckeTGL.sum_slash_tGL`, and the cell
+pairing `xhHermitianPair`.
+
+#### 6.14.1 Translate dictionary and pairing (`WeightTwoNormSqPow.lean`)
+
+- `cuspGamma1OfBot`, `coe_cuspGamma1OfBot`, `cuspBotOfGamma1`, `coe_cuspBotOfGamma1`:
+  conversion between `SH M ⊥` and weight-two `Γ₁(M)` cusp forms with the same
+  underlying function.
+- `tGL_eq_mapGL_T_zpow`, `slash_tGL_eq_of_emod`, `tGLSlashCusp_eq_of_dvd`:
+  `tGL q (q * j) = T ^ j` and the `tGL q u`-slash depends only on `u mod q`.
+- `tGLOmega`, `tGLPhi`: `ω u = periodNormalizedEquiv (M*q) (diagKernel M q)
+  (tGLSlashCusp M q hqM u F)` and `Φ u = ⟨ω u, ω 0⟩`.
+- `tGLOmega_eq_of_dvd` (q-periodicity), `tGLOmega_eq_pullback` (right-multiplication by
+  `tGLAutXH`), and `tGLPhi_sub`: translation invariance `⟨ω u, ω v⟩ = Φ (u - v)`.
+- Additivity of `xhHermitianPair` in the right argument
+  (`xhHermitianPair_add_right`, `xhHermitianPair_smul_right`,
+  `xhHermitianPair_zero_left`, `xhHermitianPair_zero_right`,
+  `xhHermitianPair_sum_left`, `xhHermitianPair_sum_right`).
+- `sum_range_eq_sum_zmod`: reduction of integer range sums modulo `q`.
+
+#### 6.14.2 Character arithmetic and vanishing (`WeightTwoNormSqPow.lean`)
+
+- `exists_unit_of_not_factorsThrough`: from `¬ ε.FactorsThrough (M / q)` get a unit
+  `x mod M` with `x ≡ 1 (mod M / q)` and `ε x ≠ 1`.
+- `charStep_arith`: explicit lower-cocycle parameter `c₀` for the congruence
+  `w' = w (1 + w k (M/q)) mod q`.
+- `tGLSlashCusp_zero`, `tGLOmega_zero_eq_restrict`,
+  `tGLOmega_zero_lowerUnipotent_fixed`, `tGLPhi_recurrence`, and
+  `tGLPhi_recurrence_of_ne`: the lower-cocycle recurrence
+  `Φ(w) = ε(d₀) Φ(w d₀)` for the unit `d₀ ≡ 1 (mod M/q)`.
+- The single unit `d₀ ≡ 1 (mod M/q)` from `exists_unit_of_not_factorsThrough` with
+  `ε(d₀) ≠ 1` is used for both divisibility cases (`q² ∣ M` and `q ∥ M`); this supersedes
+  the earlier blueprint's separate `q² ∣ M` and `q ∥ M` CRT split (`ε = ε_q ⊗ ε_m`).
+  Summing `Φ(w) = ε(d₀) Φ(w d₀)` over nonzero residues `w mod q`, using the bijection
+  `w ↦ w d₀`, gives `(1 - ε(d₀)) ∑_{w ≠ 0} Φ(w) = 0`, hence
+  `∑_{w ≠ 0} Φ(w) = 0`; this is the orthogonality step.
+- `xhHermitianPair_diagSlashCusp_of_coe`, `xhHermitianPair_restrictToGammaH`,
+  `diffEquiv_restrictToGammaH`, `restrictPullback`, `coe_restrictPullback`: restriction
+  dictionary compatibility and diagonal/restriction norm scaling by `q`.
+
+#### 6.14.3 Final norm identity
+
+`weightTwo_norm_sq_eq_of_qCoeff_mul_eq_of_not_factorsThrough` (in namespace
+`ModularCurve.FullLevel`) proves `‖a‖ ^ 2 = q` for `q` prime dividing `M`, `g ≠ 0` a
+weight-two `Γ₁(M)` cusp form with nebentypus `ε` not factoring through `M / q`, and
+`qCoeff g (q * n) = a * qCoeff g n`. The proof transports
+`CuspForm.HeckeTGL.sum_slash_tGL` to `XH (M*q) (diagKernel M q)` via
+`periodNormalizedEquiv` (`∑ u < q, ω u = a • ω_diag`), expands the self-pairing of the
+translate sum, uses translation invariance and the vanishing of the nonzero-residue sum,
+compares with the diagonal norm scaling `‖ω_diag‖² = q ‖η_F‖²`, and cancels the nonzero
+factor `q * ‖η_F‖²` (`xhHermitianPair_eq_zero_of_self_eq_zero` gives `‖η_F‖² ≠ 0` from
+`g ≠ 0`). `CuspForm.weightTwo_norm_sq_eq_of_qCoeff_mul_eq_of_not_factorsThrough` is the
+headline wrapper adding the `NeZero`/`Fact` instances.
+
+#### 6.14.4 Compatibility edits to earlier interface modules
+
+`GammaHDiagDictionary.lean`, `GammaHTGLDictionary.lean`, and `GammaHLowerUnipotent.lean`
+each declared a public `ModularCurve.FullLevel.coe_cuspToForm` for their private
+`cuspToForm`; importing all three together would collide on the same constant name.
+Each `coe_cuspToForm` is now `@[simp] private theorem` (no statement or proof change);
+the `simp` lemmas remain available inside their own modules. This is required for the
+new module's joint imports and does not change any exported API. The three modules have
+`.olean` build timestamps after their source edits and are loaded successfully as
+imports by the checked module.
+
+#### 6.14.5 Proof-engineering fixes that closed the final gap
+
+- **Reversed recurrence-sum equality.**  The vanishing argument originally stated
+  `hsum : ∑_{w ≠ 0} f (w * d₀) = ε(d₀) * ∑_{w ≠ 0} f w` and tried to prove it termwise
+  from `hPhi_mul : f w = ε(d₀) * f (w * d₀)`.  That mismatch forced `whnf`/`isDefEq` to
+  unfold `f`, `tGLPhi` and `tGLOmega` and caused the heartbeat timeout.  `hsum` is now the
+  correct `∑_{w ≠ 0} f w = ε(d₀) * ∑_{w ≠ 0} f w`, proved via
+  `hS : ∑_{w ≠ 0} f w = ε(d₀) * ∑_{w ≠ 0} f (w * d₀)` followed by
+  `hS.trans (congrArg (fun t => ε(d₀) * t) hbij)`.  The final cancellation uses
+  `rw [sub_mul, one_mul]; nth_rewrite 1 [hsum]; exact sub_self _` so that only the first
+  occurrence of the sum is rewritten.
+- **`d₀` congruence cast.**  `have hx1' : (d₀ : ZMod (M / q)) = 1` is now proved by
+  `rw [hd₀def]; exact hx1` (instead of rewriting with `Int.cast_natCast` and `simpa`,
+  which left a `↑d₀`/`(↑x).cast` mismatch).
+- **Slash level in the `sum_slash_tGL` transport.**  The slash level is pinned to `ℤ`
+  via `∣[(2 : ℤ)]` in the calc step and `(k := (2 : ℤ))` for
+  `CuspForm.HeckeTGL.sum_slash_tGL`, avoiding a `SlashAction ℕ` instance mismatch.
+- **Linear transport of the translate sum.**  Replaced the failing
+  `simpa [tGLOmega, map_sum, map_smul] using h` with
+  `rw [map_sum, map_smul] at h; simpa [tGLOmega] using h`.
+- **Closing algebra.**  Removed the extra `rfl` after `rw [hdiag]` (the rewrite already
+  closes the goal); changed the orientation in `hpair_eq` from `rw [← hPhi0]` to
+  `rw [hPhi0] at h1`; and dropped the unused `ZMod.natCast_zmod_val` simp argument.
+- **Heartbeat budget.**  Lowered `set_option maxHeartbeats` from `2000000` to `100000`;
+  the landed module compiles at that cap with no warnings.
+
+#### 6.14.6 Verification
+
+- Scratch copies of the module with `set_option maxHeartbeats 100000` and `200000`
+  compile and exit `0` with no output/warnings; the `100000` copy is byte-identical to
+  the landed module.
+- Final module direct check:
+  `LEAN_NUM_THREADS=3 timeout 30 lake env lean FLTForHuman/Modular/Interface/WeightTwoNormSqPow.lean`
+  exits `0` with no output/warnings (11.4 s wall including imports).
