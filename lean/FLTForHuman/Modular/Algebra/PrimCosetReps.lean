@@ -289,6 +289,38 @@ noncomputable def primCosetRepsEquivGamma0Quotient (N : ℕ) [NeZero N] :
   left_inv := quotientToPrimCoset_primCosetToQuotient N
   right_inv := primCosetToQuotient_quotientToPrimCoset N
 
+
+/-- The left `SL₂(ℤ)`-action on `PrimCosetRep N`, transported across
+`primCosetRepsEquivGamma0Quotient` from the standard action on the coset space. -/
+noncomputable instance instMulActionPrimCosetRep (N : ℕ) [NeZero N] :
+    MulAction SL(2, ℤ) (PrimCosetRep N) where
+  smul γ t := (primCosetRepsEquivGamma0Quotient N).symm
+    (γ • (primCosetRepsEquivGamma0Quotient N) t)
+  one_smul t := by
+    change (primCosetRepsEquivGamma0Quotient N).symm
+      ((1 : SL(2, ℤ)) • (primCosetRepsEquivGamma0Quotient N) t) = t
+    rw [one_smul]
+    exact (primCosetRepsEquivGamma0Quotient N).symm_apply_apply t
+  mul_smul γ δ t := by
+    change (primCosetRepsEquivGamma0Quotient N).symm
+      ((γ * δ) • (primCosetRepsEquivGamma0Quotient N) t) =
+      (primCosetRepsEquivGamma0Quotient N).symm
+        (γ • (primCosetRepsEquivGamma0Quotient N)
+          ((primCosetRepsEquivGamma0Quotient N).symm
+            (δ • (primCosetRepsEquivGamma0Quotient N) t)))
+    rw [Equiv.apply_symm_apply, mul_smul]
+
+@[simp]
+theorem primCosetRepsEquivGamma0Quotient_smul (N : ℕ) [NeZero N]
+    (γ : SL(2, ℤ)) (t : PrimCosetRep N) :
+    primCosetRepsEquivGamma0Quotient N (γ • t) =
+      γ • primCosetRepsEquivGamma0Quotient N t := by
+  change (primCosetRepsEquivGamma0Quotient N)
+    ((primCosetRepsEquivGamma0Quotient N).symm
+      (γ • (primCosetRepsEquivGamma0Quotient N) t)) =
+    γ • (primCosetRepsEquivGamma0Quotient N) t
+  exact (primCosetRepsEquivGamma0Quotient N).apply_symm_apply _
+
 noncomputable def primCosetRepsEquivProjectiveLine (N : ℕ) [NeZero N] :
     PrimCosetRep N ≃ ProjectiveLine (ZMod N) :=
   (primCosetRepsEquivGamma0Quotient N).trans
@@ -298,6 +330,18 @@ noncomputable def primCosetRepsEquivProjectiveLine (N : ℕ) [NeZero N] :
 theorem card_primCosetReps_eq_card_projectiveLine (N : ℕ) [NeZero N] :
     Nat.card (PrimCosetRep N) = Nat.card (ProjectiveLine (ZMod N)) :=
   Nat.card_congr (primCosetRepsEquivProjectiveLine N)
+
+@[simp]
+theorem primCosetRepsEquivProjectiveLine_smul (N : ℕ) [NeZero N]
+    (γ : SL(2, ℤ)) (t : PrimCosetRep N) :
+    primCosetRepsEquivProjectiveLine N (γ • t) =
+      γ • primCosetRepsEquivProjectiveLine N t := by
+  change (gamma0QuotientEquivProjectiveLine N)
+    (primCosetRepsEquivGamma0Quotient N (γ • t)) =
+    γ • gamma0QuotientEquivProjectiveLine N
+      (primCosetRepsEquivGamma0Quotient N t)
+  rw [primCosetRepsEquivGamma0Quotient_smul,
+    gamma0QuotientEquivProjectiveLine_smul]
 
 
 end Modular.Algebra

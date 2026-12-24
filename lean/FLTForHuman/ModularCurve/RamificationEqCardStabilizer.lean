@@ -67,6 +67,7 @@ import FLTForHuman.ModularCurve.JqIntegralRatios
 import FLTForHuman.ModularCurve.RelIndex.RatioField
 import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
 import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+import FLTForHuman.Modular.Algebra.CuspStabilizers
 import FLTForHuman.ModularCurve.TateSlots.Invariants
 import FLTForHuman.ModularForms.JqAnalyticModel
 import FLTForHuman.AlgebraicCurve.Place.PlaceOfPointRamification
@@ -94,68 +95,8 @@ namespace ComplexPlaceDictionaryOf
 
 namespace RamEqCard
 
-abbrev pm (Γ : Subgroup SL(2, ℤ)) : Subgroup SL(2, ℤ) := Γ ⊔ Subgroup.zpowers (-1 : SL(2, ℤ))
-
-theorem le_pm (Γ : Subgroup SL(2, ℤ)) : Γ ≤ pm Γ := le_sup_left
-
-theorem neg_one_mem_pm (Γ : Subgroup SL(2, ℤ)) : (-1 : SL(2, ℤ)) ∈ pm Γ :=
-  Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-
-scoped instance normal_zpowers_neg_one : (Subgroup.zpowers (-1 : SL(2, ℤ))).Normal := by
-  refine ⟨fun a ha g => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have hc : g * (-1 : SL(2, ℤ)) ^ k * g⁻¹ = (-1) ^ k := by
-    rw [((Commute.neg_one_right g).zpow_right k).eq, mul_assoc, mul_inv_cancel, mul_one]
-  rw [hc]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) k
-
-theorem mem_zpowers_neg_one_iff (a : SL(2, ℤ)) :
-    a ∈ Subgroup.zpowers (-1 : SL(2, ℤ)) ↔ a = 1 ∨ a = -1 := by
-  constructor
-  · intro ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    rcases Int.even_or_odd k with hk | hk
-    · left; rw [hk.neg_one_zpow]
-    · right; rw [hk.neg_one_zpow]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem mem_pm_iff (Γ : Subgroup SL(2, ℤ)) (γ : SL(2, ℤ)) : γ ∈ pm Γ ↔ γ ∈ Γ ∨ -γ ∈ Γ := by
-  constructor
-  · intro h
-    have h' : γ ∈ ((pm Γ : Subgroup SL(2, ℤ)) : Set SL(2, ℤ)) := h
-    rw [pm, Subgroup.mul_normal] at h'
-    obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp h'
-    rcases (mem_zpowers_neg_one_iff b).mp hb with rfl | rfl
-    · left; simpa using ha
-    · right; simpa using ha
-  · rintro (h | h)
-    · exact le_pm Γ h
-    · have : γ = -γ * (-1) := by simp
-      rw [this]
-      exact mul_mem (le_pm Γ h) (neg_one_mem_pm Γ)
-
-scoped instance (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] : (pm Γ).FiniteIndex :=
-  Subgroup.finiteIndex_of_le (le_pm Γ)
-
-scoped instance finite_stabilizer_SL (σ : ℍ) : Finite (MulAction.stabilizer SL(2, ℤ) σ) := by
-  have hfin := ProperlyDiscontinuousSMul.finite_stabilizer (Γ := 𝒮ℒ) σ
-  have : Finite (MulAction.stabilizer (𝒮ℒ) σ) := hfin
-  refine Finite.of_injective
-    (fun γ => (⟨⟨Matrix.SpecialLinearGroup.mapGL ℝ (γ : SL(2, ℤ)), ⟨γ, rfl⟩⟩, γ.2⟩ :
-      MulAction.stabilizer (𝒮ℒ) σ)) ?_
-  intro a b h
-  have := congrArg (fun x : MulAction.stabilizer (𝒮ℒ) σ => ((x : 𝒮ℒ) : GL (Fin 2) ℝ)) h
-  exact Subtype.ext (Matrix.SpecialLinearGroup.mapGL_injective this)
-
-scoped instance finite_stabilizer_sub (Γ' : Subgroup SL(2, ℤ)) (σ : ℍ) :
-    Finite (MulAction.stabilizer Γ' σ) := by
-  refine Finite.of_injective
-    (fun γ => (⟨((γ : Γ') : SL(2, ℤ)), γ.2⟩ : MulAction.stabilizer SL(2, ℤ) σ)) ?_
-  intro a b h
-  have := congrArg (fun x : MulAction.stabilizer SL(2, ℤ) σ => (x : SL(2, ℤ))) h
-  exact Subtype.ext (Subtype.ext this)
+open Modular.Algebra.CuspStabilizers
+open scoped Modular.Algebra.CuspStabilizers
 
 def jfun : ℍ → ℂ := fun z => (ModularForm.E₄ : ℍ → ℂ) z ^ 3 / ModularForm.discriminant z
 
@@ -346,24 +287,6 @@ theorem ord_mul_ramification (hT : ModularGroup.T ∈ Γ) (D : ComplexPlaceDicti
   have h'' := WithTop.coe_injective h'
   rw [mul_comm]
   exact_mod_cast h''.symm
-
-def negOne (σ : ℍ) : MulAction.stabilizer SL(2, ℤ) σ :=
-  ⟨-1, by rw [MulAction.mem_stabilizer_iff, ModularGroup.SL_neg_smul, one_smul]⟩
-
-theorem orderOf_negOne (σ : ℍ) : orderOf (negOne σ) = 2 := by
-  apply orderOf_eq_prime
-  · apply Subtype.ext
-    simp [negOne]
-  · intro h
-    have := congrArg (fun γ : MulAction.stabilizer SL(2, ℤ) σ => ((γ : SL(2, ℤ)) 0 0)) h
-    simp [negOne] at this
-
-theorem two_dvd_card_stabilizer (σ : ℍ) : 2 ∣ Nat.card (MulAction.stabilizer SL(2, ℤ) σ) := by
-  have h := orderOf_dvd_natCard (negOne σ)
-  rwa [orderOf_negOne] at h
-
-theorem two_le_card_stabilizer (σ : ℍ) : 2 ≤ Nat.card (MulAction.stabilizer SL(2, ℤ) σ) :=
-  Nat.le_of_dvd Nat.card_pos (two_dvd_card_stabilizer σ)
 
 theorem ord_pos_of_jfun_eq (hT : ModularGroup.T ∈ Γ) (D : ComplexPlaceDictionaryOf Γ F₀) (x : CF F₀)
     (hx : (x : LaurentSeries ℂ) = jqModC ℂ) {σ : ℍ} {c : ℂ} (h : jfun σ = c) :
@@ -761,53 +684,6 @@ theorem sum_ord_rep_eq [Γ.FiniteIndex] (hT : ModularGroup.T ∈ Γ) (hF : F₀ 
   exact this
 
 end Orbits
-
-def twoI : ℍ := ⟨2 * Complex.I, by simp⟩
-
-theorem twoI_mem_fd : twoI ∈ ModularGroup.fd := by
-  constructor
-  · show 1 ≤ Complex.normSq (2 * Complex.I)
-    norm_num [Complex.normSq_apply]
-  · show |(2 * Complex.I).re| ≤ 1 / 2
-    simp
-
-theorem card_stabilizer_twoI : Nat.card (MulAction.stabilizer SL(2, ℤ) twoI) = 2 := by
-  have him : (twoI : ℂ).im = 2 := by simp [twoI]
-  have hI : twoI ≠ UpperHalfPlane.I := by
-    intro h
-    have := congrArg (fun z : ℍ => (z : ℂ).im) h
-    simp [twoI] at this
-  have hρ : twoI ≠ UpperHalfPlane.ρ := by
-    intro h
-    have h2 : ((twoI : ℍ) : ℂ).im = ((UpperHalfPlane.ρ : ℍ) : ℂ).im := by rw [h]
-    rw [him] at h2
-    have h3 : ((UpperHalfPlane.ρ : ℍ) : ℂ).im ≤ 1 := by
-      have := Real.sqrt_le_sqrt (show (3 : ℝ) ≤ 4 by norm_num)
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)] at this
-      simp [UpperHalfPlane.ρ]
-      linarith
-    linarith
-  have hρ' : twoI ≠ (1 : ℝ) +ᵥ UpperHalfPlane.ρ := by
-    intro h
-    have h2 : ((twoI : ℍ) : ℂ).im = (((1 : ℝ) +ᵥ UpperHalfPlane.ρ : ℍ) : ℂ).im := by rw [h]
-    rw [him] at h2
-    have h3 : (((1 : ℝ) +ᵥ UpperHalfPlane.ρ : ℍ) : ℂ).im ≤ 1 := by
-      have := Real.sqrt_le_sqrt (show (3 : ℝ) ≤ 4 by norm_num)
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)] at this
-      simp [UpperHalfPlane.ρ, UpperHalfPlane.coe_vadd]
-      linarith
-    linarith
-  have hiff : ∀ g : SL(2, ℤ), g ∈ MulAction.stabilizer SL(2, ℤ) twoI ↔
-      g ∈ ({1, -1} : Finset SL(2, ℤ)) := by
-    intro g
-    rw [MulAction.mem_stabilizer_iff, Finset.mem_insert, Finset.mem_singleton]
-    refine ⟨fun hg => ModularGroup.stabilizer_of_ne twoI_mem_fd hg hI hρ hρ', ?_⟩
-    rintro (rfl | rfl)
-    · exact one_smul _ _
-    · rw [ModularGroup.SL_neg_smul, one_smul]
-  rw [Nat.card_congr (Equiv.subtypeEquivRight
-    (q := fun g => g ∈ ({1, -1} : Finset SL(2, ℤ))) hiff), Nat.card_eq_finsetCard]
-  decide
 
 theorem index_le_finrankAlong [Γ.FiniteIndex] (hT : ModularGroup.T ∈ Γ) (hF : F₀ = qExpFunctionFieldC ℚ Γ)
     (D : ComplexPlaceDictionaryOf Γ F₀)

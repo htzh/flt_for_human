@@ -30,6 +30,7 @@ import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
 import FLTForHuman.ModularCurve.XH.Operators
 import FLTForHuman.ModularCurve.X1.BaseChangeCover
 import FLTForHuman.Modular.Algebra.GammaH
+import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -81,43 +82,11 @@ theorem Gamma1_mul_le_level (M : ℕ) (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) :
     Gamma1 (M * ℓ) ≤ CohCarrier.GammaH M H ⊓ Gamma0 (M * ℓ) :=
   le_inf ((Gamma1_le_of_dvd (dvd_mul_right M ℓ)).trans (CohCarrier.Gamma1_le_GammaH M H)) (Gamma1_in_Gamma0 _)
 
+/-- The `Γ_H(M)` cocycle now lives in `Modular/Algebra/HeckeDoubleCosets.lean`. -/
 theorem cocycle (M : ℕ) (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ] :
     ∀ γ ∈ CohCarrier.GammaH M H ⊓ Gamma0 (M * ℓ), ∃ γ₁ ∈ CohCarrier.GammaH M H,
-    γ₁ 0 0 = γ 0 0 ∧ γ₁ 0 1 = (ℓ : ℤ) * γ 0 1 ∧ (ℓ : ℤ) * γ₁ 1 0 = γ 1 0 ∧ γ₁ 1 1 = γ 1 1 := by
-  intro γ hγ
-  obtain ⟨hγH, hγ0⟩ := Subgroup.mem_inf.mp hγ
-  obtain ⟨hγ0M, hunit⟩ := CohCarrier.mem_GammaH_iff.mp hγH
-  have hdet : (γ 0 0 : ℤ) * γ 1 1 - γ 0 1 * γ 1 0 = 1 := by
-    have := γ.det_coe; rwa [Matrix.det_fin_two] at this
-  have hMℓc : ((M * ℓ : ℕ) : ℤ) ∣ γ 1 0 :=
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp (Gamma0_mem.mp hγ0)
-  obtain ⟨c', hc'⟩ := hMℓc
-  rw [Nat.cast_mul] at hc'
-  have hdet' : Matrix.det !![(γ 0 0 : ℤ), (ℓ : ℤ) * γ 0 1; (M : ℤ) * c', γ 1 1] = 1 := by
-    rw [Matrix.det_fin_two_of]; linear_combination hdet + (γ 0 1 : ℤ) * hc'
-  -- v4.34 no longer elaborates the bare `⟨_, hdet'⟩` against `SL(2, ℤ)` inside
-  -- `mem_GammaH_iff`'s argument; naming the witness first is the port's idiom
-  -- (`CohCarrier.gamma0Units_surjective`).
-  let γ₁ : SL(2, ℤ) := ⟨!![(γ 0 0 : ℤ), (ℓ : ℤ) * γ 0 1; (M : ℤ) * c', γ 1 1], hdet'⟩
-  have h0 : γ₁ ∈ Gamma0 M := by
-    rw [Gamma0_mem]
-    show (((M : ℤ) * c' : ℤ) : ZMod M) = 0
-    push_cast; rw [ZMod.natCast_self, zero_mul]
-  have h1 : γ₁ ∈ CohCarrier.GammaH M H := by
-    rw [CohCarrier.mem_GammaH_iff]
-    refine ⟨h0, ?_⟩
-    have hu : CohCarrier.gamma0Units M ⟨γ₁, h0⟩ = CohCarrier.gamma0Units M ⟨γ, hγ0M⟩ := by
-      refine Units.ext ?_
-      simp only [CohCarrier.val_gamma0Units, MonoidHom.coe_mk, OneHom.coe_mk, Gamma0Map]
-      simp [γ₁]
-    rw [hu]
-    exact hunit
-  refine ⟨γ₁, h1, ?_, ?_, ?_, ?_⟩
-  · rfl
-  · rfl
-  · show (ℓ : ℤ) * ((M : ℤ) * c') = γ 1 0
-    linear_combination -hc'
-  · rfl
+    γ₁ 0 0 = γ 0 0 ∧ γ₁ 0 1 = (ℓ : ℤ) * γ 0 1 ∧ (ℓ : ℤ) * γ₁ 1 0 = γ 1 0 ∧ γ₁ 1 1 = γ 1 1 :=
+  Modular.Algebra.HeckeDoubleCosets.cocycle M H ℓ
 
 theorem rationalSlash_level (M : ℕ) (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero M] [NeZero ℓ] :
     RationalSlash (CohCarrier.GammaH M H ⊓ Gamma0 (M * ℓ)) (Gamma0 (M * ℓ)) := by

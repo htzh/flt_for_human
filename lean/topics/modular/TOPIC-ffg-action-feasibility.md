@@ -1,9 +1,12 @@
 # TOPIC — feasibility of building the ffg argument on the `ℙ¹` `SL₂`-action
 
-**Status (2026-12-23): scoping note.** Follow-up 4.2 (the algebraic action API)
-has landed in `Modular/Algebra/ProjectiveLine.lean` and
-`Modular/Algebra/BorelQuotient.lean`. This file scopes whether and how the
-function-field generation (`ffg`) modules can use it.
+**Status (2026-12-23): scoping note, with the low-risk work packages landed.**
+Follow-up 4.2 (the algebraic action API) has landed in
+`Modular/Algebra/ProjectiveLine.lean` and
+`Modular/Algebra/BorelQuotient.lean`. WP-A (transport to `PrimCosetRep`) and
+WP-D (an in-place orbit-stabilizer sanity lemma in the ffg capstone) have also
+landed. This file scopes whether and how the function-field generation (`ffg`)
+modules can use the action beyond that.
 
 **Editing rule for this topic.** The ffg modules stay where they are. Any
 pursued work is an **in-place refactor** under
@@ -50,6 +53,28 @@ common `g • (⟦v⟧ : ProjectiveLine R)` form without any linter suppression.
   `SL₂(ℤ)`-action on `ProjectiveLine (ZMod N)`, via `sl2_surj`;
 * `stabilizer_pointInf_int`:
   `MulAction.stabilizer (SL₂(ℤ)) (firstColumnClass 1) = Γ₀(N)`.
+
+### In `Modular/Algebra/PrimCosetReps.lean` (WP-A, landed)
+
+* `instMulActionPrimCosetRep`:
+  `MulAction (SL₂(ℤ)) (PrimCosetRep N)`, transported from
+  `SL₂(ℤ) ⧸ Γ₀(N)` across `primCosetRepsEquivGamma0Quotient`;
+* `primCosetRepsEquivGamma0Quotient_smul` and
+  `primCosetRepsEquivProjectiveLine_smul`: equivariance of both explicit
+  equivalences.
+
+This gives the coordinate-free notation `γ • t` for a Hermite triple `t`
+without unpacking `nA`, `nB`, `nD`.
+
+### In `ModularCurve/FunctionFieldGeneration/Capstone.lean` (WP-D, landed in place)
+
+* `card_primCosetReps_eq_gamma0_index_via_orbit`:
+  `(primCosetReps N).card = (Gamma0 N).index`, proved through
+  `MulAction.index_stabilizer_of_transitive`, `stabilizer_pointInf_int`, and
+  `primCosetRepsEquivProjectiveLine`.
+
+This is an added sanity lemma only; the strong-induction proof of
+`functionFieldGeneration` and the existing degree theorem are unchanged.
 
 Immediate corollaries of the API:
 
@@ -141,7 +166,7 @@ particular:
 
 ## 4. What is realistically reusable in ffg
 
-### Low-risk, useful immediately
+### Low-risk, useful immediately (landed)
 
 * Use `stabilizer_pointInf_int` and
   `MulAction.index_stabilizer_of_transitive` as a conceptual certificate for the
@@ -149,10 +174,10 @@ particular:
   `primCosetReps N` through `primCosetRepsEquivGamma0Quotient`.
 * Use `gamma0QuotientEquivProjectiveLine_smul` to state future root-permutation
   lemmas in terms of `primCosetRep N` rather than raw Hermite triples.
-* If an action on `PrimCosetRep N` is convenient, define it by transporting
-  `instMulActionSL2IntProjectiveLine` across `primCosetRepsEquivGamma0Quotient`
-  (a small wrapper in `PrimCosetReps.lean`); this can be done without touching
-  any ffg module.
+* WP-A: the transported action on `PrimCosetRep N` and its equivariance lemmas
+  are now in `PrimCosetReps.lean`.
+* WP-D: `card_primCosetReps_eq_gamma0_index_via_orbit` is now in
+  `FunctionFieldGeneration/Capstone.lean`, in place.
 
 ### Medium/high-risk, only if a new bridge is built
 
@@ -168,10 +193,10 @@ particular:
 
 ## 5. Recommended work packages
 
-1. **WP-A (small, algebra layer, optional):** define
-   `MulAction (SL₂(ℤ)) (PrimCosetRep N)` by `MulAction.compHom` through
-   `primCosetRepsEquivGamma0Quotient`, and add its equivariance lemma. No ffg
-   changes.
+1. **WP-A (landed, algebra layer):** `MulAction (SL₂(ℤ)) (PrimCosetRep N)` is
+   transported from the quotient action across
+   `primCosetRepsEquivGamma0Quotient`, together with equivariance of both
+   `PrimCosetRep` equivalences. No ffg changes were needed.
 2. **WP-B (exploratory, in place):** prove or refute the existence of a natural
    map from `SL₂(ℤ)` to automorphisms of the Galois closure of
    `ℂ(X₀(N)) / ℂ(j)` compatible with `cosetConj`. If it exists, state the
@@ -180,15 +205,18 @@ particular:
    `irreducible_of_transitive_ringAut` with a cyclic monodromy element, or add a
    general transitive-ring-automorphism irreducibility lemma in
    `FLTForHuman/FieldTheory/CommonRoot.lean`.
-4. **WP-D (optional):** add an in-place sanity lemma in ffg that computes
-   `|primCosetReps N|` through `MulAction.index_stabilizer_of_transitive` and
+4. **WP-D (landed, in place):** `card_primCosetReps_eq_gamma0_index_via_orbit`
+   computes `|primCosetReps N|` through
+   `MulAction.index_stabilizer_of_transitive` and
    `primCosetRepsEquivProjectiveLine`, documenting the orbit/stabilizer view
-   without changing the capstone proof.
+   without changing the capstone proof. The lemma lives in
+   `FunctionFieldGeneration/Capstone.lean`; no ffg module was moved.
 
 ## 6. Verdict
 
 * **Follow-up 4.2 is feasible and landed** in the pure algebra layer.
-* **The ffg argument is not currently feasible from the action alone.** The
+* **WP-A and WP-D are landed** as the immediately useful structural tools.
+* **The remaining ffg argument is not currently feasible from the action alone.** The
   action gives the right index-set combinatorics (transitivity, stabilizer,
   orbit size) but not the algebraic root-action bridge needed for
   irreducibility or field generation. Pursuing it is a new research/proof

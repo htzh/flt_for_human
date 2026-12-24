@@ -27,6 +27,7 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Mod
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.X1.Integral
 import FLTForHuman.ModularForms.HeckeQCoeff
+import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
 
 set_option autoImplicit false
 
@@ -41,22 +42,14 @@ section X1QExpandStretch
 
 variable {ℓ : ℕ}
 
-private theorem mapGL_coe_eq (s : SL(2, ℤ)) :
-    ((Matrix.SpecialLinearGroup.mapGL ℝ s : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ)
-      = (s : Matrix (Fin 2) (Fin 2) ℤ).map (algebraMap ℤ ℝ) := rfl
-
-theorem heckeDiagMatrix_mul_eq (hℓ : ℓ ≠ 0) {γ γ₁ : SL(2, ℤ)}
+/-- Compatibility re-export: `heckeDiagMatrix_mul_eq` now lives in
+`Modular/Algebra/HeckeDoubleCosets.lean`. -/
+theorem heckeDiagMatrix_mul_eq {ℓ : ℕ} (hℓ : ℓ ≠ 0) {γ γ₁ : SL(2, ℤ)}
     (h00 : γ₁ 0 0 = γ 0 0) (h01 : γ₁ 0 1 = (ℓ : ℤ) * γ 0 1)
     (h10 : (ℓ : ℤ) * γ₁ 1 0 = γ 1 0) (h11 : γ₁ 1 1 = γ 1 1) :
     heckeDiagMatrix ℓ * Matrix.SpecialLinearGroup.mapGL ℝ γ
-      = Matrix.SpecialLinearGroup.mapGL ℝ γ₁ * heckeDiagMatrix ℓ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, mapGL_coe_eq, mapGL_coe_eq, val_heckeDiagMatrix hℓ]
-  have e10 : ((γ 1 0 : ℤ) : ℝ) = (ℓ : ℝ) * ((γ₁ 1 0 : ℤ) : ℝ) := by
-    rw [← h10]; push_cast; ring
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, h00, h01, h11, e10, mul_comm]
+      = Matrix.SpecialLinearGroup.mapGL ℝ γ₁ * heckeDiagMatrix ℓ :=
+  Modular.Algebra.HeckeDoubleCosets.heckeDiagMatrix_mul_eq hℓ h00 h01 h10 h11
 
 theorem isCusp_heckeDiagMatrix_smul (hℓ : ℓ ≠ 0) {c : OnePoint ℝ} (hc : IsCusp c 𝒮ℒ) :
     IsCusp (heckeDiagMatrix ℓ • c) 𝒮ℒ := by

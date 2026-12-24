@@ -34,6 +34,7 @@
 import Mathlib.FieldTheory.Relrank
 import Mathlib.Data.Nat.Factorization.Basic
 import FLTForHuman.ModularCurve.Defs.Invariants
+import FLTForHuman.Modular.Algebra.Gamma0Index
 import FLTForHuman.ModularCurve.FunctionFieldGeneration.Collapse
 import FLTForHuman.ModularCurve.FunctionFieldGeneration.Descent
 import FLTForHuman.ModularCurve.FunctionFieldGeneration.DegreeStep
@@ -146,6 +147,28 @@ theorem relfinrank_full_eq_dedekindPsi (N : ℕ) [NeZero N] :
       (modularFunctionFieldFull N) = dedekindPsi N := by
   rw [← modularFunctionField_eq_full N, relfinrank_modularFunctionField N]
   exact finrank_adjoin_jqN_eq_dedekindPsi N
+
+/-- Orbit-stabilizer sanity check for the `PrimCosetRep` index set: its cardinality
+is the index of `Γ₀(N)` in `SL₂(ℤ)`.  This records the `ℙ¹`-action view in place
+using `MulAction.index_stabilizer_of_transitive`,
+`stabilizer_pointInf_int`, and `primCosetRepsEquivProjectiveLine`; it does not
+change the strong-induction proof of `functionFieldGeneration`. -/
+theorem card_primCosetReps_eq_gamma0_index_via_orbit (N : ℕ) [NeZero N] :
+    (Modular.Algebra.primCosetReps N).card =
+      (CongruenceSubgroup.Gamma0 N).index := by
+  have hstab := MulAction.index_stabilizer_of_transitive
+    (G := Matrix.SpecialLinearGroup (Fin 2) ℤ)
+    (X := Modular.Algebra.ProjectiveLine (ZMod N))
+    (x := Modular.Algebra.firstColumnClass
+      (1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod N)))
+  rw [Modular.Algebra.stabilizer_pointInf_int N] at hstab
+  calc
+    (Modular.Algebra.primCosetReps N).card =
+        Nat.card (Modular.Algebra.PrimCosetRep N) :=
+      (Nat.card_eq_finsetCard (Modular.Algebra.primCosetReps N)).symm
+    _ = Nat.card (Modular.Algebra.ProjectiveLine (ZMod N)) :=
+      Nat.card_congr (Modular.Algebra.primCosetRepsEquivProjectiveLine N)
+    _ = (CongruenceSubgroup.Gamma0 N).index := hstab.symm
 
 end ModularCurve
 

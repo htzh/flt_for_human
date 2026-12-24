@@ -15,8 +15,9 @@ block once, general in `Γ` and `Δ`:
   (`toC`, the field `qExpFunctionFieldC ℚ Γ`, and the ring automorphism `sigma`
   attached to a `RationalSlash` witness) and `Stretch` (the `q ↦ q^ℓ` stretch of
   modular forms);
-* the generic half of the pin's `Level` section: `Gamma0_mul_le`, `neZero_mul`,
-  `exists_coprime_lift`, `exists_gammas`, `ringHom_ext_adjoin`.
+* the generic half of the pin's `Level` section: `ringHom_ext_adjoin`; the
+  level inclusions and `exists_coprime_lift`/`exists_gammas` are re-exported from
+  `Modular/Algebra/HeckeDoubleCosets.lean`.
 
 The two level-specific halves stay in the consumers `XH/DiamondLift.lean`
 (`Γ_H(M)`) and `X1/DiamondLift.lean` (`Γ₁(M)`), in namespaces
@@ -42,6 +43,7 @@ import FLTForHuman.ModularCurve.Defs.Laurent
 import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
 import FLTForHuman.Modular.Algebra.Diamond
 import FLTForHuman.Modular.Algebra.GammaH
+import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -761,57 +763,24 @@ section Level
 
 open IntermediateField
 
-theorem Gamma0_mul_le (M ℓ : ℕ) : Gamma0 (M * ℓ) ≤ Gamma0 M := by
-  intro A hA
-  rw [Gamma0_mem] at hA ⊢
-  have := congrArg (ZMod.castHom (dvd_mul_right M ℓ) (ZMod M)) hA
-  rwa [map_intCast, map_zero] at this
+/-- Compatibility re-exports: the level inclusions and the diamond pair now live
+in `Modular/Algebra/HeckeDoubleCosets.lean`. -/
+theorem Gamma0_mul_le (M ℓ : ℕ) : Gamma0 (M * ℓ) ≤ Gamma0 M :=
+  Modular.Algebra.HeckeDoubleCosets.Gamma0_mul_le M ℓ
 
 theorem neZero_mul (M ℓ : ℕ) [NeZero M] [NeZero ℓ] : NeZero (M * ℓ) :=
-  ⟨mul_ne_zero (NeZero.ne M) (NeZero.ne ℓ)⟩
+  Modular.Algebra.HeckeDoubleCosets.neZero_mul M ℓ
 
 theorem exists_coprime_lift (M ℓ : ℕ) [NeZero M] [NeZero ℓ] {d : ℕ} (hd : d.Coprime M) :
-    ∃ d' : ℕ, d'.Coprime (M * ℓ) ∧ (d' : ZMod M) = d := by
-  haveI := neZero_mul M ℓ
-  obtain ⟨u', hu'⟩ := ZMod.unitsMap_surjective (dvd_mul_right M ℓ) (ZMod.unitOfCoprime d hd)
-  refine ⟨(u' : ZMod (M * ℓ)).val, ZMod.val_coe_unit_coprime u', ?_⟩
-  rw [ZMod.natCast_val, ← ZMod.unitsMap_val (dvd_mul_right M ℓ), hu', ZMod.coe_unitOfCoprime]
+    ∃ d' : ℕ, d'.Coprime (M * ℓ) ∧ (d' : ZMod M) = d :=
+  Modular.Algebra.HeckeDoubleCosets.exists_coprime_lift M ℓ hd
 
 theorem exists_gammas (M ℓ : ℕ) [NeZero M] [NeZero ℓ] {d : ℕ} (hd : d.Coprime M) :
     ∃ γ γ' : SL(2, ℤ), γ ∈ Gamma0 (M * ℓ) ∧ γ' ∈ Gamma0 M ∧
       ((γ 0 0 : ℤ) : ZMod M) = d ∧ ((γ' 0 0 : ℤ) : ZMod M) = d ∧
       heckeDiagMatrix ℓ * Matrix.SpecialLinearGroup.mapGL ℝ γ
-        = Matrix.SpecialLinearGroup.mapGL ℝ γ' * heckeDiagMatrix ℓ := by
-  obtain ⟨d', hd', hdd⟩ := exists_coprime_lift M ℓ hd
-  obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hd'
-  rw [Nat.cast_mul] at huv
-  have hdet : Matrix.det !![(d' : ℤ), -v; (M : ℤ) * ℓ, u] = 1 := by
-    rw [Matrix.det_fin_two_of]; linear_combination huv
-  have hdet' : Matrix.det !![(d' : ℤ), -(v * ℓ); (M : ℤ), u] = 1 := by
-    rw [Matrix.det_fin_two_of]; linear_combination huv
-  -- v4.34 no longer lets `⟨_, hdet⟩` serve directly as an `SL(2, ℤ)`; the
-  -- pin's `rw [Gamma0_mem]` on the un-ascribed term is ill-typed, so the two
-  -- witnesses are named first (the proof is otherwise the pin's).
-  let γ : SL(2, ℤ) := ⟨!![(d' : ℤ), -v; (M : ℤ) * ℓ, u], hdet⟩
-  let γ' : SL(2, ℤ) := ⟨!![(d' : ℤ), -(v * ℓ); (M : ℤ), u], hdet'⟩
-  have hγ : γ ∈ Gamma0 (M * ℓ) := by
-    rw [Gamma0_mem]
-    show ((((M : ℤ) * ℓ : ℤ)) : ZMod (M * ℓ)) = 0
-    rw [← Nat.cast_mul, Int.cast_natCast, ZMod.natCast_self]
-  have hγ' : γ' ∈ Gamma0 M := by
-    rw [Gamma0_mem]
-    show (((M : ℤ)) : ZMod M) = 0
-    rw [Int.cast_natCast, ZMod.natCast_self]
-  refine ⟨γ, γ', hγ, hγ', ?_, ?_, ?_⟩
-  · show (((d' : ℤ)) : ZMod M) = (d : ZMod M)
-    rw [Int.cast_natCast, hdd]
-  · show (((d' : ℤ)) : ZMod M) = (d : ZMod M)
-    rw [Int.cast_natCast, hdd]
-  · refine heckeDiagMatrix_mul_eq (NeZero.ne ℓ) rfl ?_ ?_ rfl
-    · show -((v : ℤ) * ℓ) = (ℓ : ℤ) * (-v)
-      ring
-    · show (ℓ : ℤ) * (M : ℤ) = (M : ℤ) * ℓ
-      ring
+        = Matrix.SpecialLinearGroup.mapGL ℝ γ' * heckeDiagMatrix ℓ :=
+  Modular.Algebra.HeckeDoubleCosets.exists_gammas M ℓ hd
 
 theorem ringHom_ext_adjoin {S : Set (LaurentSeries ℚ)} {R : Type*} [DivisionRing R]
     (φ ψ : IntermediateField.adjoin ℚ S →+* R)

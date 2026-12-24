@@ -1,6 +1,7 @@
 # TOPIC — the pure algebraic layer for `Γ₀(N)`, `ℙ¹(ℤ/N)`, and Dedekind ψ
 
-**Status (2026-12-23): landed, with the Hermite follow-up completed.** The
+**Status (2026-12-24): landed, with the Hermite follow-up and the second-wave
+matrix-silo extractions completed.** The
 Dedekind-ψ/coset algebra of
 `ModularCurve/{Defs/ProjectiveLine,Defs/PrimCosetReps,Gamma0Index}.lean` lives
 in the pure `FLTForHuman/Modular/Algebra/` layer. The Hermite normal form
@@ -21,6 +22,45 @@ the Borel/`Γ₀` quotient, transitivity, and the stabilizer identifications) ha
 also landed. The feasibility of using that action for the function-field
 generation (`ffg`) argument is scoped separately in
 [TOPIC-ffg-action-feasibility.md](TOPIC-ffg-action-feasibility.md).
+
+### Second wave (2026-12-24): the remaining 2 × 2 matrix silos
+
+The next three shelf modules are now in place, and the old `ModularCurve`
+modules that carried the proofs are thin importers/re-export shims:
+
+* `Modular/Algebra/CongruenceFactorization.lean` — the `Γ₁(N)` / `Γ_H(N)`
+  Bézout factorizations (`exists_isCoprime_add_mul`, `exists_delta`,
+  `exists_mul_eq_of_mem_Gamma1`, `exists_mul_eq_of_mem_GammaH`,
+  `relIndex_le_relIndex_infH`) that were the private `XHLDGroups` block of
+  `ModularCurve/HeckeCompositum.lean`.  `exists_isCoprime_add_mul` is now
+  derived from `SL2Lift.exists_coprime_residue`, so there is one prime-selection
+  proof for the coprime-residue arithmetic.
+* `Modular/Algebra/HeckeDoubleCosets.lean` — the diagonal-Hecke / diamond
+  double-coset arithmetic: `heckeDiagMatrix_mul_eq`,
+  `exists_sl2_heckeDiagMatrix_smul_eq`, the coprime lift
+  `exists_coprime_lift` and `exists_gammas`, the `Γ_H` cocycle `cocycle`, and
+  `conj_hyp_top`.
+* `Modular/Algebra/CuspStabilizers.lean` — the pure `SL₂(ℤ)` cusp/coset and
+  stabilizer calculations: the `Γ₀(ℓ)`-coset permutation
+  `exists_perm_gamma0_cosetReps`, the doubled group `pm Γ = Γ ⊔ ⟨-1⟩` with its
+  membership lemmas, finiteness of point stabilizers, `negOne`/`neg_one`-order,
+  and the elliptic-point count `card_stabilizer_twoI` (`#stab(2i) = 2`).
+
+The generic orbit-stabilizer engine itself stays in
+`ModularCurve/OrbitStabilizer.lean` for now; moving it down into
+`AlgebraicCurve` (so `ModularCurve` only instantiates it) is the next,
+independent wave.
+
+### Compatibility and spec-consumer policy
+
+* Old paths under `ModularCurve/` and `ModularForms/` may stay as thin
+  import/`export` shims while downstream builds catch up.  If a moved module has
+  no consumers left, delete the old module instead of keeping a dead shim.
+* `lean/spec/` consumer files are **not maintained** across these refactors.  If
+  a change invalidates an affected spec consumer, delete that consumer file
+  rather than updating it; spec consumers are audit artefacts, not library
+  targets.  (No spec consumer was affected by the second wave: the old public
+  names remain available through the shims.)
 
 This file is the **public-API register** for the move and a distillation of the
 main mathematical and structural ideas. It also records why the naive formula
@@ -43,6 +83,9 @@ FLTForHuman/Modular/Algebra/
   BorelQuotient.lean
   PrimCosetReps.lean
   Gamma0Index.lean
+  CongruenceFactorization.lean
+  HeckeDoubleCosets.lean
+  CuspStabilizers.lean
             │
             ▼
 FLTForHuman/ModularCurve/
@@ -50,6 +93,12 @@ FLTForHuman/ModularCurve/
   Defs/PrimCosetReps.lean       (export shim + cosetConj/cosetTwoVarPoly)
   Gamma0Index.lean              (export shim)
   RelIndex/Hermite.lean         (export shim)
+  XH/DiamondLiftPrelude.lean    (import shim for the double-coset lemmas)
+  XH/DiamondLift.lean           (import shim for `cocycle`)
+  X1/QExpandStretch.lean        (import shim for `heckeDiagMatrix_mul_eq`)
+  HeckeCompositum.lean          (imports the factorization/double-coset shelf)
+  Analytic/Gamma0Cosets.lean    (import shim + `Δ`-ratio analytic lemma)
+  RamificationEqCardStabilizer.lean (imports the stabilizer shelf)
             │
             ▼
   the rest of ModularCurve (geometry, function fields, modular equations, …)
@@ -132,10 +181,11 @@ The integer gcd/Bézout arithmetic for reduction modulo `N`:
 * `sl2_surj` (surjectivity of `SL₂(ℤ) → SL₂(ℤ/N)`)
 
 `exists_coprime_residue` is the arithmetic step used by the Hermite
-triple-to-coset construction. `exists_sl2_int_lift` was public in the old
-`Gamma0Index.lean`; `exists_coprime_lift` and `sl2_surj` were private there and
-are promoted in the new layer. The old compatibility shim exports them under
-`ModularCurve`.
+triple-to-coset construction, and is also the sole prime-selection proof behind
+`CongruenceFactorization.exists_isCoprime_add_mul`. `exists_sl2_int_lift` was
+public in the old `Gamma0Index.lean`; `exists_coprime_lift` and `sl2_surj` were
+private there and are promoted in the new layer. The old compatibility shim
+exports them under `ModularCurve`.
 
 ### 2.3 `Modular/Algebra/SpecialLinearGroupHermite.lean` and `Hermite.lean`
 
@@ -199,6 +249,11 @@ is the natural drop-in replacement for `Defs/ProjectiveLine.lean` when the
 * `primCosetRepsEquivProjectiveLine`:
   `PrimCosetRep N ≃ ProjectiveLine (ZMod N)`
 * `card_primCosetReps_eq_card_projectiveLine` (a `Nat.card_congr` corollary)
+* `instMulActionPrimCosetRep`: the transported left `SL₂(ℤ)`-action on
+  `PrimCosetRep N`
+* `primCosetRepsEquivGamma0Quotient_smul` and
+  `primCosetRepsEquivProjectiveLine_smul`: equivariance of the two explicit
+  equivalences for that action
 
 There is no `PrimCosetCount` namespace and no `divisorsAntidiagonal` count. The
 `q`-expansion definitions remain at the old location:
@@ -236,7 +291,71 @@ theorems were stated inside `namespace ModularCurve` after the
 compatibility for downstream files that rewrite with
 `ModularCurve.dedekindPsi_prime` or `ModularCurve.Gamma0_index`.
 
-### 2.7 Left unchanged
+### 2.7 `Modular/Algebra/CongruenceFactorization.lean`
+
+Pure `Γ₁(N)` / `Γ_H(N)` congruence factorization:
+
+* `mem_Gamma0_iff_dvd`, `T_mem_Gamma1`, `T_mem_Gamma0`,
+  `T_zpow_mem_Gamma1`, `T_zpow_mem_Gamma0`, `T_mem_GammaH`, `T_mem_infH`
+* `Gamma0_mul_inf_Gamma0_mul`: for coprime `ℓ, ℓ'`,
+  `Γ₀(Mℓ) ⊓ Γ₀(Mℓ') = Γ₀(Mℓℓ')`
+* `exists_isCoprime_add_mul`: in `d + j c` with `gcd c d = 1`, choose `j` with
+  `gcd K (d + j c) = 1` (derived from `SL2Lift.exists_coprime_residue`)
+* `exists_mul_eq_of_mem_Gamma1`: factor `g ∈ Γ₁(M)` through
+  `Γ₁(M) ⊓ Γ₀(Mℓ)` and `Γ₁(M) ⊓ Γ₀(Mℓ')`
+* `exists_delta`: for `g ∈ Γ₀(M)`, find `δ ∈ Γ₀(MK)` with the same `(1,1)`
+  entry modulo `M` and `g δ⁻¹ ∈ Γ₁(M)`
+* `exists_mul_eq_of_mem_GammaH`: the `Γ_H(M)` analogue of the `Γ₁`
+  factorization
+* `relIndex_le_relIndex_infH`: the relative-index inequality
+  `[(Γ_H ⊓ Γ₀(Mℓ')) : Γ_H] ≤ [(Γ_H ⊓ Γ₀(Mℓ')) : (Γ_H ⊓ Γ₀(Mℓ))]`
+
+`ModularCurve/HeckeCompositum.lean` deleted its private `XHLDGroups` block and
+imports this module directly.
+
+### 2.8 `Modular/Algebra/HeckeDoubleCosets.lean`
+
+The diagonal-Hecke / diamond double-coset arithmetic:
+
+* `Gamma0_mul_le`, `neZero_mul`
+* `heckeDiagMatrix_mul_eq`: the diagonal Hecke matrix relation for a cocycle
+  pair `γ, γ₁` (moved from `ModularCurve/X1/QExpandStretch.lean`)
+* `exists_sl2_heckeDiagMatrix_smul_eq`: pushing a `Γ₀(N)` element through
+  `heckeDiagMatrix N`, with the denominator matching (moved from
+  `ModularCurve/Analytic/Gamma0Cosets.lean`)
+* `exists_coprime_lift`: lift `d` coprime to `M` to `d'` coprime to `M ℓ`
+  with `d' ≡ d (mod M)`
+* `exists_gammas`: the pair `γ ∈ Γ₀(Mℓ)`, `γ' ∈ Γ₀(M)` with matching
+  top-left entry and `diag(ℓ) γ = γ' diag(ℓ)`
+* `cocycle`: the `Γ_H(M)` cocycle for `Γ_H(M) ⊓ Γ₀(Mℓ)` (old
+  `DiamondLift.XH.cocycle`)
+* `conj_hyp_top`: the conjugate of `γ ∈ Γ' ≤ Γ₀(t)` by `diag(t, 1)`
+
+`ModularCurve/XH/DiamondLiftPrelude.lean`, `XH/DiamondLift.lean` and
+`X1/QExpandStretch.lean` keep their historical public names as compatibility
+aliases; `HeckeCompositum.lean` imports `cocycle`/`conj_hyp_top` from here.
+
+### 2.9 `Modular/Algebra/CuspStabilizers.lean`
+
+The pure `SL₂(ℤ)` cusp/coset and stabilizer calculations:
+
+* `exists_perm_gamma0_cosetReps`: the `Γ₀(ℓ)`-coset permutation of the
+  `ℓ + 1` representatives `1`, `S * T ^ b`
+* `pm`: `Γ ⊔ ⟨-1⟩`, with `le_pm`, `neg_one_mem_pm`, `mem_zpowers_neg_one_iff`,
+  `mem_pm_iff`, and the normal/finite-index instances
+* `finite_stabilizer_SL`, `finite_stabilizer_sub`: finiteness of point
+  stabilizers in `SL₂(ℤ)` and its subgroups
+* `negOne`, `orderOf_negOne`, `two_dvd_card_stabilizer`,
+  `two_le_card_stabilizer`: the central involution in a point stabilizer
+* `twoI`, `twoI_mem_fd`, `card_stabilizer_twoI`: the elliptic-point count
+  `#stab_{SL₂(ℤ)}(2i) = 2`
+
+`ModularCurve/Analytic/Gamma0Cosets.lean` is now an import shim plus the
+analytic `discriminant_div_discriminant_heckeDiagMatrix_smul`;
+`ModularCurve/RamificationEqCardStabilizer.lean` imports the moved stabilizer
+facts from this module and keeps only the analytic ramification argument.
+
+### 2.10 Left unchanged
 
 * `FLTForHuman/NumberTheory/DedekindPsi.lean` is still the upstream home of
   `dedekindPsi`, `dedekindPsi_prime_pow`, `dedekindPsi_mul_of_coprime`,
@@ -445,3 +564,30 @@ The old `ModularCurve` names were checked with a temporary `#check` file importi
 the compatibility modules; the new `Modular.Algebra` names were checked from the
 same file. No `sorry` was introduced in the new modules or in the compatibility
 shims.
+
+### Second-wave verification (2026-12-24)
+
+Built green with `LEAN_NUM_THREADS=3`:
+
+```text
+lake build \
+  FLTForHuman.Modular.Algebra.CongruenceFactorization \
+  FLTForHuman.Modular.Algebra.HeckeDoubleCosets \
+  FLTForHuman.Modular.Algebra.CuspStabilizers \
+  FLTForHuman.ModularCurve.HeckeCompositum \
+  FLTForHuman.ModularCurve.XH.DiamondLiftPrelude \
+  FLTForHuman.ModularCurve.XH.DiamondLift \
+  FLTForHuman.ModularCurve.X1.QExpandStretch \
+  FLTForHuman.ModularCurve.X1.DiamondLift \
+  FLTForHuman.ModularCurve.Analytic.Gamma0Cosets \
+  FLTForHuman.ModularCurve.RamificationEqCardStabilizer \
+  FLTForHuman.ModularCurve.RamificationGammaH \
+  FLTForHuman.ModularCurve.CardStabilizerRamification \
+  FLTForHuman.ModularCurve.Analytic.Gamma0InvariantCore \
+  FLTForHuman.ModularCurve.Analytic.FrickeAut \
+  FLTForHuman.ModularCurve.Analytic.FrickeInvariance \
+  FLTForHuman.ModularCurve.HeckeDivHBarSinglePt
+```
+
+No `sorry` was introduced.  The old `ModularCurve` public names are preserved by
+aliases/`export`, so no `lean/spec/` consumer needed deletion in this wave.

@@ -28,6 +28,8 @@ namespace ModularCurve
 export Modular.Algebra (
   primCosetReps mem_primCosetReps PrimCosetRep
   primCosetRepsEquivGamma0Quotient primCosetRepsEquivProjectiveLine
+  instMulActionPrimCosetRep
+  primCosetRepsEquivGamma0Quotient_smul primCosetRepsEquivProjectiveLine_smul
   card_primCosetReps_eq_card_projectiveLine
 )
 
