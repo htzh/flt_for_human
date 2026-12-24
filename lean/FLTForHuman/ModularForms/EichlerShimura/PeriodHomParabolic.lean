@@ -23,7 +23,7 @@
   spec-pin: P2M/Sol/S_ModularCurve_Period_IsEquivariantPrimitive_isParabolicHom_periodHom.lean
 -/
 import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
-import FLTForHuman.ModularForms.ModularGroup
+import FLTForHuman.GroupTheory.ModularGroup.Parabolic
 import FLTForHuman.ModularCurve.Period.ParabolicHoms
 import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
 

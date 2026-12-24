@@ -10,7 +10,7 @@ import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
 import FLTForHuman.ModularForms.EichlerShimura.BinaryForm
 import FLTForHuman.ModularForms.EichlerShimura.CoeffCohomology
 import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
-import FLTForHuman.ModularForms.ModularGroup
+import FLTForHuman.GroupTheory.ModularGroup.Parabolic
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
 import Mathlib.NumberTheory.ModularForms.Basic
 import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
@@ -103,7 +103,7 @@ The Tier 1–2 modules `BinaryForm.lean`, `CoeffCohomology.lean` and
 `EichlerIntegral.lean`, plus the four generic facts now kept in their subject
 homes: `FLTForHuman/Algebra/MvPolynomialHomogeneous.lean`,
 `ModularForms/Analytic/StarConvexPrimitive.lean`,
-`ModularForms/Analytic/CuspBoundedness.lean` and `ModularForms/ModularGroup.lean`.
+`ModularForms/Analytic/CuspBoundedness.lean` and `GroupTheory/ModularGroup/Parabolic.lean`.
 Then mathlib's modular-forms layer (`CuspForm`, congruence subgroups, slash
 actions, q-expansions and `NormTrace` for the negative-weight vanishing used by
 the injectivity proof). Nothing else from `FLTForHuman`.

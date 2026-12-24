@@ -22,6 +22,9 @@ the Borel/`Γ₀` quotient, transitivity, and the stabilizer identifications) ha
 also landed. The feasibility of using that action for the function-field
 generation (`ffg`) argument is scoped separately in
 [TOPIC-ffg-action-feasibility.md](TOPIC-ffg-action-feasibility.md).
+The weight-2 versus `k ≠ 2` boundary and the consolidated `WeightTwo*`/`Hecke/`
+shelf are tracked in
+[TOPIC-weight-two-vs-higher-weight.md](TOPIC-weight-two-vs-higher-weight.md).
 
 ### Second wave (2026-12-24): the remaining 2 × 2 matrix silos
 
@@ -693,3 +696,62 @@ rg '^import FLTForHuman\.(ModularForms|Modular\.Analysis|Modular\.Interface|Modu
 returns no hits.  `GammaH.lean` now depends on `Gamma0Units.lean` rather than
 `Diamond.lean`, and `HeckeDoubleCosets.lean` depends on `HeckeMatrix.lean` rather
 than on the `ModularForms` tree.
+
+## 6. Cross-layer foundation extractions (2026-12-24)
+
+The misplaced-foundation pass moves generic algebra/analysis modules out of
+`ModularCurve/` and `ModularForms/` before touching the flat folders.  No
+compatibility shims were left; the few live importers were rewritten in place,
+and affected `spec/` consumers were deleted.
+
+### 6.1 Landed cuts
+
+| module | new home | notes |
+|---|---|---|
+| `ModularCurve/OrbitStabilizer.lean` | `AlgebraicCurve/OrbitStabilizer.lean` | Generic orbit-stabiliser engine; namespace is `AlgebraicCurve.OrbitStabilizer`, and the headline is `AlgebraicCurve.card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer`. `RamificationEqCardStabilizer` and `HeckeDivHBarSinglePt` were updated; `spec/SetHDHConsumer.lean` was deleted. |
+| `ModularForms/ModularGroup.lean` | `GroupTheory/ModularGroup/Parabolic.lean` | Pure `SL(2, ℤ)` parabolic classification; namespace `ModularGroup` is unchanged. This also removes the backwards `GroupTheory/FreeProductCrossed -> ModularForms` import. Importers in `GroupTheory/`, `ModularCurve/Period/`, and `ModularForms/EichlerShimura/` were updated; `spec/EichlerShimuraConsumer.lean` was deleted. |
+| `ModularForms/JacobiThetaTripleProduct.lean` | `Analysis/Theta/JacobiThetaTripleProduct.lean` | Mathlib-only theta q-product identity (`jacobiTheta_two_eq_tprod`, `JTPEngine`, `JTPTannery`, `JTPDEngine`); the single importer `ModularCurve/SiegelUnit/Basic.lean` was updated. |
+| `ModularForms/HeckeTGL.lean` matrix/slash block | `Modular/Algebra/HeckeMatrix.lean` | `tGL`, `val_tGL`, `det_tGL`, `det_tGL_pos`, `tGL_add`, `tGL_zero`, `tGL_neg_mul`, `tGL_inv`, `tGL_smul`, `slash_tGL_apply` now live in `HeckeMatrix` under the existing `CuspForm.HeckeTGL` namespace; `HeckeTGL` keeps the q-expansion sum (`one_mem_strictPeriods` through `sum_slash_tGL`) and imports `HeckeMatrix`. |
+| `ModularForms/Gamma0TwoIndex.lean` | `Modular/Algebra/Gamma0Index.lean` | `Gamma0_two_index_eq_three` moved into the pure arithmetic layer as `Modular.Algebra.Gamma0_two_index_eq_three`; the old module was deleted, importers in `FullLevelTGLObstruction`, `SturmBound`, and `Reserve/ModularForms/LevelTwoCuspVanishing` were updated, and `spec/LevelTwoCuspConsumer.lean` was deleted. |
+
+### 6.2 Checked but left in place
+
+* `ModularCurve/PlaceDegree.lean`: mostly modular (`laurentBaseChange` and
+  `qExpFunctionFieldC` statements); its one generic helper is
+  `AlgebraicCurve.InertiaOne.inertiaDegAlong_eq_one_of_deg_target_eq_one`.  Left
+  as is until a second generic consumer justifies extracting that helper.
+* `ModularCurve/RestrictAlongPt.lean`: modular-specific (`ComplexPlaceDictionary`,
+  q-expansion realisations, and `HeckeTGL`); not a foundation cut.
+* The remaining `ModularForms/` and `ModularCurve/` files still contain
+  generic-looking pieces (for example `ModularForms/ModularGroup.lean` was the
+  clearest pure-mathlib one already cut above), but no further move was made in
+  this pass.
+
+### 6.3 Verification
+
+Each moved or edited module was checked directly with `LEAN_NUM_THREADS=3` and
+`-DmaxHeartbeats=4000000`; all exited `0` with no diagnostic output:
+
+```text
+FLTForHuman/AlgebraicCurve/OrbitStabilizer.lean
+FLTForHuman/GroupTheory/ModularGroup/Parabolic.lean
+FLTForHuman/GroupTheory/ModularGroup/FreeProduct.lean
+FLTForHuman/GroupTheory/FreeProductCrossed.lean
+FLTForHuman/Analysis/Theta/JacobiThetaTripleProduct.lean
+FLTForHuman/Modular/Algebra/HeckeMatrix.lean
+FLTForHuman/ModularForms/HeckeTGL.lean
+FLTForHuman/ModularCurve/RamificationEqCardStabilizer.lean
+FLTForHuman/ModularCurve/HeckeDivHBarSinglePt.lean
+FLTForHuman/Modular/Algebra/Gamma0Index.lean
+FLTForHuman/Modular/Interface/FullLevelTGLObstruction.lean
+FLTForHuman/ModularForms/SturmBound.lean
+Reserve/ModularForms/LevelTwoCuspVanishing.lean
+FLTForHuman/ModularCurve/Period/ParabolicHoms.lean
+FLTForHuman/ModularCurve/Period/ParabolicHomsDetermination.lean
+FLTForHuman/ModularForms/EichlerShimura/PeriodHomParabolic.lean
+FLTForHuman/ModularForms/EichlerShimura/PeriodMap.lean
+FLTForHuman/ModularCurve/SiegelUnit/Basic.lean
+```
+
+The only stale-path strings left in the tree are historical comments; no
+`FLTForHuman` module imports the old paths.

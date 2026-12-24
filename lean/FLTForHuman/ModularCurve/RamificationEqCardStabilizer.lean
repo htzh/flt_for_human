@@ -23,31 +23,15 @@
   their places `D.pt (rep …)` are distinct (`hsep`), and their orders sum to
   `finrankAlong` (`sum_ord_rep_eq`), while the relative indices sum to `(pm Γ).index`
   (`sum_relIndex_eq_index`, from the group block in
-  `ModularCurve/OrbitStabilizer.lean`).  At `τ = twoI` the stabiliser in `SL(2, ℤ)` is
+  `AlgebraicCurve/OrbitStabilizer.lean`).  At `τ = twoI` the stabiliser in `SL(2, ℤ)` is
   `±1`, so every relative index is `1` and `(pm Γ).index ≤ finrankAlong`
   (`index_le_finrankAlong`); termwise comparison (`termwise`) then pins the order at
   `τ` to the relative index, and the relative-index sum gives the headline.
 
   This is the pin node
   `ModularCurve.ComplexPlaceDictionaryOf.two_mul_ramification_eq_card_stabilizer`
-  (`P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer.lean`,
-  1,115 lines, 95 declarations), taken whole **except** for its first 18 declarations:
-  the pin copies the group-theoretic block `Ws49.OrbitStab` verbatim into this file
-  *and* into its sibling, and the port writes it once, in
-  `ModularCurve/OrbitStabilizer.lean`, imported here.  Those 18 names occur below only
-  as uses (`ModularCurve.OrbitStabilizer.…`), never as declarations.  Everything the
-  pin's `p2m_open`/`p2m_export`/`p2m_reactivate` plumbing supplied is either imported
-  or `open`ed; the pin's `attribute [-instance]`/`[-simp]` walls are generation
-  plumbing and are not transcribed.  The two instance/term heartbeat bounds the pin
-  raises around `nonempty_jLine` are not transcribed either: this file runs at the
-  port's default caps, and `nonempty_jLine` needs no override there.
-
-  Also imported rather than transcribed: `algebraMap_laurentSeries_eq_C` is
-  `ModularCurve.RelIndex.algebraMap_laurentSeries_eq_C`
-  (`ModularCurve/RelIndex/RatioField.lean`), whose statement is the pin's; `qL_ne_zero`
-  is the pin's own form and *is* transcribed here (the port's
-  `IntegralGammaAux.qL_ne_zero` takes a different spine, and the pin's local `qL` is
-  the one its statement mentions).
+  (`P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer.lean`).
+  The group-theoretic prelude lives in `AlgebraicCurve/OrbitStabilizer.lean`.
 
   FLT provenance, pinned `aa2d8b3`:
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer.lean
@@ -60,7 +44,7 @@
 -/
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
 import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.ModularCurve.OrbitStabilizer
+import FLTForHuman.AlgebraicCurve.OrbitStabilizer
 import FLTForHuman.ModularCurve.CardStabilizerRamification
 import FLTForHuman.ModularCurve.PlaceDegree
 import FLTForHuman.ModularCurve.JqIntegralRatios
@@ -548,7 +532,7 @@ theorem card_stabilizer_rep (τ : ℍ) (q : OrbQ Γ τ) :
 
 theorem exists_mem_pm_smul_rep_eq (τ : ℍ) (σ : ℍ) (hσ : σ ∈ MulAction.orbit SL(2, ℤ) τ) :
     ∃ h ∈ pm Γ, h • rep Γ τ (Quotient.mk _ ⟨σ, hσ⟩) = σ :=
-  ModularCurve.OrbitStabilizer.exists_smul_out_eq (pm Γ) τ ⟨σ, hσ⟩
+  AlgebraicCurve.OrbitStabilizer.exists_smul_out_eq (pm Γ) τ ⟨σ, hσ⟩
 
 theorem two_mul_card_div_two (σ : ℍ) :
     (2 : ℤ) * ((Nat.card (MulAction.stabilizer SL(2, ℤ) σ) / 2 : ℕ) : ℤ) =
@@ -593,7 +577,7 @@ theorem termwise (hT : ModularGroup.T ∈ Γ) (D : ComplexPlaceDictionaryOf Γ F
   have hAe : A * (e : ℤ) = ((s₁ / 2 : ℕ) : ℤ) := ord_mul_ramification hT D x hx σ
   have hAe2 : 2 * (A * (e : ℤ)) = (s₁ : ℤ) := by rw [hAe]; exact two_mul_card_div_two σ
   have hBs : (B : ℤ) * (s : ℤ) = (s₁ : ℤ) := by
-    exact_mod_cast ModularCurve.OrbitStabilizer.relIndex_stabilizer_mul_card_stabilizer (pm Γ) σ
+    exact_mod_cast AlgebraicCurve.OrbitStabilizer.relIndex_stabilizer_mul_card_stabilizer (pm Γ) σ
   obtain ⟨k, hk⟩ := card_stabilizer_dvd_two_mul_ramification Γ hT F₀ D σ
   have hk' : (2 : ℤ) * (e : ℤ) = (s : ℤ) * (k : ℤ) := by exact_mod_cast hk
   have hspos : (0 : ℤ) < (s : ℤ) := by exact_mod_cast (Nat.card_pos (α := MulAction.stabilizer (pm Γ) σ))
@@ -625,7 +609,7 @@ theorem termwise (hT : ModularGroup.T ∈ Γ) (D : ComplexPlaceDictionaryOf Γ F
 theorem sum_relIndex_eq_index [Γ.FiniteIndex] (τ : ℍ) [Fintype (OrbQ Γ τ)] :
     ∑ q : OrbQ Γ τ, (((pm Γ).relIndex (MulAction.stabilizer SL(2, ℤ) (rep Γ τ q)) : ℕ) : ℤ) =
       ((pm Γ).index : ℤ) := by
-  have h := ModularCurve.OrbitStabilizer.finsum_relIndex_stabilizer_eq_index_negOne_sup Γ τ
+  have h := AlgebraicCurve.OrbitStabilizer.finsum_relIndex_stabilizer_eq_index_negOne_sup Γ τ
   rw [finsum_eq_sum_of_fintype] at h
   have h' : ∑ q : OrbQ Γ τ, (pm Γ).relIndex (MulAction.stabilizer SL(2, ℤ) (rep Γ τ q)) =
       (pm Γ).index := by
@@ -691,14 +675,14 @@ theorem index_le_finrankAlong [Γ.FiniteIndex] (hT : ModularGroup.T ∈ Γ) (hF 
     ((pm Γ).index : ℤ) ≤ (finrankAlong ℂ J.φ : ℤ) := by
   classical
   haveI : Finite (OrbQ Γ twoI) :=
-    ModularCurve.OrbitStabilizer.finite_orbitRelQuotient_orbit (pm Γ) twoI
+    AlgebraicCurve.OrbitStabilizer.finite_orbitRelQuotient_orbit (pm Γ) twoI
   letI : Fintype (OrbQ Γ twoI) := Fintype.ofFinite _
   rw [← sum_relIndex_eq_index (Γ := Γ) twoI, ← sum_ord_rep_eq hT hF D hsep J twoI]
   refine Finset.sum_le_sum fun q _ => ?_
 
   have hs₁ : Nat.card (MulAction.stabilizer SL(2, ℤ) (rep Γ twoI q)) = 2 := by
     rw [card_stabilizer_rep, card_stabilizer_twoI]
-  have hBs := ModularCurve.OrbitStabilizer.relIndex_stabilizer_mul_card_stabilizer (pm Γ) (rep Γ twoI q)
+  have hBs := AlgebraicCurve.OrbitStabilizer.relIndex_stabilizer_mul_card_stabilizer (pm Γ) (rep Γ twoI q)
   rw [hs₁] at hBs
   have hs2 := two_le_card_stabilizer_pm (Γ := Γ) (rep Γ twoI q)
   have hB : (pm Γ).relIndex (MulAction.stabilizer SL(2, ℤ) (rep Γ twoI q)) ≤ 1 := by
@@ -721,7 +705,7 @@ theorem two_mul_ramification_eq (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (hT 
   classical
   obtain ⟨J⟩ := nonempty_jLine Γ hT F₀ hF
   haveI : Finite (OrbQ Γ τ) :=
-    ModularCurve.OrbitStabilizer.finite_orbitRelQuotient_orbit (pm Γ) τ
+    AlgebraicCurve.OrbitStabilizer.finite_orbitRelQuotient_orbit (pm Γ) τ
   letI : Fintype (OrbQ Γ τ) := Fintype.ofFinite _
 
   have hle : ∀ q ∈ (Finset.univ : Finset (OrbQ Γ τ)),
@@ -742,7 +726,7 @@ theorem two_mul_ramification_eq (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (hT 
     rw [← (pt_smul_of_mem_pm D hh (rep Γ τ q₀)), hhe]
   have hrel : (pm Γ).relIndex (MulAction.stabilizer SL(2, ℤ) (rep Γ τ q₀)) =
       (pm Γ).relIndex (MulAction.stabilizer SL(2, ℤ) τ) := by
-    rw [← ModularCurve.OrbitStabilizer.relIndex_stabilizer_smul_of_mem (pm Γ) hh (rep Γ τ q₀), hhe]
+    rw [← AlgebraicCurve.OrbitStabilizer.relIndex_stabilizer_smul_of_mem (pm Γ) hh (rep Γ τ q₀), hhe]
   rw [hpt, hrel] at h0
   exact (termwise hT D J.x J.hx τ (jfun τ) rfl).2.2 h0
 

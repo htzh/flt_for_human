@@ -59,7 +59,7 @@
   has no consumer outside the file.)
 -/
 import FLTForHuman.ModularForms.QExpansionOrder
-import FLTForHuman.ModularForms.Gamma0TwoIndex
+import FLTForHuman.Modular.Algebra.Gamma0Index
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 import Mathlib.NumberTheory.ModularForms.NormTrace
 import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
@@ -288,7 +288,7 @@ theorem S2_Gamma0_one_eq_zero (f : CuspForm (CongruenceSubgroup.Gamma0 1) 2) : f
 `⌊2 · 3 / 12⌋ = 0`, and a cusp form has vanishing constant term. -/
 theorem S2_Gamma0_2_eq_zero (f : CuspForm (CongruenceSubgroup.Gamma0 2) 2) : f = 0 := by
   have hB : (((2 : ℤ) * (CongruenceSubgroup.Gamma0 2).index).toNat / 12) = 0 := by
-    rw [Gamma0_two_index_eq_three]; norm_num
+    rw [Modular.Algebra.Gamma0_two_index_eq_three]; norm_num
   have hM : CuspForm.toModularFormₗ (Γ := CongruenceSubgroup.Gamma0 2) (k := 2) f = 0 := by
     refine sturm_bound_Gamma0 2 _ (fun n hn => ?_)
     rw [hB] at hn

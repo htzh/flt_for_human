@@ -14,6 +14,7 @@
     `primCosetRepEquivProjectiveLine` and the projective-line count.  The old
     independent `divisorsAntidiagonal` / `PrimCosetCount` proof has been
     removed.
+  * `Gamma0_two_index_eq_three`: `[SL(2, ℤ) : Γ₀(2)] = 3`, the `N = 2` case.
 
   The module depends only on `NumberTheory.DedekindPsi` and the algebraic layer
   (`ProjectiveLine`, `BorelQuotient`, `Hermite`, `PrimCosetReps`), never on
@@ -313,5 +314,10 @@ theorem card_primCosetReps_eq_dedekindPsi (N : ℕ) (hN : N ≠ 0) :
     _ = Nat.card (ProjectiveLine (ZMod N)) :=
       card_primCosetReps_eq_card_projectiveLine N
     _ = dedekindPsi N := card_projectiveLine_zmod N hN
+
+/-- **The index is three.** `SL(2, ℤ) ⧸ Γ₀(2)` has three cosets: the `N = 2` case
+of `Gamma0_index`, `[SL(2, ℤ) : Γ₀(N)] = ψ(N)`, with `ψ(2) = 3`. -/
+theorem Gamma0_two_index_eq_three : (CongruenceSubgroup.Gamma0 2).index = 3 := by
+  rw [Gamma0_index 2, dedekindPsi_prime (by norm_num : Nat.Prime 2)]
 
 end Modular.Algebra

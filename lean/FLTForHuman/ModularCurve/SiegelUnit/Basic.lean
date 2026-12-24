@@ -30,7 +30,7 @@
   bodies with the wrapper `solution` theorems folded into the headlines. The pin's inner
   namespaces (`SiegelSL2`, `E97cSHol`), its `p2m_export`/`p2m_open` prelude and its `attribute
   [-simp]` prelude are not transcribed; the pin's `import Mathlib` is replaced by the modules its
-  proof names, and its one premise (`ModularForms/JacobiThetaTripleProduct.lean`,
+  proof names, and its one premise (`Analysis/Theta/JacobiThetaTripleProduct.lean`,
   `jacobiTheta_two_eq_tprod`) is imported rather than re-proved.
 
   A third headline, `ModularCurve.SiegelUnit.siegelFun_add_level`, adds the level-shift laws:
@@ -54,7 +54,7 @@
   spec-pin: P2M/Sol/S_ModularCurve_SiegelUnit_prod_siegelFun_pow_specialLinearGroup_smul.lean   -- comparable copy
 -/
 import FLTForHuman.ModularCurve.Defs.SiegelFunction
-import FLTForHuman.ModularForms.JacobiThetaTripleProduct
+import FLTForHuman.Analysis.Theta.JacobiThetaTripleProduct
 import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
 import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
 import Mathlib.Analysis.RCLike.Sqrt

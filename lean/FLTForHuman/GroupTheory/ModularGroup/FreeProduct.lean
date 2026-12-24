@@ -20,7 +20,7 @@
   What this module assumes from earlier port modules: nothing. The pin's 5-line
   `det_entries` is restated here as a `private` lemma, as the pin itself restates it
   (the pin's `mul_entry` is likewise restated, because its home in the legacy
-  `FLTForHuman/ModularForms/ModularGroup.lean` is `private`); the port's public copy
+  `FLTForHuman/GroupTheory/ModularGroup/Parabolic.lean` is `private`); the port's public copy
   lives with its modular-forms consumers in
   `FLTForHuman/ModularForms/Analytic/PeterssonCoset.lean`, and importing that module
   from here was a dependency inversion — a group-theory module must not depend on a

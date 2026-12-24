@@ -1037,7 +1037,7 @@ theorem card_inf_zpowers_mul_ramification (Δ : Subgroup SL(2, ℤ)) [Δ.FiniteI
     Nat.card (Δ ⊓ Subgroup.zpowers (-1 : SL(2, ℤ)) : Subgroup SL(2, ℤ)) * E.ramification τ =
       Nat.card (MulAction.stabilizer Δ τ) := by
   have h1 := ComplexPlaceDictionaryOf.two_mul_ramification_eq_card_stabilizer Δ hT F₀ hF E hsep τ
-  have h2 := ModularCurve.card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer
+  have h2 := AlgebraicCurve.card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer
     Δ τ
   have h3 : 2 * (Nat.card (Δ ⊓ Subgroup.zpowers (-1 : SL(2, ℤ)) : Subgroup SL(2, ℤ)) *
       E.ramification τ) = 2 * Nat.card (MulAction.stabilizer Δ τ) := by

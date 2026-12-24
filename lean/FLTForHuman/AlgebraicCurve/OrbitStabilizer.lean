@@ -1,43 +1,18 @@
 /-
   The orbit-stabiliser count for `Γ ⊔ ⟨-1⟩` acting on the upper half plane.
 
-  **The one home of the shared engine.** The pin copies this block twice — once as
-  `Ws49.OrbitStab` in
-  `P2M/Sol/S_ModularCurve_card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer.lean`
-  (lines 10–276) and again, byte for byte, in
-  `P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer.lean`
-  (lines 43–309). It is written here once, at the pin's statements; the two consumers
-  `ModularCurve/CardStabilizerRamification.lean` and
-  `ModularCurve/RamificationEqCardStabilizer.lean` import it instead of repeating it.
-
-  What it says, in the order the pin proves it: the stabiliser of `a` in a subgroup `L`
-  is `L ⊓ stabilizer G a` (`card_stabilizer_subgroup`); the relative index of a
-  stabiliser is invariant under the `H`-action (`relIndex_stabilizer_smul_of_mem`) and
-  satisfies the orbit-stabiliser identity
-  `H.relIndex (stabilizer G a) * #(stabilizer H a) = #(stabilizer G a)`
-  (`relIndex_stabilizer_mul_card_stabilizer`); the finite `H`-orbit quotient
-  `orbitRel.Quotient H (orbit G a)` is counted by the fibres of
-  `fib : G ⧸ rightRel H → orbitRel.Quotient H (orbit G a)`, whose fibre cardinality is
-  the relative index (`card_fiber`), giving
-  `∑ᶠ q, H.relIndex (stabilizer G q.out) = H.index`
-  (`finsum_relIndex_stabilizer_eq_index`). Then, for an involutive central `z`, the
-  `⟨z⟩`-cosets of `H ⊔ ⟨z⟩` split as `H` and `z H`
-  (`mem_or_mul_mem_of_mem_sup_zpowers`), so
-  `#stab_{H ⊔ ⟨z⟩}(a) * #(H ⊓ ⟨z⟩) = 2 * #stab_H(a)`
-  (`card_stabilizer_sup_zpowers_mul_card_inf`); at `z = -1` in `SL(2, ℤ)` this is
-  `card_stabilizer_negOne_sup_mul_card_inf_zpowers_negOne`, the headline's content, and
-  the relative-index sum is specialised to `Γ ⊔ ⟨-1⟩`
-  (`finsum_relIndex_stabilizer_eq_index_negOne_sup`).
-
-  The pin's `negOne_mem_center` is byte-identical in statement and proof to
-  `FreeProductCrossed.neg_one_mem_center` (`GroupTheory/FreeProductCrossed.lean:664`),
-  so it is imported, not copied; the four remaining `negOne_*` rows are new here.
+  The generic engine has the stabiliser intersection identity
+  `card_stabilizer_subgroup`, the orbit-stabiliser identity
+  `relIndex_stabilizer_mul_card_stabilizer`, the fibre count
+  `finsum_relIndex_stabilizer_eq_index`, and the central-involution split
+  `card_stabilizer_sup_zpowers_mul_card_inf`.  Specialising `z = -1` in
+  `SL(2, ℤ)` gives `card_stabilizer_negOne_sup_mul_card_inf_zpowers_negOne`,
+  `finsum_relIndex_stabilizer_eq_index_negOne_sup`, and the headline
+  `card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer`.
 
   FLT provenance, pinned `aa2d8b3`:
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer.lean
-
-  **Wiring.**
 
   spec-pin: Theorems/Thm_ModularCurve_card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer.lean
   spec-pin: P2M/Sol/S_ModularCurve_card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer.lean
@@ -62,7 +37,7 @@ noncomputable section
 open MulAction
 open scoped MatrixGroups
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 namespace OrbitStabilizer
 
@@ -336,6 +311,6 @@ theorem card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabiliz
       2 * Nat.card (MulAction.stabilizer Γ τ) :=
   OrbitStabilizer.card_stabilizer_negOne_sup_mul_card_inf_zpowers_negOne Γ τ
 
-end ModularCurve
+end AlgebraicCurve
 
 end

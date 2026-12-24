@@ -11,7 +11,7 @@ conjugate has degree ratio `q` over the inclusion.
 -/
 import FLTForHuman.Modular.Interface.FullLevelPullback
 import FLTForHuman.ModularForms.HeckeTGL
-import FLTForHuman.ModularForms.Gamma0TwoIndex
+import FLTForHuman.Modular.Algebra.Gamma0Index
 import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
 
 set_option autoImplicit false
@@ -159,7 +159,7 @@ theorem fullLevelDiagSubgroup_one_two :
 theorem fullLevelDiagSubgroup_one_two_index :
     (fullLevelDiagSubgroup 1 2).index = 3 := by
   rw [fullLevelDiagSubgroup_one_two]
-  exact ModularForm.Gamma0_two_index_eq_three
+  exact Modular.Algebra.Gamma0_two_index_eq_three
 
 private lemma intCast_zmod_eq_one_iff_dvd (M : ℕ) (a : ℤ) :
     (a : ZMod M) = 1 ↔ (M : ℤ) ∣ a - 1 := by

@@ -48,7 +48,7 @@ import Mathlib.GroupTheory.Transfer
 import Mathlib.Algebra.Group.Int.TypeTags
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import FLTForHuman.ModularForms.ModularGroup
+import FLTForHuman.GroupTheory.ModularGroup.Parabolic
 import FLTForHuman.GroupTheory.ModularGroup.FreeProduct
 import FLTForHuman.GroupTheory.BassSerre.MinimalPeriod
 import FLTForHuman.GroupTheory.FreeProductCrossed

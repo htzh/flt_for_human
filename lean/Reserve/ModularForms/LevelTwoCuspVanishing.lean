@@ -5,7 +5,7 @@
 
   This is the pre-Sturm proof, restored verbatim from commit `4c4f588`
   (`lean/FLTForHuman/ModularForms/LevelTwoCuspVanishing.lean`), where it consumed
-  `CuspFormNorm.lean` and `Gamma0TwoIndex.lean`. The main tree now proves the two
+  `CuspFormNorm.lean` and the level-two index computation. The main tree now proves the two
   theorems as corollaries of the Sturm bound
   (`FLTForHuman/ModularForms/SturmBound.lean`), whose general proof internalises
   the norm; this module is kept as the alternative route and stays verified by the
@@ -37,7 +37,7 @@
   carry (the level-one copy is `private` in the pin) and the port writes once.
 -/
 import Reserve.ModularForms.CuspFormNorm
-import FLTForHuman.ModularForms.Gamma0TwoIndex
+import FLTForHuman.Modular.Algebra.Gamma0Index
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 import Mathlib.NumberTheory.ModularForms.ArithmeticSubgroups
 
@@ -89,7 +89,7 @@ private lemma card_quotient_eq_three :
     ((CongruenceSubgroup.Gamma 1).map (mapGL ℝ)) = 3
   rw [Subgroup.relIndex_map_map_of_injective _ _ mapGL_injective,
       CongruenceSubgroup.Gamma_one_top, Subgroup.relIndex_top_right,
-      Gamma0_two_index_eq_three]
+      Modular.Algebra.Gamma0_two_index_eq_three]
 
 /-- The finite-index instance the norm needs, from the card computation. Public
 (anonymous, so the checker never reads it) so that consumers can apply
