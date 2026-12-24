@@ -2045,8 +2045,8 @@ translates, and then `∃ unit ∉ image` / `¬ ε.FactorsThrough (M/q)` to dedu
 `⟨ω_u, ω_v⟩ = 0` for `u ≠ v`.  Unitarity of `tGLAutXH` alone does not supply this
 relation.
 
-The later proposal using `γ_k = !![1, 0; M k, 1]` is **not** implemented in this
-increment.  Its group-theoretic claim should be checked entrywise before use: for
+The later proposal using `γ_k = !![1, 0; M k, 1]` was **not** implemented in this
+increment; it is superseded by §6.13.  Its group-theoretic claim should be checked entrywise before use: for
 `γ = !![a, b; M q c, d] ∈ Γ₁(M) ⊓ Γ₀(M q)` one has
 `a - d = M u`, and the lower-left entry of `γ_k γ γ_k⁻¹` is
 `M k (a - d) + M q c - M^2 k^2 b = M^2 k u + M q c - M^2 k^2 b`, which is not
@@ -2056,3 +2056,110 @@ automatically divisible by `M q`.  For example `M = 1`, `q = 2`, `k = 1` and
 extra divisibility hypotheses on `k` (or a different choice of normalizer); no Lean
 theorem asserting this normalization or the claimed `δ(w,k)` relation was landed
 here.
+
+
+### 6.13 Landed: lower-unipotent normalizer `γ_k`, dictionary compatibility, and lower cocycle arithmetic (2026-12-24)
+
+**Status: first layer of the `γ_k` proposal landed.** The missing `q ∣ M` hypothesis is now
+formalized: for `q ∣ M` the lower-unipotent matrix `γ_k = !![1, 0; M k, 1]` normalizes
+`Γ_H(M q, diagKernel M q)` in both conjugation directions, its induced automorphism of
+`XH (M q) (diagKernel M q)` is compatible with the period dictionary, and its first-kind
+pullback is unitary.  The lower-cocycle matrix arithmetic and the pointwise nebentypus
+slash relation are also landed.  The character-orthogonality summation and the final
+weight-two norm identity `‖a_q‖² = q` are **not** proved; the exact gaps are listed in
+§6.13.3.
+
+#### 6.13.1 Lower-unipotent normalizer and dictionary (`GammaHLowerUnipotent.lean`)
+
+New module `FLTForHuman/Modular/Interface/GammaHLowerUnipotent.lean` (namespace
+`ModularCurve.FullLevel`):
+
+- `lowerUnipotentSL`, `lowerUnipotentGL`, `val_lowerUnipotentSL`,
+  `val_lowerUnipotentGL`, `lowerUnipotentGL_mul_neg`, `lowerUnipotentGL_inv`,
+  `det_lowerUnipotentGL_pos`.
+- `gammaH_le_conjGL_lowerUnipotent_of_dvd` and
+  `gammaH_le_conjGL_lowerUnipotent_inv_of_dvd`: for `q ∣ M`,
+  `Γ_H(M q, diagKernel M q) ≤ conjGL Γ_H(M q, diagKernel M q) γ_k` and the same for
+  `γ_k⁻¹`.  The proof checks the conjugated matrix entries entrywise: writing
+  `γ = !![a, b; M q c, d]` with `d ≡ 1 (mod M)` and `a - d ∈ M ℤ`, the lower-left entry of
+  `γ_k γ γ_k⁻¹` is `M k (a - d) + M q c - M² k² b`, which lies in `M q ℤ` because
+  `M k (a - d) ∈ M² ℤ` and `M² ∈ M q ℤ` when `q ∣ M`; the lower-right entry
+  `M k b + d` is `≡ 1 (mod M)`.
+- `lowerUnipotentAutXH (M q) hqM k : XH (M q) (diagKernel M q) ≃ₐ[ℂ] XH (M q) (diagKernel M q)`.
+- `xhHermitianPair_lowerUnipotent_unitary`: unitarity of its first-kind pullback for
+  `xhHermitianPair`.
+- `lowerUnipotentAutXH_fixes_jX`: the automorphism fixes `CuspFormFirstKind.jX`, using the
+  ratio `j = G/H` of the restricted level-one forms `G = E₄³` and `H = Δ`, both fixed by
+  `γ_k ∈ SL(2, ℤ)`.
+- `diffEquiv_lowerUnipotentSlashCusp`: under `periodNormalizedEquiv`,
+  `cuspFormSlashNormalizer ... γ_k f` corresponds to pullback along
+  `lowerUnipotentAutXH`.  The proof uses the `x • D(j)` description of
+  `cuspFormFirstKindEquiv`, the public restricted level-one forms `E₄, E₆, Δ`, the
+  `thetaL` identity `thetaL_coeffEmb_jq_mul`, `NormalizerRatio.pull_eq`, and
+  `CuspFormFirstKind.diffQExp_FX_injective`.  No `C q` fudge factor or period-normalization
+  mismatch occurs.
+
+#### 6.13.2 Lower cocycle arithmetic and pointwise slash relation (`LowerUnipotentCocycle.lean`)
+
+New module `FLTForHuman/Modular/Interface/LowerUnipotentCocycle.lean` (namespace
+`ModularCurve.FullLevel`):
+
+- `exists_lowerCocycle`: for `q ∣ M`, `k w w' : ℤ`, and
+  `(q : ℤ) ∣ w - w' - w * w' * k * (M / q)`, there is `γ' : SL(2, ℤ)` with
+  `γ' ∈ Γ₀(M)`, `γ' 1 1 = 1 - k * (M / q) * w'`, and
+  `tGL q w * γ_k * (tGL q w')⁻¹ = mapGL γ'`.
+- `lowerCocycle_product_congruence`:
+  `(M : ℤ) ∣ (1 + w * k * (M / q)) * (γ' 1 1) - 1`.
+- `lowerCocycle_d_eq_inv`: in `ZMod M`,
+  `(γ' 1 1 : ZMod M) = (1 + w * k * (M / q))⁻¹` (from the product-one equation via
+  `ZMod.inv_eq_of_mul_eq_one`).
+- `slash_lowerUnipotent_eq_of_hasNebentypus`: if `F ∈ S_k(Γ₁(M))` has nebentypus `ε`, then
+  `F ∣[k] γ_k = F` (because `γ_k ∈ Γ₁(M) ≤ Γ₀(M)` and `dd γ_k = 1`).
+- `slash_lowerCocycle_of_hasNebentypus`: if `F ∈ S_k(Γ₁(M))` has nebentypus `ε`,
+  `γ' ∈ Γ₀(M)` and `tGL q w * γ_k * (tGL q w')⁻¹ = mapGL γ'`, then
+  `(F ∣[k] tGL q w) ∣[k] γ_k = ε (dd γ') • (F ∣[k] tGL q w')`.
+
+The hypothesis on `(w, w')` is exactly the integrality of the upper-right entry of
+`t_w γ_k t_{w'}^{-1}`; with it the lower-right entry satisfies the stated congruence, and
+with `w'` chosen so that `w ≡ w' (1 + w k (M / q)) (mod q)`, the multiplier is
+`ε((1 + w k (M / q))⁻¹)`, the conjugate multiplier when `ε` has unit values.
+
+#### 6.13.3 Remaining gaps
+
+1. **Pointwise relation to `FirstKind` translates.**  There is no theorem yet transferring
+   `slash_lowerCocycle_of_hasNebentypus` through `periodNormalizedEquiv` to
+   `Φ(w) = ε(dd γ') • Φ(w')` for the translates of a `Γ₁(M)`-form on
+   `XH (M q) (diagKernel M q)`.  One must restrict `F` from `Γ₁(M)` to
+   `Γ_H(M q, diagKernel M q)`, identify the translates via `diffEquiv_tGLSlashCusp` /
+   `tGLAutXH`, and combine with `diffEquiv_lowerUnipotentSlashCusp`.  The unitarity side is
+   available (`xhHermitianPair_tGL_unitary`, `xhHermitianPair_lowerUnipotent_unitary`), but
+   the restricted-form dictionary compatibility and the translate identification are not
+   packaged.
+2. **Choice of `w'`, summation and the two case splits.**  The cocycle theorem needs the
+   explicit divisibility hypothesis on `(w, w')`; choosing `w'` as a function of `w` and
+   proving the required bijection/orthogonality of the `w`-indexed translates is not done.
+   In particular neither the `q² ∣ M` case using `¬ ε.FactorsThrough (M / q)` nor the `q ∥ M`
+   case via a CRT decomposition `ε = ε_q ⊗ ε_m` is formalized, and
+   `lowerCocycle_d_eq_inv` is not yet connected to the conjugate multiplier
+   `conj (ε (1 + w k (M / q)))` in the sum over `w ∈ (ℤ/qℤ)ˣ`.  (The pointwise choice
+   `w' = w` works when `q² ∣ M`, while for `q ∥ M` one must solve the congruence
+   `w ≡ w' (1 + w k m) (mod q)`; the resulting map on units need not be a bijection and
+   `1 + w k m` can fail to be a unit modulo `M` for some `w`.)
+3. **Final norm identity `‖a_q‖² = q`.**  This has not been derived from
+   `CuspForm.HeckeTGL.sum_slash_tGL` and `xhHermitianPair_diagSlashCusp`: the translate-sum
+   identity is currently a form-level statement for `Γ₁(M)` and has not been transported to
+   `FirstKind (XH (M q) (diagKernel M q))`; the orthogonality/cross-term computation of the
+   cell pairing of the translates is missing; and the final comparison with the diagonal
+   norm scaling is not written.  No `sorry` and no new `NormSqPow` norm statement has been
+   added.
+
+#### 6.13.4 Verification
+
+- `LEAN_NUM_THREADS=3 timeout 110 lake env lean FLTForHuman/Modular/Interface/GammaHLowerUnipotent.lean`
+  exits `0` with no output/warnings.
+- `LEAN_NUM_THREADS=3 timeout 110 lake env lean FLTForHuman/Modular/Interface/LowerUnipotentCocycle.lean`
+  exits `0` with no output/warnings.
+- `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.GammaHLowerUnipotent`
+  and `LEAN_NUM_THREADS=3 timeout 110 lake build -q FLTForHuman.Modular.Interface.LowerUnipotentCocycle`
+  exit `0` (only pre-existing warnings from replayed imported modules; none from the new
+  modules).
