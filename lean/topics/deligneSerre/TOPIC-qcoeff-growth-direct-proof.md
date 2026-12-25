@@ -199,18 +199,26 @@ series for every `1 < s < 2`, choose `s` arbitrarily close to `1` to deduce
 ‖α_p‖² ≤ p,   ‖β_p‖² ≤ p.
 ```
 
-Then prove the standard local generating identity
+The denominator factors must be the four roots of the local Rankin–Selberg
+factor, not `α_p, β_p, conj α_p, conj β_p` themselves. Put
+
+```text
+A = ‖α_p‖²,   B = ‖β_p‖²,   C = α_p * conj β_p,   D = conj C.
+```
+
+Then prove the local generating identity (with the diagonal case handled
+separately)
 
 ```text
 ∑_{k ≥ 0} ‖a_{p^k}(f)‖² X^k
-  = (1 - X²) /
-      ∏_{z ∈ {α_p, β_p, conj α_p, conj β_p}} (1 - z X),
+  = (1 - X²) / ((1 - A X)(1 - B X)(1 - C X)(1 - D X)),
 ```
 
 and hence, for `X = p^{-s}`,
 
 ```text
 (1 - p^{-2s})⁻¹ ∑_{k ≥ 0} ‖a_{p^k}(f)‖² p^{-ks}
+  = exp (∑_{m ≥ 1} (A^m + B^m + C^m + D^m) / (m p^{ms}))
   = exp (∑_{m ≥ 1} ‖α_p^m + β_p^m‖² / (m p^{ms})).
 ```
 
@@ -263,6 +271,7 @@ the headline. The proof is unchanged for `s` in the open interval `(1, 2)`.
 | `Real.Gamma_eq_integral`, `Real.Gamma_pos_of_pos`, `Complex.integral_cpow_mul_exp_neg_mul_Ioi` | [Mathlib Gamma/Basic.lean](https://github.com/leanprover-community/mathlib4/blob/v4.34.0/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean#L405) | Mellin/Gamma form of `n^{-s}` |
 | `MeasureTheory.lintegral_tsum`, `MeasureTheory.integral_tsum` | Mathlib measure theory | Tonelli/Fubini interchange |
 | `summable_finsetProd_of_summable_nonneg` | [Mathlib Log/Summable.lean](https://github.com/leanprover-community/mathlib4/blob/v4.34.0/Mathlib/Analysis/SpecialFunctions/Log/Summable.lean#L104) | finite Euler product over a `Finset` |
+| `EulerProduct.prod_filter_prime_tsum_eq_tsum_factoredNumbers` | Mathlib `NumberTheory/EulerProduct/Basic.lean` | finite-factor passage without an infinite `tprod` (used in the scratch trial) |
 | `hasSum_zeta_two` | [Mathlib ZetaValues.lean](https://github.com/leanprover-community/mathlib4/blob/v4.34.0/Mathlib/NumberTheory/ZetaValues.lean#L453) | `ζ(2) = π²/6` |
 | `Real.summable_of_sum_le`, `Real.tsum_le_of_sum_le` | Mathlib infinite-sum API | finite-uniform bound to `Summable` and `tsum` bound |
 | `CongruenceSubgroup.strictPeriods_Gamma1` | Mathlib `NumberTheory/ModularForms/Cusps.lean` | width-one period for `Γ₁(N)` |
@@ -307,11 +316,15 @@ argument*, but the Lean proof will carry the following bookkeeping:
 | cleanup / surface / imports | 30–60 | depends on the checker decision in §7 |
 | **total** | **~350–560** | one new focused module or rewrite of `QCoeffGrowth.lean` |
 
-With the existing Mathlib Parseval and cusp bound reused directly, this is
-plausibly a one-day focused Lean task, plus build/checker time. The current
-`QCoeffGrowth.lean` is 258 lines but its proof is carried by the adelic API;
-the direct proof replaces that with a longer self-contained classical
-development but removes the 754-module closure from this file's imports.
+With the existing Mathlib Parseval and cusp bound reused directly, the initial
+estimate was a one-day focused Lean task plus build/checker time. The completed
+scratch trial (§9) came in at 2020 lines, so the polished-port estimate should
+be revised to roughly 1–2 focused days: the extra size is mostly the analytic
+Tonelli/lintegral bridge and local complex-root/log bookkeeping, not new
+mathematics. The current `QCoeffGrowth.lean` is 258 lines but its proof is
+carried by the adelic API; the direct proof replaces that with a much longer
+self-contained classical development while removing the 754-module closure from
+this file's imports.
 
 If one insists on proving the horizontal-line cusp bound from scratch via the
 unfolding/Eisenstein route, add a separate work package of at least several
@@ -355,3 +368,61 @@ and the small port `QExpansion`/`HeckeQCoeff` layer. Prove in order:
 Keep the exact headline statement and run the normal targeted build and
 `check_port` gates; decide the helper-surface cut (§7) before editing the
 imports.
+
+## 9. Scratch trial outcome (2026-12-25)
+
+A background trial implemented the complete direct proof in the gitignored
+scratch file
+
+```text
+lean/tmp/qcoeff-direct/QCoeffGrowthDirect.lean
+```
+
+and verified it with targeted elaboration:
+
+```bash
+cd lean
+LEAN_NUM_THREADS=3 lake env lean tmp/qcoeff-direct/QCoeffGrowthDirect.lean
+```
+
+Result: exit 0, no `sorry`, no failed obligations, no warnings, and no
+`maxHeartbeats` or linter-suppression options beyond the standard
+`set_option autoImplicit false`. No git-tracked file was modified by the trial.
+
+The scratch file is **2020 lines** and proves all four parts, including the
+exact headline
+`DeligneSerre.exists_tsum_norm_qCoeff_sq_mul_rpow_le_log_of_weightOne_hecke_eigen`.
+Its tested minimal imports are:
+
+```lean
+FLTForHuman.ModularForms.QCoeffClass
+Mathlib.NumberTheory.ModularForms.Bounds
+Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+Mathlib.Analysis.Real.Pi.Bounds
+Mathlib.NumberTheory.DirichletCharacter.Bounds
+Mathlib.Analysis.Complex.Polynomial.Basic
+Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+Mathlib.NumberTheory.EulerProduct.Basic
+Mathlib.NumberTheory.ZetaValues
+```
+
+Two corrections to the earlier blueprint were necessary:
+
+* the local generating-function denominator uses the four Rankin–Selberg roots
+  `A = ‖α_p‖²`, `B = ‖β_p‖²`, `C = α_p * conj β_p`, `D = conj C`, not
+  `α_p, β_p, conj α_p, conj β_p` directly; the diagonal root case is separate;
+* the finite-set passage is cleaner via
+  `EulerProduct.prod_filter_prime_tsum_eq_tsum_factoredNumbers` with a
+  good-index coefficient function zeroed on non-coprime indices, still without
+  any infinite `tprod`.
+
+The scratch proof has now been promoted verbatim into
+`FLTForHuman/DeligneSerre/QCoeffGrowth.lean` (with its header/provenance block
+and the same two `spec-pin:` lines retained). The old adelic helper namespace
+and the old six direct imports were removed. After rebuilding the import graph,
+`QCoeffGrowth` has only one direct project import and two transitive project
+modules (`QCoeff` and `QCoeffClass`, 363 lines total); the
+`LanglandsTunnell`, `AutomorphicForm`, project `Petersson`, `PrimitiveForm`, and
+`HeightOneSpectrumRat` cones are all at zero. The remaining work is the
+surface/checker decision in §7 and the normal `check_port` gate.
