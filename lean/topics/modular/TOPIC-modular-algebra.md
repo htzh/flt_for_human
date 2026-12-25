@@ -820,3 +820,36 @@ all green; `spec/check_port.py` reads
 `Reserve/Modular/RetirementPins.lean` `[ok] 0 ok / 0 mismatch / 0 missing` and
 `FullLevelFunctionField.lean` `60 ok / 0 mismatch / 0 missing`. The `--ds` frontier
 reading before and after the merge is byte-for-byte identical.
+
+
+### 6.6 Cyclic-subgroup algebra move (2026-12-24)
+
+The pure `ZMod`/`ProjectiveLine` half of the cyclic-kernel count moved out of
+`WeierstrassCurve/Velu/CyclicCount.lean` into the new Tier-1 module
+`FLTForHuman/Modular/Algebra/CyclicSubgroups.lean`:
+
+* `isUnimodularRow_iff_addOrderOf_eq`, `projectiveLineEquivCyclicAddSubgroup`
+  and `card_cyclicAddSubgroup_eq_dedekindPsi` are now public in namespace
+  `Modular.Algebra`; the module also carries
+  `ZMod.natCard_isAddCyclic_addSubgroup_prod_eq_dedekindPsi` with the root
+  `dedekindPsi` spelling.
+* `CyclicCount.lean` keeps only the `AddCommGroup` torsion transport and the
+  Weierstrass-curve cyclic-kernel enumeration (188 lines, down from 476) and
+  imports `FLTForHuman.Modular.Algebra.CyclicSubgroups` and
+  `FLTForHuman.NumberTheory.DedekindPsi` instead of `ModularCurve.Gamma0Index`.
+  `WeierstrassCurve/Velu/` now has no `ModularCurve/` dependency.
+* `CyclicSubgroupCount.lean` states its count with the root `dedekindPsi`; its
+  retired `spec-pin:` wire was moved to `Reserve/Modular/RetirementPins.lean`.
+* The live consumer `ModularCurve/ModularPolynomialCyclicQuotient.lean` was
+  adjusted for the root-spelling rewrite; the invalidated spec consumers
+  `spec/WeierstrassCurveConsumer.lean` and `spec/TranscendentalJConsumer.lean`
+  were deleted.
+
+Verification (`LEAN_NUM_THREADS=3`): `Modular.Algebra.CyclicSubgroups`,
+`WeierstrassCurve.Velu.CyclicCount`, `WeierstrassCurve.Velu.CyclicSubgroupCount`,
+`ModularCurve.ModularPolynomialVelu`, and
+`ModularCurve.ModularPolynomialCyclicQuotient` build green, as does the
+Reserve pin record. The main `--ds` frontier (`frontier`, `frontier_in_cone`,
+`needed`, `literal`) is unchanged; `frontier_tier3` gains the moved `ZMod`
+theorem because the new pure module is tier 3 (unwired), while its pin stays
+registered and is not re-proposed for porting.

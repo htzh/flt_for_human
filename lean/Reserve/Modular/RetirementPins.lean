@@ -16,4 +16,11 @@
 
     spec-pin: Theorems/Thm_ModularCurve_card_quotient_gamma0_le_dedekindPsi.lean
     spec-pin: P2M/Sol/S_ModularCurve_card_quotient_gamma0_le_dedekindPsi.lean
+
+  `WeierstrassCurve/Velu/CyclicSubgroupCount.lean` — its count now uses the root
+  `dedekindPsi` spelling rather than the historical `ModularCurve.dedekindPsi`
+  shim, so `WeierstrassCurve/Velu/` no longer imports `ModularCurve/`.  The
+  retired pin wire:
+
+    spec-pin: Theorems/Thm_WeierstrassCurve_natCard_addSubgroup_isAddCyclic_card_eq_dedekindPsi_of_isAlgClosed.lean
 -/

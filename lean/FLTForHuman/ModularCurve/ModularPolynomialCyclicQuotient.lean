@@ -198,6 +198,7 @@ private theorem natCard_cycSub {k Ω : Type*} [Field k] [Field Ω] [Algebra k Ω
     (hn : (n : Ω) ≠ 0) : Nat.card (CycSub (E.baseChange Ω).toAffine.Point n) = ModularCurve.dedekindPsi n := by
   obtain ⟨e⟩ := E.nonempty_torsionBy_addEquiv_zmod_prod_of_isAlgClosed (K := Ω) hn
   have := AddCommGroup.natCard_isAddCyclic_addSubgroup_eq_dedekindPsi_of_addEquiv_torsionBy n e
+  change Nat.card (CycSub (E.baseChange Ω).toAffine.Point n) = _root_.dedekindPsi n
   rw [← this]
   exact Nat.card_congr (Equiv.refl _)
 

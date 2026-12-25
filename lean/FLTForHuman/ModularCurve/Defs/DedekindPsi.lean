@@ -6,8 +6,8 @@
   in `Definitions/Def_ModularCurve_X0.lean` inside `namespace ModularCurve`, and
   the port has a handful of *qualified* uses (`ModularCurve.dedekindPsi`,
   `ModularCurve.dedekindPsi_prime`, `ModularCurve.dedekindPsi_pos`) in
-  `ModularForms/Gamma0TwoIndex.lean`, `WeierstrassCurve/Velu/CyclicCount.lean`,
-  `ModularCurve/Degree/PlaceDegree.lean` and the `spec/` probes. This module keeps
+  `ModularForms/Gamma0TwoIndex.lean` and `ModularCurve/Degree/PlaceDegree.lean`,
+  plus the `spec/` probes. This module keeps
   those names alive at the pin's namespace, so nothing downstream changes.
 
   Nothing is proved here: every declaration is a one-line delegation, and each

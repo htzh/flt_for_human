@@ -353,7 +353,7 @@ theory, but they are modular-curve specific.
   `gammaFundamentalSet`, `exists_smul_mem_gammaFundamentalSet`, `gammaFundamentalSet_eq_biUnion`,
   `volume_gammaFundamentalSet_lt_top`; `FundamentalDomainVolume.lean` supplies
   `volume_fd_pos`, `volume_fd_lt_top`.
-* `lean/FLTForHuman/ModularCurve/Analytic/PeterssonPairing.lean` —
+* `lean/Reserve/ModularCurve/Analytic/PeterssonPairing.lean` —
   `exists_cuspForm_petersson_eq_of_finiteIndex`, `exists_cuspForm_petersson_eq_gammaH`; the
   positive-definiteness/Riesz argument is here, specialized to cusp forms.
 * `lean/FLTForHuman/ModularForms/EichlerShimura/PeterssonPeriodPairing.lean` —
@@ -610,7 +610,7 @@ algebraic reciprocity, cell dissection, Serre dimension, modular Petersson, and
 * `lean/FLTForHuman/ModularForms/Analytic/PeterssonCoset.lean`,
   `lean/FLTForHuman/ModularForms/FundamentalDomainStokes.lean`,
   `lean/FLTForHuman/ModularCurve/Analytic/PeterssonBoundaryUnfolding.lean`,
-  `lean/FLTForHuman/ModularCurve/Analytic/PeterssonPairing.lean` — modular Petersson and
+  `lean/Reserve/ModularCurve/Analytic/PeterssonPairing.lean` — modular Petersson and
   fundamental-domain templates.
 * `lean/FLTForHuman/AlgebraicCurve/Defs/CellDissection.lean`,
   `lean/FLTForHuman/AlgebraicCurve/CellDissection/RadialLoop.lean`,

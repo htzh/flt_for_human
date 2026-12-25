@@ -40,7 +40,7 @@
   spec-pin: P2M/Sol/S_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int_gammaH.lean
 -/
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
-import FLTForHuman.ModularCurve.Analytic.PeterssonPairing
+import Reserve.ModularCurve.Analytic.PeterssonPairing
 import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
 import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
 import Mathlib.NumberTheory.Modular

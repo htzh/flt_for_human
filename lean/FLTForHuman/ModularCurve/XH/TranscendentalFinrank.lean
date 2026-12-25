@@ -23,6 +23,13 @@ noncomputable section
 
 open AlgebraicCurve ModularCurve
 
+/-- Explicit `Algebra` instance for the `xHFunctionFieldC` spelling, so typeclass search does
+not have to unfold the `def` through the generic `IntermediateField.algebra'` candidate. -/
+private instance instAlgebraXHFunctionFieldC (K : Type*) [Field K] (M : ℕ)
+    (H : Subgroup (ZMod M)ˣ) :
+    Algebra K ↥(xHFunctionFieldC K M H) :=
+  SubalgebraClass.toAlgebra (xHFunctionFieldC K M H)
+
 namespace DegreeGammaHGlue
 
 variable (M : ℕ) (H : Subgroup (ZMod M)ˣ) (A : ValuationSubring (AlgebraicClosure ℚ))

@@ -25,10 +25,13 @@
   `P2M/Sol/S_WeierstrassCurve_natCard_addSubgroup_isAddCyclic_card_eq_dedekindPsi_of_isAlgClosed.lean`
   (22 lines).
 
-  spec-pin: Theorems/Thm_WeierstrassCurve_natCard_addSubgroup_isAddCyclic_card_eq_dedekindPsi_of_isAlgClosed.lean
+  The module now states the count with the root `dedekindPsi` spelling (it lives
+  under `WeierstrassCurve/`, which must not depend on `ModularCurve/`); the pin
+  wire is retired in `Reserve/Modular/RetirementPins.lean`.
 -/
 import FLTForHuman.Elliptic.TorsionZMod
 import FLTForHuman.WeierstrassCurve.Velu.CyclicCount
+import FLTForHuman.NumberTheory.DedekindPsi
 
 set_option autoImplicit false
 
@@ -41,13 +44,14 @@ open WeierstrassCurve WeierstrassCurve.Affine WeierstrassCurve.Affine.Point
 set_option linter.style.haveILetI false in
 /-- **`ψ(n)` cyclic order-`n` subgroups.**  Over an algebraically closed field in which
 `n` is invertible, an elliptic curve has exactly `ψ(n)` cyclic subgroups of order `n`.
-Verbatim from
-`Theorems/Thm_WeierstrassCurve_natCard_addSubgroup_isAddCyclic_card_eq_dedekindPsi_of_isAlgClosed.lean`. -/
+The same statement as
+`Theorems/Thm_WeierstrassCurve_natCard_addSubgroup_isAddCyclic_card_eq_dedekindPsi_of_isAlgClosed.lean`,
+with the root `dedekindPsi` spelling. -/
 theorem WeierstrassCurve.natCard_addSubgroup_isAddCyclic_card_eq_dedekindPsi_of_isAlgClosed
     {F K : Type*} [Field F] [Field K] [Algebra F K] [IsAlgClosed K] [DecidableEq K]
     (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ} (hn : (n : K) ≠ 0) :
     Nat.card {G : AddSubgroup (W⁄K).Point // IsAddCyclic G ∧ Nat.card G = n}
-      = ModularCurve.dedekindPsi n := by
+      = dedekindPsi n := by
   haveI : NeZero n := ⟨by rintro rfl; exact hn Nat.cast_zero⟩
   obtain ⟨e⟩ := W.nonempty_torsionBy_addEquiv_zmod_prod_of_isAlgClosed (K := K) hn
   exact AddCommGroup.natCard_isAddCyclic_addSubgroup_eq_dedekindPsi_of_addEquiv_torsionBy n e
