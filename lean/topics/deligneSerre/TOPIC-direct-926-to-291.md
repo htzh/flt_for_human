@@ -12,8 +12,8 @@ was written. With row 926 now landed, we take the other route:
 > already in the tree. Neither the 36 `XMult`-held rows nor any Petersson integral is in scope.
 
 This file tracks the plan, names the assets already present, prices the genuinely new
-mathematics, and records the one dependency fork (row 536 and its 302/875 premises) that has to be
-settled before dispatching the 319 order.
+mathematics, and records the one dependency fork (row 536 and its 302/875 premises) that a scratch
+scout has now examined (§10). The scout's two findings are incorporated in §3 and §6.1.
 
 ## 0. Where the tree stands
 
@@ -77,7 +77,7 @@ already carries a large part and the number should be re-measured by the dispatc
 
 | WP | target | plan estimate | asset-adjusted note | biggest risk |
 |---|---|---:|---|---|
-| 1 | good-reduction Eichler–Shimura congruence on `V_p(J₁(M))` | 350–500 | mostly new; reduction machinery exists but the Jacobian torsion-specialization statement does not | smooth-proper reduction / moving divisors off cusps and supersingular `j ∈ 𝔽_{ℓ²}` |
+| 1 | good-reduction Eichler–Shimura congruence on `V_p(J₁(M))` | 350–500 | the Kummer/Hensel engine is **already ported**; the missing part is the `ConstantReduction` wrapper rows and the ordinary-support/connected–étale argument (raw pin rows 1,329 lines; re-price) | moving divisors off cusps and supersingular `j ∈ 𝔽_{ℓ²}` / connected–étale split |
 | 2 | minimal-level multiplicity one + Weight-2 Hodge / `dim_K W₀ = 2` | 250–350 | **substantially pre-paid**: newform decomposition, multiplicity one, Weight-2 cohomology and the Hecke-diamond algebra are already ported (see §3) | packaging `V_p(J₁) ⊗ ℂ ≅ S₂ ⊕ conj S₂` and the Rosati/non-degeneracy bridge |
 | 3 | assemble 727 from 926 + `W₀` | 200–250 | charpoly engine `LinearMap.charpoly_eq_of_quadratic_of_det` already ported; 926 supplies the pairing | the arbitrary-character statement of 727, not just an eigenform |
 | 4 | 319 + 455 + 271 | 550–650 | **substantially pre-paid**: Lifting, semisimple criterion, complete-DVR integral closure and coefficient-ring rows are ported (see §4); 319's pin prerequisite 536 is the fork | row 536 / 302 / 875 if the direct eigenvalue-character route fails |
@@ -129,9 +129,33 @@ connected kernel (`Frob_ℓ`) and the `ℓ` étale kernels (`⟨ℓ⟩ Frob_ℓ^
 
 **New, not in the tree**
 
-1. A **torsion-specialization / injectivity theorem** for reduction of `J₁(M)` at `ℓ ∤ M` on
-   prime-to-`ℓ` torsion (the port has the `q`-expansion reduction and the elliptic `reduceHom`,
-   not the Jacobian statement);
+1. A **torsion-specialization / injectivity theorem** for reduction of `J_H(M)` (and `J₁(M)`
+   via transport) at `ℓ ∤ M` on prime-to-`ℓ` torsion. The port has `ConstantReduction` and
+   `ConstantReduction.pic0Map` (`AlgebraicCurve/ConstantReduction.lean`), but no torsion or
+   injectivity theorem there. **The Kummer/Hensel engine is already ported**: the scout found
+   `RegularProlongation.exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_krullDimLE_one`
+   (`AlgebraicCurve/Genus/ResiduePowerKrullDim.lean`) plus `ConstantReduction.toRegularProlongation`
+   and `Pic0.exists_nsmul_eq`; no new Hensel/completion/Kummer-cover lemma is needed. What is
+   missing is the wrapper row: the three `ConstantReduction` residue helpers
+   (`exists_transcendental_residue` 142, `finiteDimensional_and_finrank_adjoin_residue_le` 200,
+   `exists_transcendental_residue_finrank_adjoin_eq_of_isGood` 607 in the pin's `S_` lines), the
+   injectivity theorem
+   `ConstantReduction.eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed` (189), and the
+   companion `exists_nsmul_eq_zero_and_pic0Map_eq_of_nsmul_eq_zero` (191, which also needs
+   positive-characteristic/cardinality rows not under those names in the port). The injectivity
+   row needs extra port-side hypotheses `[CharZero L]` and `[Ring.KrullDimLE 1 A]` on top of the
+   pin's `[IsAlgClosed L]`; both hold for `L = AlgebraicClosure ℚ`
+   (`ValuationSubring.krullDimLE_one_of_isAlgebraic_rat`). `IsAlgClosed (ResidueField A)` is a
+   theorem (`ValuationSubring.isAlgClosed_residueField`), not a global instance — supply it with
+   `haveI`. In the `q`-expansion application `R.IsGood` comes from the `hgen` input to
+   `reductionInputsQExpModL_of_finrank_le_of_genusFF_eq`, and `p ≠ ℓ` enters as
+   `(p : ResidueField A) ≠ 0`.
+   *Direction warning:* `PlaceReductionRiemannRoch` has the right-looking upper row
+   `exists_finset_finrank_riemannRochSpace_mapDomain_placeReduction_le`, but its exceptional
+   finite set `S` depends on the divisor `D`, so it is not a fixed-`ℓ` injectivity theorem; the
+   `finrank_riemannRochSpace_le_finrank_riemannRochSpace_mapDomain_placeReduction` row is
+   `original ≤ reduced` and is vacuous (`0 ≤ ...`) for a non-principal degree-zero divisor. The
+   pin injectivity proof uses neither; do not base the order on that `H⁰` inequality.
 2. the **ordinary-support divisor representation** (moving a degree-0 divisor off the cusps and
    off the supersingular `j ∈ 𝔽_{ℓ²}`), built from the ported Riemann–Roch/place-reduction and
    constant-field-extension layers;
@@ -140,14 +164,15 @@ connected kernel (`Frob_ℓ`) and the `ℓ` étale kernels (`⟨ℓ⟩ Frob_ℓ^
 4. the **`T_ℓ = ⟨ℓ⟩ σ + ℓ σ^{-1}`** theorem and its corollary `IsUnramifiedAt ℓ` on the rational
    Tate module (or on the `J₁` representation used by 319/727).
 
-**Risk.** This is the only genuinely scheme-flavoured step in the plan. The tree has no
-scheme-theoretic `IgusaScheme` / Neron model / `GoodReductionJacobian` module (the names in the
-pin's attribute walls are not ported). The route should therefore be written in the port's
-existing **constant/`q`-expansion reduction** language (`ReductionInputsQExpModL` /
-`ConstantReduction`) and **divisor/place** language, not as a new Neron-model development. If a
-smooth-proper-model theorem is unavoidable, scout it in a gitignored `Scratch.lean` before
-committing to the full 350–500-line estimate. The same WP is also where a direct proof may need
-`ℓ ≠ p` (`p` is the Tate-module prime) and `ℓ ∤ M`; both belong in the statement from the start.
+**Risk.** This is the main new *math* step in the plan, but it is not scheme-flavoured: no Neron
+model or `IgusaScheme` is needed. Use the existing constant/`q`-expansion language
+(`ReductionInputsQExpModL` / `ConstantReduction` / `RegularProlongation`) and divisor/place
+language. The raw pin line count for the missing `ConstantReduction` rows is 1,329 lines
+(1,138 for the injectivity path without the companion), so the roadmap's 350–500 line estimate
+is not the porting cost of those rows as written; the dispatch must re-price them against the
+already-ported Kummer engine and helpers rather than assuming a small wrapper. The same WP is
+where a direct proof needs `ℓ ≠ p` (`p` is the Tate-module prime) and `ℓ ∤ M`; both belong in
+the statement from the start.
 
 ## 4. WP2 — Minimal-level multiplicity one and the weight-two eigenpacket
 
@@ -256,14 +281,31 @@ a weight-two eigenform. That row in turn cites two unported rows:
 ```
 
 Porting the pin's 319 proof as written therefore costs 302 + 875 + 536 = **1,713 lines** before
-row 319, over the plan's 600–900-line post-727 budget. The direct plan instead takes the
-eigenvalue character directly from the `W₀`/`W_K` construction of WP2/WP3 (or from the ported
-`CuspForm.IsEigenformWith` Hecke-eigenvalue API) and does not need 536's period-lattice
-linear-independence route. **This is the main fork to settle before dispatching 319**: if the
-direct construction of `Λ` is not available from the `m_Λ` eigenspace, the fallback is to take
-the ready row 302 and rows 875/536, which adds ~1.7k lines and changes the total estimate to the
-~2.5k–3.5k range. A scout in `Scratch.lean` on the direct `Λ` construction is the first step of
-the 319 order.
+row 319, over the plan's 600–900-line post-727 budget. **Scout verdict (§10): no direct bypass
+from the current tree was found.**
+`ModularCurve.rationalHeckeAlgebraOne p (JOne M)` is definitionally
+`Algebra.adjoin ℚ_[p] (Set.range (rationalHeckeRepOne p J))` in
+`Module.End ℚ_[p] (RationalTateModule p J)`; there is **no** packaged isomorphism to
+`T_ℚ ⊗[ℚ] ℚ_p`, no `T_ℚ`, and no faithfulness theorem. The pin 536 proof splits into:
+
+* `hrel_jOne`: polynomial relations of the integral Hecke/diamond operators on `J₁(M)` agree
+  with the eigenform eigenvalues — available from the ported row 767
+  (`exists_injective_ringHom_adjoin_heckeDiamondGenBar_cuspForm`) and the
+  `IsEigenformWith`/`q`-expansion API;
+* `hfaith`: the faithfulness/linear-independence half — this **is** pin row 875, whose current
+  proof needs the unported algebraic uniformization row 302. The ported complex row 817
+  (`exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf`)
+  is for `Pic0 ℂ`, not `JH M H` over `ℚ̄`, and has no algebraic-to-complex comparison in the
+  port; it cannot substitute for 302 as the tree stands.
+
+WP2/WP3's `W₀`/`m_Λ` construction does **not** remove this: 727's statement still takes a ring
+hom on `rationalHeckeAlgebraOne`, and constructing one from an eigenpacket would itself need
+the missing faithfulness. The smallest new statement is therefore 875 (or its single-generator
+kernel form `ker (rationalHeckeRepOne ...) = Ann`, equivalently the base-change isomorphism on
+`rationalHeckeAlgebraOne`), and then 536. The direct 319 order must either port 302 + 875 + 536
+(1,713 lines, with 302 already on the ready shelf) or prove a genuinely new, shorter
+faithfulness/base-change theorem; no such shortcut is currently in the tree. A scout for that
+shorter proof is the first step of the 319 order.
 
 **Other assets for 319 already in the tree**
 
@@ -385,13 +427,18 @@ plan's 150–250 lines is the right order of magnitude; this is mainly an assemb
 1. **The arbitrary `Λ` in 727.** 727 quantifies over every compatible `Λ`, not only characters
    coming from a weight-two eigenform. WP2's `dim_K W₀ = 2` must be proved for the `m_Λ`-eigenspace
    of an arbitrary `Λ` (with minimal-level reduction `M₀ ∣ M` doing the work).
-2. **The 319/536 fork.** The pin's 319 proof needs row 536, which needs ready row 302 and unported
-   row 875. Settle the direct eigenvalue-character construction first; do not silently let 319
-   pull in 1,713 lines. Record the decision in this file before dispatch.
+2. **The 319/536 fork.** The pin's 319 proof needs row 536, which needs ready row 302 and
+   unported row 875. The scout found no direct bypass from current assets: no `T_ℚ`, no
+   `T_ℚ ⊗ ℚ_p ≅ rationalHeckeAlgebraOne` iso, no faithfulness theorem, and row 817 is complex
+   `Pic0 ℂ`, not algebraic row 302. Porting 302 + 875 + 536 is 1,713 lines; a shorter new
+   faithfulness proof is the alternative and must be scouted. Do not silently let 319 pull in
+   1,713 lines or claim `rationalHeckeAlgebraOne` is already a base change.
 3. **Good reduction without a Neron model.** The port's good-reduction assets are
-   constant/`q`-expansion reduction and divisor/place reduction; a smooth-proper-scheme route
-   would be new. Keep WP1 at the `ReductionInputsQExpModL` / `ConstantReduction` level where
-   possible.
+   constant/`q`-expansion reduction and divisor/place reduction; the Kummer/Hensel engine
+   (`RegularProlongation.exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_krullDimLE_one`) is
+   already ported. Keep WP1 at the `ReductionInputsQExpModL` / `ConstantReduction` /
+   `RegularProlongation` level; do not add a Neron model or use the vacuous
+   `H⁰`-semicontinuity direction.
 4. **Do not import Petersson.** The weight-two multiplicity-one and cohomology rows are already
    ported without it; the plan's "zero Petersson" constraint is consistent with reusing them.
 5. **No `maxHeartbeats` transcription.** Existing modules such as
@@ -404,14 +451,17 @@ plan's 150–250 lines is the right order of magnitude; this is mainly an assemb
 
 ## 9. Suggested dispatch order and gates
 
-1. **Scout (gitignored `Scratch.lean`, no module):** test the direct 319 eigenvalue-character
-   construction from WP2/WP3 and the `V_p(J₁) ⊗ ℂ ≅ S₂ ⊕ conj S₂` bridge; decide the 536 fork.
-2. **WP1** — good-reduction/Eichler–Shimura module. This is the first risk; if the
-   constant-reduction route needs a new smooth-proper statement, split out and report it before
-   writing the 350–500-line body.
+1. **Scout for the shorter 319 faithfulness proof (gitignored `Scratch.lean`, no module):**
+   the first scout settled neither as a bypass: WP1's Kummer engine exists, and the direct 319
+   character needs row 875 (hence 302) or a genuinely new faithfulness/base-change proof. Test the
+   latter (and the `V_p(J₁) ⊗ ℂ ≅ S₂ ⊕ conj S₂` bridge) before deciding whether WP4 starts with
+   a new faithfulness theorem or with porting 302 + 875 + 536.
+2. **WP1** — port the `ConstantReduction` residue helpers and prime-to-`ℓ` injectivity first
+   (using the ported Kummer engine and `[CharZero L] [Ring.KrullDimLE 1 A]`), then the
+   ordinary-support/connected–étale proof of `T_ℓ = ⟨ℓ⟩ σ + ℓ σ^{-1}` and unramifiedness.
 3. **WP2** — minimal-level/eigenpacket module(s), reusing the ported Weight-2 assets.
 4. **WP3** — 727 module, above 926 + WP1 + WP2.
-5. **WP4** — 319 (direct), then 455, then 271 (reusing `DeligneSerre/Lifting.lean`).
+5. **WP4** — 319 (via the decided `Λ` route), then 455, then 271 (reusing `DeligneSerre/Lifting.lean`).
 6. **WP5** — 291 assembly over 271 + the already-ported non-residual premises.
 
 The gates are the ones the landed sets use: `0 mismatched / 0 missing` in `check_port`,
@@ -420,3 +470,105 @@ The gates are the ones the landed sets use: `0 mismatched / 0 missing` in `check
 file (and in `TOPIC-remainder-top-down.md`) at each landing with the measured numbers. The
 `TateCurve` leaves and the `XMult` column stay untouched throughout; the route is done when 291
 lands with no new `TateCurve` or Petersson import.
+
+## 10. Scout findings (direct 319 prerequisites)
+
+The scratch scout (untracked; its report is not cited here) settled the two questions:
+
+**A. Prime-to-`ℓ` torsion injectivity.** Missing in the port: `ConstantReduction` has the
+structure and `pic0Map`, but no torsion/injectivity theorem; the pin has the exact row
+`ConstantReduction.eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed` (189 lines) and
+the companion surjectivity row (191 lines). The Hensel/Kummer-cover lemma is **not** new — it is
+already `RegularProlongation.exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_krullDimLE_one`
+(`AlgebraicCurve/Genus/ResiduePowerKrullDim.lean`). The missing work is the three
+`ConstantReduction` residue helpers (142 + 200 + 607 pin lines) and the wrappers. The ported
+`Ring.KrullDimLE 1` and `CharZero` hypotheses are available for `AlgebraicClosure ℚ`. The
+`H⁰`-Riemann–Roch inequality is not the route: the reduced≤original row has a `D`-dependent
+exceptional set, and the original≤reduced row is vacuous for non-principal degree-zero divisors.
+State the injectivity on `JH M H` and transport to `JOne M` (or directly at `H = ⊥`); `p ≠ ℓ`
+appears as `(p : ResidueField A) ≠ 0`.
+
+**B. `rationalHeckeAlgebraOne` base change / direct 319 character.** `rationalHeckeAlgebraOne`
+is definitionally `Algebra.adjoin ℚ_[p] (range rationalHeckeRepOne)` in
+`End_{ℚ_p}(V_p(J₁(M)))`; there is no `T_ℚ`, no base-change isomorphism, no faithfulness, and no
+ℚ-homology representation compared to `JOne`. Pin 536 splits into available `hrel` (row 767 +
+eigenform API) and missing `hfaith` = row 875; row 875's current proof needs unported row 302,
+and the ported complex row 817 is `Pic0 ℂ`, not `JH` over `ℚ̄`, with no algebraic-to-complex
+comparison. So no direct 319 bypass from current WeightTwo/Period assets was found; the route is
+to port 302 + 875 + 536, or prove a new shorter faithfulness/base-change theorem (the next
+scout). The proposed injectivity, companion, 875 and 536 statements were typechecked in the
+scratch probe with port names; only `sorry`-probe warnings were emitted.
+
+The two corrections to the roadmap are therefore: (i) WP1's new work is the
+`ConstantReduction` wrappers plus the ordinary-support/connected–étale argument, not a new
+Hensel/Kummer engine; (ii) the direct 319 character is not currently constructible from the
+landed assets alone, and the 302/875/536 fork is now a priced decision (§6.1).
+
+## 11. WP1 reduction engine — landed
+
+The prime-to-`ℓ` torsion reduction engine of WP1 has landed as
+`FLTForHuman/AlgebraicCurve/Genus/ConstantReductionTorsion.lean` (995 lines), above the ported
+Kummer/Hensel root-lifting engine; no new Hensel/completion lemma was needed.
+
+| item | reading |
+|---|---|
+| module | `AlgebraicCurve/Genus/ConstantReductionTorsion.lean`, 995 lines |
+| declarations | 5 public helper rows (`linearIndependent_of_linearIndependent_residue'`, `exists_not_mem_place`, `transcendental_of_not_mem_place`, `exists_transcendental_residue'`, `finiteDimensional_and_finrank_adjoin_residue_le'`) + the 4 public headlines (`exists_transcendental_residue`, `finiteDimensional_and_finrank_adjoin_residue_le`, `exists_transcendental_residue_finrank_adjoin_eq_of_isGood`, `eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed`) + private pin blocks |
+| injectivity shape | the pin declaration with `[CharZero L]` and `[Ring.KrullDimLE 1 A]` added (port's `_of_krullDimLE_one` engine); both hold at `L = AlgebraicClosure ℚ`. Pin source parked in `Reserve/ModularForms/PortOwnedSpecPins.lean`, `own:` marker in `spec/decl_markers.tsv`, Entry 12 in [../TOPIC-interface-changes.md](../TOPIC-interface-changes.md) |
+| `check_port --force` | **8 ok, 0 mismatch, 0 missing, 1 own, 0 kw** |
+| `scaffold_audit` | **complete** — 22 pin public declarations, 30 port declarations, 10 satisfied by import closure |
+| `#print axioms` | four headlines + five public helpers: `[propext, Classical.choice, Quot.sound]` only |
+| `dedup` / `move_dead` | 0 duplicate clusters / 0 declarations, 0 lines |
+| module build | locked `LEAN_NUM_THREADS=3 timeout 110 flock /tmp/flt.lock lake build FLTForHuman.AlgebraicCurve.Genus.ConstantReductionTorsion` — exit 0, target built, no warnings from this module; edit loop silent |
+
+The three residue helper rows keep the pin's statements (three wired `Theorems/`+`S_` pairs stay
+in the module header); the injectivity row's pin sources are the only parked wire. The proof of
+the 607-line residue helper replaces the pin's two unported genus/riemannRoch premises with the
+ported `riemannRoch_and_constantsAreBase` + `genus_eq_genusFF` route (no blocker). WP1's remaining
+work is now the ordinary-support divisor representation, the connected–étale split and the
+`T_ℓ = ⟨ℓ⟩ σ + ℓ σ⁻¹` theorem/unramifiedness on top of this engine.
+
+## 12. WP1 congruence blocker — the missing genus-equality cluster
+
+The next WP1 module (`EichlerShimuraCongruence`, the two pin headlines
+`rep_tateModule_jOne_eq_self_of_mem_inertiaSubgroupIn` and
+`frobeniusQuadratic_tateModule_jOne`) was scoped and started but stopped at a genuine port blocker.
+Eight independent public helper rows were implemented and typechecked in the scratch draft
+(`ModularCurve.conjAlgHom`, `conjAlgHom_apply`,
+`arithmeticRingAut_comm_of_isBaseChangeAutOf`,
+`arithmeticGalois_mul_ofAlgAut_baseChangeAut`, `smul_diamondOneBar`,
+`reductionQExpModL_smul_eq_of_eq`, `D2_gamma1`, `map_quadratic_eq_zero`); nothing was landed.
+
+The blocked rows are:
+
+* `ModularCurve.exists_transcendental_and_reductionInputsQExpModL_gammaH_of_not_dvd`
+  (S 51 lines), whose proof needs
+  `ModularCurve.genusFF_gammaH_residueField_eq_of_not_dvd` (S 57 lines), which in turn needs
+  `ModularCurve.genusFF_xHFunctionFieldC_eq_genusFF_xHFunctionFieldBar_of_not_dvd` (S 267)
+  and `ModularCurve.genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd` (S 689);
+* `ModularCurve.reductionQExpModL_gammaH_heckeOperatorHAlong` (S 566) and its `Γ₁` corollary
+  `ModularCurve.reductionQExpModL_gamma1_heckeOperatorOneBar`.
+
+These block `reductionInputsQExpModL_of_eq`, `eq_zero_of_reductionQExpModL_eq_zero_of_eq`,
+`smul_eq_self_of_nsmul_eq_zero_of_eq`, `D1_gamma1`, `D4_gamma1`, `torsion_key`, and both
+headlines. In particular the landed `ConstantReductionTorsion` injectivity theorem still needs
+`R.IsGood`, which for the q-exp reduction is supplied by the missing genus equality.
+
+**Why we do not port them.** `frontier.py --target` on the missing genus equality reads **24
+needed nodes / 18,661 lines**, including
+`WeierstrassCurve.exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j`,
+`ModularCurve.exists_orbitMap_torsionOrbit_places_qExpFunctionFieldC_gammaH`, the
+`isGalois_ord_dvd_{six,twelve}`, `ord_census`, `two_mul_index_le_sum_ordDiff_D_add_natCard_doubleCoset`
+and the other `TateCurve`/`WeierstrassCurve`-linked rows; the Hecke reduction row reads **27 needed
+nodes / 19,335 lines**. Porting them re-opens exactly the `XMult`/`TateCurve` block this route is
+bypassing. The decision is therefore: **leave these pin rows parked**; do not spend WP1 on the
+Igusa/genus cluster.
+
+**Consequences for the route.** WP1's reduction engine is in the tree, but the inertia and
+Frobenius-quadratic headlines are now parked until either (a) a genuinely shorter direct proof of
+the characteristic-`ℓ` genus equality/good-reduction input is found from existing port assets, or
+(b) the route accepts the 18k–19k-line genus/census cluster (not recommended). The independent
+helper draft is preserved in the worker scratch directory so the next attempt does not re-do it.
+The direct route's remaining independent work packages (WP2's weight-two eigenpacket,
+the coefficient-ring/lifting side of WP4, and WP5's 291 assembly) are not blocked by this cluster
+and can proceed while the genus-equality question is scoped separately.

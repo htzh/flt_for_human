@@ -520,3 +520,39 @@ two together were priced at 516 raw lines.** Neither node is missing: both are c
 
 The pin's `solution` row of each file is the statement the port reads through the inlined
 consumer, so a re-wiring would have to re-pin the whole prelude, not one row.
+
+## Entry 12 — constant-reduction torsion injectivity takes the Krull-dimension-one hypotheses
+
+**Status: applied, the pin parked.** The pin is in `Reserve/ModularForms/PortOwnedSpecPins.lean`
+and the port declaration carries an `own:` marker.
+
+**Pin shape.** `AlgebraicCurve.ConstantReduction.eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed`
+is stated for a field `L` with `[IsAlgClosed L]` and a valuation subring `A` with no rank
+hypothesis. Its proof uses the pin's `RegularProlongation.exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_isAlgClosed`
+(which is not ported).
+
+**Port shape.** The port states the same theorem with two additional hypotheses:
+
+```
+{L : Type*} [Field L] [IsAlgClosed L] [CharZero L] (A : ValuationSubring L)
+[Ring.KrullDimLE 1 A]
+```
+
+The port's only Kummer engine is
+`RegularProlongation.exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_krullDimLE_one`
+(`AlgebraicCurve/Genus/ResiduePowerKrullDim.lean`), which requires `[CharZero L]` and
+`[Ring.KrullDimLE 1 A]`; adding them is the smaller cost than re-proving the `isAlgClosed`
+variant and its `GenusFF` companion.
+
+**Bridges.** In the only application (`L = AlgebraicClosure ℚ`, `A : ValuationSubring L`),
+`[CharZero L]` is automatic and `[Ring.KrullDimLE 1 A]` holds by
+`ValuationSubring.krullDimLE_one_of_isAlgebraic_rat` (`FieldTheory/ValuationSubringValuedField.lean`).
+For a valuation subring of an algebraically closed field in general the rank hypothesis is not
+automatic, so the pin's `isAlgClosed`-only statement is not recovered by the port without the
+unported `_of_isAlgClosed` engine. The three residue helper rows of the same module keep the
+pin's statements and wired `spec-pin:` lines.
+
+**Recipe for a file that arrives holding the pin's shape.** State the theorem with the two extra
+hypotheses; at `L = AlgebraicClosure ℚ` supply `haveI : Ring.KrullDimLE 1 A :=
+ValuationSubring.krullDimLE_one_of_isAlgebraic_rat A` (and note `AlgebraicClosure ℚ` is
+`CharZero`).

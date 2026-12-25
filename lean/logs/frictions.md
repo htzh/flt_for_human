@@ -8580,3 +8580,34 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   `twist_data_WG`) so each gets its own budget; no `set_option maxHeartbeats` is added and the
   module is silent at 200 000.
 - **seen**: 2026-12-08, WO-SIM1 (row 926).
+
+## FR-0420 [lean] [check_port] — constant-reduction S-file helper rows want pin section-variable binders
+
+- **where**: `AlgebraicCurve/Genus/ConstantReductionTorsion.lean` (the public helpers shared by
+  `S_AlgebraicCurve_ConstantReduction_exists_transcendental_residue` and
+  `S_AlgebraicCurve_ConstantReduction_finiteDimensional_and_finrank_adjoin_residue_le`).
+- **symptom**: the pin's public helper declarations use section variables and the
+  `ResidueField A` spelling; writing the binders explicitly or using
+  `IsLocalRing.ResidueField A` makes `check_port` report the helper statement as not matching,
+  even though the mathematics is the same.
+- **fix**: keep the helper rows inside a `section` with the pin's section variables and the
+  `open IsLocalRing` `ResidueField` notation; 11 declaration-scoped
+  `set_option linter.style.haveILetI false in` annotations were used for the pin's style of
+  `haveI` introductions (no module-wide linter option, no `maxHeartbeats`).
+- **seen**: 2026-12-08, WO-constant-reduction.
+
+## FR-0421 [port] — the q-expansion good-reduction inputs in the tree still depend on the unported genus-equality cluster
+
+- **where**: `ModularCurve.exists_transcendental_and_reductionInputsQExpModL_gammaH_of_not_dvd`,
+  `ModularCurve.reductionQExpModL_gammaH_heckeOperatorHAlong` (needed for the WP1 inertia /
+  Eichler–Shimura headlines built on the landed `ConstantReductionTorsion`).
+- **symptom**: `ConstantReductionTorsion` proves prime-to-`ℓ` torsion injectivity for a good
+  constant reduction (`R.IsGood`), but the port has no producer of `ReductionInputsQExpModL` for
+  the q-exp function field: its missing genus equality
+  (`genusFF_xHFunctionFieldC_eq_genusFF_xHFunctionFieldBar_of_not_dvd`) is not the 267-line pin
+  row alone — `frontier.py --target` reads 24 needed nodes / 18,661 lines and pulls the
+  `TateCurve`/`WeierstrassCurve` rows; the Hecke-reduction row reads 27 / 19,335. Porting them
+  re-opens the `XMult` block the direct route avoids.
+- **workaround used**: none; the eight independent helper rows of the WP1 congruence module were
+  kept in an untracked draft and the two headlines remain parked.
+- **seen**: 2026-12-08, WO-WP1-congruence.

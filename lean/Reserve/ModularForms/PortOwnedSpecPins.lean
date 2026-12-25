@@ -119,4 +119,15 @@
 
     spec-pin: Theorems/Thm_ModularCurve_hasSum_jNum_qParam.lean
     spec-pin: P2M/Sol/S_ModularCurve_hasSum_jNum_qParam.lean
--/
+
+
+  AlgebraicCurve/Genus/ConstantReductionTorsion — the prime-to-`ℓ` torsion injectivity theorem.
+  The port adds `[CharZero L]` and `[Ring.KrullDimLE 1 A]` to the pin's single `[IsAlgClosed L]`
+  hypothesis, matching the ported Krull-dimension-one Kummer engine; both hold for
+  `L = AlgebraicClosure ℚ`
+  (topics/TOPIC-interface-changes.md Entry 12). The three residue helper rows stay wired in
+  the module header and match the pin's statements.
+
+    spec-pin: Theorems/Thm_AlgebraicCurve_ConstantReduction_eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed.lean
+    spec-pin: P2M/Sol/S_AlgebraicCurve_ConstantReduction_eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed.lean
+-
