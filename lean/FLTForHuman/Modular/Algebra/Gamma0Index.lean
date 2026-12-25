@@ -15,6 +15,11 @@
     independent `divisorsAntidiagonal` / `PrimCosetCount` proof has been
     removed.
   * `Gamma0_two_index_eq_three`: `[SL(2, ℤ) : Γ₀(2)] = 3`, the `N = 2` case.
+  * `card_quotient_gamma0_le_dedekindPsi`: the cardinality of `Γ₀(N) \ 𝒮ℒ` is
+    at most `ψ(N)`, the quotient-cardinality form of the index count used by the
+    fibre/degree arguments.  This absorbs `ModularCurve/Gamma0DedekindPsi.lean`
+    into the pure algebraic layer; its pin wires are retired in
+    `Reserve/Modular/RetirementPins.lean`.
 
   The module depends only on `NumberTheory.DedekindPsi` and the algebraic layer
   (`ProjectiveLine`, `BorelQuotient`, `Hermite`, `PrimCosetReps`), never on
@@ -319,5 +324,28 @@ theorem card_primCosetReps_eq_dedekindPsi (N : ℕ) (hN : N ≠ 0) :
 of `Gamma0_index`, `[SL(2, ℤ) : Γ₀(N)] = ψ(N)`, with `ψ(2) = 3`. -/
 theorem Gamma0_two_index_eq_three : (CongruenceSubgroup.Gamma0 2).index = 3 := by
   rw [Gamma0_index 2, dedekindPsi_prime (by norm_num : Nat.Prime 2)]
+
+/-- The cardinality of `Γ₀(N) \ SL₂(ℝ)`'s quotient by `Γ₀(N)` is the index of `Γ₀(N)` in
+`SL₂(ℤ)`: `Subgroup.index_eq_card` plus the fact that `SL₂(ℤ) ↪ SL₂(ℝ)` so the relative
+index against the top subgroup is the absolute one.  The pin's `private` bridge
+(`S_…:33-39`: `index_eq_card`, the `relIndex` transport through `mapGL_injective`,
+and `relIndex_top_right`), verbatim. -/
+private theorem card_quotient_gamma0_eq_index (N : ℕ) :
+    Nat.card (𝒮ℒ ⧸ (Subgroup.map (Matrix.SpecialLinearGroup.mapGL ℝ)
+      (CongruenceSubgroup.Gamma0 N)).subgroupOf 𝒮ℒ) = (CongruenceSubgroup.Gamma0 N).index := by
+  rw [← Subgroup.index_eq_card]
+  show Subgroup.relIndex _ _ = _
+  rw [MonoidHom.range_eq_map,
+    Subgroup.relIndex_map_map_of_injective _ _ Matrix.SpecialLinearGroup.mapGL_injective,
+    Subgroup.relIndex_top_right]
+
+/-- **The `Γ₀` index bound**: the number of points of `Γ₀(N) \ SL₂(ℤ)` is at most the
+Dedekind psi function.  The pin's headline (`S_…:44`, `Theorems/Thm_…:19`), whose proof is
+one `trans` of the quotient-cardinality bridge with the index computation
+`Gamma0_index`. -/
+theorem card_quotient_gamma0_le_dedekindPsi (N : ℕ) [NeZero N] :
+    Nat.card (𝒮ℒ ⧸ (Subgroup.map (Matrix.SpecialLinearGroup.mapGL ℝ)
+      (CongruenceSubgroup.Gamma0 N)).subgroupOf 𝒮ℒ) ≤ dedekindPsi N :=
+  ((card_quotient_gamma0_eq_index N).trans (Gamma0_index N)).le
 
 end Modular.Algebra

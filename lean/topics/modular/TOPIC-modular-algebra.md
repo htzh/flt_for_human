@@ -339,6 +339,9 @@ This module now contains the sole Dedekind-ψ count and its corollaries:
 * `card_primCosetReps_eq_dedekindPsi`:
   `(primCosetReps N).card = dedekindPsi N`, derived from
   `primCosetRepsEquivProjectiveLine` and `card_projectiveLine_zmod`
+* `card_quotient_gamma0_le_dedekindPsi`: the quotient-cardinality bound
+  `Nat.card (𝒮ℒ ⧸ Γ₀(N)) ≤ dedekindPsi N`, merged here from the retired
+  `ModularCurve/Gamma0DedekindPsi.lean` (see §6.1)
 
 The old `ModularCurve/Gamma0Index.lean` shim exports the lifting lemmas
 `exists_coprime_lift`, `exists_sl2_int_lift`, `sl2_surj` and the prime-power/CRT
@@ -713,6 +716,7 @@ and affected `spec/` consumers were deleted.
 | `ModularForms/JacobiThetaTripleProduct.lean` | `Analysis/Theta/JacobiThetaTripleProduct.lean` | Mathlib-only theta q-product identity (`jacobiTheta_two_eq_tprod`, `JTPEngine`, `JTPTannery`, `JTPDEngine`); the single importer `ModularCurve/SiegelUnit/Basic.lean` was updated. |
 | `ModularForms/HeckeTGL.lean` matrix/slash block | `Modular/Algebra/HeckeMatrix.lean` | `tGL`, `val_tGL`, `det_tGL`, `det_tGL_pos`, `tGL_add`, `tGL_zero`, `tGL_neg_mul`, `tGL_inv`, `tGL_smul`, `slash_tGL_apply` now live in `HeckeMatrix` under the existing `CuspForm.HeckeTGL` namespace; `HeckeTGL` keeps the q-expansion sum (`one_mem_strictPeriods` through `sum_slash_tGL`) and imports `HeckeMatrix`. |
 | `ModularForms/Gamma0TwoIndex.lean` | `Modular/Algebra/Gamma0Index.lean` | `Gamma0_two_index_eq_three` moved into the pure arithmetic layer as `Modular.Algebra.Gamma0_two_index_eq_three`; the old module was deleted, importers in `FullLevelTGLObstruction`, `SturmBound`, and `Reserve/ModularForms/LevelTwoCuspVanishing` were updated, and `spec/LevelTwoCuspConsumer.lean` was deleted. |
+| `ModularCurve/Gamma0DedekindPsi.lean` | `Modular/Algebra/Gamma0Index.lean` | The Γ₀ quotient-cardinality bound `card_quotient_gamma0_le_dedekindPsi` merged into the pure algebraic capstone as `Modular.Algebra.card_quotient_gamma0_le_dedekindPsi` (using the root `dedekindPsi` spelling rather than the historical `ModularCurve` shim); the old module was deleted, its only live importer `FullLevelFunctionField` was updated, `spec/SetAF106Consumer.lean` was deleted, and the retired `spec-pin:` wires live in `Reserve/Modular/RetirementPins.lean`. |
 | `ModularForms/EichlerShimura/{BinaryForm,CoeffCohomology}.lean` | `Modular/Algebra/{BinaryForm,CoeffCohomology}.lean` | Pure Tier-1 foundations: the `SL(2, ℤ)`-representation on classical binary forms and generic group coefficient cohomology/parabolic `H¹`. Neither has modular-form content. Importers `EichlerIntegral`, `PeriodMap`, and `Reserve/ModularConverseAbel/.../CoeffCocyclesSL2Z` were updated; no shim was left. |
 
 ### 6.2 Checked but left in place
@@ -785,3 +789,34 @@ The closure ready shelf is two rows (`exists_diamondFrobeniusSimilitudePairing_r
 `ModularCurve.` 36 / 24,603, `DeligneSerre.` 3 / 1,017, `CuspForm.` 2 / 855,
 `TateCurve.` 2 / 718, `WeierstrassCurve.` 2 / 1,035. So the refactor has not moved the
 `--ds` frontier.
+
+### 6.5 `Gamma0DedekindPsi` merge (2026-12-24)
+
+`ModularCurve/Gamma0DedekindPsi.lean` was absorbed into the pure algebraic capstone
+`FLTForHuman/Modular/Algebra/Gamma0Index.lean`: the quotient-cardinality bound is now
+`Modular.Algebra.card_quotient_gamma0_le_dedekindPsi` (with the root `dedekindPsi`
+spelling; the private `card_quotient_gamma0_eq_index` bridge moved with it). The old
+module was deleted rather than kept as a shim.
+
+* The sole live importer, `ModularCurve/FullLevelFunctionField.lean`, now imports
+  `FLTForHuman.Modular.Algebra.Gamma0Index` and calls the `Modular.Algebra` name. It
+  also gained explicit imports for two dependencies it had been getting only
+  transitively through the deleted module: `FLTForHuman.Modular.Series.QExpCalculus`
+  (whose `IntermediateField` algebra instances the `FullLevelRoot` block relies on) and
+  `Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra` (the scoped
+  `algebraAdjoinAdjoin` instances and `restrictScalars` lemmas).
+* `spec/SetAF106Consumer.lean` was deleted with the old path rather than repaired.
+* The deleted module's two `spec-pin:` wires are retired in the header-only aggregator
+  `Reserve/Modular/RetirementPins.lean`, which declares and imports nothing.
+
+Verification (`LEAN_NUM_THREADS=3`):
+
+```text
+lake build FLTForHuman.Modular.Algebra.Gamma0Index \
+  FLTForHuman.ModularCurve.FullLevelFunctionField Reserve.Modular.RetirementPins
+```
+
+all green; `spec/check_port.py` reads
+`Reserve/Modular/RetirementPins.lean` `[ok] 0 ok / 0 mismatch / 0 missing` and
+`FullLevelFunctionField.lean` `60 ok / 0 mismatch / 0 missing`. The `--ds` frontier
+reading before and after the merge is byte-for-byte identical.

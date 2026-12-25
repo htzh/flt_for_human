@@ -9,7 +9,8 @@ element lies in `modularFunctionFieldFullC K M`.
 This is the *membership* direction of the full-level dictionary whose finrank half SET-AF108D landed
 (`Degree/FinrankDedekindPsi.lean`): it combines the diamond pullback's fixed-point criterion
 (`IsDiamondPullbackModL.apply_eq_one_iff_gamma0Units_mem`), the index comparisons
-(`CohCarrier.index_gammaH_eq_index_gamma0_mul_index`, `Gamma0DedekindPsi.card_quotient_gamma0_le_dedekindPsi`),
+(`CohCarrier.index_gammaH_eq_index_gamma0_mul_index`,
+`Modular.Algebra.card_quotient_gamma0_le_dedekindPsi`),
 the full-level finrank `ψ(N)` and the two function-field inclusions. No existing module is above all six
 of its premise modules — `X1/FunctionFieldInclusion` and `X0/FunctionFieldFull` are both below
 `Degree/FinrankDedekindPsi` — so the home is new.
@@ -91,13 +92,15 @@ spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_irreducible_map_ratFun
 spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_irreducible_map_ratFunc_of_natCast_ne_zero.lean
 -/
 import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
-import FLTForHuman.ModularCurve.Gamma0DedekindPsi
+import FLTForHuman.Modular.Algebra.Gamma0Index
 import FLTForHuman.ModularCurve.IsDiamondPullbackModL
 import FLTForHuman.ModularCurve.X0.FunctionFieldFull
 import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
 import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
 import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
 import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+import FLTForHuman.Modular.Series.QExpCalculus
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 import Mathlib.Tactic
 
 set_option autoImplicit false
@@ -265,7 +268,7 @@ theorem ModularCurve.coe_mem_modularFunctionFieldFullC_of_forall_diamondPullback
 
   have hIDX := CohCarrier.index_gammaH_eq_index_gamma0_mul_index M (H ⊔ Subgroup.zpowers (-1 : (ZMod M)ˣ))
   have hidx0 : (CongruenceSubgroup.Gamma0 M).index ≤ dedekindPsi M := by
-    have hc := ModularCurve.card_quotient_gamma0_le_dedekindPsi M
+    have hc := Modular.Algebra.card_quotient_gamma0_le_dedekindPsi M
     set f : SL(2, ℤ) →* GL (Fin 2) ℝ := Matrix.SpecialLinearGroup.mapGL ℝ with hfdef
     have hinj : Function.Injective f :=
       Matrix.SpecialLinearGroup.mapGL_injective

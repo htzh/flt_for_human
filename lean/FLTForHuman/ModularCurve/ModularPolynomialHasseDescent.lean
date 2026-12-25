@@ -57,7 +57,7 @@ family.  The pin's generated `P2MW.S_…` label is dropped, as always.
 ## Axioms, and the heartbeat probe pair (recorded, never installed)
 
 `#print axioms` on all ten public declarations of this module — and on
-`ModularCurve.card_quotient_gamma0_le_dedekindPsi` of `Gamma0DedekindPsi.lean` — is
+`Modular.Algebra.card_quotient_gamma0_le_dedekindPsi` of `Modular/Algebra/Gamma0Index.lean` — is
 `[propext, Classical.choice, Quot.sound]` for every one, no `sorryAx`
 (`lean/tmp/af106/AF106E-axioms.log`).
 
