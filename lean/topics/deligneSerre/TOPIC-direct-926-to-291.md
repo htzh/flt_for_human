@@ -572,3 +572,120 @@ helper draft is preserved in the worker scratch directory so the next attempt do
 The direct route's remaining independent work packages (WP2's weight-two eigenpacket,
 the coefficient-ring/lifting side of WP4, and WP5's 291 assembly) are not blocked by this cluster
 and can proceed while the genus-equality question is scoped separately.
+
+## 13. WP1 re-scope (2026-12-25): the six rows split, and no short genus bypass
+
+Re-reading the six missing pin rows against the port's signatures (`ModularCurve/X1/TorsionDefinedOver.lean`,
+`ModularCurve/Frobenius/QExpModL.lean`, `ModularCurve/Reduction/QExpModL.lean`,
+`ModularCurve/Reduction/JHGalois.lean`) splits them into three genuinely different classes. Only
+one class is the genus cluster; the two Hecke reduction rows are independent of it.
+
+| missing row | pin S | what it actually needs |
+|---|---:|---|
+| `exists_transcendental_and_reductionInputsQExpModL_gammaH_of_not_dvd` | 51 | the genus equality, plus already-ported `reductionInputsQExpModL_of_finrank_le_of_genusFF_eq`, `finrank_gammaH_le_finrank_gammaH_residueField_of_not_dvd` and `exists_transcendental_finiteDimensional_qExpFunctionFieldC_residueField`; ~15 lines once the equality exists |
+| `genusFF_gammaH_residueField_eq_of_not_dvd` | 57 | specialization of `genusFF_xHFunctionFieldC_eq_genusFF_xHFunctionFieldBar_of_not_dvd` at `k = ResidueField A`, plus `ValuationSubring.isAlgClosed_residueField` and the ported char-`ℓ` residue-field lemma; ~10 lines |
+| `genusFF_xHFunctionFieldC_eq_genusFF_xHFunctionFieldBar_of_not_dvd` | 267 | `le_antisymm` of the easy `special ≤ generic` direction (already available from `exists_regularProlongation_laurentBaseChange_qExpFunctionFieldC`, `RegularProlongation.sum_genusFF_le_of_sum_finrank_eq_of_krullDimLE_one`, `finrank_gammaH_le_finrank_gammaH_residueField_of_not_dvd`) and the hard `generic ≤ special` row |
+| `genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd` | 689 | **the hard Igusa inequality** (see below) |
+| `reductionQExpModL_gammaH_heckeOperatorHAlong` | 566 | **not** the genus equality: the pin only took the `.1` transcendental component of the producer, which the port already has at `exists_transcendental_finiteDimensional_qExpFunctionFieldC_residueField`; the heavy `qExpand_norm_heckeBetaHBar`, `principal_le_closure_divisor_laurentIntegral_diamondAutHBar`, `qExpFrobeniusInputsModL_and_finrankAlong_of_transcendental`, `exists_qExpFrobeniusModL_eq_pow`, `pullbackAlong_apply_eq_ord`, `eq_of_agree` are all ported |
+| `reductionQExpModL_gamma1_heckeOperatorOneBar` | 470 | transport of the `H = ⊥` row along `CohCarrier.GammaH_bot` and the public `pic0Congr_jOne_jH_bot_compat`; the pin's `ES1Sol` HEq helpers are already in the port (private in `X1/Pic0Correspondence.lean`) |
+
+### 13.1 The suggested `PlaceReductionRiemannRoch` shortcut does not give the hard inequality
+
+In the port `xHFunctionFieldBar M H` is the `AlgebraicClosure ℚ` base change of the `q`-expansion
+field (the generic field), while `xHFunctionFieldC k M H` is `qExpFunctionFieldC k (GammaH M H)`
+(the mod-`ℓ` special field). So the target row
+`genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd` reads
+
+`g(generic) ≤ g(special)`.
+
+The general place-reduction inequality already in the tree,
+`RegularProlongation.sum_genusFF_le_of_sum_finrank_eq_of_krullDimLE_one`, gives the opposite
+direction `g(special) ≤ g(generic)`, and that is exactly the easy half of the equality row. The
+suggested argument from `PlaceReductionRiemannRoch` has two obstructions:
+
+* Its field `K` is required to be `[CharZero K] [IsAlgClosed K]` with an algebra map `K → E`, and
+  in its own proof `K` is identified with the residue field of a valuation subring of `E`. It is a
+  characteristic-`0` constant-extension/place-reduction statement and cannot be instantiated at
+  `K = IsLocalRing.ResidueField A` of characteristic `ℓ`. (There is no ring map from a
+  characteristic-`0` field to a characteristic-`ℓ` field.)
+* Even formally, the row whose inequality matches `dim L(D) ≤ dim L(D̄)` is the one carrying a
+  divisor-dependent finite exceptional set `S` (`exists_finset_finrank_riemannRochSpace_mapDomain_placeReduction_le`).
+  Choosing a large-degree divisor `D` does not remove `S(D)`, so it does not yield a uniform
+  genus inequality. The row without an exceptional set goes the already-known direction and in any
+  case still has `[CharZero K]`.
+
+The genuine `g(generic) ≤ g(special)` inequality is Igusa's genus lower bound for the special
+fibre. The pin proof does not use a general Riemann–Roch inequality: it computes both genera by a
+Riemann–Hurwitz count for the `j`-map (the ported
+`two_mul_genusFF_add_card_fibres_le_finrank_add_two_of_gamma1_le` and
+`natCard_doubleCoset_le_card_fibres_of_finrank_eq_index`) and bounds the special fibre's fibres
+over `j = 0, 1728, ∞` by double cosets. The characteristic-`ℓ` fibre count and the wild
+characteristic-2/3 census are the missing inputs.
+
+### 13.2 Exact missing closure of the hard row, and what is already ported
+
+The pin transitive closure of
+`genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd` (checked against the port,
+`Theorems/` imports only) is **23 missing `S_` files, 18,394 lines**. The largest pieces are
+`ord_census...char_two` (1357), `exists_injective_doubleCoset...ord_pos` (1305),
+`exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot` (1091),
+`exists_algHom_qExpFunctionFieldC_gammaH_bot_comp_eq_iff...` (1071),
+`ord_census...char_three` (1004), `...gamma1_comp_eq_of_map_eq_or_eq_neg` (950),
+`exists_isGalois_ord_dvd_twelve...char_two` (933), `toricPoint_add_nonToricPoint_of_charZero`
+(919), `exists_natural_diamond_algHom...` (861), `exists_point_tateLaurent_nsmul_eq_toricPoint...`
+(822), `card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset` (798),
+`two_mul_index_le_sum_ordDiff_D_add_natCard_doubleCoset_of_lt_five` (789), `..._bot...` (812),
+`exists_natural_algHom...gamma1...` (724), `toricPoint_add_toricPoint_of_charZero` (704),
+`genusFF_xHFunctionFieldBar_le...` (689), `exists_isGalois_ord_dvd_six...char_three` (658),
+`exists_equiv_algHom...gammaH...` (642), `exists_algEquiv_map_eq_smul_and_map_eq_smul_add...`
+(590), `exists_orbitMap_torsionOrbit_places...` (512),
+`TateCurve.point_mul_eq_add_of_norm_le_one` (471),
+`exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j` (445),
+`TateCurve.point_mul_eq_add_of_norm_eq_one` (247). The ℓ≥5 branch alone still has closure ~10.1k
+lines (`card_fibres...` plus the `ord_pos`/natural-diamond/`qTwist` chain); the ℓ=2,3 census is the
+other ~8k.
+
+The port is **not** missing the whole TateCurve library: `WeierstrassCurve/Automorphism/TorsionBasis.lean`
+(order-three/order-four `j = 0, 1728` torsion-basis rows),
+`ModularCurve/Reduction/EquivariantTorsion.lean`
+(`exists_equivariant_torsion_reduction_ofJ`), `XH/OrdNegInjection.lean` (the cusp/ord-neg
+injection), `X1/GenusBound.lean`, `LevelN/GenusFF.lean` (the characteristic-0 double-coset
+bounds), `XH/ResidueFieldFinrank.lean`, `XH/ResidueFieldIndex.lean`,
+`AlgebraicCurve/Genus/GenusFFKrullDim.lean`, `X1/QExpRegularProlongation.lean`, `XH/QExpandNorm.lean`,
+`XH/PrincipalClosure.lean`, `TateSlots/*` and `TateCurve/{PointSeries,QShift,Defect,...}.lean` are
+present and sorry-free. What is missing is the specific 23-file closure above, whose root is the
+p-adic point-addition pair `TateCurve.point_mul_eq_add_of_norm_le_one` /
+`...norm_eq_one` (718 lines; the pin's only *definitions* prerequisite,
+`TateCurve/PointSeries.lean`, is already ported, but the two `S_` proofs are not) and its modular
+naturality consequences. No 300–600-line direct proof from the current port assets is visible;
+the two plausible shorter routes (a new proof of good reduction/Igusa's inequality, or a new
+proof of the char-`ℓ` fibre count) are original mathematical work, not wrapper assembly.
+
+### 13.3 The ℓ = 2, 3 caveat is real
+
+Both WP1 headlines quantify over every prime `ℓ ∤ M * p`. The pin's Igusa proof splits at
+`charZero_bound` versus `charL_bound_of_five_le` / `charL_bound_of_lt_five`; the `ℓ < 5` branch
+needs precisely the char-2/3 `ord_census` and `isGalois_ord_dvd_{twelve,six}` rows. So excluding
+`ℓ = 2, 3` would save roughly the 8k-line wild-census subtree, but it would not remove the ~10k
+`ℓ ≥ 5` chain, and it would leave a gap in the frozen 727/291 statements unless a separate
+argument handles 2 and 3. The `genusFF_gammaH_residueField_eq_of_not_dvd` producer needed by the
+reduction inputs is required for every `ℓ ∤ M`, including 2 and 3.
+
+### 13.4 Suggested order
+
+1. **Land the two Hecke reduction rows now** (independent of the genus cluster):
+   `reductionQExpModL_gammaH_heckeOperatorHAlong` (port-side estimate ~500–700 lines: the pin's
+   `agree_on_generator`, `divisor_identity`, and assembly over the ported
+   `qExpFrobeniusInputsModL_and_finrankAlong_of_transcendental`; add the small missing port
+   helpers `pushforwardAlong_apply_eq_ord`, `norm_frobenius_eq`,
+   `coe_eq_coeffMap_frobenius_of_eq_pow`, `unexpand`/`qExpand_unexpand`,
+   `map_residue_zetaUnit`) and `reductionQExpModL_gamma1_heckeOperatorOneBar` (~50–100 lines:
+   rewrite along `GammaH_bot` and `pic0Congr_jOne_jH_bot_compat`). This removes two rows from the
+   blocked list without touching the genus equality.
+2. **Do not spend a WP on a short genus proof.** The only pin route is the 18,394-line closure;
+   if the route will not accept that, park the genus-dependent inertia/Frobenius headlines and
+   the reduction-input producer.
+3. **Proceed with the independent packages** (WP2 weight-two eigenpacket, WP4 coefficient
+   ring/lifting, WP5 291 assembly) as in §12, and revisit WP1 only after deciding whether the
+   TateCurve point-addition row and the 23-file census are in scope.
+
