@@ -790,6 +790,13 @@ The closure ready shelf is two rows (`exists_diamondFrobeniusSimilitudePairing_r
 `TateCurve.` 2 / 718, `WeierstrassCurve.` 2 / 1,035. So the refactor has not moved the
 `--ds` frontier.
 
+**2026-12-08 — SET-DS2 landed the 926-line ready row**
+`ModularCurve.exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH`
+([../deligneSerre/SET-DS2.md](../deligneSerre/SET-DS2.md)): the current `--ds` demand reads
+44 rows / 27,302 and its ready shelf is now two rows
+(`diamond_mul_coordDet_eq_of_basis_rationalTateModule_jH`, 420;
+`exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf`, 302).
+
 ### 6.5 `Gamma0DedekindPsi` merge (2026-12-24)
 
 `ModularCurve/Gamma0DedekindPsi.lean` was absorbed into the pure algebraic capstone

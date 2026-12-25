@@ -926,11 +926,18 @@ subject and a separate effort.
 
 **2026-12-08: the D–S ready shelf is one row.** [deligneSerre/SET-DS1](deligneSerre/SET-DS1.md)
 landed the last five ungated rows of the `--ds` reading (656, 767, 441, 182, 254; four modules, all
-`sorry`-free) and the shelf re-read is
+`sorry`-free) and the shelf re-read was
 `ModularCurve.exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH` (926), made ready by the
-Weil-pairing row; the demand reads 46 rows / 29,045 and has no `AlgebraicCurve` row left, the withheld
-block is `817`, and the leaves block is the two `TateCurve`/`XMult` rows. The figures below are the
+Weil-pairing row; the demand read 46 rows / 29,045 and had no `AlgebraicCurve` row left, the withheld
+block was `817`, and the leaves block was the two `TateCurve`/`XMult` rows. The figures below are the
 earlier (default-reading) measurement and are kept as the record.
+
+**2026-12-08: that single-row shelf landed.** [deligneSerre/SET-DS2](deligneSerre/SET-DS2.md)
+ported `ModularCurve.exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH` (926 lines,
+one module, `sorry`-free); the demand now reads **44 rows / 27,302**, and the ready shelf is two
+rows (`ModularCurve.diamond_mul_coordDet_eq_of_basis_rationalTateModule_jH`, 420;
+`ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf`, 302).
+The leaves block is still the two `TateCurve`/`XMult` rows.
 
 **The ready shelf** of §2 read 85 candidates on 2026-10-19 (67 when this note was last
 refreshed), of which 13 are `ModularCurve` and the column's own. The

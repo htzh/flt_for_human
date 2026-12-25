@@ -236,10 +236,22 @@ With the analytic subject ported and `XMult` still deferred:
 
 **2026-12-08.** SET-DS1 took the five rows that were the whole ready shelf of the unblocked half, so
 the figures now read: demand **46 / 29,045**, unblocked **17 / 8,058**, `XMult`-held **36 / 22,537**
-(unchanged — none of the five was gated by the column). The unblocked ready shelf is now the single
+(unchanged — none of the five was gated by the column). The unblocked ready shelf was then the single
 926-line `exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH`, which SET-DS1's Weil-pairing
-row made ready; `817` remains withheld (the ℍ-engine block) and the two `TateCurve` rows remain the
+row made ready; `817` remained withheld (the ℍ-engine block) and the two `TateCurve` rows remained the
 leaves block.
+
+**2026-12-08 — SET-DS2 landed that 926-line row** ([SET-DS2](SET-DS2.md)): the demand now reads
+**44 rows / 27,302**, and the ready shelf is two rows,
+`ModularCurve.diamond_mul_coordDet_eq_of_basis_rationalTateModule_jH` (420) and
+`ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf` (302);
+the leaves block is still the two `TateCurve` rows.
+
+**2026-12-08 — direct route decision.** With 926 landed,
+[TOPIC-direct-926-to-291](TOPIC-direct-926-to-291.md) scopes bypassing the `XMult` column by
+proving 727 directly from 926 and closing 319 → 455 → 271 → 291 over the assets already in the
+tree. It records the asset map, the 319/536 fork (the pin's 536 cites the ready row 302 and the
+unported row 875), and the five work packages.
 
 The unblocked half is ordinary sets now: the 817 branch and its Tate-module and Hecke-algebra companions, the
 criterion rows, and the finite-torsion and `Pic⁰`-divisibility rows. What it does not reach is the head: the
@@ -248,8 +260,9 @@ overlap, and the genus/ord-census ladder is a premise of the assembly row.
 
 So the remaining work is one decision and two shelves:
 
-1. **The unblocked shelf** — was 22 rows / 10,358, of which SET-DS1 took five; it is now 17 / 8,058
-   with one ready row (926), cut as sets in the usual way. **Six rows of this demand
+1. **The unblocked shelf** — was 22 rows / 10,358, of which SET-DS1 took five and SET-DS2 took the
+   ready row (926), now 44 / 27,302 with two ready rows (420, 302), cut as sets in the usual way.
+   **Six rows of this demand
    cite Abel–Jacobi, and their proofs are assemblies over delivered material**, not missing mathematics:
    `817`, `327`, `283`, `322`, `126`, `95`. The engines on both sides are in the tree
    (`ModularCurve/Period/*` and `AlgebraicCurve/AbelJacobi/*` + `Pic0/*`), the sides are independent by

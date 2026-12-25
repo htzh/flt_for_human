@@ -8550,3 +8550,33 @@ Two instructions from SET-AF88A's step 1 that every later work order should carr
   (“Use `Finsupp.mapDomain_of_notMem_range`”).
 - **fix**: substitute the current names; both take the same arguments.
 - **seen**: 2026-12-15, WO-RBR-A-side (rows 281, 133).
+
+## FR-0417 [mathlib] — `LinearMap.BilinForm.baseChange` needs a specific bilinear-form import in v4.34
+
+- **where**: `ModularCurve/TateModule/SimilitudePairing.lean` (`LevelPairing.form` and its API).
+- **symptom**: `LinearMap.BilinForm.baseChange` / `baseChange_tmul` are not reached through the
+  existing Tate-module/curve import closure; the first elaboration reports the identifier absent.
+- **fix**: add the specific import `Mathlib.LinearAlgebra.BilinearForm.TensorProduct` (not
+  `import Mathlib`).
+- **seen**: 2026-12-08, WO-SIM1 (row 926).
+
+## FR-0418 [lean] — `TateModule.rep` applied to a `J →+ J` endomorphism does not rewrite at implicit transparency
+
+- **where**: `ModularCurve/TateModule/SimilitudePairing.lean` (`assembleH`).
+- **symptom**: after the pin's `rw [TateModule.rep_apply]`, Lean 4.34 does not see the applied
+  `AddMonoidHom` `f : J →+ J` definitionally equal to `AddMonoid.End J` at implicit transparency;
+  the rewrite reports no progress, though the terms are defeq only at instances transparency.
+- **fix**: replace the rewrite with an explicit `change` to the pointwise `f (x k)` form (the
+  statement is untouched).
+- **seen**: 2026-12-08, WO-SIM1 (row 926).
+
+## FR-0419 [lean] [build] — `obtain` over a large existential goal exceeds the 200 000-heartbeat edit cap
+
+- **where**: `ModularCurve/TateModule/SimilitudePairing.lean` (`twist_data`, `simil`).
+- **symptom**: destructuring the pin's large existential via `obtain ... := ...` at the project's
+  200 000-heartbeat edit cap exhausts the budget even though each component proof is short.
+- **fix**: use `.choose`/`.choose_spec` projections for the existential, and carve the three
+  clauses of `twist_data` into `private` helpers (`twist_data_frob`, `twist_data_DG`,
+  `twist_data_WG`) so each gets its own budget; no `set_option maxHeartbeats` is added and the
+  module is silent at 200 000.
+- **seen**: 2026-12-08, WO-SIM1 (row 926).
