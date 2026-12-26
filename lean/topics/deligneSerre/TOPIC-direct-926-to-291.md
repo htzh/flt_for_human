@@ -1012,3 +1012,69 @@ Next session should first repair and land `hasSum_xSeriesCoeff_xAt`
 syntactic failures, and replace the `Summable.mul_left` call with the
 correct `Summable` scaling form), then run the `SymAddHyps`/`DiffHyp`
 extraction plan of §17. No tracked files were changed in this pass.
+
+## 19. Route 2 clean-compile checkpoint: universal identities landed in-tree
+
+Status at the clean compile: the Route-2 formal-series engine and the transfer
+foundation are in the tree and all three new modules are clean under the locked
+build (`LEAN_NUM_THREADS=3 flock /tmp/flt.lock lake build <module>`), with no
+warnings and no `sorry`.  The two leaf theorems themselves are **not yet wired**
+and the final `spec-pin:` module is **not yet landed**.
+
+New modules (untracked in the working tree at this checkpoint):
+
+* `FLTForHuman/ModularCurve/TateXSeriesCoeff.lean` — the complex `q`-series
+  certificate `hasSum_xSeriesCoeff_xAt` (analytic `xAt` at real
+  non-integer arguments), with the double-sum regrouping and summability
+  helpers.  Built green.
+* `FLTForHuman/ModularCurve/TateXUniversal.lean` — the Route-2 universal
+  identities.  It contains:
+  - the intrinsic universal ring `URing0` (denominators
+    `C, D, 1-C, 1-D, 1-CD, D-C`), `evalL0`, `evalArc0`, and a general
+    two-parameter Laurent vanishing test over an arbitrary characteristic-zero
+    field;
+  - the `a4an`/`a6an` `HasSum` certificates and `qExpansion` matches;
+  - `QPower`/`QSeriesGen` algebra and the complex identities
+    `complex_sum_QPower`, `complex_prod_QPower`, `complex_dbl_QPower`
+    (from `analytic_x_sum`, `analytic_x_prod`, `analytic_x_dbl`);
+  - universal identities `USumLeft = USumRight`, `UProdLeft = UProdRight`;
+  - coefficient dictionaries
+    `xSeriesCoeff_eq_xCoeffFull`, `ySeriesCoeff_eq_yCoeffFull`,
+    `a4Series_coeff_eq_a4Coeff`, `a6Series_coeff_eq_a6Coeff`,
+    `curveSeries_coeff_eq_defectCoeff`;
+  - the universal curve equation `UCurveDefect_eq_zero` and
+    `UCurveDefectD_eq_zero`, proved by evaluating the defect coefficient at
+    the `ℚ_[2]` natural-number sets and using `TateCurve.defectCoeff_eq_zero`;
+  - the universal `DiffHyp` identity `UDiffLeft = UDiffRight`, via
+    `diff_sq_identity`, the domain structure on `PowerSeries URing0`, the nodal
+    `q = 0` constant-term identity `nodal_xfunU_diff`, and the numeric
+    nonvanishing check at `C = 2, D = 3`;
+  - the one-variable ring `URingSq` and universal doubling identity
+    `UDblLeft = UDblRight` from `complex_dbl_QPower`.
+  Built green.
+* `FLTForHuman/ModularCurve/TateXTransfer.lean` — the transfer foundation over
+  an arbitrary complete ultrametric characteristic-zero field `K`:
+  - `KQ`/`KPower` presentations with absolute summability, closed under
+    addition, subtraction, scalar multiplication and Cauchy product;
+  - `KQ_pointX`, `KQ_pointY` from `pointX_qExpansion` / `pointY_qExpansion`;
+  - the `a₄`/`a₆` coefficient expansions `a4_eq_tsum_K`, `a6_eq_tsum_K`
+    (ported grouping/summability helper) and `KQ_a4`, `KQ_a6`.
+  Built green.
+
+Immediate next work (not yet done):
+
+1. prove the map/evaluation lemmas from `USumLeft`, `UProdLeft`,
+   `UDiffLeft`, `UDblLeft` under `evalL0 K u v` into `KPower` presentations,
+   giving the annulus transfer of `SymAddHyps.sum`, `DiffHyp`, and
+   `SymAddHyps.dbl` to the actual `pointX q u`/`pointY q u` values;
+2. prove the annulus-specialized point-addition theorem (the derivative pair
+   `(v*w, v⁻¹)` can be moved into the annulus by `q⁻¹`-shift when
+   `‖v^2 w‖ ≤ ‖q‖`, and the `‖w‖ < 1` extra hypothesis on the
+   `norm_le_one` leaf avoids the remaining boundary case);
+3. port the pin leaf helpers (`eq_or_mul_eq_one_of_pointX_eq`,
+   `two_nsmul_point_ne_zero`, `exists_pow_eq_one_forall_ne`,
+   `pointX_ne_of_norm_one`, `point_some_congr`) and assemble the two leaves
+   with the allowed statement deviation (`norm_le_one` carries an extra
+   `‖w‖ < 1` hypothesis; `norm_eq_one` is unchanged);
+4. add the final module's `spec-pin:` wiring, `check_port`,
+   `scaffold_audit`, `#print axioms`, `dedup`, `move_dead`, and locked builds.
