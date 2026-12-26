@@ -163,6 +163,16 @@ structure, the arithmetic proved off it — is the model. The question is "colum
 form-versus-substance question: the closure graph prices the pin's packaging, and the packaging is what a
 port may change.
 
+**2026-12-25 — Route-2 bypass in progress.** The call-site audit in
+[TOPIC-direct-926-to-291](TOPIC-direct-926-to-291.md) §15 found that the two `point_mul_eq_add_of_norm_*`
+leaves are consumed only by the two `toricPoint_add_*` rows, at constant/single-monomial inputs, so the
+general valued-field `XMult` stack is not needed. Five Route-2 modules are now in the port
+(`ModularCurve/{TateXBridge,TateXAdd,TateXComplex,TateXAnalytic}.lean`,
+`TateCurve/AdditionAlgebra.lean`): the x-bridges, the algebraic core, the analytic `a₄`/`a₆` q-expansions,
+the complex x-only identities, and the analytic x-only identities in Tate coordinates. They build green with
+no `sorry`; the handoff/next steps (formal `SymAddHyps`/`DiffHyp`, specialized `toricPoint_add_*` rows, the
+downstream `exists_point_*` rows) are in the direct-route note §16 and `lean/tmp/wp1-route2/REPORT.md`.
+
 ## 5. What the instruments cannot see
 
 1. **Leaves.** `--ready` drops graph leaves. Pair it with `--include-leaves`; the two `TateCurve` roots are

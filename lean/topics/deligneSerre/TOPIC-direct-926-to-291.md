@@ -689,3 +689,237 @@ reduction inputs is required for every `ℓ ∤ M`, including 2 and 3.
    ring/lifting, WP5 291 assembly) as in §12, and revisit WP1 only after deciding whether the
    TateCurve point-addition row and the 23-file census are in scope.
 
+## 14. Why `R.IsGood` is load-bearing, and why the 23-file closure is three fibre facts
+
+### 14.1 The `IsGood` hypothesis cannot be dropped
+
+In `ConstantReductionTorsion.lean` the prime-to-`ℓ` torsion injectivity theorem
+`eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed` takes
+`hR : R.IsGood`, which is by definition `genusFF (ResidueField A) Fbar = genusFF L F`
+(`AlgebraicCurve/ConstantReduction.lean`). The Kummer/root-lifting step
+`RegularProlongation.exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_krullDimLE_one` needs the
+equal `j`-degrees that the genus equality gives; `IsGood` is what rules out a positive-dimensional
+kernel of `pic0Map`.
+
+The statement is false without it. The Legendre family `y^2 = x(x - 1)(x - ℓ)` over `L`, with
+`A` a valuation subring lying over the rational prime `ℓ`, has smooth generic fibre of genus 1,
+while modulo `ℓ` its special fibre is the nodal cubic `y^2 = x^2(x - 1)`, whose normalization has
+genus 0. The special function field therefore has `g_spec = 0 < 1 = g_gen`, and in the
+function-field model its `Pic0` is trivial, so `R.pic0Map` kills all prime-to-`ℓ` torsion. This is
+the counterexample where the residual inequality `p - 1 ≤ p (g_gen - g_spec)` holds whenever
+`g_spec < g_gen` (with `p` the residue characteristic): the genus drop is not a harmless boundary
+case but precisely produces torsion in the kernel. This is the reason the reduction inputs for
+`X_H` must supply `R.IsGood` (the missing genus equality of §13), not merely a constant reduction.
+
+### 14.2 The 23-file closure as one Riemann–Hurwitz comparison in three regions
+
+The files listed in §13.2 are not a self-contained p-adic theory. Read together, they prove one
+Riemann–Hurwitz bound on the mod-`ℓ` cover `\overline{X}_H → P^1_{\bar j}`, comparing its
+ramification degree with the characteristic-0 cover `X_H → P^1_j`, and split by the three regions
+of the base:
+
+1. **The unramified/tame locus `\bar j ∉ {0, 1728, ∞}`.** The generic and special covers have the
+   same Galois group/index and no ramification there, because for `ℓ ∤ M` the automorphism group
+   of `E[M]` at a non-elliptic `j` is `{±1}` in every characteristic. This is the content of the
+   naturality rows `exists_algHom_qExpFunctionFieldC_gammaH_bot_comp_eq_iff...`,
+   `exists_equiv_algHom_qExpFunctionFieldC_gammaH_of_transcendental_j` and
+   `WeierstrassCurve.exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j`.
+
+2. **The cusp fibre `\bar j = ∞`.** In characteristic 0 the ramification widths are given by the
+   double cosets `Γ_H \ SL_2(ℤ) / ⟨T⟩`. In characteristic `ℓ` the pin uses
+   `TateCurve.point_mul_eq_add_of_norm_le_one` / `...norm_eq_one` and
+   `exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot` **only** to verify that the
+   `q^{1/M}`-expansion places over `∞` have the same ramification indices (no wild ramification
+   since `ℓ ∤ M`) and the same fibre cardinality (`card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset`,
+   `exists_injective_doubleCoset...ord_pos`). This is where the p-adic Tate curve actually enters
+   the closure, and why the `TateCurve` point-addition rows cannot simply be ignored if one keeps
+   the pin proof of the fibre count.
+
+3. **The elliptic fibres `\bar j = 0, 1728`.**
+   * For `ℓ ≥ 5`, `0` and `1728` remain distinct and are tamely ramified with orders dividing
+     `3` and `2`, matching characteristic 0; the already-ported
+     `WeierstrassCurve/Automorphism/TorsionBasis.lean` supplies the fixed curves and torsion
+     bases.
+   * For `ℓ = 2, 3`, `1728 = 0`, so the two elliptic fibres collide; the fibre is supersingular
+     and `Aut(E)` has order 24 in characteristic 2 and 12 in characteristic 3. The
+     `ord_census...char_two` (1357 lines) and `...char_three` (1004 lines) rows compute the
+     resulting ramification by Riemann–Hurwitz
+     (`two_mul_index_le_sum_ordDiff_D_add_natCard_doubleCoset_of_lt_five`), while the
+     `isGalois_ord_dvd_{twelve,six}` rows supply the Galois closure with order dividing 12 or 6.
+
+So if the route decides to tackle the closure directly, it can keep it isolated as the final gate:
+the target is one Riemann–Hurwitz comparison, whose expensive inputs are the cusp-fibre
+cardinality (with its p-adic Tate-curve point-addition engine) and the wild characteristic-2/3
+census. Nothing else in WP2/WP4/WP5 depends on those rows; conversely, no part of the current
+route other than the `IsGood`/genus-equality gate needs the TateCurve point-addition block.
+
+## 15. What the 23-file closure actually consumes from the two TateCurve leaves
+
+A check of the 23-file closure shows that the two leaves
+`TateCurve.point_mul_eq_add_of_norm_le_one` and `..._of_norm_eq_one` are mentioned only in two
+files, each exactly once:
+
+* `S_ModularCurve_toricPoint_add_toricPoint_of_charZero` (`:626`) calls
+  `point_mul_eq_add_of_norm_eq_one` with `qH = single (1 : ℚ) 1`, `v = ι (HahnSeries.C c)`,
+  `w = ι (HahnSeries.C d)` (constants of norm one in the Hahn-series field; `c, d` are
+  arbitrary units of the coefficient field, not yet specialized to roots of unity).
+* `S_ModularCurve_toricPoint_add_nonToricPoint_of_charZero` (`:606`, in the helper
+  `add_of_emb`, used by clauses 1 and 2) calls `point_mul_eq_add_of_norm_le_one` with
+  `qH = single M 1` and `v = ι (C c * tt^i)`, `w = ι (C d * tt^j)` — again single monomials,
+  with `0 ≤ i, j < M` (clause 1 has `i = 0`; clause 2 has `0 < i, j` and `i + j < M`).
+  Clause 3 does not use the norm lemma; it uses `point_inv_eq_neg`.
+
+Neither file uses `qTwist`. The final consumers
+`exists_point_tateLaurent_nsmul_eq_toricPoint_of_isPrimitiveRoot` and
+`exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot` only instantiate the
+`toricPoint_add_*` rows at `cX (ζ) a` / roots of unity and `1`, but the intermediate rows are
+stated for arbitrary constants `c, d`. A **monomial point-addition lemma** for
+`q = tt^N`, `u = C c * tt^i`, `v = C d * tt^j` would therefore cover both use sites and keep the
+statements of the two `toricPoint_add_*` rows unchanged. The general norm-`≤ 1` / norm-`= 1`
+uniformization, `SymAddHyps`, `DiffHyp`, `eq_or_mul_eq_one_of_pointX_eq` and the keystone packs
+are not mathematically needed for those inputs.
+
+Already ported and directly usable for such a proof: `TateCurve/{PointSeries,SeriesIdentities}.lean`
+(including `pointX_q_mul`, `pointY_zpow_mul`), `TateSlots/{Convergence,CoefficientFormulas,SlotCoeff,ToricPointDictionary}.lean`
+(the `toricPoint` / `nonToricPoint` coefficient formulas and the `qTwist_nonToricPoint_of_pow_eq_one`
+row), `TateCanonicalModel.lean` (`tie_toricPoint_fst/snd`, `tie_nonToricPoint_fst/snd`,
+`nonToricPoint_equation`, `equation_tateBase_nonToricPoint`, `coeffMap_nonToricPoint`), and
+`Algebra/LaurentSeriesXAdic.lean` (`norm_X_lt_one`, `nnnorm_X_pow_lt_one`, `charZero`). Not in
+the port: the general `XMult*` vocabulary and the heavy
+`symAddHyps_unconditional`/`diffHyp_unconditional`/`point_mul_eq_add_of_symAddHyps_of_diffHyp`
+stack, together with `nonsingular_point`, `offLattice_of_norm_eq_one`,
+`ne_zero_of_norm_eq_one`, `point_inv_eq_neg` and the 108-module import closure. A direct monomial
+proof would need small local `OffLattice`/nonsingularity/inverse facts for monomials (or a port
+of those few declarations), but not the general `SymAddHyps`/`DiffHyp` engine.
+
+This is the first concrete bypass to scout: prove the monomial specializations from the ported
+`TateSlots`/`TateCanonicalModel` coefficient identities (the easiest starting case is
+`toricPoint_add_toricPoint`, two constants with `q = single 1 1`), then rewrite the two
+`toricPoint_add_*` proofs to use them. If that succeeds, the two `TateCurve.point_mul...` leaves
+leave the 23-file closure: the graph-visible cone drops by those two rows (718 lines, from
+44 rows / 27,302 to 42 rows / 26,584) and, more importantly, the entire 37,929-line /
+1,469-declaration hidden XMult closure is removed. `qTwist` is not part of that hidden block.
+
+### 15.1 Call-site audit and the existing `TateSlots` interface
+
+A global grep over the pin confirms the two norm leaves have **no other theorem-graph call
+sites**. In particular `ord_pos`, `orbitMap` and `natural_diamond_algHom` do not invoke
+`point_mul_eq_add` at an arbitrary non-cuspidal valued-field point: they consume the two
+`toricPoint_add_*` rows, which consume the norm leaves only at the constant/monomial inputs of
+§15.
+
+The rest of the chain therefore has a single interface to satisfy: the statements of
+`toricPoint_add_toricPoint_of_charZero` and `toricPoint_add_nonToricPoint_of_charZero` (plus the
+`TateCanonicalModel` point dictionary they use). `TateSlots` already carries the coefficient
+formulas for `toricPoint`/`nonToricPoint`, the equations, and the `tateLaurent`/`tateBase` data,
+but it does **not** currently contain a group-law/addition row; that is exactly the missing
+monomial lemma.
+
+For the formal-to-complex verification route the needed complex assets are also already in the
+tree:
+
+* `PeriodPair.Uniformization` proves `L.toPoint` is additive on `ℂ / L.lattice`, i.e. the
+  Weierstrass ℘-addition law on a period lattice;
+* `WLight.weierstrassP_qExpansion_package` expands `℘` at every torsion point
+  `(a₁ τ + a₂)/N` as the principal term plus the double series over `ℕ+ × ℕ+`;
+* `PeriodPair.InvariantsTorsion` packages those `℘`-torsion values as `Γ(N)`/`Γ₁(M)` modular
+  forms with their q-expansion coefficients, matching the divisor-sum formulas in
+  `TateSlots/CoefficientFormulas.lean`.
+
+The bridge not yet in the port is the normalisation comparison between the formal Tate curve
+`tateLaurent`/`tateBase` and the complex lattice curve `PeriodPair.ofTau τ` (the
+`X = (2πi)⁻² ℘ − 1/12` and `a₄`/`a₆`-versus-`g₂`/`g₃` conversion), together with the
+coefficient comparison for non-toric torsion parameters. That bridge is finite and analytic
+(`g₂_ofTau`/`g₃_ofTau`, `qExpansion_c₄`/`qExpansion_c₆`, `tateLaurent` c₄/c₆, and the
+`WLight` expansion), not the valued-field `XMult` theory. The direct formal-series route through
+the landed `Defect`/`DefectLines`/`QShift`/`SeriesIdentities` layer is the alternative and may be
+shorter if the required chord identity can be extracted from those coefficient identities.
+
+### 15.2 Audit of the two proof routes for the monomial addition lemma
+
+**Route 1 — `Defect`/`DefectLines`/`QShift`/`SeriesIdentities`.**
+All four landed modules are stated for a general
+`NontriviallyNormedField K [IsUltrametricDist K] [CompleteSpace K]` (and `[CharZero K]` where
+needed), so they are not tied to a particular valued field and can be read as formal-series
+theorems. `LaurentSeries.XAdic` supplies the scoped normed-field/ultrametric instances for
+`LaurentSeries F` in the port; the `HahnSeries ℚ K` normed-field instance used by the pin's
+`toricPoint_add_*` files is **not** ported (it is declared inside the unported
+`S_ModularCurve_toricPoint_add_toricPoint_of_charZero`), so a formal proof should either work over
+`LaurentSeries F` or add that small instance.
+
+What those modules actually prove is the **point-equation defect**: `defectCoeff u N = 0`
+(`TateCurve.defectCoeff_eq_zero`), hence `equation_pointX_pointY`, together with the
+`pointX`/`pointY` normal forms and q-expansions (`pointX_normalForm`, `pointY_normalForm`,
+`pointX_qExpansion`, `pointY_qExpansion`) and `pointX_q_mul`/`pointY_zpow_mul`. They do **not**
+prove the **addition/collinearity defect**: the identities `SymAddHyps.sum`,
+`SymAddHyps.prod`, `SymAddHyps.dbl` and `DiffHyp` (equivalently the vanishing of
+`addDefectSumCoeff` / `addDefectProdCoeff`) live in the unported `XMult`/`keystone` stack
+(`Def_TateCurve_XMultAlignment`, `..._XMultSeparation`, `..._XMultDistinctRouteB`,
+`S_TateCurve_ks17_*_exports`, `S_TateCurve_symAdd_sum_regional`,
+`S_TateCurve_diffHyp_unconditional`). `DivisorConvolution` supplies the Besge/Weight-6 identities
+feeding the defect-line engine; it is not an addition law either.
+
+So Route 1 is **not** a drop-in: one would still have to prove the monomial-specialized
+`SymAddHyps`/`DiffHyp` identities from the landed coefficient machinery. That is new formal-series
+work, but it is much narrower than the general keystone packs (only `u = C c * tt^i`,
+`v = C d * tt^j`, `q = single N 1` are needed).
+
+**Route 2 — complex ℘ via torsion specialization.**
+The torsion trick works: for fixed monomial exponents `i, j`, after clearing denominators the
+addition identity has coefficients that are Laurent polynomials in `c^{±1}, d^{±1}`. Setting
+`c = ζ_N^{a₁}`, `d = ζ_N^{a₂}` gives the points `z₁ = a₁/N + (i/M)τ` and
+`z₂ = a₂/N + (j/M)τ`, which are `(MN)`-torsion points of `ℂ/(ℤτ + ℤ)`; hence
+`WLight.weierstrassP_qExpansion_package` (stated for every torsion point `(a₁τ + a₂)/N`) and
+`PeriodPair.Uniformization` cover them. Vanishing of the polynomial at infinitely many root-of-unity
+pairs transfers the identity to arbitrary `c, d` in characteristic 0; the `c = d` and `c d = 1`
+boundary cases follow after clearing denominators (or directly from the ℘-addition law at equal
+points). The remaining work is the formal-to-complex normalisation bridge of §15.1, not the
+`SymAddHyps`/`DiffHyp` keystone packs. Route 2 therefore avoids the unported addition-defect
+theory entirely, at the cost of building that normalisation bridge.
+
+## 16. WP1 Route 2 implementation — landed modules and pause point
+
+The Route-2 bypass has been partially implemented. Five new modules are in the port
+(no pin source; all locked target builds are green, zero warnings, no `sorry`, clean axioms):
+
+* `ModularCurve/TateXBridge.lean` (1007 lines) — x-bridges:
+  `qExpansion_wpNorm_eq_nonToricPoint`, `qExpansion_one_wpNorm_zero`,
+  `qExpansion_wpNorm_eq_toric_series`, `wpNorm_hasSum_slotCoeff`, plus the
+  `slotCoeff`/`zetaUnit` helpers;
+* `TateCurve/AdditionAlgebra.lean` (648) — algebraic core: the `addX_*` chord identities,
+  `Δ_ne_zero`/`isElliptic`, `symSumNum`/`symProdNum`, `OffLattice`, `AddParams`,
+  `pointX_inv`/`pointY_inv`, `nonsingular_point`, `point_inv_eq_neg`, `SymAddHyps`/`DiffHyp`,
+  and `point_mul_eq_add_of_symAddHyps_of_diffHyp`;
+* `ModularCurve/TateXAdd.lean` (339) — `eisenstein6_eq_tateA`, and the level-`M`
+  q-expansions `qExpansion_a4` / `qExpansion_a6` of the analytic Tate coefficients
+  `a4_t = (1 - E₄)/48`, `a6_t = (1 - 3E₄ + 2E₆)/1728` matching `tateA4`/`tateA6`;
+* `ModularCurve/TateXComplex.lean` (165) — the complex x-only identities `complex_x_sum`,
+  `complex_x_prod`, `complex_x_dbl` (from `PeriodPair.toPoint_add`) and
+  `derivWeierstrassP_ne_zero_of_two_mul_notMem`;
+* `ModularCurve/TateXAnalytic.lean` (305) — normalization `wpAt`/`xAt`/`a4an`/`a6an`,
+  `wpNorm_eq_wpAt`, `g2_cov`/`g3_cov`, and the analytic x-only identities
+  `analytic_x_sum`/`analytic_x_prod`/`analytic_x_dbl` in Tate coordinates (landed from the
+  compiled scratch `StageB2.lean`).
+
+The exact statements and the next-step API names are in `lean/tmp/wp1-route2/REPORT.md`
+(scratch; the earlier `Probe.lean` / `NodalIdentity.lean` there are compiled checks).
+
+Still open:
+
+1. `wpNorm` index-addition/periodicity and the formal x-only `SymAddHyps.sum`/`.prod`/`.dbl`
+   identities (apply `qExpansion M` to the analytic identities and use the `TateXAdd` /
+   `TateXBridge` coefficient matches);
+2. the `DiffHyp`/doubling sign step (`A² = B²` in the Laurent-series domain plus the `q = 0`
+   nodal sign from `NodalIdentity.lean`);
+3. the specialized `toricPoint_add_toricPoint_of_charZero` and
+   `toricPoint_add_nonToricPoint_of_charZero` rows (root-of-unity/monomial call sites), caller
+   adaptation, and cyclotomic transport to arbitrary characteristic-0 fields with a primitive
+   `M`-th root;
+4. the downstream `exists_point_tateLaurent_nsmul_eq_toricPoint_of_isPrimitiveRoot` and
+   `exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot` rows.
+
+Beyond those, the WP1 blockers of §13–§14 are unchanged: the hard genus inequality and its
+23-file closure (18,394 pin lines), `reductionQExpModL_gammaH_heckeOperatorHAlong` (566) and
+its `Γ₁` corollary (470), the reduction-inputs producer, and the two headlines. The general
+`XMult` definition stack is not needed and remains unported.
+
