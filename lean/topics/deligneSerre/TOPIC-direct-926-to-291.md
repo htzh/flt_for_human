@@ -451,11 +451,9 @@ plan's 150–250 lines is the right order of magnitude; this is mainly an assemb
 
 ## 9. Suggested dispatch order and gates
 
-1. **Scout for the shorter 319 faithfulness proof (gitignored `Scratch.lean`, no module):**
-   the first scout settled neither as a bypass: WP1's Kummer engine exists, and the direct 319
-   character needs row 875 (hence 302) or a genuinely new faithfulness/base-change proof. Test the
-   latter (and the `V_p(J₁) ⊗ ℂ ≅ S₂ ⊕ conj S₂` bridge) before deciding whether WP4 starts with
-   a new faithfulness theorem or with porting 302 + 875 + 536.
+1. **WP4 decision (2026-12-25): mechanical port, no faithfulness fork.** Port 302 → 875 → 536
+   mechanically; do not spend WP4 on a new shorter 319 faithfulness proof. The negative-EV
+   analysis and the already-settled `V_p(J₁) ⊗ ℂ ≅ S₂ ⊕ conj S₂` bridge are recorded in §28.
 2. **WP1** — port the `ConstantReduction` residue helpers and prime-to-`ℓ` injectivity first
    (using the ported Kummer engine and `[CharZero L] [Ring.KrullDimLE 1 A]`), then the
    ordinary-support/connected–étale proof of `T_ℓ = ⟨ℓ⟩ σ + ℓ σ^{-1}` and unramifiedness.
@@ -1231,3 +1229,253 @@ Tate point-addition, torsion-construction, Weierstrass monodromy and naturality 
 cleanup noted by wave 4: exposing the omitted pin-name prelude aliases and promoting
 `tateLaurent_a₁/a₂/a₃` from private in `TateLaurentPrimitiveRoot`; none is needed by the two
 landed naturality targets.
+
+## 25. WP2 route probe (2026-12-25)
+
+**Verdict.** The WP2 route is feasible and the two suggested edge-case fixes are available in
+the port, but four points need correcting before it is implemented.
+
+### 25.1 Port price of `302 → 653`
+
+Neither `302` nor `653` is landed. The frontier readings are:
+
+| row | frontier `needed` |
+|---|---|
+| `ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf` (302) | 1 node / **302 lines** (all premises ported) |
+| `ModularCurve.exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf` (653) | 2 nodes / **955 lines** (302 + 653) |
+
+The pin `727` proof's `rationalRankTwoNebentypus_family` (773) sits above six unported rows
+(3,354 lines): 302, 390, 420, 653, 816, 773. Thus **transcribing pin 727 as-is still costs the
+whole rank-two chain**, including 390/420/816/773 (~2,400 lines beyond 302+653). The WP2 saving
+is realized only if WP3 is a new assembly from 926 + the WP2 eigenspace, replacing the pin's
+global-basis `rationalRankTwoNebentypus_family` input; `main_charpoly` in the pin 727 `S_` file
+assumes a global `Module.Basis (Fin 2) (rationalHeckeAlgebraOne p J) (RationalTateModule p J)`.
+
+### 25.2 What 727 actually quantifies over
+
+* `O`, `K`, `i₀` are **fixed inputs**: `[IsDiscreteValuationRing O]`, `[Field K]`,
+  `[Algebra O K] [IsFractionRing O K]`, `i₀ : ℤ_[p] →+* O`, `hpO : (p : O) ∈ maximalIdeal O`.
+  The output is `GaloisRepAdic O`; there is no field extension `K'/K` available in the statement.
+* `Λ` is a ring hom on `rationalHeckeAlgebraOne p (JOne M)`, compatible with `i₀` only on
+  constants. The algebra is `Algebra.adjoin ℚ_[p] (range (rationalHeckeRepOne p J))` where
+  `HeckeAlgOne = MvPolynomial (Nat.Primes ⊕ ℕ) ℤ`; hence **every prime** `ℓ` (including `p` and
+  the primes dividing `M`) and every `diamondGen d` occurs as a polynomial generator. For
+  `¬ Nat.Coprime d M`, `diamondOneBar M d` is the identity. The conclusion of 727 only tests
+  the generators with `ℓ ∤ M * p`; the values of `Λ` at the other generators are not geometric
+  and play no role in the conclusion.
+* In particular, for `q ∣ M` the `heckeGenOne q` generator is the `U_q` operator (`genV_U` in the
+  pin `rationalRankTwoNebentypus_family`), not the good `T_q` at a lower level. The good values
+  used by WP2 are the `ℓ ∤ M` values; the minimal-level character `Λ₀` must extend these to a
+  `K`-valued character of `rationalHeckeAlgebraOne p (JOne M₀)`.
+
+### 25.3 Path A vs Path B: the port already has a Path C
+
+The pin `302` statement does **not** expose an intersection pairing `Q`, a complex structure `J`,
+or positivity `Q(x, Jx) > 0`: it is only an injective Hecke-equivariant additive
+`JH M H → Dual ℂ S₂ / periodLattice` whose range contains all torsion. So Path A is not
+available from 302.
+
+Path B is also unnecessary. The port already has the Petersson-free cell Hermitian machinery:
+
+* `RiemannSurface.cellPair` and its positivity (`CellHermitianPairing.lean`), specialized to
+  `ModularCurve.xhHermitianPair` (`Modular/Interface/CellPairing.lean`);
+* `ModularCurve.Hecke.hermitianCore`/`hermitianInnerProductSpace` and the spectral theorem
+  results in `Hecke/HeckeSpectral.lean`: `heckeTOpV_isStarNormal`, `diamondOpV_isStarNormal`,
+  `exists_orthonormalBasis_goodHecke`, `goodHeckeAlgebra_diagonalizable`, and
+  **`goodHeckeAlgebra_isReduced`**;
+* the resulting eigenbasis on `S₂(Γ₁(N))`
+  (`CuspForm.weightTwo_exists_basis_hasNebentypus_qCoeff_hecke_eigen`,
+  `Hecke/WeightTwoNebentypus.lean`).
+
+Thus the normal-operator spectral theorem needed for the good operators (`T_ℓ`, `ℓ ∤ M₀`, and
+diamonds) is already proved, with no `Petersson` import and no new integral. The only remaining
+bridge is `302 + 653` (955 lines) to transport `V_p(J₁(M₀)) ⊗ ℂ ≅ S₂ ⊕ \overline{S₂}` with the
+Hecke/diamond action.
+
+### 25.4 The semisimplicity caveat: the full algebra is not reduced by the ported theorem
+
+`rationalHeckeAlgebraOne` contains the bad generators `U_q` (`q ∣ M₀`) as well as the good
+`T_ℓ` and diamonds. The ported `CuspForm.nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one`
+(`Hecke/WeightTwoMultiplicityOne.lean`) gives a rank-one `A`-basis and one-dimensional joint
+eigenspaces, but that does **not** prove `A` is reduced or that every generator is
+diagonalizable: `A = ℂ[ε]/(ε²)` acting on itself also has a rank-one free basis and a
+one-dimensional joint eigenspace for its unique character. `goodHeckeAlgebra_isReduced` covers
+only the good `T_ℓ` and diamonds, not `U_q`.
+
+The clean fix is to use the minimal-level reduction, not full reducedness of `A₁(M₀)`. At the
+minimal level `M₀` the `Λ₀`-packet is the single primitive newform of level `M₀`: on that packet
+the bad `U_q` (`q ∣ M₀`) act by scalars (primitive-form eigenform property), and the diamonds act
+by the nebentypus character. Hence all of `A₁(M₀)` acts scalarly on the `1 ⊕ 1` packet, so
+`W_gen = W_0` there (no Jordan enlargement to lose `B`-nondegeneracy). Combined with 926's
+alternating pairing and self-adjointness, distinct generalized eigenspaces are `B`-orthogonal;
+restricting to this packet gives a nondegenerate `B |_{W_0}`. No global Rosati semisimplicity or
+global reducedness of `A₁(M₀)` is needed.
+
+### 25.5 Non-real characters: the involution is already in the tree
+
+The required `f ↦ \overline{f(-\bar z)}` involution is already
+`ConjFormGamma1.conjForm` (`ModularForms/PrimitiveFormSlash.lean`, also duplicated in
+`Hecke/WeightTwoPrimitiveSlash.lean`), with
+`qCoeff_conjForm : qCoeff (conjForm g) n = conj (qCoeff g n)` and
+`CuspForm.isPrimitiveForm_inv_of_qCoeff_eq_conj`: if `g` is primitive with character `ε`, then
+`conjForm g` is primitive with character `ε⁻¹ = \bar{ε}`. Therefore the `conj S₂`-copy contributes
+via `\overline{\tilde f}` (with `\tilde f = conjForm f`), so
+`dim_ℂ (S₂ ⊕ \overline{S₂})[m_{Λ₀}] = 1 + 1 = 2` also for non-real `Λ₀`. No new involution
+needs to be built.
+
+### 25.6 Minimal level and oldforms: the literal SMO statement needs one correction
+
+The statement as phrased — any `w ∈ S₂(Γ₁(M₀))` with `a_n(w) = 0` for all `(n,M)=1` is old from
+a proper divisor of `M₀`, hence zero — is false without the minimality/new-part hypothesis:
+for level `1` form `f` (e.g. `Δ`), `w = f(2z) ∈ S₂(Γ₁(2))` has `a_n(w)=0` for all odd `n`, i.e.
+for all `(n,2)=1`, and is a nonzero oldform from level `1`. The correct use is: at the
+**minimal** level `M₀` of the eigensystem, oldforms from proper divisors are excluded by
+minimality, and on the newform packet the ported strong multiplicity one / coprime-vanishing
+theorems kill the packet. Available inputs are
+`CuspForm.qCoeff_eq_zero_of_coprime_level_of_forall_coprime_qCoeff_eq_zero`,
+`CuspForm.exists_hasNebentypus_qCoeff_eq_sum_primeFactors_of_forall_coprime_qCoeff_eq_zero`,
+the primitive-form basis theorem, and
+`CuspForm.IsPrimitiveForm.weightTwo_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq`
+(`Hecke/WeightTwoSMO.lean`). They still need to be assembled into the exact packaged statement
+`dim_ℂ S₂(Γ₁(M₀))[m_Λ] = 1` from the `ℓ ∤ M` values alone; it is not a single existing theorem.
+
+The final `K`-scalar step also needs a short linear-algebra lemma rather than just
+`dim_ℂ = 1`: the eigenspace equations for the `ℓ ∤ M` good eigenvalues have coefficients in the
+number field `E = ℚ(λ_ℓ : ℓ ∤ M) ⊂ K`; nullity is invariant under base change from `E` to `ℂ`
+and to `K`. Hence the one-dimensional `K`-eigenspace is defined over `E`, and any `Q`-rational
+Hecke operator `T_q` (`q ∣ M`, `q ∤ M₀`) commuting with it acts by a scalar in `E ⊂ K`. This is
+the precise reason no extension `K'/K` is needed. Once `Λ₀` is constructed as a `K`-valued
+character of `rationalHeckeAlgebraOne p (J₁(M₀))`, proving 727 at level `M₀` implies 727 at the
+given level `M` for `Λ`, because `M₀ ∣ M` and 727's conclusion only tests `ℓ ∤ M * p`.
+
+### 25.7 What is actually left for WP2
+
+* port 302 and 653: **955 pin lines** (both ready; all premises ported);
+* minimal-level extraction and the `K`-valued character `Λ₀` (including the diamond/nebentypus
+  part), with the SMO assembly above (the literal `w`-statement corrected by minimality);
+* the `1 + 1` eigenspace count using `conjForm` and the ported non-real character involution;
+* transfer of `302 + 653` to the `V_p(J₁)` eigenspace and the `B |_{W_0}` nondegeneracy argument
+  using 926, with the scalar/bad-generator step of §25.4.
+
+If WP3 instead ports pin `727`'s `main_charpoly` verbatim, WP2 does not replace
+`rationalRankTwoNebentypus_family` and the six-row/3,354-line chain above remains; the savings
+are only in a new `926 + W_0` assembly for 727.
+
+## 26. Rows 302 and 653 — landed (2026-12-25)
+
+Both period-lattice rows are transcribed at the pin statements, with all pin helper blocks
+kept `private` and only the headline public.
+
+| row | module | declaration | `check_port --force` | locked target build |
+|---|---|---|---|---|
+| 302 | `ModularCurve/Period/JHPeriodLatticeQuotient.lean` | `ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf` | 1 ok, 0 mismatch, 0 missing, 0 own, 0 kw | exit 0, no warnings from the module |
+| 653 | `ModularCurve/Period/TatePeriodLatticeEquiv.lean` | `ModularCurve.exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf` | 1 ok, 0 mismatch, 0 missing, 0 own, 0 kw | exit 0, no warnings from the module |
+
+Row 302 reuses the ported `JHDescent` and `ModularUniformization` headlines for its
+`J_H ↪ Pic⁰(ℂ ⊗ F₀)` and `Pic⁰(ℂ) ≅ Dual/Λ` halves, the `J`-conjugation lemma
+`CuspForm.ConjInvolution.periodOf_jConj` (with `conjOf`) for the partner-stability input
+`hstC`, and `ModularCurve.heckeInputsHAlong` / `HeckeDiamondInputsHAll` for the input
+bundles.  Row 653 transcribes the torsion `divLevel`/`psi`/`phi2` engine, the period-side
+`perHom`/`TΛ` dictionary and the assembly over the 302 headline and the period-lattice basis
+theorem; the pin's `CuspForm.gammaLift` spellings are the port's `CohCarrier.gammaLift`
+(and `CohCarrier.unitOfPrimeNotDvd`/`gammaLift_apply_11`).
+
+## 27. WP2/WP3 minimal-level architecture — partial landing (2026-12-25)
+
+### 27.1 Operator matching at `H = ⊥`
+
+`FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean` ports the pin's
+`genV_T`/`genV_U`/`genV_dia`/`adjoin_genV_eq` templates against the ported
+`pic0Congr_jOne_jH_bot_compat`:
+
+| declaration | statement |
+|---|---|
+| `ModularCurve.pic0CongrJOneJH` | the additive equivalence `JOne M ≃+ JH M ⊥` induced by `x1FunctionFieldBar M = xHFunctionFieldBar M ⊥` |
+| `ModularCurve.tateEquivPic0Bot`, `ModularCurve.rationalTateEquivPic0Bot` | the induced `ℤ_[p]`-linear and `ℚ_[p]`-linear Tate-module equivalences |
+| `ModularCurve.pic0CongrJOneJH_heckeOperatorOneAlong`, `_diamondOneBar`, `_galois_smul` | `e` intertwines `heckeOperatorOneAlong`/`heckeOperatorOneBar` with `heckeOperatorHAlong`, `diamondOneBar d` with `diamondHBar ⊥ (unitOfCoprime d hd)`, and the Galois action |
+| `ModularCurve.tateHeckeRepOne_heckeGenOne`, `_diamondGen` | the rational Hecke generator `heckeGenOne ⟨ℓ, hℓ⟩`/`diamondGen d` is `TateModule.rep` of `heckeOperatorOneAlong`/`diamondOneBar` |
+| `ModularCurve.rationalTateEquivPic0Bot_heckeGenOne` (`_U`) | `rationalTateEquivPic0Bot` intertwines `rationalHeckeRepOne` of `heckeGenOne` with `(tateGenOpH M ⊥ S p (.T …)).baseChange` (resp. `.U`) |
+| `ModularCurve.rationalTateEquivPic0Bot_diamondGen` | the same for `diamondGen d` and `Gen.dia (unitOfCoprime d hd)` |
+
+`check_port --force`: 0 mismatch, 0 missing, 13 own; locked target build exit 0.
+
+### 27.2 WP2 minimal-level eigenpacket
+
+`FLTForHuman/Hecke/WeightTwoEigenpacket.lean` lands the base-change half of WP2:
+
+* `ModularCurve.Hecke.PeriodLatticeOfBot`, `QPeriodLatticeOfBot`,
+  `goodOps`, `goodHeckeSubalgebra` — the rational period lattice `ℚ ⊗[ℤ] Λ_per(N)`
+  and the good `ℚ`-subalgebra `T_Q^(M)` generated by `T_ℓ` (`ℓ ∤ M`) and the
+  diamonds at level `N`, using the ported
+  `ModularCurve.periodLatticeOf_gammaH_heckeDiamondStable`;
+* `ModularCurve.Hecke.finrank_ker_baseChange`,
+  `finrank_finiteEigenspace_baseChange`,
+  `finrank_eigenspaceOf_baseChange` — base-change invariance of kernel/eigenspace
+  dimensions under a field extension;
+* `ModularCurve.Hecke.eigenspacePeriod` and
+  `ModularCurve.Hecke.finrank_eigenspacePeriod_eq_two` — for the number field
+  `E = T_Q^(M)/m ↪ K` and any embedding `E ↪ ℂ`, if the `m`-eigenspace on
+  `ℂ ⊗[ℤ] Λ_per(N)` has complex dimension 2 then the `m`-eigenspace on
+  `K ⊗[ℤ] Λ_per(N)` has `K`-dimension 2.
+
+`check_port --force`: 0 mismatch, 0 missing, 13 own; locked target build exit 0;
+`#print axioms` of the headline: `[propext, Classical.choice, Quot.sound]`.
+
+**Remaining premise (blocker for unconditional WP2).** The theorem takes as an
+explicit hypothesis `hℂ : finrank ℂ (eigenspacePeriod M N hMN ℂ mℂ) = 2`. Not yet
+in the tree are (i) the minimal-level strong-multiplicity-one count
+`dim_ℂ S₂(Γ₁(N))[m] = 1` from the `ℓ ∤ M` eigenvalues alone, (ii) the packaged
+period-lattice complexification `ℂ ⊗_ℤ Λ_per(N) ≅ S₂(Γ₁(N)) ⊕ conj S₂(Γ₁(N))`
+with the diamond/Hecke action, and (iii) `IsReduced (goodHeckeSubalgebra M N hMN)`
+(and the resulting actual = generalized eigenspace / pairing-nondegeneracy step).
+The module does not assume or prove `U_q` semisimplicity.
+
+### 27.3 WP3 minimal-level rank-two assembly intermediate module
+
+`FLTForHuman/ModularCurve/X1/JOneSimilitudePairing.lean` transports the row-926 pairing
+to the `X₁(M)` rational Tate module:
+
+* `ModularCurve.pairingJOne` — the pairing `RationalTateModule p (JOne M) →ₗ →ₗ ℚ_[p]`
+  obtained from `ModularCurve.exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH`
+  through `ModularCurve.rationalTateEquivPic0Bot`;
+* `ModularCurve.pairingJOne_self` (alternating) and
+  `ModularCurve.pairingJOne_nondegenerate`;
+* `ModularCurve.rationalTateEquivPic0Bot_galois` — Galois compatibility of the
+  rational Tate-module identification.
+
+`check_port --force`: 0 mismatch, 0 missing, 5 own; locked target build exit 0;
+`#print axioms` of the pairing headlines: `[propext, Classical.choice, Quot.sound]`.
+
+**Blocker for the rank-two Frobenius headline (pin row 727).** The remaining inputs are not in the tree:
+the WP1 Frobenius quadratic row `ModularCurve.frobeniusQuadratic_tateModule_jOne`
+and inertia triviality row
+`ModularCurve.rep_tateModule_jOne_eq_self_of_mem_inertiaSubgroupIn` (parked with
+the genus-equality cluster, §12–§13); the minimal-level extraction of the lifted
+character `Λ₀` on `rationalHeckeAlgebraOne p (JOne M₀)` from `Λ`; the
+`T_Q^(M)`-reducedness/pairing-nondegeneracy step on `W₀`; and the
+Galois-stable lattice construction `GaloisRepAdic O` inside the two-dimensional
+eigenspace. The transported self-adjointness/Frobenius-similitude statements were
+not landed here: their direct proofs hit the 200 000-beat edit cap unfolding the
+`pairingJH`/`tateGenOpH` definitions, and need restructuring (not a
+`maxHeartbeats` bump).
+
+## 28. WP4 decision (2026-12-25): mechanical port, do not take the 536 fork
+
+**Decision.** WP4 (319 + 455 + 271) will be a mechanical port of 302 → 875 → 536 (then 319),
+not a new faithfulness/base-change proof. Row 302 landed in §26, so the remaining mechanical
+chain is 875 → 536 → 319.
+
+**Why the fork has negative expected value.**
+
+* **Payoff at best:** inventing a new faithfulness proof via 767 + `WeightTwoCohomology` saves
+  roughly 1,200 lines (1,713 pin lines of 302 + 875 + 536 minus about 500 lines of new glue).
+* **Why the risk is poor:**
+  1. The scout already checked the tree (§10): there is no `T_ℚ`, no `T_ℚ ⊗ ℚ_p ≅
+     rationalHeckeAlgebraOne` isomorphism, and 817 (`Pic0 ℂ`) has no algebraic-to-complex
+     comparison that could substitute for 302 (`JH` over `ℚ̄`).
+  2. Meanwhile 302 is already landed (§26), and 302 → 875 → 536 (1,713 pin lines) is a 100%
+     deterministic mechanical port — and 302 also feeds 653 for WP2, so it was already paid for.
+
+Therefore WP4 takes no 319/536 fork: port 875 and 536 mechanically, then 319, 455, 271. The
+WP2/WP3 eigenspace work does not remove the need for this character construction; it is kept
+separate and the `V_p(J₁) ⊗ ℂ ≅ S₂ ⊕ conj S₂` bridge is already the routed input.

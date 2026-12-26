@@ -204,3 +204,34 @@ FLTForHuman/ModularCurve/Period/ModularUniformizationBase.lean	ModularCurve.Modu
 FLTForHuman/ModularCurve/Period/ModularUniformization.lean	ModularCurve.ModularUniformization.exists_abelJacobiUniformization	own: closed form of the pin theorem with the Hecke-input and period-lattice-stability hypotheses discharged by `heckeInputsHAlong`/`periodLatticeOf_gammaH_heckeDiamondStable`; the pin's exact wrapper statement is proved from it
 FLTForHuman/ModularCurve/Period/ModularUniformizationBase.lean	ModularCurve.ModularUniformization.abelJacobi_diamond	own: port helper exposed for the algebraic Pic⁰ diamond-equivariance target; the pin statement is the same pointwise diamond period-compatibility row with its dictionary binder explicit
 FLTForHuman/AlgebraicCurve/Genus/ConstantReductionTorsion.lean	AlgebraicCurve.ConstantReduction.eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed	own: port adds [CharZero L] and [Ring.KrullDimLE 1 A] for the ported krullDimLE-one Kummer engine; pin source parked in Reserve (topics/TOPIC-interface-changes.md Entry 12)
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.pic0CongrJOneJH	own: port-authored additive identification JOne M ≃+ JH M ⊥ packaged from pic0Congr_jOne_jH_bot_compat
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.tateEquivPic0Bot	own: port-authored ℤ_[p]-linear Tate-module equivalence induced by pic0CongrJOneJH
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.tateEquivPic0Bot_apply	own: port-authored computation rule for tateEquivPic0Bot
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.rationalTateEquivPic0Bot	own: port-authored ℚ_[p]-linear rational Tate-module equivalence
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.pic0CongrJOneJH_heckeOperatorOneAlong	own: port-authored operator matching from pic0Congr_jOne_jH_bot_compat
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.pic0CongrJOneJH_diamondOneBar	own: port-authored operator matching from pic0Congr_jOne_jH_bot_compat
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.pic0CongrJOneJH_galois_smul	own: port-authored Galois matching from pic0Congr_jOne_jH_bot_compat
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.zmod_unitOfCoprime_val	own: port-authored helper ZMod.unitOfCoprime (u.val) = u
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.tateHeckeRepOne_heckeGenOne	own: port-authored template adaptation of pin genV_T (Tate-level)
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.tateHeckeRepOne_diamondGen	own: port-authored template adaptation of pin genV_dia (Tate-level)
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.rationalTateEquivPic0Bot_heckeGenOne	own: port-authored operator matching tateGenOpH .T = rationalHeckeRepOne of heckeGenOne
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.rationalTateEquivPic0Bot_heckeGenOne_U	own: port-authored operator matching tateGenOpH .U = rationalHeckeRepOne of heckeGenOne
+FLTForHuman/ModularCurve/X1/JHOperatorMatching.lean	ModularCurve.rationalTateEquivPic0Bot_diamondGen	own: port-authored operator matching tateGenOpH .dia = rationalHeckeRepOne of diamondGen
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.finrank_ker_baseChange	own: port-authored WP2 base-change kernel dimension invariance
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.finiteEigenspace	own: port-authored finite-family joint eigenspace definition
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.finrank_finiteEigenspace_baseChange	own: port-authored base-change invariance of finite-family eigenspace dimension
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.PeriodLatticeOfBot	own: port-authored abbreviation for the period lattice at H = ⊥
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.QPeriodLatticeOfBot	own: port-authored rational period lattice ℚ ⊗[ℤ] Λ_per(N)
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.goodOps	own: port-authored good Hecke/diamond generator set on the rational period lattice
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.goodHeckeSubalgebra	own: port-authored T_Q^(M) good Hecke subalgebra
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.eigenspaceOf	own: port-authored eigenspace of a finite-dimensional ℚ-subalgebra action
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.finrank_eigenspaceOf_baseChange	own: port-authored eigenspace dimension invariance under the character-field extension
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.qperiodLattice_finite	own: port-authored finiteness of the rational period lattice
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.goodHeckeSubalgebra_finite	own: port-authored finiteness of T_Q^(M)
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.eigenspacePeriod	own: port-authored eigenspace in L ⊗[ℤ] Λ_per(N)
+FLTForHuman/Hecke/WeightTwoEigenpacket.lean	ModularCurve.Hecke.finrank_eigenspacePeriod_eq_two	own: port-authored WP2 dim_K W₀ = 2 from the complex eigenspace dimension
+FLTForHuman/ModularCurve/X1/JOneSimilitudePairing.lean	ModularCurve.pairingJOne	own: port-authored transport of the 926 pairing to RationalTateModule p (JOne M)
+FLTForHuman/ModularCurve/X1/JOneSimilitudePairing.lean	ModularCurve.pairingJOne_apply	own: port-authored computation rule for pairingJOne
+FLTForHuman/ModularCurve/X1/JOneSimilitudePairing.lean	ModularCurve.pairingJOne_self	own: port-authored alternating property of the transported 926 pairing
+FLTForHuman/ModularCurve/X1/JOneSimilitudePairing.lean	ModularCurve.pairingJOne_nondegenerate	own: port-authored nondegeneracy of the transported 926 pairing
+FLTForHuman/ModularCurve/X1/JOneSimilitudePairing.lean	ModularCurve.rationalTateEquivPic0Bot_galois	own: port-authored Galois compatibility of the JOne/JH⊥ rational Tate equivalence

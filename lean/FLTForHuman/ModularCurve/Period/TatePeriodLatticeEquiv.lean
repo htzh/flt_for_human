@@ -1,0 +1,731 @@
+/-
+The Hecke-equivariant `ℤ_[p]`-linear identification between the `p`-adic Tate module of
+`J_H(M)` and `ℤ_[p] ⊗[ℤ] Λ_H(M)`, where `Λ_H(M)` is the period lattice of `S₂(Γ_H(M))`.
+
+This is the pin's `P2M/Sol/S_ModularCurve_exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf.lean`
+(653 lines, pinned `aa2d8b3`), assembled from:
+
+* the algebraic Abel–Jacobi quotient
+  `ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf`
+  (`ModularCurve/Period/JHPeriodLatticeQuotient.lean`), whose injectivity and torsion range
+  turn into a `ℤ_[p]`-linear equivalence `TateModule p (JH M H) ≃ ℤ_[p] ⊗ Λ_H(M)` through
+  the torsion `divLevel`/`psi` construction (`Torus` below);
+* the period-lattice basis
+  `ModularCurve.exists_basis_periodLatticeOf_linearIndependent_real_span_eq_top_of_isCongruenceSubgroup`
+  (`ModularCurve/Period/PeriodLatticeBasis.lean`);
+* the period-map/Hecke dictionary
+  `ModularCurve.periodMapOf_gammaH_eq_heckeT_of_coe_eq_heckeU_add_slash`,
+  `ModularCurve.periodMapOf_gammaH_eq_heckeT_of_coe_eq_heckeU`,
+  `ModularCurve.periodMapOf_gammaH_eq_diamondRaw_of_coe_eq_slash`
+  (`ModularCurve/Period/PeriodMapHecke.lean`);
+* the Hecke-input bundle `ModularCurve.HeckeDiamondInputsHAll`
+  (`ModularCurve/XH/Operators.lean`).
+
+All pin helper declarations (`CHAJRed`, `Torus`, `PeriodSide`) are kept `private`; only the
+headline theorem is public.
+
+spec-pin: Theorems/Thm_ModularCurve_exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf.lean
+spec-pin: P2M/Sol/S_ModularCurve_exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf.lean
+-/
+import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
+import FLTForHuman.ModularCurve.Period.PeriodMapHecke
+import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+import FLTForHuman.ModularCurve.XH.Operators
+import FLTForHuman.ModularCurve.XH.HeckeInputs
+import FLTForHuman.ModularForms.Defs.GammaHHecke
+import FLTForHuman.Elliptic.TateModule
+import FLTForHuman.ModularForms.CohCarrier.Inst
+import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+import FLTForHuman.Modular.Algebra.GammaH
+import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+
+set_option autoImplicit false
+
+noncomputable section
+
+open scoped TensorProduct MatrixGroups
+
+namespace ModularCurve
+
+namespace TatePeriodLattice
+
+section Functorial
+
+variable {p : ℕ} [Fact p.Prime] {M M' M'' : Type} [AddCommGroup M]
+  [AddCommGroup M'] [AddCommGroup M'']
+
+private def tateMap (p : ℕ) [Fact p.Prime] (f : M →+ M') :
+    TateModule p M →ₗ[ℤ_[p]] TateModule p M' where
+  toFun x := ⟨fun n => f ((x : ℕ → M) n), fun n =>
+    ⟨by rw [← map_zsmul, TateModule.torsion, map_zero],
+     by rw [← map_zsmul, TateModule.compat]⟩⟩
+  map_add' x y := Subtype.ext (funext fun _ => by
+    show f (((x + y : TateModule p M) : ℕ → M) _) = f ((x : ℕ → M) _) + f ((y : ℕ → M) _)
+    rw [TateModule.coe_add, Pi.add_apply, map_add])
+  map_smul' a x := Subtype.ext (funext fun n => by
+    show f (((a • x : TateModule p M) : ℕ → M) n) =
+      (((a • (⟨fun n => f ((x : ℕ → M) n), _⟩ : TateModule p M')) :
+        TateModule p M') : ℕ → M') n
+    rw [TateModule.smul_apply, TateModule.smul_apply, map_zsmul])
+
+@[scoped simp] private theorem coe_tateMap_apply (f : M →+ M') (x : TateModule p M) (n : ℕ) :
+    ((tateMap p f x : TateModule p M') : ℕ → M') n = f ((x : ℕ → M) n) := rfl
+
+private theorem tateMap_comp_apply (f : M →+ M') (g : M' →+ M'') (x : TateModule p M) :
+    tateMap p (g.comp f) x = tateMap p g (tateMap p f x) :=
+  Subtype.ext (funext fun _ => rfl)
+
+private theorem tateMap_injective (f : M →+ M') (hf : Function.Injective f) :
+    Function.Injective (tateMap p f) := by
+  intro x y h
+  refine Subtype.ext (funext fun n => hf ?_)
+  exact congrArg (fun z : TateModule p M' => (z : ℕ → M') n) h
+
+private theorem tateMap_surjective (f : M →+ M') (hf : Function.Injective f)
+    (hsurj : ∀ y : M', IsOfFinAddOrder y → y ∈ f.range) :
+    Function.Surjective (tateMap p f) := by
+  intro y
+  have hfin : ∀ n, IsOfFinAddOrder ((y : ℕ → M') n) := fun n => by
+    refine (isOfFinAddOrder_iff_nsmul_eq_zero).mpr ⟨p ^ n, pow_pos (Fact.out : p.Prime).pos n, ?_⟩
+    rw [← Nat.cast_smul_eq_nsmul ℤ]
+    exact TateModule.torsion y n
+  choose x hx using fun n => (AddMonoidHom.mem_range).1 (hsurj _ (hfin n))
+  refine ⟨⟨x, fun n => ⟨hf ?_, hf ?_⟩⟩, Subtype.ext (funext fun n => hx n)⟩
+  · rw [map_zsmul, hx, map_zero, TateModule.torsion]
+  · rw [map_zsmul, hx, hx, TateModule.compat]
+
+private def tateEquivOfInjective (f : M →+ M') (hf : Function.Injective f)
+    (hsurj : ∀ y : M', IsOfFinAddOrder y → y ∈ f.range) :
+    TateModule p M ≃ₗ[ℤ_[p]] TateModule p M' :=
+  LinearEquiv.ofBijective (tateMap p f) ⟨tateMap_injective f hf, tateMap_surjective f hf hsurj⟩
+
+@[scoped simp] private theorem tateEquivOfInjective_apply (f : M →+ M')
+    (hf : Function.Injective f) (hsurj : ∀ y : M', IsOfFinAddOrder y → y ∈ f.range)
+    (x : TateModule p M) :
+    tateEquivOfInjective f hf hsurj x = tateMap p f x := rfl
+
+private theorem tateMap_naturality (u : M →+ M') (S : M →+ M) (T : M' →+ M')
+    (h : ∀ m, u (S m) = T (u m)) (x : TateModule p M) :
+    tateMap p u (tateMap p S x) = tateMap p T (tateMap p u x) :=
+  Subtype.ext (funext fun n => h ((x : ℕ → M) n))
+
+end Functorial
+
+section Torus
+
+open Module
+
+variable {K : Type} [Field K] [CharZero K] {V : Type} [AddCommGroup V] [Module K V]
+variable (K) (p : ℕ) [Fact p.Prime] (Λ : Submodule ℤ V)
+
+private theorem natCast_ne_zero_K (p : ℕ) [Fact p.Prime] : (p : K) ≠ 0 :=
+  Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
+
+private def divLevel (n : ℕ) : V →+ V ⧸ Λ where
+  toFun v := Submodule.Quotient.mk ((((p : K) ^ n)⁻¹) • v)
+  map_zero' := by rw [smul_zero, Submodule.Quotient.mk_zero]
+  map_add' v w := by rw [smul_add, Submodule.Quotient.mk_add]
+
+omit [CharZero K] [Fact p.Prime] in
+private theorem divLevel_apply (n : ℕ) (v : V) :
+    divLevel K p Λ n v = Submodule.Quotient.mk ((((p : K) ^ n)⁻¹) • v) := rfl
+
+omit [CharZero K] [Fact p.Prime] in
+private theorem natCast_pow_zsmul_eq (n : ℕ) (v : V) :
+    (((p ^ n : ℕ) : ℤ) • v) = ((p : K) ^ n) • v := by
+  rw [Nat.cast_smul_eq_nsmul ℤ, ← Nat.cast_smul_eq_nsmul K, Nat.cast_pow]
+
+omit [CharZero K] [Fact p.Prime] in
+private theorem natCast_zsmul_eq (v : V) : (((p : ℕ) : ℤ) • v) = (p : K) • v := by
+  rw [Nat.cast_smul_eq_nsmul ℤ, ← Nat.cast_smul_eq_nsmul K]
+
+@[scoped simp] private theorem divLevel_natCast_pow_smul (n : ℕ) (v : V) :
+    divLevel K p Λ n (((p ^ n : ℕ) : ℤ) • v) = Submodule.Quotient.mk v := by
+  rw [divLevel_apply, natCast_pow_zsmul_eq K p, smul_smul,
+    inv_mul_cancel₀ (pow_ne_zero n (natCast_ne_zero_K K p)), one_smul]
+
+private theorem divLevel_succ_natCast_smul (n : ℕ) (v : V) :
+    divLevel K p Λ (n + 1) (((p : ℕ) : ℤ) • v) = divLevel K p Λ n v := by
+  rw [divLevel_apply, divLevel_apply, natCast_zsmul_eq K p, smul_smul, pow_succ, mul_inv,
+    inv_mul_cancel_right₀ (natCast_ne_zero_K K p)]
+
+omit [CharZero K] [Fact p.Prime] in
+private theorem divLevel_zero (v : V) : divLevel K p Λ 0 v = Submodule.Quotient.mk v := by
+  rw [divLevel_apply, pow_zero, inv_one, one_smul]
+
+private theorem divLevel_coe_eq_of_eq_add (n : ℕ) (l₁ l₂ μ : Λ)
+    (h : l₁ = l₂ + ((p ^ n : ℕ) : ℤ) • μ) :
+    divLevel K p Λ n (l₁ : V) = divLevel K p Λ n (l₂ : V) := by
+  rw [h, Submodule.coe_add, Submodule.coe_smul, map_add, divLevel_natCast_pow_smul,
+    (Submodule.Quotient.mk_eq_zero Λ).2 μ.2, add_zero]
+
+private def iota : Λ →ₗ[ℤ] TateModule p (V ⧸ Λ) :=
+  AddMonoidHom.toIntLinearMap
+    { toFun := fun l => ⟨fun n => divLevel K p Λ n (l : V), fun n =>
+        ⟨by rw [← map_zsmul, divLevel_natCast_pow_smul, (Submodule.Quotient.mk_eq_zero Λ).2 l.2],
+         by rw [← map_zsmul, divLevel_succ_natCast_smul]⟩⟩
+      map_zero' := Subtype.ext (funext fun n => by
+        show divLevel K p Λ n ((0 : Λ) : V) = ((0 : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n
+        rw [Submodule.coe_zero, map_zero, TateModule.coe_zero, Pi.zero_apply])
+      map_add' := fun l m => Subtype.ext (funext fun n => by
+        show divLevel K p Λ n ((l + m : Λ) : V) =
+          divLevel K p Λ n (l : V) + divLevel K p Λ n (m : V)
+        rw [Submodule.coe_add, map_add]) }
+
+@[scoped simp] private theorem coe_iota_apply (l : Λ) (n : ℕ) :
+    ((iota K p Λ l : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n = divLevel K p Λ n (l : V) := rfl
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ Λ)
+
+private def psi : (ι → ℤ_[p]) →ₗ[ℤ_[p]] TateModule p (V ⧸ Λ) :=
+  ∑ i, (LinearMap.proj i : (ι → ℤ_[p]) →ₗ[ℤ_[p]] ℤ_[p]).smulRight (iota K p Λ (b i))
+
+omit [DecidableEq ι] in
+private theorem psi_apply (c : ι → ℤ_[p]) : psi K p Λ b c = ∑ i, c i • iota K p Λ (b i) := by
+  simp only [psi, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
+    LinearMap.proj_apply]
+
+private def lam (c : ι → ℤ_[p]) (n : ℕ) : Λ := ∑ i, (((c i).appr n : ℕ) : ℤ) • b i
+
+omit [DecidableEq ι] in
+private theorem coe_psi_apply (c : ι → ℤ_[p]) (n : ℕ) :
+    ((psi K p Λ b c : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n
+      = divLevel K p Λ n (lam p Λ b c n : V) := by
+  rw [psi_apply, AddSubmonoidClass.coe_finsetSum, Finset.sum_apply, lam, Submodule.coe_sum,
+    map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [TateModule.smul_apply, coe_iota_apply, ← map_zsmul, Submodule.coe_smul]
+
+omit [DecidableEq ι] in
+private theorem equivFun_lam (c : ι → ℤ_[p]) (n : ℕ) (i : ι) :
+    b.equivFun (lam p Λ b c n) i = (((c i).appr n : ℕ) : ℤ) := by
+  have : lam p Λ b c n = b.equivFun.symm fun i => (((c i).appr n : ℕ) : ℤ) := by
+    rw [Basis.equivFun_symm_apply]; rfl
+  rw [this, LinearEquiv.apply_symm_apply]
+
+private theorem exists_eq_smul_of_divLevel_eq_zero (n : ℕ) (l : Λ)
+    (h : divLevel K p Λ n (l : V) = 0) : ∃ μ : Λ, l = ((p ^ n : ℕ) : ℤ) • μ := by
+  rw [divLevel_apply, Submodule.Quotient.mk_eq_zero] at h
+  refine ⟨⟨_, h⟩, Subtype.ext ?_⟩
+  rw [Submodule.coe_smul, natCast_pow_zsmul_eq K p, smul_smul,
+    mul_inv_cancel₀ (pow_ne_zero n (natCast_ne_zero_K K p)), one_smul]
+
+omit [DecidableEq ι] in
+private theorem psi_injective : Function.Injective (psi K p Λ b) := by
+  rw [injective_iff_map_eq_zero]
+  intro c hc
+  funext i
+  refine (PadicInt.ext_of_toZModPow).1 fun n => ?_
+  rw [Pi.zero_apply, map_zero, TateModule.toZModPow_eq_appr]
+  have hn : ((psi K p Λ b c : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n = 0 := by
+    rw [hc, TateModule.coe_zero, Pi.zero_apply]
+  rw [coe_psi_apply] at hn
+  obtain ⟨μ, hμ⟩ := exists_eq_smul_of_divLevel_eq_zero K p Λ n _ hn
+  have hi := equivFun_lam p Λ b c n i
+  rw [hμ, map_zsmul, Pi.smul_apply, smul_eq_mul] at hi
+  have : (((((c i).appr n : ℕ) : ℤ)) : ZMod (p ^ n)) = 0 := by
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
+    exact ⟨_, hi.symm⟩
+  rwa [Int.cast_natCast] at this
+
+omit [DecidableEq ι] in
+private theorem psi_surjective : Function.Surjective (psi K p Λ b) := by
+  intro x
+  have hp : p.Prime := Fact.out
+
+  choose v hv using fun n => Submodule.Quotient.mk_surjective Λ ((x : ℕ → V ⧸ Λ) n)
+
+  have hΛ : ∀ n, (((p ^ n : ℕ) : ℤ) • v n) ∈ Λ := fun n => by
+    rw [← Submodule.Quotient.mk_eq_zero]
+    change Submodule.mkQ Λ (((p ^ n : ℕ) : ℤ) • v n) = 0
+    rw [map_zsmul, Submodule.mkQ_apply, hv]
+    exact TateModule.torsion x n
+
+  have hδ : ∀ n, (((p : ℕ) : ℤ) • v (n + 1) - v n) ∈ Λ := fun n => by
+    rw [← Submodule.Quotient.eq]
+    change Submodule.mkQ Λ (((p : ℕ) : ℤ) • v (n + 1)) = Submodule.Quotient.mk (v n)
+    rw [map_zsmul, Submodule.mkQ_apply, hv, hv]
+    exact TateModule.compat x n
+  set L : ℕ → Λ := fun n => ⟨_, hΛ n⟩ with hL
+  set δ : ℕ → Λ := fun n => ⟨_, hδ n⟩ with hδdef
+  have hLsucc : ∀ n, L (n + 1) = L n + ((p ^ n : ℕ) : ℤ) • δ n := fun n => by
+    refine Subtype.ext ?_
+    simp only [hL, hδdef, Submodule.coe_add, Submodule.coe_smul, smul_sub, smul_smul]
+    push_cast
+    rw [pow_succ, add_sub_cancel]
+  set a : ℕ → ι → ℤ := fun n => b.equivFun (L n) with ha
+  have hdvd : ∀ i n, (p : ℤ) ^ n ∣ a (n + 1) i - a n i := fun i n => by
+    refine ⟨b.equivFun (δ n) i, ?_⟩
+    rw [ha]
+    dsimp only
+    rw [hLsucc, map_add, map_zsmul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_sub_cancel_left,
+      Nat.cast_pow]
+  let c : ι → ℤ_[p] := fun i =>
+    PadicInt.ofIntSeq _ (PadicInt.isCauSeq_padicNorm_of_pow_dvd_sub (fun n => a n i) p (hdvd i))
+  have hc : ∀ i n, PadicInt.toZModPow n (c i) = (a n i : ZMod (p ^ n)) := fun i n =>
+    PadicInt.toZModPow_ofIntSeq_of_pow_dvd_sub (fun n => a n i) p (hdvd i) n
+  refine ⟨c, Subtype.ext (funext fun n => ?_)⟩
+  rw [coe_psi_apply, ← hv, ← divLevel_natCast_pow_smul K p Λ n (v n)]
+  change divLevel K p Λ n (lam p Λ b c n : V) = divLevel K p Λ n (L n : V)
+
+  have hcoef : ∀ i, ∃ e : ℤ, (((c i).appr n : ℕ) : ℤ) - a n i = ((p ^ n : ℕ) : ℤ) * e := fun i => by
+    have h1 : ((a n i : ℤ) : ZMod (p ^ n)) = ((((c i).appr n : ℕ) : ℤ) : ZMod (p ^ n)) := by
+      rw [Int.cast_natCast, ← TateModule.toZModPow_eq_appr, hc]
+    obtain ⟨e, he⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 h1
+    exact ⟨e, he⟩
+  choose e he using hcoef
+  refine divLevel_coe_eq_of_eq_add K p Λ n _ _ (∑ i, e i • b i) ?_
+  apply b.equivFun.injective
+  funext i
+  rw [equivFun_lam, map_add, map_zsmul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    ← sub_eq_iff_eq_add', he]
+  congr 1
+  have : (∑ j, e j • b j) = b.equivFun.symm e := (Basis.equivFun_symm_apply b e).symm
+  rw [this, LinearEquiv.apply_symm_apply]
+
+private def psiEquiv : (ι → ℤ_[p]) ≃ₗ[ℤ_[p]] TateModule p (V ⧸ Λ) :=
+  LinearEquiv.ofBijective (psi K p Λ b) ⟨psi_injective K p Λ b, psi_surjective K p Λ b⟩
+
+private def phi2 : ℤ_[p] ⊗[ℤ] Λ ≃ₗ[ℤ_[p]] TateModule p (V ⧸ Λ) :=
+  (Algebra.TensorProduct.basis ℤ_[p] b).equivFun.trans (psiEquiv K p Λ b)
+
+private theorem phi2_toLinearMap_eq :
+    (phi2 K p Λ b).toLinearMap = (iota K p Λ).liftBaseChange ℤ_[p] := by
+  refine (Algebra.TensorProduct.basis ℤ_[p] b).ext fun i => ?_
+  rw [LinearEquiv.coe_coe, Algebra.TensorProduct.basis_apply, LinearMap.liftBaseChange_tmul,
+    one_smul, ← Algebra.TensorProduct.basis_apply, phi2, LinearEquiv.trans_apply, psiEquiv]
+  change psi K p Λ b ((Algebra.TensorProduct.basis ℤ_[p] b).equivFun
+    ((Algebra.TensorProduct.basis ℤ_[p] b) i)) = iota K p Λ (b i)
+  rw [psi_apply]
+  rw [Finset.sum_eq_single i]
+  · rw [Basis.equivFun_self, ite_eq_left rfl, one_smul]
+  · intro j _ hji
+    rw [Basis.equivFun_self, ite_eq_right (Ne.symm hji), zero_smul]
+  · intro h; exact absurd (Finset.mem_univ i) h
+
+@[scoped simp] private theorem phi2_tmul (a : ℤ_[p]) (l : Λ) :
+    phi2 K p Λ b (a ⊗ₜ l) = a • iota K p Λ l := by
+  rw [← LinearEquiv.coe_coe, phi2_toLinearMap_eq, LinearMap.liftBaseChange_tmul]
+
+variable (T : V →ₗ[K] V) (hT : ∀ v ∈ Λ, T v ∈ Λ)
+
+private def quotEnd : V ⧸ Λ →+ V ⧸ Λ :=
+  (Λ.mapQ Λ T.toAddMonoidHom.toIntLinearMap fun v hv => hT v hv).toAddMonoidHom
+
+omit [CharZero K] in
+@[scoped simp] private theorem quotEnd_mk (v : V) :
+    quotEnd K Λ T hT (Submodule.Quotient.mk v) = Submodule.Quotient.mk (T v) := rfl
+
+omit [CharZero K] [Fact p.Prime] in
+private theorem quotEnd_divLevel (n : ℕ) (v : V) :
+    quotEnd K Λ T hT (divLevel K p Λ n v) = divLevel K p Λ n (T v) := by
+  rw [divLevel_apply, divLevel_apply, quotEnd_mk, LinearMap.map_smul]
+
+variable (TΛ : Λ →ₗ[ℤ] Λ)
+
+private theorem iota_restrict (hTΛ : ∀ l : Λ, ((TΛ l : Λ) : V) = T l) (l : Λ) :
+    iota K p Λ (TΛ l) = tateMap p (quotEnd K Λ T hT) (iota K p Λ l) :=
+  Subtype.ext (funext fun n => by
+    rw [coe_iota_apply, coe_tateMap_apply, coe_iota_apply, hTΛ, quotEnd_divLevel])
+
+private theorem phi2_baseChange (hTΛ : ∀ l : Λ, ((TΛ l : Λ) : V) = T l)
+    (z : ℤ_[p] ⊗[ℤ] Λ) :
+    phi2 K p Λ b (TΛ.baseChange ℤ_[p] z) = tateMap p (quotEnd K Λ T hT) (phi2 K p Λ b z) := by
+  induction z using TensorProduct.inductionOn with
+  | tmul a l =>
+      rw [LinearMap.baseChange_tmul, phi2_tmul, phi2_tmul, iota_restrict K p Λ T hT TΛ hTΛ,
+        map_smul]
+  | add z w hz hw => simp only [map_add, hz, hw]
+
+private theorem assemble (hTΛ : ∀ l : Λ, ((TΛ l : Λ) : V) = T l)
+    {M : Type} [AddCommGroup M] (u : M →+ V ⧸ Λ) (hu : Function.Injective u)
+    (htors : ∀ y, IsOfFinAddOrder y → y ∈ u.range) (S : M →+ M)
+    (hS : ∀ m, u (S m) = quotEnd K Λ T hT (u m)) (x y : TateModule p M)
+    (hy : ∀ n, (y : ℕ → M) n = S ((x : ℕ → M) n)) :
+    ((tateEquivOfInjective u hu htors).trans (phi2 K p Λ b).symm) y =
+      TΛ.baseChange ℤ_[p] (((tateEquivOfInjective u hu htors).trans (phi2 K p Λ b).symm) x) := by
+  have hy' : y = tateMap p S x := Subtype.ext (funext hy)
+  subst hy'
+  apply (phi2 K p Λ b).injective
+  rw [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply, LinearEquiv.trans_apply,
+    phi2_baseChange K p Λ b T hT TΛ hTΛ, LinearEquiv.apply_symm_apply,
+    tateEquivOfInjective_apply, tateEquivOfInjective_apply]
+  exact tateMap_naturality u S _ hS x
+
+end Torus
+
+section Naturality
+
+open CohCarrier
+
+variable (M : ℕ) (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ]
+variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
+
+private theorem heckeT_apply_eq_sum (φ : H1 M H A) (u : ↥(GammaH M H))
+    [Fintype (Quotient (MulAction.orbitRel (Subgroup.zpowers u)
+      (↥(GammaH M H) ⧸ GammaHUpper M H ℓ)))] :
+    heckeT M H ℓ A φ (Additive.ofMul u) =
+      ∑ O : Quotient (MulAction.orbitRel (Subgroup.zpowers u)
+          (↥(GammaH M H) ⧸ GammaHUpper M H ℓ)),
+        φ (Additive.ofMul (conjL M H ℓ
+          ⟨O.out.out⁻¹ * u ^ Function.minimalPeriod (u • ·) O.out * O.out.out,
+            QuotientGroup.out_conj_pow_minimalPeriod_mem _ u O.out⟩)) := by
+  change Multiplicative.toAdd (MonoidHom.transfer
+    ((AddMonoidHom.toMultiplicativeRight φ).comp (conjL M H ℓ)) u) = _
+  rw [MonoidHom.transfer_eq_prod_quotient_orbitRel_zpowers_quot, toAdd_prod]
+  rfl
+
+private theorem heckeT_comp (h : A →+ B) (φ : H1 M H A) :
+    heckeT M H ℓ B (h.comp φ) = h.comp (heckeT M H ℓ A φ) := by
+  classical
+  refine AddMonoidHom.ext fun a => ?_
+  set u := Additive.toMul a with hu
+  have ha : a = Additive.ofMul u := rfl
+  have : Fintype (Quotient (MulAction.orbitRel (Subgroup.zpowers u)
+      (↥(GammaH M H) ⧸ GammaHUpper M H ℓ))) := Fintype.ofFinite _
+  rw [ha, AddMonoidHom.comp_apply, heckeT_apply_eq_sum, heckeT_apply_eq_sum, map_sum]
+  rfl
+
+omit [NeZero ℓ] in
+private theorem diamondRaw_comp (σ : CongruenceSubgroup.Gamma0 M) (h : A →+ B) (φ : H1 M H A) :
+    diamondRaw M H B σ (h.comp φ) = h.comp (diamondRaw M H A σ φ) :=
+  AddMonoidHom.ext fun _ => rfl
+
+end Naturality
+
+section PeriodSide
+
+open CohCarrier
+
+variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+
+private theorem isCongruenceSubgroup_gammaH : CongruenceSubgroup.IsCongruenceSubgroup (GammaH M H) :=
+  CongruenceSubgroup.isCongruenceSubgroup_trans _ _ (CohCarrier.Gamma1_le_GammaH M H)
+    (CongruenceSubgroup.Gamma1_is_congruence M)
+
+private instance finiteIndex_gammaH : (GammaH M H).FiniteIndex :=
+  (isCongruenceSubgroup_gammaH M H).finiteIndex
+
+private abbrev Lat : Submodule ℤ (Module.Dual ℂ (CuspForm (GammaH M H) 2)) :=
+  periodLatticeOf (GammaH M H)
+
+private def perL (δ : ↥(GammaH M H)) : ↥(Lat M H) :=
+  ⟨periodOf (GammaH M H) δ, periodOf_mem_periodLatticeOf (GammaH M H) δ⟩
+
+omit [NeZero M] in
+@[scoped simp] private theorem coe_perL (δ : ↥(GammaH M H)) :
+    ((perL M H δ : ↥(Lat M H)) : Module.Dual ℂ (CuspForm (GammaH M H) 2)) =
+      periodOf (GammaH M H) δ := rfl
+
+private theorem periodOf_mul (γ δ : ↥(GammaH M H)) :
+    periodOf (GammaH M H) (γ * δ) = periodOf (GammaH M H) γ + periodOf (GammaH M H) δ := by
+  refine LinearMap.ext fun f => ?_
+  rw [LinearMap.add_apply, ← periodMapOf_apply_eq_periodOf, ← periodMapOf_apply_eq_periodOf,
+    ← periodMapOf_apply_eq_periodOf, ofMul_mul, map_add]
+
+private theorem periodOf_one : periodOf (GammaH M H) 1 = 0 := by
+  have h := periodOf_mul M H 1 1
+  rw [mul_one] at h
+  exact left_eq_add.mp h
+
+private def perHom : H1 M H ↥(Lat M H) where
+  toFun a := perL M H (Additive.toMul a)
+  map_zero' := Subtype.ext (periodOf_one M H)
+  map_add' a b := Subtype.ext (periodOf_mul M H (Additive.toMul a) (Additive.toMul b))
+
+@[scoped simp] private theorem perHom_apply (δ : ↥(GammaH M H)) :
+    perHom M H (Additive.ofMul δ) = perL M H δ := rfl
+
+private def evalL (f : CuspForm (GammaH M H) 2) : ↥(Lat M H) →+ ℂ where
+  toFun v := (v : Module.Dual ℂ (CuspForm (GammaH M H) 2)) f
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+private theorem evalL_comp_perHom (f : CuspForm (GammaH M H) 2) :
+    (evalL M H f).comp (perHom M H) = periodMapOf (GammaH M H) f := by
+  ext a
+  show periodOf (GammaH M H) (Additive.toMul a) f = periodMapOf (GammaH M H) f a
+  rw [← periodMapOf_apply_eq_periodOf]
+  rfl
+
+private theorem periodMapOf_heckeTLinH {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (f : CuspForm (GammaH M H) 2) :
+    periodMapOf (GammaH M H) (CuspForm.heckeTLinH 2 hℓ hℓM f) =
+      (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩; heckeT M H ℓ ℂ (periodMapOf (GammaH M H) f)) :=
+  periodMapOf_gammaH_eq_heckeT_of_coe_eq_heckeU_add_slash M H hℓ hℓM
+    (CohCarrier.gammaLift M (CohCarrier.unitOfPrimeNotDvd hℓ hℓM))
+    (CohCarrier.gammaLift_apply_11 hℓ hℓM) f _
+    (CuspForm.coe_heckeTLinH_apply 2 hℓ hℓM (CuspForm.stableT M H 2 hℓ hℓM) f)
+
+private theorem periodMapOf_heckeULinH {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
+    (f : CuspForm (GammaH M H) 2) :
+    periodMapOf (GammaH M H) (CuspForm.heckeULinH 2 q f) =
+      (haveI : NeZero q := ⟨hq.ne_zero⟩; heckeT M H q ℂ (periodMapOf (GammaH M H) f)) :=
+  periodMapOf_gammaH_eq_heckeT_of_coe_eq_heckeU M H hq hqM f _
+    (CuspForm.coe_heckeULinH_apply 2 (CuspForm.stableU M H 2 hq hqM) f)
+
+private theorem periodMapOf_diamondLinH (d : (ZMod M)ˣ) (f : CuspForm (GammaH M H) 2) :
+    periodMapOf (GammaH M H) (CuspForm.diamondLinH 2 d f) =
+      diamondRaw M H ℂ (CohCarrier.gammaLift M d) (periodMapOf (GammaH M H) f) :=
+  periodMapOf_gammaH_eq_diamondRaw_of_coe_eq_slash M H (CohCarrier.gammaLift M d) f _
+    (CuspForm.coe_diamondLinH_apply 2 (CuspForm.stableD M H 2) d f)
+
+private theorem dualMap_heckeTLinH_periodOf {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (δ : ↥(GammaH M H)) :
+    (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (periodOf (GammaH M H) δ) =
+      (((haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩; heckeT M H ℓ ↥(Lat M H) (perHom M H))
+        (Additive.ofMul δ) : ↥(Lat M H)) :
+        Module.Dual ℂ (CuspForm (GammaH M H) 2)) := by
+  have : NeZero ℓ := ⟨hℓ.ne_zero⟩
+  refine LinearMap.ext fun f => ?_
+  rw [LinearMap.dualMap_apply, ← periodMapOf_apply_eq_periodOf, periodMapOf_heckeTLinH,
+    ← evalL_comp_perHom, heckeT_comp]
+  rfl
+
+private theorem dualMap_heckeULinH_periodOf {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
+    (δ : ↥(GammaH M H)) :
+    (CuspForm.heckeULinH 2 q).dualMap (periodOf (GammaH M H) δ) =
+      (((haveI : NeZero q := ⟨hq.ne_zero⟩; heckeT M H q ↥(Lat M H) (perHom M H))
+        (Additive.ofMul δ) : ↥(Lat M H)) :
+        Module.Dual ℂ (CuspForm (GammaH M H) 2)) := by
+  have : NeZero q := ⟨hq.ne_zero⟩
+  refine LinearMap.ext fun f => ?_
+  rw [LinearMap.dualMap_apply, ← periodMapOf_apply_eq_periodOf, periodMapOf_heckeULinH M H hq hqM,
+    ← evalL_comp_perHom, heckeT_comp]
+  rfl
+
+private theorem dualMap_diamondLinH_periodOf (d : (ZMod M)ˣ) (δ : ↥(GammaH M H)) :
+    (CuspForm.diamondLinH 2 d).dualMap (periodOf (GammaH M H) δ) =
+      ((diamondRaw M H ↥(Lat M H) (CohCarrier.gammaLift M d) (perHom M H)
+        (Additive.ofMul δ) : ↥(Lat M H)) :
+        Module.Dual ℂ (CuspForm (GammaH M H) 2)) := by
+  refine LinearMap.ext fun f => ?_
+  rw [LinearMap.dualMap_apply, ← periodMapOf_apply_eq_periodOf, periodMapOf_diamondLinH,
+    ← evalL_comp_perHom, diamondRaw_comp]
+  rfl
+
+omit [NeZero M] in
+private theorem dualMap_mem_of_forall {T : CuspForm (GammaH M H) 2 →ₗ[ℂ]
+    CuspForm (GammaH M H) 2}
+    (hT : ∀ δ : ↥(GammaH M H), T.dualMap (periodOf (GammaH M H) δ) ∈ Lat M H) :
+    ∀ v ∈ Lat M H, T.dualMap v ∈ Lat M H := by
+  intro v hv
+  induction hv using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨δ, rfl⟩ := hx
+    exact hT δ
+  | zero => rw [map_zero]; exact zero_mem _
+  | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
+  | smul n x _ hx => rw [map_zsmul]; exact Submodule.smul_mem _ n hx
+
+private theorem dualMap_heckeTLinH_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
+    ∀ v ∈ Lat M H, (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap v ∈ Lat M H :=
+  dualMap_mem_of_forall M H fun δ => by
+    rw [dualMap_heckeTLinH_periodOf]
+    exact Subtype.mem _
+
+private theorem dualMap_heckeULinH_mem {q : ℕ} (hq : q.Prime) (hqM : q ∣ M) :
+    ∀ v ∈ Lat M H, (CuspForm.heckeULinH (H := H) 2 q).dualMap v ∈ Lat M H :=
+  dualMap_mem_of_forall M H fun δ => by
+    rw [dualMap_heckeULinH_periodOf M H hq hqM]
+    exact Subtype.mem _
+
+private theorem dualMap_diamondLinH_mem (d : (ZMod M)ˣ) :
+    ∀ v ∈ Lat M H, (CuspForm.diamondLinH (H := H) 2 d).dualMap v ∈ Lat M H :=
+  dualMap_mem_of_forall M H fun δ => by
+    rw [dualMap_diamondLinH_periodOf]
+    exact Subtype.mem _
+
+omit [NeZero M] in
+private theorem span_perL_eq_top : Submodule.span ℤ (Set.range (perL M H)) = ⊤ := by
+  apply Submodule.map_injective_of_injective (Lat M H).injective_subtype
+  rw [Submodule.map_span, Submodule.map_subtype_top, ← Set.range_comp]
+  rfl
+
+variable (S : Set ℕ)
+
+private def genLin : CohCarrier.Gen M S → (CuspForm (GammaH M H) 2 →ₗ[ℂ] CuspForm (GammaH M H) 2)
+  | .T _ hℓ _ hℓM => CuspForm.heckeTLinH 2 hℓ hℓM
+  | .U q _ _ => CuspForm.heckeULinH 2 q
+  | .dia d => CuspForm.diamondLinH 2 d
+
+private def TV (g : CohCarrier.Gen M S) :
+    Module.Dual ℂ (CuspForm (GammaH M H) 2) →ₗ[ℂ] Module.Dual ℂ (CuspForm (GammaH M H) 2) :=
+  (genLin M H S g).dualMap
+
+private theorem TV_mem (g : CohCarrier.Gen M S) : ∀ v ∈ Lat M H, TV M H S g v ∈ Lat M H := by
+  cases g with
+  | T ℓ hℓ hℓS hℓM => exact dualMap_heckeTLinH_mem M H hℓ hℓM
+  | U q hq hqM => exact dualMap_heckeULinH_mem M H hq hqM
+  | dia d => exact dualMap_diamondLinH_mem M H d
+
+private def TΛ (g : CohCarrier.Gen M S) : ↥(Lat M H) →ₗ[ℤ] ↥(Lat M H) :=
+  ((TV M H S g).restrictScalars ℤ).restrict (TV_mem M H S g)
+
+private theorem coe_TΛ (g : CohCarrier.Gen M S) (l : ↥(Lat M H)) :
+    ((TΛ M H S g l : ↥(Lat M H)) : Module.Dual ℂ (CuspForm (GammaH M H) 2)) =
+      TV M H S g l := rfl
+
+variable {p : ℕ} [Fact p.Prime]
+
+private theorem chi_TΛ_perL (g : CohCarrier.Gen M S) (ψ : H1 M H ℤ_[p]) (χ : ↥(Lat M H) →ₗ[ℤ] ℤ_[p])
+    (hχ : ∀ δ : ↥(GammaH M H), χ (perL M H δ) = ψ (Additive.ofMul δ)) (δ : ↥(GammaH M H)) :
+    χ (TΛ M H S g (perL M H δ)) = opFamily M H S ℤ_[p] g ψ (Additive.ofMul δ) := by
+  have hcomp : χ.toAddMonoidHom.comp (perHom M H) = ψ := by
+    ext a
+    exact hχ (Additive.toMul a)
+  cases g with
+  | T ℓ hℓ hℓS hℓM =>
+    have : NeZero ℓ := ⟨hℓ.ne_zero⟩
+    have hval : TΛ M H S (.T ℓ hℓ hℓS hℓM) (perL M H δ) =
+        heckeT M H ℓ ↥(Lat M H) (perHom M H) (Additive.ofMul δ) :=
+      Subtype.ext (dualMap_heckeTLinH_periodOf M H hℓ hℓM δ)
+    rw [hval]
+    show χ.toAddMonoidHom (heckeT M H ℓ ↥(Lat M H) (perHom M H) (Additive.ofMul δ)) = _
+    rw [← AddMonoidHom.comp_apply, ← heckeT_comp, hcomp]
+    rfl
+  | U q hq hqM =>
+    have : NeZero q := ⟨hq.ne_zero⟩
+    have hval : TΛ M H S (.U q hq hqM) (perL M H δ) =
+        heckeT M H q ↥(Lat M H) (perHom M H) (Additive.ofMul δ) :=
+      Subtype.ext (dualMap_heckeULinH_periodOf M H hq hqM δ)
+    rw [hval]
+    show χ.toAddMonoidHom (heckeT M H q ↥(Lat M H) (perHom M H) (Additive.ofMul δ)) = _
+    rw [← AddMonoidHom.comp_apply, ← heckeT_comp, hcomp]
+    rfl
+  | dia d =>
+    have hval : TΛ M H S (.dia d) (perL M H δ) =
+        diamondRaw M H ↥(Lat M H) (CohCarrier.gammaLift M d) (perHom M H) (Additive.ofMul δ) :=
+      Subtype.ext (dualMap_diamondLinH_periodOf M H d δ)
+    rw [hval]
+    show χ.toAddMonoidHom
+      (diamondRaw M H ↥(Lat M H) _ (perHom M H) (Additive.ofMul δ)) = _
+    rw [← AddMonoidHom.comp_apply, ← diamondRaw_comp, hcomp]
+    rfl
+
+private theorem chi_comp_TΛ_eq (g : CohCarrier.Gen M S) (ψ : H1 M H ℤ_[p])
+    (χ χ' : ↥(Lat M H) →ₗ[ℤ] ℤ_[p])
+    (hχ : ∀ δ : ↥(GammaH M H), χ (perL M H δ) = ψ (Additive.ofMul δ))
+    (hχ' : ∀ δ : ↥(GammaH M H), χ' (perL M H δ) =
+      opFamily M H S ℤ_[p] g ψ (Additive.ofMul δ)) :
+    χ ∘ₗ TΛ M H S g = χ' := by
+  refine LinearMap.ext_on_range (span_perL_eq_top M H) fun δ => ?_
+  rw [LinearMap.comp_apply, chi_TΛ_perL M H S g ψ χ hχ, hχ']
+
+end PeriodSide
+
+section Assembly
+
+open CohCarrier
+
+variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (S : Set ℕ) (p : ℕ) [Fact p.Prime]
+
+private theorem uniformization_genOpH
+    (u : JH M H →+ (Module.Dual ℂ (CuspForm (GammaH M H) 2) ⧸ periodLatticeOf (GammaH M H)))
+    (hu_T : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (x : JH M H)
+        (φ : Module.Dual ℂ (CuspForm (GammaH M H) 2)),
+        u x = Submodule.Quotient.mk φ →
+        u ((haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
+            heckeOperatorHAlong (AlgebraicClosure ℚ) M H ℓ) x) =
+          Submodule.Quotient.mk ((CuspForm.heckeTLinH 2 hℓ hℓM).dualMap φ))
+    (hu_U : ∀ (q : ℕ) (hq : q.Prime), q ∣ M → ∀ (x : JH M H)
+        (φ : Module.Dual ℂ (CuspForm (GammaH M H) 2)),
+        u x = Submodule.Quotient.mk φ →
+        u ((haveI : NeZero q := ⟨hq.ne_zero⟩;
+            heckeOperatorHAlong (AlgebraicClosure ℚ) M H q) x) =
+          Submodule.Quotient.mk ((CuspForm.heckeULinH 2 q).dualMap φ))
+    (hu_D : ∀ (d : (ZMod M)ˣ) (x : JH M H)
+        (φ : Module.Dual ℂ (CuspForm (GammaH M H) 2)),
+        u x = Submodule.Quotient.mk φ →
+        u (diamondHBar M H d x) =
+          Submodule.Quotient.mk ((CuspForm.diamondLinH 2 d).dualMap φ))
+    (g : CohCarrier.Gen M S) (m : JH M H) :
+    u (genOpH M H S g m) = quotEnd ℂ (Lat M H) (TV M H S g) (TV_mem M H S g) (u m) := by
+  obtain ⟨φ, hφ⟩ := Submodule.Quotient.mk_surjective (Lat M H) (u m)
+  rw [← hφ, quotEnd_mk]
+  cases g with
+  | T ℓ hℓ hℓS hℓM => exact hu_T ℓ hℓ hℓM m φ hφ.symm
+  | U q hq hqM => exact hu_U q hq hqM m φ hφ.symm
+  | dia d => exact hu_D d m φ hφ.symm
+
+private theorem mainThm (hin : ModularCurve.HeckeDiamondInputsHAll M H) :
+    ∃ e : TateModule p (ModularCurve.JH M H) ≃ₗ[ℤ_[p]]
+        ℤ_[p] ⊗[ℤ] ModularCurve.periodLatticeOf (CohCarrier.GammaH M H),
+      ∀ (g : CohCarrier.Gen M S) (ψ : CohCarrier.H1 M H ℤ_[p]),
+        ψ ∈ ModularCurve.Period.parabolicHoms ℤ_[p] (CohCarrier.GammaH M H) ℤ_[p] →
+        ∀ (χ χ' : ModularCurve.periodLatticeOf (CohCarrier.GammaH M H) →ₗ[ℤ] ℤ_[p]),
+          (∀ δ : CohCarrier.GammaH M H,
+            χ ⟨ModularCurve.periodOf (CohCarrier.GammaH M H) δ,
+              ModularCurve.periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) δ⟩ =
+              ψ (Additive.ofMul δ)) →
+          (∀ δ : CohCarrier.GammaH M H,
+            χ' ⟨ModularCurve.periodOf (CohCarrier.GammaH M H) δ,
+              ModularCurve.periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) δ⟩ =
+              CohCarrier.opFamily M H S ℤ_[p] g ψ (Additive.ofMul δ)) →
+          ∀ x : TateModule p (ModularCurve.JH M H),
+            χ'.liftBaseChange ℤ_[p] (e x) =
+              χ.liftBaseChange ℤ_[p] (e (ModularCurve.tateGenOpH M H S p g x)) := by
+  classical
+
+  obtain ⟨u, hu_inj, hu_tors, hu_T, hu_U, hu_D⟩ :=
+    ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf M H hin
+      (fun ℓ hℓ hℓM => dualMap_heckeTLinH_mem M H hℓ hℓM)
+      (fun q hq hqM => dualMap_heckeULinH_mem M H hq hqM)
+      (dualMap_diamondLinH_mem M H)
+
+  obtain ⟨n, b, -, -⟩ :=
+    ModularCurve.exists_basis_periodLatticeOf_linearIndependent_real_span_eq_top_of_isCongruenceSubgroup
+      (GammaH M H) (isCongruenceSubgroup_gammaH M H)
+  refine ⟨(tateEquivOfInjective u hu_inj hu_tors).trans (phi2 ℂ p (Lat M H) b).symm, ?_⟩
+  intro g ψ _hψ χ χ' hχ hχ' x
+
+  have hcomm := assemble ℂ p (Lat M H) b (TV M H S g) (TV_mem M H S g) (TΛ M H S g)
+    (fun _ => rfl) u hu_inj hu_tors (genOpH M H S g)
+    (uniformization_genOpH M H S u hu_T hu_U hu_D g) x
+    (ModularCurve.tateGenOpH M H S p g x) (fun _ => rfl)
+  rw [hcomm]
+
+  have hkey : χ ∘ₗ TΛ M H S g = χ' := chi_comp_TΛ_eq M H S g ψ χ χ' hχ hχ'
+  generalize ((tateEquivOfInjective u hu_inj hu_tors).trans (phi2 ℂ p (Lat M H) b).symm) x = z
+  induction z using TensorProduct.inductionOn with
+  | tmul a v =>
+    rw [LinearMap.baseChange_tmul, LinearMap.liftBaseChange_tmul, LinearMap.liftBaseChange_tmul,
+      ← hkey, LinearMap.comp_apply]
+  | add z w hz hw => rw [map_add, map_add, map_add, hz, hw]
+
+end Assembly
+
+end TatePeriodLattice
+
+open TatePeriodLattice
+
+/-- **The `p`-adic period-lattice comparison.** For a congruence level `Γ_H(M)` and a prime
+`p`, the `p`-adic Tate module of `J_H(M)` is `ℤ_[p]`-linearly isomorphic to
+`ℤ_[p] ⊗[ℤ] Λ_H(M)` (where `Λ_H(M)` is the period lattice of `S₂(Γ_H(M))`), in a way that
+intertwines every `X_H` Hecke generator `g : CohCarrier.Gen M S` with its transpose on the
+period lattice.
+
+This is the pin's
+`ModularCurve.exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf`. -/
+theorem exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf
+    (M p : ℕ) [NeZero M] [Fact p.Prime] (H : Subgroup (ZMod M)ˣ) (S : Set ℕ)
+    (hin : ModularCurve.HeckeDiamondInputsHAll M H) :
+    ∃ e : TateModule p (ModularCurve.JH M H) ≃ₗ[ℤ_[p]]
+        ℤ_[p] ⊗[ℤ] ModularCurve.periodLatticeOf (CohCarrier.GammaH M H),
+      ∀ (g : CohCarrier.Gen M S) (ψ : CohCarrier.H1 M H ℤ_[p]),
+        ψ ∈ ModularCurve.Period.parabolicHoms ℤ_[p] (CohCarrier.GammaH M H) ℤ_[p] →
+        ∀ (χ χ' : ModularCurve.periodLatticeOf (CohCarrier.GammaH M H) →ₗ[ℤ] ℤ_[p]),
+          (∀ δ : CohCarrier.GammaH M H,
+            χ ⟨ModularCurve.periodOf (CohCarrier.GammaH M H) δ,
+              ModularCurve.periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) δ⟩ =
+              ψ (Additive.ofMul δ)) →
+          (∀ δ : CohCarrier.GammaH M H,
+            χ' ⟨ModularCurve.periodOf (CohCarrier.GammaH M H) δ,
+              ModularCurve.periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) δ⟩ =
+              CohCarrier.opFamily M H S ℤ_[p] g ψ (Additive.ofMul δ)) →
+          ∀ x : TateModule p (ModularCurve.JH M H),
+            χ'.liftBaseChange ℤ_[p] (e x) =
+              χ.liftBaseChange ℤ_[p] (e (ModularCurve.tateGenOpH M H S p g x)) :=
+  mainThm M H S p hin
+
+end ModularCurve
