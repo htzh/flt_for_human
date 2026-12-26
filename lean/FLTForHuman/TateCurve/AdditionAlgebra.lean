@@ -5,8 +5,6 @@ import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 
 set_option autoImplicit false
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -202,30 +200,38 @@ noncomputable def symProdNum : K :=
 
 variable {q x₁ x₂}
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma symSumNum_comm : symSumNum q x₂ x₁ = symSumNum q x₁ x₂ := by
   unfold symSumNum; ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma symProdNum_comm : symProdNum q x₂ x₁ = symProdNum q x₁ x₂ := by
   unfold symProdNum; ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma curve_b₂ : (curve q).b₂ = 1 := by
   simp only [WeierstrassCurve.b₂, curve_a₁, curve_a₂]; ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma curve_b₄ : (curve q).b₄ = 2 * a₄ q := by
   simp only [WeierstrassCurve.b₄, curve_a₁, curve_a₃, curve_a₄]; ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma curve_b₆ : (curve q).b₆ = 4 * a₆ q := by
   simp only [WeierstrassCurve.b₆, curve_a₃, curve_a₆]; ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma curve_b₈ : (curve q).b₈ = a₆ q - (a₄ q) ^ 2 := by
   simp only [WeierstrassCurve.b₈, curve_a₁, curve_a₂, curve_a₃, curve_a₄, curve_a₆]; ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma symSumNum_eq_b :
     symSumNum q x₁ x₂ =
       2 * (x₁ * x₂) * (x₁ + x₂) + (curve q).b₂ * (x₁ * x₂) + (curve q).b₄ * (x₁ + x₂) +
         (curve q).b₆ := by
   rw [curve_b₂, curve_b₄, curve_b₆]; unfold symSumNum; ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma symProdNum_eq_b :
     symProdNum q x₁ x₂ =
       (x₁ * x₂) ^ 2 - (curve q).b₄ * (x₁ * x₂) - (curve q).b₆ * (x₁ + x₂) - (curve q).b₈ := by
@@ -239,16 +245,19 @@ variable {q u v w : K}
 
 abbrev OffLattice (q w : K) : Prop := ∀ n : ℤ, q ^ n * w ≠ 1
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma OffLattice.zpow_mul (hq0 : q ≠ 0) (k : ℤ) (h : OffLattice q w) :
     OffLattice q (q ^ k * w) := by
   intro n hn
   apply h (n + k)
   rwa [← mul_assoc, ← zpow_add₀ hq0] at hn
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma OffLattice.q_mul (hq0 : q ≠ 0) (h : OffLattice q w) : OffLattice q (q * w) := by
   have h1 := h.zpow_mul hq0 1
   rwa [zpow_one] at h1
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma OffLattice.inv (hq0 : q ≠ 0) (h : OffLattice q w) : OffLattice q w⁻¹ := by
   intro n hn
   have hw : w ≠ 0 := by
@@ -273,6 +282,7 @@ structure AddParams (q u v : K) : Prop where
 
 namespace AddParams
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma swap (h : AddParams q u v) : AddParams q v u where
   q_ne_zero := h.q_ne_zero
   u_ne_zero := h.v_ne_zero
@@ -284,6 +294,7 @@ lemma swap (h : AddParams q u v) : AddParams q v u where
     have h1 := OffLattice.inv h.q_ne_zero h.offLattice_div
     rwa [mul_inv_rev, inv_inv] at h1
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma inv_left (h : AddParams q u v) : AddParams q u⁻¹ v where
   q_ne_zero := h.q_ne_zero
   u_ne_zero := inv_ne_zero h.u_ne_zero
@@ -297,6 +308,7 @@ lemma inv_left (h : AddParams q u v) : AddParams q u⁻¹ v where
     have h1 := OffLattice.inv h.q_ne_zero h.offLattice_mul
     rwa [mul_inv_rev, mul_comm] at h1
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma inv_right (h : AddParams q u v) : AddParams q u v⁻¹ where
   q_ne_zero := h.q_ne_zero
   u_ne_zero := h.u_ne_zero
@@ -308,6 +320,7 @@ lemma inv_right (h : AddParams q u v) : AddParams q u v⁻¹ where
     rw [inv_inv]
     exact h.offLattice_mul
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma q_mul_left (h : AddParams q u v) : AddParams q (q * u) v where
   q_ne_zero := h.q_ne_zero
   u_ne_zero := mul_ne_zero h.q_ne_zero h.u_ne_zero
@@ -321,6 +334,7 @@ lemma q_mul_left (h : AddParams q u v) : AddParams q (q * u) v where
     rw [mul_assoc]
     exact OffLattice.q_mul h.q_ne_zero h.offLattice_div
 
+omit [IsUltrametricDist K] [CompleteSpace K] in
 lemma q_mul_right (h : AddParams q u v) : AddParams q u (q * v) where
   q_ne_zero := h.q_ne_zero
   u_ne_zero := h.u_ne_zero
@@ -348,6 +362,7 @@ variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [Complete
   [CharZero K] [DecidableEq K]
 variable {q u v w : K}
 
+omit [IsUltrametricDist K] [CompleteSpace K] [CharZero K] [DecidableEq K] in
 lemma pointX_inv (hq0 : q ≠ 0) (hu0 : u ≠ 0) (hu : OffLattice q u) :
     pointX q u⁻¹ = pointX q u := by
   have hinv : ∀ n : ℤ, xTerm q (u⁻¹) (-n) = xTerm q u n := fun n => by
@@ -358,6 +373,7 @@ lemma pointX_inv (hq0 : q ≠ 0) (hu0 : u ≠ 0) (hu : OffLattice q u) :
   calc ∑' n : ℤ, xTerm q (u⁻¹) n = ∑' n : ℤ, xTerm q (u⁻¹) (-n) := (tsum_comp_neg _).symm
     _ = ∑' n : ℤ, xTerm q u n := tsum_congr hinv
 
+omit [CharZero K] [DecidableEq K] in
 lemma pointY_inv (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1) (hu0 : u ≠ 0) (hu : OffLattice q u) :
     pointY q u⁻¹ = -pointY q u - pointX q u := by
   have hinv : ∀ n : ℤ, yTerm q (u⁻¹) (-n) = -yTerm q u n - xTerm q u n := fun n => by
@@ -373,13 +389,15 @@ lemma pointY_inv (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1) (hu0 : u ≠ 0) (hu : Off
   rw [pointY, pointY, pointX, h1]
   ring
 
+omit [IsUltrametricDist K] [CompleteSpace K] [CharZero K] [DecidableEq K] in
 lemma sub_negY_curve (q x y : K) : y - (curve q).toAffine.negY x y = 2 * y + x := by
   rw [WeierstrassCurve.Affine.negY]
   show y - (-y - (curve q).a₁ * x - (curve q).a₃) = 2 * y + x
   rw [curve_a₁, curve_a₃]
   ring
 
-private lemma point_some_congr {W : WeierstrassCurve.Affine K} {x x' y y' : K}
+omit [IsUltrametricDist K] [CompleteSpace K] [CharZero K] [DecidableEq K] in
+lemma point_some_congr {W : WeierstrassCurve.Affine K} {x x' y y' : K}
     (hx : x = x') (hy : y = y')
     (h : W.toAffine.Nonsingular x y) (h' : W.toAffine.Nonsingular x' y') :
     (WeierstrassCurve.Affine.Point.some x y h : W.toAffine.Point) =
@@ -403,6 +421,7 @@ def DiffHyp : Prop :=
     (pointX q (u * v) - pointX q (u * v⁻¹)) * (pointX q u - pointX q v) ^ 2 =
       -((2 * pointY q u + pointX q u) * (2 * pointY q v + pointX q v))
 
+omit [DecidableEq K] in
 lemma equation_point (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1) (hu0 : u ≠ 0) (hu : OffLattice q u) :
     (curve q).toAffine.Equation (pointX q u) (pointY q u) := by
   have h := equation_pointX_pointY_of_defectCoeff_eq_zero
@@ -413,11 +432,13 @@ lemma equation_point (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1) (hu0 : u ≠ 0) (hu :
   rw [curve_a₁, curve_a₂, curve_a₃, curve_a₄, curve_a₆]
   linear_combination h
 
+omit [DecidableEq K] in
 lemma nonsingular_point (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1) (hu0 : u ≠ 0) (hu : OffLattice q u) :
     (curve q).toAffine.Nonsingular (pointX q u) (pointY q u) :=
   (WeierstrassCurve.Affine.equation_iff_nonsingular_of_Δ_ne_zero
     (Δ_ne_zero hq0 hq)).mp (equation_point hq0 hq hu0 hu)
 
+omit [CharZero K] [DecidableEq K] in
 lemma point_inv_eq_neg (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1) (hu0 : u ≠ 0) (hu : OffLattice q u)
     (h₁ : (curve q).toAffine.Nonsingular (pointX q u⁻¹) (pointY q u⁻¹))
     (h₂ : (curve q).toAffine.Nonsingular (pointX q u) (pointY q u)) :
@@ -431,6 +452,7 @@ lemma point_inv_eq_neg (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1) (hu0 : u ≠ 0) (hu
   rw [curve_a₁, curve_a₃]
   ring
 
+omit [CharZero K] [IsUltrametricDist K] [CompleteSpace K] in
 theorem point_mul_eq_add_or_sub_of_symAddHyps (hyps : SymAddHyps q)
     (hp : AddParams q v w) (hxne : pointX q v ≠ pointX q w)
     (h₁ : (curve q).toAffine.Nonsingular (pointX q (v * w)) (pointY q (v * w)))
@@ -527,10 +549,13 @@ theorem point_mul_eq_add_or_sub_of_symAddHyps (hyps : SymAddHyps q)
         WeierstrassCurve.Affine.Point.neg_some]
       exact point_some_congr hxeq hyeq h₁ _
 
-theorem point_mul_eq_add_or_neg_of_symAddHyps_of_diff (hyps : SymAddHyps q)
+omit [IsUltrametricDist K] [CompleteSpace K] in
+theorem point_mul_eq_add_or_neg_of_sum_of_diff
+    (hS1 : (pointX q (v * w) + pointX q (v * w⁻¹)) * (pointX q v - pointX q w) ^ 2 =
+      symSumNum q (pointX q v) (pointX q w))
     (hd1 : (pointX q (v * w) - pointX q (v * w⁻¹)) * (pointX q v - pointX q w) ^ 2 =
       -((2 * pointY q v + pointX q v) * (2 * pointY q w + pointX q w)))
-    (hp : AddParams q v w) (hxne : pointX q v ≠ pointX q w)
+    (_hp : AddParams q v w) (hxne : pointX q v ≠ pointX q w)
     (h₁ : (curve q).toAffine.Nonsingular (pointX q (v * w)) (pointY q (v * w)))
     (h₂ : (curve q).toAffine.Nonsingular (pointX q v) (pointY q v))
     (h₃ : (curve q).toAffine.Nonsingular (pointX q w) (pointY q w)) :
@@ -543,7 +568,6 @@ theorem point_mul_eq_add_or_neg_of_symAddHyps_of_diff (hyps : SymAddHyps q)
         = -(WeierstrassCurve.Affine.Point.some (pointX q v) (pointY q v) h₂ +
           WeierstrassCurve.Affine.Point.some (pointX q w) (pointY q w) h₃) := by
   have hd2 : (pointX q v - pointX q w) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr hxne)
-  have hS1 := hyps.sum v w hp
   rw [symSumNum_eq_b] at hS1
   have hsum := WeierstrassCurve.Affine.addX_add_addX_negY_mul_sq (W := (curve q).toAffine)
     h₂.left h₃.left hxne
@@ -588,7 +612,36 @@ theorem point_mul_eq_add_or_neg_of_symAddHyps_of_diff (hyps : SymAddHyps q)
       WeierstrassCurve.Affine.Point.neg_some]
     exact point_some_congr hxeq hyeq h₁ _
 
-theorem point_mul_eq_add_of_symAddHyps_of_diffHyp (hyps : SymAddHyps q) (hdiff : DiffHyp q)
+omit [IsUltrametricDist K] [CompleteSpace K] in
+theorem point_mul_eq_add_or_neg_of_symAddHyps_of_diff (hyps : SymAddHyps q)
+    (hd1 : (pointX q (v * w) - pointX q (v * w⁻¹)) * (pointX q v - pointX q w) ^ 2 =
+      -((2 * pointY q v + pointX q v) * (2 * pointY q w + pointX q w)))
+    (hp : AddParams q v w) (hxne : pointX q v ≠ pointX q w)
+    (h₁ : (curve q).toAffine.Nonsingular (pointX q (v * w)) (pointY q (v * w)))
+    (h₂ : (curve q).toAffine.Nonsingular (pointX q v) (pointY q v))
+    (h₃ : (curve q).toAffine.Nonsingular (pointX q w) (pointY q w)) :
+    (WeierstrassCurve.Affine.Point.some (pointX q (v * w)) (pointY q (v * w)) h₁ :
+        (curve q).toAffine.Point)
+        = WeierstrassCurve.Affine.Point.some (pointX q v) (pointY q v) h₂ +
+          WeierstrassCurve.Affine.Point.some (pointX q w) (pointY q w) h₃ ∨
+      (WeierstrassCurve.Affine.Point.some (pointX q (v * w)) (pointY q (v * w)) h₁ :
+        (curve q).toAffine.Point)
+        = -(WeierstrassCurve.Affine.Point.some (pointX q v) (pointY q v) h₂ +
+          WeierstrassCurve.Affine.Point.some (pointX q w) (pointY q w) h₃) :=
+  point_mul_eq_add_or_neg_of_sum_of_diff (hyps.sum v w hp) hd1 hp hxne h₁ h₂ h₃
+
+theorem point_mul_eq_add_of_sum_of_diff
+    (hsum_vw : (pointX q (v * w) + pointX q (v * w⁻¹)) * (pointX q v - pointX q w) ^ 2 =
+      symSumNum q (pointX q v) (pointX q w))
+    (hsum_der : (pointX q ((v * w) * v⁻¹) + pointX q ((v * w) * v⁻¹⁻¹)) *
+        (pointX q (v * w) - pointX q v⁻¹) ^ 2 =
+      symSumNum q (pointX q (v * w)) (pointX q v⁻¹))
+    (hdiff_vw : (pointX q (v * w) - pointX q (v * w⁻¹)) * (pointX q v - pointX q w) ^ 2 =
+      -((2 * pointY q v + pointX q v) * (2 * pointY q w + pointX q w)))
+    (hdiff_der : (pointX q ((v * w) * v⁻¹) - pointX q ((v * w) * v⁻¹⁻¹)) *
+        (pointX q (v * w) - pointX q v⁻¹) ^ 2 =
+      -((2 * pointY q (v * w) + pointX q (v * w)) *
+        (2 * pointY q v⁻¹ + pointX q v⁻¹)))
     (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1)
     (hp : AddParams q v w) (hxne : pointX q v ≠ pointX q w)
     (hp' : AddParams q (v * w) v⁻¹) (hxne' : pointX q (v * w) ≠ pointX q v)
@@ -620,8 +673,7 @@ theorem point_mul_eq_add_of_symAddHyps_of_diffHyp (hyps : SymAddHyps q) (hdiff :
   have hxneDer : pointX q (v * w) ≠ pointX q v⁻¹ := by
     rw [pointX_inv hq0 hp.u_ne_zero hp.offLattice_u]
     exact hxne'
-  have hder := point_mul_eq_add_or_neg_of_symAddHyps_of_diff hyps
-    (hdiff (v * w) v⁻¹ hp') hp' hxneDer h₄ h₁ h₅
+  have hder := point_mul_eq_add_or_neg_of_sum_of_diff hsum_der hdiff_der hp' hxneDer h₄ h₁ h₅
   have helem : (v * w) * v⁻¹ = w := by
     rw [mul_comm v w, mul_assoc, mul_inv_cancel₀ hp.u_ne_zero, mul_one]
   have e₄ : (WeierstrassCurve.Affine.Point.some (pointX q ((v * w) * v⁻¹))
@@ -634,7 +686,7 @@ theorem point_mul_eq_add_of_symAddHyps_of_diffHyp (hyps : SymAddHyps q) (hdiff :
   rcases hder with hder | hder
   · calc R = P + (R + -P) := by abel
       _ = P + Q := by rw [← hder]
-  · rcases point_mul_eq_add_or_neg_of_symAddHyps_of_diff hyps (hdiff v w hp) hp hxne h₁ h₂ h₃
+  · rcases point_mul_eq_add_or_neg_of_sum_of_diff hsum_vw hdiff_vw hp hxne h₁ h₂ h₃
       with hmain | hmain
     · exact hmain
     · exfalso
@@ -644,5 +696,23 @@ theorem point_mul_eq_add_of_symAddHyps_of_diffHyp (hyps : SymAddHyps q) (hdiff :
       calc P + P = (R + (P + Q)) - (Q + (R + -P)) := by abel
         _ = 0 - 0 := by rw [k1, k2]
         _ = 0 := by abel
+
+theorem point_mul_eq_add_of_symAddHyps_of_diffHyp (hyps : SymAddHyps q) (hdiff : DiffHyp q)
+    (hq0 : q ≠ 0) (hq : ‖q‖₊ < 1)
+    (hp : AddParams q v w) (hxne : pointX q v ≠ pointX q w)
+    (hp' : AddParams q (v * w) v⁻¹) (hxne' : pointX q (v * w) ≠ pointX q v)
+    (h₁ : (curve q).toAffine.Nonsingular (pointX q (v * w)) (pointY q (v * w)))
+    (h₂ : (curve q).toAffine.Nonsingular (pointX q v) (pointY q v))
+    (h₃ : (curve q).toAffine.Nonsingular (pointX q w) (pointY q w))
+    (hP2 : (WeierstrassCurve.Affine.Point.some (pointX q v) (pointY q v) h₂ :
+        (curve q).toAffine.Point)
+        + WeierstrassCurve.Affine.Point.some (pointX q v) (pointY q v) h₂ ≠ 0) :
+    (WeierstrassCurve.Affine.Point.some (pointX q (v * w)) (pointY q (v * w)) h₁ :
+        (curve q).toAffine.Point)
+      = WeierstrassCurve.Affine.Point.some (pointX q v) (pointY q v) h₂ +
+        WeierstrassCurve.Affine.Point.some (pointX q w) (pointY q w) h₃ :=
+  point_mul_eq_add_of_sum_of_diff (hyps.sum v w hp)
+    (hyps.sum (v * w) v⁻¹ hp') (hdiff v w hp) (hdiff (v * w) v⁻¹ hp')
+    hq0 hq hp hxne hp' hxne' h₁ h₂ h₃ hP2
 
 end TateCurve

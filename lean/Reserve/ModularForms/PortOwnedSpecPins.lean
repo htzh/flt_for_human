@@ -121,6 +121,14 @@
     spec-pin: P2M/Sol/S_ModularCurve_hasSum_jNum_qParam.lean
 
 
+  TateCurve/PointMulEqAddNormLeOne — the norm-at-most-one Tate point-addition
+  leaf carries the extra hypothesis `‖w‖ < 1` (topics/TOPIC-interface-changes.md
+  Entry 13); the unit-circle leaf `PointMulEqAddNormEqOne` keeps the pin statement
+  and stays wired in its own header:
+
+    spec-pin: Theorems/Thm_TateCurve_point_mul_eq_add_of_norm_le_one.lean
+    spec-pin: P2M/Sol/S_TateCurve_point_mul_eq_add_of_norm_le_one.lean
+
   AlgebraicCurve/Genus/ConstantReductionTorsion — the prime-to-`ℓ` torsion injectivity theorem.
   The port adds `[CharZero L]` and `[Ring.KrullDimLE 1 A]` to the pin's single `[IsAlgClosed L]`
   hypothesis, matching the ported Krull-dimension-one Kummer engine; both hold for

@@ -1078,3 +1078,52 @@ Immediate next work (not yet done):
    `‖w‖ < 1` hypothesis; `norm_eq_one` is unchanged);
 4. add the final module's `spec-pin:` wiring, `check_port`,
    `scaffold_audit`, `#print axioms`, `dedup`, `move_dead`, and locked builds.
+
+
+## 20. Route 2 leaves landed: both TateCurve point-addition theorems
+
+Status: both leaves are in the tree and their builds are clean (locked
+`LEAN_NUM_THREADS=3 flock /tmp/flt.lock lake build <module>`, zero warnings,
+no `sorry`, no linter suppressions in the new or touched files).  Axioms of
+both headlines are the standard `[propext, Classical.choice, Quot.sound]`.
+
+New modules:
+
+* `FLTForHuman/ModularCurve/TateXSeriesTransfer.lean` — generic `evalL0`/`evalLSq`
+  maps from the universal rings to `K`, `KPower` presentations of
+  `pointX`/`pointY`/`a₄`/`a₆`, and the transfers of the universal sum, difference
+  and doubling identities to the numeric `pointX`/`pointY` identities.
+* `FLTForHuman/TateCurve/PointSeparation.lean` — the pin's `pointX`-separation
+  factorization (`eq_or_mul_eq_one_of_pointX_eq`, `eq_or_of_pointX_eq`,
+  `pointX_ne_of_norm_one`), the norm-window forms of `OffLattice`, the roots-of-unity
+  perturbation `exists_pow_eq_one_forall_ne`, the Bézout identity for the
+  division polynomials, and the two-torsion nonvanishing criterion
+  (`two_nsmul_point_ne_zero` and its local `_of_dbl_at` form).
+* `FLTForHuman/TateCurve/PointAddAnnulus.lean` — the band `QBand q a`
+  (`‖q‖ < ‖a‖ < ‖q‖⁻¹`), the local sum/difference/doubling identities on the band,
+  and `point_mul_eq_add_of_qband`, which shifts the derivative pair by `q⁻¹`
+  when `‖a² b‖ ≤ ‖q‖`; also the unit-circle generic
+  `point_mul_eq_add_of_norm_one`.
+* `FLTForHuman/TateCurve/PointMulEqAddNormEqOne.lean` — the unit-circle leaf
+  `TateCurve.point_mul_eq_add_of_norm_eq_one` at the pin statement.  Both its pin
+  sources are wired in the module header; `check_port` reports
+  `1 ok / 0 mismatch / 0 missing`.
+* `FLTForHuman/TateCurve/PointMulEqAddNormLeOne.lean` — the norm-at-most-one leaf
+  `TateCurve.point_mul_eq_add_of_norm_le_one` with the recorded statement deviation:
+  the extra hypothesis `(hwlt : ‖w‖ < 1)` after `(hw : ‖w‖ ≤ 1)`.  The module is
+  unpinned and both pin wires are parked in
+  `Reserve/ModularForms/PortOwnedSpecPins.lean`, registered as Entry 13 of
+  `topics/TOPIC-interface-changes.md`.  The strict hypothesis is satisfied at the WP1
+  call sites and rules out the remaining boundary case of the derivative-pair
+  `q⁻¹`-shift when the smaller-norm argument has norm exactly `1`.
+
+`TateCurve/AdditionAlgebra.lean` was adjusted (not its pin-wired surface): the
+local identity theorem is parameterized as `point_mul_eq_add_of_sum_of_diff` /
+`point_mul_eq_add_or_neg_of_sum_of_diff` (the existing `SymAddHyps`/`DiffHyp`
+statements now delegate to them), `point_some_congr` is public, and the linter
+suppressions were removed in favour of explicit `omit` annotations.
+
+Remaining work is unchanged from §19 for the WP1 chain: the `toricPoint_add_*`
+rows and their chain call sites still need to be ported/adapted to these leaves,
+followed by the genus/Hecke reduction blockers.  The leaves themselves are no
+longer on the shelf.

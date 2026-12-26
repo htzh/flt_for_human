@@ -556,3 +556,32 @@ pin's statements and wired `spec-pin:` lines.
 hypotheses; at `L = AlgebraicClosure ℚ` supply `haveI : Ring.KrullDimLE 1 A :=
 ValuationSubring.krullDimLE_one_of_isAlgebraic_rat A` (and note `AlgebraicClosure ℚ` is
 `CharZero`).
+
+
+## Entry 13 — the norm-at-most-one Tate addition leaf carries an extra `‖w‖ < 1`
+
+**Status: applied, the two pins parked.** The pins are in
+`Reserve/ModularForms/PortOwnedSpecPins.lean`.
+
+**Pin shape.** `TateCurve.point_mul_eq_add_of_norm_le_one` assumes
+`(hv : ‖v‖ ≤ 1) (hw : ‖w‖ ≤ 1) (hqvw : ‖q‖ < ‖v * w‖)` together with the three
+point non-degeneracies and the three nonsingularity hypotheses.
+
+**Port shape.** `TateCurve.point_mul_eq_add_of_norm_le_one`
+(`TateCurve/PointMulEqAddNormLeOne.lean`) states the same theorem with the
+additional hypothesis `(hwlt : ‖w‖ < 1)` after `(hw : ‖w‖ ≤ 1)`.  The
+unit-circle leaf `TateCurve.point_mul_eq_add_of_norm_eq_one`
+(`TateCurve/PointMulEqAddNormEqOne.lean`) keeps the pin's statement and is
+wired to both of its pin sources.
+
+**Why.** Once the smaller-norm argument is ordered (`‖w‖ ≤ ‖v‖`), the local
+addition theorem needs both parameters of its derivative pair in the absolute
+convergence band `‖q‖ < ‖a‖ < ‖q‖⁻¹`.  If `‖v ^ 2 * w‖ ≤ ‖q‖`, the first
+derivative parameter is moved into the band by a `q⁻¹`-shift; the remaining
+boundary case is exactly `‖w‖ = 1`, excluded by `‖w‖ < 1`.  Every WP1 call
+site supplies the strict inequality: the monomials there carry a positive
+`tt`-exponent on one of the two factors.
+
+**Recipe for a file that arrives holding the pin's shape.** State the leaf with
+`‖w‖ < 1` when the intended call site has a strict norm drop; otherwise split
+off `‖w‖ = 1` and use the unit-circle leaf for that boundary.
