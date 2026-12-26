@@ -923,3 +923,92 @@ Beyond those, the WP1 blockers of §13–§14 are unchanged: the hard genus ineq
 its `Γ₁` corollary (470), the reduction-inputs producer, and the two headlines. The general
 `XMult` definition stack is not needed and remains unported.
 
+
+## 17. Route 2 session handoff: universal coefficient ring and evaluation/vanishing layer
+
+This session started the formal-series extraction for the four open Route-2 items of
+§16.  Two new untracked modules are in the tree (both locked target builds are
+green, zero warnings, no `sorry`):
+
+* `FLTForHuman/ModularCurve/TateXAlgebra.lean` (292 lines) — the universal
+  coefficient ring and universal point series:
+  - `LPoly2 = LaurentPolynomial (LaurentPolynomial ℤ)` with variables
+    `varC`, `varD`, and the denominator product
+    `denom = C * D * (1-C) * (1-D) * (1-CD) * (D-C) * (1-C²) * (1-D²)`;
+  - `URing = Localization.Away denom`, nested Laurent evaluation `evalR`,
+    localization evaluation `evalL`, and the algebra `xfunU`/`yfunU`/
+    `xCoeffU`/`yCoeffU` with universal series `XSeries`, `YSeries`,
+    `a4Series`, `a6Series`;
+  - one-variable Laurent-polynomial vanishing on an infinite set of nonzero
+    field elements: `laurent_eval_eq_zero_of_infinite`.
+* `FLTForHuman/ModularCurve/TateXVanishing.lean` (405 lines) — transfer from
+  complex analytic identities to universal identities:
+  - `mapOuter`, `coeff_mapOuter`, and the two-variable vanishing lemma
+    `laurent2_eval_eq_zero_of_infinite`;
+  - two disjoint open unit-circle arcs `arc1` (`e^{iθ}`, `0 < θ < π/2`) and
+    `arc2` (`e^{iθ}`, `π < θ < 3π/2`), both infinite, with all `denom`
+    factors nonzero (`arc_denom_conditions`);
+  - the evaluation hom `evalArc : URing →+* ℂ` and the universal-ring
+    vanishing test `URing_eq_zero_of_evalArc_eq_zero`: a coefficient in
+    `URing` that vanishes under `evalArc` for every pair in
+    `arc1 × arc2` is zero.
+
+Scratch progress in `lean/tmp/wp1-route2/` (untracked, not landed):
+
+* `lean/tmp/AnalyticSeries.lean` (~251 lines) contains the generalized
+  grouping/summability lemmas for complex double sums with a
+  polynomial/exponential majorant
+  (`tsum_succ_prod_eq_tsum_divisors_of_bound`,
+  `summable_succ_prod_of_bound`), and the bridge
+  `weierstrassP_periodPairOfTau_eq_double` identifying
+  `PeriodPair.weierstrassP (periodPairOfTau τ) z` with the iterated
+  `ℤ × ℤ` lattice sum used by
+  `WLight.weierstrassP_qExpansion_package`.  It currently still carries a
+  temporary high `maxHeartbeats` setting and one unused-tactic warning from
+  the bridge proof; it must be cleaned (default edit-loop cap) before being
+  moved into a tracked module.
+
+The planned extraction is now pinned as follows:
+
+1. from the package third conjunct and the bridge above, prove the
+   `q`-expansion `HasQCoeffWith` certificate of
+   `τ ↦ xAt (periodPairOfTau τ) z` for real noninteger `z` with coefficients
+   `xSeriesCoeff (cexp (2πiz))`;
+2. use `analytic_x_sum`/`prod`/`dbl` from `TateXAnalytic.lean` and the
+   `qExpansion` algebra to obtain the complex formal `SymAddHyps`
+   sum/prod/dbl identities on `arc1 × arc2`;
+3. pull them back to `XSeries`/`YSeries`/`a4Series`/`a6Series` over `URing`
+   using `URing_eq_zero_of_evalArc_eq_zero`;
+4. prove the universal curve equation for `YSeries`, the squared `DiffHyp`
+   identity, and fix the sign at `q = 0` with the nodal identity; then close
+   the two specialized `toricPoint_add_*` rows and the two downstream
+   `exists_point_*` rows.
+
+The remaining work is therefore the analytic certificate in item 1 and the
+finite algebraic assembly of items 2–4; no new conceptual input from the
+unported `XMult` stack is needed.
+
+## 18. Route 2 scratch checkpoint (paused before analytic certificate lands)
+
+Status after the next working pass:
+
+* The two landed modules of §17 are unchanged and remain green:
+  `FLTForHuman/ModularCurve/TateXAlgebra.lean` (292 lines) and
+  `FLTForHuman/ModularCurve/TateXVanishing.lean` (405 lines).
+* `lean/tmp/AnalyticSeries.lean` now additionally contains:
+  - the complex summability/grouping lemmas
+    `summable_xDivTerm_mul_pow`, `summable_xCoeff_mul_pow`;
+  - the lattice-sum bridge `weierstrassP_periodPairOfTau_eq_double`;
+  - a draft `hasSum_xSeriesCoeff_xAt` assembling the package third conjunct,
+    the grouping theorem and `xAt`, currently **not compiling** (remaining
+    errors are in the real-power/summability helper bounds and a couple of
+    `simp`/`linarith` details, not in the strategy).
+* The scratch file still carries the temporary global `maxHeartbeats`
+  setting and one unused-tactic warning from the bridge; these must be
+  removed before any part is moved into `FLTForHuman/`.
+
+Next session should first repair and land `hasSum_xSeriesCoeff_xAt`
+(use the already proven `nat_le_pow_div` bound to avoid the `C - 1 > 0`
+syntactic failures, and replace the `Summable.mul_left` call with the
+correct `Summable` scaling form), then run the `SymAddHyps`/`DiffHyp`
+extraction plan of §17. No tracked files were changed in this pass.
