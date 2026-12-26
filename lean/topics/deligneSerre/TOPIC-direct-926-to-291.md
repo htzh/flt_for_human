@@ -1127,3 +1127,107 @@ Remaining work is unchanged from §19 for the WP1 chain: the `toricPoint_add_*`
 rows and their chain call sites still need to be ported/adapted to these leaves,
 followed by the genus/Hecke reduction blockers.  The leaves themselves are no
 longer on the shelf.
+
+
+## 21. WP1 closure wave 1: toric and non-toric point addition landed
+
+The first wave of the 23-file closure is in the tree (three new untracked modules under
+`FLTForHuman/ModularCurve/TateCurve/`), all locked builds green and silent with zero warnings,
+no `sorry`, no linter suppression, standard axioms, and `check_port` clean:
+
+* `HahnRationalValuation.lean` (383 lines) — shared rational Hahn valuation / `laurentEmb`
+  prelude for the two addition rows (`HahnSeries.XAdicRat`, `LaurentSeries.XAdic.norm_C_le_one` /
+  `norm_C_eq_one`), deduplicating the pin's `XAdicRatToric` / `XAdicRatSlot` copies and reusing
+  `DorgePuiseux.IsBallChain` / `pseudoLimit`.  `check_port`: 37 ok.
+* `ToricPointAdd.lean` (232) — `ModularCurve.toricPoint_add_toricPoint_of_charZero` at the pin
+  statement; `check_port`: 1 ok.  Uses `TateCurve.point_mul_eq_add_of_norm_eq_one`.
+* `NonToricPointAdd.lean` (480) — `ModularCurve.toricPoint_add_nonToricPoint_of_charZero` at the
+  pin statement; `check_port`: 1 ok.  The private helper `add_of_emb` carries the Entry-13 extra
+  `‖w‖ < 1` hypothesis of `TateCurve.point_mul_eq_add_of_norm_le_one`; both clause call sites
+  supply it from the positive `tt`-exponent, and the public theorem statement is unchanged.
+
+`dedup`/`move_dead` report 0 clusters / 0 dead declarations.  Wave 2 (work order
+`lean/tmp/wo-wp1-closure/WO-wave2-point-construction.md`) targets the two downstream
+`exists_point_*` rows: `exists_point_tateLaurent_nsmul_eq_toricPoint_of_isPrimitiveRoot` (822)
+and `exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot` (1091).
+
+
+## 22. WP1 closure wave 2: the two torsion-point construction rows
+
+Wave 2 is in the tree (three new untracked modules under
+`FLTForHuman/ModularCurve/TateCurve/`), all locked builds green and silent, zero warnings, no
+`sorry`, no linter suppression, standard axioms, dedup/move_dead 0, and `check_port` clean:
+
+* `PrimitiveRootPrelude.lean` (455 lines; 54 public declarations, 0 private) — shared
+  `ModularCurve.PrimitiveRoot` prelude: `tateLaurent_map`, coefficient maps of toric points,
+  point relations `negRel`/`chordRel`/`dblRel` and their maps, `FieldRelations`, `mapPt*`, the
+  localization ring `ev`/`pz`/`Rz`/`Fz` and generalized power `cX K hζ0 n`; deduplicates the
+  pin's `P2MToricLevel`/`P2MTateInertia` copies.  `check_port`: 44 ok.
+* `TateLaurentPrimitiveRoot.lean` (419) — `ModularCurve.exists_point_tateLaurent_nsmul_eq_toricPoint_of_isPrimitiveRoot`
+  at the pin statement, with 16 private helpers; `check_port`: 1 ok.
+* `TateBaseQTwistPrimitiveRoot.lean` (655) — `ModularCurve.exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot`
+  at the pin statement, with 13 private helpers; `check_port`: 1 ok.
+
+Wave 3 (work order `lean/tmp/wo-wp1-closure/WO-wave3-weierstrass-algEquiv.md`) targets the two
+Weierstrass algebraic-equivalence rows (`exists_algEquiv_map_eq_smul_and_map_eq_smul_add_of_transcendental_j`,
+590 lines, and `exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j`, 445 lines), which
+are the next premises for the naturality part of the closure.
+
+
+## 23. WP1 closure wave 3: Weierstrass algebraic-equivalence rows
+
+Wave 3 is in the tree (three new untracked modules under
+`FLTForHuman/WeierstrassCurve/Monodromy/`), all locked builds green and silent, zero warnings, no
+`sorry`, no linter suppression, standard axioms, dedup/move_dead 0, and `check_port` clean:
+
+* `Prelude.lean` (265 lines; 15 public declarations) — shared `WeierstrassCurve.Monodromy` prelude,
+  deduplicating the two pin S-file preludes; reuses wave-2 `mapPtFun`/`mapPtFun_add`/`mapPt` and
+  adds the pin-variant `mapPt_some` plus `mapPt_zero`/`mapPt_injective`.  `check_port`: 15 ok.
+* `TorsionBasis.lean` (321) — `WeierstrassCurve.exists_algEquiv_map_eq_smul_and_map_eq_smul_add_of_transcendental_j`
+  at the pin statement; `check_port`: 1 ok.
+* `TorsionOrbit.lean` (411) — `WeierstrassCurve.exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j`
+  at the pin statement plus 19 public helper declarations; `check_port`: 20 ok.
+
+The private copies of `exists_eq_of_nsmul_eq_zero` and `natCard_torsion_of_isAlgClosed` in tracked
+`ModularCurve/ModularPolynomialCyclicQuotient.lean` remain for a separate refactor wave; the new
+public home is `WeierstrassCurve.Monodromy.Prelude`, and the carry-forward item is recorded in
+`CARRY-FORWARD.md`.
+
+Wave 4 (work order `lean/tmp/wo-wp1-closure/WO-wave4-naturality-rows.md`) targets the two
+`q`-expansion naturality rows consuming wave 2 and wave 3:
+`exists_algHom_qExpFunctionFieldC_gammaH_bot_comp_eq_iff_and_comp_diamondPullbackModL_of_transcendental_j`
+(1071) and `exists_algHom_qExpFunctionFieldC_gamma1_comp_eq_of_map_eq_or_eq_neg` (950).
+
+
+## 24. WP1 closure wave 4: q-expansion naturality rows (pause checkpoint)
+
+Wave 4 is in the tree (three new untracked modules under
+`FLTForHuman/ModularCurve/QExpNaturality/`), all new-module builds green and silent, zero
+warnings, no `sorry`, no linter suppression, standard axioms, dedup/move_dead 0, and `check_port`
+clean:
+
+* `Prelude.lean` (341 lines; 29 public declarations) — shared prelude for both naturality rows.
+  Reuses `WeierstrassCurve.Monodromy.*`, `CohCarrier.TorsionOrbitCount.*`,
+  `ModularCurve.SeparabilityCharP.T_mem_Gamma1`, `CohCarrier.GammaH_bot` and
+  `CohCarrier.translation_mem_GammaH`; writes the remaining shared prelude once.
+  `check_port`: 29 ok.
+* `Gamma1.lean` (480); 2 public declarations: `ModularCurve.Gamma1_one_eq_top` and
+  `ModularCurve.exists_algHom_qExpFunctionFieldC_gamma1_comp_eq_of_map_eq_or_eq_neg`;
+  `check_port`: 2 ok.
+* `GammaH.lean` (606); 3 public declarations:
+  `ModularCurve.rho_apply_eq_of_coe_eq_jqModC`, `ModularCurve.not_dvd_val_of_unit`, and
+  `ModularCurve.exists_algHom_qExpFunctionFieldC_gammaH_bot_comp_eq_iff_and_comp_diamondPullbackModL_of_transcendental_j`;
+  `check_port`: 3 ok.
+
+Total `check_port`: 34 ok / 0 mismatch / 0 missing.  Proof-level adaptations only (expanded local
+`Fb` notation, port namespace aliases, `have`/`let` normalization, `IsIntegral.of_finite` instead
+of the pin's instance path, `ite_eq_*` and `Set.mem_ofPred_eq` updates, explicit `omit`).
+
+**Pause checkpoint after wave 4.**  The leaves bypass is validated, and waves 1–4 have closed the
+Tate point-addition, torsion-construction, Weierstrass monodromy and naturality rows of the
+23-file closure.  Remaining closure work is not started: the cusp-fibre/cardinality rows,
+`exists_natural_diamond_algHom_*` / `exists_equiv_algHom_*` / orbit-map rows, the char-2/3
+`ord_census` and `isGalois_ord_dvd_*` rows, and the genus/Igusa inequality itself.  Optional
+cleanup noted by wave 4: exposing the omitted pin-name prelude aliases and promoting
+`tateLaurent_a₁/a₂/a₃` from private in `TateLaurentPrimitiveRoot`; none is needed by the two
+landed naturality targets.

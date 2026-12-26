@@ -2268,3 +2268,32 @@ the pin's own duplication. **Price to revive:** write the 35 declarations in one
 441/182, and retire the two `private` copies and the transcribed S_ copies; ≈271 pin lines, the
 general statements are strictly stronger than the S_ specialisations, and `dedup.py` will flag the
 three-way copies until then.
+
+### WP1 closure wave 3 — promote the two private torsion-count helpers, or keep the public prelude copies
+
+`ModularCurve/ModularPolynomialCyclicQuotient.lean` still carries two pin-helper declarations as
+`private` with the pin's statements:
+
+* `exists_eq_of_nsmul_eq_zero` (`:824`) — the `N`-torsion fibre-hit lemma for an injective additive
+  map between algebraically closed fields;
+* `natCard_torsion_of_isAlgClosed` (`:837`) — the cardinality of the `N`-torsion of an elliptic
+  curve over an algebraically closed field.
+
+The WP1 closure wave-3 work (new `WeierstrassCurve/Monodromy/` modules) needs these statements as
+public shared preludes.  The manager's decision for that wave was to **not** open the tracked
+`ModularPolynomialCyclicQuotient.lean` cascade: the wave writes public shared copies once in its
+new wave-3 prelude, while the tracked module keeps its private copies and its existing call sites
+(`:890–892`, `:1280–1282`).
+
+**Follow-up for a separate refactor wave.**  Either promote the two declarations in place in
+`ModularPolynomialCyclicQuotient.lean` (removing `private`, adding the appropriate wire) or move
+them to a shared public home above both consumers, then have the wave-3 modules import that home
+and delete their local copies.  This is purely redundancy removal (the two copies are the same
+pin-private prelude); the saving is small in lines but leaves one public home instead of a
+private copy plus a wave-3 copy.  The tracked module's rebuild cascade is why it was deferred.
+
+**Trigger / price.**  One module (the cyclic-quotient module) plus the new prelude's imports; two
+short declarations.  `rg` both names before editing, and re-run `check_port` on
+`ModularPolynomialCyclicQuotient` after the promotion: the two declarations are pin-private, so
+the checker's public row count should not change, but the module's existing private call sites
+must keep compiling.
