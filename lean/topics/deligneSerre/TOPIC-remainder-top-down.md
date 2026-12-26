@@ -263,6 +263,16 @@ proving 727 directly from 926 and closing 319 → 455 → 271 → 291 over the a
 tree. It records the asset map, the 319/536 fork (the pin's 536 cites the ready row 302 and the
 unported row 875), and the five work packages.
 
+**2026-12-25 — direct-route checkpoint.** The direct-route note has landed 926 and the 302/653
+period-lattice rows, the WP2 base-change half (`Hecke/WeightTwoEigenpacket.lean`, conditional
+only on `hℂ`), the WP3 pairing intermediate (`X1/JOneSimilitudePairing.lean`), and WP1 closure
+waves 1–5. WP1 wave 6 is partially landed: `FibrePrelude.lean`, `OrbitMap.lean` (pin 512), and
+`DoubleCosetOrdPos.lean` (pin 1305) are green; the third wave-6 row
+`card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset` (798) is not started.
+WP4 is a mechanical `875 → 536 → 319` port (no 319/536 faithfulness fork, §28 of the direct
+note); WP3 still waits on the two WP1 headlines (`rep_tateModule_jOne_eq_self_of_mem_inertiaSubgroupIn`,
+`frobeniusQuadratic_tateModule_jOne`).
+
 The unblocked half is ordinary sets now: the 817 branch and its Tate-module and Hecke-algebra companions, the
 criterion rows, and the finite-torsion and `Pic⁰`-divisibility rows. What it does not reach is the head: the
 727-line assembly row, the residual chain `455 → 271 → 291` and the head itself all sit in the `XMult`-held

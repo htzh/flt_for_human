@@ -1479,3 +1479,120 @@ chain is 875 → 536 → 319.
 Therefore WP4 takes no 319/536 fork: port 875 and 536 mechanically, then 319, 455, 271. The
 WP2/WP3 eigenspace work does not remove the need for this character construction; it is kept
 separate and the `V_p(J₁) ⊗ ℂ ≅ S₂ ⊕ conj S₂` bridge is already the routed input.
+
+## 29. WP1 closure wave 5: tame naturality rows — landed (2026-12-25)
+
+Wave 5 is in the tree as six new modules under `FLTForHuman/ModularCurve/QExpNaturality/`.
+All four headlines are at their exact pin statements under their pin names, and every new
+module builds green, silent from the new module, with no `sorry`, `axiom`, `native_decide`,
+`maxHeartbeats`, or linter suppression.
+
+| module | lines | public decls | `check_port --force` |
+|---|---|---|---|
+| `NaturalityPrelude.lean` | 270 | 12 | 12 ok, 0 mismatch, 0 missing |
+| `Descent.lean` | 386 | 34 | 34 ok, 0 mismatch, 0 missing |
+| `Gamma1Natural.lean` (724) | 398 | 1 | 1 ok, 0 mismatch, 0 missing |
+| `GammaHDiamondBot.lean` (812) | 444 | 1 | 1 ok, 0 mismatch, 0 missing |
+| `GammaHDiamond.lean` (861) | 329 | 9 | 9 ok, 0 mismatch, 0 missing |
+| `GammaHEquiv.lean` (642) | 110 | 1 | 1 ok, 0 mismatch, 0 missing |
+
+Total `check_port`: 58 ok / 0 mismatch / 0 missing. The four headlines are
+`ModularCurve.exists_equiv_algHom_qExpFunctionFieldC_gammaH_of_transcendental_j`,
+`ModularCurve.exists_natural_algHom_qExpFunctionFieldC_gamma1_of_transcendental_j`,
+`ModularCurve.exists_natural_diamond_algHom_qExpFunctionFieldC_gammaH_bot_of_transcendental_j`,
+and `ModularCurve.exists_natural_diamond_algHom_qExpFunctionFieldC_gammaH_of_transcendental_j`.
+`#print axioms` on each headline is `[propext, Classical.choice, Quot.sound]`; all public
+declarations were also checked. `dedup` (within and cross) reports 0 clusters and
+`move_dead` reports 0 dead declarations for every new module.
+
+**Shared preludes and reuse.** `NaturalityPrelude.lean` collects the common prelude of rows
+724/812 (`mem_range_of_fixed`, `isSeparable_of_eq`, `sprd` and its `sprd_spec`/`stab_apply`/
+`sprd_self`/`sprd_stab`/`sprd_natural`/`sprd_neg`/`sprd_apply_of_eq`/`sprd_eq_imp`/`sprd_dia`
+lemmas); `Descent.lean` collects the common prelude of rows 642/861 (orbit, diagonal
+representatives, the fixed-point torsor, and the `PhiFun`/`GH` descent along a diamond
+pullback). Both preludes import the already-ported `WeierstrassCurve.Monodromy.Prelude`
+(`u_sq_eq_one_and_r_eq_zero_of_smul_eq`, `exists_pointEquiv_of_smul_eq`,
+`exists_eq_of_nsmul_eq_zero`, `natCard_torsion_of_isAlgClosed`, `ne_of_transcendental`,
+`c₄`/`c₆`), `QExpNaturality.Prelude` (`eqLocus`, `apply_eq_of_mem_adjoin`, the cardinality
+bounds, `mem_or_neg_mem_of_mem_sup`), `CohCarrier.TorsionOrbitCount` (`orb`, `XH`, the
+`ZMod M`-nsmul and orbit lemmas), and `DiamondPullbackBotCriterion` (`Fb`, `FH`, `FH_le`,
+`intSeriesC_C_mul`, `one_mem_strictPeriods_H`); the pin's duplicated copies are not restated.
+`GammaHDiamond.lean` keeps the pin's `Unique` helpers (`slash_eq_self`, `liftForm`,
+`coe_liftForm`, `exists_isIntegralQExp_pow_smul_slash`, `exists_intCast_smul`, `div_mem`,
+`symm_incl_eq`, `rho_incl_eq`).
+
+**Proof-level adaptations only.** `have`/`let` instead of `haveI`/`letI`, explicit `omit` for
+the pin's suppressed unused section variables, `dite_eq_left` for the deprecated `dif_pos`,
+`AlgEquiv.coe_toAlgHom`, `Set.mem_ofPred_eq`, an explicit reference to the unused premise
+`hfull` in the two naturality headlines, expansion of the pin's local `Fb` notation in
+`GammaHDiamondBot.lean`, and dropping the redundant `hneg` argument from `PhiFun_injective`
+(it is not used by the injectivity proof). `GammaHDiamond.lean` drops the pin's duplicate
+`one_mem_strictPeriods` and `intSeriesC_C_mul` in favour of the already-ported declarations.
+
+**Continuation scouting after wave 5 (not landed).**
+
+* **TRACK 3 (WP2).** The unconditional `finrank_eigenspacePeriod_eq_two` is not landed;
+  `Hecke/WeightTwoEigenpacket.lean` still takes `hℂ`. Three inputs are genuinely
+  missing as packaged statements: (i) a Hecke/diamond-equivariant complexification
+  `ℂ ⊗[ℤ] Λ_per(N) ≅ S₂(Γ₁(N)) ⊕ \overline{S₂(Γ₁(N))}` (the tree has the real-span
+  period-lattice basis, the Eichler–Shimura `H¹`/cusp-form equivalence, and the
+  rank `finrank_periodLatticeOf_eq_two_mul_finrank_cuspForm`, but no such tensor
+  equivalence); (ii) the minimal-level good-subalgebra count
+  `dim_ℂ S₂(Γ₁(N))[m] = 1` from the `ℓ ∤ M` eigenvalues (the tree has the full-algebra
+  rank-one/joint-eigenspace theorem and the SMO/primitive-form inputs separately, not
+  this good-subalgebra assembly); (iii) `IsReduced (goodHeckeSubalgebra M N hMN)` and
+  the actual = generalized eigenspace / pairing-nondegeneracy step
+  (`goodHeckeAlgebra_isReduced` is for the cusp-form good algebra, not this rational
+  period-lattice subalgebra).
+* **TRACK 1 (WP4).** Rows 875 and 536 are not started; 302 is landed (§26). All
+  `Theorems` imports of the pin 875/536 files appear ported except that the pin's
+  `synthInstance.maxHeartbeats` blocks need restructuring without a bump. Row 319 is
+  additionally blocked on the missing premise
+  `ModularCurve.exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar`
+  (pin S 727 lines; used at pin `S_CuspForm_IsEigenformWith_exists_galoisRepAdic_charpoly_frobenius_eq_and_isUnramifiedAt.lean:228`),
+  the WP3 rank-two Frobenius headline.
+
+## 30. WP1 closure wave 6 — partial landing, paused (2026-12-25)
+
+Wave 6 was stopped on purpose at this checkpoint. Two of the three Wave 6 rows are landed; the third
+is not started, and no commit or push was made.
+
+| module | lines | public decls | `check_port --force` |
+|---|---|---|---|
+| `FibrePrelude.lean` | 81 | 6 | 6 ok, 0 mismatch, 0 missing |
+| `OrbitMap.lean` | 395 | 14 | 14 ok, 0 mismatch, 0 missing |
+| `DoubleCosetOrdPos.lean` | 1230 | 78 | 78 ok, 0 mismatch, 0 missing |
+
+Total `check_port`: 98 ok / 0 mismatch / 0 missing. The two landed headlines are
+`ModularCurve.exists_orbitMap_torsionOrbit_places_qExpFunctionFieldC_gammaH` (pin 512) and
+`ModularCurve.exists_injective_doubleCoset_forall_diamondPullbackModL_smul_place_eq_of_ord_pos`
+(pin 1305), both with `#print axioms = [propext, Classical.choice, Quot.sound]`. Every new
+module builds green under the locked target command with no warnings from the new modules;
+`DoubleCosetOrdPos.lean` compiles at `-DmaxHeartbeats=200000` with no `set_option maxHeartbeats`
+(the heavy `dia_Ψ` tail of `main_at` was split into the private helper `smulRestrictAlongEq`).
+No `sorry`, `axiom`, `native_decide`, `maxHeartbeats`, or linter suppression; `dedup` reports 0
+clusters/0 removable lines and `move_dead` reports 0 dead declarations for all three modules.
+Logs are under `lean/tmp/wave6/`.
+
+**Remaining Wave 6 row (not started):**
+`ModularCurve.card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset` (pin S 798).
+Its scoped prerequisites are present: `QExpAutBaseChange`/
+`existsUnique_algEquiv_qExpFunctionFieldC_coe_apply_eq_coeffMap`,
+`exists_monoidHom_gamma0_algEquiv_qExpFunctionFieldC_zmod` (`X1/CoeffMap.lean`,
+`XH/ZModDictionary.lean`), `exists_injective_..._of_ord_neg` (`XH/OrdNegInjection.lean`), and
+the newly landed `exists_injective_..._of_ord_pos` (`DoubleCosetOrdPos.lean`). It still needs
+its own `BaseChange`/`DiamondK`/`DoubleCoset`/`Engine`/`Main` prelude.
+
+**Remaining WP1 map after this checkpoint.** Wave 7a (char-2/3 wild census and the genus
+equality: `ord_census...char_two`, `ord_census...char_three`, `isGalois_ord_dvd_{twelve,six}`,
+`two_mul_index...of_lt_five`, then the four genus-equality rows
+`genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd` (689) →
+`genusFF_xHFunctionFieldC_eq_genusFF_xHFunctionFieldBar_of_not_dvd` (267) →
+`genusFF_gammaH_residueField_eq_of_not_dvd` (57) →
+`exists_transcendental_and_reductionInputsQExpModL_gammaH_of_not_dvd` (51)), Wave 7b
+(`reductionQExpModL_gammaH_heckeOperatorHAlong` (566) →
+`reductionQExpModL_gamma1_heckeOperatorOneBar` (470)), and the two WP1 headlines
+(`rep_tateModule_jOne_eq_self_of_mem_inertiaSubgroupIn`,
+`frobeniusQuadratic_tateModule_jOne`) assembled from `lean/tmp/wp1-congruence/Draft.lean`.
+The rest of the route remains as recorded in §25–§29: WP2 is conditional only on `hℂ`, WP3 on
+the two WP1 headlines plus WP2, and WP4 on the mechanical `875 → 536 → 319` chain.
