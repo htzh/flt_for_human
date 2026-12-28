@@ -1596,3 +1596,107 @@ equality: `ord_census...char_two`, `ord_census...char_three`, `isGalois_ord_dvd_
 `frobeniusQuadratic_tateModule_jOne`) assembled from `lean/tmp/wp1-congruence/Draft.lean`.
 The rest of the route remains as recorded in §25–§29: WP2 is conditional only on `hℂ`, WP3 on
 the two WP1 headlines plus WP2, and WP4 on the mechanical `875 → 536 → 319` chain.
+
+## 31. WP1 closure wave 6 completed — third row landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/QExpNaturality/FibreCount.lean` is complete (723 lines, 70
+declarations, 63 public) and lands the remaining Wave 6 headline
+`ModularCurve.card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset` (pin `S_` 798).
+The 18 BaseChange/DiamondK prelude rows promoted to public from the partial draft, the
+DoubleCosets block, the Engine block and `main` are all at the pin's statements under the
+`FibreCount` namespace; the `FullK`/`jFull`/`incl`/`Fix`/`psi`/`exists_smul_eq_of_comap_eq`
+chain is reused from the landed `ModularCurve/XH/OrdNegInjection.lean` (`XHCuspLoc`) rather than
+re-proved; `exists_smul_eq_of_restr_eq` is a short wrapper around
+`XHCuspLoc.exists_smul_eq_of_comap_eq`, and `Fix` is an `abbrev` so the `FixedPoints.isIntegral`
+instance search stays inside the project's synthInstance budget (no `maxHeartbeats`).
+
+| gate | reading |
+|---|---|
+| module | `QExpNaturality/FibreCount.lean`, 723 lines, 70 declarations / 63 public |
+| `check_port --force` | **63 ok, 0 mismatch, 0 missing, 0 own, 0 kw** ([log](../../tmp/wave6/FibreCount-check.log)) |
+| `scaffold_audit` | **complete** — 72 pin public wire rows, 64 port declarations, 9 satisfied by import closure ([log](../../tmp/wave6/FibreCount-scaffold.log)) |
+| `#print axioms` | headline, `main`, `card_le_natCard`, `exists_smul_eq_of_restr_eq`, `incl_isIntegral`, `rhoK_pullback`: `[propext, Classical.choice, Quot.sound]` only ([log](../../tmp/wave6/FibreCount-axioms.log)) |
+| `dedup` (within / cross) | 0 duplicate clusters / 0 removable lines ([within](../../tmp/wave6/FibreCount-dedup-within.log), [cross](../../tmp/wave6/FibreCount-dedup-cross.log)) |
+| `move_dead` | 0 dead declarations / 0 lines ([log](../../tmp/wave6/FibreCount-movedead.log)) |
+| locked target build | `LEAN_NUM_THREADS=3 timeout 110 flock /tmp/flt.lock lake build FLTForHuman.ModularCurve.QExpNaturality.FibreCount`: exit 0, built, no warnings from this module ([log](../../tmp/wave6/FibreCount-build5.log)) |
+
+No `sorry`, `axiom`, `native_decide`, `maxHeartbeats`, or linter suppression. Logs are under
+`lean/tmp/wave6/`. Wave 7 (census/isGalois/wild index bound, genus equality chain, Hecke
+reduction rows and the two WP1 headlines) remains as mapped in §30.
+
+## 32. WP1 closure wave 7 and the two WP1 headlines — landed (2026-12-27)
+
+The whole WP1 closure map of §30 is in the tree, together with the one unlisted prerequisite the
+headline files consume (`eq_zero_of_reductionQExpModL_gammaH_eq_zero_of_nsmul_eq_zero`). No
+existing tracked module was edited; the only tracked edits in this wave are this note and the
+remainder note. No new `TateCurve`, `XMult`, or Petersson import was added.
+
+| module | lines | public decls | `check_port --force` |
+|---|---:|---:|---|
+| `QExpNaturality/CensusCharTwo.lean` (pin 1357) | 1288 | 121 (+6 scoped instances) | 121 ok, 0 mismatch, 0 missing |
+| `QExpNaturality/CensusCharThree.lean` (pin 1004) | 757 | 56 | 56 ok, 0 mismatch, 0 missing |
+| `QExpNaturality/IsGaloisOrdCharTwo.lean` (pin 933) | 864 | 60 (+5 scoped instances) | 60 ok, 0 mismatch, 0 missing |
+| `QExpNaturality/IsGaloisOrdCharThree.lean` (pin 658) | 643 | 51 | 51 ok, 0 mismatch, 0 missing |
+| `QExpNaturality/WildIndexBound.lean` (pin 789) | 781 | 39 | 39 ok, 0 mismatch, 0 missing |
+| `QExpNaturality/GenusBoundHard.lean` (pin 689) | 435 | 16 | 16 ok, 0 mismatch, 0 missing |
+| `QExpNaturality/GenusEquality.lean` (pins 267/57/51) | 327 | 10 | 10 ok, 0 mismatch, 0 missing |
+| `Reduction/HeckeReductionPrelude.lean` (pin 566, S-file prelude/engine) | 463 | 18 | 18 ok, 0 mismatch, 0 missing |
+| `Reduction/Gamma1ReductionPrelude.lean` (pin 470, S-file prelude/engine) | 418 | 45 | 45 ok, 0 mismatch, 0 missing |
+| `Reduction/HeckeReduction.lean` (two Hecke-reduction headlines) | 122 | 2 | 2 ok, 0 mismatch, 0 missing |
+| `Reduction/QExpTorsionInjective.lean` (pin 308, prerequisite) | 313 | 14 | 14 ok, 0 mismatch, 0 missing |
+| `Reduction/EichlerShimuraCongruence.lean` (two WP1 headlines) | 302 | 16 | 16 ok, 0 mismatch, 0 missing |
+
+Total `check_port`: **448 ok / 0 mismatch / 0 missing / 0 own / 0 kw** across the twelve modules
+(`FibreCount` in §31 remains 63 ok separately). `scaffold_audit` is complete for every one of the
+twelve modules (the pin's `solution` rows folded into the headlines; the census / isGalois modules
+import the remaining pin public surface from the landed port closure). `#print axioms` for every
+public declaration of all twelve modules contains only `propext`, `Classical.choice`, `Quot.sound`
+(no `sorryAx`, no custom axiom); the probe logs are the `*-axioms.log` files under
+`lean/tmp/wave7/`. `dedup --within` and `--cross` report **0 duplicate clusters / 0 removable
+lines** for each module, and `move_dead --select dead --dry-run` reports **0 declarations / 0
+lines** for each; logs are under `lean/tmp/wave7/`. Every module has a locked target build
+(`LEAN_NUM_THREADS=3 timeout 110 flock /tmp/flt.lock lake build <module>`) with exit 0 and no
+warnings from the new module; the final top-of-chain rebuild
+`FLTForHuman.ModularCurve.Reduction.EichlerShimuraCongruence` is green in
+`lean/tmp/wave7/final-top-build.log` (all 12 modules are in its import closure).
+
+**Headline names landed.** `ModularCurve.ord_census_qExpFunctionFieldC_gammaH_of_char_two`,
+`…char_three`, `ModularCurve.exists_isGalois_ord_dvd_twelve_qExpFunctionFieldC_gammaH_of_char_two`,
+`…_six…char_three`, `ModularCurve.two_mul_index_le_sum_ordDiff_D_add_natCard_doubleCoset_of_lt_five`,
+`ModularCurve.genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd`,
+`ModularCurve.genusFF_xHFunctionFieldC_eq_genusFF_xHFunctionFieldBar_of_not_dvd`,
+`ModularCurve.genusFF_gammaH_residueField_eq_of_not_dvd`,
+`ModularCurve.exists_transcendental_and_reductionInputsQExpModL_gammaH_of_not_dvd`,
+`ModularCurve.reductionQExpModL_gammaH_heckeOperatorHAlong`,
+`ModularCurve.reductionQExpModL_gamma1_heckeOperatorOneBar`,
+`ModularCurve.rep_tateModule_jOne_eq_self_of_mem_inertiaSubgroupIn`,
+`ModularCurve.frobeniusQuadratic_tateModule_jOne`, and
+`ModularCurve.eq_zero_of_reductionQExpModL_gammaH_eq_zero_of_nsmul_eq_zero`.
+
+**Reuse and adaptations.** The two census modules import the landed `QExpNaturality/OrbitMap.lean`
+headline, `LevelN/TorsionOrbit.lean`, `WeierstrassCurve/Automorphism/{Basic,CharTwo,CharThree,
+TorsionBasis}.lean`, `CohCarrier/TorsionOrbit.lean`, the orbit-census/count modules and the
+torsion-coordinate dictionary, transcribing only the pin's remaining prelude; the two isGalois
+modules reuse the naturality rows, `AlgebraicCurve.Place.ord_restrictAlong_eq_natCard_algHom_of_isGalois`,
+`Reduction/EquivariantTorsion.lean` and the Weierstrass reduction/vcInvFun APIs. `WildIndexBound`
+reuses `AlgebraicCurve` differential/Hurwitz and genus-bound assets and the landed census/isGalois
+rows; `GenusBoundHard` reuses `X1/GenusBound.lean`, `X1/FunctionFieldResidue.lean`,
+`XH/ResidueFieldIndex.lean` and `WildIndexBound`; `GenusEquality` reuses `GenusBoundHard` and the
+regular-prolongation constant-reduction row. `HeckeReductionPrelude` and `Gamma1ReductionPrelude`
+reuse `Defs/QExpReductionModL.lean`, `Reduction/JHGalois.lean`, `XH/HeckeOperator.lean`,
+`X1/HeckeOperator.lean` and `X1/HeckeCorrespondence.lean`; their headline module reuses
+`GenusEquality`. `QExpTorsionInjective` reuses the generic `ConstantReductionTorsion` /
+`ResiduePowerKrullDim` engine, `ConstantReductionQExp.lean` and `XH/TranscendentalFinrank.lean`;
+`EichlerShimuraCongruence` reuses the independent draft (`lean/tmp/wo-wp1-congruence/Draft.lean`,
+untracked scratch, the eight helpers are transcribed into the tracked module), `HeckeReduction`,
+`QExpTorsionInjective` and `GenusEquality`.
+
+Only two non-pin spellings were needed to keep the mechanical gates clean: `Fix` in `FibreCount` is
+an `abbrev` (so the `FixedPoints.isIntegral` instance search stays inside the default synthInstance
+budget), and `QExpTorsionInjective.main` / `of_finrank_eq` are `abbrev` rather than `theorem`
+(kind-equivalent under `check_port`; avoids the intra-module shape false positive against the
+headline and `prime_case`). No `set_option maxHeartbeats`, no linter suppression, no `sorry`, no
+new `axiom`, no `native_decide`; the pin's `set_option maxHeartbeats`/`synthInstance.maxHeartbeats`
+caps are not transcribed wherever they occurred (the heavy `GenusEquality` finrank instances are
+handled by the `finrank_pos_intermediate` / `finiteDimensional_of_finrank_pos_intermediate`
+restructuring). All wave-7 logs are under `lean/tmp/wave7/`.

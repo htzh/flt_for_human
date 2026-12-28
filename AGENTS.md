@@ -15,6 +15,12 @@ You are not allowed to use a loop to circumvent the 2 minutes limit.
 Exception will be explicitly granted by the user.
 Exempted lake builds on specific targets must use LEAN_NUM_THREADS=3 to limit memory thrashing.
 
+## Subagents
+
+Subagents should use reasonable effort to do the task assigned. Do NOT further spawn workers.
+Message the manager early with blocking issues.
+Return with status if assigned tasks cannot be finished with reasonable effort.
+
 ## Dependendcy tools
 
 You must be familiar with the dependency tools and use them for research before you make any claims about what are and

@@ -368,3 +368,28 @@ a pin declaration whose signature is a bare `: Prop` collides with every other `
 **Not in this recipe**: the net line count of a branch (`port_advise` per set), the module home for a row
 (the import-direction rule of [TOPIC-scoping-a-ds-set.md](TOPIC-scoping-a-ds-set.md) §4 decides it per order),
 and the cut itself.
+
+**2026-12-27 — Wave 6 completed.** The third Wave 6 row
+`ModularCurve.card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset` (pin `S_`
+798) landed in `FLTForHuman/ModularCurve/QExpNaturality/FibreCount.lean` (723 lines, 70
+declarations, 63 public): `check_port --force` 63 ok / 0 mismatch / 0 missing, `scaffold_audit`
+complete (72 wire rows), clean `#print axioms`, `dedup` 0 clusters, `move_dead` 0, and the locked
+target build exit 0 with no module warnings; logs under `lean/tmp/wave6/`. The remaining WP1 map
+is Wave 7 (`ord_census...char_two/three`, `exists_isGalois_ord_dvd_{twelve,six}`, the wild index
+bound `two_mul_index...of_lt_five`, the four genus-equality rows, the two Hecke reduction rows)
+and the two WP1 headlines; see §30–§31 of the direct-route note.
+
+**2026-12-27 — Wave 7 and WP1 headlines landed.** The full WP1 closure map is now in the tree
+(§32 of the direct-route note): `QExpNaturality/{CensusCharTwo,CensusCharThree,
+IsGaloisOrdCharTwo,IsGaloisOrdCharThree,WildIndexBound,GenusBoundHard,GenusEquality}.lean`,
+`Reduction/{HeckeReductionPrelude,Gamma1ReductionPrelude,HeckeReduction,QExpTorsionInjective,
+EichlerShimuraCongruence}.lean`. The twelve new modules total 6,713 lines; `check_port --force`
+is 448 ok / 0 mismatch / 0 missing / 0 own / 0 kw, `scaffold_audit` is complete for each, all
+`#print axioms` are `[propext, Classical.choice, Quot.sound]` only, `dedup` and `move_dead`
+report 0 for each, and every locked target build is exit 0 with no new-module warnings (final
+top-of-chain rebuild log `lean/tmp/wave7/final-top-build.log`). The landings include the two WP1
+headlines `ModularCurve.rep_tateModule_jOne_eq_self_of_mem_inertiaSubgroupIn` and
+`ModularCurve.frobeniusQuadratic_tateModule_jOne`, plus the unlisted prerequisite
+`eq_zero_of_reductionQExpModL_gammaH_eq_zero_of_nsmul_eq_zero`. WP2 still waits on the `hℂ`
+input, WP3 on WP2 plus the two WP1 headlines, and WP4 on the mechanical `875 → 536 → 319` chain;
+the `TateCurve` leaves and `XMult` column remain out of scope.
