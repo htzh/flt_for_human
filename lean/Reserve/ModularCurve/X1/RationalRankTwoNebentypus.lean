@@ -28,8 +28,8 @@ import FLTForHuman.ModularCurve.X1.DiamondLift
 import FLTForHuman.ModularCurve.X1.Defs
 import FLTForHuman.ModularCurve.Defs.Laurent
 import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.ModularCurve.TateModule.NonemptyBasisFinTwo
-import FLTForHuman.ModularCurve.TateModule.DiamondMulCoordDet
+import Reserve.ModularCurve.TateModule.NonemptyBasisFinTwo
+import Reserve.ModularCurve.TateModule.DiamondMulCoordDet
 import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 import FLTForHuman.Elliptic.TateModule
 import FLTForHuman.ModularCurve.QExpansionIntegrality

@@ -26,7 +26,7 @@ import FLTForHuman.ModularCurve.X1.Inputs
 import FLTForHuman.ModularCurve.HeckeDiamondCommute
 import FLTForHuman.ModularCurve.TateModuleFiniteness
 import FLTForHuman.ModularForms.RationalHeckeCharacter
-import FLTForHuman.ModularCurve.X1.GaloisRepAdicCharpoly
+import FLTForHuman.ModularCurve.X1.MinimalLevelGaloisRep
 import FLTForHuman.FieldTheory.AdjoinExtension
 import FLTForHuman.RingTheory.IntegralClosure.CompleteDVR
 

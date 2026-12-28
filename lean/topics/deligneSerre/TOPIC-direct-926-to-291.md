@@ -2110,3 +2110,221 @@ WP1 Frobenius/inertia rows and `pairingJOne_frobenius_similitude`; (3) house the
 alternate conclusion under a new theorem name (the mechanical agent already owns
 `ModularCurve.exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar` and its
 `spec-pin` wiring).
+
+## 46. Global `algebra_canon` collision fix and alternate WP2/WP3 field/Tate transport — landed (2026-12-27)
+
+**Instance collision fix.** The five `Modular/...` files
+(`Interface/PeriodDictionary.lean`, `Interface/CellPairing.lean`,
+`Interface/HeckeWitness.lean`, `Interface/DiamondDictionary.lean`,
+`Analysis/DiamondHelpers.lean`) now declare their high-priority canonical
+`Algebra`/`Semiring` instances as `private local instance` instead of `private
+instance`.  This keeps the canonical instance active inside each file while
+preventing its instance attribute from leaking globally and clashing with
+Mathlib's `SubfieldClass.instSMulRat` in `IsScalarTower ℚ ↥E ℂ`.  The linter
+suppressions in these five edited files were removed and the six `haveI` uses
+in `Interface/CellPairing.lean` were rewritten as `have`; all five modules
+build warning-free.  Locked target builds of the five modules and of the
+downstream set `GammaHDiagDictionary`, `GammaHNormalizer`,
+`QExpCorrespondence`, `HeckeSpectral`, `PeriodLatticeStability`,
+`WeightTwoNormBounds` exit 0 (logs under `lean/tmp/wave14/`), and `check_port
+--force` reports tier-3 0 mismatch / 0 missing for all nine touched modules.
+The range-field instantiation of the abstract field transport now elaborates
+directly (probe `lean/tmp/wave14/collision_test.lean` exit 0).
+
+**New alternate-WP2/WP3 modules** (all tier 3, no `spec-pin` wires invented;
+locked target builds exit 0 warning-free; `check_port --force` 0/0; `dedup
+--within` 0 clusters; `move_dead --select dead` 0 dead; all listed public
+`#print axioms` are `[propext, Classical.choice, Quot.sound]`; logs under
+`lean/tmp/wave14/`):
+
+* `FLTForHuman/Hecke/WeightTwoMinimalLevelExtraction.lean` (new): packages the
+  range containment `hsub` for the minimal-level complex character using the
+  unit-surjectivity lift `ZMod.unitsMap_surjective` and the diamond/unit-lift
+  step, and proves `exists_minimalLevel_KCharacter`: from a `K`-valued good
+  character `m` at level `M`, extracts `M₀ ∣ M`, a primitive newform, and a
+  `K`-valued minimal-level good character `m₀` with `K`-dimension two
+  period-lattice eigenspace and matching good Hecke and diamond values (with
+  the explicit `NeZero M₀` instance returned to avoid the existential instance
+  diamond).
+* `FLTForHuman/Hecke/WeightTwoMinimalLevelPadic.lean` (new):
+  `exists_padicAlgebra_of_compatible` constructs the fraction-field
+  `ℚ_[p]`-algebra structure on `K` from the constant compatibility of `Λ`
+  (via injectivity of `ℤ_[p] → K` and `IsFractionRing.lift`);
+  `rationalDiamondOne_congr` proves periodicity of the rational diamond
+  generator; `exists_minimalLevel_KCharacter_of_Λ` combines the above with
+  `goodCharOfΛ` to obtain the minimal-level `K`-character matching `Λ` on the
+  good Hecke generators `T_ℓ` and rational diamonds `D_ℓ` (including the
+  diamond-unit lift).
+* `FLTForHuman/Hecke/WeightTwoMinimalLevelTate.lean` (new):
+  `periodTateEquivK : K ⊗[ℤ] Λ_per(N) ≃ₗ[K] K ⊗[ℚ_[p]] RationalTateModule p
+  (J₁ N)`; `eigenspaceW` and `finrank_eigenspaceW` transfer the minimal-level
+  period-lattice eigenspace to the rational Tate module;
+  `mem_eigenspaceW_iff` identifies it with the joint eigenspace of the good
+  Hecke action `goodActionK`; `goodPsiAlg_mem_rationalHeckeAlgebraOne_of_mem`
+  and `rationalGaloisRep_comm_rationalHeckeAlgebraOne` establish the
+  good-Hecke/Galois commutation; `galoisRepK` and
+  `galois_stable_eigenspaceW` transport the rational Galois action to `K` and
+  prove the minimal-level two-dimensional eigenspace is Galois-stable.
+* `FLTForHuman/Hecke/WeightTwoFieldCharacter.lean` (modified additively):
+  adds `exists_KCharacter_of_subrange_agree`, exposing the agreement
+  `φ.comp m₀ = m₀ℂ` alongside the base-changed dimension-two eigenspace; the
+  original `exists_KCharacter_of_subrange` is derived from it.
+
+**Measured remaining alternate-WP3 items (not landed).** (1) Construct the
+`K`-bilinear alternating pairing on `eigenspaceW` by base change from
+`pairingJOne` and prove its nondegeneracy on `W₀` (needs the minimal-level
+eigenspace/generalized-eigenspace orthogonality or an idempotent/reducedness
+argument), together with the self-adjoint and Frobenius-similitude laws and the
+determinant computation. (2) Form the `O`-lattice `V_O = W₀ ∩ L_O` using
+`AlternateRankTwoAssembly`, package Frobenius quadratic/determinant data via
+`charpoly_eq_of_lattice_data` and the WP1 Frobenius/inertia rows, prove adic
+continuity from `JOne.exists_finiteDimensional_smul_eq_self_of_torsion`, and
+assemble `GaloisRepAdic O` with the new theorem name.  No mechanical/final-ladder
+module or `spec-pin` wire was touched.
+
+## 47. Alternate WP3 pairing base-change and self-adjointness toolkit — landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/X1/TatePairingEigenspace.lean` (new, tier 3) lands the
+pairing/algebra toolkit for the alternate WP3 route, independent of the
+mechanical rank-two port.  The module name deliberately avoids encoding the
+proof strategy (the existing `AlternateRankTwoAssembly.lean` name was left
+unchanged for now).  Contents:
+
+* good Hecke algebra structure: `isMulCommutative_goodHeckeSubalgebra`,
+  `commRing_goodHeckeSubalgebra`, `isReduced_goodHeckeSubalgebra`;
+* reducedness under scalar extension of a finite field extension
+  (`isReduced_baseChange_field`), the field-level eigenprojector
+  (`exists_eigenProjector_field`) and the semisimple-ring ideal idempotent
+  (`exists_idempotent_ideal_of_isReduced`);
+* generic bilinear-form base-change lemmas: skew/alternation
+  (`bilin_baseChange_self`), self-adjointness transport
+  (`bilin_baseChange_selfAdjoint`), nondegeneracy transport
+  (`bilin_baseChange_nondegenerate`), and similitude transport
+  (`bilin_baseChange_sim`);
+* concrete `pairingJOne` base change at level `N`:
+  `pairingJOneK`, alternation, nondegeneracy, self-adjointness for the good
+  Hecke and diamond generators, and Frobenius similitude
+  (`pairingJOne_baseChange_frobenius_similitude`);
+* the `K`-algebra action `goodActionK_algHom` / `actionKAlgHom`, the scalar map
+  `baseChange_goodPsiAlg_algebraMap`, and self-adjointness of the full good
+  Hecke action (`pairingJOne_baseChange_goodPsiAlg_selfAdjoint`,
+  `pairingJOne_baseChange_actionK_selfAdjoint`).
+
+Gates: locked target build exit 0 with no warnings from the new module
+(`lean/tmp/wave15/build-pairing.log`); `check_port --force` tier-3 unwired
+0/0 (`check-pairing.log`); `dedup --within` 0 duplicate clusters
+(`dedup-pairing.log`); `move_dead --select dead` 0 dead
+(`dead-pairing.log`); `#print axioms` on the public headlines all
+`[propext, Classical.choice, Quot.sound]` (`ax.log`).  No mechanical/final-ladder
+module, `Reserve` module or `spec-pin` wire was touched.
+
+**Remaining alternate-WP3 items (not landed).**  The eigenspace nondegeneracy
+proof (manager's idempotent-splitting shortcut) and the rank-two assembly are
+not landed.  Two scratch drafts are kept under `lean/tmp/wave15/`
+(`Alt2.lean`, `Alt2b.lean`): they contain the abstract splitting lemma
+`nondegenerate_restrict_of_split` and the algebraic construction (kernel
+idempotent `e₀` of `m = ker m₀`, image field `E = m₀.range`, tensor character
+`χ : K ⊗ E → K`, eigenprojector `ε`, linear right inverse `sA` of
+`m₀.rangeRestrict`, and the `ker (rangeTensorMap)` annihilation of the
+`e₀`-kernel) feeding the nondegeneracy.  The concrete blocker in those drafts is
+Lean elaboration/typeclass cost (200,000-beat deterministic timeouts at
+`isDefEq`/`whnf`) in the lemmas involving `K ⊗[ℚ] m₀.range` / the image
+subalgebra `m₀.range` and in `exists_rightInverse_of_surjective`; the drafts
+must be restructured (or the image-field type replaced by a lower-cost
+construction) before they can compile under the low beat cap.  Still to do
+after that: the `O`-lattice `V_O = W₀ ∩ L_O` via `AlternateRankTwoAssembly`,
+adic continuity from `JOne.exists_finiteDimensional_smul_eq_self_of_torsion`,
+the charpoly/determinant packaging with `pairingJOne_baseChange_frobenius_similitude`
+and `charpoly_eq_of_lattice_data`, and the fresh-named alternate 727 theorem
+for compatible `Λ` (manager's note allows using the existing mechanical
+headline name after moving the mechanical module to `Reserve/`; no move/swap
+was performed in this landing, and the mechanical
+`exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar` remains the only
+declaration of that name).
+
+
+**Landing update (eigenspace nondegeneracy, alternate WP2/WP3).**  The
+eigenspace nondegeneracy step is now landed as the new tier-3 (unwired) module
+`lean/FLTForHuman/ModularCurve/X1/TateEigenspaceNondegenerate.lean`.  It
+replaces the stalled image-subalgebra/tensor construction in `Alt2`/`Alt2b` by
+the manager's squarefree/commuting-semisimple-operator route: the abstract
+lemmas `isCompl_ker_range_of_isSemisimple`, `listKer`/`listRange` splitting
+`isCompl_listKer_listRange_aux` for a list of commuting semisimple
+endomorphisms, and `bilinear_orthogonal_listRange`; the reducedness inputs
+`minpoly_squarefree_of_isReduced`, `actionK_isSemisimple`,
+`actionOp_isSemisimple`; the basis-span comparison
+`eigenspaceW_eq_listKer`; and the headline statement
+`ModularCurve.eigenspaceW_pairing_nondegenerate`, which shows that the
+base-changed pairing `pairingJOneK N p K` restricted to
+`ModularCurve.Hecke.eigenspaceW M N p hMN K m₀` is nondegenerate.  Gates:
+locked target `FLTForHuman.ModularCurve.X1.TateEigenspaceNondegenerate` build
+exit 0 with no new-module warnings; `check_port --force` tier-3 0/0; `dedup
+--within` 0 clusters; `move_dead --select dead` 0 dead; `#print axioms` for
+`eigenspaceW_pairing_nondegenerate` is
+`[propext, Classical.choice, Quot.sound]`; logs under `lean/tmp/wave15/`
+(`build-eigennondeg.log`, `check-eigennondeg.log`, `dedup-eigennondeg.log`,
+`dead-eigennondeg.log`, `ax-eigennondeg.log`).  No mechanical/final-ladder or
+`Reserve` module or `spec-pin` wire was touched, and the mechanical
+`exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar` remains the only
+declaration of that name.  Remaining alternate-WP3 items: assemble the rank-two
+data using `AlternateRankTwoAssembly` (the `O`-lattice `V_O = W₀ ∩ L_O`,
+rank/free finiteness, Galois stability, adic continuity from
+`JOne.exists_finiteDimensional_smul_eq_self_of_torsion`, the quadratic relation
+from `frobeniusQuadratic_tateModule_jOne`, and the charpoly/determinant
+packaging with `pairingJOne_baseChange_frobenius_similitude` and
+`charpoly_eq_of_lattice_data`), then derive the fresh-named alternate 727
+theorem for compatible `Λ` (`exists_minimalLevel_KCharacter_of_Λ` plus
+level-transport); the manager's optional `Reserve/` swap for the mechanical
+headline has not been performed.
+
+## 48. Alternate WP3 rank-two assembly and fresh-named 727 theorem — landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/X1/MinimalLevelGaloisRep.lean` (new tier-3 module,
+1057 lines) completes the alternate rank-two assembly for arbitrary compatible
+`Λ : rationalHeckeAlgebraOne p (J₁ M) →+* K`.  Public headline:
+
+`ModularCurve.exists_galoisRepAdic_charpoly_frobenius_of_compatible`
+
+with the same statement shape as the mechanical row 727 (including the
+`letI := heckeModuleOneBar M` target) and fresh name; it constructs a
+`GaloisRepAdic O` from the minimal-level eigenspace `eigenspaceW` of
+`exists_minimalLevel_KCharacter_of_Λ`, proves the Frobenius charpoly
+`X² - d a X + d ℓ` for all `ℓ ∤ M p` and unramifiedness at every such `ℓ`.
+The module uses `eigenspaceW_pairing_nondegenerate` for nondegeneracy on `W₀`,
+`tateEmbedAdd`/`span_tateEmbedAdd_eq_top` for the integral Tate module in
+`K ⊗ V_p`, `periodLattice_isLattice/free/finrank` for the Galois-stable
+`O`-lattice `minimalLevelVO = periodLattice W₀ ι` (free rank 2),
+`periodLattice_isAdicContinuous` with
+`JOne.exists_finiteDimensional_smul_eq_self_of_torsion` for adic continuity,
+`frobeniusQuadratic_tateModule_jOne` plus `goodPsiAlg` generator matching for
+the quadratic relation on `W₀`, `pairingJOne_baseChange_frobenius_similitude`
+plus `det_eq_of_alternating_similitude` for `det = d ℓ`, and
+`charpoly_eq_of_lattice_data` for the charpoly.  Gates: locked target build
+exit 0 with no new-module warnings (`lean/tmp/wave16/build-minimal.log`);
+tier-3 `check_port --force` 0 mismatch / 0 missing / 0 own
+(`check-minimal.log`); `dedup --within` 0 clusters (`dedup-minimal.log`);
+`move_dead --select dead` 0 dead (`dead-minimal.log`); `#print axioms` on the
+headline is `[propext, Classical.choice, Quot.sound]` (`ax-minimal.log`).
+No mechanical/final-ladder module, `Reserve` module, `AlternateRankTwoAssembly`
+module name, or `spec-pin` wire was touched; the manager's headline swap /
+mechanical retirement to `Reserve/` and module-name rectification remain for
+the manager.
+
+**2026-12-28 — alternate 727 headline swap, mechanical retirement, and name rectification.**
+`FLTForHuman/ModularCurve/X1/MinimalLevelGaloisRep.lean` now carries the live
+headline `ModularCurve.exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar`
+with the pin `spec-pin:` wires; the four alternate helper declarations
+(`tateEmbedAdd`, `tateEmbedAdd_smul`, `tateEmbedAdd_galois`,
+`span_tateEmbedAdd_eq_top`) were made `private`, and `check_port --force` is
+`1 ok / 0 mismatch / 0 missing / 0 own` for the live module. The mechanical row
+727 module and its four mechanical prerequisites (`Period/ParabolicHomsDual`,
+`TateModule/DiamondMulCoordDet`, `TateModule/NonemptyBasisFinTwo`,
+`X1/RationalRankTwoNebentypus`, `X1/GaloisRepAdicCharpoly`) were moved to
+`Reserve/ModularCurve/...`, with internal imports retargeted; all five remain
+`check_port` green (`5 ok / 0 mismatch / 0 missing / 0 own`) and the Reserve
+target builds green. `FLTForHuman/ModularForms/AdicGaloisRep.lean` now imports
+the live `MinimalLevelGaloisRep`; its build and `WeightOneGaloisRep` are green.
+`ModularCurve/X1/AlternateRankTwoAssembly.lean` was renamed to
+`ModularCurve/X1/RankTwoEigenspaceAssembly.lean` (no proof-strategy name) and
+the import in `MinimalLevelGaloisRep` updated. No `FLTForHuman` module imports
+`Reserve`.

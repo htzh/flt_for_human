@@ -17,7 +17,7 @@ headline is public.
 spec-pin: Theorems/Thm_ModularCurve_nonempty_basis_fin_two_rationalTateModule_jH.lean
 spec-pin: P2M/Sol/S_ModularCurve_nonempty_basis_fin_two_rationalTateModule_jH.lean
 -/
-import FLTForHuman.ModularCurve.Period.ParabolicHomsDual
+import Reserve.ModularCurve.Period.ParabolicHomsDual
 import FLTForHuman.ModularCurve.TateModuleFiniteness
 import FLTForHuman.Hecke.WeightTwoCohomology
 import FLTForHuman.LinearAlgebra.Matrix.SimultaneousEigenbasis

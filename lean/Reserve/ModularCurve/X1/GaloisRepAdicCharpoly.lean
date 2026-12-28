@@ -21,7 +21,7 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_galoisRepAdic_charpoly_frobenius_of_heck
 import FLTForHuman.GaloisRep.Defs.Adic
 import FLTForHuman.ModularCurve.X1.HeckeModule
 import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.X1.RationalRankTwoNebentypus
+import Reserve.ModularCurve.X1.RationalRankTwoNebentypus
 import FLTForHuman.ModularCurve.X1.TorsionDefinedOver
 import FLTForHuman.ModularCurve.Reduction.EichlerShimuraCongruence
 import FLTForHuman.ModularCurve.TateModuleFiniteness
