@@ -1700,3 +1700,413 @@ new `axiom`, no `native_decide`; the pin's `set_option maxHeartbeats`/`synthInst
 caps are not transcribed wherever they occurred (the heavy `GenusEquality` finrank instances are
 handled by the `finrank_pos_intermediate` / `finiteDimensional_of_finrank_pos_intermediate`
 restructuring). All wave-7 logs are under `lean/tmp/wave7/`.
+
+## 33. WP4 mechanical chain — rows 875 and 536 landed (2026-12-27)
+
+Two new modules land the first two independent rungs of the WP4 mechanical chain (the
+`875 → 536 → 319` order of §28). No existing tracked module was edited; no new
+`TateCurve`, `XMult`, or Petersson import was added.
+
+| module | pin row | lines | public decls | `check_port --force` |
+|---|---|---:|---:|---|
+| `ModularCurve/X1/RationalHeckeFaithfulness.lean` (875) | `ModularCurve.linearIndependent_rationalHeckeRepOne_of_linearIndependent` | 887 | 8 | 8 ok, 0 mismatch, 0 missing, 0 own, 0 kw |
+| `ModularForms/RationalHeckeCharacter.lean` (536) | `CuspForm.IsEigenformWith.exists_ringHom_rationalHeckeAlgebraOne_mul_eq` | 571 | 2 | 2 ok, 0 mismatch, 0 missing, 0 own, 0 kw |
+
+Row 875 is the pin's `FC3B` engine (`tateMap`/`divLevel`/`ψ`/`φ₂`, the rational
+Hecke matrix model, annihilator injectivity and the `J₁ ≃ J_H(⊥)` instance), with
+the pin's public helper rows `tateMap_comp_apply`, `divLevel_zero`, `M_apply`,
+`Mp_apply`, `isDiamondAut_congr`, `diamondAut_congr`, `diamondOneBar_congr` kept
+public and the remaining engine helpers `private`. Row 536 is the pin's
+`H2G1TR` engine (integral-extension character engine, the eigenform `hrel_jOne`
+compatibility via row 767 and the weight-two conjugation law, and the final
+`Λ`-construction); only the headline and the pin's public helper
+`dirichlet_ne_zero` are public, the rest is `private`. Both modules drop the pin's
+`attribute [-instance]`/`attribute [-simp]` preludes and `set_option maxHeartbeats`
+caps. Proof restructurings needed for the 200,000-beat edit loop: row 875's
+`main` uses `pic0CongrJOneJH` and the `JHOperatorMatching` generator lemmas
+directly (avoiding the let-bound `e` of `pic0Congr_jOne_jH_bot_compat`), and
+`diamondAut_congr` pins the `DivisionRing.toRatAlgebra` instance locally to match
+the instance frozen in `IsDiamondAut`; row 536's `hρX` and `h3` avoid rewriting
+inside `Φ` by explicit `congrArg`/`calc`, and `MvPolynomial.coeff` is the
+mathlib-v4.34 `p.coeff` spelling.
+
+Gates: `scaffold_audit` complete for both modules (875: 97 pin public declarations,
+95 port declarations, 2 satisfied by the import closure; 536: 32 pin public
+declarations, 36 port declarations, 1 satisfied by the import closure).
+`#print axioms` for every public declaration of both modules is
+`[propext, Classical.choice, Quot.sound]` only (probe logs
+`lean/tmp/wave8/{875,536}-axioms.log`); no `sorry`, `axiom`, `native_decide`,
+`maxHeartbeats`, or linter suppression. `dedup --within` and `--cross` report
+0 duplicate clusters / 0 removable lines for both modules; `move_dead --select
+dead --dry-run` reports 0 declarations / 0 lines for both. Every locked target
+build is exit 0 with no warnings from the new module:
+`LEAN_NUM_THREADS=3 timeout 110 flock /tmp/flt.lock lake build
+FLTForHuman.ModularCurve.X1.RationalHeckeFaithfulness` (`lean/tmp/wave8/875-build-final.log`)
+and `... FLTForHuman.ModularForms.RationalHeckeCharacter`
+(`lean/tmp/wave8/536-build.log`). All other logs are under `lean/tmp/wave8/`.
+
+**Remaining status after 875/536.** WP4's remaining rows `319 → 455 → 271` still
+wait on the WP3 headline 727; 319's pin proof is ready once 727 exists, and 455/271
+are assemblies over 319 and the already-ported residual/Lifting assets. WP5's 291
+waits on 271. WP2's unconditional `finrank_eigenspacePeriod_eq_two` still lacks its
+four named inputs (minimal-level extraction `M₀ ∣ M` and the `K`-valued character
+`Λ₀` including diamonds; the minimal-level strong-multiplicity-one count
+`dim_ℂ S₂(Γ₁(N))[m] = 1` from the `ℓ ∤ M` eigenvalues; the packaged Hecke/diamond
+complexification `ℂ ⊗[ℤ] Λ_per(N) ≅ S₂(Γ₁(N)) ⊕ conj S₂(Γ₁(N))`; and
+`IsReduced`/pairing-nondegeneracy for `goodHeckeSubalgebra`), and WP3's 727 still
+needs the arbitrary-`Λ` `W₀` assembly (the pin's `main_charpoly` consumes the
+global basis `rationalRankTwoNebentypus_family`, which is not in the tree) together
+with the Galois-stable `O`-lattice inside the two-dimensional `W₀`; the two WP1
+headlines it also consumed are now landed (§32).
+
+**2026-12-27 — WP2 partial landing: packaged complexification and conditional eigenpacket dimension.**
+Two new construction modules landed green; logs under `lean/tmp/wave9/`.
+`FLTForHuman/Hecke/WeightTwoPeriodComplexification.lean` (653 lines, 8 public
+declarations) constructs the integral period-lattice Hecke operators
+`heckeTLambda`/`diamondLambda`, the equivalence
+`periodComplexEquiv N : ℂ ⊗[ℤ] Λ_per(N) ≃ₗ[ℂ] Dual ℂ (S₂(Γ_H(N, ⊥)) × S₂(Γ_H(N, ⊥)))`
+(the packaged `ℂ ⊗ Λ_per(N) ≅ S₂ ⊕ S₂` complexification), and the Hecke/diamond
+intertwining statements `periodComplexEquiv_heckeTLambda` and
+`periodComplexEquiv_diamondLambda` via `diagDualEnd`.
+`FLTForHuman/Hecke/WeightTwoEigenpacketDimension.lean` (1229 lines, 29 public
+declarations) proves the complex good algebra `goodS2Alg M N hMN` is reduced and
+Artinian, supplies the character projector `exists_eigenProjector`, the joint
+eigenspace characterization `mem_eigenspaceOf_iff`, the transfer of complex
+eigenspaces through the complexification `G`, and the conditional headline
+`ModularCurve.Hecke.finrank_eigenspacePeriod_eq_two_of_S2`: if a character `χ`
+of `goodS2Alg M N hMN` has complex eigenspace dimension `1` on
+`S₂(Γ_H(N, ⊥))`, and a character `m` of `goodHeckeSubalgebra M N hMN` agrees
+with `χ` on the Hecke and diamond generators, then the `m`-eigenspace of the
+complexified period lattice has dimension `2`. Both modules: `check_port --force`
+0 mismatch / 0 missing (no `spec-pin`, tier 3), `scaffold_audit` not applicable
+(not pin-wired), 37 checked `#print axioms` all `[propext, Classical.choice,
+Quot.sound]`, no `sorry`/`axiom`/`native_decide`/`maxHeartbeats`/linter
+suppression, `dedup` 0 clusters and `move_dead` 0 dead declarations, and exit-0
+locked target builds with no new-module warnings.
+Still open for WP2: minimal-level extraction `M₀ ∣ M` and the character `Λ₀`
+including diamonds; the minimal-level SMO count `dim_ℂ S₂(Γ₁(N))[m] = 1` from
+the `ℓ ∤ M` eigenvalues; hence the unconditional
+`finrank_eigenspacePeriod_eq_two`. WP3's 727 and the WP4/WP5 rows remain open.
+
+## 34. WP2/WP3 p-adic period-lattice dictionary — partial landing (2026-12-27)
+
+Three new modules and one additive edit landed green; logs under `lean/tmp/wave10/`.
+No tree build was run; the incomplete complexification draft stays under `lean/tmp/wave10/`.
+
+| module | lines | public content | gates |
+|---|---:|---|---|
+| `ModularCurve/X1/JOneSimilitudePairing.lean` (modified, additive) | 308 | `pairingJOne_heckeGenOne_selfAdjoint`, `pairingJOne_diamondGen_selfAdjoint`, `pairingJOne_frobenius_similitude` transported from private `pairingJH_spec` | target build exit 0; `check_port --force` 0 mismatch / 0 missing / 8 own (3 new `own:` rows in `spec/decl_markers.tsv`); `dedup` 0 clusters; `move_dead` 0 dead |
+| `ModularCurve/X1/JOnePeriodDictionary.lean` (new) | 571 | `periodTateEquiv : RationalTateModule p (JOne M) ≃ₗ[ℚ_[p]] ℚ_[p] ⊗[ℚ] QPeriodLatticeOfBot M`, `heckeTLambdaRat`, `diamondLambdaRat`, `periodTateEquiv_rationalHeckeOne`, `periodTateEquiv_diamondGen` | target build exit 0 warning-free; tier 3 `check_port` 0/0; `dedup` 0 clusters; `move_dead` 0 dead; `#print axioms` clean |
+| `Hecke/WeightTwoGoodCharacter.lean` (new) | 345 | `isMulCommutative_rationalHeckeAlgebraOne`, `commRing_rationalHeckeAlgebraOne`, `goodPsiAlg`, `goodPsiOnSub`, `charZero_of_Λ`, `goodCharRing`, `goodCharOfΛ : goodHeckeSubalgebra M M dvd_rfl →ₐ[ℚ] K`, and generator values `goodCharOfΛ_heckeGenA`/`goodCharOfΛ_diamondGenA` | target build exit 0 warning-free; tier 3 `check_port` 0/0; `dedup` 0 clusters; `move_dead` 0 dead; 15 checked `#print axioms` all `[propext, Classical.choice, Quot.sound]` |
+| `Hecke/WeightTwoComplexify.lean` (new, partial) | 318 | `goodS2AlgAlgebraQ`, `s2ImageAlg : goodHeckeSubalgebra M N hMN →ₐ[ℚ] goodS2Alg M N hMN`, `s2ImageAlg_injective`, `s2ImageAlg_heckeGen`, `s2ImageAlg_diamondGen` | target build exit 0 warning-free; tier 3 `check_port` 0/0; `dedup` 0 clusters; `move_dead` 0 dead; `#print axioms` clean |
+
+Measured status. `JOnePeriodDictionary` proves the row-653 operator intertwining by separating
+period-lattice coordinate functionals (`psiP`/`coordP`, using the chosen parabolic hom and the
+period-lattice basis) and a `baseChange_baseChange` tower lemma; it removes the need to unfold
+the private `perL`/`perHom` of `TatePeriodLatticeEquiv`. `WeightTwoGoodCharacter` defines the
+good rational character `m_M` from `Λ` via the conjugation `goodPsiAlg`, proving the rational
+constants extension through `IsFractionRing.lift` and `charZero_of_Λ`; the `commRing` instance
+for `rationalHeckeAlgebraOne` is public there. `WeightTwoComplexify` lands the injective
+`ℚ`-algebra map `s2ImageA` and its generator values; the remaining step (proving the
+`ℂ`-algebra map `goodHeckeSubalgebra ⊗[ℚ] ℂ → goodS2Alg` is an isomorphism in order to extend
+arbitrary `m_ℂ` characters to `goodS2Alg`) is drafted in `lean/tmp/wave10/WeightTwoComplexify.draft.lean`
+but hit the 200,000-beat cap in the base-change-of-endomorphisms basis proof and is not landed.
+
+**Remaining WP2/WP3 work.** (1) Finish the `complexMap` isomorphism (or an equivalent
+kernel-containment proof) to extend a `ℚ`-character `m_M : goodHeckeSubalgebra M M →ₐ[ℚ] K`
+to a complex character of `goodS2Alg`, then obtain a nonzero level-`M` eigenform and run the
+minimal-level extraction `M₀ ∣ M` via `weightTwo_exists_qCoeff_eq_sum_isPrimitiveForm_of_hasNebentypus`
+and strong multiplicity one, proving `dim_ℂ S₂(Γ₁(M₀))[m₀] = 1` and applying
+`finrank_eigenspacePeriod_eq_two_of_S2` at `(M, M₀)`. (2) WP3 still lacks the rank-two
+`O`-lattice `V_O = L_O ∩ W₀`, the `W₀` nondegeneracy/orthogonality step, the Frobenius
+quadratic/determinant computation over `O`, and the `GaloisRepAdic` construction with
+`isAdicContinuous` (the two WP1 Frobenius/inertia headlines are already landed in
+`ModularCurve/Reduction/EichlerShimuraCongruence.lean`). Row 727 is not yet landed.
+
+## 35. Mechanical WP2/WP3 chain — row 390 landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/Period/ParabolicHomsDual.lean` (new, 425 lines) transcribes pin row
+390, `ModularCurve.exists_heckeEquivariant_parabolicHoms_to_dual_tateModule_jH`, at the pin
+statement, with all pin `Stable`/`OpStable`/`Engine` helpers kept `private` and the pin
+`solution` folded into the wrapper headline. Gates: `check_port --force` 1 ok / 0 mismatch /
+0 missing / 0 own; `scaffold_audit.py` complete (29 pin public declarations, 0 import-closure
+satisfied, `solution` folded); locked target build exit 0 with no new-module warnings;
+`#print axioms` `[propext, Classical.choice, Quot.sound]`; `dedup --within` 0 clusters;
+`move_dead --select dead` 0 dead. Logs under `lean/tmp/wave11/` (build-390, check-390,
+scaffold-390, axioms-390). No Petersson import was added.
+
+## 36. Mechanical WP2/WP3 chain — row 420 landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/TateModule/DiamondMulCoordDet.lean` (new, 442 lines) transcribes
+pin row 420, `ModularCurve.diamond_mul_coordDet_eq_of_basis_rationalTateModule_jH`, at the
+pin statement, with all `WeilDetPkg`/`WeilDetJH` helpers kept `private` and the pin `solution`
+folded into the wrapper headline. Gates: `check_port --force` 1 ok / 0 mismatch / 0 missing /
+0 own; `scaffold_audit.py` complete (38 pin public declarations, 1 satisfied by the import
+closure); locked target build exit 0 with no new-module warnings; `#print axioms`
+`[propext, Classical.choice, Quot.sound]`; `dedup --within` 0 clusters. `move_dead --select
+dead` reports 2 retained pin helper declarations (`bc_apply`, `lam_neg`, 5 lines), kept in
+place for whole-node transcription (scratch copy in `lean/tmp/wave11/dead-420.lean`). Logs
+under `lean/tmp/wave11/` (build-420, check-420, scaffold-420, axioms-420). No Petersson
+import was added.
+
+## 37. Mechanical WP2/WP3 chain — row 816 landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/TateModule/NonemptyBasisFinTwo.lean` (new, 847 lines) transcribes
+pin row 816, `ModularCurve.nonempty_basis_fin_two_rationalTateModule_jH`, at the pin
+statement, with all pin `RTJH` helper blocks kept `private` and the pin `solution` folded into
+the wrapper headline. The pin's `set_option maxHeartbeats 8000000` and attribute preludes are
+dropped; the proof compiles at the default heartbeat cap. Gates: `check_port --force` 1 ok /
+0 mismatch / 0 missing / 0 own; `scaffold_audit.py` complete (74 pin public declarations, 0
+import-closure satisfied, `solution` folded); locked target build exit 0 with no new-module
+warnings; `#print axioms` `[propext, Classical.choice, Quot.sound]`; `dedup --within` 0
+clusters. `move_dead --select dead` reports 5 retained pin helper declarations (33 lines),
+kept in place for whole-node transcription. Logs under `lean/tmp/wave11/` (build-816,
+check-816, scaffold-816, axioms-816). No Petersson import was added.
+
+## 38. Mechanical WP2/WP3 chain — row 773 landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/X1/RationalRankTwoNebentypus.lean` (new, 801 lines) transcribes
+pin row 773, `ModularCurve.rationalRankTwoNebentypus_family`, at the pin statement, with
+all pin helper blocks (`PrivateSupply`, `Diamond`, `Motive`, `InputsOne`, `Unique`,
+`OneSpelling`, `Identify`, `Assembly`) kept `private`, the pin `set_option
+synthInstance.maxHeartbeats` and attribute preludes dropped, and the pin `solution` folded
+into the wrapper headline. One scoped `set_option linter.unusedVariables false in` is
+retained for the wrapper's dead `(hM : 0 < M)` binder (the pin statement cannot spend it
+and the checker hashes the binder text; same measured reason as `WeightTwoCohomology`).
+Gates: `check_port --force` 1 ok / 0 mismatch / 0 missing / 0 own; `scaffold_audit.py`
+complete (67 pin public declarations, 2 satisfied by the import closure); locked target
+build exit 0 with no new-module warnings; `#print axioms` `[propext, Classical.choice,
+Quot.sound]`; `dedup --within` 0 clusters. `move_dead --select dead` reports 2 retained
+pin helper declarations (4 lines), kept for whole-node transcription. Logs under
+`lean/tmp/wave11/` (build-773, check-773, scaffold-773, axioms-773). No Petersson import
+was added.
+
+## 39. Mechanical WP2/WP3 chain — row 727 landed (2026-12-27)
+
+`FLTForHuman/ModularCurve/X1/GaloisRepAdicCharpoly.lean` (new, 768 lines) transcribes
+pin row 727, `ModularCurve.exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar`,
+at the pin statement, with all pin `E1G1ES` helper blocks (including the local scoped
+instances) kept `private`, the pin `set_option synthInstance.maxHeartbeats` and
+`linter.unusedSectionVars` preludes dropped, and the pin `solution` folded into the
+wrapper headline. It consumes the newly landed rows 390/420/816/773, the landed WP1
+headlines `frobeniusQuadratic_tateModule_jOne` and
+`rep_tateModule_jOne_eq_self_of_mem_inertiaSubgroupIn`, the Tate-module finiteness,
+`rep_tateModule_jOne_comm`, `moduleFinite_padicInt_tateModule_jOne`,
+`JOne.exists_finiteDimensional_smul_eq_self_of_torsion`, and the promoted
+`LinearMap.charpoly_eq_of_quadratic_of_det`. Gates: `check_port --force` 1 ok / 0
+mismatch / 0 missing / 0 own; `scaffold_audit.py` complete (61 pin public declarations,
+1 satisfied by the import closure); locked target build exit 0 with no new-module
+warnings; `#print axioms` `[propext, Classical.choice, Quot.sound]`; `dedup --within` 0
+clusters; `move_dead --select dead` 0 dead. Logs under `lean/tmp/wave11/` (build-727,
+check-727, scaffold-727, axioms-727). No Petersson import was added.
+
+**Wire collision resolution (727/773).** The two deferred shortcut modules
+`Hecke/WeightTwoEigenpacket.lean` and `ModularCurve/X1/JOneSimilitudePairing.lean`
+carried stale `spec-pin:` headers to the 727/773 `S_` files, which made `frontier.py`
+report those rows as ported before the real mechanical declarations existed (their
+declarations were all port-authored `own:` rows in `spec/decl_markers.tsv`). Once the
+real rows landed, the false `spec-pin:` lines were removed from those two modules and
+their now-orphan `own:` rows (13 and 8 rows) were removed from `spec/decl_markers.tsv`;
+both shortcut modules remain in the tree and their locked target builds exit 0 (tier 3
+unwired). `frontier.py --target ModularCurve.exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar`
+now reports `needed 0 / target is ported`, and `--unport` on the five names reports
+exactly the five pin rows 390/420/816/773/727 (5 nodes / 3,126 raw lines); logs
+`lean/tmp/wave11/build-shortcut-eigenpacket.log` and
+`build-shortcut-pairing.log`. Cross-module `dedup --tier name,shape --cross` over the
+five new modules reports 3 clusters / 44 lines, exactly the three pin-shared prelude
+helpers `heckeT_apply_eq_sum`, `trace_conjUpperMat`, `trace_sq_conj_pow` kept `private`
+in both row 390 and row 816 (the pin's own two `S_` files carry both copies); each
+module's `--within` dedup is 0 clusters.
+
+## 40. Final mechanical ladder — row 319 landed (2026-12-27)
+
+`FLTForHuman/ModularForms/AdicGaloisRep.lean` (new, 326 lines) transcribes pin row 319,
+`CuspForm.IsEigenformWith.exists_galoisRepAdic_charpoly_frobenius_eq_and_isUnramifiedAt`,
+at the wrapper statement. The pin helper block `E1G1` (`padicIntToRing_injective`,
+`coefficientRing`, `exists_pow_eq_one`, `isUnit_map_of_pow_eq_one`, its two local scoped
+instances and `main`) is kept `private`; the pin `solution` is folded into the headline.
+The pin's `set_option maxHeartbeats 16000000`, attribute preludes and `haveI`/`letI`
+spellings are dropped (local instances use `have`/`let`), and the sole change to the
+instance proof is the v4.34 `Commute` shape used by row 727. Gates: `check_port
+--force` 1 ok / 0 mismatch / 0 missing / 0 own; `scaffold_audit` complete (7 pin public
+declarations on the wire, 6 port declarations, 1 import closure); locked target build
+exit 0 with no new-module warnings; `#print axioms` `[propext, Classical.choice,
+Quot.sound]`; no `sorry`/`axiom`/`native_decide`/`maxHeartbeats`/linter suppression;
+`dedup --within` reports the pin's own single `main ↔ headline` statement pair
+(27 lines; the deliberate wrapper-over-engine collapse of `solution` into the
+headline, kept and recorded); `move_dead --select dead` 0 dead. Logs under
+`lean/tmp/wave13/` (`advise-319`, `plan-319`, `build-319`, `check-319`,
+`scaffold-319`, `axioms-319`, `dedup-319`, `dead-319`). No new `TateCurve`, `XMult`,
+or Petersson import was added. Remaining ladder: 455 → 271 → 291.
+
+## 41. Alternate WP2 complexification and minimal-level eigenpacket — landed (2026-12-27)
+
+Two new/modified construction modules landed green, all under the locked target build
+(`LEAN_NUM_THREADS=3 timeout ... flock lean/tmp/flt.lock lake build <module>`), with logs
+under `lean/tmp/wave12/`.
+
+* `FLTForHuman/Hecke/WeightTwoComplexify.lean` (modified, additive): completes the
+  complexification isomorphism for the good rational Hecke algebra. The domain is
+  `ℂ ⊗[ℚ] goodHeckeSubalgebra M N hMN` (equivalent to `A ⊗[ℚ] ℂ`; this avoids the
+  `rightAlgebra`-defeq blowup), and the base change of endomorphisms is handled by
+  `IsBaseChange.end` (`Mathlib.RingTheory.TensorProduct.IsBaseChangeHom`) instead of the
+  stalled basis computation. New public declarations: `extendCharToGoodS2` and
+  `extendCharToGoodS2_pullCharacter` (`pullCharacter (extendCharToGoodS2 m) = m`). The
+  proof compiles within the default 200,000-beat cap with no `maxHeartbeats` or linter
+  suppression. Gates: locked target build exit 0, no new-module warnings; `check_port
+  --force` tier 3 0/0; `dedup --within` 0 clusters; `move_dead --select dead` 0 dead;
+  public `#print axioms` all `[propext, Classical.choice, Quot.sound]`.
+* `FLTForHuman/Hecke/WeightTwoMinimalLevel.lean` (new): WP2 minimal-level extraction over
+  the primitive-form basis datum (`WeightTwoPrimitiveBasis.lean`) and SMO
+  (`WeightTwoSMO.lean`). It proves
+  `isGoodS2Eigenvector_iff_generators`, `exists_eigenvector_of_char` (every character of
+  `goodS2Alg` is realised by a nonzero simultaneous eigenvector),
+  `charOfEigenvector`, the matching-basis decomposition of the common eigenspace and
+  `finrank_eigenspace_eq_card_matching`; strong multiplicity one gives uniqueness of the
+  matching primitive form and `finrank_eigenspace_eq_one_at_primitiveLevel`. Headlines:
+  `finrank_eigenspacePeriod_eq_two_of_primitiveForm` (unconditional period-lattice
+  dimension 2 at `(M, M₀)` from a primitive newform of level `M₀ ∣ M`, with the complex
+  character and its diamond values),
+  `exists_primitiveForm_matching_char`, `exists_primitiveForm_matching_rationalChar`, and
+  `exists_primitiveForm_matching_fieldChar` (extension along `φ : K →ₐ[ℚ] ℂ` of a
+  `K`-valued character at level `N`, followed by minimal-level extraction). Gates:
+  locked target build exit 0, no new-module warnings; `check_port --force` tier 3 0/0;
+  `dedup --within` 0 clusters; `move_dead --select dead` 0 dead; public `#print axioms`
+  all `[propext, Classical.choice, Quot.sound]`.
+
+Remaining alternate WP3 work (not in this landing): the rank-two eigenspace
+nondegeneracy/orthogonality argument for the extracted `W₀`, the Galois-stable
+`O`-lattice `V_O = L_O ∩ W₀`, the Frobenius quadratic/determinant computation over `O`
+and adic continuity toward the alternate row-727 assembly (the mechanical row 727 and
+319 have been landed separately by the concurrent chain; no mechanical module was edited
+here). The stalled draft `lean/tmp/wave10/WeightTwoComplexify.draft.lean` is superseded
+by the landed module and remains only as untracked scratch.
+
+## 42. Final mechanical ladder — row 455 landed (2026-12-27)
+
+`FLTForHuman/DeligneSerre/ResidualWeightTwo.lean` (new, 697 lines) transcribes pin row 455,
+`DeligneSerre.exists_residual_galoisRep_charpoly_frobenius_eq_of_weightTwo_hecke_eigen`,
+at the wrapper statement, with the pin `DSW2` helper block private and `solution'` folded
+into the headline. **Import-collision deviation:** the pin premise
+`ModularForms/PrimitiveFormExistence.lean` pulls the legacy
+`ModularForms/NewformDecomposition.lean`, which redeclares `ALLiDecomposition.PrimData.g`
+and collides with the landed row-875/536/319 chain through
+`Hecke/WeightTwoNewformDecomposition.lean`; importing both fails at environment
+construction. To leave all tracked modules untouched, the module does **not** import
+`PrimitiveFormExistence`; it carries a private weight-two specialization of its
+`PrimitiveFormOfEigenvector` proof (`exists_isPrimitiveForm_weightTwo`, the pin's
+`heckeSeq`/`stretchSeq`/`exists_packet_eq` helpers) over
+`CuspForm.weightTwo_exists_qCoeff_eq_sum_isPrimitiveForm_of_hasNebentypus` and
+`CuspForm.IsEigenformWith.hecke_of_not_dvd`. The pin's `heckeSeq` is `noncomputable`,
+`dif_pos` is spelled `dite_eq_left`, and `haveI`/`letI` are avoided; attribute preludes
+are dropped. Gates: `check_port --force` 1 ok / 0 mismatch / 0 missing / 0 own;
+`scaffold_audit` complete (19 pin public declarations on the wire, 28 port declarations,
+1 import closure); locked target build exit 0 with no new-module warnings; `#print axioms`
+`[propext, Classical.choice, Quot.sound]`; no
+`sorry`/`axiom`/`native_decide`/`maxHeartbeats`/linter suppression; `dedup --within` 0
+clusters; `move_dead --select dead` reports 1 retained pin helper (23 lines, kept for
+whole-node transcription). Logs under `lean/tmp/wave13/` (`advise-455`, `plan-455`,
+`build-455`, `check-455`, `scaffold-455`, `axioms-455`, `dedup-455`, `dead-455`). No new
+`TateCurve`, `XMult`, or Petersson import was added. Remaining ladder: 271 → 291.
+
+## 43. Final mechanical ladder — row 271 landed (2026-12-27)
+
+`FLTForHuman/DeligneSerre/ResidualWeightOne.lean` (new, 270 lines) transcribes pin row
+271, `DeligneSerre.exists_residual_galoisRep_charpoly_frobenius_eq_of_weightOne_hecke_eigen`,
+at the wrapper statement, with the pin `DeligneSerre67W2` helper block private and
+`solution` folded into the headline. The proof reuses the landed
+`DeligneSerre.exists_weightTwo_hecke_eigen_reduction_eq_of_weightOne_hecke_eigen`
+(`DeligneSerre/Lifting.lean`), `CuspForm.exists_gamma1_qCoeff_eq_ite_coprime`, the newly
+landed row 455, and the depletion/change-level/q-coefficient helpers; the pin's
+`if_pos`/`if_neg` are spelled `ite_eq_left`/`ite_eq_right` and `haveI`/`letI` are
+avoided. The headline keeps the wrapper's `Γℚ` local notation, which the statement
+checker diffs literally. Gates: `check_port --force` 1 ok / 0 mismatch / 0 missing /
+0 own; `scaffold_audit` complete (12 pin public declarations on the wire, 11 port
+declarations, 0 closure, `solution` folded); locked target build exit 0 with no
+new-module warnings; `#print axioms` `[propext, Classical.choice, Quot.sound]`; no
+`sorry`/`axiom`/`native_decide`/`maxHeartbeats`/linter suppression; `dedup --within`
+0 clusters; `move_dead --select dead` 0 dead. Logs under `lean/tmp/wave13/`
+(`advise-271`, `plan-271`, `build-271`, `check-271`, `scaffold-271`, `axioms-271`,
+`dedup-271`, `dead-271`). No new `TateCurve`, `XMult`, or Petersson import was added.
+Remaining ladder: 291.
+
+## 44. Final mechanical ladder — row 291 landed; direct route complete (2026-12-27)
+
+`FLTForHuman/DeligneSerre/WeightOneGaloisRep.lean` (new, 244 lines) transcribes pin row
+291, `DeligneSerre.exists_galoisRep_of_weightOne_qCoeff_hecke_eigen`, at the wrapper
+statement, with the pin `DeligneSerre41` helper block (`apply_neg_one_eq`,
+`exists_finite_adjoin_root`, `mem_of_pow_eq_one`, `dirichlet_mem`) private and `solution`
+folded into the headline. The proof assembles the landed density/growth/coefficient-ring
+/range/assembly/irreducibility rows, the slash-dirichlet law, the newly landed row 271,
+and the shared `GaloisRep.finite_range_of_factorsThroughFiniteLevel` (the pin's local
+copy is not re-proved). **Prerequisite import fix:** `DeligneSerre/QCoeffDensity.lean`
+lacked a direct import of `Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings`
+(its use of `NumberField.Embeddings.finite_of_norm_le` and the `Fintype (K →+* ℂ)`
+instance had been supplied by a removed transitive path); one import line was added, no
+statement or proof changed, and its `check_port --force` (6 ok / 0 mismatch / 0 missing
+/ 0 own) and `scaffold_audit` (complete) were re-run green. `dif_pos` is spelled
+`dite_eq_left`, `haveI`/`letI` are avoided and attribute preludes are dropped. Gates for
+291: `check_port --force` 1 ok / 0 mismatch / 0 missing / 0 own; `scaffold_audit`
+complete (7 pin public declarations on the wire, 5 port declarations, 1 import closure,
+`solution` folded); locked target build exit 0 with no new-module warnings; `#print
+axioms` `[propext, Classical.choice, Quot.sound]`; no
+`sorry`/`axiom`/`native_decide`/`maxHeartbeats`/linter suppression; `dedup --within` 0
+clusters; `move_dead --select dead` 0 dead. Logs under `lean/tmp/wave13/`
+(`advise-291`, `plan-291`, `build-291`, `check-291`, `scaffold-291`, `axioms-291`,
+`dedup-291`, `dead-291`; `check-QCoeffDensity-after-import`,
+`scaffold-QCoeffDensity-after-import`). No new `TateCurve`, `XMult`, or Petersson
+import was added. The direct route 319 → 455 → 271 → 291 is complete: all four rows
+landed green with full gates, and no deferred alternate WP2/WP3 or mechanical 727 chain
+module was edited.
+
+## 45. Alternate WP3 assembly skeleton and field-transport interface — landed (2026-12-27)
+
+Three new modules landed green under the shared lock; logs under `lean/tmp/wave12/`.
+No mechanical-port module was edited and no `spec-pin:` wire was added.
+
+* `ModularCurve/X1/AlternateRankTwoAssembly.lean` — reusable alternate-WP3 assembly
+  lemmas, independent of `rationalRankTwoNebentypus_family`: the `O`-lattice
+  `V_O = L_O ∩ W₀` (`latticeOf`, `periodLattice`) is finite/free of rank
+  `finrank K W₀` (`periodLattice_finite`, `periodLattice_free`,
+  `periodLattice_finrank`) and Galois-stable (`latticeOf_galois_stable`,
+  `periodLattice_galois_stable`, `restrictGaloisO`); adic continuity is reduced to a
+  torsion/`ContHyp` input (`periodLattice_isAdicContinuous`); a nondegenerate
+  alternating form on a 2-dimensional space scales determinants by its similitude
+  factor (`det_eq_of_alternating_similitude`); lattice determinant and quadratic
+  relations descend from `K` to `O` (`algebraMap_det_eq_det_of_lattice`,
+  `lattice_quadratic_of_K`) and package the Frobenius charpoly
+  (`charpoly_eq_of_lattice_data`, using `LinearMap.charpoly_eq_of_quadratic_of_det`).
+  Gates: locked target build exit 0 warning-free; tier-3 `check_port` 0/0;
+  `dedup --within` 0; `move_dead` 0 dead; headline `#print axioms` clean.
+* `Hecke/WeightTwoNumberField.lean` — for a finite-dimensional rational algebra `A`
+  and character `m : A →ₐ[ℚ] K` into a field `K`, constructs the number field
+  `rangeField m = image(m) ⊂ K`, the restricted character `rangeChar`, its finiteness
+  and algebraicity, and an embedding `rangeField m →ₐ[ℚ] ℂ` (`IsAlgClosed.lift`).
+  Gates: locked target build exit 0 warning-free; tier-3 `check_port` 0/0; `dedup`
+  0; `move_dead` 0; axioms clean.
+* `Hecke/WeightTwoFieldCharacter.lean` — abstract field-transport
+  `exists_KCharacter_of_subrange`: given a number field `E` with embeddings
+  `φ : E →ₐ[ℚ] ℂ` and `ψ : E →ₐ[ℚ] K`, a complex minimal-level character `m₀ℂ` whose
+  values lie in `φ '' E`, and `finrank ℂ eigenspacePeriod = 2`, descends to
+  `m₀ : goodHeckeSubalgebra M M₀ →ₐ[ℚ] E` and base-changes the period-lattice
+  eigenspace dimension to `K` via the existing `finrank_eigenspacePeriod_eq_two`.
+  Gates: locked target build exit 0 warning-free; tier-3 `check_port` 0/0; `dedup`
+  0; `move_dead` 0; axiom clean.
+
+**Concrete remaining blocker for instantiating the field transport from `rangeField m`.**
+`IntermediateField` types in this tree carry a leaked high-priority private
+`Algebra ℚ ↥A` instance (`ModularCurve.algebra_canon`, declared in
+`Modular/Interface/PeriodDictionary.lean` and siblings), which clashes with the
+canonical `SubfieldClass.instSMulRat` instance when forming `IsScalarTower ℚ ↥E ℂ`;
+that is why the landed transport theorem is stated for an abstract field `E` with
+explicit embeddings `φ, ψ` rather than directly for `rangeField m`.  Remaining
+alternate-WP3 work: (1) package the range field (or otherwise bypass the
+`IntermediateField` instance diamond) and prove the `hsub` range-containment for the
+minimal-level complex character (including the diamond/unit-lift step); (2) transfer
+`eigenspacePeriod` at level `M₀` through `periodTateEquiv` to a Galois-stable
+rank-two `W₀ ⊂ K ⊗ V_p(J₁ M₀)` (needs the `ℚ_[p]`-algebra structure on `K` extracted from
+the `Λ` constant compatibility), then instantiate `AlternateRankTwoAssembly` with the
+WP1 Frobenius/inertia rows and `pairingJOne_frobenius_similitude`; (3) house the
+alternate conclusion under a new theorem name (the mechanical agent already owns
+`ModularCurve.exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar` and its
+`spec-pin` wiring).

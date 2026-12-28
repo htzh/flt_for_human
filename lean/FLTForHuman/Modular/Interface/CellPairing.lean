@@ -22,8 +22,6 @@ import FLTForHuman.ModularForms.Defs.GammaHHecke
 import FLTForHuman.Modular.Forms.CuspFormHecke
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -36,12 +34,12 @@ namespace ModularCurve
 /-- Canonical high-priority `Algebra K ↥A` instance (see
 `Modular/Analysis/DiamondHelpers.lean`); needed for the moved `laurentBaseChange`
 proofs. -/
-private instance (priority := 10000) algebra_canon {K L : Type*} [Field K] [Field L]
+private local instance (priority := 10000) algebra_canon {K L : Type*} [Field K] [Field L]
     [Algebra K L] (A : IntermediateField K L) : Algebra K ↥A :=
   @SubalgebraClass.toAlgebra (IntermediateField K L) K L _ _ _ _ _ _ A
 
 /-- The matching canonical `Semiring ↥A` instance for `algebra_canon`. -/
-private instance (priority := 10000) semiring_canon {K L : Type*} [Field K] [Field L]
+private local instance (priority := 10000) semiring_canon {K L : Type*} [Field K] [Field L]
     [Algebra K L] (A : IntermediateField K L) : Semiring ↥A :=
   @CommSemiring.toSemiring ↥A
     (@SubsemiringClass.toCommSemiring (IntermediateField K L) A L _ _ _)
@@ -177,7 +175,7 @@ theorem xhHermitianPair_diamond_unitary (M : ℕ) [NeZero M]
   let E : SH M H ≃ₗ[ℂ] FirstKind (XH M H) := periodNormalizedEquiv M H
   let hfgXH := IsFunctionField.exists_transcendental (K := ℂ) (F := XH M H)
   let 𝒟 : CellDissection (XH M H) := xhCellDissection M H
-  haveI hchar : CharZero (XH M H) :=
+  have hchar : CharZero (XH M H) :=
     charZero_of_injective_algebraMap (algebraMap ℂ (XH M H)).injective
   let σ : XH M H ≃ₐ[ℂ] XH M H := diamondAutXH M H d
   let pb : FirstKind (XH M H) → FirstKind (XH M H) := fun θ =>
@@ -233,7 +231,7 @@ theorem xhHermitianPair_pullbackAlongFirstKind_algEquiv (M : ℕ) [NeZero M]
         (Hecke.pullbackAlongFirstKind M H σ θ₂) =
       xhHermitianPair M H θ₁ θ₂ := by
   classical
-  haveI : CharZero (XH M H) :=
+  have : CharZero (XH M H) :=
     charZero_of_injective_algebraMap (algebraMap ℂ (XH M H)).injective
   let pb : FirstKind (XH M H) → FirstKind (XH M H) := fun θ =>
     ⟨Differential.pullbackAlong σ.toAlgHom (θ : Ω[XH M H⁄ℂ]),
@@ -439,9 +437,9 @@ theorem xhHermitianPair_heckeT_adjoint (M : ℕ) [NeZero M] (H : Subgroup (ZMod 
     ModularCurve.heckeInputsHAlong ℂ M H ℓ
   have hαint' : α.toRingHom.IsIntegral := hαint
   have hfinα' : AlgebraicCurve.FiniteAlong ℂ α := hfinα
-  haveI htopFF : IsFunctionField ℂ (XHTop M H (M * ℓ)) :=
+  have htopFF : IsFunctionField ℂ (XHTop M H (M * ℓ)) :=
     ⟨ModularCurve.exists_transcendental_XHTop M H ℓ⟩
-  haveI htopChar : CharZero (XHTop M H (M * ℓ)) :=
+  have htopChar : CharZero (XHTop M H (M * ℓ)) :=
     charZero_of_injective_algebraMap
       (algebraMap ℂ (XHTop M H (M * ℓ))).injective
   have hfgTop := IsFunctionField.exists_transcendental (K := ℂ)
@@ -627,9 +625,9 @@ theorem xhHermitianPair_heckeU_adjoint (M : ℕ) [NeZero M]
   have hsepα : AlgebraicCurve.SeparableAlong ℂ
       (ModularCurve.heckeAlphaHBar ℂ M H q) :=
     AlgebraicCurve.separableAlong_of_charZero _ hαint
-  haveI htopFF : IsFunctionField ℂ (XHTop M H (M * q)) :=
+  have htopFF : IsFunctionField ℂ (XHTop M H (M * q)) :=
     ⟨ModularCurve.exists_transcendental_XHTop M H q⟩
-  haveI htopChar : CharZero (XHTop M H (M * q)) :=
+  have htopChar : CharZero (XHTop M H (M * q)) :=
     charZero_of_injective_algebraMap
       (algebraMap ℂ (XHTop M H (M * q))).injective
   have hfgTop := IsFunctionField.exists_transcendental (K := ℂ)

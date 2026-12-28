@@ -21,7 +21,7 @@
   `ModularForms/Analytic/PeterssonCoset.lean` — the definition layer set P1 — not
   re-derived here.
 -/
-import FLTForHuman.ModularForms.Analytic.PeterssonCoset
+import Reserve.ModularForms.Analytic.PeterssonCoset
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1

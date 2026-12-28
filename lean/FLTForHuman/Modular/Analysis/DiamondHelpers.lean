@@ -27,8 +27,6 @@ import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
 import FLTForHuman.Modular.Forms.CuspFormHecke
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -44,12 +42,12 @@ keyed on concrete carriers (`XHHeckeCommute.algebra_KK`/`algebra_KT`/`algebra_KT
 picked over the generic mathlib candidate and do not match the instances frozen in
 earlier modules' definitions; pinning the generic one here avoids the resulting
 definitional-equality blowup on `laurentBaseChange`. -/
-private instance (priority := 10000) algebra_canon {K L : Type*} [Field K] [Field L]
+private local instance (priority := 10000) algebra_canon {K L : Type*} [Field K] [Field L]
     [Algebra K L] (A : IntermediateField K L) : Algebra K ↥A :=
   @SubalgebraClass.toAlgebra (IntermediateField K L) K L _ _ _ _ _ _ A
 
 /-- The matching canonical `Semiring ↥A` instance for `algebra_canon`. -/
-private instance (priority := 10000) semiring_canon {K L : Type*} [Field K] [Field L]
+private local instance (priority := 10000) semiring_canon {K L : Type*} [Field K] [Field L]
     [Algebra K L] (A : IntermediateField K L) : Semiring ↥A :=
   @CommSemiring.toSemiring ↥A
     (@SubsemiringClass.toCommSemiring (IntermediateField K L) A L _ _ _)

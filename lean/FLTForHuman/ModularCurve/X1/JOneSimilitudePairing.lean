@@ -15,7 +15,6 @@ relation `ModularCurve.frobeniusQuadratic_tateModule_jOne` and the inertia trivi
 with the genus-equality cluster (see the topic note); no statement here assumes or
 asserts them.
 
-spec-pin: P2M/Sol/S_ModularCurve_rationalRankTwoNebentypus_family.lean
 -/
 import FLTForHuman.ModularCurve.TateModule.SimilitudePairing
 import FLTForHuman.ModularCurve.X1.JHOperatorMatching
@@ -131,6 +130,177 @@ theorem rationalTateEquivPic0Bot_galois
         (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ) (tateEquivPic0Bot M p y)
     rw [hgal]
   | add x y hx hy => simp [map_add, hx, hy]
+
+/-- The row-926 pairing on `J₁(M)` is self-adjoint for the rational Hecke generator
+`T_ℓ` (transported from `J_H(M, ⊥)`). -/
+theorem pairingJOne_heckeGenOne_selfAdjoint
+    (hcomm : ModularCurve.HeckeDiamondCommuteBar M)
+    {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M)
+    (x y : RationalTateModule p (JOne M)) :
+    pairingJOne M p
+        (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) x) y =
+      pairingJOne M p x
+        (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) y) := by
+  have hx := rationalTateEquivPic0Bot_heckeGenOne M p hcomm ∅ ℓ hℓ (by simp) hℓM x
+  have hy := rationalTateEquivPic0Bot_heckeGenOne M p hcomm ∅ ℓ hℓ (by simp) hℓM y
+  have hT : tateGenOpH M ⊥ ∅ p (.T ℓ hℓ (by simp) hℓM) =
+      JH.tateEnd M ⊥ p (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
+        heckeOperatorHAlong (AlgebraicClosure ℚ) M ⊥ ℓ) := by
+    rw [tateGenOpH, genOpH_T]
+  have hTb := congrArg (fun f : Module.End ℤ_[p] (TateModule p (JH M ⊥)) =>
+    f.baseChange ℚ_[p]) hT
+  have hxT : rationalTateEquivPic0Bot M p
+      (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) x) =
+      (JH.tateEnd M ⊥ p (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
+        heckeOperatorHAlong (AlgebraicClosure ℚ) M ⊥ ℓ)).baseChange ℚ_[p]
+        (rationalTateEquivPic0Bot M p x) :=
+    Eq.trans hx (LinearMap.congr_fun hTb (rationalTateEquivPic0Bot M p x))
+  have hyT : rationalTateEquivPic0Bot M p
+      (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) y) =
+      (JH.tateEnd M ⊥ p (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
+        heckeOperatorHAlong (AlgebraicClosure ℚ) M ⊥ ℓ)).baseChange ℚ_[p]
+        (rationalTateEquivPic0Bot M p y) :=
+    Eq.trans hy (LinearMap.congr_fun hTb (rationalTateEquivPic0Bot M p y))
+  calc
+    pairingJOne M p (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) x) y
+        = pairingJH M p
+            (rationalTateEquivPic0Bot M p
+              (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) x))
+            (rationalTateEquivPic0Bot M p y) := rfl
+    _ = pairingJH M p
+          ((JH.tateEnd M ⊥ p (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
+            heckeOperatorHAlong (AlgebraicClosure ℚ) M ⊥ ℓ)).baseChange ℚ_[p]
+              (rationalTateEquivPic0Bot M p x))
+          (rationalTateEquivPic0Bot M p y) :=
+          congrArg (fun z => pairingJH M p z (rationalTateEquivPic0Bot M p y)) hxT
+    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          ((JH.tateEnd M ⊥ p (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
+            heckeOperatorHAlong (AlgebraicClosure ℚ) M ⊥ ℓ)).baseChange ℚ_[p]
+              (rationalTateEquivPic0Bot M p y)) :=
+          (pairingJH_spec M p).1 ℓ hℓ _ _
+    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          (rationalTateEquivPic0Bot M p
+            (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) y)) :=
+          congrArg (fun z => pairingJH M p (rationalTateEquivPic0Bot M p x) z) hyT.symm
+    _ = pairingJOne M p x (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) y) := rfl
+
+/-- The row-926 pairing on `J₁(M)` is self-adjoint for every rational diamond generator
+`D_d` with `d` coprime to `M`. -/
+theorem pairingJOne_diamondGen_selfAdjoint
+    (hcomm : ModularCurve.HeckeDiamondCommuteBar M)
+    (d : ℕ) (hd : d.Coprime M)
+    (x y : RationalTateModule p (JOne M)) :
+    pairingJOne M p
+        (rationalHeckeRepOne p (JOne M) (diamondGen d) x) y =
+      pairingJOne M p x
+        (rationalHeckeRepOne p (JOne M) (diamondGen d) y) := by
+  have hx := rationalTateEquivPic0Bot_diamondGen M p hcomm ∅ d hd x
+  have hy := rationalTateEquivPic0Bot_diamondGen M p hcomm ∅ d hd y
+  have hT : tateGenOpH M ⊥ ∅ p (.dia (ZMod.unitOfCoprime d hd)) =
+      JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd)) := by
+    rw [tateGenOpH, genOpH_dia]
+  have hTb := congrArg (fun f : Module.End ℤ_[p] (TateModule p (JH M ⊥)) =>
+    f.baseChange ℚ_[p]) hT
+  have hxT : rationalTateEquivPic0Bot M p
+      (rationalHeckeRepOne p (JOne M) (diamondGen d) x) =
+      (JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd))).baseChange ℚ_[p]
+        (rationalTateEquivPic0Bot M p x) :=
+    Eq.trans hx (LinearMap.congr_fun hTb (rationalTateEquivPic0Bot M p x))
+  have hyT : rationalTateEquivPic0Bot M p
+      (rationalHeckeRepOne p (JOne M) (diamondGen d) y) =
+      (JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd))).baseChange ℚ_[p]
+        (rationalTateEquivPic0Bot M p y) :=
+    Eq.trans hy (LinearMap.congr_fun hTb (rationalTateEquivPic0Bot M p y))
+  calc
+    pairingJOne M p (rationalHeckeRepOne p (JOne M) (diamondGen d) x) y
+        = pairingJH M p
+            (rationalTateEquivPic0Bot M p
+              (rationalHeckeRepOne p (JOne M) (diamondGen d) x))
+            (rationalTateEquivPic0Bot M p y) := rfl
+    _ = pairingJH M p
+          ((JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd))).baseChange
+              ℚ_[p] (rationalTateEquivPic0Bot M p x))
+          (rationalTateEquivPic0Bot M p y) :=
+          congrArg (fun z => pairingJH M p z (rationalTateEquivPic0Bot M p y)) hxT
+    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          ((JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd))).baseChange
+              ℚ_[p] (rationalTateEquivPic0Bot M p y)) :=
+          (pairingJH_spec M p).2.1 _ _ _
+    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          (rationalTateEquivPic0Bot M p
+            (rationalHeckeRepOne p (JOne M) (diamondGen d) y)) :=
+          congrArg (fun z => pairingJH M p (rationalTateEquivPic0Bot M p x) z) hyT.symm
+    _ = pairingJOne M p x (rationalHeckeRepOne p (JOne M) (diamondGen d) y) := rfl
+
+/-- **Frobenius similitude of the row-926 pairing on `J₁(M)`.** For a prime
+`ℓ ∤ M p`, a Frobenius element `σ` at `ℓ`, and the diamond `D_ℓ`,
+`B(D_ℓ σ x, σ y) = ℓ * B(x, y)`. -/
+theorem pairingJOne_frobenius_similitude
+    (hcomm : ModularCurve.HeckeDiamondCommuteBar M)
+    {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (hℓp : ℓ ≠ p)
+    (A : ValuationSubring (AlgebraicClosure ℚ)) (hA : A.LiesOverPrime ℓ)
+    (σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) (hσ : A.IsFrobeniusAt σ ℓ)
+    (x y : RationalTateModule p (JOne M)) :
+    pairingJOne M p
+        (rationalHeckeRepOne p (JOne M) (diamondGen ℓ)
+          (rationalGaloisRep p (JOne M)
+            (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ x))
+        (rationalGaloisRep p (JOne M)
+            (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ y) =
+      (ℓ : ℚ_[p]) * pairingJOne M p x y := by
+  have hcop : ℓ.Coprime M := (Nat.Prime.coprime_iff_not_dvd hℓ).mpr hℓM
+  have hx0 := rationalTateEquivPic0Bot_diamondGen M p hcomm ∅ ℓ hcop
+    (rationalGaloisRep p (JOne M)
+      (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ x)
+  have hgalx := rationalTateEquivPic0Bot_galois M p σ x
+  have hT : tateGenOpH M ⊥ ∅ p (.dia (ZMod.unitOfCoprime ℓ hcop)) =
+      JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime ℓ hcop)) := by
+    rw [tateGenOpH, genOpH_dia]
+  have hTb := congrArg (fun f : Module.End ℤ_[p] (TateModule p (JH M ⊥)) =>
+    f.baseChange ℚ_[p]) hT
+  have hxT : rationalTateEquivPic0Bot M p
+        (rationalHeckeRepOne p (JOne M) (diamondGen ℓ)
+          (rationalGaloisRep p (JOne M)
+            (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ x)) =
+      (JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime ℓ hcop))).baseChange ℚ_[p]
+        ((JH.tateGaloisRep M ⊥ p σ).baseChange ℚ_[p]
+          (rationalTateEquivPic0Bot M p x)) :=
+    (Eq.trans hx0 (LinearMap.congr_fun hTb _)).trans
+      (congrArg (fun z => (JH.tateEnd M ⊥ p
+        (diamondHBar M ⊥ (ZMod.unitOfCoprime ℓ hcop))).baseChange ℚ_[p] z) hgalx)
+  have hyT : rationalTateEquivPic0Bot M p
+        (rationalGaloisRep p (JOne M)
+          (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ y) =
+      (JH.tateGaloisRep M ⊥ p σ).baseChange ℚ_[p]
+        (rationalTateEquivPic0Bot M p y) :=
+    rationalTateEquivPic0Bot_galois M p σ y
+  calc
+    pairingJOne M p
+        (rationalHeckeRepOne p (JOne M) (diamondGen ℓ)
+          (rationalGaloisRep p (JOne M)
+            (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ x))
+        (rationalGaloisRep p (JOne M)
+            (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ y)
+        = pairingJH M p
+            (rationalTateEquivPic0Bot M p
+              (rationalHeckeRepOne p (JOne M) (diamondGen ℓ)
+                (rationalGaloisRep p (JOne M)
+                  (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ x)))
+            (rationalTateEquivPic0Bot M p
+              (rationalGaloisRep p (JOne M)
+                (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ y)) := rfl
+    _ = pairingJH M p
+          ((JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime ℓ hcop))).baseChange
+              ℚ_[p] ((JH.tateGaloisRep M ⊥ p σ).baseChange ℚ_[p]
+                (rationalTateEquivPic0Bot M p x)))
+          ((JH.tateGaloisRep M ⊥ p σ).baseChange ℚ_[p]
+            (rationalTateEquivPic0Bot M p y)) :=
+          congrArg₂ (fun a b => pairingJH M p a b) hxT hyT
+    _ = (ℓ : ℚ_[p]) *
+          pairingJH M p (rationalTateEquivPic0Bot M p x)
+            (rationalTateEquivPic0Bot M p y) :=
+          (pairingJH_spec M p).2.2.2.2 ℓ hℓ hℓM hℓp A hA σ hσ _ _
+    _ = (ℓ : ℚ_[p]) * pairingJOne M p x y := rfl
 
 end PairingJOne
 

@@ -33,7 +33,7 @@
   spec-pin: Theorems/Thm_CuspForm_exists_basis_hasNebentypus_qCoeff_hecke_eigen.lean
   spec-pin: P2M/Sol/S_CuspForm_exists_basis_hasNebentypus_qCoeff_hecke_eigen.lean
 -/
-import FLTForHuman.ModularForms.Analytic.HeckeEigenvalueConj
+import Reserve.ModularForms.Analytic.HeckeEigenvalueConj
 import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import FLTForHuman.ModularForms.HeckePrelude

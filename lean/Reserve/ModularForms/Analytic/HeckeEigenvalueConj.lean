@@ -34,8 +34,8 @@
   spec-pin: Theorems/Thm_CuspForm_conj_heckeEigenvalue_eq_of_hasNebentypus.lean
   spec-pin: P2M/Sol/S_CuspForm_conj_heckeEigenvalue_eq_of_hasNebentypus.lean
 -/
-import FLTForHuman.ModularForms.Analytic.PeterssonCoset
-import FLTForHuman.ModularForms.Analytic.PeterssonHeckeTheorems
+import Reserve.ModularForms.Analytic.PeterssonCoset
+import Reserve.ModularForms.Analytic.PeterssonHeckeTheorems
 import FLTForHuman.ModularForms.HeckePrelude
 import FLTForHuman.ModularForms.HeckeQCoeff
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1

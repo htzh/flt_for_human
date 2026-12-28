@@ -32,9 +32,9 @@
   spec-pin: Theorems/Thm_CuspForm_IsPrimitiveForm_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq.lean
   spec-pin: P2M/Sol/S_CuspForm_IsPrimitiveForm_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq.lean
 -/
-import FLTForHuman.ModularForms.PrimitiveFormSlash
+import Reserve.ModularForms.PrimitiveFormSlash
 import FLTForHuman.ModularForms.NebentypusDirectSum
-import FLTForHuman.ModularForms.NewformDecomposition
+import Reserve.ModularForms.NewformDecomposition
 import FLTForHuman.ModularForms.AtkinLehnerLowering
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 import FLTForHuman.ModularForms.HeckeULevel
@@ -43,7 +43,7 @@ import FLTForHuman.ModularForms.HeckePrelude
 import FLTForHuman.ModularForms.QCoeff
 import FLTForHuman.ModularForms.WeightOne.PrimitiveQCoeffNorm
 import FLTForHuman.ModularForms.WeightOne.NebentypusQCoeffSq
-import FLTForHuman.ModularForms.Analytic.NormSqLt
+import Reserve.ModularForms.Analytic.NormSqLt
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 import Mathlib.NumberTheory.ModularForms.QExpansion

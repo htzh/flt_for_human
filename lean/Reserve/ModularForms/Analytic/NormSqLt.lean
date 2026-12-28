@@ -47,7 +47,7 @@
   `card_quotient_eq_of_conj`, `pair_slash`, `pair_eq_relIndex_mul`, …) is imported from
   `ModularForms/Analytic/PeterssonCoset.lean` (definition layer set P1), not re-derived.
 -/
-import FLTForHuman.ModularForms.Analytic.NormSqPow
+import Reserve.ModularForms.Analytic.NormSqPow
 import FLTForHuman.ModularForms.HeckeQCoeff
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1

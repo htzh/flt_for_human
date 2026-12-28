@@ -5165,7 +5165,7 @@ PORT_FILES = [
     # PORT_FILES row stays retired and it is registered in spec/UNWIRED-PUBLIC.md.
     # --- Set P2 (`WORKORDER-P2-normsq.md`): the silo, wired whole — its 71 helpers and the
     # headline are all statement-diffed (+72 against the wrapper + `S_` sources above).
-    "FLTForHuman/ModularForms/Analytic/NormSqPow.lean",
+    "Reserve/ModularForms/Analytic/NormSqPow.lean",
     # --- The archimedean Casimir definition layer (`WORKORDER-AC1-defs.md`,
     # `topics/automorphicForm/TOPIC-arch-casimir.md` §4): two new leaf modules, both
     # wired — the pin has no `private` declaration in either, so the whole surface is
@@ -5242,7 +5242,7 @@ PORT_FILES = [
     # --- WORKORDER-P3: the nebentypus Hecke bound. One listed module: 32 new engine declarations at
     # the pin names (namespace `CuspForm.HeckeBoundGamma1`) plus the headline; the 24 declarations
     # shared with the already-ported `NormSqPow.lean` are imported from `CuspForm.LiNormSq`.
-    "FLTForHuman/ModularForms/Analytic/NormSqLt.lean",
+    "Reserve/ModularForms/Analytic/NormSqLt.lean",
 ]
 
 

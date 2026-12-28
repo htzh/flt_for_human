@@ -35,7 +35,7 @@
   spec-pin: Theorems/Thm_CuspForm_eq_smul_of_isPrimitiveForm_of_qCoeff_hecke_eigen.lean
   spec-pin: P2M/Sol/S_CuspForm_eq_smul_of_isPrimitiveForm_of_qCoeff_hecke_eigen.lean
 -/
-import FLTForHuman.ModularForms.NebentypusEigenbasis
+import Reserve.ModularForms.NebentypusEigenbasis
 import FLTForHuman.ModularForms.NebentypusDirectSum
 import FLTForHuman.ModularForms.NebentypusSeparation
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy

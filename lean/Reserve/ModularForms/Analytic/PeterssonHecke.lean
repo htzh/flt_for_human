@@ -48,8 +48,8 @@
   nebentypus character.
 -/
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
-import FLTForHuman.ModularForms.Analytic.Petersson
-import FLTForHuman.ModularForms.Analytic.PeterssonCoset
+import Reserve.ModularForms.Analytic.Petersson
+import Reserve.ModularForms.Analytic.PeterssonCoset
 import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1

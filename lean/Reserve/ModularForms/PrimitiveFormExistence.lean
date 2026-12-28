@@ -28,7 +28,7 @@
   spec-pin: P2M/Sol/S_CuspForm_exists_isPrimitiveForm_of_qCoeff_hecke_eigen.lean
 -/
 import FLTForHuman.ModularForms.ConjInvolution
-import FLTForHuman.ModularForms.NewformDecomposition
+import Reserve.ModularForms.NewformDecomposition
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import FLTForHuman.ModularForms.HeckeNebentypusExistence
 import FLTForHuman.ModularCurve.PeriodHomPair

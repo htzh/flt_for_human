@@ -17,6 +17,7 @@
 -/
 import FLTForHuman.DeligneSerre.CoefficientRing
 import FLTForHuman.DeligneSerre.QCoeffGrowth
+import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
 
 set_option autoImplicit false
 

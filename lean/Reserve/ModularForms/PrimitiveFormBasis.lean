@@ -35,10 +35,10 @@
 -/
 import FLTForHuman.ModularForms.Level.DegeneracyString
 import FLTForHuman.ModularForms.GammaHDictionary
-import FLTForHuman.ModularForms.NebentypusEigenbasis
+import Reserve.ModularForms.NebentypusEigenbasis
 import FLTForHuman.ModularForms.NebentypusSeparation
-import FLTForHuman.ModularForms.NewformDecomposition
-import FLTForHuman.ModularForms.PrimitiveFormLevelReduction
+import Reserve.ModularForms.NewformDecomposition
+import Reserve.ModularForms.PrimitiveFormLevelReduction
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 import FLTForHuman.ModularForms.Gamma1CuspStructure
 import FLTForHuman.ModularForms.HeckeULevel

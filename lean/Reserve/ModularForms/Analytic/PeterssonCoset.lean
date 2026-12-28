@@ -26,7 +26,7 @@
   ones this module carries at the same statements.
 -/
 import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
-import FLTForHuman.ModularForms.Analytic.Petersson
+import Reserve.ModularForms.Analytic.Petersson
 import FLTForHuman.ModularForms.Defs.HeckeOperator
 import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 import Mathlib.Analysis.Complex.Basic

@@ -26,7 +26,6 @@ plus the conjugate copy).  It is taken as the explicit hypothesis `hℂ` of
 `finiteDimensional_eigenspace_two`, so that the modular arithmetic assembly can
 be consumed without reopening the `U_q`/full-reducedness question (the source of
 non-reducedness excluded by the `T_ℓ`-good subalgebra construction here).
-spec-pin: P2M/Sol/S_ModularCurve_exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar.lean
 -/
 import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
 import FLTForHuman.Hecke.PeriodLatticeStability

@@ -62,7 +62,6 @@ import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
 import FLTForHuman.NumberTheory.RatIdele.UnitResidue
 import FLTForHuman.NumberTheory.AdelicModulus
 import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
-import FLTForHuman.ModularForms.Analytic.NormSqPow
 import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
 import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
 

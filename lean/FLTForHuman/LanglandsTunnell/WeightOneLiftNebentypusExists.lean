@@ -58,7 +58,6 @@
 import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
 import FLTForHuman.LanglandsTunnell.WeightOneLiftNebentypus
 import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpan
-import FLTForHuman.ModularForms.PrimitiveFormBasis
 
 set_option autoImplicit false
 

@@ -44,8 +44,8 @@
   spec-pin: Theorems/Thm_CuspForm_IsPrimitiveForm_sum_slash_S_mul_T_zpow_mul_S_inv_comp_heckeDiagMatrix_apply_eq_of_not_dvd.lean
   spec-pin: P2M/Sol/S_CuspForm_IsPrimitiveForm_sum_slash_S_mul_T_zpow_mul_S_inv_comp_heckeDiagMatrix_apply_eq_of_not_dvd.lean
 -/
-import FLTForHuman.ModularForms.NewformDecomposition
-import FLTForHuman.ModularForms.Analytic.HeckeEigenvalueConj
+import Reserve.ModularForms.NewformDecomposition
+import Reserve.ModularForms.Analytic.HeckeEigenvalueConj
 import FLTForHuman.ModularForms.HeckeULevel
 import FLTForHuman.ModularForms.HeckeDiagDegeneracy
 import FLTForHuman.ModularForms.HeckePrelude

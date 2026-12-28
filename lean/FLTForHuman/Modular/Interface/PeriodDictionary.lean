@@ -20,7 +20,6 @@ import FLTForHuman.Modular.Series.QExpCalculus
 import FLTForHuman.Modular.Algebra.GammaH
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -33,12 +32,12 @@ namespace ModularCurve
 /-- Canonical high-priority `Algebra K ↥A` instance (see
 `Modular/Analysis/DiamondHelpers.lean`); needed for the moved `laurentBaseChange`
 proofs. -/
-private instance (priority := 10000) algebra_canon {K L : Type*} [Field K] [Field L]
+private local instance (priority := 10000) algebra_canon {K L : Type*} [Field K] [Field L]
     [Algebra K L] (A : IntermediateField K L) : Algebra K ↥A :=
   @SubalgebraClass.toAlgebra (IntermediateField K L) K L _ _ _ _ _ _ A
 
 /-- The matching canonical `Semiring ↥A` instance for `algebra_canon`. -/
-private instance (priority := 10000) semiring_canon {K L : Type*} [Field K] [Field L]
+private local instance (priority := 10000) semiring_canon {K L : Type*} [Field K] [Field L]
     [Algebra K L] (A : IntermediateField K L) : Semiring ↥A :=
   @CommSemiring.toSemiring ↥A
     (@SubsemiringClass.toCommSemiring (IntermediateField K L) A L _ _ _)
