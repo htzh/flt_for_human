@@ -82,23 +82,23 @@
 -/
 module
 
-public import FLTForHuman.ModularCurve.LevelN.FieldGalois
-public import FLTForHuman.ModularCurve.LevelN.Places
-public import FLTForHuman.AlgebraicCurve.Genus.HurwitzBound
-public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
 public import FLTForHuman.AlgebraicCurve.Defs.Place
-public import FLTForHuman.AlgebraicCurve.Genus.RatFunc
-public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-public import FLTForHuman.ModularCurve.LevelN.Differentials
-public import FLTForHuman.ModularCurve.LevelN.QExpBridge
-public import FLTForHuman.ModularCurve.LevelN.SpecialRamification
-public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
-public import FLTForHuman.ModularCurve.Degree.PhiDegree
 public import Mathlib.GroupTheory.DoubleCoset
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.LevelN.FunctionField
+public import FLTForHuman.ModularCurve.X1.Defs
+import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+import FLTForHuman.AlgebraicCurve.Genus.HurwitzBound
+import FLTForHuman.AlgebraicCurve.Genus.RatFunc
+import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
+import FLTForHuman.ModularCurve.Degree.PhiDegree
+import FLTForHuman.ModularCurve.LevelN.Differentials
+import FLTForHuman.ModularCurve.LevelN.QExpBridge
+import FLTForHuman.ModularCurve.LevelN.SpecialRamification
 
-@[expose] public section
+public section
 
 set_option autoImplicit false
 

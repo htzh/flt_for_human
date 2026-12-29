@@ -44,7 +44,7 @@ set_option autoImplicit false
 noncomputable section
 
 open AlgebraicCurve UpperHalfPlane
-open scoped BigOperators MatrixGroups Topology
+open scoped BigOperators MatrixGroups Topology Classical
 
 namespace ModularCurve
 

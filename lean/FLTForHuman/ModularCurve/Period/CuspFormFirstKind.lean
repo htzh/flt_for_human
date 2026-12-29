@@ -27,6 +27,7 @@ public import FLTForHuman.ModularCurve.X1.Structure
 public import FLTForHuman.ModularForms.QCoeffClass
 public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
 
 @[expose] public section
 

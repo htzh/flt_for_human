@@ -109,40 +109,28 @@ module
 
 public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
 public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-public import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
-public import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
 public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
 public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-public import FLTForHuman.AlgebraicCurve.Differential.Different
-public import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
-public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-public import FLTForHuman.AlgebraicCurve.Genus.RatFunc
 public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
 public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
 public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
 public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-public import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
-public import FLTForHuman.ModularCurve.Degree.PhiDegree
-public import FLTForHuman.ModularCurve.JqIntegralRatios
-public import FLTForHuman.ModularCurve.LevelN.FieldGalois
-public import FLTForHuman.ModularCurve.LevelN.QExpBridge
-public import FLTForHuman.ModularCurve.LevelN.SpecialRamification
-public import FLTForHuman.ModularCurve.X1.CoeffMap
-public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-public import FLTForHuman.ModularCurve.X1.JqRamification
-public import FLTForHuman.ModularCurve.X1.Structure
-public import FLTForHuman.ModularForms.AtkinLehnerLowering
-public import FLTForHuman.ModularForms.WeightOne.LevelN
-public import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.LevelN.FunctionField
+public import FLTForHuman.ModularCurve.X1.Defs
+import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+import FLTForHuman.AlgebraicCurve.Differential.Different
+import FLTForHuman.AlgebraicCurve.Genus.RatFunc
+import FLTForHuman.ModularCurve.LevelN.QExpBridge
+import FLTForHuman.ModularCurve.LevelN.SpecialRamification
+import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+import FLTForHuman.ModularCurve.X1.JqRamification
+import FLTForHuman.ModularCurve.X1.Structure
+import FLTForHuman.ModularForms.AtkinLehnerLowering
+import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -186,7 +174,7 @@ theorem coeffMap_mem_laurentBaseChange' {x : LaurentSeries L} (hx : x ∈ lauren
 @[reducible] def algebraOfLift : Algebra L ↥(laurentBaseChange Ω F₀) :=
   ((algebraMap Ω ↥(laurentBaseChange Ω F₀)).comp τ.toRingHom).toAlgebra
 
-def liftRingHom : ↥(laurentBaseChange L F₀) →+* ↥(laurentBaseChange Ω F₀) :=
+@[expose] def liftRingHom : ↥(laurentBaseChange L F₀) →+* ↥(laurentBaseChange Ω F₀) :=
   ((coeffMap τ.toRingHom).comp (laurentBaseChange L F₀).toSubring.subtype).codRestrict
     (laurentBaseChange Ω F₀).toSubring (fun x => coeffMap_mem_laurentBaseChange' τ F₀ x.2)
 
@@ -195,7 +183,7 @@ theorem coe_liftRingHom (x : ↥(laurentBaseChange L F₀)) :
       coeffMap τ.toRingHom x :=
   rfl
 
-def liftHom :
+@[expose] def liftHom :
     letI := algebraOfLift τ F₀; ↥(laurentBaseChange L F₀) →ₐ[L] ↥(laurentBaseChange Ω F₀) :=
   letI := algebraOfLift τ F₀
   { liftRingHom τ F₀ with
@@ -1045,7 +1033,7 @@ theorem coeffMap_iota_mem {x : LaurentSeries ℚbar} (hx : x ∈ laurentBaseChan
   · intro x _ hx; rw [map_inv₀]; exact inv_mem hx
   · intro x y _ _ hx hy; rw [map_mul]; exact mul_mem hx hy
 
-def psi : laurentBaseChange ℚbar F₀ →+* laurentBaseChange ℂ F₀ where
+@[expose] def psi : laurentBaseChange ℚbar F₀ →+* laurentBaseChange ℂ F₀ where
   toFun x := ⟨coeffMap (iota : ℚbar →+* ℂ) x, coeffMap_iota_mem F₀ x.2⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' _ _ := Subtype.ext (map_mul _ _ _)

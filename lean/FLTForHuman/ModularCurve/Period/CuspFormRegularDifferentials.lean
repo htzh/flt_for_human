@@ -28,6 +28,7 @@ public import FLTForHuman.ModularCurve.XH.FunctionField
 public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
 public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
 public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+import FLTForHuman.ModularCurve.Degree.LaurentGlue
 
 @[expose] public section
 

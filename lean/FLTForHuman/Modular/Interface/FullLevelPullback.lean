@@ -32,6 +32,7 @@ public import FLTForHuman.ModularCurve.Period.QExpansionDiff
 public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
 public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
 public import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
+import FLTForHuman.ModularCurve.X1.QExpandStretch
 
 @[expose] public section
 

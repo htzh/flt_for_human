@@ -141,6 +141,9 @@ public import FLTForHuman.ModularCurve.X1.CoeffMap
 public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
 public import FLTForHuman.ModularCurve.X1.GenusBound
 public import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+import FLTForHuman.ModularCurve.X1.Structure
+import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
 
 @[expose] public section
 
