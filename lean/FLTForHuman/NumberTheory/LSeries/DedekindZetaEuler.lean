@@ -9,11 +9,16 @@
   spec-pin: P2M/Sol/S_NumberField_hasProd_inv_one_sub_absNorm_cpow_neg_dedekindZeta.lean
   spec-pin: P2M/Sol/S_NumberField_dedekindZeta_ne_zero_of_one_lt_re.lean
 -/
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.NumberTheory.LSeries.Dirichlet
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Analysis.PSeries
-import Mathlib.NumberTheory.EulerProduct.ExpLog
+module
+
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Analysis.PSeries
+public import Mathlib.NumberTheory.EulerProduct.ExpLog
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 

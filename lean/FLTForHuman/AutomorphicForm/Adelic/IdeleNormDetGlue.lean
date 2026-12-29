@@ -21,12 +21,16 @@
   spec-pin: Theorems/Thm_NumberField_TateGlobal_ideleNorm_det_eq_prod_archDetNorm_pow_mult.lean
   spec-pin: P2M/Sol/S_NumberField_TateGlobal_ideleNorm_det_eq_prod_archDetNorm_pow_mult.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicVolume
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicVolume
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -47,14 +47,17 @@ Reuse (the pin's repeated copies of the `Place` calculus are *not* re-proved her
   `Place/ConstantFieldExtension.lean`
 * `Place.isRational_iff_deg_eq_one` — `Defs/PlaceEvaluation.lean`
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.Polynomial.Basic
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.Polynomial.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

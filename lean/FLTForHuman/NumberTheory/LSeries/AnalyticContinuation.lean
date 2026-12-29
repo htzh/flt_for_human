@@ -86,16 +86,19 @@
   spec-pin: Theorems/Thm_LSeries_exists_nonneg_hasSum_tsum_mul_cpow_eq_lseries_of_le_mul_pow.lean
   spec-pin: P2M/Sol/S_LSeries_exists_nonneg_hasSum_tsum_mul_cpow_eq_lseries_of_le_mul_pow.lean
 -/
+module
 
-import Mathlib.NumberTheory.LSeries.Convergence
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Analysis.Complex.Convex
-import FLTForHuman.NumberTheory.LSeries.Landau
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
+public import Mathlib.NumberTheory.LSeries.Convergence
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Analysis.Complex.Convex
+public import FLTForHuman.NumberTheory.LSeries.Landau
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+
+@[expose] public section
 
 set_option autoImplicit false
 

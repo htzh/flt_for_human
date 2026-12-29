@@ -19,9 +19,13 @@ the `GeomAbelTheorem` instance supplied by `HasPrincipalDivisors`.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_Affine_exists_genusOnePlaceGate_isCentred_and_abelTheorem.lean>
 -/
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
-import FLTForHuman.WeierstrassCurve.Place.RRSpace
-import FLTForHuman.WeierstrassCurve.Place.UnitIdeal
+module
+
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+public import FLTForHuman.WeierstrassCurve.Place.RRSpace
+public import FLTForHuman.WeierstrassCurve.Place.UnitIdeal
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

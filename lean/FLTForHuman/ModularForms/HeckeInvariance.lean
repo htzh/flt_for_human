@@ -43,11 +43,19 @@
   spec-pin: Theorems/Thm_ModularForm_heckeU_add_slash_slash_eq_self_of_mem_GammaH.lean
   spec-pin: P2M/Sol/S_ModularForm_heckeU_add_slash_slash_eq_self_of_mem_GammaH.lean   -- comparable copy
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Algebra.Field.ZMod
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.ModularForms.HeckeFricke
-import FLTForHuman.ModularForms.HeckeCosetGammaH
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Algebra.Field.ZMod
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.ModularForms.HeckeCosetGammaH
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.Tactic.NormNum.Parity
+
+@[expose] public section
 
 set_option autoImplicit false
 

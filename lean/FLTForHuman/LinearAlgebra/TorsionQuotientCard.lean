@@ -18,9 +18,13 @@ named by the `spec-pin:` lines below.
 spec-pin: Theorems/Thm_Submodule_natCard_torsionBy_quotient_eq_pow_finrank.lean
 spec-pin: P2M/Sol/S_Submodule_natCard_torsionBy_quotient_eq_pow_finrank.lean
 -/
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.LinearAlgebra.FreeModule.ModN
-import Mathlib.LinearAlgebra.Quotient.Basic
+module
+
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.LinearAlgebra.FreeModule.ModN
+public import Mathlib.LinearAlgebra.Quotient.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

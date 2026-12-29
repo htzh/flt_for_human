@@ -26,11 +26,14 @@ the whole place space `Place ℂ F`) a locally constant function is constant, so
 recover the concrete prescription of the blueprint, while arbitrary disconnected opens
 satisfy the gluing axiom of `AbSheaf`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.Sheaves
-import FLTForHuman.RiemannSurface.LineBundles
-import Mathlib.Topology.LocallyConstant.Algebra
-import Mathlib.Topology.LocallyConstant.Basic
+public import FLTForHuman.RiemannSurface.Sheaves
+public import FLTForHuman.RiemannSurface.LineBundles
+public import Mathlib.Topology.LocallyConstant.Algebra
+public import Mathlib.Topology.LocallyConstant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -169,7 +172,7 @@ noncomputable def cechCocycleMapHom (φ : SheafHom ℱ 𝒢) (𝒰 : FiniteCover
     simp [cechCocycleMap, cochain1Map]
 
 /-- The cocycle map sends the coboundary subgroup into the target coboundary subgroup. -/
-private lemma coboundarySubgroup_le_comap (φ : SheafHom ℱ 𝒢) (𝒰 : FiniteCover X) :
+lemma coboundarySubgroup_le_comap (φ : SheafHom ℱ 𝒢) (𝒰 : FiniteCover X) :
     coboundarySubgroup ℱ 𝒰 ≤
       (coboundarySubgroup 𝒢 𝒰).comap (cechCocycleMapHom φ 𝒰) := by
   intro z hz
@@ -216,7 +219,7 @@ lemma app_comp_eq_zero (hSes : ShortExactOnCover 𝒰 ι π) (U : Opens X)
   simpa using hmem
 
 /-- A section in the kernel of `π` lies in the range of `ι`. -/
-private lemma exists_preimage_of_mem_ker (hSes : ShortExactOnCover 𝒰 ι π)
+lemma exists_preimage_of_mem_ker (hSes : ShortExactOnCover 𝒰 ι π)
     (U : Opens X) (s : ℱ.sections U) (hs : s ∈ (π.app U).ker) :
     ∃ s' : ℱ'.sections U, ι.app U s' = s := by
   have h : s ∈ (ι.app U).range := by
@@ -257,7 +260,7 @@ lemma cochain0Map_liftCochain (hSes : ShortExactOnCover 𝒰 ι π)
   exact liftCochain_spec 𝒰 ι π hSes h i
 
 /-- For a lift `c` of the cocycle `h`, the cochain `δ⁰ c` lands in the kernel of `π`. -/
-private lemma delta_lift_mem_ker (_hSes : ShortExactOnCover 𝒰 ι π)
+lemma delta_lift_mem_ker (_hSes : ShortExactOnCover 𝒰 ι π)
     {h : CechH0 ℱ'' 𝒰} {c : Cochain0 ℱ 𝒰}
     (hc : cochain0Map π 𝒰 c = h.1) (i j : Fin 𝒰.n) :
     cechDelta0 ℱ 𝒰 c i j ∈ (π.app (𝒰.U i ⊓ 𝒰.U j)).ker := by
@@ -893,7 +896,7 @@ noncomputable def divisorRes (D : Divisor ℂ F) {U V : Opens (Place ℂ F)} (h 
     rfl
 
 /-- Separation for the divisor sheaf. -/
-private lemma divisorSections_locality (D : Divisor ℂ F) {U : Opens (Place ℂ F)}
+lemma divisorSections_locality (D : Divisor ℂ F) {U : Opens (Place ℂ F)}
     {ι : Type} (V : ι → Opens (Place ℂ F)) (hU : (⨆ i, V i) = U)
     (s t : divisorSections D U)
     (h : ∀ i, divisorRes D (hU ▸ le_iSup V i) s =
@@ -974,7 +977,7 @@ private lemma exists_locallyConstant_glue {α : Type*} [TopologicalSpace α]
   exact hcompat_apply (idx yU) i (hmem yU) y.2
 
 /-- Gluing for the divisor sheaf. -/
-private lemma divisorSections_gluing (D : Divisor ℂ F) {U : Opens (Place ℂ F)}
+lemma divisorSections_gluing (D : Divisor ℂ F) {U : Opens (Place ℂ F)}
     {ι : Type} (V : ι → Opens (Place ℂ F)) (hU : (⨆ i, V i) = U)
     (s : ∀ i, divisorSections D (V i))
     (hcompat : ∀ i j,
@@ -1159,7 +1162,7 @@ lemma skyscraperRes_smul (P : Place ℂ F) {U V : Opens (Place ℂ F)} (h : V �
   by_cases hV : P ∈ V <;> simp [hV, skyscraperSMul_val]
 
 /-- Separation for the skyscraper sheaf. -/
-private lemma skyscraperSections_locality (P : Place ℂ F) {U : Opens (Place ℂ F)}
+lemma skyscraperSections_locality (P : Place ℂ F) {U : Opens (Place ℂ F)}
     {ι : Type} (V : ι → Opens (Place ℂ F)) (hU : (⨆ i, V i) = U)
     (s t : skyscraperSections P U)
     (h : ∀ i, skyscraperRes P (hU ▸ le_iSup V i) s =
@@ -1175,7 +1178,7 @@ private lemma skyscraperSections_locality (P : Place ℂ F) {U : Opens (Place �
     rw [hs0, ht0]
 
 /-- Gluing for the skyscraper sheaf. -/
-private lemma skyscraperSections_gluing (P : Place ℂ F) {U : Opens (Place ℂ F)}
+lemma skyscraperSections_gluing (P : Place ℂ F) {U : Opens (Place ℂ F)}
     {ι : Type} (V : ι → Opens (Place ℂ F)) (hU : (⨆ i, V i) = U)
     (s : ∀ i, skyscraperSections P (V i))
     (hcompat : ∀ i j,
@@ -1290,7 +1293,7 @@ private lemma ord_mul_localParam_pow_nonneg (D : Divisor ℂ F) (P : Place ℂ F
     linarith
 
 /-- The principal-part value of a section of `O_X(D + P)` at `P`. -/
-private noncomputable def principalPartValue (D : Divisor ℂ F) (P : Place ℂ F)
+noncomputable def principalPartValue (D : Divisor ℂ F) (P : Place ℂ F)
     (U : Opens (Place ℂ F)) (s : divisorSections (D + pointDivisor P) U) :
     skyscraperSections P U := by
   classical
@@ -1299,7 +1302,7 @@ private noncomputable def principalPartValue (D : Divisor ℂ F) (P : Place ℂ 
       fun hnot => (hnot hP).elim⟩
   · exact 0
 
-private lemma principalPartValue_of_mem (D : Divisor ℂ F) (P : Place ℂ F)
+lemma principalPartValue_of_mem (D : Divisor ℂ F) (P : Place ℂ F)
     (U : Opens (Place ℂ F)) (s : divisorSections (D + pointDivisor P) U)
     (hP : P ∈ U) :
     (principalPartValue D P U s).1 =
@@ -1308,7 +1311,7 @@ private lemma principalPartValue_of_mem (D : Divisor ℂ F) (P : Place ℂ F)
   unfold principalPartValue
   rw [dite_eq_left hP]
 
-private lemma principalPartValue_of_not_mem (D : Divisor ℂ F) (P : Place ℂ F)
+lemma principalPartValue_of_not_mem (D : Divisor ℂ F) (P : Place ℂ F)
     (U : Opens (Place ℂ F)) (s : divisorSections (D + pointDivisor P) U)
     (hP : P ∉ U) :
     principalPartValue D P U s = 0 := by
@@ -1545,7 +1548,7 @@ private lemma principalPartHom_exact_mid (D : Divisor ℂ F) (P : Place ℂ F)
 /-- An open neighborhood of `P` on which the support of `D` and the zero/pole locus of
 the local parameter `t_P` are as small as possible: every other point `q` of this
 neighborhood has `D q = 0` and `q.ord (t_P) = 0`. -/
-private noncomputable def goodOpen (D : Divisor ℂ F) (P : Place ℂ F) :
+noncomputable def goodOpen (D : Divisor ℂ F) (P : Place ℂ F) :
     Opens (Place ℂ F) := by
   classical
   let bad : Set (Place ℂ F) := {q : Place ℂ F | q.ord (localParam P) ≠ 0}
@@ -1557,7 +1560,7 @@ private noncomputable def goodOpen (D : Divisor ℂ F) (P : Place ℂ F) :
         (localParam_ne_zero P)).sdiff)
   exact { carrier := Aᶜ, is_open' := hfin.isClosed.isOpen_compl }
 
-private lemma mem_goodOpen (D : Divisor ℂ F) (P : Place ℂ F) :
+lemma mem_goodOpen (D : Divisor ℂ F) (P : Place ℂ F) :
     P ∈ goodOpen D P := by
   classical
   change P ∉ (((D.support.erase P : Finset (Place ℂ F)) : Set (Place ℂ F)) ∪
@@ -1595,11 +1598,11 @@ private lemma goodOpen_D_eq_zero_of_ne (D : Divisor ℂ F) (P : Place ℂ F)
   exact goodOpen_no_support_of_ne D P hq hne (Finsupp.mem_support_iff.mpr h0)
 
 /-- The complement of a single point, as an open set. -/
-private noncomputable def puncturedOpen (P : Place ℂ F) : Opens (Place ℂ F) :=
+noncomputable def puncturedOpen (P : Place ℂ F) : Opens (Place ℂ F) :=
   { carrier := ({P} : Set (Place ℂ F))ᶜ, is_open' := isOpen_compl_singleton }
 
 /-- The cover produced by `DivisorBundleData.ofDivisor (D + P)`. -/
-private noncomputable def baseCover (D : Divisor ℂ F) (P : Place ℂ F) :
+noncomputable def baseCover (D : Divisor ℂ F) (P : Place ℂ F) :
     FiniteCover (Place ℂ F) :=
   (DivisorBundleData.ofDivisor (D + pointDivisor P)).1
 

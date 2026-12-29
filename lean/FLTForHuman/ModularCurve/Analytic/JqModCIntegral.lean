@@ -107,13 +107,16 @@ spec-pin: Theorems/Thm_ModularCurve_isIntegral_adjoin_jqModC_qExpansion_div_of_f
 spec-pin: P2M/Sol/S_ModularCurve_isIntegral_adjoin_jqModC_qExpansion_div_of_forall_isBoundedUnder.lean
 spec-pin: P2M/Sol/S_ModularCurve_isIntegral_adjoin_jqModC_qExpansion_div_of_forall_isBoundedUnder_of_finiteIndex.lean
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.QExpansionDifferentialLift
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularForms.IsArithmeticQExpansion
-import Mathlib.Analysis.Complex.RemovableSingularity
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
+public import FLTForHuman.ModularForms.IsArithmeticQExpansion
+public import Mathlib.Analysis.Complex.RemovableSingularity
+
+@[expose] public section
 
 set_option autoImplicit false
 

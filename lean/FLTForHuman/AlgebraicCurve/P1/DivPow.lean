@@ -18,9 +18,14 @@ port and in turn require the whole unported Tate agreement
 
   spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_trace_localResidue_finitePlace_div_pow_eq_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.Core
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCompletion
-import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCompletion
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import FLTForHuman.AlgebraicCurve.P1.EnginePrelude
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+
+@[expose] public section
 
 noncomputable section
 open Polynomial IsDedekindDomain WithZero IsLocalRing UniqueFactorizationMonoid
@@ -141,7 +146,7 @@ theorem monic_minP (hmon : p.Monic) : (minP K p).Monic := by
   exact_mod_cast (show (0 : WithBot ℕ) < p.degree from by
     rw [Polynomial.degree_eq_natDegree (by rintro rfl; simp at hp)]; exact_mod_cast hp)
 
-private theorem _root_.AlgebraicCurve.P1Tower.isIntegral_gen (hmon : p.Monic) :
+theorem _root_.AlgebraicCurve.P1Tower.isIntegral_gen (hmon : p.Monic) :
     IsIntegral (RatFunc K) (gen K p hp) :=
   ⟨minP K p, monic_minP K p hp hmon, by
     have h := aeval_gen_minP K p hp

@@ -37,13 +37,16 @@
   spec-pin: Theorems/Thm_Module_End_exists_primitive_strings_basis_of_sl2_of_iSup_eigenspace_eq_top.lean
   spec-pin: P2M/Sol/S_Module_End_exists_primitive_strings_basis_of_sl2_of_iSup_eigenspace_eq_top.lean
 -/
+module
 
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.Algebra.DirectSum.Module
-import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.LinearAlgebra.Dimension.Finite
+
+@[expose] public section
 
 
 set_option autoImplicit false

@@ -46,18 +46,22 @@
     the pin's unused `have hyV` (`S_…:363`) is dropped; the row's unused hypothesis `hX` is
     referenced by `have _ := hX` rather than renamed (statement text).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
-import FLTForHuman.AutomorphicForm.Adelic.Su2Strings
-import FLTForHuman.AutomorphicForm.Adelic.ArchRotCoordinate
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
+public import FLTForHuman.AutomorphicForm.Adelic.Su2Strings
+public import FLTForHuman.AutomorphicForm.Adelic.ArchRotCoordinate
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,9 @@
-import FLTForHuman.ModularForms.WeightOne.WeierstrassPTorsion
-import FLTForHuman.ModularCurve.TateSlots.CoefficientFormulas
-import FLTForHuman.ModularCurve.TateSlots.Invariants
+module
+
+public import FLTForHuman.ModularCurve.TateSlots.CoefficientFormulas
+public import FLTForHuman.ModularCurve.TateSlots.Invariants
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

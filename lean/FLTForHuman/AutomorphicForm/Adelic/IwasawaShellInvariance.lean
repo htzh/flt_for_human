@@ -116,15 +116,18 @@
     build risk. **No `set_option maxHeartbeats` is carried in the file**: a probe is a measurement,
     a floor is a defect marker (FR-0225).
 -/
+module
 
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.Valued.ValuationTopology
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Algebra.Group.Subgroup.Lattice
-import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellIndex
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Algebra.Valued.ValuationTopology
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellIndex
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

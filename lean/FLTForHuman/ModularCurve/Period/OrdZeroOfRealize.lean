@@ -29,13 +29,17 @@
   spec-pin: Theorems/Thm_ModularCurve_ord_eq_zero_of_not_mem_of_realizeOf_tendsto.lean
   spec-pin: P2M/Sol/S_ModularCurve_ord_eq_zero_of_not_mem_of_realizeOf_tendsto.lean
 -/
-import FLTForHuman.ModularCurve.Period.TendstoDivSmul
-import FLTForHuman.ModularCurve.LevelN.AlgHomQExpand
-import FLTForHuman.ModularCurve.LevelN.MonicEvalInvDiv
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.LevelN.Places
-import FLTForHuman.AlgebraicCurve.Place.MonicEvalOrd
-import FLTForHuman.ModularCurve.X1.CoeffMap
+module
+
+public import FLTForHuman.ModularCurve.Period.TendstoDivSmul
+public import FLTForHuman.ModularCurve.LevelN.AlgHomQExpand
+public import FLTForHuman.ModularCurve.LevelN.MonicEvalInvDiv
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.ModularCurve.LevelN.Places
+public import FLTForHuman.AlgebraicCurve.Place.MonicEvalOrd
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+
+@[expose] public section
 
 set_option autoImplicit false
 

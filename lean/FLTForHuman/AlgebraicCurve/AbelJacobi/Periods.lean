@@ -9,17 +9,19 @@ of two forms through a frame's periods.
 
 The module is plan-side: it is not a pin node and carries no `spec-pin` wire.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.Path
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.Analysis.Normed.Module.Convex
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Topology.Path
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

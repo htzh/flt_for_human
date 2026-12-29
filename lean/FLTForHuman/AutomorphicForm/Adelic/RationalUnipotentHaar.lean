@@ -34,9 +34,13 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isHaarMeasure_rationalTorusUnipotentHaar_and_isMulRightInvariant.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isHaarMeasure_rationalTorusUnipotentHaar_and_isMulRightInvariant.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.NumberTheory.AdelicDiscreteness
-import FLTForHuman.NumberTheory.AdelicModulus
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+public import FLTForHuman.NumberTheory.AdelicModulus
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,9 +16,12 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_transcendental_coeffEmb_jq.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_transcendental_coeffEmb_jq.lean
 -/
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
+module
+
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+
+@[expose] public section
 
 set_option autoImplicit false
 

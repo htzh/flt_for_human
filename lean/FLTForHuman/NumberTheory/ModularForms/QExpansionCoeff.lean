@@ -53,11 +53,15 @@
   spec-pin: P2M/Sol/S_UpperHalfPlane_qExpansion_coeff_sum_vAdd_eq_mul_coeff.lean
   spec-pin: Theorems/Thm_UpperHalfPlane_qExpansion_coeff_sum_vAdd_eq_mul_coeff.lean
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import FLTForHuman.ModularForms.QCoeff
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

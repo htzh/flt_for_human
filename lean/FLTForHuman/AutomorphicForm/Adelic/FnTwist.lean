@@ -17,7 +17,11 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_FnTwist.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+
+@[expose] public section
 
 set_option autoImplicit false
 

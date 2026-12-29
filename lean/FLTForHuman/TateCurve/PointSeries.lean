@@ -13,12 +13,14 @@
   placement is adjusted so the port builds with 0 warnings; no declaration
   statement is changed.
 -/
-import FLTForHuman.TateCurve.QSeries
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-import Mathlib.Analysis.Normed.Ring.Ultra
-import Mathlib.Topology.Algebra.Valued.NormedValued
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
+module
+
+public import FLTForHuman.TateCurve.QSeries
+public import Mathlib.Analysis.Normed.Ring.Ultra
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
+
+@[expose] public section
 
 set_option autoImplicit false
 

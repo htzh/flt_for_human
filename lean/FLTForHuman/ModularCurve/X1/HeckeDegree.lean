@@ -62,15 +62,19 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Mod
   spec-pin: Theorems/Thm_ModularCurve_finrankAlong_heckeBetaOneBar.lean
   spec-pin: P2M/Sol/S_ModularCurve_finrankAlong_heckeBetaOneBar.lean
 -/
-import FLTForHuman.ModularCurve.XH.HeckeDegree
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
-import FLTForHuman.ModularCurve.RelIndex.LeRelrank
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+module
+
+public import FLTForHuman.ModularCurve.XH.HeckeDegree
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
+public import FLTForHuman.ModularCurve.RelIndex.LeRelrank
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

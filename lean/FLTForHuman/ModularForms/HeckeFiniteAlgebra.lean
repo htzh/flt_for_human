@@ -33,9 +33,12 @@
   spec-pin: P2M/Sol/S_CuspForm_HasIntegralStructure_exists_ne_zero_forall_apply_eq_smul.lean
   spec-pin: P2M/Sol/S_CuspForm_HasIntegralStructure_exists_isNormalizedEigenform_qCoeff_eq.lean
 -/
-import FLTForHuman.ModularForms.HeckeFiniteness.Finiteness
-import FLTForHuman.ModularForms.HeckeFiniteness.Eigenform
-import FLTForHuman.ModularForms.HeckeFiniteness.Span
+module
+
+public import FLTForHuman.ModularForms.HeckeFiniteness.Finiteness
+public import FLTForHuman.ModularForms.HeckeFiniteness.Eigenform
+
+@[expose] public section
 
 set_option autoImplicit false
 

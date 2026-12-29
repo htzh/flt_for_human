@@ -18,25 +18,29 @@
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_equiv_addSubgroup_isAddCyclic_isRoot_modularPolynomial_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.ModularPolynomialResultant
-import FLTForHuman.ModularCurve.ModularPolynomialCoset
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import FLTForHuman.ModularCurve.ModularPolynomialFibreVelu
-import FLTForHuman.ModularCurve.ModularPolynomialFibreTwo
-import FLTForHuman.ModularCurve.ModularPolynomialHasseDescent
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.ModularEquation.Transpose
-import FLTForHuman.WeierstrassCurve.Velu.CyclicQuotientJ
-import FLTForHuman.WeierstrassCurve.Velu.StepCurveSubgroup
-import FLTForHuman.WeierstrassCurve.Velu.CyclicCount
-import FLTForHuman.WeierstrassCurve.Velu.PointMapOddOrder
-import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
-import FLTForHuman.WeierstrassCurve.Velu.OrderTwoMap
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
-import FLTForHuman.Elliptic.TorsionZMod
-import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
+module
+
+public import FLTForHuman.ModularCurve.ModularPolynomialResultant
+public import FLTForHuman.ModularCurve.ModularPolynomialCoset
+public import FLTForHuman.ModularCurve.FullLevelFunctionField
+public import FLTForHuman.ModularCurve.ModularPolynomialFibreVelu
+public import FLTForHuman.ModularCurve.ModularPolynomialFibreTwo
+public import FLTForHuman.ModularCurve.ModularPolynomialHasseDescent
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
+public import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.ModularEquation.Transpose
+public import FLTForHuman.WeierstrassCurve.Velu.CyclicQuotientJ
+public import FLTForHuman.WeierstrassCurve.Velu.StepCurveSubgroup
+public import FLTForHuman.WeierstrassCurve.Velu.CyclicCount
+public import FLTForHuman.WeierstrassCurve.Velu.PointMapOddOrder
+public import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
+public import FLTForHuman.WeierstrassCurve.Velu.OrderTwoMap
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import FLTForHuman.Elliptic.TorsionZMod
+public import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -13,10 +13,14 @@
   `…_HasIntegralStructure_eq_zero_of_forall_mem_intLattice.lean`,
   `…_fg_toSubmodule_heckeAlgebra.lean`.
 -/
-import FLTForHuman.Algebra.Module.Torsion.AddTorsionFree
-import FLTForHuman.ModularForms.HeckeFiniteness.IntegralStructure
-import FLTForHuman.ModularForms.HeckeFiniteness.Lattice
-import FLTForHuman.ModularForms.HeckeFiniteness.LowWeight
+module
+
+public import FLTForHuman.Algebra.Module.Torsion.AddTorsionFree
+public import FLTForHuman.ModularForms.HeckeFiniteness.IntegralStructure
+public import FLTForHuman.ModularForms.HeckeFiniteness.Lattice
+public import FLTForHuman.ModularForms.HeckeFiniteness.LowWeight
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,11 +6,17 @@
   that they live in the pure `Modular/Algebra` layer and can be imported by the
   weight-two level-lowering code without reaching into that module.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.Group
+module
+
+public import Mathlib.NumberTheory.ModularForms.Basic -- shake: keep
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.Group
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -30,15 +30,19 @@
   `Theorems/` wrappers (work order §3.2); the facade
   `ModularCurve.<headline>` is the manager's.
 -/
-import FLTForHuman.Algebra.LaurentSeriesXAdic
-import FLTForHuman.TateCurve.QSeries
-import FLTForHuman.TateCurve.PointSeries
-import FLTForHuman.ModularForms.KatzLevelOne
-import FLTForHuman.ModularCurve.Defs.KatzLevelP
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.TateSlots
-import FLTForHuman.ModularCurve.TateCurve.Bridge
-import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
+module
+
+public import FLTForHuman.Algebra.LaurentSeriesXAdic
+public import FLTForHuman.TateCurve.QSeries
+public import FLTForHuman.TateCurve.PointSeries
+public import FLTForHuman.ModularForms.KatzLevelOne
+public import FLTForHuman.ModularCurve.Defs.KatzLevelP
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.TateSlots
+public import FLTForHuman.ModularCurve.TateCurve.Bridge
+public import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import FLTForHuman.RiemannSurface.VeryAmple
-import FLTForHuman.RiemannSurface.RiemannSphere
+module
+
+public import FLTForHuman.RiemannSurface.RiemannSphere
+public import FLTForHuman.RiemannSurface.PlaceLineBundles
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -16,10 +20,10 @@ section GeneralPencil
 
 variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
 
-private noncomputable def coverIdxP (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
+noncomputable def coverIndexPencil (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
   Classical.choose (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
-private lemma coverIdxP_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (coverIdxP 𝒰 P) :=
+lemma coverIndexPencil_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (coverIndexPencil 𝒰 P) :=
   Classical.choose_spec (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
 /-- Two sections `s₀, s₁ : H0 L` have no common zeros if no point of `X` lies in the zero locus
@@ -31,8 +35,8 @@ def NoCommonZeros (L : HoloLineBundle X) (s₀ s₁ : H0 L) : Prop :=
 of sections of `L`. -/
 noncomputable def pencilMap (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X) : OnePoint ℂ := by
   classical
-  let i := coverIdxP L.cover P
-  let hP := coverIdxP_mem L.cover P
+  let i := coverIndexPencil L.cover P
+  let hP := coverIndexPencil_mem L.cover P
   let z₁ := (s₁.1 i).1 ⟨P, hP⟩
   exact if z₁ = 0 then OnePoint.infty else (((s₀.1 i).1 ⟨P, hP⟩ / z₁ : ℂ) : OnePoint ℂ)
 
@@ -53,8 +57,8 @@ theorem pencilMap_eq_of_mem (L : HoloLineBundle X) (s₀ s₁ : H0 L)
       exact if (s₁.1 i).1 ⟨P, hP⟩ = 0 then OnePoint.infty
         else (((s₀.1 i).1 ⟨P, hP⟩ / (s₁.1 i).1 ⟨P, hP⟩ : ℂ) : OnePoint ℂ) := by
   classical
-  let i₀ := coverIdxP L.cover P
-  let hP₀ := coverIdxP_mem L.cover P
+  let i₀ := coverIndexPencil L.cover P
+  let hP₀ := coverIndexPencil_mem L.cover P
   have h0 := congrFun (congrArg Subtype.val (s₀.2 i₀ i)) ⟨P, hP₀, hP⟩
   have h1 := congrFun (congrArg Subtype.val (s₁.2 i₀ i)) ⟨P, hP₀, hP⟩
   let g : ℂ := ((L.bundle.transition i₀ i).toMul.1 ⟨P, hP₀, hP⟩ : ℂ)
@@ -80,8 +84,8 @@ theorem pencilMap_eq_of_mem (L : HoloLineBundle X) (s₀ s₁ : H0 L)
 theorem pencilMap_eq_infty_iff (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X) :
     pencilMap L s₀ s₁ P = OnePoint.infty ↔ vanishesAt L s₁ P := by
   classical
-  let i := coverIdxP L.cover P
-  let hP := coverIdxP_mem L.cover P
+  let i := coverIndexPencil L.cover P
+  let hP := coverIndexPencil_mem L.cover P
   rw [vanishesAt_iff_mem L s₁ i hP, pencilMap_eq_of_mem L s₀ s₁ i hP]
   by_cases hz : (s₁.1 i).1 ⟨P, hP⟩ = 0
   · simp [hz]
@@ -151,8 +155,8 @@ theorem mdifferentiable_pencilMap (L : HoloLineBundle X) (s₀ s₁ : H0 L)
     (hne : NoCommonZeros L s₀ s₁) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (pencilMap L s₀ s₁) := by
   intro P
-  let i := coverIdxP L.cover P
-  let hP := coverIdxP_mem L.cover P
+  let i := coverIndexPencil L.cover P
+  let hP := coverIndexPencil_mem L.cover P
   let U : Opens X := L.cover.U i
   let f₀ : X → ℂ := extendByZero U (s₀.1 i).1
   let f₁ : X → ℂ := extendByZero U (s₁.1 i).1
@@ -262,8 +266,8 @@ theorem pencilMap_ofDivisor_eq_evalAt_div (D : Divisor ℂ F) (s₀ s₁ : H0 (o
     (riemannRochSpaceEquivSectionSpace d).apply_symm_apply s₀
   have hs₁ : riemannRochSpaceToSectionSpace (ofDivisor D).cover d f₁ = s₁ :=
     (riemannRochSpaceEquivSectionSpace d).apply_symm_apply s₁
-  let i := coverIdxP (ofDivisor D).cover q
-  have hqi : q ∈ (ofDivisor D).cover.U i := coverIdxP_mem (ofDivisor D).cover q
+  let i := coverIndexPencil (ofDivisor D).cover q
+  have hqi : q ∈ (ofDivisor D).cover.U i := coverIndexPencil_mem (ofDivisor D).cover q
   have hDq : D q = 0 := by
     by_contra h0
     exact hqD (Finsupp.mem_support_iff.mpr h0)

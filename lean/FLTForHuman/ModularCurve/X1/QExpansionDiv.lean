@@ -48,15 +48,18 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_qExpansion_div_mem_laurentBaseChange_xHFunctionField.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_qExpansion_div_mem_laurentBaseChange_xHFunctionField.lean
 -/
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.Modular.Forms.Diamond
-import Mathlib.NumberTheory.ModularForms.NormTrace
+module
+
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
+public import FLTForHuman.Modular.Forms.Diamond
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -94,7 +97,7 @@ private theorem coeG1_le : (Γ₁ℝ) ≤ ΓHℝ :=
 
 private theorem GammaH_le_Gamma0' : (ΓH) ≤ Gamma0 N := CohCarrier.GammaH_le_Gamma0 H
 
-private instance isFiniteRelIndex_G1_GH [NeZero N] : (Γ₁ℝ).IsFiniteRelIndex ΓHℝ :=
+instance isFiniteRelIndex_G1_GH [NeZero N] : (Γ₁ℝ).IsFiniteRelIndex ΓHℝ :=
   Subgroup.isFiniteRelIndex_of_le_right (Γ₁ℝ) (coe_le_SL (ΓH))
 
 private theorem one_mem_strictPeriods_GH : (1 : ℝ) ∈ (ΓHℝ).strictPeriods := by

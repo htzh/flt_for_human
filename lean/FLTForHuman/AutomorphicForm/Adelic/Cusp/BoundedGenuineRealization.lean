@@ -38,9 +38,13 @@
   - heartbeat probe (`-DmaxHeartbeats`): silent at **2000**, first failure at **1500** (the 69 row's
     `whnf`); `whittakerCoefficient_detTwist`'s `simp only` first fails at 1000. Never installed.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+
+@[expose] public section
 
 set_option autoImplicit false
 

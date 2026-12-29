@@ -41,12 +41,16 @@
   mathematical change: `if_neg` -> `ite_eq_right`, `if_pos` -> `ite_eq_left`,
   `dif_pos` -> `dite_eq_left`, `dif_neg` -> `dite_eq_right` (eleven sites).
 -/
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.HahnSeries.Summable
-import Mathlib.RingTheory.HahnSeries.Valuation
-import Mathlib.Algebra.Polynomial.BigOperators
-import Mathlib.Algebra.Polynomial.Taylor
-import Mathlib.Order.Zorn
+module
+
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.HahnSeries.Summable
+public import Mathlib.RingTheory.HahnSeries.Valuation
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.Algebra.Polynomial.Taylor
+public import Mathlib.Order.Zorn
+
+@[expose] public section
 
 set_option autoImplicit false
 

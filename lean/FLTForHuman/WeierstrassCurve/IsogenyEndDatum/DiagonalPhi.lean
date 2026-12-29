@@ -47,25 +47,32 @@
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_IsogenyEndDatum_aeval_j_diag_eq_zero_of_finrankAlong_eq.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_aeval_j_diag_eq_zero_of_finrankAlong_eq.lean
 -/
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.Elliptic.PeriodPair.HoloLift
-import FLTForHuman.Elliptic.PeriodPair.Lattice
-import FLTForHuman.Elliptic.PeriodPair.LatticeIndex
-import FLTForHuman.Elliptic.PeriodPair.PrimCosetReps
-import FLTForHuman.Elliptic.PeriodPair.Uniformization
-import FLTForHuman.GroupTheory.SpecificGroups.CyclicSquarefree
-import FLTForHuman.ModularCurve.ModularPolynomialEvalJ
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
-import FLTForHuman.WeierstrassCurve.Isogeny.BaseChangeAlgHom
-import FLTForHuman.WeierstrassCurve.Isogeny.IntermediateField
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelCyclicTransfer
-import FLTForHuman.WeierstrassCurve.Isogeny.VariableChangeAlgEquiv
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.SetTheory.Cardinal.Continuum
+module
+
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.Elliptic.PeriodPair.HoloLift
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import FLTForHuman.Elliptic.PeriodPair.LatticeIndex
+public import FLTForHuman.Elliptic.PeriodPair.PrimCosetReps
+public import FLTForHuman.Elliptic.PeriodPair.Uniformization
+public import FLTForHuman.GroupTheory.SpecificGroups.CyclicSquarefree
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
+public import FLTForHuman.WeierstrassCurve.Isogeny.BaseChangeAlgHom
+public import FLTForHuman.WeierstrassCurve.Isogeny.IntermediateField
+public import FLTForHuman.WeierstrassCurve.Isogeny.KernelCyclicTransfer
+public import FLTForHuman.WeierstrassCurve.Isogeny.VariableChangeAlgEquiv
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.SetTheory.Cardinal.Continuum
+public import FLTForHuman.Elliptic.PeriodPair.VariableChange
+public import FLTForHuman.ModularCurve.ModularPolynomialE4Cube
+public import FLTForHuman.WeierstrassCurve.Place.CoordinateRingDedekind
+public import Mathlib.RingTheory.Algebraic.Cardinality
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -25,15 +25,19 @@
   spec-pin: Theorems/Thm_ModularCurve_card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset.lean
   spec-pin: P2M/Sol/S_ModularCurve_card_fibres_jqModC_qExpFunctionFieldC_gammaH_le_natCard_doubleCoset.lean
 -/
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.XH.ZModDictionary
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import FLTForHuman.ModularCurve.XH.OrdNegInjection
-import FLTForHuman.ModularCurve.QExpNaturality.DoubleCosetOrdPos
-import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
-import FLTForHuman.ModularCurve.Defs.XHDiamondModL
-import FLTForHuman.Modular.Algebra.GammaH
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.XH.ZModDictionary
+public import FLTForHuman.ModularCurve.FullLevelFunctionField
+public import FLTForHuman.ModularCurve.XH.OrdNegInjection
+public import FLTForHuman.ModularCurve.QExpNaturality.DoubleCosetOrdPos
+public import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
+public import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+public import FLTForHuman.Modular.Algebra.GammaH
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

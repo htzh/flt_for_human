@@ -14,13 +14,17 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_equiv_algHom_qExpFunctionFieldC_gammaH_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_equiv_algHom_qExpFunctionFieldC_gammaH_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.Descent
-import FLTForHuman.ModularCurve.QExpNaturality.GammaHDiamondBot
-import FLTForHuman.ModularCurve.XH.DiamondPullbackBotCriterion
-import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
-import FLTForHuman.WeierstrassCurve.Torsion.NatCardStructure
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.Descent
+public import FLTForHuman.ModularCurve.QExpNaturality.GammaHDiamondBot
+public import FLTForHuman.ModularCurve.XH.DiamondPullbackBotCriterion
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
+public import FLTForHuman.WeierstrassCurve.Torsion.NatCardStructure
+public import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

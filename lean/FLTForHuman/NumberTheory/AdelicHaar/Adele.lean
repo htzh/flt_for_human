@@ -11,7 +11,12 @@
   three role modules. It carries the port's former `Topology.lean` instances,
   which were exactly this section's `t2Space_*` rows.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.Local
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.Local
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

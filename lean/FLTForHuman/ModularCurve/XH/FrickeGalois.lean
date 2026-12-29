@@ -19,7 +19,7 @@ pin-faithful *public* statements and belong public. They are public here, in the
 `ModularCurve.FrickeGalois`; the seven kept `private` are the one `mismatch`
 (`frickeGL` — the port's is `ALTraceIdentity.frickeGL M (NeZero.ne M)`, a different binder
 shape from the pin's own file-local copy) and the six `missing` (`mapGL_coe`, `mapGL_mul'`,
-`mapGL_inv'`, `coeffMap_injective'`, `wfun`, `wfun_def` — v4.34 adapters with no pin
+`mapGL_inv'`, `coeffMap_injective'`, `transportFunction`, `wfun_def` — v4.34 adapters with no pin
 counterpart). The checker's surface is therefore **117 ok / 0 mismatch / 0 missing**, not 1. The engine is the pin's
 thirteen-section one, transcribed in the pin's order: `Groups` (the Fricke
 matrix, its square being a scalar, and `frickeForm`), `QExp` (the `q`-expansion
@@ -50,8 +50,12 @@ FLT provenance, pinned `aa2d8b3`:
 spec-pin: Theorems/Thm_ModularCurve_exists_algEquiv_xHFunctionFieldBar_slash_fricke_and_galois_smul.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_algEquiv_xHFunctionFieldBar_slash_fricke_and_galois_smul.lean
 -/
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.FrickeSlash
+module
+
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.FrickeSlash
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -76,7 +80,7 @@ theorem one_mem_strictPeriods_of_T_mem {Γ : Subgroup SL(2, ℤ)} (hT : ModularG
   rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem hT]
   exact AddSubgroup.mem_zmultiples _
 
-private def frickeGL (M : ℕ) [NeZero M] : GL (Fin 2) ℝ :=
+def frickeGL (M : ℕ) [NeZero M] : GL (Fin 2) ℝ :=
   ALTraceIdentity.frickeGL M (NeZero.ne M)
 
 @[scoped simp] private theorem val_frickeGL [NeZero M] :
@@ -385,19 +389,19 @@ end Coeff
 section Spec
 
 /-- Base change of the `q`-expansion function field of level `Γ` to `ℚ̄`. -/
-private abbrev LBC (Γ : Subgroup SL(2, ℤ)) : IntermediateField Qb (LaurentSeries Qb) :=
+abbrev laurentBaseChangeField (Γ : Subgroup SL(2, ℤ)) : IntermediateField Qb (LaurentSeries Qb) :=
   laurentBaseChange Qb (qExpFunctionFieldC ℚ Γ)
 
 variable {Γ : Subgroup SL(2, ℤ)}
 
 def gen {k : ℤ} (f g : ModularForm (ΓGL Γ) k) {pf pg : PowerSeries ℤ}
-    (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0) : LBC Γ :=
+    (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0) : laurentBaseChangeField Γ :=
   ⟨coeffEmb Qb (intSeriesC ℚ pf / intSeriesC ℚ pg),
     coeffEmb_mem_laurentBaseChange Qb (div_mem_qExpFunctionFieldC f g hf hg hg0)⟩
 
 @[scoped simp] private theorem coe_gen {k : ℤ} (f g : ModularForm (ΓGL Γ) k) {pf pg : PowerSeries ℤ}
     (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0) :
-    ((gen f g hf hg hg0 : LBC Γ) : LaurentSeries Qb) =
+    ((gen f g hf hg hg0 : laurentBaseChangeField Γ) : LaurentSeries Qb) =
       coeffEmb Qb (intSeriesC ℚ pf / intSeriesC ℚ pg) :=
   rfl
 
@@ -410,16 +414,16 @@ theorem qC_ne_zero_of_witness {k : ℤ} {g : ModularForm (ΓGL Γ) k}
 theorem gen_rep (ι : Qb →+* ℂ) {k : ℤ} (f g : ModularForm (ΓGL Γ) k)
     {pf pg : PowerSeries ℤ} (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg)
     (hg0 : intSeriesC ℚ pg ≠ 0) :
-    coeffMap ι ((gen f g hf hg hg0 : LBC Γ) : LaurentSeries Qb) * qC g = qC f := by
+    coeffMap ι ((gen f g hf hg hg0 : laurentBaseChangeField Γ) : LaurentSeries Qb) * qC g = qC f := by
   rw [coe_gen, map_div₀, map_div₀, coeffMap_coeffEmb_intSeriesC ι hf,
     coeffMap_coeffEmb_intSeriesC ι hg, div_mul_cancel₀ _ (qC_ne_zero_of_witness hg hg0)]
 
 theorem algHom_ext_gen (hT : ModularGroup.T ∈ Γ) {E : Type*} [Semiring E] [Algebra Qb E]
-    {φ₁ φ₂ : LBC Γ →ₐ[Qb] E}
+    {φ₁ φ₂ : laurentBaseChangeField Γ →ₐ[Qb] E}
     (h : ∀ (k : ℤ) (f g : ModularForm (ΓGL Γ) k) (pf pg : PowerSeries ℤ)
       (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0),
       φ₁ (gen f g hf hg hg0) = φ₂ (gen f g hf hg hg0)) : φ₁ = φ₂ := by
-  refine IntermediateField.algHom_ext_of_eq_adjoin Qb (S := LBC Γ)
+  refine IntermediateField.algHom_ext_of_eq_adjoin Qb (S := laurentBaseChangeField Γ)
     (s := ⇑(coeffEmb Qb) '' (qExpFunctionFieldC ℚ Γ : Set (LaurentSeries ℚ))) rfl ?_
   rintro _ ⟨y, hy, rfl⟩
   obtain ⟨k, f, g, pf, pg, hf, hg, hg0, rfl⟩ := mem_ratios_of_mem hT hy
@@ -517,13 +521,13 @@ theorem slashForm_ne_zero {k : ℤ} (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M)
       SlashAction.zero_slash] using this
   exact DFunLike.ext' (by rw [this, FunLike.coe_zero])
 
-variable (ι : Qb →+* ℂ) (D : LBC (CohCarrier.GammaH M H) ≃ₐ[Qb] LBC (CohCarrier.GammaH M H))
+variable (ι : Qb →+* ℂ) (D : laurentBaseChangeField (CohCarrier.GammaH M H) ≃ₐ[Qb] laurentBaseChangeField (CohCarrier.GammaH M H))
   (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M)
 
-def DiaP (x : LBC (CohCarrier.GammaH M H)) : Prop :=
+def DiaP (x : laurentBaseChangeField (CohCarrier.GammaH M H)) : Prop :=
   ∃ (k : ℤ) (f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) k), qC g ≠ 0 ∧
     coeffMap ι (x : LaurentSeries Qb) * qC g = qC f ∧
-    coeffMap ι ((D x : LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
+    coeffMap ι ((D x : laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
       qC (slashForm γ hγ g) = qC (slashForm γ hγ f)
 
 variable {ι D γ hγ}
@@ -531,10 +535,10 @@ variable {ι D γ hγ}
 theorem diamond_T_mem : ModularGroup.T ∈ (CohCarrier.GammaH M H) :=
   CohCarrier.translation_mem_GammaH M H
 
-theorem DiaP.apply_rep {x : LBC (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x)
+theorem DiaP.apply_rep {x : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x)
     {k' : ℤ} (F G : ModularForm (ΓGL (CohCarrier.GammaH M H)) k')
     (h' : coeffMap ι (x : LaurentSeries Qb) * qC G = qC F) :
-    coeffMap ι ((D x : LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
+    coeffMap ι ((D x : laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
       qC (slashForm γ hγ G) = qC (slashForm γ hγ F) := by
   obtain ⟨k, f, g, hg0, h, hD⟩ := hx
   by_cases hG : qC G = 0
@@ -559,7 +563,7 @@ theorem DiaP.apply_rep {x : LBC (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ 
   apply mul_right_cancel₀ hgγ
   rw [mul_assoc, mul_comm (qC _) (qC _), ← hq, ← mul_assoc, hD]
 
-theorem DiaP.add {x y : LBC (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x)
+theorem DiaP.add {x y : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x)
     (hy : DiaP ι D γ hγ y) : DiaP ι D γ hγ (x + y) := by
   obtain ⟨k₁, f₁, g₁, hg₁, h₁, hD₁⟩ := hx
   obtain ⟨k₂, f₂, g₂, hg₂, h₂, hD₂⟩ := hy
@@ -578,7 +582,7 @@ theorem DiaP.add {x y : LBC (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x)
     rw [e1, e2]
     exact rep_add diamond_T_mem hD₁ hD₂
 
-theorem DiaP.mul {x y : LBC (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x)
+theorem DiaP.mul {x y : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x)
     (hy : DiaP ι D γ hγ y) : DiaP ι D γ hγ (x * y) := by
   obtain ⟨k₁, f₁, g₁, hg₁, h₁, hD₁⟩ := hx
   obtain ⟨k₂, f₂, g₂, hg₂, h₂, hD₂⟩ := hy
@@ -602,7 +606,7 @@ theorem DiaP.zero : DiaP ι D γ hγ 0 := by
   · rw [map_zero]
     simp [qC_zero]
 
-theorem DiaP.inv {x : LBC (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x) :
+theorem DiaP.inv {x : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x) :
     DiaP ι D γ hγ x⁻¹ := by
   obtain ⟨k, f, g, hg, h, hD⟩ := hx
   by_cases hf : qC f = 0
@@ -620,8 +624,8 @@ theorem DiaP.inv {x : LBC (CohCarrier.GammaH M H)} (hx : DiaP ι D γ hγ x) :
       ((qC_eq_zero_iff diamond_T_mem _).mp h0)
 
 theorem diaP_algebraMap (c : Qb) :
-    DiaP ι D γ hγ (algebraMap Qb (LBC (CohCarrier.GammaH M H)) c) := by
-  have hc : ((algebraMap Qb (LBC (CohCarrier.GammaH M H)) c : LBC (CohCarrier.GammaH M H)) :
+    DiaP ι D γ hγ (algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c) := by
+  have hc : ((algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c : laurentBaseChangeField (CohCarrier.GammaH M H)) :
       LaurentSeries Qb) = HahnSeries.C c := by
     rw [HahnSeries.C_apply, ← algebraMap_laurentSeries_eq_single]; rfl
   refine ⟨0, ModularForm.const (ι c), 1, ?_, ?_, ?_⟩
@@ -643,13 +647,13 @@ theorem diaP_gen {d : (ZMod M)ˣ} (hDd : IsDiamondAutHBar M H d D)
     DiaP ι D γ hγ (gen f g hf hg hg0) := by
   refine ⟨k, f, g, qC_ne_zero_of_witness hg hg0, gen_rep ι f g hf hg hg0, ?_⟩
   obtain ⟨y, -, hy, hyq⟩ := hDd k f g pf pg hf hg hg0 γ hγ hγd
-  change ((D (gen f g hf hg hg0) : LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) =
+  change ((D (gen f g hf hg hg0) : laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) =
     coeffEmb Qb y at hy
   rw [hy, coeffMap_coeffEmb_gen]
   exact hyq
 
 theorem diaP_all {d : (ZMod M)ˣ} (hDd : IsDiamondAutHBar M H d D)
-    (hγd : ((γ 0 0 : ℤ) : ZMod M) = d) (x : LBC (CohCarrier.GammaH M H)) : DiaP ι D γ hγ x := by
+    (hγd : ((γ 0 0 : ℤ) : ZMod M) = d) (x : laurentBaseChangeField (CohCarrier.GammaH M H)) : DiaP ι D γ hγ x := by
   obtain ⟨z, hz⟩ := x
   induction hz using IntermediateField.adjoin_induction with
   | mem y hy =>
@@ -657,21 +661,21 @@ theorem diaP_all {d : (ZMod M)ˣ} (hDd : IsDiamondAutHBar M H d D)
       obtain ⟨k, f, g, pf, pg, hf, hg, hg0, rfl⟩ := mem_ratios_of_mem diamond_T_mem hy
       exact diaP_gen hDd hγd f g hf hg hg0
   | algebraMap a =>
-      have e : (algebraMap Qb (LBC (CohCarrier.GammaH M H)) a : LBC (CohCarrier.GammaH M H)) =
+      have e : (algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) a : laurentBaseChangeField (CohCarrier.GammaH M H)) =
           ⟨algebraMap Qb (LaurentSeries Qb) a, IntermediateField.algebraMap_mem _ a⟩ :=
         Subtype.ext (IntermediateField.coe_algebraMap_apply _ a)
       rw [← e]; exact diaP_algebraMap a
   | add x y hx hy px py =>
-      have e : ((⟨x, hx⟩ + ⟨y, hy⟩ : LBC (CohCarrier.GammaH M H)) :
-          LBC (CohCarrier.GammaH M H)) = ⟨x + y, add_mem hx hy⟩ :=
+      have e : ((⟨x, hx⟩ + ⟨y, hy⟩ : laurentBaseChangeField (CohCarrier.GammaH M H)) :
+          laurentBaseChangeField (CohCarrier.GammaH M H)) = ⟨x + y, add_mem hx hy⟩ :=
         Subtype.ext (IntermediateField.coe_add _ _ _)
       rw [← e]; exact DiaP.add px py
   | inv x hx px =>
-      have e : ((⟨x, hx⟩ : LBC (CohCarrier.GammaH M H))⁻¹ : LBC (CohCarrier.GammaH M H)) =
+      have e : ((⟨x, hx⟩ : laurentBaseChangeField (CohCarrier.GammaH M H))⁻¹ : laurentBaseChangeField (CohCarrier.GammaH M H)) =
           ⟨x⁻¹, inv_mem hx⟩ := Subtype.ext (IntermediateField.coe_inv _ _)
       rw [← e]; exact DiaP.inv px
   | mul x y hx hy px py =>
-      have e : ((⟨x, hx⟩ * ⟨y, hy⟩ : LBC (CohCarrier.GammaH M H)) : LBC (CohCarrier.GammaH M H)) =
+      have e : ((⟨x, hx⟩ * ⟨y, hy⟩ : laurentBaseChangeField (CohCarrier.GammaH M H)) : laurentBaseChangeField (CohCarrier.GammaH M H)) =
           ⟨x * y, mul_mem hx hy⟩ := Subtype.ext (IntermediateField.coe_mul _ _ _)
       rw [← e]; exact DiaP.mul px py
 
@@ -775,14 +779,14 @@ def qCHom (M : ℕ) (H : Subgroup (ZMod M)ˣ) (k : ℤ) :
 theorem exists_rep_slash_frickeGL {k : ℤ} (f h : ModularForm (ΓGL (CohCarrier.GammaH M H)) k)
     {pf ph : PowerSeries ℤ} (hf : IsIntegralQExp f pf) (hh : IsIntegralQExp h ph)
     (hh0 : intSeriesC ℚ ph ≠ 0) :
-    ∃ u : LBC (CohCarrier.GammaH M H),
+    ∃ u : laurentBaseChangeField (CohCarrier.GammaH M H),
       coeffMap ι (u : LaurentSeries Qb) * qC h = qC (⇑f ∣[k] frickeGL M) := by
   have hfrat : ∀ n : ℕ, ∃ r : ℚ, (qExpansion 1 ⇑f).coeff n = (r : ℂ) := fun n =>
     ⟨((PowerSeries.coeff n pf : ℤ) : ℚ), by rw [← hf.coeff n, Rat.cast_intCast]⟩
   obtain ⟨n, c, g, p, hp, hsum⟩ :=
     exists_slash_fricke_eq_sum_smul_of_ratCast_qExpansion M H f hfrat ι (frickeGL M)
       val_frickeGL
-  refine ⟨∑ i, algebraMap Qb (LBC (CohCarrier.GammaH M H)) (c i) * gen (g i) h (hp i) hh hh0, ?_⟩
+  refine ⟨∑ i, algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) (c i) * gen (g i) h (hp i) hh hh0, ?_⟩
 
   have hs : (∑ i, ι (c i) • (⇑(g i) : ℍ → ℂ)) = ⇑(∑ i, ι (c i) • g i) := by
     rw [show (⇑(∑ i, ι (c i) • g i) : ℍ → ℂ) = ∑ i, ⇑(ι (c i) • g i) from
@@ -798,8 +802,8 @@ theorem exists_rep_slash_frickeGL {k : ℤ} (f h : ModularForm (ΓGL (CohCarrier
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [IntermediateField.coe_mul, map_mul, mul_assoc, gen_rep ι _ h (hp i) hh hh0]
   congr 1
-  have e : (((algebraMap Qb (LBC (CohCarrier.GammaH M H)) (c i)) :
-      LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) = HahnSeries.C (c i) := by
+  have e : (((algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) (c i)) :
+      laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) = HahnSeries.C (c i) := by
     rw [HahnSeries.C_apply, ← algebraMap_laurentSeries_eq_single]; rfl
   rw [e, coeffMap_C]
 
@@ -911,15 +915,15 @@ theorem qW_cross {k k' : ℤ} {f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) 
 
 variable (ι : Qb →+* ℂ)
 
-def FrP (x : LBC (CohCarrier.GammaH M H)) : Prop :=
+def FrP (x : laurentBaseChangeField (CohCarrier.GammaH M H)) : Prop :=
   ∃ (k : ℤ) (f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) k), qC g ≠ 0 ∧
     coeffMap ι (x : LaurentSeries Qb) * qC g = qC f ∧
-    ∃ y : LBC (CohCarrier.GammaH M H), coeffMap ι (y : LaurentSeries Qb) * qW g = qW f
+    ∃ y : laurentBaseChangeField (CohCarrier.GammaH M H), coeffMap ι (y : LaurentSeries Qb) * qW g = qW f
 
 variable {ι}
 
-theorem FrP.apply_rep {x : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) :
-    ∃ y : LBC (CohCarrier.GammaH M H),
+theorem FrP.apply_rep {x : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : FrP ι x) :
+    ∃ y : laurentBaseChangeField (CohCarrier.GammaH M H),
       ∀ (k' : ℤ) (F G : ModularForm (ΓGL (CohCarrier.GammaH M H)) k'),
       coeffMap ι (x : LaurentSeries Qb) * qC G = qC F →
         coeffMap ι (y : LaurentSeries Qb) * qW G = qW F := by
@@ -934,7 +938,7 @@ theorem FrP.apply_rep {x : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) :
   apply mul_right_cancel₀ (qW_ne_zero hg0)
   rw [mul_assoc, mul_comm (qW G), ← hcross, ← mul_assoc, hy]
 
-theorem FrP.add {x y : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) (hy : FrP ι y) :
+theorem FrP.add {x y : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : FrP ι x) (hy : FrP ι y) :
     FrP ι (x + y) := by
   obtain ⟨k₁, f₁, g₁, hg₁, h₁, y₁, hy₁⟩ := hx
   obtain ⟨k₂, f₂, g₂, hg₂, h₂, y₂, hy₂⟩ := hy
@@ -943,7 +947,7 @@ theorem FrP.add {x y : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) (hy : FrP ι
   · rw [IntermediateField.coe_add, map_add]; exact rep_add diamond_T_mem h₁ h₂
   · rw [IntermediateField.coe_add, map_add]; exact specW_add hy₁ hy₂
 
-theorem FrP.mul {x y : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) (hy : FrP ι y) :
+theorem FrP.mul {x y : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : FrP ι x) (hy : FrP ι y) :
     FrP ι (x * y) := by
   obtain ⟨k₁, f₁, g₁, hg₁, h₁, y₁, hy₁⟩ := hx
   obtain ⟨k₂, f₂, g₂, hg₂, h₂, y₂, hy₂⟩ := hy
@@ -952,13 +956,13 @@ theorem FrP.mul {x y : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) (hy : FrP ι
   · rw [IntermediateField.coe_mul, map_mul]; exact rep_mul diamond_T_mem h₁ h₂
   · rw [IntermediateField.coe_mul, map_mul]; exact specW_mul hy₁ hy₂
 
-theorem FrP.zero : FrP ι (0 : LBC (CohCarrier.GammaH M H)) := by
+theorem FrP.zero : FrP ι (0 : laurentBaseChangeField (CohCarrier.GammaH M H)) := by
   refine ⟨0, 0, 1, ?_, ?_, 0, ?_⟩
   · rw [qC_one_form]; exact one_ne_zero
   · simp [qC_zero]
   · rw [IntermediateField.coe_zero, map_zero, zero_mul, qW_zero]
 
-theorem FrP.inv {x : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) : FrP ι x⁻¹ := by
+theorem FrP.inv {x : laurentBaseChangeField (CohCarrier.GammaH M H)} (hx : FrP ι x) : FrP ι x⁻¹ := by
   obtain ⟨k, f, g, hg, h, y, hy⟩ := hx
   by_cases hf : qC f = 0
   · have hx0 : x = 0 := by
@@ -973,11 +977,11 @@ theorem FrP.inv {x : LBC (CohCarrier.GammaH M H)} (hx : FrP ι x) : FrP ι x⁻�
     exact rep_inv (f := frickeForm f) (g := frickeForm g) hy (qW_ne_zero hf)
 
 theorem frP_algebraMap (c : Qb) :
-    FrP ι (algebraMap Qb (LBC (CohCarrier.GammaH M H)) c) := by
-  have hc : ((algebraMap Qb (LBC (CohCarrier.GammaH M H)) c : LBC (CohCarrier.GammaH M H)) :
+    FrP ι (algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c) := by
+  have hc : ((algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c : laurentBaseChangeField (CohCarrier.GammaH M H)) :
       LaurentSeries Qb) = HahnSeries.C c := by
     rw [HahnSeries.C_apply, ← algebraMap_laurentSeries_eq_single]; rfl
-  refine ⟨0, ModularForm.const (ι c), 1, ?_, ?_, algebraMap Qb (LBC (CohCarrier.GammaH M H)) c, ?_⟩
+  refine ⟨0, ModularForm.const (ι c), 1, ?_, ?_, algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c, ?_⟩
   · rw [qC_one_form]; exact one_ne_zero
   · rw [qC_one_form, mul_one, qC_const diamond_T_mem, hc, coeffMap_C]
   · rw [hc, coeffMap_C, qW_one, qW_const, ← map_mul]
@@ -997,7 +1001,7 @@ theorem frP_gen {k : ℤ} (f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) k)
   rw [IntermediateField.coe_mul, IntermediateField.coe_inv, map_mul, map_inv₀, qW_def, ← hug,
     mul_assoc, inv_mul_cancel_left₀ hug0, huf, qW_def]
 
-theorem frP_all (x : LBC (CohCarrier.GammaH M H)) : FrP ι x := by
+theorem frP_all (x : laurentBaseChangeField (CohCarrier.GammaH M H)) : FrP ι x := by
   obtain ⟨z, hz⟩ := x
   induction hz using IntermediateField.adjoin_induction with
   | mem y hy =>
@@ -1005,21 +1009,21 @@ theorem frP_all (x : LBC (CohCarrier.GammaH M H)) : FrP ι x := by
       obtain ⟨k, f, g, pf, pg, hf, hg, hg0, rfl⟩ := mem_ratios_of_mem diamond_T_mem hy
       exact frP_gen f g hf hg hg0
   | algebraMap a =>
-      have e : (algebraMap Qb (LBC (CohCarrier.GammaH M H)) a : LBC (CohCarrier.GammaH M H)) =
+      have e : (algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) a : laurentBaseChangeField (CohCarrier.GammaH M H)) =
           ⟨algebraMap Qb (LaurentSeries Qb) a, IntermediateField.algebraMap_mem _ a⟩ :=
         Subtype.ext (IntermediateField.coe_algebraMap_apply _ a)
       rw [← e]; exact frP_algebraMap a
   | add x y hx hy px py =>
-      have e : ((⟨x, hx⟩ + ⟨y, hy⟩ : LBC (CohCarrier.GammaH M H)) :
-          LBC (CohCarrier.GammaH M H)) = ⟨x + y, add_mem hx hy⟩ :=
+      have e : ((⟨x, hx⟩ + ⟨y, hy⟩ : laurentBaseChangeField (CohCarrier.GammaH M H)) :
+          laurentBaseChangeField (CohCarrier.GammaH M H)) = ⟨x + y, add_mem hx hy⟩ :=
         Subtype.ext (IntermediateField.coe_add _ _ _)
       rw [← e]; exact FrP.add px py
   | inv x hx px =>
-      have e : ((⟨x, hx⟩ : LBC (CohCarrier.GammaH M H))⁻¹ : LBC (CohCarrier.GammaH M H)) =
+      have e : ((⟨x, hx⟩ : laurentBaseChangeField (CohCarrier.GammaH M H))⁻¹ : laurentBaseChangeField (CohCarrier.GammaH M H)) =
           ⟨x⁻¹, inv_mem hx⟩ := Subtype.ext (IntermediateField.coe_inv _ _)
       rw [← e]; exact FrP.inv px
   | mul x y hx hy px py =>
-      have e : ((⟨x, hx⟩ * ⟨y, hy⟩ : LBC (CohCarrier.GammaH M H)) : LBC (CohCarrier.GammaH M H)) =
+      have e : ((⟨x, hx⟩ * ⟨y, hy⟩ : laurentBaseChangeField (CohCarrier.GammaH M H)) : laurentBaseChangeField (CohCarrier.GammaH M H)) =
           ⟨x * y, mul_mem hx hy⟩ := Subtype.ext (IntermediateField.coe_mul _ _ _)
       rw [← e]; exact FrP.mul px py
 
@@ -1029,44 +1033,44 @@ section Construction
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ} (ι : Qb →+* ℂ)
 
-theorem exists_transport (x : LBC (CohCarrier.GammaH M H)) :
-    ∃ y : LBC (CohCarrier.GammaH M H),
+theorem exists_transport (x : laurentBaseChangeField (CohCarrier.GammaH M H)) :
+    ∃ y : laurentBaseChangeField (CohCarrier.GammaH M H),
       ∀ (k : ℤ) (F G : ModularForm (ΓGL (CohCarrier.GammaH M H)) k),
       coeffMap ι (x : LaurentSeries Qb) * qC G = qC F →
         coeffMap ι (y : LaurentSeries Qb) * qW G = qW F :=
   (frP_all (ι := ι) x).apply_rep
 
-private def wfun (x : LBC (CohCarrier.GammaH M H)) : LBC (CohCarrier.GammaH M H) :=
+def transportFunction (x : laurentBaseChangeField (CohCarrier.GammaH M H)) : laurentBaseChangeField (CohCarrier.GammaH M H) :=
   (exists_transport ι x).choose
 
-private theorem wfun_def (x : LBC (CohCarrier.GammaH M H)) :
-    wfun ι x = (exists_transport ι x).choose := rfl
+private theorem wfun_def (x : laurentBaseChangeField (CohCarrier.GammaH M H)) :
+    transportFunction ι x = (exists_transport ι x).choose := rfl
 
-theorem wfun_spec (x : LBC (CohCarrier.GammaH M H)) (k : ℤ)
+theorem wfun_spec (x : laurentBaseChangeField (CohCarrier.GammaH M H)) (k : ℤ)
     (F G : ModularForm (ΓGL (CohCarrier.GammaH M H)) k)
     (h : coeffMap ι (x : LaurentSeries Qb) * qC G = qC F) :
-    coeffMap ι ((wfun ι x : LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) * qW G = qW F := by
+    coeffMap ι ((transportFunction ι x : laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) * qW G = qW F := by
   rw [wfun_def]
   exact (exists_transport ι x).choose_spec k F G h
 
 variable {ι}
 
-theorem wfun_unique {x y : LBC (CohCarrier.GammaH M H)} {k : ℤ}
+theorem wfun_unique {x y : laurentBaseChangeField (CohCarrier.GammaH M H)} {k : ℤ}
     {f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) k} (hg : qC g ≠ 0)
     (h : coeffMap ι (x : LaurentSeries Qb) * qC g = qC f)
-    (hy : coeffMap ι (y : LaurentSeries Qb) * qW g = qW f) : wfun ι x = y := by
+    (hy : coeffMap ι (y : LaurentSeries Qb) * qW g = qW f) : transportFunction ι x = y := by
   have h1 := wfun_spec ι x k f g h
   rw [← hy] at h1
   exact Subtype.ext (coeffMap_injective ι (mul_right_cancel₀ (qW_ne_zero hg) h1))
 
-theorem exists_rep (x : LBC (CohCarrier.GammaH M H)) :
+theorem exists_rep (x : laurentBaseChangeField (CohCarrier.GammaH M H)) :
     ∃ (k : ℤ) (f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) k), qC g ≠ 0 ∧
       coeffMap ι (x : LaurentSeries Qb) * qC g = qC f := by
   obtain ⟨k, f, g, hg, h, -⟩ := frP_all (ι := ι) x
   exact ⟨k, f, g, hg, h⟩
 
-theorem wfun_add (x y : LBC (CohCarrier.GammaH M H)) :
-    wfun ι (x + y) = wfun ι x + wfun ι y := by
+theorem wfun_add (x y : laurentBaseChangeField (CohCarrier.GammaH M H)) :
+    transportFunction ι (x + y) = transportFunction ι x + transportFunction ι y := by
   obtain ⟨k₁, f₁, g₁, hg₁, h₁⟩ := exists_rep (ι := ι) x
   obtain ⟨k₂, f₂, g₂, hg₂, h₂⟩ := exists_rep (ι := ι) y
   refine wfun_unique (f := f₁.mul g₂ + g₁.mul f₂) (g := g₁.mul g₂) ?_ ?_ ?_
@@ -1075,8 +1079,8 @@ theorem wfun_add (x y : LBC (CohCarrier.GammaH M H)) :
   · rw [IntermediateField.coe_add, map_add]
     exact specW_add (wfun_spec ι x k₁ f₁ g₁ h₁) (wfun_spec ι y k₂ f₂ g₂ h₂)
 
-theorem wfun_mul (x y : LBC (CohCarrier.GammaH M H)) :
-    wfun ι (x * y) = wfun ι x * wfun ι y := by
+theorem wfun_mul (x y : laurentBaseChangeField (CohCarrier.GammaH M H)) :
+    transportFunction ι (x * y) = transportFunction ι x * transportFunction ι y := by
   obtain ⟨k₁, f₁, g₁, hg₁, h₁⟩ := exists_rep (ι := ι) x
   obtain ⟨k₂, f₂, g₂, hg₂, h₂⟩ := exists_rep (ι := ι) y
   refine wfun_unique (f := f₁.mul f₂) (g := g₁.mul g₂) ?_ ?_ ?_
@@ -1086,9 +1090,9 @@ theorem wfun_mul (x y : LBC (CohCarrier.GammaH M H)) :
     exact specW_mul (wfun_spec ι x k₁ f₁ g₁ h₁) (wfun_spec ι y k₂ f₂ g₂ h₂)
 
 theorem wfun_algebraMap (c : Qb) :
-    wfun ι (algebraMap Qb (LBC (CohCarrier.GammaH M H)) c) =
-      algebraMap Qb (LBC (CohCarrier.GammaH M H)) c := by
-  have hc : ((algebraMap Qb (LBC (CohCarrier.GammaH M H)) c : LBC (CohCarrier.GammaH M H)) :
+    transportFunction ι (algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c) =
+      algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c := by
+  have hc : ((algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) c : laurentBaseChangeField (CohCarrier.GammaH M H)) :
       LaurentSeries Qb) = HahnSeries.C c := by
     rw [HahnSeries.C_apply, ← algebraMap_laurentSeries_eq_single]; rfl
   refine wfun_unique (f := ModularForm.const (ι c)) (g := 1) ?_ ?_ ?_
@@ -1098,24 +1102,24 @@ theorem wfun_algebraMap (c : Qb) :
 
 variable (ι)
 
-def wAlg : LBC (CohCarrier.GammaH M H) →ₐ[Qb] LBC (CohCarrier.GammaH M H) where
-  toFun := wfun ι
-  map_one' := by rw [← map_one (algebraMap Qb (LBC (CohCarrier.GammaH M H))), wfun_algebraMap]
+def wAlg : laurentBaseChangeField (CohCarrier.GammaH M H) →ₐ[Qb] laurentBaseChangeField (CohCarrier.GammaH M H) where
+  toFun := transportFunction ι
+  map_one' := by rw [← map_one (algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H))), wfun_algebraMap]
   map_mul' := wfun_mul
-  map_zero' := by rw [← map_zero (algebraMap Qb (LBC (CohCarrier.GammaH M H))), wfun_algebraMap]
+  map_zero' := by rw [← map_zero (algebraMap Qb (laurentBaseChangeField (CohCarrier.GammaH M H))), wfun_algebraMap]
   map_add' := wfun_add
   commutes' := wfun_algebraMap
 
 theorem wAlg_comp_wAlg :
-    (wAlg ι).comp (wAlg ι) = AlgHom.id Qb (LBC (CohCarrier.GammaH M H)) := by
+    (wAlg ι).comp (wAlg ι) = AlgHom.id Qb (laurentBaseChangeField (CohCarrier.GammaH M H)) := by
   refine algHom_ext_gen diamond_T_mem fun k f g pf pg hf hg hg0 => ?_
-  change wfun ι (wfun ι (gen f g hf hg hg0)) = gen f g hf hg hg0
+  change transportFunction ι (transportFunction ι (gen f g hf hg hg0)) = gen f g hf hg hg0
   set x₀ := gen f g hf hg hg0 with hx₀
   have hg' : qC g ≠ 0 := qC_ne_zero_of_witness hg hg0
   have h0 : coeffMap ι (x₀ : LaurentSeries Qb) * qC g = qC f := gen_rep ι f g hf hg hg0
   have h1 := wfun_spec ι x₀ k f g h0
   rw [qW_eq_qC_frickeForm, qW_eq_qC_frickeForm] at h1
-  have h2 := wfun_spec ι (wfun ι x₀) k (frickeForm f) (frickeForm g) h1
+  have h2 := wfun_spec ι (transportFunction ι x₀) k (frickeForm f) (frickeForm g) h1
   rw [qW_def, qW_def, coe_frickeForm, coe_frickeForm, slash_frickeGL_frickeGL,
     slash_frickeGL_frickeGL, qC_const_mul diamond_T_mem, qC_const_mul diamond_T_mem,
     ← mul_assoc, mul_comm (coeffMap ι _), mul_assoc] at h2
@@ -1124,17 +1128,17 @@ theorem wAlg_comp_wAlg :
   rw [← h0] at h3
   exact Subtype.ext (coeffMap_injective ι (mul_right_cancel₀ hg' h3))
 
-theorem wAlg_wAlg (x : LBC (CohCarrier.GammaH M H)) : wAlg ι (wAlg ι x) = x := by
+theorem wAlg_wAlg (x : laurentBaseChangeField (CohCarrier.GammaH M H)) : wAlg ι (wAlg ι x) = x := by
   have h := AlgHom.congr_fun (wAlg_comp_wAlg ι) x
   rwa [AlgHom.comp_apply, AlgHom.id_apply] at h
 
-def wEquiv : LBC (CohCarrier.GammaH M H) ≃ₐ[Qb] LBC (CohCarrier.GammaH M H) :=
+def wEquiv : laurentBaseChangeField (CohCarrier.GammaH M H) ≃ₐ[Qb] laurentBaseChangeField (CohCarrier.GammaH M H) :=
   AlgEquiv.ofAlgHom (wAlg ι) (wAlg ι) (AlgHom.ext (wAlg_wAlg ι)) (AlgHom.ext (wAlg_wAlg ι))
 
-theorem wEquiv_frickeSpec (x : LBC (CohCarrier.GammaH M H)) (k : ℤ)
+theorem wEquiv_frickeSpec (x : laurentBaseChangeField (CohCarrier.GammaH M H)) (k : ℤ)
     (f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) k)
     (h : coeffMap ι (x : LaurentSeries Qb) * qC g = qC f) :
-    coeffMap ι ((wEquiv ι x : LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
+    coeffMap ι ((wEquiv ι x : laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
         qC (⇑g ∣[k] frickeGL M) = qC (⇑f ∣[k] frickeGL M) :=
   wfun_spec ι x k f g h
 
@@ -1178,7 +1182,7 @@ theorem exists_series_slash_frickeGL {k : ℤ}
 
 theorem galois_gen (σ : Qb ≃ₐ[ℚ] Qb) (c : ℕ) (hc : c.Coprime M)
     (hσ : ∀ ζ : Qb, ζ ^ M = 1 → σ ζ = ζ ^ c)
-    {D : LBC (CohCarrier.GammaH M H) ≃ₐ[Qb] LBC (CohCarrier.GammaH M H)}
+    {D : laurentBaseChangeField (CohCarrier.GammaH M H) ≃ₐ[Qb] laurentBaseChangeField (CohCarrier.GammaH M H)}
     (hD : IsDiamondAutHBar M H (ZMod.unitOfCoprime c hc) D)
     {k : ℤ} (f g : ModularForm (ΓGL (CohCarrier.GammaH M H)) k) {pf pg : PowerSeries ℤ}
     (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0) :
@@ -1190,7 +1194,7 @@ theorem galois_gen (σ : Qb ≃ₐ[ℚ] Qb) (c : ℕ) (hc : c.Coprime M)
   have hg' : qC g ≠ 0 := qC_ne_zero_of_witness hg hg0
   have h0 : coeffMap ι (x₀ : LaurentSeries Qb) * qC g = qC f := gen_rep ι f g hf hg hg0
 
-  have h1 : coeffMap ι ((wEquiv ι x₀ : LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
+  have h1 : coeffMap ι ((wEquiv ι x₀ : laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) *
       qC (frickeForm g) = qC (frickeForm f) := wfun_spec ι x₀ k f g h0
   have hG : qC (frickeForm g) ≠ 0 := qC_frickeForm_ne_zero hg'
   have hGγ : qC (slashForm γ hγ (frickeForm g)) ≠ 0 := fun h => slashForm_ne_zero γ hγ
@@ -1202,7 +1206,7 @@ theorem galois_gen (σ : Qb ≃ₐ[ℚ] Qb) (c : ℕ) (hc : c.Coprime M)
 
   obtain ⟨Af, hAf, hAf'⟩ := exists_series_slash_frickeGL ι f hf σ c hc hσ γ hγ hγc
   obtain ⟨Ag, hAg, hAg'⟩ := exists_series_slash_frickeGL ι g hg σ c hc hσ γ hγ hγc
-  have h2 : ((wEquiv ι x₀ : LBC (CohCarrier.GammaH M H)) : LaurentSeries Qb) * Ag = Af := by
+  have h2 : ((wEquiv ι x₀ : laurentBaseChangeField (CohCarrier.GammaH M H)) : LaurentSeries Qb) * Ag = Af := by
     apply coeffMap_injective ι
     rw [map_mul, hAg, hAf, ← coe_frickeForm, ← coe_frickeForm, h1]
   have h3 := congrArg (coeffMap (ι.comp (σ.symm : Qb →+* Qb))) h2
@@ -1231,9 +1235,9 @@ theorem conjAlgHom_apply {K F : Type*} [Field K] [Field F] [Algebra K F]
 
 theorem galois_law (σ : Qb ≃ₐ[ℚ] Qb) (c : ℕ) (hc : c.Coprime M)
     (hσ : ∀ ζ : Qb, ζ ^ M = 1 → σ ζ = ζ ^ c)
-    {D : LBC (CohCarrier.GammaH M H) ≃ₐ[Qb] LBC (CohCarrier.GammaH M H)}
+    {D : laurentBaseChangeField (CohCarrier.GammaH M H) ≃ₐ[Qb] laurentBaseChangeField (CohCarrier.GammaH M H)}
     (hD : IsDiamondAutHBar M H (ZMod.unitOfCoprime c hc) D)
-    (x : LBC (CohCarrier.GammaH M H)) :
+    (x : laurentBaseChangeField (CohCarrier.GammaH M H)) :
     wEquiv ι (arithmeticGalois (qExpFunctionFieldC ℚ (CohCarrier.GammaH M H)) σ • x) =
       arithmeticGalois (qExpFunctionFieldC ℚ (CohCarrier.GammaH M H)) σ • D (wEquiv ι x) := by
   have hφ : conjAlgHom (arithmeticGalois (qExpFunctionFieldC ℚ (CohCarrier.GammaH M H)) σ)

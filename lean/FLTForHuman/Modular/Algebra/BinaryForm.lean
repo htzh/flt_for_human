@@ -3,10 +3,11 @@ Copyright (c) 2026 FLT-for-human contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FLT-for-human contributors
 -/
+module
 
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.RepresentationTheory.Basic
 
 /-!
 # Binary forms and the `SL(2, ℤ)`-representation on them
@@ -55,6 +56,8 @@ scope. Nothing from other `FLTForHuman` modules.
 None in the statements. The proofs are the pin's, except that the pin's
 `MvPolynomial.coeff` (a qualified name no longer present) does not occur here.
 -/
+
+@[expose] public section
 
 open MvPolynomial
 open scoped MatrixGroups

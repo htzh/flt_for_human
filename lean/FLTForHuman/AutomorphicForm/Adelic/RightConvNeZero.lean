@@ -12,8 +12,12 @@
   (pinned `aa2d8b3`), at its `Theorems/` wrapper name; the shared prelude is the port's
   `AutomorphicForm.TestFnNearIdentity` (`topics/PORTING-AutomorphicForm.md`).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -55,28 +55,31 @@ primitive) is `private` throughout, as is the pin's prelude.
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_meromorphicOrderAt_eq_of_forall_pathIntegral_eq_two_pi_I_mul.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_meromorphicOrderAt_eq_of_forall_pathIntegral_eq_two_pi_I_mul.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveChartRule
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.PathConnected
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Topology.Connected.LocallyPathConnected
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Topology.Path
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveChartRule
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.PathConnected
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.MetricSpace.Basic
+public import Mathlib.Topology.Path
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -149,7 +152,7 @@ variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
 /-- The hypothesis that the chart at a place reads a function as a meromorphic function of the
 place's order.  One home: `PrimitiveAlongProof.ChartCompatible` (`PrimitiveAlong.lean`). -/
-private abbrev ChartCompatible := PrimitiveAlongProof.ChartCompatible
+abbrev ChartCompatible := PrimitiveAlongProof.ChartCompatible
 
 variable [IsCurveOver ℂ F]
 
@@ -329,7 +332,7 @@ variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [T2Space (Place ℂ F)] [C
 read functions meromorphically with the place's order, the divisor `D`, the form `θ` of order at
 worst `-1` with residue `D` everywhere, its loop periods integral multiples of `2πi` on loops
 avoiding `D`, and a base point outside the support of `D`. -/
-private structure Setup (F : Type*) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
+structure Setup (F : Type*) [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
     [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] where
   hfg : ∃ x : F, Transcendental ℂ x ∧
     FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F
@@ -348,7 +351,7 @@ namespace Setup
 variable (X : Setup F)
 
 /-- The support of the divisor, where the exponential may have poles or zeros. -/
-private def S : Set (Place ℂ F) := (X.D.support : Set (Place ℂ F))
+def S : Set (Place ℂ F) := (X.D.support : Set (Place ℂ F))
 
 omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [T2Space (Place ℂ F)] [ConnectedSpace (Place ℂ F)] in
 /-- Away from the support the divisor vanishes. -/
@@ -410,7 +413,7 @@ open Classical in
 include X in
 /-- The exponential of the path integral from the base point; the value is path independent on the
 complement of the support. -/
-private def expInt (P : Place ℂ F) : ℂ :=
+def expInt (P : Place ℂ F) : ℂ :=
   if h : JoinedIn X.Sᶜ X.P₀ P then Complex.exp (pathIntegral X.θ h.somePath) else 0
 
 omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
@@ -528,7 +531,7 @@ private theorem expInt_symm_eq {v : Place ℂ F} {W : Set ℂ} (hW : IsOpen W) {
 is `(z - z₀) ^ D v` times an analytic nonvanishing factor.  The route is the pole decomposition of
 the form, the exactness of the analytic coefficient on a ball, and the constancy of the quotient of
 the exponential by the model function on the punctured ball. -/
-private theorem meromorphicAt_expInt (s : Place ℂ F) :
+theorem meromorphicAt_expInt (s : Place ℂ F) :
     MeromorphicAt (fun z => X.expInt ((φ s).symm z)) (ctr s) ∧
       meromorphicOrderAt (fun z => X.expInt ((φ s).symm z)) (ctr s) = (X.D s : WithTop ℤ) := by
   have hgen : ∀ w : Place ℂ F, w.DCoordGenerates := X.dCoordGenerates

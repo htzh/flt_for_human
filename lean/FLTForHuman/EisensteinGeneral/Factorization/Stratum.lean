@@ -22,8 +22,13 @@
   `open scoped Classical in` prefixes and its `@[scoped simp]` attributes; the proofs are
   transcribed unchanged.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.Topology.Algebra.RestrictedProduct.TopologicalSpace
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.RingTheory.DedekindDomain.FiniteAdeleRing
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

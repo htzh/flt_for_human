@@ -13,7 +13,11 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_DihedralWeightOneLift.lean
 -/
-import FLTForHuman.LanglandsTunnell.DeltaLift
+module
+
+public import FLTForHuman.LanglandsTunnell.DeltaLift
+
+@[expose] public section
 
 set_option autoImplicit false
 

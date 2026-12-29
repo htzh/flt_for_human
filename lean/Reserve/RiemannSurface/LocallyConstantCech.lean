@@ -13,14 +13,17 @@ cohomological interfaces `HasLocallyConstantSplitting` and
 `HasLocallyConstantAddSplitting` together with their simply-connected constructors
 and additive/multiplicative transfer.
 -/
+module
 
-import Mathlib.Topology.FiberBundle.Basic
-import Mathlib.Topology.Covering.Basic
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.Topology.Connected.LocallyPathConnected
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mathlib.Topology.FiberBundle.Basic
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Algebra.Group.TypeTags.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

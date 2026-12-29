@@ -51,12 +51,14 @@
   None: `move_dead.py` reports 0 declarations / 0 lines, and all 25 pin publics are declared here
   (`scaffold_audit.py`: `complete`).
 -/
+module
 
+public import FLTForHuman.NumberTheory.RatIdele.Normalizer
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
 
-import FLTForHuman.NumberTheory.RatIdele.Normalizer
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import Mathlib.NumberTheory.Padics.RingHoms
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
+@[expose] public section
 
 set_option autoImplicit false
 

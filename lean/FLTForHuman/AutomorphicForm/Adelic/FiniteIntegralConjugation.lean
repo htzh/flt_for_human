@@ -33,14 +33,18 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_forall_adelicGLHaar_image2_unipotentGL2_mul_mul_le_of_isCompact.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_mem_rationalCentreUnipotent_iff_heckeGen_mul_centralScalar_conj_mem.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicBox
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicBox
+
+@[expose] public section
 
 set_option autoImplicit false
 

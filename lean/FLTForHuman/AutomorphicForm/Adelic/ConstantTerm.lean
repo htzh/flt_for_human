@@ -27,13 +27,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_IsCuspidalFn_rightTranslate.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_IsCuspidalFn_rightTranslate.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

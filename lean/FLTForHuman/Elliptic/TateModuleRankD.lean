@@ -11,4 +11,9 @@ across.  This module keeps `FLTForHuman.Elliptic.TateModuleRankD` importable for
 the declarations, and their `spec-pin:` wire to the two
 `S_ModularCurve_moduleFinite…_tateModule_j{One,H}.lean` files, are in that module.
 -/
-import FLTForHuman.Elliptic.TateModule
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Tactic.Positivity

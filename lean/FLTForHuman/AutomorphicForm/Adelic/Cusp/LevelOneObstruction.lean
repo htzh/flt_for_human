@@ -27,11 +27,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_SmoothCuspRealizationAt_not_exists_forall_apply_mul_heckeGen_eq_of_continuous.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_SmoothCuspRealizationAt_not_exists_forall_apply_mul_heckeGen_eq_of_continuous.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.NumberTheory.NumberField.DenseRange
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.LinearAlgebra.Matrix.SL2Generation
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.NumberTheory.NumberField.DenseRange
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.LinearAlgebra.Matrix.SL2Generation
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -25,14 +25,17 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_meromorphic_logDeriv_eq_of_int_residue.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_meromorphic_logDeriv_eq_of_int_residue.lean
 -/
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+module
+
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -83,7 +86,7 @@ variable {m : ℂ → ℤ} {ω : ℂ → ℂ}
 
 /-- The residue hypothesis: at every point of `ℍ` the function `ω` has principal part
 `(m a) / (z - a)` with analytic remainder, and agrees with the remainder's value where `m` vanishes. -/
-private def ResidueHyp (m : ℂ → ℤ) (ω : ℂ → ℂ) : Prop :=
+def ResidueHyp (m : ℂ → ℤ) (ω : ℂ → ℂ) : Prop :=
   ∀ a : ℂ, 0 < a.im → ∃ g : ℂ → ℂ, AnalyticAt ℂ g a ∧
     (∀ᶠ z in 𝓝[≠] a, ω z = (m a : ℂ) / (z - a) + g z) ∧ (m a = 0 → ω a = g a)
 

@@ -35,12 +35,16 @@
   spec-pin: Theorems/Thm_NumberField_sub_mul_log_le_tsum_ncard_isArithFrobAt_of_isCyclotomicExtension.lean
   spec-pin: P2M/Sol/S_NumberField_sub_mul_log_le_tsum_ncard_isArithFrobAt_of_isCyclotomicExtension.lean
 -/
-import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
-import Mathlib.RingTheory.Frobenius
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import FLTForHuman.NumberTheory.FrobeniusDensity.ArithFrobCount
-import FLTForHuman.NumberTheory.FrobeniusDensity.HeckeDensity
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
+module
+
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+public import Mathlib.RingTheory.Frobenius
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.ArithFrobCount
+public import FLTForHuman.NumberTheory.FrobeniusDensity.HeckeDensity
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
+
+@[expose] public section
 
 set_option autoImplicit false
 

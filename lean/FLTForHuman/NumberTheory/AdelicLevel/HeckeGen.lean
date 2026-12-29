@@ -12,9 +12,13 @@
   (the pin's `Gen` section, pinned `aa2d8b3`), one of the four role modules the pin
   node is split into (playbook §3.1).
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicLevel.Level
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+
+@[expose] public section
 
 set_option autoImplicit false
 

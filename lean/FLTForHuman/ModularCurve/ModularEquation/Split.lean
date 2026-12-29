@@ -14,28 +14,31 @@
 
   Together with `Existence`, this is the public surface of the theory at a prime.
 -/
+module
 
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.NumberTheory.Cyclotomic.Basic
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.ModularEquation.Construction
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.ModularEquation.Construction
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
+
+@[expose] public section
 
 set_option autoImplicit false
 

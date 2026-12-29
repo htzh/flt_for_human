@@ -20,8 +20,12 @@
   and its `…_centreCutSiegelSet_…` twin (pinned `aa2d8b3`, 267 / 266 lines).
   The statements are the pin `Theorems/` wrappers verbatim.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +43,6 @@ namespace AutomorphicForm
 
 variable {F : Type} [Field F] [NumberField F]
 
-set_option linter.style.haveILetI false in
 private theorem main_integral (c u d₁ d₂ : ℝ) (T : Finset (AdelicGL2 (𝓞 F) F))
     (hc : 0 < c) (hd : d₁ < d₂)
     (hcov : CoversModCentre F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂))
@@ -81,7 +84,6 @@ private theorem main_integral (c u d₁ d₂ : ℝ) (T : Finset (AdelicGL2 (𝓞
   refine Set.mem_iUnion₂.mpr ⟨tOf p, Finset.mem_image_of_mem tOf hp, s,
     centreCutSiegelSet_subset_integralWindowedSiegelSet hc.le hs, rfl⟩
 
-set_option linter.style.haveILetI false in
 private theorem main_centre (c u d₁ d₂ : ℝ) (T : Finset (AdelicGL2 (𝓞 F) F))
     (hd₁ : 0 < d₁) (hd : d₁ < d₂)
     (hcov : CoversModCentre F (⋃ x ∈ T, (· * x) '' centreCutSiegelSet F c u d₁ d₂))
@@ -122,7 +124,6 @@ private theorem main_centre (c u d₁ d₂ : ℝ) (T : Finset (AdelicGL2 (𝓞 F
   obtain ⟨s, hs, rfl⟩ := hgp
   exact Set.mem_iUnion₂.mpr ⟨tOf p, Finset.mem_image_of_mem tOf hp, s, hs, rfl⟩
 
-set_option linter.unusedVariables false in
 /-- A measurable fundamental domain inside a union of integral-windowed Siegel
 translates. -/
 theorem exists_measurableSet_isFundamentalDomain_subset_iUnion_integralWindowedSiegelSet_of_coversModCentre
@@ -140,7 +141,6 @@ theorem exists_measurableSet_isFundamentalDomain_subset_iUnion_integralWindowedS
       𝓕 ⊆ ⋃ t ∈ tset, (· * t) '' integralWindowedSiegelSet K c' u' :=
   main_integral c u d₁ d₂ T hc hd hcov e₁ e₂ he₁
 
-set_option linter.unusedVariables false in
 /-- A measurable fundamental domain inside a union of centre-cut Siegel
 translates. -/
 theorem exists_measurableSet_isFundamentalDomain_subset_iUnion_centreCutSiegelSet_of_coversModCentre

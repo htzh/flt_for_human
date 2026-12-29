@@ -66,24 +66,28 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_comap_eq_toValuationSubring.lean
 # not in any of the eight; this one supplies both.
 spec-pin: P2M/Sol/S_AlgebraicCurve_mem_span_range_algebraMap_of_constantFieldExtension.lean   -- comparable copy
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
-import FLTForHuman.AlgebraicCurve.P1.Dictionary
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.Algebra.IsSeparableFrobenius
-import Mathlib.Algebra.CharP.IntermediateField
-import Mathlib.FieldTheory.RatFunc.Degree
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.RingTheory.Unramified.Field
-import Mathlib.FieldTheory.Relrank
-import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
+public import FLTForHuman.AlgebraicCurve.P1.Dictionary
+public import FLTForHuman.Algebra.IsSeparableFrobenius
+public import Mathlib.Algebra.CharP.IntermediateField
+public import Mathlib.FieldTheory.RatFunc.Degree
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+public import Mathlib.RingTheory.Unramified.Field
+public import Mathlib.FieldTheory.Relrank
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import FLTForHuman.AlgebraicCurve.Canonical.WeilDifferential
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

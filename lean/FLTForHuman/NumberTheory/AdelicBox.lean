@@ -29,11 +29,16 @@
 
   spec-pin: Definitions/Def_NumberField_AdelicBox.lean
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.Probability.ConditionalProbability
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+public import Mathlib.Probability.ConditionalProbability
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+
+@[expose] public section
 
 set_option autoImplicit false
 

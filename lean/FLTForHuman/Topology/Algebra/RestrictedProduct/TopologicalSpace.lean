@@ -81,23 +81,26 @@
   `FLTForHuman.Order.Filter.Cofinite` and `FLTForHuman.Topology.Bases`; the pin's
   `Def_Mathlib_Topology_Algebra_Group_Units` import has no counterpart (substitution 1).
 -/
-import Mathlib.Topology.Algebra.RestrictedProduct.Basic
-import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
-import Mathlib.Topology.Algebra.RestrictedProduct.Units
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Algebra.ContinuousMonoidHom
-import Mathlib.Topology.Algebra.Ring.Basic
-import Mathlib.Topology.Algebra.Constructions
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Bases
-import Mathlib.Algebra.Group.Submonoid.Units
-import Mathlib.LinearAlgebra.Matrix.Defs
-import Mathlib.Order.Filter.Cofinite
-import Mathlib.Tactic
-import FLTForHuman.Topology.Algebra.ContinuousMonoidHom
-import FLTForHuman.Topology.Algebra.RestrictedProduct.Equiv
-import FLTForHuman.Order.Filter.Cofinite
-import FLTForHuman.Topology.Bases
+module
+
+public import Mathlib.Topology.Algebra.RestrictedProduct.Basic
+public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+public import Mathlib.Topology.Algebra.Ring.Basic
+public import Mathlib.Topology.Algebra.Constructions
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Bases
+public import Mathlib.Algebra.Group.Submonoid.Units
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.Order.Filter.Cofinite
+public import Mathlib.Tactic
+public import FLTForHuman.Topology.Algebra.ContinuousMonoidHom
+public import FLTForHuman.Topology.Algebra.RestrictedProduct.Equiv
+public import FLTForHuman.Order.Filter.Cofinite
+public import FLTForHuman.Topology.Bases
+
+@[expose] public section
 
 set_option autoImplicit false
 

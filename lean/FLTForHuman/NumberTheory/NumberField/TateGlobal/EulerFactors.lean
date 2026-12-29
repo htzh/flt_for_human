@@ -26,7 +26,12 @@
   `if_pos`/`if_neg` are spelled `ite_eq_left`/`ite_eq_right` (proof-only change).
   No file-wide option beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellTranslate
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellTranslate
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.UnifPowBridge
+
+@[expose] public section
 
 set_option autoImplicit false
 

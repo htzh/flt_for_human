@@ -12,9 +12,13 @@
 
   Main result: `DbarLocal.dbar_solvable_locally`.
 -/
-import FLTForHuman.RiemannSurface.PlanarDbarDisk
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+module
+
+public import FLTForHuman.RiemannSurface.PlanarDbarDisk
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+
+@[expose] public section
 
 open Complex MeasureTheory
 open scoped Topology

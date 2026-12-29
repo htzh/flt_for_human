@@ -91,17 +91,21 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_equiv_algHom_modularFunctionFieldFullC_i
 spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_irreducible_map_ratFunc_of_natCast_ne_zero.lean
 spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_irreducible_map_ratFunc_of_natCast_ne_zero.lean
 -/
-import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import FLTForHuman.ModularCurve.IsDiamondPullbackModL
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
-import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
-import FLTForHuman.Modular.Series.QExpCalculus
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
+public import FLTForHuman.Modular.Algebra.Gamma0Index
+public import FLTForHuman.ModularCurve.IsDiamondPullbackModL
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+public import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

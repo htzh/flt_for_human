@@ -23,14 +23,18 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_exists_nsmul_eq.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_abelJacobiCard_genus.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_abelJacobiCard_genus.lean
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionDivisor
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import FLTForHuman.AlgebraicCurve.Pic0.Divisibility
-import FLTForHuman.AlgebraicCurve.Pic0.PeriodCard
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionDivisor
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import FLTForHuman.AlgebraicCurve.Pic0.Divisibility
+public import FLTForHuman.AlgebraicCurve.Pic0.PeriodCard
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
+
+@[expose] public section
 
 set_option autoImplicit false
 

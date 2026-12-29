@@ -28,25 +28,29 @@ comparison between the project's concrete `CechH1` and the bounded-holomorphic s
 model — is kept in the explicit `LerayCechModel` interface below.  It is not hidden behind
 an axiom: `finiteDimensional_cechH1_of_lerayModel` takes such a model as a hypothesis.
 -/
+module
 
-import FLTForHuman.RiemannSurface.AnalyticOD
-import FLTForHuman.RiemannSurface.EulerCharacteristic
-import Mathlib.Analysis.Normed.Operator.Compact.Basic
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
-import Mathlib.Analysis.Normed.Module.RieszLemma
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Topology.ContinuousMap.Bounded.Basic
-import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Geometry.Manifold.Complex
-import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import FLTForHuman.RiemannSurface.AnalyticOD -- shake: keep
+public import FLTForHuman.RiemannSurface.EulerCharacteristic
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+public import Mathlib.Analysis.Normed.Operator.Banach
+public import Mathlib.Analysis.Normed.Module.RieszLemma
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Group.Quotient
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+public import Mathlib.Topology.MetricSpace.Thickening
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Geometry.Manifold.Complex
+public import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import FLTForHuman.RiemannSurface.ChartDiskCover
+public import Mathlib.Algebra.Order.Ring.Star
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

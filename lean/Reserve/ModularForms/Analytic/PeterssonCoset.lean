@@ -25,13 +25,17 @@
   engine came from — and the engine's 18 statement-identical declarations are the
   ones this module carries at the same statements.
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
-import Reserve.ModularForms.Analytic.Petersson
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.Tactic.LinearCombination
+module
+
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
+public import Reserve.ModularForms.Analytic.Petersson
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.NumberTheory.ModularForms.Bounds
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 set_option autoImplicit false
 

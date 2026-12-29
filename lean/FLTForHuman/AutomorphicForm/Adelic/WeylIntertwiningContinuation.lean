@@ -64,38 +64,42 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_analyticOnNhd_sub_one_half_mul_weylIntertwiningIntegral_isInducedSection_of_isArchKFinite_family.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_analyticOnNhd_sub_one_half_mul_weylIntertwiningIntegral_isInducedSection_of_isArchKFinite_family.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionKRegular
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothSpan
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.EisensteinGeneral.ArchIntegralBound
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.EulerProduct
-import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
-import FLTForHuman.NumberTheory.PrimeNormSums
-import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Analysis.Complex.Convex
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionKRegular
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothSpan
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.EisensteinGeneral.ArchIntegralBound
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.EulerProduct
+public import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+public import FLTForHuman.NumberTheory.PrimeNormSums
+public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.Complex.Convex
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `letI` declarations are load-bearing in the statement.

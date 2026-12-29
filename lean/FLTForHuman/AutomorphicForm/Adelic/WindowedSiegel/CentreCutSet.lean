@@ -35,7 +35,11 @@
     `haveI := properSpace_completion …` is spelled `have := …` (the local hypothesis
     still feeds instance search, and the `haveI`/`letI` linter is not tripped).
 -/
-import FLTForHuman.NumberTheory.AdelicVolume
+module
+
+public import FLTForHuman.NumberTheory.AdelicVolume
+
+@[expose] public section
 
 set_option autoImplicit false
 

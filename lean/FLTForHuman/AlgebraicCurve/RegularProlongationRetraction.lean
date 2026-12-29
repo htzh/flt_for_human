@@ -57,22 +57,26 @@ PORT NOTES (SET-AF105C).
   declarations carry `set_option linter.style.haveILetI false in` (the port's idiom, not the
   pin's) so that the module reads silent at the edit loop.
 -/
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.RegularProlongationPlaceMapOrd
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
-import FLTForHuman.FieldTheory.ValuationSubringValuedField
-import FLTForHuman.RingTheory.Valuation.ChevalleyExtension
-import Mathlib.FieldTheory.AlgebraicClosure
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.LinearAlgebra.DirectSum.Finsupp
-import Mathlib.LinearAlgebra.TensorProduct.Basic
-import Mathlib.RingTheory.TensorProduct.Basic
-import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationPlaceMapOrd
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+public import FLTForHuman.FieldTheory.ValuationSubringValuedField
+public import FLTForHuman.RingTheory.Valuation.ChevalleyExtension
+public import Mathlib.FieldTheory.AlgebraicClosure
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.DirectSum.Finsupp
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 noncomputable section
 

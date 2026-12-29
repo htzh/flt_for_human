@@ -10,7 +10,11 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_InducedSection.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

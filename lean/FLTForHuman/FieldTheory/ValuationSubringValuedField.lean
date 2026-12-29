@@ -174,19 +174,21 @@ four lines over this module's own `ringKrullDim_le_toENat_trdeg_rat_add_one`:
   (`«synthesize pending MVars»`, `RootCount.main`'s roots bookkeeping) — the pair AF103E recorded
   for this module, unchanged by the new row.
 -/
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Valuation.RamificationGroup
-import Mathlib.RingTheory.Valuation.ExtendToLocalization
-import Mathlib.RingTheory.KrullDimension.Polynomial
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.AlgebraicClosure
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.LinearAlgebra.TensorProduct.Basic
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.RingTheory.Polynomial.Basic
-import Mathlib.RingTheory.Polynomial.Subring
-import Mathlib.Tactic
+module
+
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.Valuation.ExtendToLocalization
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.AlgebraicClosure
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.RingTheory.Polynomial.Subring
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

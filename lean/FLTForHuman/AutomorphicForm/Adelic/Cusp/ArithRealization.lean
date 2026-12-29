@@ -8,7 +8,11 @@
   The pin's stub imports are replaced by the port modules below; the pin namespaces
   are kept. mathlib `v4.34.0` has no counterpart.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -37,11 +37,14 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isFactorizableTestFn_comp_inv_mul.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isFactorizableTestFn_comp_inv_mul.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmooth
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothLeft
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.RepTheory.TypeInvariance
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

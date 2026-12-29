@@ -12,8 +12,12 @@
   node's three role modules. It carries the port's former `Topology.lean`
   instance `t2Space_matrix_adeleRing`.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import Mathlib.Topology.Algebra.Group.Units
+
+@[expose] public section
 
 set_option autoImplicit false
 

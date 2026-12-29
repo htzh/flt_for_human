@@ -31,14 +31,18 @@
   spec-pin: Theorems/Thm_ModularCurve_finrank_adjoin_jqN_eq_dedekindPsi.lean
   spec-pin: Theorems/Thm_ModularCurve_relfinrank_full_eq_dedekindPsi.lean
 -/
-import Mathlib.FieldTheory.Relrank
-import Mathlib.Data.Nat.Factorization.Basic
-import FLTForHuman.ModularCurve.Defs.Invariants
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Collapse
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Descent
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.DegreeStep
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generation
+module
+
+public import Mathlib.FieldTheory.Relrank
+public import Mathlib.Data.Nat.Factorization.Basic
+public import FLTForHuman.ModularCurve.Defs.Invariants
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Collapse
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Descent
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.DegreeStep
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generation
+public import FLTForHuman.Modular.Algebra.PrimCosetReps
+
+@[expose] public section
 
 set_option autoImplicit false
 

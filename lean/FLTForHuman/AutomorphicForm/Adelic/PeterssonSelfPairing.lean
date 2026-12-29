@@ -24,15 +24,23 @@
   spec-pin: Theorems/Thm_AutomorphicForm_peterssonIntegral_self_ne_zero_of_isFundamentalDomain_of_continuous.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_peterssonIntegral_self_ne_zero_of_isFundamentalDomain_of_continuous.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.MeasurableFundamentalDomainCover
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.MeasurableFundamentalDomainCover -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlab -- shake: keep
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.Tactic
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 set_option autoImplicit false
 

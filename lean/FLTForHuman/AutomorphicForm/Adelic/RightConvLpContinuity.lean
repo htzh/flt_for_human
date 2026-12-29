@@ -40,14 +40,18 @@
   spec-pin: Theorems/Thm_MeasureTheory_exists_finset_forall_exists_eLpNorm_sub_lt_of_equicontinuous_of_forall_ae_norm_le.lean
   spec-pin: P2M/Sol/S_MeasureTheory_exists_finset_forall_exists_eLpNorm_sub_lt_of_equicontinuous_of_forall_ae_norm_le.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+
+@[expose] public section
 
 set_option autoImplicit false
 

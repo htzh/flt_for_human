@@ -6,11 +6,14 @@ fixed chart-disk cover `𝒟.innerFiniteCover`, the algebraic upper bound
 `finrank ℂ (HoloOneForm 𝒟) ≤ AlgebraicCurve.genus ℂ (MeroField X)`, and the
 differential-order bridge to `canonicalDivisorOf`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.ChartDiskCover
-import FLTForHuman.RiemannSurface.MeroFieldBridge
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.RiemannSurface.ChartDiskCover
+public import FLTForHuman.RiemannSurface.MeroFieldBridge
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

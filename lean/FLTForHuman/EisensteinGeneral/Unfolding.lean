@@ -23,13 +23,17 @@
 
   spec-pin: P2M/Sol/S_EisensteinGeneral_Unfolding_whittakerCoefficient_bruhatSeries_eq_of_isInducedSection.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+
+@[expose] public section
 
 set_option autoImplicit false
 

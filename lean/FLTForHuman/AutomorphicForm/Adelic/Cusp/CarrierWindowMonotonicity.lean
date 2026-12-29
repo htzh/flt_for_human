@@ -31,12 +31,17 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_cuspKFiniteSubmodule_le_cuspKFiniteSubmodule_of_le_of_exists_ne_zero.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_cuspKFiniteSubmodule_le_cuspKFiniteSubmodule_of_le_of_exists_ne_zero.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.DetWindowCover
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.DetWindowCover
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import Mathlib.Tactic
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+
+@[expose] public section
 
 set_option autoImplicit false
 

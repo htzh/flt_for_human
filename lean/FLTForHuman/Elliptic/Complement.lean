@@ -13,7 +13,11 @@ The induction is carried out for the universal EDS over `ℤ[B, C, D]`, where
 `universalNormEDS m` is a non-zero-divisor for `m ≠ 0` and the cancellation in
 the odd step is legitimate; the general statement follows by applying `aeval`.
 -/
-import FLTForHuman.Elliptic.EllSequence
+module
+
+public import FLTForHuman.Elliptic.EllSequence
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open scoped nonZeroDivisors

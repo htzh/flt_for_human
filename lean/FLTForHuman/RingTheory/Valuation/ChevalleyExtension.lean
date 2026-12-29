@@ -47,17 +47,20 @@
     wrapper is not ported.
 
 -/
+module
 
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.PrincipalIdealDomain
-import Mathlib.RingTheory.Ideal.Maximal
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.Order.Zorn
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Tactic
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.RingTheory.Ideal.Maximal
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.Order.Zorn
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

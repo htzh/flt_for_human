@@ -19,11 +19,15 @@
   the three declarations below are transcribed from the pin.  This module is
   mathlib-only: it imports no `FLTForHuman` module.
 -/
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.Data.Nat.PrimeFin
-import Mathlib.Data.Int.GCD
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

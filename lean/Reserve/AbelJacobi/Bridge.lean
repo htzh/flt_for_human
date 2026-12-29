@@ -32,8 +32,12 @@ lattice comparison in `PeriodLatticeComparison.lean` and the projected-segment i
 `PtChartedHolomorphic` and `PtPullbackCompatible`, and `segmentPathsProjected_of_chartedPullback` below
 is the replacement reduction.
 -/
-import Reserve.AbelJacobi.Uniformization
-import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
+module
+
+public import Reserve.AbelJacobi.Uniformization
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

@@ -21,10 +21,14 @@
   spec-pin: Theorems/Thm_AutomorphicForm_norm_apply_archCentralUnit_lt_one_of_memLp_of_coversModCentre.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_norm_apply_archCentralUnit_lt_one_of_memLp_of_coversModCentre.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutEngine
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutEngine
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

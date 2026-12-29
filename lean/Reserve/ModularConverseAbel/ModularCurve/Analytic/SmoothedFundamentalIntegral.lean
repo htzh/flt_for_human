@@ -29,10 +29,14 @@
   spec-pin: Theorems/Thm_ModularCurve_tendsto_integral_mul_smoothedFundamental_mul_finsum_translate.lean
   spec-pin: P2M/Sol/S_ModularCurve_tendsto_integral_mul_smoothedFundamental_mul_finsum_translate.lean
 -/
-import Reserve.HeckeRefactor.PeterssonBoundaryUnfolding
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamental
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
+module
+
+public import Reserve.HeckeRefactor.PeterssonBoundaryUnfolding
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamental
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

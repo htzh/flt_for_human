@@ -10,7 +10,11 @@
   spec-pin: Theorems/Thm_ModularCurve_finrank_real_parabolicHoms_le_two_mul_finrank_cuspForm_of_isCongruenceSubgroup.lean
   spec-pin: P2M/Sol/S_ModularCurve_finrank_real_parabolicHoms_le_two_mul_finrank_cuspForm_of_isCongruenceSubgroup.lean
 -/
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+module
+
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+
+@[expose] public section
 
 set_option autoImplicit false
 

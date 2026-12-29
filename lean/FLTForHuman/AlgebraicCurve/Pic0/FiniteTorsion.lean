@@ -28,20 +28,24 @@ named by the `spec-pin:` lines below.
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_finite_torsion_of_isAlgClosed_of_charZero.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_finite_torsion_of_isAlgClosed_of_charZero.lean
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeFinite
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.Basic.Complex.Basic
-import Mathlib.GroupTheory.FiniteAbelian.Basic
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.RingTheory.Finiteness.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeFinite
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.RingTheory.Finiteness.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

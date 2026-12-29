@@ -21,15 +21,19 @@
   spec-pin: Theorems/Thm_LanglandsTunnell_satake_norm_lt_sqrt_absNorm_of_not_dvd_level_of_not_mem_exceptionalSet.lean
   spec-pin: P2M/Sol/S_LanglandsTunnell_satake_norm_lt_sqrt_absNorm_of_not_dvd_level_of_not_mem_exceptionalSet.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelOneObstruction
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormExponent
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelOneObstruction
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormExponent
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -206,7 +210,7 @@ private theorem centralScalar_det_gen_mul_inv_mem_doubleCoset {N : Ideal (𝓞 F
 
 /-! ### Layer 2: the Petersson pairing on the translate span (pin `:188`–`:364`) -/
 
-private def tr (x : AdelicGL2 (𝓞 F) F → ℂ) (g : AdelicGL2 (𝓞 F) F) : AdelicGL2 (𝓞 F) F → ℂ := fun z => x (z * g)
+def tr (x : AdelicGL2 (𝓞 F) F → ℂ) (g : AdelicGL2 (𝓞 F) F) : AdelicGL2 (𝓞 F) F → ℂ := fun z => x (z * g)
 
 private theorem tr_apply (x : AdelicGL2 (𝓞 F) F → ℂ) (g z : AdelicGL2 (𝓞 F) F) : tr x g z = x (z * g) := rfl
 
@@ -218,7 +222,7 @@ private theorem tr_mul_inv (x : AdelicGL2 (𝓞 F) F → ℂ) (g : AdelicGL2 (�
   funext z
   simp only [tr_apply, mul_inv_cancel_right]
 
-private def transSpan (φ : AdelicGL2 (𝓞 F) F → ℂ) : Submodule ℂ (AdelicGL2 (𝓞 F) F → ℂ) :=
+def transSpan (φ : AdelicGL2 (𝓞 F) F → ℂ) : Submodule ℂ (AdelicGL2 (𝓞 F) F → ℂ) :=
   Submodule.span ℂ (Set.range fun h : AdelicGL2 (𝓞 F) F => fun z => φ (z * h))
 
 private theorem tr_mem_transSpan (φ : AdelicGL2 (𝓞 F) F → ℂ) (g : AdelicGL2 (𝓞 F) F) : tr φ g ∈ transSpan φ :=
@@ -235,7 +239,7 @@ private theorem sub_tr_mem_transSpan (φ : AdelicGL2 (𝓞 F) F → ℂ) (g h : 
     tr φ g - tr φ h ∈ transSpan φ :=
   Submodule.sub_mem _ (tr_mem_transSpan φ g) (tr_mem_transSpan φ h)
 
-private structure PairingData (W : Set (AdelicGL2 (𝓞 F) F)) (Φ : HeckeEigensystem F ℂ) where
+structure PairingData (W : Set (AdelicGL2 (𝓞 F) F)) (Φ : HeckeEigensystem F ℂ) where
   R : SmoothCuspRealizationAt F (WP W) Φ.toRawCentral
   hR : IsGenuineCuspRealizationAt F (WP W) Φ.toRawCentral R
   s : ℝ

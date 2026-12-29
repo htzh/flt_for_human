@@ -73,19 +73,23 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_NumberField_AdelicFourier_tsum_eq_tsum_fourierIntegral_of_mem_pureTensorSet_of_apply_eq_fourierChar_trace.lean
 spec-pin: P2M/Sol/S_NumberField_AdelicFourier_tsum_eq_tsum_fourierIntegral_of_mem_pureTensorSet_of_apply_eq_fourierChar_trace.lean
 -/
-import FLTForHuman.Analysis.Fourier.PoissonSummationZLattice
-import FLTForHuman.NumberTheory.AdelicBox.Measure
-import FLTForHuman.NumberTheory.AdelicFourier.FiniteCoset
-import FLTForHuman.NumberTheory.AdelicFourier.PureTensorSummable
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
-import FLTForHuman.NumberTheory.AdelicFourier.Transform
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.NumberTheory.NumberField.Discriminant.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Analysis.Fourier.PoissonSummationZLattice
+public import FLTForHuman.NumberTheory.AdelicBox.Measure
+public import FLTForHuman.NumberTheory.AdelicFourier.FiniteCoset
+public import FLTForHuman.NumberTheory.AdelicFourier.PureTensorSummable
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
+public import FLTForHuman.NumberTheory.AdelicFourier.Transform
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -11,8 +11,12 @@
   one-liners over mathlib's `LinearMap.charpoly_baseChange` and
   `LinearEquiv.charpoly_conj`. The mathematics is math/018 §1.5.
 -/
-import Mathlib.LinearAlgebra.Charpoly.BaseChange
-import FLTForHuman.GaloisRep.Defs.Adic
+module
+
+public import Mathlib.LinearAlgebra.Charpoly.BaseChange
+public import FLTForHuman.GaloisRep.Defs.Adic
+
+@[expose] public section
 
 set_option autoImplicit false
 

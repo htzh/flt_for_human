@@ -28,12 +28,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isArchTestFactor_integral_mul_of_isArchTestFactor_of_hasCompactSupport.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isArchTestFactor_integral_mul_of_isArchTestFactor_of_hasCompactSupport.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.Topology.Algebra.LocallyConstantCompactSupport
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.Topology.Algebra.LocallyConstantCompactSupport
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

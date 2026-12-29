@@ -24,9 +24,16 @@
   and `RingEquiv.ofBijective`. The duplicate `bijective_aux` is not ported
   (playbook §2).
 -/
-import Mathlib.LinearAlgebra.FreeModule.Basic
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.Algebra.Module.Torsion.Basic
+module
+
+public import Mathlib.LinearAlgebra.FreeModule.Basic
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Tactic.NormNum.GCD
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -15,8 +15,13 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_RealIwasawa_exists_forall_norm_fourierIntegral_cpow_rad_mul_le_polyDecay_of_isCompact.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_RealIwasawa_norm_fourierIntegral_cpow_rad_mul_le_polyDecay.lean
 -/
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
+module
+
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
+public import FLTForHuman.MeasureTheory.FourierDecay
+
+@[expose] public section
 
 set_option autoImplicit false
 

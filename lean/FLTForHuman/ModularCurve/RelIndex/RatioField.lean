@@ -41,9 +41,13 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_relIndex_gamma0_le_relrank_adjoin_insert_jqNModC.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_relrank_adjoin_qExpansion_div_le_relIndex.lean
 -/
-import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.RelIndex.LevelRaise
+module
+
+public import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
+public import FLTForHuman.ModularCurve.RelIndex.LevelRaise
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

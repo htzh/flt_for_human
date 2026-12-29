@@ -34,11 +34,15 @@
   spec-pin: Theorems/Thm_ModularForm_exists_gamma1_qCoeff_eq_algEquiv_apply.lean
   spec-pin: P2M/Sol/S_ModularForm_exists_gamma1_qCoeff_eq_algEquiv_apply.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.ModularForms.WeightOne.ModularFormMulE4E6
-import FLTForHuman.ModularForms.QExpansionCoeff
-import FLTForHuman.ModularForms.DiscPow
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+public import FLTForHuman.ModularForms.WeightOne.ModularFormMulE4E6
+public import FLTForHuman.ModularForms.QExpansionCoeff
+public import FLTForHuman.ModularForms.DiscPow
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -148,7 +152,7 @@ private theorem mdifferentiable_div_disc_pow {g : ℍ → ℂ} (hg : MDifferenti
 
 private abbrev Idx (N : ℕ) : Type := Option {v : Fin 2 → ZMod N // v ≠ 0}
 
-private def ds {N : ℕ} (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
+def diagonalScale {N : ℕ} (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
 
 private def redN {N : ℕ} (γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) (ZMod N) :=
   (γ : Matrix (Fin 2) (Fin 2) ℤ).map ((↑) : ℤ → ZMod N)
@@ -455,18 +459,18 @@ variable (L : ℍ → PeriodPair) (hL : ∀ τ : ℍ, (L τ).ω₁ = (τ : ℂ) 
     (hφ : ∀ z : ↥K, (z : ℂ) = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) →
       φ z = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) ^ s)
 
-private def gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : Idx N → ℍ → ℂ :=
+def generatorFamily (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : Idx N → ℍ → ℂ :=
   fun o => o.elim jf fun v => fricke (t v.1)
 
 private def ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : ℍ → ℂ :=
-  MvPolynomial.aeval (gen fricke jf t) (MvPolynomial.map ψ R)
+  MvPolynomial.aeval (generatorFamily fricke jf t) (MvPolynomial.map ψ R)
 
 omit [NeZero N] in
-private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 → ZMod N} (hv : v ≠ 0) : ds s v ≠ 0 := by
+private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 → ZMod N} (hv : v ≠ 0) : diagonalScale s v ≠ 0 := by
   intro h
   apply hv
-  have h0 : v 0 = 0 := by simpa [ds] using congrFun h 0
-  have h1 : (s : ZMod N) * v 1 = 0 := by simpa [ds] using congrFun h 1
+  have h0 : v 0 = 0 := by simpa [diagonalScale] using congrFun h 0
+  have h1 : (s : ZMod N) * v 1 = 0 := by simpa [diagonalScale] using congrFun h 1
   have hu : IsUnit (s : ZMod N) := (ZMod.unitOfCoprime s hs).isUnit
   have h1' : v 1 = 0 := by simpa using hu.mul_left_cancel (h1.trans (mul_zero _).symm)
   funext i; fin_cases i <;> simp [h0, h1']
@@ -488,7 +492,7 @@ private theorem ev_sub (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K �
 
 omit [NeZero N] in
 private theorem ev_X (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (o : Idx N) :
-    ev fricke jf K t ψ (MvPolynomial.X o) = gen fricke jf t o := by
+    ev fricke jf K t ψ (MvPolynomial.X o) = generatorFamily fricke jf t o := by
   simp [ev, MvPolynomial.map_X]
 
 omit [NeZero N] in
@@ -500,7 +504,7 @@ private theorem ev_C (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →
 
 include hL hW hfricke hjf in
 private theorem mdifferentiable_gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0)
-    (o : Idx N) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (gen fricke jf t o) := by
+    (o : Idx N) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (generatorFamily fricke jf t o) := by
   cases o with
   | none => exact mdifferentiable_jf jf hjf
   | some v => exact mdifferentiable_fricke L hL W hW fricke hfricke (ht v.1 v.2)
@@ -526,10 +530,10 @@ include hL hW hfricke hjf in
 
 private theorem cw_gen {t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)} {α α' : SL(2, ℤ)}
     (h : ∀ v, vm α (t v) = t (vm α' v)) (o : Idx N) :
-    cw (gen fricke jf t o) α = gen fricke jf t (idxMap α' o) := by
+    cw (generatorFamily fricke jf t o) α = generatorFamily fricke jf t (idxMap α' o) := by
   cases o with
   | none => funext τ; exact jf_smul jf hjf α τ
-  | some v => funext τ; rw [cw_apply, gen, gen, Option.elim, fricke_smul L hL W hW fricke hfricke, h]; rfl
+  | some v => funext τ; rw [cw_apply, generatorFamily, generatorFamily, Option.elim, fricke_smul L hL W hW fricke hfricke, h]; rfl
 
 include hL hW hfricke hjf in
 
@@ -537,7 +541,7 @@ private theorem cw_ev {t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)} {α α' : 
     (h : ∀ v, vm α (t v) = t (vm α' v)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
     cw (ev fricke jf K t ψ R) α = ev fricke jf K t ψ (MvPolynomial.rename (idxMap α') R) := by
   rw [ev, ev, cw_aeval, MvPolynomial.map_rename, MvPolynomial.aeval_rename]
-  have : (fun i => cw (gen fricke jf t i) α) = gen fricke jf t ∘ idxMap α' :=
+  have : (fun i => cw (generatorFamily fricke jf t i) α) = generatorFamily fricke jf t ∘ idxMap α' :=
     funext fun o => cw_gen L hL W hW fricke hfricke jf hjf h o
   rw [this]
 
@@ -549,7 +553,7 @@ theorem T_zpow_mem_Gamma1 (n : ℤ) : ModularGroup.T ^ n ∈ Gamma1 N := by
 include hs in
 
 private theorem exists_gamma1_conj {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma1 N) :
-    ∃ γ' ∈ Gamma1 N, ∀ v : Fin 2 → ZMod N, vm γ (ds s v) = ds s (vm γ' v) := by
+    ∃ γ' ∈ Gamma1 N, ∀ v : Fin 2 → ZMod N, vm γ (diagonalScale s v) = diagonalScale s (vm γ' v) := by
   set u : (ZMod N)ˣ := ZMod.unitOfCoprime s hs with hu
   set t : ℤ := (((u⁻¹ : (ZMod N)ˣ) : ZMod N).val : ℤ) with ht
   have hst : (s : ZMod N) * (t : ZMod N) = 1 := by
@@ -564,7 +568,7 @@ private theorem exists_gamma1_conj {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma1 N) :
   have hγm : redN (N := N) γ = !![1, ((γ 0 1 : ℤ) : ZMod N); 0, 1] := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [redN, h00, h11, h10]
   funext i
-  simp only [vm, hT, hγm, ds]
+  simp only [vm, hT, hγm, diagonalScale]
   fin_cases i
   · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two]
   · simp [Matrix.vecMul, dotProduct, Fin.sum_univ_two]
@@ -573,7 +577,7 @@ private theorem exists_gamma1_conj {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma1 N) :
 include hs in
 
 private theorem exists_SL2_conj (A : SL(2, ℤ)) :
-    ∃ A' : SL(2, ℤ), ∀ v : Fin 2 → ZMod N, vm A (ds s v) = ds s (vm A' v) := by
+    ∃ A' : SL(2, ℤ), ∀ v : Fin 2 → ZMod N, vm A (diagonalScale s v) = diagonalScale s (vm A' v) := by
   set u : (ZMod N)ˣ := ZMod.unitOfCoprime s hs with hu
   set tN : ZMod N := ((u⁻¹ : (ZMod N)ˣ) : ZMod N) with htN
   have hst : (s : ZMod N) * tN = 1 := Units.mul_inv u
@@ -582,8 +586,8 @@ private theorem exists_SL2_conj (A : SL(2, ℤ)) :
   let Di : Matrix (Fin 2) (Fin 2) (ZMod N) := !![1, 0; 0, tN]
   have hDDi : Di * D = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [D, Di, Matrix.mul_apply, Fin.sum_univ_two, hts]
-  have hds : ∀ v : Fin 2 → ZMod N, ds s v = Matrix.vecMul v D := by
-    intro v; funext i; fin_cases i <;> simp [ds, D, Matrix.vecMul, dotProduct, Fin.sum_univ_two, mul_comm]
+  have hds : ∀ v : Fin 2 → ZMod N, diagonalScale s v = Matrix.vecMul v D := by
+    intro v; funext i; fin_cases i <;> simp [diagonalScale, D, Matrix.vecMul, dotProduct, Fin.sum_univ_two, mul_comm]
   set M' : Matrix (Fin 2) (Fin 2) (ZMod N) := D * redN A * Di with hM'
   have hdetA : (redN (N := N) A).det = 1 := by
     rw [redN_eq, ← RingHom.map_det, Matrix.SpecialLinearGroup.det_coe, map_one]
@@ -614,8 +618,8 @@ include hL hW hfricke hjf hK hs hφ in
 private theorem transportT {u : ℍ → ℂ} (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u) (P Q : MvPolynomial (Idx N) K)
     (hQ0 : ev fricke jf K id (algebraMap K ℂ) Q ≠ 0)
     (huQ : u * ev fricke jf K id (algebraMap K ℂ) Q = ev fricke jf K id (algebraMap K ℂ) P) :
-    ev fricke jf K (ds s) φ Q ≠ 0 ∧ ∃ u' : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u' ∧
-      u' * ev fricke jf K (ds s) φ Q = ev fricke jf K (ds s) φ P ∧ ∃ m₀ : ℕ, TD (N := N) K φ m₀ u u' :=
+    ev fricke jf K (diagonalScale s) φ Q ≠ 0 ∧ ∃ u' : ℍ → ℂ, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u' ∧
+      u' * ev fricke jf K (diagonalScale s) φ Q = ev fricke jf K (diagonalScale s) φ P ∧ ∃ m₀ : ℕ, TD (N := N) K φ m₀ u u' :=
   ModularFunction.exists_mdifferentiable_sigmaTransport_of_frickeQuotient N L hL W hW fricke hfricke jf hjf K hK
     s hs φ hφ u hu P Q hQ0 huQ
 
@@ -679,7 +683,7 @@ private theorem isBounded_of_TD {u u' : ℍ → ℂ} (hu : MDifferentiable 𝓘(
 section Main
 
 local notation "𝔢" => ev fricke jf K id (algebraMap K ℂ)
-local notation "𝔢'" => ev fricke jf K (ds s) φ
+local notation "𝔢'" => ev fricke jf K (diagonalScale s) φ
 
 variable (k : ℤ) (a b m : ℕ) (hk : k + 4 * (a : ℤ) + 6 * (b : ℤ) = 12 * (m : ℤ))
 
@@ -741,7 +745,7 @@ private theorem transport_pow_div (p q : ℕ) (E : ℍ → ℂ) (J₀ : MvPolyno
       linear_combination -e1
     obtain ⟨τ₀, hτ₀⟩ := exists_ne_zero (pow_ne_zero_fun hQ'0 p)
     have := eq_zero_of_mul_eq_zero ((hF.pow p).sub ((hJhol.pow q).mul hW₁'))
-      ((mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv => ds_ne_zero hs hv) φ Q).pow p)
+      ((mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (diagonalScale s) (fun v hv => ds_ne_zero hs hv) φ Q).pow p)
       hrel hτ₀
     exact sub_eq_zero.1 this
   refine ⟨fun τ => W₁' τ * (Δ τ ^ m) ^ p / Δ τ ^ q, ?_, fun τ => ?_⟩
@@ -803,7 +807,7 @@ private theorem main (f : ModularForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N
       rw [sub_mul, e1, e2, sub_self]
     obtain ⟨τ₀, hτ₀⟩ := exists_ne_zero hQ'γ
     have hz := eq_zero_of_mul_eq_zero ((mdifferentiable_cw hF γ).sub hF₂)
-      (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv => ds_ne_zero hs hv) φ _) hdiff hτ₀
+      (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (diagonalScale s) (fun v hv => ds_ne_zero hs hv) φ _) hdiff hτ₀
     intro τ
     have := congrFun hz τ
     simp only [Pi.sub_apply, Pi.zero_apply, sub_eq_zero, cw_apply] at this
@@ -820,7 +824,7 @@ private theorem main (f : ModularForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N
   have hcφ : φ c1728 = 1728 := by
     rw [hc, ← RingHom.comp_apply, eq_ratCast]; norm_num
   have hJ₆ : 𝔢 (MvPolynomial.X none - MvPolynomial.C c1728) = fun τ => jf τ - 1728 := by
-    rw [ev_sub, ev_X, ev_C]; funext τ; simp only [Pi.sub_apply, gen, Option.elim]; rw [← hc']; rfl
+    rw [ev_sub, ev_X, ev_C]; funext τ; simp only [Pi.sub_apply, generatorFamily, Option.elim]; rw [← hc']; rfl
   have hJ₆' : 𝔢' (MvPolynomial.X none - MvPolynomial.C c1728) = 𝔢 (MvPolynomial.X none - MvPolynomial.C c1728) := by
     rw [hJ₆, ev_sub, ev_X, ev_C, hcφ]; rfl
   have h₂' := transport_pow_div L hL W hW fricke hfricke jf hjf K hK s hs φ hφ m 2 b (E₆ : ℍ → ℂ)
@@ -852,7 +856,7 @@ private theorem main (f : ModularForm (Γ₁ℝ N) k) (P Q : MvPolynomial (Idx N
       rw [sub_mul, e1, e2, sub_self]
     obtain ⟨τ₀, hτ₀⟩ := exists_ne_zero hQ'A
     have hz := eq_zero_of_mul_eq_zero ((mdifferentiable_cw hF A).sub hF₂)
-      (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv => ds_ne_zero hs hv) φ _) hdiff hτ₀
+      (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (diagonalScale s) (fun v hv => ds_ne_zero hs hv) φ _) hdiff hτ₀
     have hcwF₂ : cw F A = F₂ := sub_eq_zero.1 hz
     have : (F ∘ (A • ·)) = cw F A := rfl
     rw [this, hcwF₂]
@@ -927,72 +931,72 @@ namespace GammaOneGaloisModularEven
 
 variable (N : ℕ)
 
-private def zetaN : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))
+def rootOfUnity : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))
 
-private def kN : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ {zetaN N}
+def cyclotomicField : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ {rootOfUnity N}
 
-theorem kN_eq : kN N = IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))} := rfl
+theorem kN_eq : cyclotomicField N = IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))} := rfl
 
-private def genSet : Set (ℍ → ℂ) := insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke N v}
+def generatorSet : Set (ℍ → ℂ) := insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke N v}
 
-private def gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : Idx N → ℍ → ℂ :=
+def generatorFamily (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : Idx N → ℍ → ℂ :=
   fun o => o.elim jf fun v => fricke N (t v.1)
 
-theorem gen_id_eq : gen N id = fun o : Idx N => o.elim jf fun v => fricke N v.1 := rfl
+theorem gen_id_eq : generatorFamily N id = fun o : Idx N => o.elim jf fun v => fricke N v.1 := rfl
 
-/-- The pin's `ds` at this engine's own argument order (`(N) (s) (v)`). -/
-private def ds (N : ℕ) (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
+/-- The pin's `diagonalScale` at this engine's own argument order (`(N) (s) (v)`). -/
+def diagonalScale (N : ℕ) (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
 
 theorem gen_ds_eq (s : ℕ) :
-    gen N (ds N s) = fun o : Idx N => o.elim jf fun v => fricke N ![v.1 0, (s : ZMod N) * v.1 1] := rfl
+    generatorFamily N (diagonalScale N s) = fun o : Idx N => o.elim jf fun v => fricke N ![v.1 0, (s : ZMod N) * v.1 1] := rfl
 
 section Cyclo
 
 variable [NeZero N]
 
-private theorem isPrimitiveRoot_zetaN : IsPrimitiveRoot (zetaN N) N :=
+private theorem isPrimitiveRoot_zetaN : IsPrimitiveRoot (rootOfUnity N) N :=
   Complex.isPrimitiveRoot_exp N (NeZero.ne N)
 
-scoped instance instIsCyclotomic : IsCyclotomicExtension {N} ℚ (kN N) := by
+scoped instance instIsCyclotomic : IsCyclotomicExtension {N} ℚ (cyclotomicField N) := by
   have hζ := isPrimitiveRoot_zetaN N
-  change IsCyclotomicExtension {N} ℚ (IntermediateField.adjoin ℚ {zetaN N}).toSubalgebra
+  change IsCyclotomicExtension {N} ℚ (IntermediateField.adjoin ℚ {rootOfUnity N}).toSubalgebra
   rw [IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
     (hζ.isIntegral (NeZero.pos N)).tower_top.isAlgebraic]
   exact hζ.adjoin_isCyclotomicExtension ℚ
 
-private def zetaK : kN N := ⟨zetaN N, IntermediateField.subset_adjoin ℚ _ (Set.mem_singleton _)⟩
+private def zetaK : cyclotomicField N := ⟨rootOfUnity N, IntermediateField.subset_adjoin ℚ _ (Set.mem_singleton _)⟩
 
 omit [NeZero N] in
-@[scoped simp] private theorem coe_zetaK : ((zetaK N : kN N) : ℂ) = zetaN N := rfl
+@[scoped simp] private theorem coe_zetaK : ((zetaK N : cyclotomicField N) : ℂ) = rootOfUnity N := rfl
 
 private theorem isPrimitiveRoot_zetaK : IsPrimitiveRoot (zetaK N) N := by
   have h := isPrimitiveRoot_zetaN N
   rw [← coe_zetaK] at h
   exact IsPrimitiveRoot.coe_submonoidClass_iff.mp h
 
-private theorem exists_pow_of_aut (σ : (kN N) ≃ₐ[ℚ] (kN N)) :
+private theorem exists_pow_of_aut (σ : (cyclotomicField N) ≃ₐ[ℚ] (cyclotomicField N)) :
     ∃ s : ℕ, s.Coprime N ∧ σ (zetaK N) = zetaK N ^ s := by
   have hμ := isPrimitiveRoot_zetaK N
   refine ⟨((hμ.autToPow ℚ σ : (ZMod N)ˣ) : ZMod N).val, ZMod.val_coe_unit_coprime _, ?_⟩
   rw [hμ.autToPow_spec ℚ σ]
 
-private def phiOf (σ : (kN N) ≃ₐ[ℚ] (kN N)) : kN N →+* ℂ :=
-  (algebraMap (kN N) ℂ).comp σ.toRingEquiv.toRingHom
+def galoisRingHom (σ : (cyclotomicField N) ≃ₐ[ℚ] (cyclotomicField N)) : cyclotomicField N →+* ℂ :=
+  (algebraMap (cyclotomicField N) ℂ).comp σ.toRingEquiv.toRingHom
 
 omit [NeZero N] in
-private theorem phiOf_apply (σ : (kN N) ≃ₐ[ℚ] (kN N)) (z : kN N) : phiOf N σ z = ((σ z : kN N) : ℂ) := rfl
+private theorem phiOf_apply (σ : (cyclotomicField N) ≃ₐ[ℚ] (cyclotomicField N)) (z : cyclotomicField N) : galoisRingHom N σ z = ((σ z : cyclotomicField N) : ℂ) := rfl
 
 omit [NeZero N] in
-private theorem phiOf_zeta (σ : (kN N) ≃ₐ[ℚ] (kN N)) {s : ℕ} (hs : σ (zetaK N) = zetaK N ^ s)
-    (z : kN N) (hz : (z : ℂ) = zetaN N) : phiOf N σ z = zetaN N ^ s := by
+private theorem phiOf_zeta (σ : (cyclotomicField N) ≃ₐ[ℚ] (cyclotomicField N)) {s : ℕ} (hs : σ (zetaK N) = zetaK N ^ s)
+    (z : cyclotomicField N) (hz : (z : ℂ) = rootOfUnity N) : galoisRingHom N σ z = rootOfUnity N ^ s := by
   have : z = zetaK N := Subtype.ext hz
   rw [phiOf_apply, this, hs]
   rfl
 
 omit [NeZero N] in
-private theorem phiOf_ratCast (σ : (kN N) ≃ₐ[ℚ] (kN N)) (r : ℚ) (z : kN N) (hz : (z : ℂ) = (r : ℂ)) :
-    phiOf N σ z = r := by
-  have : z = algebraMap ℚ (kN N) r := by
+private theorem phiOf_ratCast (σ : (cyclotomicField N) ≃ₐ[ℚ] (cyclotomicField N)) (r : ℚ) (z : cyclotomicField N) (hz : (z : ℂ) = (r : ℂ)) :
+    galoisRingHom N σ z = r := by
+  have : z = algebraMap ℚ (cyclotomicField N) r := by
     apply Subtype.ext; rw [hz]; rfl
   rw [phiOf_apply, this, AlgEquiv.commutes]
   rfl
@@ -1022,16 +1026,16 @@ theorem qExpansion_widthN_rat_of_levelOne {k : ℤ} (F : ModularForm 𝒮ℒ k)
   · exact hrat _
   · exact ⟨0, by simp⟩
 
-private def E4cube : ModularForm 𝒮ℒ 12 := (E₄.pow 3).mcast (by norm_num)
+def discE4CubeForm : ModularForm 𝒮ℒ 12 := (E₄.pow 3).mcast (by norm_num)
 
 def E6sq : ModularForm 𝒮ℒ 12 := (E₆.pow 2).mcast (by norm_num)
 
-def discForm : ModularForm 𝒮ℒ 12 := (1728 : ℂ)⁻¹ • (E4cube - E6sq)
+def discForm : ModularForm 𝒮ℒ 12 := (1728 : ℂ)⁻¹ • (discE4CubeForm - E6sq)
 
 @[scoped simp] private theorem coe_discForm : (⇑discForm : ℍ → ℂ) = Δ := by
   funext z
   rw [discForm, smul_apply, sub_apply, discriminant_eq_E₄_cube_sub_E₆_sq]
-  simp only [E4cube, E6sq, coe_mcast, coe_pow, Pi.pow_apply, smul_eq_mul]
+  simp only [discE4CubeForm, E6sq, coe_mcast, coe_pow, Pi.pow_apply, smul_eq_mul]
   ring
 
 theorem qExpansion_disc_rat_one (n : ℕ) :
@@ -1041,7 +1045,7 @@ theorem qExpansion_disc_rat_one (n : ℕ) :
   refine rat_of_exists_map ⟨PowerSeries.C (1728 : ℚ)⁻¹ * (p4 ^ 3 - p6 ^ 2), ?_⟩ n
   rw [discForm, FunLike.coe_smul, ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
     FunLike.coe_sub, ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL]
-  simp only [E4cube, E6sq, ModularForm.qExpansion_mcast, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
+  simp only [discE4CubeForm, E6sq, ModularForm.qExpansion_mcast, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
   rw [PowerSeries.smul_eq_C_mul, map_mul, PowerSeries.map_C, map_sub, map_pow, map_pow, hp4, hp6]
   congr 1
   simp
@@ -1080,18 +1084,18 @@ private theorem mdifferentiable_jf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf := b
 
 variable {N}
 
-private def ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (R : MvPolynomial (Idx N) (kN N)) : ℍ → ℂ :=
-  MvPolynomial.aeval (gen N t) (MvPolynomial.map (algebraMap (kN N) ℂ) R)
+private def ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (R : MvPolynomial (Idx N) (cyclotomicField N)) : ℍ → ℂ :=
+  MvPolynomial.aeval (generatorFamily N t) (MvPolynomial.map (algebraMap (cyclotomicField N) ℂ) R)
 
 omit [NeZero N] in
-private theorem gen_id_mem (o : Idx N) : gen N id o ∈ genSet N := by
+private theorem gen_id_mem (o : Idx N) : generatorFamily N id o ∈ generatorSet N := by
   cases o with
   | none => exact Set.mem_insert _ _
   | some v => exact Set.mem_insert_of_mem _ ⟨v.1, v.2, rfl⟩
 
 omit [NeZero N] in
 private theorem aeval_mem_adjoin (R : MvPolynomial (Idx N) ℂ) :
-    MvPolynomial.aeval (gen N id) R ∈ Algebra.adjoin ℂ (genSet N) := by
+    MvPolynomial.aeval (generatorFamily N id) R ∈ Algebra.adjoin ℂ (generatorSet N) := by
   induction R using MvPolynomial.induction_on with
   | C c => rw [MvPolynomial.aeval_C]; exact Subalgebra.algebraMap_mem _ c
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
@@ -1100,16 +1104,16 @@ private theorem aeval_mem_adjoin (R : MvPolynomial (Idx N) ℂ) :
       exact mul_mem hp (Algebra.subset_adjoin (gen_id_mem o))
 
 omit [NeZero N] in
-private theorem ev_mem_adjoin (R : MvPolynomial (Idx N) (kN N)) : ev id R ∈ Algebra.adjoin ℂ (genSet N) :=
+private theorem ev_mem_adjoin (R : MvPolynomial (Idx N) (cyclotomicField N)) : ev id R ∈ Algebra.adjoin ℂ (generatorSet N) :=
   aeval_mem_adjoin _
 
-private theorem adjoin_isDomain {a b : ℍ → ℂ} (ha : a ∈ Algebra.adjoin ℂ (genSet N))
-    (hb : b ∈ Algebra.adjoin ℂ (genSet N)) (hab : a * b = 0) : a = 0 ∨ b = 0 := by
+private theorem adjoin_isDomain {a b : ℍ → ℂ} (ha : a ∈ Algebra.adjoin ℂ (generatorSet N))
+    (hb : b ∈ Algebra.adjoin ℂ (generatorSet N)) (hab : a * b = 0) : a = 0 ∨ b = 0 := by
   obtain ⟨-, -, -, -, -, h6⟩ := WLight.levelN_structure_package N tauPair tauPair_spec (WW N) (WW_spec N)
     (fricke N) (fricke_spec N) jf jf_spec
   exact h6 a b ha hb hab
 
-private theorem ev_prod_ne_zero {ι : Type*} (s : Finset ι) (Q : ι → MvPolynomial (Idx N) (kN N))
+private theorem ev_prod_ne_zero {ι : Type*} (s : Finset ι) (Q : ι → MvPolynomial (Idx N) (cyclotomicField N))
     (hQ : ∀ i ∈ s, ev id (Q i) ≠ 0) : ev id (∏ i ∈ s, Q i) ≠ 0 := by
   classical
   induction s using Finset.induction_on with
@@ -1165,12 +1169,12 @@ private theorem exists_rat_combination (K : IntermediateField ℚ ℂ) {n M : �
   exact hle hmem
 
 omit [NeZero N] in
-private theorem exists_ev_of_mem_adjoin {x : ℍ → ℂ} (hx : x ∈ Algebra.adjoin (kN N) (genSet N)) :
-    ∃ R : MvPolynomial (Idx N) (kN N), ev id R = x := by
+private theorem exists_ev_of_mem_adjoin {x : ℍ → ℂ} (hx : x ∈ Algebra.adjoin (cyclotomicField N) (generatorSet N)) :
+    ∃ R : MvPolynomial (Idx N) (cyclotomicField N), ev id R = x := by
   classical
   rw [Algebra.adjoin_eq_range] at hx
   obtain ⟨R₀, rfl⟩ := hx
-  have hsec : ∀ y : genSet N, ∃ o : Idx N, gen N id o = y := by
+  have hsec : ∀ y : generatorSet N, ∃ o : Idx N, generatorFamily N id o = y := by
     rintro ⟨y, hy⟩
     rcases hy with rfl | ⟨v, hv, rfl⟩
     · exact ⟨none, rfl⟩
@@ -1178,20 +1182,20 @@ private theorem exists_ev_of_mem_adjoin {x : ℍ → ℂ} (hx : x ∈ Algebra.ad
   choose sec hsec using hsec
   refine ⟨MvPolynomial.rename sec R₀, ?_⟩
   rw [ev, MvPolynomial.aeval_map_algebraMap, MvPolynomial.aeval_rename]
-  have : (gen N id ∘ sec) = Subtype.val := funext hsec
+  have : (generatorFamily N id ∘ sec) = Subtype.val := funext hsec
   rw [this]
   rfl
 
 omit [NeZero N] in
-private theorem coeff_map_mem (R : MvPolynomial (Idx N) (kN N)) (m : Idx N →₀ ℕ) :
-    (MvPolynomial.map (algebraMap (kN N) ℂ) R).coeff m ∈ kN N := by
+private theorem coeff_map_mem (R : MvPolynomial (Idx N) (cyclotomicField N)) (m : Idx N →₀ ℕ) :
+    (MvPolynomial.map (algebraMap (cyclotomicField N) ℂ) R).coeff m ∈ cyclotomicField N := by
   rw [MvPolynomial.coeff_map]; exact (R.coeff m).2
 
 private theorem descent {m : ℕ} {G : ℍ → ℂ} (hG : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G)
     (hinv : ∀ g ∈ CongruenceSubgroup.Gamma N, ∀ τ : ℍ, G (g • τ) = G τ)
     (hpb : ∀ α : SL(2, ℤ), IsBoundedAtImInfty (cw G α * Δ ^ m))
-    (hrat : RatAt N (kN N) m G) :
-    ∃ P Q : MvPolynomial (Idx N) (kN N), ev id Q ≠ 0 ∧ G * ev id Q = ev id P := by
+    (hrat : RatAt N (cyclotomicField N) m G) :
+    ∃ P Q : MvPolynomial (Idx N) (cyclotomicField N), ev id Q ≠ 0 ∧ G * ev id Q = ev id P := by
   classical
   set S : Set (ℍ → ℂ) := {F | ∃ α : SL(2, ℤ), F = cw G α} with hS
   have hGS : G ∈ S := ⟨1, (cw_one G).symm⟩
@@ -1218,18 +1222,18 @@ private theorem descent {m : ℕ} {G : ℍ → ℂ} (hG : MDifferentiable 𝓘(�
   obtain ⟨n, lam, Gi, Pi, Qi, di, pi, hGsum, hGimd, hPQ, hpiK, hGirel⟩ :=
     WLight.frickeFunction_intBaseChange N tauPair tauPair_spec (WW N) (WW_spec N) (fricke N)
       (fricke_spec N) jf jf_spec hG ha hb hb0 hGb p hprel
-  have hPi : ∀ i, ∃ R : MvPolynomial (Idx N) (kN N), ev id R = Pi i := fun i =>
+  have hPi : ∀ i, ∃ R : MvPolynomial (Idx N) (cyclotomicField N), ev id R = Pi i := fun i =>
     exists_ev_of_mem_adjoin (hPQ i).1
-  have hQi : ∀ i, ∃ R : MvPolynomial (Idx N) (kN N), ev id R = Qi i := fun i =>
+  have hQi : ∀ i, ∃ R : MvPolynomial (Idx N) (cyclotomicField N), ev id R = Qi i := fun i =>
     exists_ev_of_mem_adjoin (hPQ i).2.1
   choose Ph hPh using hPi
   choose Qh hQh using hQi
-  have hrati : ∀ i, ∃ mi : ℕ, RatAt N (kN N) mi (Gi i) := by
+  have hrati : ∀ i, ∃ mi : ℕ, RatAt N (cyclotomicField N) mi (Gi i) := by
     intro i
     obtain ⟨mi, h1, h2, h3⟩ := WLight.exists_qExpansion_coeff_mem_of_mdifferentiable_levelFraction N
-      tauPair tauPair_spec (WW N) (WW_spec N) (fricke N) (fricke_spec N) jf jf_spec (kN N) rfl
-      (hGimd i) (MvPolynomial.map (algebraMap (kN N) ℂ) (Ph i))
-      (MvPolynomial.map (algebraMap (kN N) ℂ) (Qh i)) (coeff_map_mem _) (coeff_map_mem _)
+      tauPair tauPair_spec (WW N) (WW_spec N) (fricke N) (fricke_spec N) jf jf_spec (cyclotomicField N) rfl
+      (hGimd i) (MvPolynomial.map (algebraMap (cyclotomicField N) ℂ) (Ph i))
+      (MvPolynomial.map (algebraMap (cyclotomicField N) ℂ) (Qh i)) (coeff_map_mem _) (coeff_map_mem _)
       (by
         have := (hPQ i).2.2.1
         rwa [← hQh i] at this)
@@ -1241,14 +1245,14 @@ private theorem descent {m : ℕ} {G : ℍ → ℂ} (hG : MDifferentiable 𝓘(�
     exact ⟨mi, (hGimd i), h1, h2, h3⟩
   choose mi hmi using hrati
   set M : ℕ := m + ∑ i, mi i with hM
-  have hGM : RatAt N (kN N) M G := hrat.of_le (Nat.le_add_right _ _)
-  have hGiM : ∀ i, RatAt N (kN N) M (Gi i) := fun i =>
+  have hGM : RatAt N (cyclotomicField N) M G := hrat.of_le (Nat.le_add_right _ _)
+  have hGiM : ∀ i, RatAt N (cyclotomicField N) M (Gi i) := fun i =>
     (hmi i).of_le (le_trans (Finset.single_le_sum (fun j _ => Nat.zero_le (mi j)) (Finset.mem_univ i))
       (Nat.le_add_left _ _))
   have hmem : G ∈ Submodule.span ℂ (Set.range Gi) := by
     rw [hGsum]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  obtain ⟨κ, hκ⟩ := exists_rat_combination (kN N) hGiM hGM hmem
+  obtain ⟨κ, hκ⟩ := exists_rat_combination (cyclotomicField N) hGiM hGM hmem
   refine ⟨∑ i, MvPolynomial.C (κ i) * Ph i * ∏ j ∈ Finset.univ.erase i, Qh j, ∏ i, Qh i, ?_, ?_⟩
   · exact ev_prod_ne_zero Finset.univ Qh fun i _ => by rw [hQh i]; exact (hPQ i).2.2.1
   · have hev_prod : ∀ (s : Finset (Fin n)), ev id (∏ j ∈ s, Qh j) = ∏ j ∈ s, Qi j := by
@@ -1256,8 +1260,8 @@ private theorem descent {m : ℕ} {G : ℍ → ℂ} (hG : MDifferentiable 𝓘(�
     rw [hκ, hev_prod, Finset.sum_mul]
     simp only [ev, map_sum, map_mul, MvPolynomial.map_C, MvPolynomial.aeval_C, map_prod]
     refine Finset.sum_congr rfl fun i _ => ?_
-    have h1 : (MvPolynomial.aeval (gen N id)) (MvPolynomial.map (algebraMap (kN N) ℂ) (Ph i)) = Pi i := hPh i
-    have h2 : ∀ j, (MvPolynomial.aeval (gen N id)) (MvPolynomial.map (algebraMap (kN N) ℂ) (Qh j)) = Qi j :=
+    have h1 : (MvPolynomial.aeval (generatorFamily N id)) (MvPolynomial.map (algebraMap (cyclotomicField N) ℂ) (Ph i)) = Pi i := hPh i
+    have h2 : ∀ j, (MvPolynomial.aeval (generatorFamily N id)) (MvPolynomial.map (algebraMap (cyclotomicField N) ℂ) (Qh j)) = Qi j :=
       hQh
     simp only [h1, h2]
     rw [← Finset.mul_prod_erase Finset.univ Qi (Finset.mem_univ i), ← (hPQ i).2.2.2]
@@ -1324,9 +1328,9 @@ theorem crit_Φ (f : ModularForm (Γ₁ℝ N) k) :
 
 omit hk in
 
-theorem ratAt_Φ (f : ModularForm (Γ₁ℝ N) k) (c : ℕ → kN N)
+theorem ratAt_Φ (f : ModularForm (Γ₁ℝ N) k) (c : ℕ → cyclotomicField N)
     (hf : ∀ n : ℕ, (qExpansion 1 (⇑f)).coeff n = (c n : ℂ)) :
-    RatAt N (kN N) m (Φ (a := a) (b := b) k m f) := by
+    RatAt N (cyclotomicField N) m (Φ (a := a) (b := b) k m f) := by
   have hperf : Periodic ((⇑f : ℍ → ℂ) ∘ ofComplex) 1 :=
     SlashInvariantFormClass.periodic_comp_ofComplex f (one_mem_strictPeriods N)
   have hperE : Periodic ((⇑(Ek a b) : ℍ → ℂ) ∘ ofComplex) 1 :=
@@ -1355,10 +1359,10 @@ section Main
 
 variable {N : ℕ} [NeZero N]
 
-theorem exists_multSeries (σ : (kN N) ≃ₐ[ℚ] (kN N)) (a b d : ℕ) :
-    ∃ e : PowerSeries (kN N),
-      e.map (algebraMap (kN N) ℂ) = qExpansion N (⇑(Ek a b) * Δ ^ d) ∧
-      e.map (phiOf N σ) = qExpansion N (⇑(Ek a b) * Δ ^ d) ∧
+theorem exists_multSeries (σ : (cyclotomicField N) ≃ₐ[ℚ] (cyclotomicField N)) (a b d : ℕ) :
+    ∃ e : PowerSeries (cyclotomicField N),
+      e.map (algebraMap (cyclotomicField N) ℂ) = qExpansion N (⇑(Ek a b) * Δ ^ d) ∧
+      e.map (galoisRingHom N σ) = qExpansion N (⇑(Ek a b) * Δ ^ d) ∧
       qExpansion N (⇑(Ek a b) * Δ ^ d) ≠ 0 := by
 
   let F : ModularForm 𝒮ℒ (((a : ℤ) * 4 + (b : ℤ) * 6) + (d : ℤ) * 12) := (Ek a b).mul (discForm.pow d)
@@ -1391,9 +1395,9 @@ theorem exists_multSeries (σ : (kN N) ≃ₐ[ℚ] (kN N)) (a b d : ℕ) :
     · exact hτ (by rw [← Ek_apply]; exact h)
     · exact pow_ne_zero _ (discriminant_ne_zero τ) h
 
-theorem main (k : ℤ) (hk : Even k) (σ : (kN N) ≃ₐ[ℚ] (kN N)) (f : ModularForm (Γ₁ℝ N) k) (c : ℕ → kN N)
+theorem main (k : ℤ) (hk : Even k) (σ : (cyclotomicField N) ≃ₐ[ℚ] (cyclotomicField N)) (f : ModularForm (Γ₁ℝ N) k) (c : ℕ → cyclotomicField N)
     (hf : ∀ n : ℕ, ModularFormClass.qCoeff f n = (c n : ℂ)) :
-    ∃ f' : ModularForm (Γ₁ℝ N) k, ∀ n : ℕ, ModularFormClass.qCoeff f' n = ((σ (c n) : kN N) : ℂ) := by
+    ∃ f' : ModularForm (Γ₁ℝ N) k, ∀ n : ℕ, ModularFormClass.qCoeff f' n = ((σ (c n) : cyclotomicField N) : ℂ) := by
   classical
   have hf' : ∀ n : ℕ, (qExpansion 1 (⇑f)).coeff n = (c n : ℂ) := hf
   obtain ⟨a, b, m, habm⟩ := exists_abm hk
@@ -1404,21 +1408,21 @@ theorem main (k : ℤ) (hk : Even k) (σ : (kN N) ≃ₐ[ℚ] (kN N)) (f : Modul
   have hinv : ∀ g ∈ CongruenceSubgroup.Gamma N, ∀ τ : ℍ, G (g • τ) = G τ :=
     fun g hg τ => h₄ g (Gamma_le_Gamma1 N hg) τ
   have hpb : ∀ α : SL(2, ℤ), IsBoundedAtImInfty (cw G α * Δ ^ m) := fun α => h₃ α
-  have hrat : RatAt N (kN N) m G := ratAt_Φ k m f c hf'
+  have hrat : RatAt N (cyclotomicField N) m G := ratAt_Φ k m f c hf'
 
   obtain ⟨P, Q, hQ0, hGQ⟩ := descent hG hinv hpb hrat
 
   obtain ⟨s, hs, hσ⟩ := exists_pow_of_aut N σ
-  have hφ : ∀ z : kN N, (z : ℂ) = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) →
-      phiOf N σ z = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) ^ s :=
+  have hφ : ∀ z : cyclotomicField N, (z : ℂ) = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) →
+      galoisRingHom N σ z = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) ^ s :=
     fun z hz => phiOf_zeta N σ hσ z hz
 
   have hQ0' : MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke N v.1)
-      (Q.map (algebraMap (kN N) ℂ)) ≠ 0 := hQ0
+      (Q.map (algebraMap (cyclotomicField N) ℂ)) ≠ 0 := hQ0
   have hid : ∀ τ : ℍ, f τ * (ModularForm.E₄ τ ^ a * ModularForm.E₆ τ ^ b) *
-      MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke N v.1) (Q.map (algebraMap (kN N) ℂ)) τ =
+      MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke N v.1) (Q.map (algebraMap (cyclotomicField N) ℂ)) τ =
       Δ τ ^ m * MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke N v.1)
-        (P.map (algebraMap (kN N) ℂ)) τ := by
+        (P.map (algebraMap (cyclotomicField N) ℂ)) τ := by
     intro τ
     have h1 := congrFun hGQ τ
     simp only [Pi.mul_apply] at h1
@@ -1427,22 +1431,22 @@ theorem main (k : ℤ) (hk : Even k) (σ : (kN N) ≃ₐ[ℚ] (kN N)) (f : Modul
     ring
 
   obtain ⟨f', hQ'0, hid'⟩ := ModularForm.exists_gamma1_frickeRational_sigmaTransport N tauPair tauPair_spec
-    (WW N) (WW_spec N) (fricke N) (fricke_spec N) jf jf_spec (kN N) (kN_eq N) s hs (phiOf N σ) hφ k a b m
+    (WW N) (WW_spec N) (fricke N) (fricke_spec N) jf jf_spec (cyclotomicField N) (kN_eq N) s hs (galoisRingHom N σ) hφ k a b m
     habm f P Q hQ0' hid
 
   obtain ⟨-, G', hG', hG'Q, m₁, hTdata⟩ :=
     ModularFunction.exists_mdifferentiable_sigmaTransport_of_frickeQuotient N tauPair tauPair_spec (WW N)
-      (WW_spec N) (fricke N) (fricke_spec N) jf jf_spec (kN N) (kN_eq N) s hs (phiOf N σ) hφ G hG P Q hQ0'
+      (WW_spec N) (fricke N) (fricke_spec N) jf jf_spec (cyclotomicField N) (kN_eq N) s hs (galoisRingHom N σ) hφ G hG P Q hQ0'
       hGQ
   obtain ⟨⟨hper, hbd, hmem⟩, ⟨hper', hbd', hmem'⟩, hcoef⟩ := hTdata (m₁ + m) (Nat.le_add_right _ _)
 
   set Q' : ℍ → ℂ := MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke N ![v.1 0, (s : ZMod N) * v.1 1])
-    (Q.map (phiOf N σ)) with hQ'def
+    (Q.map (galoisRingHom N σ)) with hQ'def
   set P' : ℍ → ℂ := MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke N ![v.1 0, (s : ZMod N) * v.1 1])
-    (P.map (phiOf N σ)) with hP'def
+    (P.map (galoisRingHom N σ)) with hP'def
   have hQ'hol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) Q' := by
     rw [hQ'def]
-    induction (Q.map (phiOf N σ)) using MvPolynomial.induction_on with
+    induction (Q.map (galoisRingHom N σ)) using MvPolynomial.induction_on with
     | C c => rw [MvPolynomial.aeval_C]; exact mdifferentiable_const
     | add p q hp hq => rw [map_add]; exact hp.add hq
     | mul_X p o hp =>
@@ -1480,10 +1484,10 @@ theorem main (k : ℤ) (hk : Even k) (σ : (kN N) ≃ₐ[ℚ] (kN N)) (f : Modul
     have := eq_zero_of_mul_eq_zero ((mdifferentiable_Φ (a := a) (b := b) k m f').sub hG') hQ'hol hdiff hτ₀
     exact sub_eq_zero.1 this
 
-  have hRGM : RatAt N (kN N) (m₁ + m) G := ⟨hG, hper, hbd, hmem⟩
-  have hRG'M : RatAt N (kN N) (m₁ + m) G' := ⟨hG', hper', hbd', hmem'⟩
+  have hRGM : RatAt N (cyclotomicField N) (m₁ + m) G := ⟨hG, hper, hbd, hmem⟩
+  have hRG'M : RatAt N (cyclotomicField N) (m₁ + m) G' := ⟨hG', hper', hbd', hmem'⟩
   obtain ⟨p₁, hpι⟩ := hRGM.exists_map
-  have hpφ : p₁.map (phiOf N σ) = qExpansion N (G' * Δ ^ (m₁ + m)) := by
+  have hpφ : p₁.map (galoisRingHom N σ) = qExpansion N (G' * Δ ^ (m₁ + m)) := by
     ext n
     rw [PowerSeries.coeff_map]
     symm
@@ -1511,8 +1515,8 @@ theorem main (k : ℤ) (hk : Even k) (σ : (kN N) ≃ₐ[ℚ] (kN N)) (f : Modul
       (SlashInvariantFormClass.periodic_comp_ofComplex F one_mem_strictPeriods_SL) N) (f := (⇑F : ℍ → ℂ))
       F.holo' (ModularFormClass.bdd_at_infty F)
 
-  set Sf : PowerSeries (kN N) := PowerSeries.mk fun n => if (N : ℕ) ∣ n then c (n / N) else 0 with hSf
-  have hSfι : Sf.map (algebraMap (kN N) ℂ) = qExpansion N (⇑f) := by
+  set Sf : PowerSeries (cyclotomicField N) := PowerSeries.mk fun n => if (N : ℕ) ∣ n then c (n / N) else 0 with hSf
+  have hSfι : Sf.map (algebraMap (cyclotomicField N) ℂ) = qExpansion N (⇑f) := by
     ext n
     rw [PowerSeries.coeff_map, hSf, PowerSeries.coeff_mk,
       qExpansion_coeff_widthN N (g := (⇑f : ℍ → ℂ)) f.holo' (hperf f) (ModularFormClass.bdd_at_infty f)]
@@ -1521,12 +1525,12 @@ theorem main (k : ℤ) (hk : Even k) (σ : (kN N) ≃ₐ[ℚ] (kN N)) (f : Modul
     · simp
 
   have hprod : Sf * e = p₁ := by
-    apply PowerSeries.map_injective (algebraMap (kN N) ℂ) Subtype.val_injective
+    apply PowerSeries.map_injective (algebraMap (cyclotomicField N) ℂ) Subtype.val_injective
     rw [map_mul, hSfι, heι, hpι, hsplit f, qExpansion_mul (hanf f) hanE]
 
-  have hf'exp : qExpansion N (⇑f') = Sf.map (phiOf N σ) := by
+  have hf'exp : qExpansion N (⇑f') = Sf.map (galoisRingHom N σ) := by
     have h1 : qExpansion N (⇑f') * qExpansion N (⇑(Ek a b) * Δ ^ m₁) =
-        Sf.map (phiOf N σ) * qExpansion N (⇑(Ek a b) * Δ ^ m₁) := by
+        Sf.map (galoisRingHom N σ) * qExpansion N (⇑(Ek a b) * Δ ^ m₁) := by
       rw [← qExpansion_mul (hanf f') hanE, ← hsplit f', hG₁eq, ← hpφ, ← heφ, ← map_mul, hprod]
     exact mul_right_cancel₀ he0 h1
   refine ⟨f', fun n => ?_⟩
@@ -1775,7 +1779,7 @@ section Assembly
 
 variable (N : ℕ)
 
-private def kN : IntermediateField ℚ ℂ :=
+def cyclotomicField : IntermediateField ℚ ℂ :=
   IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))}
 
 theorem anchor [NeZero N] (h10 : (1 : ZMod N) ≠ 0) (h11 : (1 : ZMod N) ≠ -1) :
@@ -1808,7 +1812,7 @@ theorem neg_one_mem_Gamma1GL (hN : N ∣ 2) : (-1 : GL (Fin 2) ℝ) ∈ Γ₁ℝ
   rw [Matrix.SpecialLinearGroup.mapGL_coe_matrix]
   fin_cases i <;> fin_cases j <;> simp [Units.val_neg]
 
-theorem stab_all [NeZero N] (k : ℤ) : Stab (kN N) N k := by
+theorem stab_all [NeZero N] (k : ℤ) : Stab (cyclotomicField N) N k := by
   rcases Int.even_or_odd k with hk | hk
   · exact stab_of_even rfl hk
   by_cases hN : N ∣ 2
@@ -1835,12 +1839,12 @@ theorem stab_all [NeZero N] (k : ℤ) : Stab (kN N) N k := by
     have hk3 : Even (k + ((3 : ℕ) : ℤ)) := by
       push_cast
       exact hk.add_odd ⟨1, by norm_num⟩
-    exact stab_of_anchor (kN N) E hE0 e hEe (stab_of_even rfl hk3) (stab_of_even rfl ⟨k, rfl⟩)
+    exact stab_of_anchor (cyclotomicField N) E hE0 e hEe (stab_of_even rfl hk3) (stab_of_even rfl ⟨k, rfl⟩)
 
-theorem main [NeZero N] (k : ℤ) (σ : ↥(kN N) ≃ₐ[ℚ] ↥(kN N)) (f : ModularForm (Γ₁ℝ N) k)
-    (c : ℕ → ↥(kN N)) (hf : ∀ m : ℕ, ModularFormClass.qCoeff f m = (c m : ℂ)) :
+theorem main [NeZero N] (k : ℤ) (σ : ↥(cyclotomicField N) ≃ₐ[ℚ] ↥(cyclotomicField N)) (f : ModularForm (Γ₁ℝ N) k)
+    (c : ℕ → ↥(cyclotomicField N)) (hf : ∀ m : ℕ, ModularFormClass.qCoeff f m = (c m : ℂ)) :
     ∃ f' : ModularForm (Γ₁ℝ N) k, ∀ m : ℕ, ModularFormClass.qCoeff f' m = (σ (c m) : ℂ) := by
-  have hp : qExpansion 1 (⇑f) = (PowerSeries.mk c).map (ι (kN N)) := by
+  have hp : qExpansion 1 (⇑f) = (PowerSeries.mk c).map (ι (cyclotomicField N)) := by
     ext m
     rw [PowerSeries.coeff_map, PowerSeries.coeff_mk]
     exact hf m

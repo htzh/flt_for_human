@@ -35,11 +35,16 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_WindowedSiegel_exists_forall_apply_one_zero_eq_zero_of_inv_mul_globalPoints_mul_mul_centralScalar_mem.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 set_option autoImplicit false
 

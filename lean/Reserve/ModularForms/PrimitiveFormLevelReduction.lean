@@ -32,22 +32,26 @@
   spec-pin: Theorems/Thm_CuspForm_IsPrimitiveForm_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq.lean
   spec-pin: P2M/Sol/S_CuspForm_IsPrimitiveForm_level_eq_and_qCoeff_eq_of_forall_prime_notMem_qCoeff_eq.lean
 -/
-import Reserve.ModularForms.PrimitiveFormSlash
-import FLTForHuman.ModularForms.NebentypusDirectSum
-import Reserve.ModularForms.NewformDecomposition
-import FLTForHuman.ModularForms.AtkinLehnerLowering
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.ModularForms.HeckeNebentypusExistence
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.WeightOne.PrimitiveQCoeffNorm
-import FLTForHuman.ModularForms.WeightOne.NebentypusQCoeffSq
-import Reserve.ModularForms.Analytic.NormSqLt
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import Reserve.ModularForms.PrimitiveFormSlash
+public import FLTForHuman.ModularForms.NebentypusDirectSum
+public import Reserve.ModularForms.NewformDecomposition
+public import FLTForHuman.ModularForms.AtkinLehnerLowering
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.HeckeULevel
+public import FLTForHuman.ModularForms.HeckeNebentypusExistence
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.WeightOne.PrimitiveQCoeffNorm
+public import FLTForHuman.ModularForms.WeightOne.NebentypusQCoeffSq
+public import Reserve.ModularForms.Analytic.NormSqLt
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

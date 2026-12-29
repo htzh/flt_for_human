@@ -95,24 +95,25 @@ PORT NOTES (SET-AF106C, order C).
 * **`private` policy**: the pin's 30 declarations are **all public** (0 private in either the pin or the
   module), so there is no `private`-dropping measurement to report for this order.
 -/
-import FLTForHuman.AlgebraicCurve.ConstantReduction
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.DeuringNormResidue
-import FLTForHuman.AlgebraicCurve.Differential.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.P1.Dictionary
-import FLTForHuman.AlgebraicCurve.P1.PlaceInftyReduction
-import FLTForHuman.AlgebraicCurve.Place.Approximation
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
+module
+
+public import FLTForHuman.AlgebraicCurve.ConstantReduction
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.DeuringNormResidue
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.P1.Dictionary
+public import FLTForHuman.AlgebraicCurve.P1.PlaceInftyReduction
+public import FLTForHuman.AlgebraicCurve.Place.Approximation
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
+public import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
+public import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+
+@[expose] public section
 
 noncomputable section
 

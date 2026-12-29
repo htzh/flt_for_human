@@ -27,9 +27,12 @@
   spec-pin: Theorems/Thm_IsAddCyclic_of_squarefree_natCard.lean
   spec-pin: P2M/Sol/S_IsAddCyclic_of_squarefree_natCard.lean
 -/
+module
 
-import Mathlib.GroupTheory.SpecificGroups.ZGroup
-import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.GroupTheory.SpecificGroups.ZGroup
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+
+@[expose] public section
 
 set_option autoImplicit false
 

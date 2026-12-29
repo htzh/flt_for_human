@@ -24,21 +24,25 @@
   `ValuationSubring.{LiesOverPrime,IsFrobeniusAt}` vocabulary. Helpers stay
   `private`; the only public declaration is the pin's target theorem.
 -/
-import FLTForHuman.GaloisRep.RepConj
-import FLTForHuman.GaloisRep.Prelude
-import FLTForHuman.GaloisRep.Defs.Ramification
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.NumberTheory.ValuationAtPlace
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import FLTForHuman.NumberTheory.FrobeniusDensity.StatementOfDegOneAsymptotic
-import FLTForHuman.NumberTheory.FrobeniusDensity.Statement
-import FLTForHuman.NumberTheory.FrobeniusDensity.FrobeniusPowerDense
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeIsFrobeniusAtConjPow
-import Mathlib.FieldTheory.KrullTopology
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.GaloisRep.RepConj
+public import FLTForHuman.GaloisRep.Prelude
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.NumberTheory.ValuationAtPlace
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import FLTForHuman.NumberTheory.FrobeniusDensity.StatementOfDegOneAsymptotic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Statement
+public import FLTForHuman.NumberTheory.FrobeniusDensity.FrobeniusPowerDense
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeIsFrobeniusAtConjPow
+public import Mathlib.FieldTheory.KrullTopology
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

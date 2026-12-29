@@ -23,11 +23,15 @@ and their proofs from the matching `P2M/Sol/S_*.lean` bodies (adapted to mathlib
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AddCommGroup_natCard_isAddCyclic_addSubgroup_eq_dedekindPsi_of_addEquiv_torsionBy.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Discriminant
-import FLTForHuman.Algebra.ZModTorsion
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.Modular.Algebra.CyclicSubgroups
-import FLTForHuman.NumberTheory.DedekindPsi
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Discriminant
+public import FLTForHuman.Algebra.ZModTorsion
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.Modular.Algebra.CyclicSubgroups
+public import FLTForHuman.NumberTheory.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 

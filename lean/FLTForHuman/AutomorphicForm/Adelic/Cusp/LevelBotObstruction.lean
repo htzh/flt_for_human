@@ -23,18 +23,22 @@
   spec-pin: Theorems/Thm_AutomorphicForm_SmoothCusp_not_isHeckeCosetEigenfunctionAt_levelOne_bot_inf_finiteAdelicGL2Subgroup.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_SmoothCusp_not_isHeckeCosetEigenfunctionAt_levelOne_bot_inf_finiteAdelicGL2Subgroup.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelOneObstruction
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelOneObstruction -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

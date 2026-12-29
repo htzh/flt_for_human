@@ -24,14 +24,18 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_natCard_torsion_prime_eq_pow_genus_compl
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_natCard_torsion_prime_eq_pow_genus.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_natCard_torsion_prime_eq_pow_genus.lean
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeRank
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import FLTForHuman.LinearAlgebra.TorsionQuotientCard
-import Mathlib.GroupTheory.QuotientGroup.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeRank
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import FLTForHuman.LinearAlgebra.TorsionQuotientCard
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -47,19 +47,23 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_casimir_real_and_pos_or_discrete_or_trivial_of_isCuspConstituent.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_casimir_real_and_pos_or_discrete_or_trivial_of_isCuspConstituent.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirReality
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightIterate
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
-import FLTForHuman.LanglandsTunnell.TorusSystemGrowth
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirReality
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightIterate
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
+public import FLTForHuman.LanglandsTunnell.TorusSystemGrowth
+
+@[expose] public section
 
 set_option autoImplicit false
 

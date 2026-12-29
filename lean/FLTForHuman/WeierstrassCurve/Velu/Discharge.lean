@@ -14,8 +14,12 @@ odd-order combinatorics) lives in `Velu/OddOrder.lean`, which imports this file.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Engine
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Engine
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+
+@[expose] public section
 
 open Polynomial Finset
 open scoped Polynomial.Bivariate

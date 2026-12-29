@@ -35,9 +35,13 @@
   spec-pin: Theorems/Thm_SimpleGraph_exists_walkConnected_transversal_of_preconnected.lean
   spec-pin: P2M/Sol/S_Monoid_CoprodI_nonempty_freeGroupBasis_fin_kuroshRank.lean
 -/
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
-import Mathlib.GroupTheory.GroupAction.Quotient
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+public import Mathlib.GroupTheory.GroupAction.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

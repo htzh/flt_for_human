@@ -20,19 +20,23 @@
   spec-pin: Theorems/Thm_CuspForm_nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one.lean
   spec-pin: P2M/Sol/S_CuspForm_nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one.lean
 -/
-import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.Hecke.WeightTwoSMO
-import FLTForHuman.LinearAlgebra.Eigenspace.MultiplicityOne
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.Order.SupIndep
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
+public import FLTForHuman.ModularForms.Gamma1CuspStructure
+public import FLTForHuman.Hecke.WeightTwoSMO
+public import FLTForHuman.LinearAlgebra.Eigenspace.MultiplicityOne
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.Order.SupIndep
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

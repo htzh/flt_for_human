@@ -46,16 +46,19 @@
   spec-pin: Theorems/Thm_Representation_exists_isCompl_forall_mem_of_compactSpace_of_continuous.lean
   spec-pin: P2M/Sol/S_Representation_exists_isCompl_forall_mem_of_compactSpace_of_continuous.lean
 -/
+module
 
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+
+@[expose] public section
 
 set_option autoImplicit false
 

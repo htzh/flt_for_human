@@ -18,7 +18,11 @@
   adelíc projection/embedding needs it, so the port promotes it here at the pin's
   name (`topics/PORTING-AutomorphicForm.md` §4.1).
 -/
-import Mathlib.NumberTheory.NumberField.AdeleRing
+module
+
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

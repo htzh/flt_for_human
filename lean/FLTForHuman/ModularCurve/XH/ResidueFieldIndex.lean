@@ -49,14 +49,19 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_index_gammaH_le_finrank_adjoin_jqModC_qExpFunctionFieldC_residueField.lean
 spec-pin: P2M/Sol/S_ModularCurve_index_gammaH_le_finrank_adjoin_jqModC_qExpFunctionFieldC_residueField.lean
 -/
-import FLTForHuman.ModularCurve.XH.ZModDictionary
-import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
-import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
-import FLTForHuman.ModularCurve.Gamma0Index
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.ModularCurve.ModularPolynomialCoset
-import FLTForHuman.GaloisRep.Defs.Ramification
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.XH.ZModDictionary
+public import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
+public import FLTForHuman.ModularCurve.Gamma0Index
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.SimpleRing.Principal
+
+@[expose] public section
 
 set_option autoImplicit false
 

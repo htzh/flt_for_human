@@ -5,7 +5,11 @@ The constant case of `intSeriesC`, shared by `X1/CoeffMap.lean`.
 `X1/CoeffMap.lean` to import the whole diamond/Hecke correspondence chain just to use it.
 It now lives in this small Hecke-free module.  This is a move, not a copy.
 -/
-import FLTForHuman.ModularCurve.X1.Defs
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

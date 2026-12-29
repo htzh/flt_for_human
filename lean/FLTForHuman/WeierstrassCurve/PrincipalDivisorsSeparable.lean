@@ -34,10 +34,13 @@ DAG a tree).
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_Affine_hasPrincipalDivisors_functionField_of_two_ne_zero_or.lean>
 -/
-import FLTForHuman.WeierstrassCurve.FunctionFieldQuadratic
-import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
-import FLTForHuman.WeierstrassCurve.PrincipalDivisors
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.IsSeparable
+module
+
+public import FLTForHuman.WeierstrassCurve.FunctionFieldQuadratic
+public import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.IsSeparable
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

@@ -35,19 +35,20 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_map_cuspSubcarrier_le_cuspLevelSubcarrier_of_isLift_rightConv.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_map_cuspSubcarrier_le_cuspLevelSubcarrier_of_isLift_rightConv.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.RightConvAdjoint
-import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvAdjoint
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

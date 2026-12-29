@@ -3,28 +3,33 @@
 
 The analytic/`ℍ`-side helpers behind `Modular/Interface/DiamondDictionary.lean`:
 the lift of the `ℚ̄`-diamond automorphism to `ℂ`, the weight-14 ratio construction
-(`E4H`, `E6H`, `DeltaH`, `G14H`, `F14H`, `slash_F14H`, `qExpForm`), and the
+(`E4H`, `E6H`, `DeltaH`, `G14H`, `F14H`, `slash_F14H`, `qExpansionLaurentSeries`), and the
 `diffEquiv`/diamond pull-back compatibility.
 
 This module is part of `FLTForHuman/Modular/Analysis/`.  Consumers in
 `FLTForHuman/Hecke/` must go through `FLTForHuman/Modular/Interface/`.
 -/
-import FLTForHuman.Modular.Interface.CuspOrder
-import FLTForHuman.Modular.Interface.PeriodDictionary
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularCurve.XH.JHDescent
-import FLTForHuman.ModularCurve.XH.PrincipalClosure
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
-import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
-import FLTForHuman.ModularCurve.Defs.TateFormal
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
-import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
-import FLTForHuman.AlgebraicCurve.Differential.AutTrace
-import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
-import FLTForHuman.Modular.Forms.CuspFormHecke
+module
+
+public import FLTForHuman.Modular.Interface.CuspOrder
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularCurve.XH.JHDescent
+public import FLTForHuman.ModularCurve.XH.PrincipalClosure
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+public import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
+public import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
+public import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
+public import FLTForHuman.AlgebraicCurve.Differential.AutTrace
+public import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
+public import FLTForHuman.ModularCurve.Period.PeriodDictionary
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.SimpleGraph.Init
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,15 +58,15 @@ private local instance (priority := 10000) semiring_canon {K L : Type*} [Field K
     (@SubsemiringClass.toCommSemiring (IntermediateField K L) A L _ _ _)
 
 /-- The chosen lift of a `ℚ̄`-automorphism of the `X_H(M)` function field to `ℂ`. -/
-private noncomputable def diamondLift (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+noncomputable def diamondAutomorphismLift (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (σ : xHFunctionFieldBar M H ≃ₐ[AlgebraicClosure ℚ] xHFunctionFieldBar M H) :
     XH M H ≃ₐ[ℂ] XH M H :=
   Classical.choose (JHDescent.exists_extend (F₀ := xHFunctionField M H) σ)
 
-private theorem diamondLift_spec (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+theorem diamondAutomorphismLift_spec (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (σ : xHFunctionFieldBar M H ≃ₐ[AlgebraicClosure ℚ] xHFunctionFieldBar M H) :
     ∀ y : xHFunctionFieldBar M H,
-      diamondLift M H σ (JHDescent.phi (xHFunctionField M H) y) =
+      diamondAutomorphismLift M H σ (JHDescent.phi (xHFunctionField M H) y) =
         JHDescent.phi (xHFunctionField M H) (σ y) :=
   Classical.choose_spec (JHDescent.exists_extend (F₀ := xHFunctionField M H) σ)
 
@@ -155,14 +160,14 @@ theorem diamondAutHBar_inv (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 `diamondAutHBar` (equivalently, lifting `diamondAutHBar` at `d⁻¹`). -/
 noncomputable def diamondAutXH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (d : (ZMod M)ˣ) : XH M H ≃ₐ[ℂ] XH M H :=
-  diamondLift M H (diamondAutHBar M H d⁻¹)
+  diamondAutomorphismLift M H (diamondAutHBar M H d⁻¹)
 
 theorem diamondAutXH_spec (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (d : (ZMod M)ˣ) :
     ∀ y : xHFunctionFieldBar M H,
       diamondAutXH M H d (JHDescent.phi (xHFunctionField M H) y) =
         JHDescent.phi (xHFunctionField M H) (diamondAutHBar M H d⁻¹ y) :=
-  diamondLift_spec M H (diamondAutHBar M H d⁻¹)
+  diamondAutomorphismLift_spec M H (diamondAutHBar M H d⁻¹)
 
 private abbrev GammaHGL (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     Subgroup (GL (Fin 2) ℝ) :=
@@ -328,23 +333,23 @@ private lemma slash_F14H (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
   refine h.trans ?_
   simp only [ModularForm.SL_slash, slash_DeltaH M H]
 
-private noncomputable def qExpForm (F : UpperHalfPlane → ℂ) : LaurentSeries ℂ :=
+noncomputable def qExpansionLaurentSeries (F : UpperHalfPlane → ℂ) : LaurentSeries ℂ :=
   HahnSeries.ofPowerSeries ℤ ℂ (UpperHalfPlane.qExpansion 1 F)
 
 private lemma qExpForm_mul (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     {k₁ k₂ : ℤ} (F : ModularForm (GammaHGL M H) k₁) (G : ModularForm (GammaHGL M H) k₂) :
-    qExpForm ((⇑F * ⇑G : UpperHalfPlane → ℂ)) = qExpForm F * qExpForm G := by
-  unfold qExpForm
+    qExpansionLaurentSeries ((⇑F * ⇑G : UpperHalfPlane → ℂ)) = qExpansionLaurentSeries F * qExpansionLaurentSeries G := by
+  unfold qExpansionLaurentSeries
   rw [ModularForm.qExpansion_mul_coe one_pos
     (one_mem_strictPeriods_GammaH M H) F G, map_mul]
 
 private lemma qExpForm_isIntegral {F : UpperHalfPlane → ℂ} {p : PowerSeries ℤ}
-    (h : IsIntegralQExp F p) : qExpForm F = intSeriesC ℂ p := by
-  rw [qExpForm, ← h]
+    (h : IsIntegralQExp F p) : qExpansionLaurentSeries F = intSeriesC ℂ p := by
+  rw [qExpansionLaurentSeries, ← h]
   rfl
 
 private lemma qExpForm_E4H_ne_zero (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
-    qExpForm (E4H M H : UpperHalfPlane → ℂ) ≠ 0 := by
+    qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ≠ 0 := by
   rw [qExpForm_isIntegral (isIntegralQExp_E4H M H)]
   intro h
   have hp : eisenstein4 = 0 := (intSeriesC_eq_zero_iff ℂ eisenstein4).mp h
@@ -352,7 +357,7 @@ private lemma qExpForm_E4H_ne_zero (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ
   simp [constantCoeff_eisenstein4] at hc
 
 private lemma qExpForm_E6H_ne_zero (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
-    qExpForm (E6H M H : UpperHalfPlane → ℂ) ≠ 0 := by
+    qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ) ≠ 0 := by
   rw [qExpForm_isIntegral (isIntegralQExp_E6H M H)]
   intro h
   have hp : eisenstein6 = 0 := (intSeriesC_eq_zero_iff ℂ eisenstein6).mp h
@@ -360,46 +365,46 @@ private lemma qExpForm_E6H_ne_zero (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ
   simp [constantCoeff_eisenstein6] at hc
 
 private lemma qExpForm_DeltaH_ne_zero (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
-    qExpForm (DeltaH M H : UpperHalfPlane → ℂ) ≠ 0 := by
+    qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) ≠ 0 := by
   have h := qExpForm_isIntegral (isIntegralQExp_DeltaH M H)
   rw [h]
   exact FIdxRat.intSeriesC_PΔ_ne_zero ℂ
 
 private lemma thetaL_jqModC_mul_DeltaH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
-    thetaL ℂ (jqModC ℂ) * qExpForm (DeltaH M H : UpperHalfPlane → ℂ) =
-      -(qExpForm (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
-        qExpForm (E6H M H : UpperHalfPlane → ℂ)) := by
+    thetaL ℂ (jqModC ℂ) * qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) =
+      -(qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
+        qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ)) := by
   rw [ThetaLJqModCGlue.jqModC_complex_eq_coeffEmb_jq]
   have h := IsIntegralAdjoinCoeffEmbJqInv.thetaL_coeffEmb_jq_mul
-  simpa [qExpForm, IsIntegralAdjoinCoeffEmbJqInv.qL, DeltaH, E4H, E6H,
+  simpa [qExpansionLaurentSeries, IsIntegralAdjoinCoeffEmbJqInv.qL, DeltaH, E4H, E6H,
     ModularCurve.coe_restrictForm] using h
 
 private lemma x_of_cuspFormFirstKind_eq_ratio (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (f : SH M H) (x : XH M H)
     (hxq : (x : LaurentSeries ℂ) * thetaL ℂ (jqModC ℂ) =
-      qExpForm (⇑f : UpperHalfPlane → ℂ)) :
+      qExpansionLaurentSeries (⇑f : UpperHalfPlane → ℂ)) :
     (x : LaurentSeries ℂ) =
-      -(qExpForm (⇑f : UpperHalfPlane → ℂ) *
-          qExpForm (DeltaH M H : UpperHalfPlane → ℂ)) /
-        (qExpForm (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
-          qExpForm (E6H M H : UpperHalfPlane → ℂ)) := by
+      -(qExpansionLaurentSeries (⇑f : UpperHalfPlane → ℂ) *
+          qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ)) /
+        (qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
+          qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ)) := by
   have hθ : thetaL ℂ (jqModC ℂ) ≠ 0 :=
     OmegaGammaHCharZeroProof.thetaL_jqModC_ne_zero (L := ℂ)
   have hE4 := qExpForm_E4H_ne_zero M H
   have hE6 := qExpForm_E6H_ne_zero M H
-  have hG : qExpForm (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
-      qExpForm (E6H M H : UpperHalfPlane → ℂ) ≠ 0 :=
+  have hG : qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
+      qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ) ≠ 0 :=
     mul_ne_zero (pow_ne_zero 2 hE4) hE6
   have hθΔ := thetaL_jqModC_mul_DeltaH M H
-  have hxdiv : (x : LaurentSeries ℂ) = qExpForm (⇑f) / thetaL ℂ (jqModC ℂ) := by
+  have hxdiv : (x : LaurentSeries ℂ) = qExpansionLaurentSeries (⇑f) / thetaL ℂ (jqModC ℂ) := by
     rw [eq_div_iff hθ]
     exact hxq
   rw [hxdiv]
   rw [div_eq_div_iff hθ hG]
-  -- goal: qExpForm f * (E4^2 E6) = -(qExpForm f * Delta) * theta
-  have hGneg : qExpForm (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
-      qExpForm (E6H M H : UpperHalfPlane → ℂ) =
-        -(thetaL ℂ (jqModC ℂ) * qExpForm (DeltaH M H : UpperHalfPlane → ℂ)) := by
+  -- goal: qExpansionLaurentSeries f * (E4^2 E6) = -(qExpansionLaurentSeries f * Delta) * theta
+  have hGneg : qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
+      qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ) =
+        -(thetaL ℂ (jqModC ℂ) * qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ)) := by
     rw [hθΔ, neg_neg]
   rw [hGneg]
   ring
@@ -455,9 +460,9 @@ private theorem diamondAutXH_ratio
 
 private lemma qExpForm_pow (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     {k : ℤ} (F : ModularForm (GammaHGL M H) k) (n : ℕ) :
-    qExpForm (⇑(F.pow n) : UpperHalfPlane → ℂ) =
-      qExpForm (⇑F : UpperHalfPlane → ℂ) ^ n := by
-  unfold qExpForm
+    qExpansionLaurentSeries (⇑(F.pow n) : UpperHalfPlane → ℂ) =
+      qExpansionLaurentSeries (⇑F : UpperHalfPlane → ℂ) ^ n := by
+  unfold qExpansionLaurentSeries
   rw [ModularForm.qExpansion_pow one_pos (one_mem_strictPeriods_GammaH M H) F n, map_pow]
 
 private lemma ratioEl_val (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {k : ℤ}
@@ -468,7 +473,7 @@ private lemma ratioEl_val (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) {k : �
     ((⟨coeffEmb ℂ (intSeriesC ℚ pf / intSeriesC ℚ pg),
         coeffEmb_mem_laurentBaseChange ℂ
           (div_mem_qExpFunctionFieldC F G hF hG hG0)⟩ : XH M H) : LaurentSeries ℂ) =
-      qExpForm (F : UpperHalfPlane → ℂ) / qExpForm (G : UpperHalfPlane → ℂ) := by
+      qExpansionLaurentSeries (F : UpperHalfPlane → ℂ) / qExpansionLaurentSeries (G : UpperHalfPlane → ℂ) := by
   rw [qExpForm_isIntegral hF, qExpForm_isIntegral hG]
   have hmap : coeffEmb ℂ (intSeriesC ℚ pf / intSeriesC ℚ pg) =
       intSeriesC ℂ pf / intSeriesC ℂ pg := by
@@ -491,7 +496,7 @@ theorem diffQExp_periodNormalizedEquiv_apply
       ((PeriodDictionary.periodNormalizedEquiv M H f : FirstKind (XH M H)) :
         Ω[XH M H⁄ℂ]) =
       HahnSeries.C PeriodDictionary.periodNormalization *
-        qExpForm (⇑f : UpperHalfPlane → ℂ) := by
+        qExpansionLaurentSeries (⇑f : UpperHalfPlane → ℂ) := by
   have hE : ((PeriodDictionary.periodNormalizedEquiv M H f : FirstKind (XH M H)) :
         Ω[XH M H⁄ℂ]) =
       PeriodDictionary.periodNormalization •
@@ -525,9 +530,9 @@ theorem diamondAutXH_mul_theta_of_integral
     (hf : IsIntegralQExp (ModularFormClass.modularForm f : UpperHalfPlane → ℂ) pf)
     (x : XH M H)
     (hxq : (x : LaurentSeries ℂ) * thetaL ℂ (jqModC ℂ) =
-      qExpForm (⇑f : UpperHalfPlane → ℂ)) :
+      qExpansionLaurentSeries (⇑f : UpperHalfPlane → ℂ)) :
     ((diamondAutXH M H d x : XH M H) : LaurentSeries ℂ) * thetaL ℂ (jqModC ℂ) =
-      qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
+      qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
         (((CohCarrier.gammaLift M d : CongruenceSubgroup.Gamma0 M) : SL(2, ℤ)) :
           GL (Fin 2) ℝ)) := by
   classical
@@ -555,23 +560,23 @@ theorem diamondAutXH_mul_theta_of_integral
           (div_mem_qExpFunctionFieldC F G hpF hpG hpG0)⟩ : XH M H) =
       (⟨coeffEmb ℂ y, coeffEmb_mem_laurentBaseChange ℂ hy⟩ : XH M H) := by
     simpa [inv_inv] using hact
-  have hFq : qExpForm (F : UpperHalfPlane → ℂ) =
-      qExpForm (⇑f : UpperHalfPlane → ℂ) *
-        qExpForm (DeltaH M H : UpperHalfPlane → ℂ) := by
-    change qExpForm (((⇑(ModularFormClass.modularForm f) : UpperHalfPlane → ℂ) *
+  have hFq : qExpansionLaurentSeries (F : UpperHalfPlane → ℂ) =
+      qExpansionLaurentSeries (⇑f : UpperHalfPlane → ℂ) *
+        qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) := by
+    change qExpansionLaurentSeries (((⇑(ModularFormClass.modularForm f) : UpperHalfPlane → ℂ) *
       ⇑(DeltaH M H)) : UpperHalfPlane → ℂ) = _
     rw [qExpForm_mul M H (ModularFormClass.modularForm f) (DeltaH M H)]
     rfl
-  have hGq : qExpForm (G : UpperHalfPlane → ℂ) =
-      qExpForm (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
-        qExpForm (E6H M H : UpperHalfPlane → ℂ) := by
-    change qExpForm ((⇑((E4H M H).pow 2) * ⇑(E6H M H)) : UpperHalfPlane → ℂ) = _
+  have hGq : qExpansionLaurentSeries (G : UpperHalfPlane → ℂ) =
+      qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
+        qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ) := by
+    change qExpansionLaurentSeries ((⇑((E4H M H).pow 2) * ⇑(E6H M H)) : UpperHalfPlane → ℂ) = _
     rw [qExpForm_mul M H ((E4H M H).pow 2) (E6H M H), qExpForm_pow M H (E4H M H) 2]
   have hratio_val :
       ((⟨coeffEmb ℂ (intSeriesC ℚ (pf * pΔ) / intSeriesC ℚ pG),
         coeffEmb_mem_laurentBaseChange ℂ
           (div_mem_qExpFunctionFieldC F G hpF hpG hpG0)⟩ : XH M H) : LaurentSeries ℂ) =
-        qExpForm (F : UpperHalfPlane → ℂ) / qExpForm (G : UpperHalfPlane → ℂ) :=
+        qExpansionLaurentSeries (F : UpperHalfPlane → ℂ) / qExpansionLaurentSeries (G : UpperHalfPlane → ℂ) :=
     ratioEl_val M H F G (pf * pΔ) pG hpF hpG hpG0
   have hxratio := x_of_cuspFormFirstKind_eq_ratio M H f x hxq
   have hxneg_val : (x : LaurentSeries ℂ) =
@@ -595,13 +600,13 @@ theorem diamondAutXH_mul_theta_of_integral
   have hslashG := slash_G14H M H gamma
   have hslashF := slash_F14H M H d f
   have hq_form : coeffMap (algebraMap ℚ ℂ) y *
-      qExpForm (G : UpperHalfPlane → ℂ) =
-      qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) *
-        qExpForm (DeltaH M H : UpperHalfPlane → ℂ) := by
+      qExpansionLaurentSeries (G : UpperHalfPlane → ℂ) =
+      qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) *
+        qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) := by
     have h0 : coeffMap (algebraMap ℚ ℂ) y *
-        qExpForm ((⇑G : UpperHalfPlane → ℂ) ∣[(14 : ℤ)] (gamma : GL (Fin 2) ℝ)) =
-        qExpForm ((⇑F : UpperHalfPlane → ℂ) ∣[(14 : ℤ)] (gamma : GL (Fin 2) ℝ)) := by
-      simpa [qExpForm] using hq
+        qExpansionLaurentSeries ((⇑G : UpperHalfPlane → ℂ) ∣[(14 : ℤ)] (gamma : GL (Fin 2) ℝ)) =
+        qExpansionLaurentSeries ((⇑F : UpperHalfPlane → ℂ) ∣[(14 : ℤ)] (gamma : GL (Fin 2) ℝ)) := by
+      simpa [qExpansionLaurentSeries] using hq
     rw [hslashG] at h0
     rw [hslashF] at h0
     let slashF := DiamondLift.slashForm (Γ := CohCarrier.GammaH M H)
@@ -613,40 +618,40 @@ theorem diamondAutXH_mul_theta_of_integral
       rw [DiamondLift.coe_slashForm]
     rw [hfun] at h0
     rw [qExpForm_mul M H slashF (DeltaH M H)] at h0
-    change coeffMap (algebraMap ℚ ℂ) y * qExpForm (G : UpperHalfPlane → ℂ) =
-      qExpForm ((⇑(ModularFormClass.modularForm f) : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
-        (gamma : GL (Fin 2) ℝ)) * qExpForm (DeltaH M H : UpperHalfPlane → ℂ)
+    change coeffMap (algebraMap ℚ ℂ) y * qExpansionLaurentSeries (G : UpperHalfPlane → ℂ) =
+      qExpansionLaurentSeries ((⇑(ModularFormClass.modularForm f) : UpperHalfPlane → ℂ) ∣[(2 : ℤ)]
+        (gamma : GL (Fin 2) ℝ)) * qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ)
     rw [← hfun] at h0
     exact h0
-  have hG_eq : qExpForm (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
-      qExpForm (E6H M H : UpperHalfPlane → ℂ) =
+  have hG_eq : qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
+      qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ) =
       -(thetaL ℂ (jqModC ℂ) *
-        qExpForm (DeltaH M H : UpperHalfPlane → ℂ)) := by
+        qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ)) := by
     rw [thetaL_jqModC_mul_DeltaH M H, neg_neg]
-  have hDne : qExpForm (DeltaH M H : UpperHalfPlane → ℂ) ≠ 0 :=
+  have hDne : qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) ≠ 0 :=
     qExpForm_DeltaH_ne_zero M H
   have hcancel : (-(coeffMap (algebraMap ℚ ℂ) y * thetaL ℂ (jqModC ℂ))) *
-      qExpForm (DeltaH M H : UpperHalfPlane → ℂ) =
-      qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) *
-        qExpForm (DeltaH M H : UpperHalfPlane → ℂ) := by
+      qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) =
+      qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) *
+        qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) := by
     calc
       (-(coeffMap (algebraMap ℚ ℂ) y * thetaL ℂ (jqModC ℂ))) *
-          qExpForm (DeltaH M H : UpperHalfPlane → ℂ) =
+          qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ) =
           coeffMap (algebraMap ℚ ℂ) y *
             (-(thetaL ℂ (jqModC ℂ) *
-              qExpForm (DeltaH M H : UpperHalfPlane → ℂ))) := by ring
-      _ = coeffMap (algebraMap ℚ ℂ) y * (qExpForm (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
-            qExpForm (E6H M H : UpperHalfPlane → ℂ)) := by rw [← hG_eq]
-      _ = coeffMap (algebraMap ℚ ℂ) y * qExpForm (G : UpperHalfPlane → ℂ) := by rw [← hGq]
+              qExpansionLaurentSeries (DeltaH M H : UpperHalfPlane → ℂ))) := by ring
+      _ = coeffMap (algebraMap ℚ ℂ) y * (qExpansionLaurentSeries (E4H M H : UpperHalfPlane → ℂ) ^ 2 *
+            qExpansionLaurentSeries (E6H M H : UpperHalfPlane → ℂ)) := by rw [← hG_eq]
+      _ = coeffMap (algebraMap ℚ ℂ) y * qExpansionLaurentSeries (G : UpperHalfPlane → ℂ) := by rw [← hGq]
       _ = _ := hq_form
   have hfinal : -(coeffMap (algebraMap ℚ ℂ) y * thetaL ℂ (jqModC ℂ)) =
-      qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) :=
+      qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) :=
     mul_right_cancel₀ hDne hcancel
   rw [hsig_val]
   calc
     (-coeffMap (algebraMap ℚ ℂ) y) * thetaL ℂ (jqModC ℂ) =
         -((coeffMap (algebraMap ℚ ℂ) y) * thetaL ℂ (jqModC ℂ)) := by ring
-    _ = qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) := hfinal
+    _ = qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (gamma : GL (Fin 2) ℝ)) := hfinal
 
 private theorem jq_mem_xHInstance (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     jq ∈ xHFunctionField M H := by
@@ -700,10 +705,10 @@ theorem diffEquiv_diamond_of_integral
       ((PeriodDictionary.periodNormalizedEquiv M H (CuspForm.diamondLinH 2 d f) :
         FirstKind (XH M H)) : Ω[XH M H⁄ℂ]) =
       HahnSeries.C PeriodDictionary.periodNormalization *
-        qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (γ : GL (Fin 2) ℝ)) := by
+        qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (γ : GL (Fin 2) ℝ)) := by
     rw [diffQExp_periodNormalizedEquiv_apply M H (CuspForm.diamondLinH 2 d f)]
     congr 1
-    unfold qExpForm
+    unfold qExpansionLaurentSeries
     rw [hcoe]
   obtain ⟨x, hxD, hxq⟩ :=
     CuspFormFirstKind.cuspFormFirstKindEquiv_eq_smul_D_j M H f
@@ -747,7 +752,7 @@ theorem diffEquiv_diamond_of_integral
         ((PeriodDictionary.periodNormalizedEquiv M H f : FirstKind (XH M H)) :
           Ω[XH M H⁄ℂ])) =
       HahnSeries.C PeriodDictionary.periodNormalization *
-        qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (γ : GL (Fin 2) ℝ)) := by
+        qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (γ : GL (Fin 2) ℝ)) := by
     rw [hEf, hpull]
     rw [← IsScalarTower.algebraMap_smul (R := ℂ)
       (A := laurentBaseChange ℂ (xHFunctionField M H))
@@ -761,7 +766,7 @@ theorem diffEquiv_diamond_of_integral
     rw [ModularCurve.diffQExp_smul_D]
     have hθ' : ((diamondAutXH M H d x : XH M H) : LaurentSeries ℂ) *
         qEuler ℂ (CuspFormFirstKind.jX M H : LaurentSeries ℂ) =
-        qExpForm ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (γ : GL (Fin 2) ℝ)) := by
+        qExpansionLaurentSeries ((⇑f : UpperHalfPlane → ℂ) ∣[(2 : ℤ)] (γ : GL (Fin 2) ℝ)) := by
       rw [qEuler_eq_thetaL]
       have h1 : (CuspFormFirstKind.jX M H : LaurentSeries ℂ) = jqModC ℂ := hjXval
       rw [h1]

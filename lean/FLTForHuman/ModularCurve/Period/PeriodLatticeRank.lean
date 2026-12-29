@@ -34,10 +34,14 @@
   spec-pin: Theorems/Thm_ModularCurve_eq_zero_of_forall_re_periodOf_eq_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_eq_zero_of_forall_re_periodOf_eq_zero.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.Period.ParabolicHoms
-import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+module
+
+public import FLTForHuman.ModularCurve.Period.ParabolicHoms
+public import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+
+@[expose] public section
 
 set_option autoImplicit false
 

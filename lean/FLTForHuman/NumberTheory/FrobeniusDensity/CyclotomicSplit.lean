@@ -27,16 +27,20 @@
   spec-pin: Theorems/Thm_NumberField_ncard_primesOver_eq_finrank_of_isCyclotomicExtension_of_absNorm_modEq_one.lean
   spec-pin: P2M/Sol/S_NumberField_ncard_primesOver_eq_finrank_of_isCyclotomicExtension_of_absNorm_modEq_one.lean
 -/
-import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.NumberTheory.Cyclotomic.Gal
-import Mathlib.NumberTheory.NumberField.Ideal.Basic
-import Mathlib.NumberTheory.RamificationInertia.Galois
-import Mathlib.RingTheory.Frobenius
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.RingTheory.LocalRing.ResidueField.Separable
-import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
-import FLTForHuman.NumberTheory.NumberField.RayClass.NormClassCharacter
+module
+
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.NumberTheory.Cyclotomic.Gal
+public import Mathlib.NumberTheory.NumberField.Ideal.Basic
+public import Mathlib.NumberTheory.RamificationInertia.Galois
+public import Mathlib.RingTheory.Frobenius
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.RingTheory.LocalRing.ResidueField.Separable
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
+public import FLTForHuman.NumberTheory.NumberField.RayClass.NormClassCharacter
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -35,13 +35,17 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_exists_forall_setLIntegral_le_mul_setLIntegral_of_isSlabFundamentalDomain_of_coversModCentre_ample.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_forall_setLIntegral_le_mul_setLIntegral_of_isSlabFundamentalDomain_of_coversModCentre_ample.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+
+@[expose] public section
 
 set_option autoImplicit false
 

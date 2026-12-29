@@ -46,28 +46,31 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_exists_isPrimitiveAlong_of_mem_regularDiffere
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_isPrimitiveAlong_of_forall_ordDifferential_nonneg.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_isPrimitiveAlong_of_forall_ordDifferential_nonneg.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.FiniteCover
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Order.Filter.Germ.Basic
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
-import Mathlib.Topology.Path
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.FiniteCover
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Order.Filter.Germ.Basic
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Topology.Path
+
+@[expose] public section
 
 set_option autoImplicit false
 

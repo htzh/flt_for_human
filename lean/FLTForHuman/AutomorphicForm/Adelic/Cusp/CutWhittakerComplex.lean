@@ -44,23 +44,27 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_norm_whittakerCoefficient_diagOne_mul_le_prod_norm_infinitePlace_rpow_mul_min_rpow_of_forall_hasArchCharacterAt_of_two_le_card_isComplex_of_glArch_eq_one.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_norm_whittakerCoefficient_diagOne_mul_le_prod_norm_infinitePlace_rpow_mul_min_rpow_of_forall_hasArchCharacterAt_of_two_le_card_isComplex_of_glArch_eq_one.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirEigenvalue
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutSu2StringDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirBounds
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirTrichotomy
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutCoreHypotheses
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneBound
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneSu2
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerTorusDecay
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirEigenvalue
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutSu2StringDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirBounds
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirTrichotomy
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutCoreHypotheses
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneBound
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneSu2
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerTorusDecay
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+
+@[expose] public section
 
 set_option autoImplicit false
 

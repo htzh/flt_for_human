@@ -33,14 +33,17 @@
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NarrowRayClassGroup.lean>
 
 -/
+module
 
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
-import Mathlib.NumberTheory.NumberField.ClassNumber
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.ClassGroup.Basic
-import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
-import Mathlib.GroupTheory.QuotientGroup.Finite
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.ClassGroup.Basic
+public import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
+public import Mathlib.GroupTheory.QuotientGroup.Finite
+
+@[expose] public section
 
 open NumberField nonZeroDivisors IsDedekindDomain
 

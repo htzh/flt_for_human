@@ -14,7 +14,11 @@ exactly as the pin's `solution` forwards to it.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_RadialRegion_exists_grid_geometry.lean>
 -/
-import FLTForHuman.AlgebraicCurve.RadialRegion.Engine.GridGeometry
+module
+
+public import FLTForHuman.AlgebraicCurve.RadialRegion.Engine.GridGeometry
+
+@[expose] public section
 
 set_option autoImplicit false
 

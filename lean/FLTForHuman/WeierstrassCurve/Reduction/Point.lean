@@ -22,9 +22,13 @@ the pin.
 References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_WeierstrassCurve_ReductionMap.lean>
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.RingTheory.Valuation.LocalSubring
-import FLTForHuman.NumberTheory.ValuationAtPlace
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import FLTForHuman.NumberTheory.ValuationAtPlace
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -31,9 +31,12 @@
   earlier, inside `simp` at the `entry_weyl_unipotent_mul` rewrite. The measured pair for the
   probe is 4 000 / 2 000. No `set_option maxHeartbeats` is in this module.
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+
+@[expose] public section
 
 set_option autoImplicit false
 

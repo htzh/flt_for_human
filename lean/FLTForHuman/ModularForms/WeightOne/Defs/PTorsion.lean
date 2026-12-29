@@ -11,29 +11,27 @@
   `S_ModularForm_weierstrassP_torsion_qExpansion_package`, pinned `aa2d8b3`).
   Namespace `WLight`.
 -/
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.Unramified.Field
+module
+
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing -- shake: keep
+public import Mathlib.Tactic.NormNum.Parity
+
+@[expose] public section
 
 noncomputable section
 

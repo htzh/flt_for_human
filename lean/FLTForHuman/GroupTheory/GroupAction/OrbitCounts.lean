@@ -43,14 +43,17 @@
   spec-pin: Theorems/Thm_MulAction_natCard_fixedBy_of_isPretransitive_of_card_eq_twelve.lean
   spec-pin: P2M/Sol/S_MulAction_natCard_fixedBy_of_isPretransitive_of_card_eq_twelve.lean
 -/
+module
 
-import Mathlib.GroupTheory.Sylow
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.PGroup
-import Mathlib.GroupTheory.IndexNormal
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Tactic
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.IndexNormal
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 open MulAction in

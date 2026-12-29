@@ -13,14 +13,19 @@ No Petersson inner product, `pair`, `Lam0`, or analytic continuation is used: th
 is the root-of-unity sum on the `q`-expansion. The matrix/slash part (`tGL` and its
 basic laws) lives in `FLTForHuman/Modular/Algebra/HeckeMatrix.lean`.
 -/
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.Modular.Algebra.HeckeMatrix
-import FLTForHuman.ModularForms.QCoeff
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Tactic.LinearCombination
+module
+
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.Modular.Algebra.HeckeMatrix
+public import FLTForHuman.ModularForms.QCoeff
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+
+@[expose] public section
 
 set_option autoImplicit false
 

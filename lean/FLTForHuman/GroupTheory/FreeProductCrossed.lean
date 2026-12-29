@@ -90,11 +90,15 @@
 
   Pin `anthropics/fermats-last-theorem@aa2d8b3`; port mathlib `v4.34.0`.
 -/
-import FLTForHuman.GroupTheory.ModularGroup.Parabolic
-import FLTForHuman.GroupTheory.ModularGroup.FreeProduct
-import FLTForHuman.GroupTheory.BassSerre.MinimalPeriod
-import Mathlib.Algebra.Group.Int.TypeTags
-import Mathlib.GroupTheory.Transfer
+module
+
+public import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+public import FLTForHuman.GroupTheory.ModularGroup.FreeProduct
+public import FLTForHuman.GroupTheory.BassSerre.MinimalPeriod
+public import Mathlib.Algebra.Group.Int.TypeTags
+public import Mathlib.GroupTheory.Transfer
+
+@[expose] public section
 
 set_option autoImplicit false
 

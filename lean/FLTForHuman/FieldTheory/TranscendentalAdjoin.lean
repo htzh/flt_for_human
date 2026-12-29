@@ -51,15 +51,18 @@
   `import Mathlib` becomes the seven named modules above.
 
 -/
+module
 
-import Mathlib.Algebra.Polynomial.Reverse
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-import Mathlib.RingTheory.PrincipalIdealDomain
-import Mathlib.Tactic
+public import Mathlib.Algebra.Polynomial.Reverse
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

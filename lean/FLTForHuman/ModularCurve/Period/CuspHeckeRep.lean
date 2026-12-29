@@ -28,9 +28,13 @@
 
   spec-pin: Definitions/Def_ModularCurve_PeriodLattice.lean
 -/
-import FLTForHuman.ModularForms.EichlerShimura.PeriodIntegral
-import FLTForHuman.ModularForms.HeckeAlgebra
-import FLTForHuman.ModularCurve.Defs.HeckeModule
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodIntegral
+public import FLTForHuman.ModularForms.HeckeAlgebra
+public import FLTForHuman.ModularCurve.Defs.HeckeModule
+
+@[expose] public section
 
 set_option autoImplicit false
 

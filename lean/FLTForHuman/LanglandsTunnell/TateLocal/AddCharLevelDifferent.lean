@@ -56,12 +56,16 @@ pin's `hS` `simp only` is the deprecated spelling here, so the port writes `Set.
   from this file** (4123 jobs); the only warnings in the log are the two scaffold `sorry`s of
   `NumberTheory/AdelicFourier/TraceDual.lean`, order D's insertion site, not this order's.
 -/
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
-import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
-import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import Mathlib.RingTheory.DedekindDomain.Different
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
+public import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import Mathlib.RingTheory.DedekindDomain.Different
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

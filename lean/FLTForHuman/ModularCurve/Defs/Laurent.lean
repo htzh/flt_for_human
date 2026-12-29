@@ -58,8 +58,12 @@ spec-pin: P2M/Sol/S_ModularCurve_FullLevel_laurentBaseChange_gamma0_le_fieldBar.
 spec-pin: P2M/Sol/S_ModularCurve_finrank_adjoin_jqN_pow_succ_of_not_mem.lean
 spec-pin: P2M/Sol/S_ModularCurve_PhiGen_splits_of_prime.lean
 -/
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+module
+
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

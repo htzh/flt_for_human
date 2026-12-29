@@ -22,11 +22,18 @@
   spec-pin: Theorems/Thm_ModularCurve_finiteDimensional_adjoin_jqNModC.lean
   spec-pin: P2M/Sol/S_ModularCurve_finiteDimensional_adjoin_jqNModC.lean
 -/
-import FLTForHuman.ModularCurve.Degree.PhiData
-import FLTForHuman.ModularCurve.Analytic.ModularUnitQExpansion
-import FLTForHuman.ModularCurve.ModularEquation.Construction
-import Mathlib.RingTheory.Algebraic.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+module
+
+public import Mathlib.RingTheory.Algebraic.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 

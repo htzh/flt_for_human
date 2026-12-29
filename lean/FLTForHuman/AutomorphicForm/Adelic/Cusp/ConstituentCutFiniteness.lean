@@ -82,24 +82,27 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_eq_rightConv_of_m
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_mem_of_isCuspConstituent_of_mem_of_forall_exists_setLIntegral_ample_sub_sum_mul_translate_sq_lt.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_mem_of_isCuspConstituent_of_mem_of_forall_exists_setLIntegral_ample_sub_sum_mul_translate_sq_lt.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutVanishing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentIntersection
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumDensity
-import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvStructurePreservation
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.RightConvLpTwoBound
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutVanishing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentIntersection
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumDensity
+public import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvStructurePreservation
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.RightConvLpTwoBound
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

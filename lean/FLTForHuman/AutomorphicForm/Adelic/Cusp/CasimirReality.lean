@@ -43,22 +43,26 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_casimir_im_eq_zero_and_nonneg_and_lower_ne_zero_of_mem_cut_of_forall_hasArchCharacterAt.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_casimir_im_eq_zero_and_nonneg_and_lower_ne_zero_of_mem_cut_of_forall_hasArchCharacterAt.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightIterate
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
-import FLTForHuman.AutomorphicForm.Adelic.MeasurableFundamentalDomainCover
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSelfPairing
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSkewAdjunction
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirBounds
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightIterate
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.MeasurableFundamentalDomainCover
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSelfPairing
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSkewAdjunction
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CasimirBounds
+
+@[expose] public section
 
 set_option autoImplicit false
 

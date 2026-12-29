@@ -22,9 +22,13 @@ re-proved.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+
+@[expose] public section
 
 set_option autoImplicit false
 

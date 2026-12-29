@@ -22,11 +22,17 @@
   the two pin files; the port's home for its repeated vocabulary is
   `FLTForHuman.ModularForms.Level.Diamond`, imported below.
 -/
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.Eisenstein.WeierstrassZeta
+module
+
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 set_option autoImplicit false
 

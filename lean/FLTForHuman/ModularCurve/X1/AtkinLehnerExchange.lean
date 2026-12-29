@@ -37,18 +37,21 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_exists_algEquiv_x1x0FunctionFieldC_atkinLehner.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_algEquiv_x1x0FunctionFieldC_atkinLehner.lean
 -/
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularCurve.X1.BaseChangeCover
-import FLTForHuman.ModularCurve.X1.IsIntegralAtkinLehner
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+module
+
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularCurve.X1.BaseChangeCover
+public import FLTForHuman.ModularCurve.X1.IsIntegralAtkinLehner
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

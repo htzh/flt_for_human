@@ -18,8 +18,12 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 
 spec-pin: Definitions/Def_AlgebraicCurve_Pic0Congr.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+
+@[expose] public section
 
 set_option autoImplicit false
 

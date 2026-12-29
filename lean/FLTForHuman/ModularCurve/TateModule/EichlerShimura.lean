@@ -27,12 +27,17 @@
 
   spec-pin: Definitions/Def_HeckeGalois_EichlerShimura.lean
 -/
-import FLTForHuman.ModularCurve.Defs.HeckeModule
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.Dimension.Finrank
+module
+
+public import FLTForHuman.ModularCurve.Defs.HeckeModule
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.GaloisRep.Defs.Ramification -- shake: keep
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,7 +19,11 @@
   `Adelic/WindowedSiegel/Set.lean` and opens `WindowedSiegel`; the pin's namespace
   `AutomorphicForm.SiegelCoordinates` is kept.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+
+@[expose] public section
 
 set_option autoImplicit false
 

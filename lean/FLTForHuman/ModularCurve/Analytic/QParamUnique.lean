@@ -18,9 +18,13 @@ spec-pin: P2M/Sol/S_ModularCurve_laurent_qParam_coeff_unique.lean
 spec-pin: Theorems/Thm_ModularCurve_tendsto_atImInfty_of_hasSum_qParam.lean
 spec-pin: P2M/Sol/S_ModularCurve_tendsto_atImInfty_of_hasSum_qParam.lean   -- comparable copy
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Analysis.Complex.UpperHalfPlane.Exp
-import Mathlib.RingTheory.LaurentSeries
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Exp
+public import Mathlib.RingTheory.LaurentSeries
+
+@[expose] public section
 
 set_option autoImplicit false
 

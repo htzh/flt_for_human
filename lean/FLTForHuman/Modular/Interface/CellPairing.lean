@@ -6,20 +6,23 @@ The concrete cell-area Hermitian pairing `xhHermitianPair` on
 adjoint law.  All are proved from `RiemannSurface.cellPair` and
 `RiemannSurface/CellFunctoriality.lean`; there is no bundled bridge parameter.
 -/
-import FLTForHuman.Modular.Interface.CuspOrder
-import FLTForHuman.Modular.Interface.PeriodDictionary
-import FLTForHuman.Modular.Interface.DiamondDictionary
-import FLTForHuman.Modular.Interface.HeckeWitness
-import FLTForHuman.RiemannSurface.CellFunctoriality
-import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
-import FLTForHuman.AlgebraicCurve.Differential.AutTrace
-import FLTForHuman.Hecke.AlgHeckeCorrespondence
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.XH.QExpandNorm
-import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.Modular.Forms.CuspFormHecke
+module
+
+public import FLTForHuman.Modular.Interface.CuspOrder
+public import FLTForHuman.Modular.Interface.PeriodDictionary
+public import FLTForHuman.Modular.Interface.DiamondDictionary
+public import FLTForHuman.Modular.Interface.HeckeWitness
+public import FLTForHuman.RiemannSurface.CellFunctoriality
+public import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
+public import FLTForHuman.AlgebraicCurve.Differential.AutTrace
+public import FLTForHuman.Hecke.AlgHeckeCorrespondence
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.Modular.Forms.CuspFormHecke
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -88,12 +91,12 @@ private theorem cellPair_pullbackAlong_algEquiv {F : Type} [Field F] [Algebra �
   simpa using h
 
 /-- A chosen base place on `X_H(M)`. -/
-private noncomputable def xhBasePlace (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+noncomputable def xhBasePlace (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     Place ℂ (XH M H) :=
   Classical.choice (inferInstance : Nonempty (Place ℂ (XH M H)))
 
 /-- A chosen cell dissection of `X_H(M)`. -/
-private noncomputable def xhCellDissection (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+noncomputable def xhCellDissection (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     CellDissection (XH M H) :=
   Classical.choose
     (AlgebraicCurve.exists_cellDissection (XH M H)

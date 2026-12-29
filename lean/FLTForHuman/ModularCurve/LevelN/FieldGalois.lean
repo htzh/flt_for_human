@@ -35,15 +35,19 @@
   pin's `haveI`s that the style linter rejects are plain `have`s (their class is
   `Prop`-valued, so instance search still finds them).
 -/
-import FLTForHuman.ModularCurve.LevelN.Prelude
-import FLTForHuman.ModularCurve.LevelN.Places
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.HahnSeries.PowerSeries
-import Mathlib.RingTheory.PowerSeries.Order
+module
+
+public import FLTForHuman.ModularCurve.LevelN.Prelude
+public import FLTForHuman.ModularCurve.LevelN.Places
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.HahnSeries.PowerSeries
+public import Mathlib.RingTheory.PowerSeries.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

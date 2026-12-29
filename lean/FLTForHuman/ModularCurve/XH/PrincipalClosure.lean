@@ -12,21 +12,26 @@
   spec-pin: Theorems/Thm_ModularCurve_principal_le_closure_divisor_laurentIntegral_diamondAutHBar.lean
   spec-pin: P2M/Sol/S_ModularCurve_principal_le_closure_divisor_laurentIntegral_diamondAutHBar.lean
 -/
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
-import FLTForHuman.ModularCurve.X1.QExpRegularProlongation
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.Reduction.QExpModL
-import FLTForHuman.ModularCurve.XH.ResidueFieldFinrank
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+module
+
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import FLTForHuman.ModularCurve.X1.QExpRegularProlongation
+public import FLTForHuman.ModularCurve.X1.DiamondAut
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.Reduction.QExpModL
+public import FLTForHuman.ModularCurve.XH.ResidueFieldFinrank
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import Mathlib.Data.Int.Star
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -905,6 +910,11 @@ theorem ModularCurve.principal_le_closure_divisor_laurentIntegral_diamondAutHBar
     exists_transcendental_finiteDimensional_qExpFunctionFieldC_residueField (AlgebraicClosure ℚ) A Γ hT
   obtain rfl : xP = R.residue x₀ := Subtype.ext (hxP.trans hjres'.symm)
   have := hfinP
+  have hTF : Module.IsTorsionFree
+      ↥(IntermediateField.adjoin (IsLocalRing.ResidueField A)
+        ({R.residue x₀} : Set (qExpFunctionFieldC (IsLocalRing.ResidueField A) Γ)))
+      ↥(qExpFunctionFieldC (IsLocalRing.ResidueField A) Γ) :=
+    DivisionSemiring.to_moduleIsTorsionFree
   have hpos : 0 < Module.finrank
       (IntermediateField.adjoin (IsLocalRing.ResidueField A)
         ({R.residue x₀} : Set (qExpFunctionFieldC (IsLocalRing.ResidueField A) Γ)))

@@ -16,21 +16,25 @@
   `isAlgebraic_Qbar` (pin lines 91–97) are inlined as `haveI`. The mathematics is
   math/018 §1.4.
 -/
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.DedekindDomain.Dvr
-import Mathlib.RingTheory.Valuation.ValuationRing
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.RingTheory.Invariant.Profinite
-import Mathlib.FieldTheory.KrullTopology
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.Galois.Profinite
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import FLTForHuman.GaloisRep.Defs.Ramification
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.NumberTheory.ValuationAtPlace
+module
+
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.DedekindDomain.Dvr
+public import Mathlib.RingTheory.Valuation.ValuationRing
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.Invariant.Profinite
+public import Mathlib.FieldTheory.KrullTopology
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.Galois.Profinite
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.NumberTheory.ValuationAtPlace
+
+@[expose] public section
 
 set_option autoImplicit false
 

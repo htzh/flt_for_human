@@ -11,9 +11,13 @@
   depend on `ModularCurve/`.  The module imports only the pure algebraic layer
   (`ProjectiveLine`, `Gamma0Index`) and `NumberTheory/DedekindPsi`.
 -/
-import FLTForHuman.Modular.Algebra.ProjectiveLine
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import FLTForHuman.NumberTheory.DedekindPsi
+module
+
+public import FLTForHuman.Modular.Algebra.ProjectiveLine
+public import FLTForHuman.Modular.Algebra.Gamma0Index
+public import FLTForHuman.NumberTheory.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -53,7 +57,7 @@ variable [NeZero N]
 
 omit [NeZero N] in
 
-private theorem IsUnimodularRow.addOrderOf_eq {a c : ZMod N} (h : IsUnimodularRow a c) :
+theorem IsUnimodularRow.addOrderOf_eq {a c : ZMod N} (h : IsUnimodularRow a c) :
     addOrderOf ((a, c) : ZMod N × ZMod N) = N := by
   obtain ⟨x, y, hxy⟩ := h
 
@@ -144,7 +148,7 @@ section Scaling
 
 variable (N : ℕ) [NeZero N]
 
-private theorem zmultiples_unit_mul (u : (ZMod N)ˣ) (x : ZMod N × ZMod N) :
+theorem zmultiples_unit_mul (u : (ZMod N)ˣ) (x : ZMod N × ZMod N) :
     AddSubgroup.zmultiples ((((u : ZMod N) * x.1, (u : ZMod N) * x.2)) : ZMod N × ZMod N)
       = AddSubgroup.zmultiples x := by
   have key : ∀ (w : (ZMod N)ˣ) (y : ZMod N × ZMod N),
@@ -199,13 +203,13 @@ section Bijection
 
 variable (N : ℕ) [NeZero N]
 
-private def unimodularRowToCyclicAddSubgroup (v : UnimodularRow (ZMod N)) :
+def unimodularRowToCyclicAddSubgroup (v : UnimodularRow (ZMod N)) :
     {H : AddSubgroup (ZMod N × ZMod N) // IsAddCyclic H ∧ Nat.card H = N} :=
   ⟨AddSubgroup.zmultiples v.1,
     (AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq_top _).mpr ⟨v.1, rfl⟩,
     by rw [Nat.card_zmultiples, IsUnimodularRow.addOrderOf_eq N v.2]⟩
 
-private def projectiveLineToCyclicAddSubgroup :
+def projectiveLineToCyclicAddSubgroup :
     ProjectiveLine (ZMod N) → {H : AddSubgroup (ZMod N × ZMod N) // IsAddCyclic H ∧ Nat.card H = N} :=
   Quotient.lift (unimodularRowToCyclicAddSubgroup N) <| by
     rintro v w ⟨u, h1, h2⟩
@@ -220,7 +224,7 @@ private theorem projectiveLineToCyclicAddSubgroup_mk (v : UnimodularRow (ZMod N)
     projectiveLineToCyclicAddSubgroup N ⟦v⟧ = unimodularRowToCyclicAddSubgroup N v :=
   rfl
 
-private theorem projectiveLineToCyclicAddSubgroup_injective :
+theorem projectiveLineToCyclicAddSubgroup_injective :
     Function.Injective (projectiveLineToCyclicAddSubgroup N) := by
   intro q₁ q₂
   refine Quotient.inductionOn₂ q₁ q₂ ?_
@@ -250,7 +254,7 @@ private theorem projectiveLineToCyclicAddSubgroup_injective :
   · exact hk1
   · exact hk2
 
-private theorem projectiveLineToCyclicAddSubgroup_surjective :
+theorem projectiveLineToCyclicAddSubgroup_surjective :
     Function.Surjective (projectiveLineToCyclicAddSubgroup N) := by
   rintro ⟨H, hcyc, hcard⟩
   obtain ⟨g, hg⟩ := (AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq_top H).mp hcyc

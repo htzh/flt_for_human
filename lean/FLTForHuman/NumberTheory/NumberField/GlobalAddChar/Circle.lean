@@ -18,11 +18,15 @@
 
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_norm_apply_eq_one_of_isGlobalAddChar.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.Complex.Circle
+module
+
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.Complex.Circle
+
+@[expose] public section
 
 set_option autoImplicit false
 

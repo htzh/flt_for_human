@@ -35,16 +35,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_integral_mul_eq_integral_mul_weight_mul_tsum_sub_average_of_isCuspidalFn.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_integral_mul_eq_integral_mul_weight_mul_tsum_sub_average_of_isCuspidalFn.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.NumberTheory.AdelicDiscreteness
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+
+@[expose] public section
 
 set_option autoImplicit false
 

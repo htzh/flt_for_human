@@ -94,8 +94,11 @@
     at `500` (a nested `isDefEq` timeout inside `simp` at `complexCharFun`'s `map_one'`). The
     natural cost of the module is therefore ~600 heartbeats; the project cap is 4 000 000.
 -/
+module
 
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+
+@[expose] public section
 
 set_option autoImplicit false
 

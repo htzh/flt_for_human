@@ -21,9 +21,12 @@ every ramification index to be one.  Consequently:
 Everything here is axiom-clean: no `sorry`, `admit`, new axiom, `opaque`, `unsafe`,
 `implemented_by`, or `native_decide`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.MeroField
-import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.RiemannSurface.MeroField
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

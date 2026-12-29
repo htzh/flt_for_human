@@ -41,9 +41,12 @@
   spec-pin: P2M/Sol/S_Algebra_norm_prod.lean
   spec-pin: P2M/Sol/S_Algebra_norm_of_subsingleton.lean
 -/
-import Mathlib.RingTheory.Norm.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Zero
-import Mathlib.LinearAlgebra.Charpoly.BaseChange
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.RingTheory.Norm.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

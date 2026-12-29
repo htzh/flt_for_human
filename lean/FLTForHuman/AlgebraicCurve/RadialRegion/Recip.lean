@@ -13,7 +13,11 @@ the pin's `solution` forwards to it.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_RadialRegion_exists_recip.lean>
 -/
-import FLTForHuman.AlgebraicCurve.RadialRegion.Engine.Recip
+module
+
+public import FLTForHuman.AlgebraicCurve.RadialRegion.Engine.Recip
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -29,8 +29,12 @@ each identity is proved pointwise in `τ`.  The first row rests on the factorisa
   spec-pin: Theorems/Thm_ModularCurve_abelFibreSumOf_inv.lean
   spec-pin: P2M/Sol/S_ModularCurve_abelFibreSumOf_inv.lean
 -/
-import Mathlib.Analysis.Meromorphic.Order
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+module
+
+public import Mathlib.Analysis.Meromorphic.Order
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+
+@[expose] public section
 
 set_option autoImplicit false
 

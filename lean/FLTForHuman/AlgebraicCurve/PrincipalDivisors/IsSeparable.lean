@@ -24,14 +24,18 @@ Mathlib search negatives (recorded): there is no mathlib
 is transcription; `Field.exists_primitive_element`, the splitting-field Galois
 machinery and `Algebra.norm_eq_prod_automorphisms` are the load-bearing mathlib
 inputs. -/
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.P1.DXCoeff
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.FieldTheory.PrimitiveElement
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.P1.DXCoeff
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+
+@[expose] public section
 
 set_option autoImplicit false
 

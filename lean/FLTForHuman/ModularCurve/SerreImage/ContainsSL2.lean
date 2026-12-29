@@ -32,10 +32,14 @@
   spec-pin: Theorems/Thm_ModularCurve_SerreImage_contains_SL2.lean
   spec-pin: P2M/Sol/S_ModularCurve_SerreImage_contains_SL2.lean
 -/
-import FLTForHuman.ModularCurve.Defs.SL2Elementary
-import FLTForHuman.ModularCurve.X1.Structure
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.FieldTheory.Finite.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.SL2Elementary
+public import FLTForHuman.ModularCurve.X1.Structure
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.FieldTheory.Finite.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

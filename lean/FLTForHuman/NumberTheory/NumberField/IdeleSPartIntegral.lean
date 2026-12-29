@@ -51,13 +51,16 @@
   spec-pin: P2M/Sol/S_IsDedekindDomain_FiniteAdeleRing_exists_forall_sub_algebraMap_mem_adicCompletionIntegers.lean
   spec-pin: P2M/Sol/S_IsDedekindDomain_FiniteAdeleRing_exists_sub_algebraMap_mem_adicCompletionIntegers.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
-import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.UnitIdelesOutside
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import Mathlib.MeasureTheory.Function.JacobianOneDim
+module
+
+public import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
+public import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+public import FLTForHuman.NumberTheory.NumberField.UnitIdelesOutside
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+
+@[expose] public section
 
 set_option autoImplicit false
 

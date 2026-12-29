@@ -57,20 +57,22 @@
   `coeffEmb_jq`/`coeffEmb_qExpand`, `modularFunctionField`, `jqN_mem`, `jqd_mem_full`, and the
   arithmetic `lt_of_mul_prime_eq` for the reduction.
 -/
-import Mathlib.NumberTheory.Cyclotomic.Basic
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import FLTForHuman.FieldTheory.CommonRoot
-import FLTForHuman.NumberTheory.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.Invariants
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.PhiSlotRoots
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotProduct
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.PrimeStep
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.LevelPackage
+module
+
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import FLTForHuman.FieldTheory.CommonRoot
+public import FLTForHuman.NumberTheory.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.Invariants
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.PrimeStep
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.LevelPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 

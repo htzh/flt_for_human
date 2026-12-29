@@ -60,15 +60,19 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_mem_span_rightTranslate_mem_archDualCutSubmodule_and_rightConv_eq.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_mem_span_rightTranslate_mem_archDualCutSubmodule_and_rightConv_eq.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchCompactOrbit
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutProjector
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.EntryBall
-import FLTForHuman.RepresentationTheory.InvariantPairing
-import FLTForHuman.RepresentationTheory.SubrepresentationRestriction
-import FLTForHuman.RepTheory.TypeInvariance
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCompactOrbit
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutProjector
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.EntryBall
+public import FLTForHuman.RepresentationTheory.InvariantPairing
+public import FLTForHuman.RepresentationTheory.SubrepresentationRestriction
+public import FLTForHuman.RepTheory.TypeInvariance
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

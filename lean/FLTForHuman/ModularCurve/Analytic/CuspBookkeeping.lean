@@ -12,12 +12,15 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_ord_cuspInftyBar_coeffEmb_qExpand.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_frickeInvolutionBar_coeffEmb_qExpand.lean
 -/
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Defs.CuspidalClass
-import FLTForHuman.ModularCurve.Defs.AtkinLehner
-import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+module
+
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+public import FLTForHuman.ModularCurve.Defs.CuspidalClass
+public import FLTForHuman.ModularCurve.Defs.AtkinLehner
+public import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+
+@[expose] public section
 
 set_option autoImplicit false
 

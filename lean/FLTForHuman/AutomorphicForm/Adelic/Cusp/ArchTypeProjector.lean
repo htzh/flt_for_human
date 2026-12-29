@@ -124,18 +124,21 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_idempotent_archTypeP
 21 `ArchInfra`/`EntryBall`/`ArchCompactOrbit` copies (imported, so absent here), the 3
 sibling copies substituted above, and the `solution`/headline pair (declared once).
 -/
+module
 
-import FLTForHuman.Analysis.Group.AverageOperator
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.EntryBall
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutSpan
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.MeasureTheory.IsotypicConvolution
+public import FLTForHuman.Analysis.Group.AverageOperator
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.EntryBall
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutSpan
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.MeasureTheory.IsotypicConvolution
+
+@[expose] public section
 
 noncomputable section
 

@@ -38,23 +38,27 @@
 
   Every other helper is `private`; the only public declaration is the target.
 -/
-import FLTForHuman.GaloisRep.RepLift
-import FLTForHuman.GaloisRep.ConjFromFrobenius
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegreeOnePrimesInfinite
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Algebra.Algebra.Spectrum.Basic
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.Polynomial.Div
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Data.Nat.PrimeFin
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.GaloisRep.RepLift
+public import FLTForHuman.GaloisRep.ConjFromFrobenius
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegreeOnePrimesInfinite
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

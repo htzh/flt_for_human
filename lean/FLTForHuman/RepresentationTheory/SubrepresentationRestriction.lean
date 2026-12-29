@@ -29,14 +29,17 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_mem_span_rightTranslate_mem_archDualCutSubmodule_and_rightConv_eq.lean   -- comparable copy
 -/
+module
 
-import Mathlib.Algebra.Module.Submodule.LinearMap
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.RepresentationTheory.Irreducible
-import Mathlib.RepresentationTheory.Submodule
-import Mathlib.RepresentationTheory.Subrepresentation
-import Mathlib.Tactic
+public import Mathlib.Algebra.Module.Submodule.LinearMap
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RepresentationTheory.Submodule
+public import Mathlib.RepresentationTheory.Subrepresentation
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

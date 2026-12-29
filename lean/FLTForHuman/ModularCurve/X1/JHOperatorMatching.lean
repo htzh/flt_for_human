@@ -24,14 +24,17 @@ spelling); the declarations are marked `own:` in `spec/decl_markers.tsv`.
 
 spec-pin: P2M/Sol/S_ModularCurve_rationalRankTwoNebentypus_family.lean
 -/
-import FLTForHuman.ModularCurve.X1.Pic0Correspondence
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Elliptic.TateModule
+module
+
+public import FLTForHuman.ModularCurve.X1.Pic0Correspondence
+public import FLTForHuman.ModularCurve.X1.Inputs
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.Elliptic.TateModule
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +50,7 @@ variable {p : ℕ} [Fact p.Prime] {A B : Type} [AddCommGroup A] [AddCommGroup B]
 
 /-- A `ℤ_[p]`-linear map of Tate modules induced by an additive homomorphism of
 underlying abelian groups. -/
-private def tateMap (p : ℕ) [Fact p.Prime] (f : A →+ B) :
+def tateModuleMap (p : ℕ) [Fact p.Prime] (f : A →+ B) :
     TateModule p A →ₗ[ℤ_[p]] TateModule p B where
   toFun x := ⟨fun n => f ((x : ℕ → A) n), fun n =>
     ⟨by rw [← map_zsmul, TateModule.torsion, map_zero],
@@ -62,26 +65,26 @@ private def tateMap (p : ℕ) [Fact p.Prime] (f : A →+ B) :
         ℕ → B) n
     rw [TateModule.smul_apply, TateModule.smul_apply, map_zsmul])
 
-private theorem tateMap_apply_coe (f : A →+ B) (x : TateModule p A) (n : ℕ) :
-    ((tateMap p f x : TateModule p B) : ℕ → B) n = f ((x : ℕ → A) n) := rfl
+private theorem tateModuleMap_apply_coe (f : A →+ B) (x : TateModule p A) (n : ℕ) :
+    ((tateModuleMap p f x : TateModule p B) : ℕ → B) n = f ((x : ℕ → A) n) := rfl
 
-private theorem tateMap_naturality (u : A →+ B) (S : A →+ A) (T : B →+ B)
+private theorem tateModuleMap_naturality (u : A →+ B) (S : A →+ A) (T : B →+ B)
     (h : ∀ m, u (S m) = T (u m)) (x : TateModule p A) :
-    tateMap p u (TateModule.rep p A (AddMonoid.End A) S x) =
-      TateModule.rep p B (AddMonoid.End B) T (tateMap p u x) :=
+    tateModuleMap p u (TateModule.rep p A (AddMonoid.End A) S x) =
+      TateModule.rep p B (AddMonoid.End B) T (tateModuleMap p u x) :=
   Subtype.ext (funext fun n => by
     change u (S ((x : ℕ → A) n)) = T (u ((x : ℕ → A) n))
     exact h _)
 
-private theorem tateMap_injective (f : A →+ B) (hf : Function.Injective f) :
-    Function.Injective (tateMap p f) := by
+theorem tateModuleMap_injective (f : A →+ B) (hf : Function.Injective f) :
+    Function.Injective (tateModuleMap p f) := by
   intro x y h
   refine Subtype.ext (funext fun n => hf ?_)
   exact congrArg (fun z : TateModule p B => (z : ℕ → B) n) h
 
-private theorem tateMap_surjective (f : A →+ B) (hf : Function.Injective f)
+theorem tateModuleMap_surjective (f : A →+ B) (hf : Function.Injective f)
     (hsurj : ∀ y : B, IsOfFinAddOrder y → y ∈ f.range) :
-    Function.Surjective (tateMap p f) := by
+    Function.Surjective (tateModuleMap p f) := by
   intro y
   have hfin : ∀ n, IsOfFinAddOrder ((y : ℕ → B) n) := fun n => by
     refine (isOfFinAddOrder_iff_nsmul_eq_zero).mpr ⟨p ^ n, pow_pos (Fact.out : p.Prime).pos n, ?_⟩
@@ -100,7 +103,7 @@ variable (M : ℕ) [NeZero M]
 
 omit [NeZero M] in
 /-- The equality of the `ℚ̄`-function fields of `X₁(M)` and `X_H(M, ⊥)`. -/
-private theorem x1FunctionFieldBar_eq_xH_bot :
+theorem x1FunctionFieldBar_eq_xH_bot :
     x1FunctionFieldBar M = xHFunctionFieldBar M ⊥ := by
   unfold x1FunctionFieldBar xHFunctionFieldBar x1FunctionField xHFunctionField
   rw [xHFunctionFieldC_bot]
@@ -115,15 +118,15 @@ def pic0CongrJOneJH : JOne M ≃+ JH M ⊥ :=
 /-- The induced `ℤ_[p]`-linear equivalence of Tate modules. -/
 def tateEquivPic0Bot (p : ℕ) [Fact p.Prime] :
     TateModule p (JOne M) ≃ₗ[ℤ_[p]] TateModule p (JH M ⊥) :=
-  LinearEquiv.ofBijective (tateMap p (pic0CongrJOneJH M).toAddMonoidHom)
-    ⟨tateMap_injective _ (pic0CongrJOneJH M).injective,
-      tateMap_surjective _ (pic0CongrJOneJH M).injective
+  LinearEquiv.ofBijective (tateModuleMap p (pic0CongrJOneJH M).toAddMonoidHom)
+    ⟨tateModuleMap_injective _ (pic0CongrJOneJH M).injective,
+      tateModuleMap_surjective _ (pic0CongrJOneJH M).injective
         (fun y _ => (pic0CongrJOneJH M).surjective y)⟩
 
 omit [NeZero M] in
 @[simp] theorem tateEquivPic0Bot_apply (p : ℕ) [Fact p.Prime]
     (x : TateModule p (JOne M)) :
-    tateEquivPic0Bot M p x = tateMap p (pic0CongrJOneJH M).toAddMonoidHom x := rfl
+    tateEquivPic0Bot M p x = tateModuleMap p (pic0CongrJOneJH M).toAddMonoidHom x := rfl
 
 /-- The induced `ℚ_[p]`-linear equivalence of rational Tate modules. -/
 def rationalTateEquivPic0Bot (p : ℕ) [Fact p.Prime] :
@@ -230,7 +233,7 @@ theorem rationalTateEquivPic0Bot_heckeGenOne
       (tateGenOpH M ⊥ S p (.T ℓ hℓ hℓS hℓM)).baseChange ℚ_[p]
         (rationalTateEquivPic0Bot M p x) := by
   have hrep := tateHeckeRepOne_heckeGenOne M p hcomm ℓ hℓ
-  have hnat := tateMap_naturality (p := p) (pic0CongrJOneJH M).toAddMonoidHom
+  have hnat := tateModuleMap_naturality (p := p) (pic0CongrJOneJH M).toAddMonoidHom
     (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
       ModularCurve.heckeOperatorOneAlong (AlgebraicClosure ℚ) M ℓ)
     (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
@@ -260,7 +263,7 @@ theorem rationalTateEquivPic0Bot_heckeGenOne_U
       (tateGenOpH M ⊥ S p (.U q hq hqM)).baseChange ℚ_[p]
         (rationalTateEquivPic0Bot M p x) := by
   have hrep := tateHeckeRepOne_heckeGenOne M p hcomm q hq
-  have hnat := tateMap_naturality (p := p) (pic0CongrJOneJH M).toAddMonoidHom
+  have hnat := tateModuleMap_naturality (p := p) (pic0CongrJOneJH M).toAddMonoidHom
     (haveI : NeZero q := ⟨hq.ne_zero⟩;
       ModularCurve.heckeOperatorOneAlong (AlgebraicClosure ℚ) M q)
     (haveI : NeZero q := ⟨hq.ne_zero⟩;
@@ -290,7 +293,7 @@ theorem rationalTateEquivPic0Bot_diamondGen
       (tateGenOpH M ⊥ S p (.dia (ZMod.unitOfCoprime d hd))).baseChange ℚ_[p]
         (rationalTateEquivPic0Bot M p x) := by
   have hrep := tateHeckeRepOne_diamondGen M p hcomm d
-  have hnat := tateMap_naturality (p := p) (pic0CongrJOneJH M).toAddMonoidHom
+  have hnat := tateModuleMap_naturality (p := p) (pic0CongrJOneJH M).toAddMonoidHom
     (diamondOneBar M d).toAddMonoidHom
     (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd))
     (fun m => pic0CongrJOneJH_diamondOneBar M d hd m)

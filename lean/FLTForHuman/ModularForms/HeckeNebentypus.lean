@@ -14,8 +14,12 @@
   plus `ModularForm.SL_slash_apply` and `ModularGroup.denom_apply` cancel the
   automorphy factor.
 -/
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.Modular.Forms.Diamond
+module
+
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.Modular.Forms.Diamond
+
+@[expose] public section
 
 set_option autoImplicit false
 

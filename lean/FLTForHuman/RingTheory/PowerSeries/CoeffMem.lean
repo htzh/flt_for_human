@@ -43,10 +43,14 @@
   spec-pin: P2M/Sol/S_PowerSeries_coeff_mem_subring_of_coeff_mul_mem.lean
   spec-pin: P2M/Sol/S_PowerSeries_exists_sum_smul_eq_of_forall_coeff_mem.lean
 -/
-import Mathlib.Algebra.Field.Subfield.Basic
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Algebra.Order.Antidiag.Prod
-import Mathlib.LinearAlgebra.Basis.VectorSpace
+module
+
+public import Mathlib.Algebra.Field.Subfield.Basic
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.Algebra.Order.Antidiag.Prod
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

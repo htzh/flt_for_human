@@ -68,14 +68,18 @@
   spec-pin: Theorems/Thm_ModularCurve_StarBank_eisInt_not_dvd_num.lean
   spec-pin: P2M/Sol/S_ModularCurve_StarBank_eisInt_not_dvd_num.lean
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import Mathlib.Algebra.CharP.Lemmas
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Polynomial.Splits
-import Mathlib.Data.Rat.Lemmas
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.NumberTheory.Bernoulli
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import Mathlib.Algebra.CharP.Lemmas
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.Data.Rat.Lemmas
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+
+@[expose] public section
 
 set_option autoImplicit false
 

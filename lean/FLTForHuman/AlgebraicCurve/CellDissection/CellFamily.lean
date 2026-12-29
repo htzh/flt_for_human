@@ -55,18 +55,22 @@ declarations carry a checker marker: `Cell.hU` a `pin:` naming the pin file that
 declaration over the pin's `p2m_reactivate` lines, which the port does not carry.  Nothing else in
 the pin's body needed changing.
 -/
-import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
-import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
-import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.Place.RamificationFinsum
-import FLTForHuman.AlgebraicCurve.RadialRegion.GridGeometry
-import FLTForHuman.AlgebraicCurve.RadialRegion.PowPullbackLaps
-import FLTForHuman.AlgebraicCurve.RadialRegion.Recip
-import FLTForHuman.AlgebraicCurve.RadialRegion.RectSixArcs
-import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamAcrossEdge
-import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamSameSide
-import FLTForHuman.AlgebraicCurve.RadialRegion.WindowPerimeter
+module
+
+public import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+public import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+public import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Place.RamificationFinsum
+public import FLTForHuman.AlgebraicCurve.RadialRegion.GridGeometry
+public import FLTForHuman.AlgebraicCurve.RadialRegion.PowPullbackLaps
+public import FLTForHuman.AlgebraicCurve.RadialRegion.Recip
+public import FLTForHuman.AlgebraicCurve.RadialRegion.RectSixArcs
+public import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamAcrossEdge
+public import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamSameSide
+public import FLTForHuman.AlgebraicCurve.RadialRegion.WindowPerimeter
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -2073,16 +2077,16 @@ open AlgebraicCurve AlgebraicCurve.CurveCellFamily
 variable {F : Type*} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
 def J (A : AssemblyData F) : ℕ := (A.jhi - A.jlo + 1).toNat
-private def K (A : AssemblyData F) : ℕ := (A.khi - A.klo + 1).toNat
+def kWidth (A : AssemblyData F) : ℕ := (A.khi - A.klo + 1).toNat
 
-def V₀ (A : AssemblyData F) : ℕ := (J A + 1) * (K A + 1) + J A * K A + K A
+def V₀ (A : AssemblyData F) : ℕ := (J A + 1) * (kWidth A + 1) + J A * kWidth A + kWidth A
 
-def Nperim (A : AssemblyData F) : ℕ := 2 * J A + 4 * K A
+def Nperim (A : AssemblyData F) : ℕ := 2 * J A + 4 * kWidth A
 
 theorem card_Icc_J (A : AssemblyData F) : (Finset.Icc A.jlo A.jhi).card = J A := by
   exact (Int.card_Icc _ _).trans (congrArg Int.toNat (by ring))
 
-theorem card_Icc_K (A : AssemblyData F) : (Finset.Icc A.klo A.khi).card = K A := by
+theorem card_Icc_K (A : AssemblyData F) : (Finset.Icc A.klo A.khi).card = kWidth A := by
   exact (Int.card_Icc _ _).trans (congrArg Int.toNat (by ring))
 
 theorem win_toFinset (A : AssemblyData F) :
@@ -2091,7 +2095,7 @@ theorem win_toFinset (A : AssemblyData F) :
   simp only [Set.Finite.mem_toFinset, AssemblyData.Win, Set.mem_prod, Set.mem_Icc,
       Finset.mem_product, Finset.mem_Icc]
 
-theorem card_win (A : AssemblyData F) : A.win_finite.toFinset.card = J A * K A := by
+theorem card_win (A : AssemblyData F) : A.win_finite.toFinset.card = J A * kWidth A := by
   rw [win_toFinset A, Finset.card_product, card_Icc_J A, card_Icc_K A]
 
 theorem plain_toFinset (A : AssemblyData F) :
@@ -2105,7 +2109,7 @@ theorem caps_toFinset (A : AssemblyData F) :
   simp [A.mem_caps_iff]
 
 theorem card_plain_add_card_caps (A : AssemblyData F) :
-    A.plain_finite.toFinset.card + A.caps_finite.toFinset.card = J A * K A := by
+    A.plain_finite.toFinset.card + A.caps_finite.toFinset.card = J A * kWidth A := by
   rw [← card_win A, plain_toFinset A, caps_toFinset A]; exact Finset.card_filter_add_card_filter_not _
 
 theorem card_arcIdx (A : AssemblyData F) (E : EdgeData A) :
@@ -2166,15 +2170,15 @@ theorem euler (A : AssemblyData F) (E : EdgeData A) (g : ℤ)
         + ∑ w : A.FibInf, ((einf w : ℤ) - 1) = 2 * g - 2 + 2 * (A.n : ℤ)) :
     (Fintype.card A.IdxV : ℤ) - (Fintype.card E.IdxE : ℤ) + (Fintype.card A.IdxC : ℤ) = 2 - 2 * g := by
 
-  have hW : A.plain_finite.toFinset.card + A.caps_finite.toFinset.card = J A * K A :=
+  have hW : A.plain_finite.toFinset.card + A.caps_finite.toFinset.card = J A * kWidth A :=
     card_plain_add_card_caps A
 
-  have hcount := AlgebraicCurve.CellDissection.euler_count_grid A.n (J A) (K A)
+  have hcount := AlgebraicCurve.CellDissection.euler_count_grid A.n (J A) (kWidth A)
     A.plain_finite.toFinset.card A.caps_finite.toFinset.card g hW
     A.caps_finite.toFinset (Fintype.card_coe _) (fun Q => A.Fib (A.capVal Q)) ecap hsum_cap
     A.FibInf einf hsum_inf hRH
 
-  have hV' : (Fintype.card A.IdxV : ℤ) = A.n * ((J A + 1) * (K A + 1) + J A * K A + K A) := by
+  have hV' : (Fintype.card A.IdxV : ℤ) = A.n * ((J A + 1) * (kWidth A + 1) + J A * kWidth A + kWidth A) := by
     unfold V₀ at hV; exact_mod_cast hV
 
   have hX : (Fintype.card A.ArcIdx : ℤ) = 2 * (Fintype.card E.IdxE : ℤ) := by
@@ -2183,13 +2187,13 @@ theorem euler (A : AssemblyData F) (E : EdgeData A) (g : ℤ)
   have hAn : Fintype.card A.ArcIdx =
       6 * A.n * A.plain_finite.toFinset.card +
         (∑ Q : A.caps_finite.toFinset, ∑ w : A.Fib (A.capVal Q), 6 * ecap Q w) +
-        ∑ w : A.FibInf, einf w * (2 * J A + 4 * K A) := by
+        ∑ w : A.FibInf, einf w * (2 * J A + 4 * kWidth A) := by
     rw [card_arcIdx_eq_sum A, sum_idxC]
     simp only [hN_plain, hN_cap, hN_inf, Nperim, Finset.sum_const, Finset.card_univ, Fintype.card_fin, Fintype.card_coe, smul_eq_mul]; ring1
   have hA : (Fintype.card A.ArcIdx : ℤ) =
       (6 * A.n * A.plain_finite.toFinset.card : ℤ) +
         (∑ Q : A.caps_finite.toFinset, ∑ w : A.Fib (A.capVal Q), (6 * ecap Q w : ℤ)) +
-        ∑ w : A.FibInf, ((einf w : ℤ) * (2 * J A + 4 * K A)) := by
+        ∑ w : A.FibInf, ((einf w : ℤ) * (2 * J A + 4 * kWidth A)) := by
     exact_mod_cast hAn
 
   have hCn : Fintype.card A.IdxC =

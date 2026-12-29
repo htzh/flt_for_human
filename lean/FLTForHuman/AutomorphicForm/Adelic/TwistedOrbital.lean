@@ -40,11 +40,16 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_TwistedOrbital.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchHaar
-import FLTForHuman.AutomorphicForm.Adelic.SigmaCentralizer
-import FLTForHuman.AutomorphicForm.Adelic.UnitFactorizableOfType
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.ArchSemilocal
-import FLTForHuman.RingTheory.DedekindDomain.CompletionBaseChange
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchHaar
+public import FLTForHuman.AutomorphicForm.Adelic.SigmaCentralizer
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.ArchSemilocal
+public import FLTForHuman.RingTheory.DedekindDomain.CompletionBaseChange
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.LocalOrbitalBase
+
+@[expose] public section
 
 set_option autoImplicit false
 

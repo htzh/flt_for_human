@@ -11,7 +11,11 @@ mathlib's `IsEllipticNet.atom` / `atomRel` / `rel` are *definitionally* FLT's
 than redefined. The `map_*` lemmas and the universal (`ℤ[B, C, D]`) EDS are
 ported because mathlib has no analogue.
 -/
-import FLTForHuman.Elliptic.DivisionPolynomial
+module
+
+public import FLTForHuman.Elliptic.DivisionPolynomial
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open Polynomial

@@ -39,10 +39,13 @@
   spec-pin: Theorems/Thm_Representation_pairing_eq_zero_of_invariant_of_isSimpleOrder_of_exists_ne_zero.lean
   spec-pin: P2M/Sol/S_Representation_pairing_eq_zero_of_invariant_of_isSimpleOrder_of_exists_ne_zero.lean
 -/
+module
 
-import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.Order.Atoms
-import Mathlib.RepresentationTheory.Subrepresentation
+public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.Order.Atoms
+public import Mathlib.RepresentationTheory.Subrepresentation
+
+@[expose] public section
 
 set_option autoImplicit false
 

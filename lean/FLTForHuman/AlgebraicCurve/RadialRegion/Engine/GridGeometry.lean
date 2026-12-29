@@ -64,24 +64,28 @@ Adaptations (statement-preserving):
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_RadialRegion_exists_grid_geometry.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamAcrossEdge
-import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamSameSide
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Convex.Segment
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Set.Card
-import Mathlib.Order.Fin.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamAcrossEdge
+public import FLTForHuman.AlgebraicCurve.RadialRegion.ReparamSameSide
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace AlgebraicCurve.RadialRegion
 
@@ -1076,7 +1080,7 @@ theorem complex_mk_eq {a b c d : ℝ} (h₁ : a = c) (h₂ : b = d) : (⟨a, b�
   subst h₂
   rfl
 
-private def yL (jlo : ℤ) (ctr : ℤ × ℤ → ℂ) (p : ℤ × ℤ) : ℝ :=
+def yL (jlo : ℤ) (ctr : ℤ × ℤ → ℂ) (p : ℤ × ℤ) : ℝ :=
   if p.1 = jlo then (ctr p).im else (ctr (p.1 - 1, p.2)).im
 
 

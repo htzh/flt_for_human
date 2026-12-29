@@ -25,14 +25,17 @@
   spec-pin: Theorems/Thm_ModularCurve_isIntegral_jqNModC_mul.lean
 
 -/
-import FLTForHuman.ModularCurve.Defs.FibrePoly
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.Invariants
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Collapse
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Invariants
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Collapse
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

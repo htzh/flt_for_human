@@ -21,9 +21,14 @@ re-landings were deleted in the P3.2 refactor round (R5).
 
   spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_trace_localResidue_finitePlace_div_pow_eq_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.DivPow
-import FLTForHuman.AlgebraicCurve.Tate.TraceCompletionCommute
-import FLTForHuman.AlgebraicCurve.Tate.CompletionTraceSum
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.DivPow
+public import FLTForHuman.AlgebraicCurve.Tate.TraceCompletionCommute
+public import FLTForHuman.AlgebraicCurve.Tate.CompletionTraceSum
+public import FLTForHuman.AlgebraicCurve.P1.Core
+
+@[expose] public section
 
 noncomputable section
 open Polynomial IsDedekindDomain WithZero IsLocalRing UniqueFactorizationMonoid

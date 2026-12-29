@@ -70,15 +70,19 @@ helper adds none, because it is the same declaration as pin 2's `ideleNorm_eq_on
 `move_dead.py --dry-run --source …/AdelicTraceTail.lean --target …/tmp/af100/shelf-F.lean`
 → **0 declarations, 0 lines**.
 -/
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
-import FLTForHuman.RingTheory.DedekindDomain.CompletionBaseChange
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
-import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FundamentalDomain
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
+module
+
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+public import FLTForHuman.RingTheory.DedekindDomain.CompletionBaseChange
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FundamentalDomain
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
+
+@[expose] public section
 
 set_option autoImplicit false
 

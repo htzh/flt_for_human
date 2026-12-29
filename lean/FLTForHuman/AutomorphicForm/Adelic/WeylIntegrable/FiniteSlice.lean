@@ -23,14 +23,17 @@
   spec-pin: Theorems/Thm_AutomorphicForm_weylIntertwiningIntegrand_finiteAdeleSlice_integrable_of_re_gt_half.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_weylIntertwiningIntegrand_finiteAdeleSlice_integrable_of_re_gt_half.lean
 -/
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Assembly
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Assembly
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+
+@[expose] public section
 
 set_option autoImplicit false
 

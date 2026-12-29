@@ -109,17 +109,20 @@ transcribed; no `maxHeartbeats` is set anywhere.
   `grep -rn integrable_weyl_unipotent_mul_of_factorization lean/FLTForHuman` finds it in this module
   only. The manager must re-run the probe once the other orders have built.
 -/
+module
 
-import FLTForHuman.EisensteinGeneral.Factorization
-import FLTForHuman.EisensteinGeneral.LocalRam
-import FLTForHuman.EisensteinGeneral.LocalUnr
-import FLTForHuman.NumberTheory.AdelicFourier.IntegrableTensor
-import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.EisensteinGeneral.FactorizationDatum
-import FLTForHuman.AutomorphicForm.Adelic.ArchAtomValues
-import FLTForHuman.NumberTheory.PrimeNormSums
-import Mathlib.Tactic
+public import FLTForHuman.EisensteinGeneral.Factorization
+public import FLTForHuman.EisensteinGeneral.LocalRam
+public import FLTForHuman.EisensteinGeneral.LocalUnr
+public import FLTForHuman.NumberTheory.AdelicFourier.IntegrableTensor
+public import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.EisensteinGeneral.FactorizationDatum
+public import FLTForHuman.AutomorphicForm.Adelic.ArchAtomValues
+public import FLTForHuman.NumberTheory.PrimeNormSums
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open MeasureTheory NumberField NumberField.AdelicHaar IsDedekindDomain AutomorphicForm
 open scoped Classical

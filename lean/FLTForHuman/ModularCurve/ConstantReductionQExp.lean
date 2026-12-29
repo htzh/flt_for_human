@@ -66,11 +66,15 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_constantReduction_pic0Map_eq_reductionQExpModL.lean
 
 -/
-import FLTForHuman.ModularCurve.Defs.QExpReductionModL
-import FLTForHuman.ModularCurve.X1.GaussResidue
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.AlgebraicCurve.ConstantReduction
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+module
+
+public import FLTForHuman.ModularCurve.Defs.QExpReductionModL
+public import FLTForHuman.ModularCurve.X1.GaussResidue
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.AlgebraicCurve.ConstantReduction
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -102,7 +106,7 @@ ask for: given explicitly once, because the generic search for it wanders throug
 `IntermediateField`'s adjoin-shaped `Algebra` candidates and exceeds the default
 `synthInstance` budget (the pin carries a global `synthInstance.maxHeartbeats` bump for
 the same reason; no option is set in this module). -/
-private instance instAlgebraFb : Algebra kk Fb := SubalgebraClass.toAlgebra (qExpFunctionFieldC kk Γ)
+instance algebraResidueFieldFunctionField : Algebra kk Fb := SubalgebraClass.toAlgebra (qExpFunctionFieldC kk Γ)
 
 omit [Γ.FiniteIndex] in
 -- own: the pin's `hT : ModularGroup.T ∈ Γ` is unused in the port's engine; the port states the weaker `gaussRing A Γ`/`resHom A Γ` form

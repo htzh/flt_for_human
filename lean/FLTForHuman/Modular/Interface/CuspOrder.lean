@@ -8,15 +8,18 @@ concrete, unconditional forms of the former `ModularCurveBridgeData` fields
 `diffQExp_injective` is proved through the line-bundle Sturm-vanishing theorem in
 `RiemannSurface/PlaceLineBundles.lean`, not through `CuspFormFirstKind`.
 -/
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.RiemannSurface.PlaceLineBundles
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+module
+
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.RiemannSurface.PlaceLineBundles
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -32,7 +35,7 @@ open scoped Manifold ContDiff Topology ComplexConjugate MatrixGroups ModularForm
 
 namespace ModularCurve
 
-private theorem jq_mem_xHFunctionField (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+theorem jq_mem_xHFunctionField (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     jq ∈ xHFunctionField M H := by
   have hmem : jqModC ℚ ∈ intFormRatiosC ℚ (CohCarrier.GammaH M H) :=
     jqModC_mem_intFormRatiosC ℚ (CohCarrier.GammaH M H)
@@ -45,7 +48,7 @@ private theorem jq_mem_xHFunctionField (M : ℕ) [NeZero M] (H : Subgroup (ZMod 
 noncomputable def cuspJqXH (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) : XH M H :=
   ⟨coeffEmb ℂ jq, coeffEmb_mem_laurentBaseChange ℂ (jq_mem_xHFunctionField M H)⟩
 
-private theorem cuspJq_qSeries_order (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
+theorem cuspJq_qSeries_order (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     (qSeriesBar ℂ (laurentBaseChange ℂ (xHFunctionField M H))
       (cuspJqXH M H)).order = -1 := by
   change (coeffEmb ℂ jq).order = -1

@@ -8,8 +8,12 @@ transcribed verbatim.
 References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_QExpansionDiff.lean>
 -/
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.RingTheory.Trace.Defs
+module
+
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.RingTheory.Trace.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

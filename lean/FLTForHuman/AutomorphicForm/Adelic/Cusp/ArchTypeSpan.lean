@@ -31,8 +31,12 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_finiteDimensional_span_rightTranslate_of_mem_iSup_archTypeSubmoduleAt.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_finiteDimensional_span_rightTranslate_of_mem_iSup_archTypeSubmoduleAt.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.RepTheory.TypeReproducer
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.RepTheory.TypeReproducer
+
+@[expose] public section
 
 set_option autoImplicit false
 

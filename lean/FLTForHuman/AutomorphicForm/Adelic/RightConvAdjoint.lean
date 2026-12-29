@@ -30,16 +30,19 @@
   spec-pin: Theorems/Thm_AutomorphicForm_adjoint_rightConv_weightedPairing_of_isLsXiFunction.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_adjoint_rightConv_weightedPairing_of_isLsXiFunction.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.RightTranslateAdjoint
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.RightTranslateAdjoint
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -65,9 +68,9 @@ open scoped ComplexConjugate ENNReal NNReal
 
 variable (K : Type) [Field K] [NumberField K]
 
-private abbrev μ : Measure (AdelicGL2 (𝓞 K) K) := adelicGLHaar (Fin 2) (𝓞 K) K
+abbrev μ : Measure (AdelicGL2 (𝓞 K) K) := adelicGLHaar (Fin 2) (𝓞 K) K
 
-private def wt (σ : ℝ) (x : AdelicGL2 (𝓞 K) K) : ℂ :=
+def wt (σ : ℝ) (x : AdelicGL2 (𝓞 K) K) : ℂ :=
   ((ideleNorm K (Matrix.GeneralLinearGroup.det x) ^ (-σ) : ℝ) : ℂ)
 
 variable {K}
@@ -128,7 +131,7 @@ private theorem kernel_aestronglyMeasurable (u g : AdelicGL2 (𝓞 K) K → ℂ)
     NumberField.AdeleRing.secondCountableTopology_generalLinearGroup_finTwo K
   exact ((hu.comp (continuous_fst.mul continuous_snd)).mul (hg.comp continuous_snd)).aestronglyMeasurable
 
-private def slab (α β : ℝ) : Set (AdelicGL2 (𝓞 K) K) :=
+def slab (α β : ℝ) : Set (AdelicGL2 (𝓞 K) K) :=
   {g | ideleNorm K (Matrix.GeneralLinearGroup.det g) ∈ Set.Icc α β}
 
 private theorem slab_measurableSet (α β : ℝ) : MeasurableSet (slab (K := K) α β) :=

@@ -13,7 +13,11 @@
   Pin source (pinned `aa2d8b3`): `P2M/Sol/S_AlgebraicCurve_Place_exists_forall_ord_eq.lean`
   lines 85–101, public there as `AlgebraicCurve.Place.ord_coe_unit_eq_zero_of_le`.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+
+@[expose] public section
 
 set_option autoImplicit false
 

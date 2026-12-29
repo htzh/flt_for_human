@@ -42,10 +42,14 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_finrank_gammaH_le_finrank_gammaH_residueField_of_not_dvd.lean
 spec-pin: P2M/Sol/S_ModularCurve_finrank_gammaH_le_finrank_gammaH_residueField_of_not_dvd.lean
 -/
-import FLTForHuman.ModularCurve.XH.ZModDictionary
-import FLTForHuman.ModularCurve.XH.ResidueFieldIndex
-import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
-import FLTForHuman.GaloisRep.Defs.Ramification
+module
+
+public import FLTForHuman.ModularCurve.XH.ZModDictionary
+public import FLTForHuman.ModularCurve.XH.ResidueFieldIndex
+public import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
+public import FLTForHuman.GaloisRep.Defs.Ramification
+
+@[expose] public section
 
 set_option autoImplicit false
 

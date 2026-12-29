@@ -122,25 +122,27 @@ spec-pin: P2M/Sol/S_ModularCurve_isIntegral_and_isIntegral_of_smul_D_mem_regular
 spec-pin: Theorems/Thm_ModularCurve_exists_cuspForm_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion_of_mem_regularDifferentials.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_cuspForm_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion_of_mem_regularDifferentials.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
-import FLTForHuman.AlgebraicCurve.DeuringMultiplicity
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Differential.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.RegularProlongationOrdResidueEquality
-import FLTForHuman.AlgebraicCurve.RegularProlongationReducedPlace
-import FLTForHuman.AlgebraicCurve.RegularProlongationSumOrdResidue
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularCurve.X1.GenusBound
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
+public import FLTForHuman.AlgebraicCurve.DeuringMultiplicity
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Differential.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
+public import FLTForHuman.ModularCurve.X1.GenusBound
+public import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+
+@[expose] public section
 
 noncomputable section
 

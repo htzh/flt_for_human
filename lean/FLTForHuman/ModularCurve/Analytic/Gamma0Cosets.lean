@@ -17,13 +17,17 @@
   * `P2M/Sol/S_ModularCurve_exists_sl2_heckeDiagMatrix_smul_eq.lean` (68 lines)
   * `P2M/Sol/S_ModularCurve_discriminant_div_discriminant_heckeDiagMatrix_smul.lean` (55 lines)
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Tactic.Group
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.Modular.Algebra.CuspStabilizers
-import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Tactic.Group
+public import FLTForHuman.ModularForms.Defs.HeckeOperator -- shake: keep
+public import FLTForHuman.Modular.Algebra.CuspStabilizers -- shake: keep
+public import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+
+@[expose] public section
 
 set_option autoImplicit false
 

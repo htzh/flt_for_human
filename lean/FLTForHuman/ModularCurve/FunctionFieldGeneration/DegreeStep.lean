@@ -66,17 +66,21 @@
   spec-pin: Theorems/Thm_ModularCurve_finrank_adjoin_jqN_pow_succ_of_not_mem.lean
   spec-pin: Theorems/Thm_ModularCurve_relfinrank_full_eq_mul.lean
 -/
-import Mathlib.NumberTheory.Cyclotomic.Gal
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import FLTForHuman.FieldTheory.CommonRoot
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.PhiSlotRoots
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.FieldTheory.AdjoinTower
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generation
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Nonmembership
+module
+
+public import Mathlib.NumberTheory.Cyclotomic.Gal
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import FLTForHuman.FieldTheory.CommonRoot
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.PhiSlotRoots
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.FieldTheory.AdjoinTower
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generation
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Nonmembership
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin installs the `Algebra F (LaurentSeries K)` instance (via `letI`) and

@@ -53,12 +53,15 @@ PORT NOTES (SET-AF105C).
   carries no `set_option maxHeartbeats` either way, and nothing is installed here: the module
   carries no `set_option` at all.
 -/
-import FLTForHuman.AlgebraicCurve.DeuringNormResidue
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import FLTForHuman.AlgebraicCurve.P1.Dictionary
-import FLTForHuman.FieldTheory.ValuationSubringValuedField
-import Mathlib.Tactic.Linarith
+module
+
+public import FLTForHuman.AlgebraicCurve.DeuringNormResidue
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+public import FLTForHuman.AlgebraicCurve.P1.Dictionary
+public import FLTForHuman.FieldTheory.ValuationSubringValuedField
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 noncomputable section
 

@@ -20,12 +20,16 @@
   spec-pin: Theorems/Thm_CuspForm_gamma1_eq_zero_of_prime_not_dvd_of_qCoeff_eq_zero.lean
   spec-pin: P2M/Sol/S_CuspForm_gamma1_eq_zero_of_prime_not_dvd_of_qCoeff_eq_zero.lean
 -/
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckeNebentypus
-import FLTForHuman.ModularForms.Gamma1Vanishing
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularCurve.X1.QExpandStretch
+module
+
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.Gamma1Vanishing
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+
+@[expose] public section
 
 set_option autoImplicit false
 

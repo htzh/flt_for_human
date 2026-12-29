@@ -68,14 +68,20 @@ maxHeartbeats` is installed (FR-0225); the gate's own cap is 200000.
 
   spec-pin: P2M/Sol/S_AutomorphicForm_hasSum_whittakerCoefficient.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
-import FLTForHuman.NumberTheory.AdelicFourier.Faithful
-import FLTForHuman.LinearAlgebra.Countable
-import FLTForHuman.NumberTheory.AdelicDiscreteness
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+public import FLTForHuman.NumberTheory.AdelicFourier.Faithful
+public import FLTForHuman.LinearAlgebra.Countable
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import Mathlib.MeasureTheory.Function.AEEqOfIntegral
+public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

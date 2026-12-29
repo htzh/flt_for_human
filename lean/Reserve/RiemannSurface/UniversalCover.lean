@@ -19,18 +19,21 @@ The file is organized in four layers:
 3. the pulled-back complex atlas (`ChartedSpace ℂ` and `IsManifold 𝓘(ℂ) ω`);
 4. simple connectivity and the bridge to `Covering.lean`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.Covering
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-import Mathlib.Geometry.Manifold.MFDeriv.Basic
-import Mathlib.Topology.Subpath
-import Mathlib.Topology.Compactness.Lindelof
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.Basic
+public import FLTForHuman.RiemannSurface.Covering
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+public import Mathlib.Topology.Subpath
+public import Mathlib.Topology.Compactness.Lindelof
+public import Mathlib.Topology.MetricSpace.Thickening
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -12,7 +12,11 @@ coordinates `[φ n, ω n, ψ n]`. Since a homogeneous point is zero exactly when
 are the two auxiliary evaluations: `ψ n²` agrees with mathlib's univariate `ΨSq`
 and `φ n` with mathlib's `Φ`.
 -/
-import FLTForHuman.Elliptic.JacobianMulFormula
+module
+
+public import FLTForHuman.Elliptic.JacobianMulFormula
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open Polynomial

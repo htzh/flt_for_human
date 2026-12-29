@@ -64,11 +64,15 @@
   spec-pin: Theorems/Thm_Function_orbitCensus_of_dihedralThree_relations.lean
   spec-pin: P2M/Sol/S_Function_orbitCensus_of_dihedralThree_relations.lean
 -/
+module
 
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Tauto
-import Mathlib.Tactic.Ring
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.Tauto
+public import Mathlib.Tactic.NormNum.Inv
+public import Mathlib.Tactic.NormNum.Pow
+
+@[expose] public section
 
 set_option autoImplicit false
 

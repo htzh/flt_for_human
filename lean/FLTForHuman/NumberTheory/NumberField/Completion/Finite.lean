@@ -16,8 +16,12 @@
 
   spec-pin: Definitions/Def_NumberField_Completion_Finite.lean
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.Local
-import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.Local
+public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -40,13 +40,17 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_LocalOrbitalBase.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.NumberTheory.AdelicHaar.Local
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.Algebra.Constructions
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.LocallyConstant.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.NumberTheory.AdelicHaar.Local
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.Topology.Algebra.Constructions
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.LocallyConstant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

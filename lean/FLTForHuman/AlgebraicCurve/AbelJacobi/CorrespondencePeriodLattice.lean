@@ -12,8 +12,12 @@ regularized correspondence preserves `periodLattice F`.
 The theorem is Hecke-free and is meant to be instantiated by both the modular
 `X_H(M)` Hecke correspondence and later correspondence rows (diamond, `U_q`).
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+
+@[expose] public section
 
 set_option autoImplicit false
 

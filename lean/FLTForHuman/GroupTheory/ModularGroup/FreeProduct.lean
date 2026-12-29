@@ -44,13 +44,17 @@
   spec-pin: P2M/Sol/S_ModularGroup_exists_mulEquiv_freeProduct_quotient_center.lean
   spec-pin: Theorems/Thm_ModularGroup_exists_mulEquiv_freeProduct_quotient_center.lean
 -/
-import Mathlib.GroupTheory.CoprodI
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Tactic
+module
+
+public import Mathlib.GroupTheory.CoprodI
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

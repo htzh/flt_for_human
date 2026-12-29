@@ -31,9 +31,13 @@
 
   spec-pin: Definitions/Def_LanglandsTunnell_StandardLocalConstantsAt.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
-import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
+module
+
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+public import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

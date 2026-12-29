@@ -114,13 +114,17 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ordDiff_D_eq_ord_sub_one.lean   -- comp
 spec-pin: Theorems/Thm_AlgebraicCurve_localUnitDerivativeRegular_of_isCurveOver.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_localUnitDerivativeRegular_of_isCurveOver.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.SeparableUniformiser
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import Mathlib.RingTheory.Kaehler.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.SeparableUniformiser
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import Mathlib.RingTheory.Kaehler.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

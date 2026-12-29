@@ -12,10 +12,13 @@
   Assumes `PeriodPair` uniformization and separation
   (`FLTForHuman.Elliptic.PeriodPair.*`).
 -/
-import FLTForHuman.Elliptic.PeriodPair.Uniformization
-import FLTForHuman.Elliptic.PeriodPair.Separation
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.TateCurve.AdditionAlgebra
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Uniformization
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.TateCurve.AdditionAlgebra
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

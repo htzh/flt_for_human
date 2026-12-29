@@ -19,9 +19,13 @@ Mathlib search negatives (recorded): mathlib has no statement bounding the
 residue-field extension of a place by the degree of the field extension; the
 argument (a lift of a residue-basis through the valuation subring, then
 `rank_le` and `Cardinal.natCast_lt_aleph0`) is FLT's. -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.SetTheory.Cardinal.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.SetTheory.Cardinal.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -21,11 +21,14 @@
   spec-pin: Theorems/Thm_PeriodPair_g2_ofTau_and_g3_ofTau.lean
   spec-pin: P2M/Sol/S_PeriodPair_g2_ofTau_and_g3_ofTau.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Basic
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.ModularForms.EisensteinSeries
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+
+@[expose] public section
 
 noncomputable section
 

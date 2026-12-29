@@ -15,14 +15,17 @@
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_algEquiv_map_eq_smul_and_map_eq_smul_add_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.TateCurve.PrimitiveRootPrelude
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
-import FLTForHuman.Elliptic.TorsionZMod
-import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
-import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import FLTForHuman.ModularCurve.TateCurve.PrimitiveRootPrelude
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import FLTForHuman.Elliptic.TorsionZMod
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.Algebraic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

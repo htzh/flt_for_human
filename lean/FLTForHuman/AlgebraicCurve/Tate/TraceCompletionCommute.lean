@@ -33,13 +33,17 @@ was deleted in the P3.2 refactor round (R5).
   spec-pin: Theorems/Thm_AlgebraicCurve_residueTraceCompletionCommute.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_residueTraceCompletionCommute.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
-import FLTForHuman.AlgebraicCurve.Tate.CommFinite
-import FLTForHuman.AlgebraicCurve.Tate.Prelude
-import FLTForHuman.AlgebraicCurve.Tate.ChainRule
-import FLTForHuman.AlgebraicCurve.Tate.Agreement
-import FLTForHuman.AlgebraicCurve.Tate.TraceCompat
-import FLTForHuman.AlgebraicCurve.P1.DivPow
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+public import FLTForHuman.AlgebraicCurve.Tate.Prelude
+public import FLTForHuman.AlgebraicCurve.Tate.ChainRule
+public import FLTForHuman.AlgebraicCurve.Tate.Agreement
+public import FLTForHuman.AlgebraicCurve.Tate.TraceCompat
+public import FLTForHuman.AlgebraicCurve.P1.DivPow
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

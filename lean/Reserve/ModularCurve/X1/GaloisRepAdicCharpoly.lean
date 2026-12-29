@@ -18,16 +18,20 @@ the pin `solution` is folded into the wrapper headline.
 spec-pin: Theorems/Thm_ModularCurve_exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar.lean
 -/
-import FLTForHuman.GaloisRep.Defs.Adic
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.Inputs
-import Reserve.ModularCurve.X1.RationalRankTwoNebentypus
-import FLTForHuman.ModularCurve.X1.TorsionDefinedOver
-import FLTForHuman.ModularCurve.Reduction.EichlerShimuraCongruence
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Algebra.CharpolyOfQuadratic
-import FLTForHuman.Elliptic.TateModule
+module
+
+public import FLTForHuman.GaloisRep.Defs.Adic
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.Inputs
+public import Reserve.ModularCurve.X1.RationalRankTwoNebentypus
+public import FLTForHuman.ModularCurve.X1.TorsionDefinedOver
+public import FLTForHuman.ModularCurve.Reduction.EichlerShimuraCongruence
+public import FLTForHuman.ModularCurve.TateModuleFiniteness
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+public import FLTForHuman.Algebra.CharpolyOfQuadratic
+public import FLTForHuman.Elliptic.TateModule
+
+@[expose] public section
 
 set_option autoImplicit false
 

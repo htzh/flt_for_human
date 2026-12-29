@@ -25,7 +25,11 @@
   spec-pin: Theorems/Thm_LanglandsTunnell_exists_rpow_bound_near_zero_of_whittaker_ode_of_abs_re_lt_half.lean
   spec-pin: P2M/Sol/S_LanglandsTunnell_exists_rpow_bound_near_zero_of_whittaker_ode_of_abs_re_lt_half.lean
 -/
-import FLTForHuman.LanglandsTunnell.WhittakerODEGrowth
+module
+
+public import FLTForHuman.LanglandsTunnell.WhittakerODEGrowth
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -29,16 +29,18 @@
   spec-pin: Theorems/Thm_ModularCurve_JOne_exists_finiteDimensional_smul_eq_self_of_torsion.lean
   spec-pin: P2M/Sol/S_ModularCurve_JOne_exists_finiteDimensional_smul_eq_self_of_torsion.lean
 -/
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import FLTForHuman.ModularCurve.X1.Pic0Correspondence
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.AlgebraicCurve.Pic0.FiniteTorsion
-import FLTForHuman.AlgebraicCurve.Pic0.Divisibility
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import Mathlib.FieldTheory.Galois.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.AlgebraicCurve.Pic0.FiniteTorsion
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import Mathlib.FieldTheory.Galois.Basic
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+
+@[expose] public section
 
 set_option autoImplicit false
 

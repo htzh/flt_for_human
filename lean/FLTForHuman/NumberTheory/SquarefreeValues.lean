@@ -60,14 +60,17 @@
     carried.
 
 -/
+module
 
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.Analysis.PSeries
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.Data.Nat.Prime.Int
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.Data.Nat.Prime.Int
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

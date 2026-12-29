@@ -29,13 +29,17 @@
   spec-pin: Theorems/Thm_ModularCurve_ord_census_qExpFunctionFieldC_gammaH_of_char_three.lean
   spec-pin: P2M/Sol/S_ModularCurve_ord_census_qExpFunctionFieldC_gammaH_of_char_three.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.OrbitMap
-import FLTForHuman.WeierstrassCurve.Automorphism.CharThree
-import FLTForHuman.GroupTheory.GroupAction.OrbitCensus
-import FLTForHuman.GroupTheory.GroupAction.OrbitCounts
-import FLTForHuman.Algebra.Module.Torsion.Coordinates
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.OrbitMap
+public import FLTForHuman.WeierstrassCurve.Automorphism.CharThree
+public import FLTForHuman.GroupTheory.GroupAction.OrbitCensus
+public import FLTForHuman.GroupTheory.GroupAction.OrbitCounts
+public import FLTForHuman.Algebra.Module.Torsion.Coordinates
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+
+@[expose] public section
 
 set_option autoImplicit false
 

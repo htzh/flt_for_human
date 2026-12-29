@@ -68,16 +68,23 @@
   spec-pin: Definitions/Def_ModularCurve_X0ModL.lean
 
 -/
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
-import FLTForHuman.NumberTheory.ValuationAtPlace
-import FLTForHuman.GaloisRep.Defs.Ramification
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
+module
+
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import FLTForHuman.NumberTheory.ValuationAtPlace
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.HopkinsLevitzki
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -24,8 +24,12 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_UnitFactorizableOfType.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LocalOrbitalBase
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.LocalOrbitalBase
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

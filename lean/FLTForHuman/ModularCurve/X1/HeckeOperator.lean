@@ -10,9 +10,13 @@ public in `ModularCurve/Defs/Laurent.lean` (`coeffMap_qExpand`, `coeffEmb_qExpan
 `laurentBaseChange_mono`, `qExpand_mem_laurentBaseChange`). The pin's
 `section ModularInstance` examples (lines 234–240) are typecheck-only and dropped.
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+
+@[expose] public section
 
 set_option autoImplicit false
 

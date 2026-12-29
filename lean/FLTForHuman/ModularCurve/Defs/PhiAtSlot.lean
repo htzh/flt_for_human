@@ -51,16 +51,20 @@
   spec-pin: P2M/Sol/S_ModularCurve_finrank_adjoin_jqNModC_eq_dedekindPsi_of_socket.lean
   spec-pin: P2M/Sol/S_ModularCurve_package_of_socket.lean
 -/
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.Algebra.Polynomial.Div
-import Mathlib.FieldTheory.Relrank
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.Polynomial
+module
+
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.FieldTheory.Relrank
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Polynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,10 +6,13 @@ period dictionary transport along `normalizerEquivXH` with the root-of-unity twi
 `qTwist` on `q`-expansions, and records the resulting dictionary compatibility
 `diffEquiv_tGLSlashCusp`.
 -/
-import FLTForHuman.Modular.Interface.GammaHNormalizer
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularForms.HeckeTGL
-import FLTForHuman.ModularForms.HeckeQCoeff
+module
+
+public import FLTForHuman.Modular.Interface.GammaHNormalizer
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularForms.HeckeQCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -10,9 +10,13 @@
   spec-pin: Theorems/Thm_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int_gammaH.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodLatticeNegOne
-import FLTForHuman.Modular.Algebra.GammaH
-import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.RiemannBilinearPairing
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodLatticeNegOne
+public import FLTForHuman.Modular.Algebra.GammaH
+public import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.RiemannBilinearPairing
+
+@[expose] public section
 
 set_option autoImplicit false
 

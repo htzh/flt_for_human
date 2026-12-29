@@ -25,7 +25,11 @@ green, so only the statement is transcribed.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_Affine_CoordinateRing_isDedekindDomain.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
+module
+
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

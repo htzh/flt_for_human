@@ -37,9 +37,14 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_heckeDiamondInputsHAll.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_heckeDiamondInputsHAll.lean
 -/
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularCurve.XH.DiamondLift
-import FLTForHuman.ModularCurve.X1.BaseChangeCover
+module
+
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularCurve.X1.BaseChangeCover
+public import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
+public import FLTForHuman.ModularCurve.XH.Operators
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

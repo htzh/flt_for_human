@@ -39,26 +39,30 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_eq_sum_rightConv_eq_smul_of_mem_isotypicCuspSubmodule_inf_archCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_eq_sum_rightConv_eq_smul_of_mem_isotypicCuspSubmodule_inf_archCutSubmodule.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentDetermination
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumEigenspaceDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CarrierWindowMonotonicity
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutVanishing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
-import FLTForHuman.Analysis.InnerProductSpace.HighPart
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentDetermination
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumEigenspaceDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CarrierWindowMonotonicity
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutVanishing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.Analysis.InnerProductSpace.HighPart
+
+@[expose] public section
 
 set_option autoImplicit false
 

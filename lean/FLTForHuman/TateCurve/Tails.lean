@@ -15,10 +15,13 @@ the pin's.
 
 spec-pin: Definitions/Def_TateCurve_Tails.lean
 -/
-import Mathlib.Analysis.Normed.Ring.Ultra
-import Mathlib.Topology.Algebra.Valued.NormedValued
-import Mathlib.Analysis.Normed.Field.Lemmas
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Normed.Ring.Ultra
+public import Mathlib.Analysis.Normed.Field.Lemmas
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -50,16 +50,20 @@
   `Defs/Laurent`'s `coeffMap_injective`/`qExpand_injective`.
   spec-pin: Theorems/Thm_ModularCurve_full_eq_adjoin_full_div_prime.lean
 -/
-import FLTForHuman.FieldTheory.CommonRoot
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.PhiSlotRoots
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.ModularEquation.Existence
+module
+
+public import FLTForHuman.FieldTheory.CommonRoot
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.PhiSlotRoots
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin installs the `Algebra F (LaurentSeries K)` instance (via `letI`); it is

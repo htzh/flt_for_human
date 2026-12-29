@@ -37,12 +37,16 @@ Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_cyclicQuotientJ_variableChange_eq.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_cyclicQuotientJ_baseChange_map_eq_of_isAlgClosed.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Defs
-import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
-import FLTForHuman.WeierstrassCurve.Velu.Formula
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
-import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Defs
+public import FLTForHuman.WeierstrassCurve.Velu.Formula
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

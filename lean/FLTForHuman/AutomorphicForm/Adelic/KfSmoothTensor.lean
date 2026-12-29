@@ -69,14 +69,17 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_eq_mul_mem_levelOne_inf_finiteAdelicGL2Subgroup_commute_placeEmbed_of_forall_mem_localIntegralSet.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_IsFactorizableTestFn_comp_mul_unipotentGL2_mul_mem_pureTensorSet.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.LocalOrbitalBase
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicLevel.Level
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.LocalOrbitalBase
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+
+@[expose] public section
 
 set_option autoImplicit false
 

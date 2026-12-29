@@ -28,17 +28,21 @@
   `import FLTForHuman.RepTheory.AbstractHeckeOperator` (the pin imports the latter
   but uses none of its declarations here).
 -/
-import Mathlib.Algebra.Module.Submodule.Basic
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Algebra.Group.Subgroup.Actions
-import Mathlib.GroupTheory.Coset.Defs
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.Tactic.Group
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Push
-import FLTForHuman.RepTheory.AbstractHeckeOperator
+module
+
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Algebra.Group.Subgroup.Actions
+public import Mathlib.GroupTheory.Coset.Defs
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Push
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.Module.Submodule.Defs
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

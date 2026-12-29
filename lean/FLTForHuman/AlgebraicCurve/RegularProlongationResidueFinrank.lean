@@ -83,22 +83,26 @@ rows are public, exactly as in the pin.
 spec-pin: Theorems/Thm_AlgebraicCurve_RegularProlongation_exists_forall_finrank_residueSpan_inf_add_card_le.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_RegularProlongation_exists_forall_finrank_residueSpan_inf_add_card_le.lean
 -/
-import FLTForHuman.AlgebraicCurve.ConstantReduction
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueBasis
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueOrd
-import FLTForHuman.FieldTheory.ValuationSubringResidueField
-import FLTForHuman.LinearAlgebra.FinrankStableInequality
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.ConstantReduction
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueBasis
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueOrd
+public import FLTForHuman.FieldTheory.ValuationSubringResidueField
+public import FLTForHuman.LinearAlgebra.FinrankStableInequality
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

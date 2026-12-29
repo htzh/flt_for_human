@@ -32,15 +32,17 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_exists_isIntegralQExp_smul_atkinLehnerSlash_of_even.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_isIntegralQExp_smul_atkinLehnerSlash_of_even.lean
 -/
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.WeightOne.RationalityDvd
-import FLTForHuman.ModularForms.QExpansionCoeff
-import FLTForHuman.ModularForms.DiscPow
-import FLTForHuman.ModularForms.Gamma1Vanishing
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularCurve.JqIntegralRatios
+module
+
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.ModularForms.WeightOne.RationalityDvd
+public import FLTForHuman.ModularForms.QExpansionCoeff
+public import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.Integral
+
+@[expose] public section
 
 set_option autoImplicit false
 /- The pin's `haveI` walls are load-bearing; the style linter is suppressed rather

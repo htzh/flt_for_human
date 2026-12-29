@@ -41,11 +41,14 @@
   `rfl` of `semiLocalEval_apply`). The measured pair for the probe is 2 000 / 1 000. No
   `set_option maxHeartbeats` is in this module.
 -/
+module
 
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.NumberTheory.NumberField.Basic
-import FLTForHuman.AutomorphicForm.Adelic.TwistedOrbital
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.NumberTheory.NumberField.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.TwistedOrbital
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

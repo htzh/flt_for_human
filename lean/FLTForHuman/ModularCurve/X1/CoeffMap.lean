@@ -61,12 +61,17 @@ spec-pin: Theorems/Thm_ModularCurve_linearIndependent_coeffMap_comp_of_linearInd
 spec-pin: P2M/Sol/S_ModularCurve_linearIndependent_coeffMap_comp_of_linearIndependent.lean
 spec-pin: P2M/Sol/S_ModularCurve_genusFF_qExpFunctionFieldC_eq_of_ringHom.lean
 -/
+module
 
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.IntSeries
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.IntSeries
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Flat.TorsionFree
+
+@[expose] public section
 
 set_option autoImplicit false
 

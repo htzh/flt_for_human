@@ -3,7 +3,11 @@
 
   Transcribed verbatim from `Definitions/Def_AutomorphicForm_ArchWeightChar.lean.lean` (pinned `aa2d8b3`).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+
+@[expose] public section
 
 set_option autoImplicit false
 

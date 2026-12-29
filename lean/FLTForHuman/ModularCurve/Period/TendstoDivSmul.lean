@@ -27,8 +27,12 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_tendsto_div_smul_of_eventuallyEq_realizeOf_of_tendsto.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_tendsto_div_smul_of_eventuallyEq_realizeOf_of_tendsto.lean
 -/
-import FLTForHuman.ModularCurve.Period.RealizeTendsto
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+module
+
+public import FLTForHuman.ModularCurve.Period.RealizeTendsto
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

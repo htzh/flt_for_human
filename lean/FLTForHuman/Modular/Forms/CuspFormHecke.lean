@@ -6,9 +6,13 @@ For a general `f : SH M H` the law is diamond-twisted:
 only when `ℓ ∣ n`), where `d = unitOfPrimeNotDvd hℓ hℓM`.  The scalar `χ(ℓ)` form
 is the specialization to a nebentypus component.
 -/
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.QCoeffClass
+module
+
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.QCoeffClass
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -95,17 +95,20 @@ private copies, which set Z6 removes when it lands.
 spec-pin: Theorems/Thm_AlgebraicCurve_CellDissection_exists_int_pathIntegral_eq_sum_periods_add_sum_residues.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_exists_int_pathIntegral_eq_sum_periods_add_sum_residues.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
-import FLTForHuman.AlgebraicCurve.CellDissection.ArcValues
-import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
-import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
-import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
-import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
-import FLTForHuman.AlgebraicCurve.CellDissection.Residue
-import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
-import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
+public import FLTForHuman.AlgebraicCurve.CellDissection.ArcValues
+public import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+public import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
+public import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+public import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+public import FLTForHuman.AlgebraicCurve.CellDissection.Residue
+public import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
+public import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

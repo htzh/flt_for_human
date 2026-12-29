@@ -9,9 +9,12 @@
   `primeSum_le_idealSum` removed because it is already provided publicly by the
   imported `FrobeniusDensity.Basic`.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.IdealSum
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumSplit
-import Mathlib.NumberTheory.NumberField.DedekindZeta
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.IdealSum
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+
+@[expose] public section
 
 set_option autoImplicit false
 

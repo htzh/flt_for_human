@@ -26,9 +26,13 @@ placement is adjusted so the module builds with 0 warnings; no declaration state
 spec-pin: Definitions/Def_TateCurve_Defect.lean
 spec-pin: Theorems/Thm_TateCurve_defectCoeff_one.lean
 -/
-import FLTForHuman.TateCurve.PointSeries
-import FLTForHuman.TateCurve.Tails
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
+module
+
+public import FLTForHuman.TateCurve.PointSeries
+public import FLTForHuman.TateCurve.Tails
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+
+@[expose] public section
 
 set_option autoImplicit false
 

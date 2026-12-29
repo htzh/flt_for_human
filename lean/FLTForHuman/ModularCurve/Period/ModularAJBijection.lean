@@ -9,9 +9,13 @@ period-spanning theorem), together with the period-sum computation on divisors o
 `AbelJacobiMap`, `CriterionC0XH`, and `PeriodDictionary`; the Hecke, diamond, and
 conjugation equivariance wrapper lives in `ModularUniformization.lean` above it.
 -/
-import FLTForHuman.ModularCurve.Period.AbelJacobiMap
-import FLTForHuman.ModularCurve.Period.CriterionC0XH
-import FLTForHuman.ModularCurve.Period.PeriodDictionary
+module
+
+public import FLTForHuman.ModularCurve.Period.AbelJacobiMap
+public import FLTForHuman.ModularCurve.Period.CriterionC0XH
+public import FLTForHuman.ModularCurve.Period.PeriodDictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

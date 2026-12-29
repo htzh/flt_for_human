@@ -25,14 +25,18 @@
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_integrable_of_mem_schwartzBruhat.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_summable_translate_of_mem_schwartzBruhat.lean
 -/
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.Algebra.Module.ZLattice.Summable
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Algebra.Module.ZLattice.Summable
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -23,11 +23,15 @@
   <https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/P2M/Sol/S_M4aTorus_completedRayL_fe.lean>.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Places
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Mellin
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.ThetaKernel
-import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+module
+
+public import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Places
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Mellin
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.ThetaKernel
+public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

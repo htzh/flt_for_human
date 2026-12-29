@@ -43,10 +43,14 @@ spec-pin: P2M/Sol/S_ModularCurve_isInftySide_cuspInftyBar.lean
 spec-pin: P2M/Sol/S_ModularCurve_relfinrank_x1HeckeCompositum_eq_mul.lean
 spec-pin: P2M/Sol/S_ModularCurve_relfinrank_xHHeckeCompositum_eq_mul.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import Mathlib.RingTheory.LaurentSeries
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import Mathlib.RingTheory.LaurentSeries
+
+@[expose] public section
 
 set_option autoImplicit false
 

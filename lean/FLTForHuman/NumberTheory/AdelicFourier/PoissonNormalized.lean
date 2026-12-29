@@ -89,13 +89,17 @@ fourth declaration, `integrable_fourierIntegrand`, is imported from `SchwartzClo
   the three headlines, no `sorryAx`; **`dedup --within --min-cost 0`** 0 clusters / 0 removable
   lines; **`move_dead --dry-run`** 0 declarations / 0 lines.
 -/
-import FLTForHuman.NumberTheory.AdelicBox.Measure
-import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
-import FLTForHuman.NumberTheory.AdelicFourier.PureTensorPoisson
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox.Measure
+public import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
+public import FLTForHuman.NumberTheory.AdelicFourier.PureTensorPoisson
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

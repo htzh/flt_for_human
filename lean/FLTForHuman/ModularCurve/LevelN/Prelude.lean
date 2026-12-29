@@ -35,13 +35,17 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_LevelN_exists_place_ord_neg_forall_smul_eq.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_LevelN_valuation_apply_smul_le_one_of_tendsto_div_smul.lean
 -/
-import FLTForHuman.ModularCurve.LevelN.FunctionField
-import FLTForHuman.ModularForms.WeightOne.LevelN
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Periodic
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.HahnSeries.PowerSeries
-import Mathlib.RingTheory.PowerSeries.Order
+module
+
+public import FLTForHuman.ModularCurve.LevelN.FunctionField
+public import FLTForHuman.ModularForms.WeightOne.LevelN
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Periodic
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.HahnSeries.PowerSeries
+public import Mathlib.RingTheory.PowerSeries.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

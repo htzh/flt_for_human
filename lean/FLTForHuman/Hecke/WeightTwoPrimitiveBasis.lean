@@ -33,29 +33,33 @@
   spec-pin: Theorems/Thm_CuspForm_heckeTLinH_heckeULinH_diamondLinH_comm.lean
   spec-pin: P2M/Sol/S_CuspForm_heckeTLinH_heckeULinH_diamondLinH_comm.lean
 -/
-import FLTForHuman.ModularForms.Level.DegeneracyString
-import FLTForHuman.ModularForms.GammaHDictionary
-import FLTForHuman.Hecke.WeightTwoNebentypus
-import FLTForHuman.ModularForms.NebentypusSeparation
-import FLTForHuman.Hecke.WeightTwoNewformDecomposition
-import FLTForHuman.Hecke.WeightTwoSMO
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.QCoeffClass
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.Level.DegeneracyString
+public import FLTForHuman.ModularForms.GammaHDictionary
+public import FLTForHuman.Hecke.WeightTwoNebentypus
+public import FLTForHuman.ModularForms.NebentypusSeparation
+public import FLTForHuman.Hecke.WeightTwoNewformDecomposition
+public import FLTForHuman.Hecke.WeightTwoSMO
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.Gamma1CuspStructure
+public import FLTForHuman.ModularForms.HeckeULevel
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.QCoeffClass
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
 noncomputable section
 
-private abbrev weightTwoK : ℤ := 2
+abbrev weightTwoWeightBasis : ℤ := 2
 
 open scoped MatrixGroups ModularForm
 
@@ -118,7 +122,7 @@ theorem one_dvd_div (p : PF M k ε) : 1 ∣ M / p.L := by
   have _ := NeZero.ne M
   exact one_dvd _
 
-theorem sep (p q : PF M weightTwoK ε) (hpq : p ≠ q) :
+theorem sep (p q : PF M weightTwoWeightBasis ε) (hpq : p ≠ q) :
     ∃ r : ℕ, r.Prime ∧ ¬ r ∣ M ∧ qCoeff p.g r ≠ qCoeff q.g r := by
   classical
   by_contra hall
@@ -143,7 +147,7 @@ theorem div_ne_zero (p : PF M k ε) : M / p.L ≠ 0 :=
   Nat.ne_of_gt (Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne M)) p.hL)
     (Nat.pos_of_ne_zero p.L_ne_zero))
 
-theorem li_enum {n : ℕ} (P : Fin n → PF M weightTwoK ε) (hPinj : Function.Injective P) :
+theorem li_enum {n : ℕ} (P : Fin n → PF M weightTwoWeightBasis ε) (hPinj : Function.Injective P) :
     LinearIndependent ℂ (fun i => lift (P i) 1) := by
   classical
   rw [Fintype.linearIndependent_iff]
@@ -158,7 +162,7 @@ theorem li_enum {n : ℕ} (P : Fin n → PF M weightTwoK ε) (hPinj : Function.I
   have hsum : (∑ i, ∑ d ∈ Nat.divisors (M / (P i).L), (if d = 1 then c i else 0) • lift (P i) d) = 0 := by
     rw [← hc]
     exact Finset.sum_congr rfl fun i _ => hcollapse i
-  have hM4a := CuspForm.linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne M weightTwoK n
+  have hM4a := CuspForm.linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne M weightTwoWeightBasis n
     (fun i => (P i).L) (fun i => (P i).hL) (fun i => (P i).chr) (fun i => (P i).g)
     (fun i => (P i).hprim.isEigenformWith)
     (fun i j hij => sep (P i) (P j) (fun h => hij (hPinj h)))
@@ -166,21 +170,21 @@ theorem li_enum {n : ℕ} (P : Fin n → PF M weightTwoK ε) (hPinj : Function.I
   have h1 := hM4a i₀ 1 (Nat.one_mem_divisors.mpr (div_ne_zero (P i₀)))
   simpa using h1
 
-theorem linearIndependent_lift_one : LinearIndependent ℂ (fun p : PF M weightTwoK ε => lift p 1) := by
+theorem linearIndependent_lift_one : LinearIndependent ℂ (fun p : PF M weightTwoWeightBasis ε => lift p 1) := by
   classical
   rw [linearIndependent_iff_finset_linearIndependent]
   intro s
   let eqv : ↥s ≃ Fin s.card := s.equivFin
-  have h := li_enum (fun i => ((eqv.symm i : ↥s) : PF M weightTwoK ε))
+  have h := li_enum (fun i => ((eqv.symm i : ↥s) : PF M weightTwoWeightBasis ε))
     (fun i j hij => eqv.symm.injective (Subtype.ext hij))
-  have : (fun i => lift (((eqv.symm i : ↥s) : PF M weightTwoK ε)) 1) =
-      ((fun p : PF M weightTwoK ε => lift p 1) ∘ (Subtype.val : ↥s → PF M weightTwoK ε)) ∘ eqv.symm := rfl
+  have : (fun i => lift (((eqv.symm i : ↥s) : PF M weightTwoWeightBasis ε)) 1) =
+      ((fun p : PF M weightTwoWeightBasis ε => lift p 1) ∘ (Subtype.val : ↥s → PF M weightTwoWeightBasis ε)) ∘ eqv.symm := rfl
   rw [this, linearIndependent_equiv] at h
   exact h
 
-theorem finite_PF : Finite (PF M weightTwoK ε) := by
+theorem finite_PF : Finite (PF M weightTwoWeightBasis ε) := by
   obtain ⟨n, b, -⟩ := CuspForm.weightTwo_exists_basis_hasNebentypus_qCoeff_hecke_eigen M
-  have : Module.Finite ℂ (CuspForm (Gamma1 M) weightTwoK) := Module.Finite.of_basis b
+  have : Module.Finite ℂ (CuspForm (Gamma1 M) weightTwoWeightBasis) := Module.Finite.of_basis b
   exact LinearIndependent.finite_of_isNoetherian linearIndependent_lift_one
 
 end NebentypusFormBasis
@@ -209,27 +213,27 @@ theorem qCoeffLin_apply (N : ℕ) (k : ℤ) (m : ℕ) (F : CuspForm (Gamma1 N) k
 theorem main (M : ℕ) [NeZero M] (ε : DirichletCharacter ℂ M) :
     ∃ (n : ℕ) (L : Fin n → ℕ) (hL : ∀ i, L i ∣ M)
       (εL : (i : Fin n) → DirichletCharacter ℂ (L i))
-      (g : (i : Fin n) → CuspForm (CongruenceSubgroup.Gamma1 (L i)) weightTwoK)
-      (G : Fin n → ℕ → CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoK),
+      (g : (i : Fin n) → CuspForm (CongruenceSubgroup.Gamma1 (L i)) weightTwoWeightBasis)
+      (G : Fin n → ℕ → CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoWeightBasis),
       (∀ i, CuspForm.IsPrimitiveForm (εL i) (g i)) ∧
       (∀ i j, i ≠ j → L i ≠ L j ∨ ∃ m : ℕ, ModularFormClass.qCoeff (g i) m ≠ ModularFormClass.qCoeff (g j) m) ∧
       (∀ i, DirichletCharacter.changeLevel (hL i) (εL i) = ε) ∧
       (∀ (L' : ℕ) [NeZero L'] (hL' : L' ∣ M) (ε' : DirichletCharacter ℂ L')
-          (g' : CuspForm (CongruenceSubgroup.Gamma1 L') weightTwoK),
+          (g' : CuspForm (CongruenceSubgroup.Gamma1 L') weightTwoWeightBasis),
         CuspForm.IsPrimitiveForm ε' g' → DirichletCharacter.changeLevel hL' ε' = ε →
         ∃ i, L i = L' ∧ ∀ m : ℕ, ModularFormClass.qCoeff (g i) m = ModularFormClass.qCoeff g' m) ∧
       (∀ (i : Fin n) (d : ℕ), d ∣ M / L i →
         (∀ τ : UpperHalfPlane, G i d τ = g i (ModularForm.heckeDiagMatrix d • τ)) ∧
         CuspForm.HasNebentypus ε (G i d)) ∧
       LinearIndependent ℂ (fun x : (Σ i : Fin n, ↥(Nat.divisors (M / L i))) => G x.1 (x.2 : ℕ)) ∧
-      (∀ f : CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoK, CuspForm.HasNebentypus ε f →
+      (∀ f : CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoWeightBasis, CuspForm.HasNebentypus ε f →
         f ∈ Submodule.span ℂ (Set.range fun x : (Σ i : Fin n, ↥(Nat.divisors (M / L i))) => G x.1 (x.2 : ℕ))) := by
   classical
-  have : Finite (PF M weightTwoK ε) := finite_PF
-  have : Fintype (PF M weightTwoK ε) := Fintype.ofFinite _
-  let n : ℕ := Fintype.card (PF M weightTwoK ε)
-  let eqv : PF M weightTwoK ε ≃ Fin n := Fintype.equivFin _
-  let P : Fin n → PF M weightTwoK ε := fun i => eqv.symm i
+  have : Finite (PF M weightTwoWeightBasis ε) := finite_PF
+  have : Fintype (PF M weightTwoWeightBasis ε) := Fintype.ofFinite _
+  let n : ℕ := Fintype.card (PF M weightTwoWeightBasis ε)
+  let eqv : PF M weightTwoWeightBasis ε ≃ Fin n := Fintype.equivFin _
+  let P : Fin n → PF M weightTwoWeightBasis ε := fun i => eqv.symm i
   have hPinj : Function.Injective P := eqv.symm.injective
   have hPsurj : Function.Surjective P := eqv.symm.surjective
   refine ⟨n, fun i => (P i).L, fun i => (P i).hL, fun i => (P i).chr, fun i => (P i).g,
@@ -262,7 +266,7 @@ theorem main (M : ℕ) [NeZero M] (ε : DirichletCharacter ℂ M) :
       rw [← Finset.sum_coe_sort]
       refine Finset.sum_congr rfl fun d _ => ?_
       simp only [c', dite_eq_left d.2]
-    have hM4a := CuspForm.linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne M weightTwoK n
+    have hM4a := CuspForm.linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne M weightTwoWeightBasis n
       (fun i => (P i).L) (fun i => (P i).hL) (fun i => (P i).chr) (fun i => (P i).g)
       (fun i => (P i).hprim.isEigenformWith)
       (fun i j hij => sep (P i) (P j) (fun h => hij (hPinj h)))
@@ -274,15 +278,15 @@ theorem main (M : ℕ) [NeZero M] (ε : DirichletCharacter ℂ M) :
     intro f hf
     obtain ⟨n', M', d', hM', εM', g', c, hprops, hcoeff⟩ :=
       CuspForm.weightTwo_exists_qCoeff_eq_sum_isPrimitiveForm_of_hasNebentypus M ε f hf
-    let q : Fin n' → PF M weightTwoK ε := fun j =>
+    let q : Fin n' → PF M weightTwoWeightBasis ε := fun j =>
       ⟨M' j, dvd_of_mul_right_dvd (hM' j), εM' j, g' j, (hprops j).1, (hprops j).2⟩
     have hd' : ∀ j, d' j ∣ M / (q j).L := fun j =>
       (Nat.dvd_div_iff_mul_dvd (dvd_of_mul_right_dvd (hM' j))).mpr (hM' j)
-    set F : CuspForm (Gamma1 M) weightTwoK := ∑ j, c j • lift (q j) (d' j) with hF
+    set F : CuspForm (Gamma1 M) weightTwoWeightBasis := ∑ j, c j • lift (q j) (d' j) with hF
     have hfF : f = F := by
       apply ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma1 M)
       intro m
-      rw [hcoeff m, ← qCoeffLin_apply M weightTwoK m F, hF, map_sum]
+      rw [hcoeff m, ← qCoeffLin_apply M weightTwoWeightBasis m F, hF, map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [map_smul, qCoeffLin_apply, (lift_spec (q j) (hd' j)).2.1 m, smul_eq_mul]
     rw [hfF, hF]
@@ -302,20 +306,20 @@ theorem CuspForm.exists_isPrimitiveForm_linearIndependent_degeneracy_and_mem_spa
     (M : ℕ) [NeZero M] (ε : DirichletCharacter ℂ M) :
     ∃ (n : ℕ) (L : Fin n → ℕ) (hL : ∀ i, L i ∣ M)
       (εL : (i : Fin n) → DirichletCharacter ℂ (L i))
-      (g : (i : Fin n) → CuspForm (CongruenceSubgroup.Gamma1 (L i)) weightTwoK)
-      (G : Fin n → ℕ → CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoK),
+      (g : (i : Fin n) → CuspForm (CongruenceSubgroup.Gamma1 (L i)) weightTwoWeightBasis)
+      (G : Fin n → ℕ → CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoWeightBasis),
       (∀ i, CuspForm.IsPrimitiveForm (εL i) (g i)) ∧
       (∀ i j, i ≠ j → L i ≠ L j ∨ ∃ m : ℕ, ModularFormClass.qCoeff (g i) m ≠ ModularFormClass.qCoeff (g j) m) ∧
       (∀ i, DirichletCharacter.changeLevel (hL i) (εL i) = ε) ∧
       (∀ (L' : ℕ) [NeZero L'] (hL' : L' ∣ M) (ε' : DirichletCharacter ℂ L')
-          (g' : CuspForm (CongruenceSubgroup.Gamma1 L') weightTwoK),
+          (g' : CuspForm (CongruenceSubgroup.Gamma1 L') weightTwoWeightBasis),
         CuspForm.IsPrimitiveForm ε' g' → DirichletCharacter.changeLevel hL' ε' = ε →
         ∃ i, L i = L' ∧ ∀ m : ℕ, ModularFormClass.qCoeff (g i) m = ModularFormClass.qCoeff g' m) ∧
       (∀ (i : Fin n) (d : ℕ), d ∣ M / L i →
         (∀ τ : UpperHalfPlane, G i d τ = g i (ModularForm.heckeDiagMatrix d • τ)) ∧
         CuspForm.HasNebentypus ε (G i d)) ∧
       LinearIndependent ℂ (fun x : (Σ i : Fin n, ↥(Nat.divisors (M / L i))) => G x.1 (x.2 : ℕ)) ∧
-      (∀ f : CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoK, CuspForm.HasNebentypus ε f →
+      (∀ f : CuspForm (CongruenceSubgroup.Gamma1 M) weightTwoWeightBasis, CuspForm.HasNebentypus ε f →
         f ∈ Submodule.span ℂ (Set.range fun x : (Σ i : Fin n, ↥(Nat.divisors (M / L i))) => G x.1 (x.2 : ℕ))) := by
   exact NebentypusFormBasis.main M ε
 
@@ -396,7 +400,7 @@ structure Dat where
   hspan : ∀ ε (f : CuspForm (Gamma1 M) k), CuspForm.HasNebentypus ε f →
     f ∈ Submodule.span ℂ (Set.range fun x : (Σ i : Fin (n ε), ↥(Nat.divisors (M / L ε i))) => G ε x.1 (x.2 : ℕ))
 
-theorem nonempty_dat : Nonempty (Dat M weightTwoK) := by
+theorem nonempty_dat : Nonempty (Dat M weightTwoWeightBasis) := by
   choose n L hL chr g G hprim hdist hch _hcomp hG hli hspan using
     fun ε : DirichletCharacter ℂ M =>
       CuspForm.exists_isPrimitiveForm_linearIndependent_degeneracy_and_mem_span_of_hasNebentypus M ε
@@ -674,8 +678,8 @@ theorem heckeU_GH {q : ℕ} (hq : q.Prime) (hqM : q ∣ M) (x : Idx H 𝒟) {d :
 theorem main (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     ∃ (n : ℕ) (L : Fin n → ℕ) (hL : ∀ i, L i ∣ M)
       (ε : (i : Fin n) → DirichletCharacter ℂ (L i))
-      (g : (i : Fin n) → CuspForm (CongruenceSubgroup.Gamma1 (L i)) weightTwoK)
-      (G : Fin n → ℕ → CuspForm (CohCarrier.GammaH M H) weightTwoK),
+      (g : (i : Fin n) → CuspForm (CongruenceSubgroup.Gamma1 (L i)) weightTwoWeightBasis)
+      (G : Fin n → ℕ → CuspForm (CohCarrier.GammaH M H) weightTwoWeightBasis),
       (∀ i, CuspForm.IsPrimitiveForm (ε i) (g i)) ∧
       (∀ i j, i ≠ j → L i ≠ L j ∨ ∃ m : ℕ, ModularFormClass.qCoeff (g i) m ≠ ModularFormClass.qCoeff (g j) m) ∧
       (∀ i, ∀ u : (ZMod M)ˣ, u ∈ H → DirichletCharacter.changeLevel (hL i) (ε i) (u : ZMod M) = 1) ∧
@@ -685,14 +689,14 @@ theorem main (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
       Submodule.span ℂ (Set.range fun x : (Σ i : Fin n, ↥(Nat.divisors (M / L i))) => G x.1 (x.2 : ℕ)) = ⊤ ∧
       (∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (i : Fin n) (d : ℕ), d ∣ M / L i →
         haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-        CuspForm.heckeTLinH weightTwoK hℓ hℓM (G i d) = ModularFormClass.qCoeff (g i) ℓ • G i d) ∧
+        CuspForm.heckeTLinH weightTwoWeightBasis hℓ hℓM (G i d) = ModularFormClass.qCoeff (g i) ℓ • G i d) ∧
       (∀ (u : (ZMod M)ˣ) (i : Fin n) (d : ℕ), d ∣ M / L i →
-        CuspForm.diamondLinH weightTwoK u (G i d) = DirichletCharacter.changeLevel (hL i) (ε i) (u : ZMod M) • G i d) ∧
+        CuspForm.diamondLinH weightTwoWeightBasis u (G i d) = DirichletCharacter.changeLevel (hL i) (ε i) (u : ZMod M) • G i d) ∧
       (∀ (q : ℕ), q.Prime → q ∣ M → ∀ (i : Fin n) (d : ℕ), d ∣ M / L i →
-        (q ∣ d → CuspForm.heckeULinH weightTwoK q (G i d) = G i (d / q)) ∧
-        (¬ q ∣ d → q ∣ L i → CuspForm.heckeULinH weightTwoK q (G i d) = ModularFormClass.qCoeff (g i) q • G i d) ∧
-        (¬ q ∣ d → ¬ q ∣ L i → CuspForm.heckeULinH weightTwoK q (G i d) =
-          ModularFormClass.qCoeff (g i) q • G i d - (ε i (q : ZMod (L i)) * (q : ℂ) ^ (weightTwoK - 1)) • G i (d * q))) := by
+        (q ∣ d → CuspForm.heckeULinH weightTwoWeightBasis q (G i d) = G i (d / q)) ∧
+        (¬ q ∣ d → q ∣ L i → CuspForm.heckeULinH weightTwoWeightBasis q (G i d) = ModularFormClass.qCoeff (g i) q • G i d) ∧
+        (¬ q ∣ d → ¬ q ∣ L i → CuspForm.heckeULinH weightTwoWeightBasis q (G i d) =
+          ModularFormClass.qCoeff (g i) q • G i d - (ε i (q : ZMod (L i)) * (q : ℂ) ^ (weightTwoWeightBasis - 1)) • G i (d * q))) := by
   classical
   obtain ⟨𝒟⟩ := nonempty_dat M
   let N : ℕ := Fintype.card (Idx H 𝒟)
@@ -795,7 +799,7 @@ structure Datum where
     (¬ q ∣ d → ¬ q ∣ L i → CuspForm.heckeULinH k q (G i d) =
       qCoeff (g i) q • G i d - (ε i (q : ZMod (L i)) * (q : ℂ) ^ (k - 1)) • G i (d * q))
 
-theorem nonempty_datum : Nonempty (Datum M H weightTwoK) := by
+theorem nonempty_datum : Nonempty (Datum M H weightTwoWeightBasis) := by
   obtain ⟨n, L, hL, ε, g, G, -, -, -, -, hli, hspan, hT, hD, hU⟩ :=
     CuspForm.weightTwo_exists_isPrimitiveForm_basis_gammaH_and_heckeTLinH_and_diamondLinH_and_heckeULinH_apply M H
   exact ⟨⟨n, L, hL, ε, g, G, hli, hspan, hT, hD, hU⟩⟩
@@ -893,26 +897,26 @@ open scoped MatrixGroups ModularForm
 theorem CuspForm.heckeTLinH_heckeULinH_diamondLinH_comm
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) :
     (∀ (ℓ ℓ' : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (hℓ' : ℓ'.Prime) (hℓ'M : ¬ ℓ' ∣ M)
-        (f : CuspForm (CohCarrier.GammaH M H) weightTwoK),
+        (f : CuspForm (CohCarrier.GammaH M H) weightTwoWeightBasis),
       haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
       haveI : NeZero ℓ' := ⟨hℓ'.ne_zero⟩
-      CuspForm.heckeTLinH weightTwoK hℓ hℓM (CuspForm.heckeTLinH weightTwoK hℓ' hℓ'M f) =
-        CuspForm.heckeTLinH weightTwoK hℓ' hℓ'M (CuspForm.heckeTLinH weightTwoK hℓ hℓM f)) ∧
+      CuspForm.heckeTLinH weightTwoWeightBasis hℓ hℓM (CuspForm.heckeTLinH weightTwoWeightBasis hℓ' hℓ'M f) =
+        CuspForm.heckeTLinH weightTwoWeightBasis hℓ' hℓ'M (CuspForm.heckeTLinH weightTwoWeightBasis hℓ hℓM f)) ∧
     (∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (q : ℕ), q.Prime → q ∣ M →
-        ∀ f : CuspForm (CohCarrier.GammaH M H) weightTwoK,
+        ∀ f : CuspForm (CohCarrier.GammaH M H) weightTwoWeightBasis,
       haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-      CuspForm.heckeTLinH weightTwoK hℓ hℓM (CuspForm.heckeULinH weightTwoK q f) =
-        CuspForm.heckeULinH weightTwoK q (CuspForm.heckeTLinH weightTwoK hℓ hℓM f)) ∧
-    (∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (d : (ZMod M)ˣ) (f : CuspForm (CohCarrier.GammaH M H) weightTwoK),
+      CuspForm.heckeTLinH weightTwoWeightBasis hℓ hℓM (CuspForm.heckeULinH weightTwoWeightBasis q f) =
+        CuspForm.heckeULinH weightTwoWeightBasis q (CuspForm.heckeTLinH weightTwoWeightBasis hℓ hℓM f)) ∧
+    (∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (d : (ZMod M)ˣ) (f : CuspForm (CohCarrier.GammaH M H) weightTwoWeightBasis),
       haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-      CuspForm.heckeTLinH weightTwoK hℓ hℓM (CuspForm.diamondLinH weightTwoK d f) =
-        CuspForm.diamondLinH weightTwoK d (CuspForm.heckeTLinH weightTwoK hℓ hℓM f)) ∧
-    (∀ (q : ℕ), q.Prime → q ∣ M → ∀ (d : (ZMod M)ˣ) (f : CuspForm (CohCarrier.GammaH M H) weightTwoK),
-      CuspForm.heckeULinH weightTwoK q (CuspForm.diamondLinH weightTwoK d f) =
-        CuspForm.diamondLinH weightTwoK d (CuspForm.heckeULinH weightTwoK q f)) ∧
-    (∀ (d d' : (ZMod M)ˣ) (f : CuspForm (CohCarrier.GammaH M H) weightTwoK),
-      CuspForm.diamondLinH weightTwoK d (CuspForm.diamondLinH weightTwoK d' f) =
-        CuspForm.diamondLinH weightTwoK d' (CuspForm.diamondLinH weightTwoK d f)) := by
+      CuspForm.heckeTLinH weightTwoWeightBasis hℓ hℓM (CuspForm.diamondLinH weightTwoWeightBasis d f) =
+        CuspForm.diamondLinH weightTwoWeightBasis d (CuspForm.heckeTLinH weightTwoWeightBasis hℓ hℓM f)) ∧
+    (∀ (q : ℕ), q.Prime → q ∣ M → ∀ (d : (ZMod M)ˣ) (f : CuspForm (CohCarrier.GammaH M H) weightTwoWeightBasis),
+      CuspForm.heckeULinH weightTwoWeightBasis q (CuspForm.diamondLinH weightTwoWeightBasis d f) =
+        CuspForm.diamondLinH weightTwoWeightBasis d (CuspForm.heckeULinH weightTwoWeightBasis q f)) ∧
+    (∀ (d d' : (ZMod M)ˣ) (f : CuspForm (CohCarrier.GammaH M H) weightTwoWeightBasis),
+      CuspForm.diamondLinH weightTwoWeightBasis d (CuspForm.diamondLinH weightTwoWeightBasis d' f) =
+        CuspForm.diamondLinH weightTwoWeightBasis d' (CuspForm.diamondLinH weightTwoWeightBasis d f)) := by
   obtain ⟨𝒟⟩ := HeckeOperatorCommutation.nonempty_datum M H
   refine ⟨fun ℓ ℓ' hℓ hℓM hℓ' hℓ'M f => ?_, fun ℓ hℓ hℓM q hq hqM f => ?_, fun ℓ hℓ hℓM d f => ?_,
     fun q hq hqM d f => ?_, fun d d' f => ?_⟩

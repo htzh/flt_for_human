@@ -2,16 +2,19 @@
   Route-2 universal coefficient ring (with the intrinsic denominators only) and
   the transfer of the complex analytic `x`-only identities to formal power series.
 -/
-import FLTForHuman.ModularCurve.TateXSeriesCoeff
-import FLTForHuman.ModularCurve.TateXVanishing
-import FLTForHuman.ModularCurve.TateXAdd
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularCurve.Analytic.QParamUnique
-import FLTForHuman.TateCurve.Defect
-import FLTForHuman.TateCurve.Equation
-import FLTForHuman.TateCurve.QShift
-import FLTForHuman.Elliptic.PeriodPair.Separation
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+module
+
+public import FLTForHuman.ModularCurve.TateXSeriesCoeff
+public import FLTForHuman.ModularCurve.TateXVanishing
+public import FLTForHuman.ModularCurve.TateXAdd
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularCurve.Analytic.QParamUnique
+public import FLTForHuman.TateCurve.Defect
+public import FLTForHuman.TateCurve.QShift
+public import FLTForHuman.Elliptic.PeriodPair.Separation
+public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

@@ -48,20 +48,23 @@ silent at N = 160000, fails at N = 80000 (`deterministic timeout at whnf`, in `c
 the row's statement *is* the engine's statement, which is why the pin proves `solution` by one
 application. It is kept as the pin wrote it.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.LsXiCharacter
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.WindowVanishing
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
-import FLTForHuman.NumberTheory.AdelicHeight.Compactness
-import FLTForHuman.NumberTheory.AdelicDiscreteness
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiCharacter
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.WindowVanishing
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,11 +12,15 @@
   spelled with v4.34's `TensorProduct.inductionOn` (same proof, no `zero` case).
   The mathematics is math/018 §1.5.
 -/
-import Mathlib.LinearAlgebra.Charpoly.BaseChange
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import FLTForHuman.GaloisRep.Defs.Residual
-import FLTForHuman.GaloisRep.Defs.ResidualEquiv
+module
+
+public import Mathlib.LinearAlgebra.Charpoly.BaseChange
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import FLTForHuman.GaloisRep.Defs.Residual
+public import FLTForHuman.GaloisRep.Defs.ResidualEquiv
+
+@[expose] public section
 
 set_option autoImplicit false
 

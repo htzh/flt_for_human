@@ -53,13 +53,17 @@
   spec-pin: Theorems/Thm_ModularCurve_jqNModC_prime_not_mem_adjoin_of_forall_aeval_ne.lean
   spec-pin: P2M/Sol/S_ModularCurve_jqNModC_prime_not_mem_adjoin_of_forall_aeval_ne.lean
 -/
-import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.JqCoeffPositivity
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.JqCoeffPositivity
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.Algebraic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

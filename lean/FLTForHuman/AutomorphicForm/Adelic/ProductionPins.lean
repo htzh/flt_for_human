@@ -11,9 +11,14 @@
   and the two `letI`/`haveI` walls in `measurableSet_productionPins_D` are spelled
   `let`/`have` (they still feed instance search and avoid the `haveI`/`letI` linter).
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.SiegelVolume
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.SiegelVolume
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+
+@[expose] public section
 
 set_option autoImplicit false
 

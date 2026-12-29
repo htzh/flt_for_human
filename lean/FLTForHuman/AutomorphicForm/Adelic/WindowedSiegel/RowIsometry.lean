@@ -11,7 +11,11 @@
   (pinned `aa2d8b3`), one module of the pin's `WindowedSiegel` pair; the pin's
   namespace `AutomorphicForm.WindowedSiegel` is kept.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+
+@[expose] public section
 
 set_option autoImplicit false
 

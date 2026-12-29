@@ -45,17 +45,21 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_exists_antisymmWeilPairing.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_exists_antisymmWeilPairing.lean
 -/
-import FLTForHuman.AlgebraicCurve.Pic0.DivisorialPairing
-import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
-import FLTForHuman.AlgebraicCurve.Place.OrderArithmetic
-import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.WeilExchange.WeilReciprocity
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+module
+
+public import FLTForHuman.AlgebraicCurve.Pic0.DivisorialPairing
+public import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
+public import FLTForHuman.AlgebraicCurve.Place.OrderArithmetic
+public import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.WeilExchange.WeilReciprocity
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,10 +19,14 @@
   is ported here at its pin name (the helpers stay `private`); the same
   `Gamma0_le_conj_Gamma0` serves both.
 -/
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Data.ZMod.Basic
+module
+
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -57,14 +57,18 @@
   spec-pin: Theorems/Thm_PeriodPair_discriminant_ne_zero.lean
   spec-pin: P2M/Sol/S_PeriodPair_discriminant_ne_zero.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Lattice
-import FLTForHuman.ModularForms.DiscPow
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.NumberTheory.Bernoulli
-import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import FLTForHuman.ModularForms.DiscPow
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+
+@[expose] public section
 
 noncomputable section
 

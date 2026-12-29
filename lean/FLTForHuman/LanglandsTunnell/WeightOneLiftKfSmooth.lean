@@ -25,10 +25,13 @@
     (`AutomorphicForm/Adelic/RightConvStructurePreservation.lean:307`), so the proof is written in
     that shape.
 -/
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.RepTheory.SmoothVectors
-import FLTForHuman.AutomorphicForm.Adelic.RightConvStructurePreservation
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+module
+
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.RepTheory.SmoothVectors
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+
+@[expose] public section
 
 set_option autoImplicit false
 

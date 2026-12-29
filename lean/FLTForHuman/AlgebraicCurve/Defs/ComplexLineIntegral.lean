@@ -19,19 +19,23 @@ divisor group, whose image on loops spans the lattice `pathPeriodLattice`.
 The pin's `import Mathlib` is replaced by specific mathlib imports; the pin's
 names, namespaces, statements and proofs are kept verbatim.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.Data.Int.Cast.Lemmas
-import Mathlib.Geometry.Manifold.ChartedSpace
-import Mathlib.Geometry.Manifold.IsManifold.Basic
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.LinearAlgebra.Span.Defs
-import Mathlib.Topology.Path
-import Mathlib.Topology.UnitInterval
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+public import Mathlib.Data.Int.Cast.Lemmas
+public import Mathlib.Geometry.Manifold.ChartedSpace
+public import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.Topology.Path
+public import Mathlib.Topology.UnitInterval
+
+@[expose] public section
 
 set_option autoImplicit false
 

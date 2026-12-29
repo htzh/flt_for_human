@@ -35,19 +35,23 @@
   spec-pin: Theorems/Thm_CuspForm_eq_smul_of_isPrimitiveForm_of_qCoeff_hecke_eigen.lean
   spec-pin: P2M/Sol/S_CuspForm_eq_smul_of_isPrimitiveForm_of_qCoeff_hecke_eigen.lean
 -/
-import FLTForHuman.Hecke.WeightTwoNebentypus
-import FLTForHuman.ModularForms.NebentypusDirectSum
-import FLTForHuman.ModularForms.NebentypusSeparation
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.QCoeffClass
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.LSeries.PrimesInAP
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Hecke.WeightTwoNebentypus
+public import FLTForHuman.ModularForms.NebentypusDirectSum
+public import FLTForHuman.ModularForms.NebentypusSeparation
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.HeckeULevel
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.QCoeffClass
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.LSeries.PrimesInAP
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

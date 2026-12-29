@@ -24,13 +24,17 @@ is public.
 spec-pin: Theorems/Thm_ModularCurve_exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf.lean
 -/
-import FLTForHuman.ModularCurve.XH.JHDescent
-import FLTForHuman.ModularCurve.Period.ModularUniformization
-import FLTForHuman.ModularForms.ConjInvolution
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularCurve.XH.HeckeInputs
+module
+
+public import FLTForHuman.ModularCurve.XH.JHDescent
+public import FLTForHuman.ModularCurve.Period.ModularUniformization
+public import FLTForHuman.ModularForms.ConjInvolution
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+
+@[expose] public section
 
 set_option autoImplicit false
 

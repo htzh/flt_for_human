@@ -67,20 +67,23 @@
   spec-pin: P2M/Sol/S_NumberField_AdelicHaar_adelicAddHaar_setOf_snd_apply_eq_zero.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicHaar_isMulRightInvariant_of_isHaarMeasure_generalLinearGroup_infiniteAdeleRing.lean
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.ProductFormula
-import FLTForHuman.NumberTheory.AdelicHaar.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.ProductFormula
+public import FLTForHuman.NumberTheory.AdelicHaar.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

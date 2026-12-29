@@ -17,8 +17,12 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 spec-pin: Definitions/Def_AlgebraicCurve_DivisorClassGroup.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_degree_eq_sum.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import Mathlib.Algebra.Group.AddChar
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import Mathlib.Algebra.Group.AddChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

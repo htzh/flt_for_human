@@ -79,25 +79,20 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_archTypeFamily_isotypicCuspSubmodule_inf_archCutSubmodule_ne_bot.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_archTypeFamily_isotypicCuspSubmodule_inf_archCutSubmodule_ne_bot.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IsotypicVanishing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZero
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvStructurePreservation
-import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
-import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZero
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvStructurePreservation
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

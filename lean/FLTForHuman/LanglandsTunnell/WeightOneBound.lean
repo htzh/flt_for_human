@@ -34,10 +34,13 @@
   - heartbeat probe (`-DmaxHeartbeats`, one run per value): silent at **80000**; first failure at
     **50000** (`isDefEq` in the pin's `exists_bound_on_translate`). Never installed.
 -/
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.BoundedGenuineRealization
-import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
-import Mathlib.NumberTheory.ModularForms.Bounds
+module
+
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.BoundedGenuineRealization
+public import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
+
+@[expose] public section
 
 set_option autoImplicit false
 

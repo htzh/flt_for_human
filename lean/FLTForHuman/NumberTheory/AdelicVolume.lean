@@ -43,9 +43,13 @@
 
   Provenance: `https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NumberField_AdelicVolume.lean`.
 -/
-import FLTForHuman.MeasureTheory.ScalingDichotomy
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
-import FLTForHuman.NumberTheory.AdelicCentre
+module
+
+public import FLTForHuman.MeasureTheory.ScalingDichotomy
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
+public import FLTForHuman.NumberTheory.AdelicCentre
+
+@[expose] public section
 
 open MeasureTheory Set IsDedekindDomain NumberField MeasureTheory.ScalingDichotomy
 open scoped ENNReal

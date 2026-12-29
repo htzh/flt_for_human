@@ -28,13 +28,25 @@ unfolding and its separations use.
     silent at **2000**, first failure at **1500** (`whnf` in the `SepPtsProof` block), also at
     **1000**; the measured pair for the probe is 2000 / 1000.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
-import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral -- shake: keep
+public import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

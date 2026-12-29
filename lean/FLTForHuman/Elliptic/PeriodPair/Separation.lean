@@ -25,8 +25,12 @@
   spec-pin: Theorems/Thm_PeriodPair_sub_mem_lattice_or_add_mem_lattice_of_weierstrassP_eq.lean
   spec-pin: P2M/Sol/S_PeriodPair_sub_mem_lattice_or_add_mem_lattice_of_weierstrassP_eq.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.Elliptic.PeriodPair.Uniformization
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.Elliptic.PeriodPair.Uniformization
+
+@[expose] public section
 
 noncomputable section
 

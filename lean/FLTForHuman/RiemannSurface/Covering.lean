@@ -23,10 +23,13 @@ The deck transformation group is Mathlib's `deck U.π`, a subgroup of
 `U.space ≃ₜ U.space`, equipped with its inherited group structure and its canonical
 action on `U.space`.
 -/
+module
 
-import Mathlib.Topology.Covering.Deck
-import Mathlib.Topology.Covering.Basic
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.Covering.Deck
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+
+@[expose] public section
 
 set_option autoImplicit false
 

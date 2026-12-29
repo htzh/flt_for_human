@@ -9,11 +9,11 @@ Use `rg`! Repos are large. `grep` and `find` will time out!
 ## Porting
 
 We are porting parts of FLT using the [playbook](lean/porting-playbook.md).
-No tree `lake build` without user permission.
+Use tree `lake build` intelligently, i.e. not after every edit.
 All tool calls must finish within 2 minutes or time out.
 You are not allowed to use a loop to circumvent the 2 minutes limit.
 Exception will be explicitly granted by the user.
-Exempted lake builds on specific targets must use LEAN_NUM_THREADS=3 to limit memory thrashing.
+Exempted lake builds on specific targets must use LEAN_NUM_THREADS=5 to limit memory thrashing.
 
 ## Subagents
 

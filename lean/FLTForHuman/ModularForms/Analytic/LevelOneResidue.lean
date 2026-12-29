@@ -51,16 +51,20 @@
   spec-pin: Theorems/Thm_UpperHalfPlane_levelOne_sum_residue_div_card_stabilizer_eq_zero.lean
   spec-pin: P2M/Sol/S_UpperHalfPlane_levelOne_sum_residue_div_card_stabilizer_eq_zero.lean
 -/
-import FLTForHuman.Analysis.Complex.Pompeiu
-import FLTForHuman.ModularForms.Analytic.CuspFormResidue
-import FLTForHuman.ModularForms.Analytic.PeriodicVanishing
-import FLTForHuman.ModularForms.Analytic.PointStabilizer
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.NumberTheory.Modular
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
+module
+
+public import FLTForHuman.Analysis.Complex.Pompeiu
+public import FLTForHuman.ModularForms.Analytic.CuspFormResidue
+public import FLTForHuman.ModularForms.Analytic.PeriodicVanishing
+public import FLTForHuman.ModularForms.Analytic.PointStabilizer
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
+
+@[expose] public section
 
 open UpperHalfPlane Filter Complex MulAction MeasureTheory Set
 open scoped MatrixGroups Topology ModularForm Real

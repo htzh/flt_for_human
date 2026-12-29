@@ -32,14 +32,18 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_heckeDiamondInputsAll.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_heckeDiamondInputsAll.lean
 -/
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularCurve.X1.BaseChangeCover
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+module
+
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularCurve.X1.DiamondAut
+public import FLTForHuman.ModularCurve.X1.BaseChangeCover
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+
+@[expose] public section
 
 set_option autoImplicit false
 

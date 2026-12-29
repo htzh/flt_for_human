@@ -25,9 +25,13 @@
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NumberField_RayCharacterData.lean>
 
 -/
-import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
-import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
-import Mathlib.RingTheory.DedekindDomain.Different
+module
+
+public import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
+public import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
+public import Mathlib.RingTheory.DedekindDomain.Different
+
+@[expose] public section
 open NumberField.RayClass
 open scoped Classical nonZeroDivisors
 

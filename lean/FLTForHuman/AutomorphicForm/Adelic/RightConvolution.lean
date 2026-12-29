@@ -20,7 +20,11 @@
   spec-pin: Theorems/Thm_AutomorphicForm_rightConv_apply_mul_eq_rightConv_comp_inv_mul_apply.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_rightConv_apply_mul_eq_rightConv_comp_inv_mul_apply.lean
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

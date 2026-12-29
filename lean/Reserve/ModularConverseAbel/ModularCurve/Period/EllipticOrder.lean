@@ -20,8 +20,12 @@
   spec-pin: Theorems/Thm_ModularCurve_meromorphicOrderAt_smul_eq_and_card_stabilizer_dvd_of_multiplier_eq_exp_periodOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_meromorphicOrderAt_smul_eq_and_card_stabilizer_dvd_of_multiplier_eq_exp_periodOf.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.SlashOrder
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.SlashOrder
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

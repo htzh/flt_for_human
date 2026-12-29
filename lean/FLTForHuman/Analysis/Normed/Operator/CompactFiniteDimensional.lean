@@ -40,12 +40,16 @@
   spec-pin: Theorems/Thm_LinearMap_exists_forall_eq_zero_of_tendsto_apply_of_finiteDimensional.lean
   spec-pin: P2M/Sol/S_LinearMap_exists_forall_eq_zero_of_tendsto_apply_of_finiteDimensional.lean
 -/
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Topology.Instances.Complex
-import Mathlib.Analysis.Normed.Operator.Compact.Basic
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.Topology.Constructions
+module
+
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.Topology.Constructions
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

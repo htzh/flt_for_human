@@ -10,21 +10,24 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_genusFF_eq_of_algEquiv.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_degree_canonicalDivisor_eq_of_isAlgClosed.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_degree_canonicalDivisor_eq_of_isAlgClosed.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
 -- the Riemann–Roch data the degree headline consumes: `degree_canonicalDivisor_eq_of_riemannRoch`
 -- (`Canonical/PolarDifferentials.lean`), `functionFieldRiemannRoch_of_isAlgClosed` and
 -- `constantsAreBase_of_isAlgClosed` (`ResidueTheorem/RRAssembly.lean`).
-import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 -- `overlappingInstances`: the redundant instance binders in the headline below are part of the
 -- pin's statement (`IsCurveOver` already supplies `HasPrincipalDivisors` in this port), so they stay.

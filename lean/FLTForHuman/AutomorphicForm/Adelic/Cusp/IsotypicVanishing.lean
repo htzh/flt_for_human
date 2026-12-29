@@ -26,12 +26,16 @@ without opening the constituent or the Siegel machinery.
     silent at **1000**, fails at **800** (`whnf`) and at **500** (`elaborator`); the measured
     pair for the probe is 1000 / 500.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CuspUnrealizable
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CuspUnrealizable
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -74,13 +74,17 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_freeAlgebra_lift_baseChange_corresponden
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_exists_principal_geometricCycle_of_lift_correspondence_eq_zero.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_exists_principal_geometricCycle_of_lift_correspondence_eq_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
-import FLTForHuman.AlgebraicCurve.Genus.PlaceReductionRiemannRoch
-import FLTForHuman.AlgebraicCurve.Pic0.BaseChange
-import Mathlib.Tactic
-import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+module
+
+public import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
+public import FLTForHuman.AlgebraicCurve.Genus.PlaceReductionRiemannRoch
+public import FLTForHuman.AlgebraicCurve.Pic0.BaseChange
+public import Mathlib.Tactic
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+
+@[expose] public section
 
 set_option autoImplicit false
 

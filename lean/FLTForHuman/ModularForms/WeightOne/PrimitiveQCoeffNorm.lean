@@ -30,15 +30,19 @@
   spec-pin: P2M/Sol/S_CuspForm_norm_qCoeff_sq_eq_pow_of_isPrimitiveForm_of_not_sq_dvd.lean
   spec-pin: Theorems/Thm_CuspForm_norm_qCoeff_sq_eq_pow_of_isPrimitiveForm_of_not_sq_dvd.lean
 -/
-import FLTForHuman.ModularForms.AtkinLehnerSlash
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckeCusps
-import Mathlib.NumberTheory.DirichletCharacter.Basic
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
+module
+
+public import FLTForHuman.ModularForms.AtkinLehnerSlash
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckeCusps
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3200000

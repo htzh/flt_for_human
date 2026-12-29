@@ -12,7 +12,7 @@
   port (`X1DiamondRational`, `UpperHalfPlaneAux`, `WLight`); it is imported, not
   re-proved.  Only the genuinely new declarations of the two files are written
   here, and the port-private helpers they need are re-derived locally as
-  `private` declarations (`coe_zetaK`, `idxMap`, `discForm`, ...).
+  `private` declarations (`coe_zetaK`, `indexMap`, `discForm`, ...).
 
   This module sits in `ModularForms/WeightOne/` because both headlines consume
   the WLight `Thm_*` wrapper cluster.
@@ -23,13 +23,17 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_qExpansion_S_smul_eq_and_conj_eq_of_ratCast_qExpansion.lean
 
 -/
-import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
-import FLTForHuman.ModularForms.WeightOne.Gamma0Rationality
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.ModularForms.WeightOne.MonicRel
-import FLTForHuman.ModularForms.QExpansionCoeff
-import FLTForHuman.ModularForms.DiscPow
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+module
+
+public import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Rationality
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import FLTForHuman.ModularForms.QExpansionCoeff
+public import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unnecessarySimpa false
@@ -74,7 +78,7 @@ private theorem bdd_pow {f : ℍ → ℂ} (hf : IsBoundedAtImInfty f) (n : ℕ) 
   | zero => (have h__af := (Filter.const_boundedAtFilter atImInfty (1 : ℂ)); simp at h__af; exact h__af)
   | succ n ih => rw [pow_succ]; exact ih.mul hf
 
-private def idxMap (N : ℕ) (α : SL(2, ℤ)) : Idx N → Idx N :=
+def indexMap (N : ℕ) (α : SL(2, ℤ)) : Idx N → Idx N :=
   fun o => o.map fun v => ⟨vm N α v.1, vm_ne_zero N α v.2⟩
 
 private theorem mdifferentiable_jf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf :=
@@ -190,16 +194,16 @@ theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht :
 
 theorem cw_gen {t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)} {α α' : SL(2, ℤ)}
     (h : ∀ v, vm N α (t v) = t (vm N α' v)) (o : Idx N) :
-    cw (gen N t o) α = gen N t (idxMap N α' o) := by
+    cw (gen N t o) α = gen N t (indexMap N α' o) := by
   cases o with
   | none => funext τ; exact jf_smul α τ
   | some v => funext τ; rw [cw_apply, gen, gen, Option.elim, fricke_smul, h]; rfl
 
 theorem cw_ev {t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)} {α α' : SL(2, ℤ)}
     (h : ∀ v, vm N α (t v) = t (vm N α' v)) (ψ : kN N →+* ℂ) (R : MvPolynomial (Idx N) (kN N)) :
-    cw (ev t ψ R) α = ev t ψ (MvPolynomial.rename (idxMap N α') R) := by
+    cw (ev t ψ R) α = ev t ψ (MvPolynomial.rename (indexMap N α') R) := by
   rw [ev, ev, cw_aeval, MvPolynomial.map_rename, MvPolynomial.aeval_rename]
-  have : (fun i => cw (gen N t i) α) = gen N t ∘ idxMap N α' := funext fun o => cw_gen h o
+  have : (fun i => cw (gen N t i) α) = gen N t ∘ indexMap N α' := funext fun o => cw_gen h o
   rw [this]
 
 theorem ev_mem_adjoin (R : MvPolynomial (Idx N) (kN N)) : ev₀ R ∈ Algebra.adjoin ℂ (genSet N) :=
@@ -616,12 +620,12 @@ theorem main (m : ℕ) (G : ℍ → ℂ) (hG : MDifferentiable 𝓘(ℂ) 𝓘(�
 
   set S := ModularGroup.S with hSdef
   set G₁ : ℍ → ℂ := cw G S with hG₁def
-  set P₁ : MvPolynomial (Idx N) (kN N) := MvPolynomial.rename (idxMap N S) P with hP₁
-  set Q₁ : MvPolynomial (Idx N) (kN N) := MvPolynomial.rename (idxMap N S) Q with hQ₁
+  set P₁ : MvPolynomial (Idx N) (kN N) := MvPolynomial.rename (indexMap N S) P with hP₁
+  set Q₁ : MvPolynomial (Idx N) (kN N) := MvPolynomial.rename (indexMap N S) Q with hQ₁
   have hcwS : ∀ (ψ : kN N →+* ℂ) (R : MvPolynomial (Idx N) (kN N)),
-      cw (ev id ψ R) S = ev id ψ (MvPolynomial.rename (idxMap N S) R) :=
+      cw (ev id ψ R) S = ev id ψ (MvPolynomial.rename (indexMap N S) R) :=
     fun ψ R => cw_ev (t := id) (α := S) (α' := S) (fun v => rfl) ψ R
-  have hcwS₀ : ∀ R : MvPolynomial (Idx N) (kN N), cw (ev₀ R) S = ev₀ (MvPolynomial.rename (idxMap N S) R) :=
+  have hcwS₀ : ∀ R : MvPolynomial (Idx N) (kN N), cw (ev₀ R) S = ev₀ (MvPolynomial.rename (indexMap N S) R) :=
     fun R => hcwS _ R
   have hG₁ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G₁ := mdifferentiable_cw hG S
   have hQ₁0 : ev₀ Q₁ ≠ 0 := by
@@ -687,7 +691,7 @@ theorem main (m : ℕ) (G : ℍ → ℂ) (hG : MDifferentiable 𝓘(ℂ) 𝓘(�
 
   obtain ⟨γ₀, hγ₀⟩ := exists_diag_lift (N := N) hc
   have hcw₀ : ∀ R : MvPolynomial (Idx N) (kN N),
-      cw (ev (ds N c) φ R) (S * γ₀) = ev (ds N c) φ (MvPolynomial.rename (idxMap N S) R) :=
+      cw (ev (ds N c) φ R) (S * γ₀) = ev (ds N c) φ (MvPolynomial.rename (indexMap N S) R) :=
     fun R => cw_ev (t := ds N c) (α := S * γ₀) (α' := S) (vm_S_diag hc hγ₀) φ R
   have hSγ₀Q : cw G (S * γ₀) * ev (ds N c) φ Q₁ = ev (ds N c) φ P₁ := by
     rw [hQ₁, hP₁, ← hcw₀, ← hcw₀, ← cw_mul_fun, hG'Q]

@@ -4,40 +4,43 @@ spec-pin: Theorems/Thm_AlgebraicCurve_exists_ordDifferential_eq_neg_one_of_ne.le
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_ordDifferential_ge_neg_one_and_evalAt_eq_of_degree_eq_zero.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_ordDifferential_eq_neg_one_of_ne.lean
 -/
+module
 
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisorUniformizer
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisorUniformizer
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
 
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Genus.RatFunc
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Genus.RatFunc
+
+@[expose] public section
 
 set_option autoImplicit false
 

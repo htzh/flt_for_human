@@ -15,18 +15,21 @@ surfaces.
   `∞`.  The degree-one criterion then gives a homeomorphism `X ≃ₜ OnePoint ℂ` with
   holomorphic inverse (`exists_homeomorph_onePoint`).
 -/
+module
 
-import FLTForHuman.RiemannSurface.HoloOneForm
-import FLTForHuman.RiemannSurface.AnalyticSerreDuality
-import FLTForHuman.RiemannSurface.AnalyticRR
-import FLTForHuman.RiemannSurface.MeroFieldBridge
-import FLTForHuman.RiemannSurface.CechMontel
-import Reserve.RiemannSurface.LocallyConstantCech
-import Reserve.RiemannSurface.DegreeOneHolo
-import FLTForHuman.RiemannSurface.RiemannSphere
-import FLTForHuman.RiemannSurface.Weierstrass
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Topology.LocallyConstant.Basic
+public import FLTForHuman.RiemannSurface.HoloOneForm
+public import FLTForHuman.RiemannSurface.AnalyticSerreDuality
+public import FLTForHuman.RiemannSurface.AnalyticRR
+public import FLTForHuman.RiemannSurface.MeroFieldBridge
+public import FLTForHuman.RiemannSurface.CechMontel
+public import Reserve.RiemannSurface.LocallyConstantCech
+public import Reserve.RiemannSurface.DegreeOneHolo
+public import FLTForHuman.RiemannSurface.RiemannSphere
+public import FLTForHuman.RiemannSurface.Weierstrass
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Topology.LocallyConstant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

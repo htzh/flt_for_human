@@ -10,13 +10,17 @@
   `exists_finiteDimensional_fixingSubgroup_le`) are transcribed `private` here;
   only the target is public. The mathematics is math/020 §4.
 -/
-import Mathlib.FieldTheory.KrullTopology
-import Mathlib.FieldTheory.Normal.Closure
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.FieldTheory.Separable
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.NumberTheory.NumberField.Basic
+module
+
+public import Mathlib.FieldTheory.KrullTopology
+public import Mathlib.FieldTheory.Normal.Closure
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.NumberTheory.NumberField.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -13,12 +13,15 @@ Strict positivity is proved from the finite cell cover, the analyticity of the c
 coefficients, and the identity principle applied on a star-convex neighborhood of each
 cell; no fundamental-domain or uniformization input is used.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
-import Mathlib.MeasureTheory.Measure.OpenPos
+public import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+public import Mathlib.MeasureTheory.Measure.OpenPos
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

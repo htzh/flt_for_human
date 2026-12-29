@@ -32,14 +32,18 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_qExpansion_slash_fricke_eq_and_conj_eq_slash_gamma0.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_qExpansion_slash_fricke_eq_and_conj_eq_slash_gamma0.lean
 -/
-import FLTForHuman.ModularForms.Level.Gamma1Slash
-import FLTForHuman.ModularForms.HeckeFrickeTrace
-import FLTForHuman.NumberTheory.ModularForms.QExpansionCoeff
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.WeightOne.RationalityDvd
-import FLTForHuman.ModularForms.WeightOne.EisensteinChiNegThree
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.Level.Gamma1Slash
+public import FLTForHuman.ModularForms.HeckeFrickeTrace
+public import FLTForHuman.NumberTheory.ModularForms.QExpansionCoeff
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.ModularForms.WeightOne.RationalityDvd
+public import FLTForHuman.ModularForms.WeightOne.EisensteinChiNegThree
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

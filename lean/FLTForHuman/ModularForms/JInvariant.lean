@@ -20,8 +20,12 @@
   Reference (public mirror, pinned):
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WLight_levelN_structure_package.lean#L44-L47>
 -/
-import FLTForHuman.ModularForms.Defs.JInvariant
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+module
+
+public import FLTForHuman.ModularForms.Defs.JInvariant
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+
+@[expose] public section
 
 open scoped UpperHalfPlane
 

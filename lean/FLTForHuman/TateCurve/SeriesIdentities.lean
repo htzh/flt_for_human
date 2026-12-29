@@ -381,14 +381,18 @@ namespace already publishes every name the pin's export list carries.
     order-scoped `tmp/af111/probe-E.lean` (this module plus order E's other one) prints nothing, and
     `rg` finds no other declaration of `equation_of_defectCoeff_eq_zero` in `lean/FLTForHuman`.
 -/
-import FLTForHuman.TateCurve.PointSeries
-import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Constructions
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import FLTForHuman.TateCurve.Tails
-import FLTForHuman.TateCurve.Defect
+module
+
+public import FLTForHuman.TateCurve.PointSeries
+public import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Constructions
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import FLTForHuman.TateCurve.Tails
+public import FLTForHuman.TateCurve.Defect
+
+@[expose] public section
 
 set_option autoImplicit false
 

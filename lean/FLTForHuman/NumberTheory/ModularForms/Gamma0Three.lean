@@ -27,15 +27,18 @@
   spec-pin: Theorems/Thm_CongruenceSubgroup_closure_T_U_neg_one_eq_Gamma0_three.lean
   spec-pin: P2M/Sol/S_CongruenceSubgroup_closure_T_U_neg_one_eq_Gamma0_three.lean
 -/
+module
 
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.GroupTheory.Complement
-import Mathlib.GroupTheory.Schreier
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Tactic
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.GroupTheory.Complement
+public import Mathlib.GroupTheory.Schreier
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open Matrix CongruenceSubgroup Subgroup
 open scoped MatrixGroups

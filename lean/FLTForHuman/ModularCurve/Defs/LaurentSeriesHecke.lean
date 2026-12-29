@@ -24,8 +24,12 @@
 
   FLT provenance, pinned `aa2d8b3`: `Definitions/Def_LaurentSeries_Hecke{U,V}.lean`.
 -/
-import Mathlib.RingTheory.LaurentSeries
-import FLTForHuman.ModularForms.Defs.FormalHeckeOperators
+module
+
+public import Mathlib.RingTheory.LaurentSeries
+public import FLTForHuman.ModularForms.Defs.FormalHeckeOperators
+
+@[expose] public section
 
 set_option autoImplicit false
 

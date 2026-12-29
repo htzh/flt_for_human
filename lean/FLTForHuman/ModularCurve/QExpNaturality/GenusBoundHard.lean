@@ -17,22 +17,29 @@
   spec-pin: Theorems/Thm_ModularCurve_genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd.lean
   spec-pin: P2M/Sol/S_ModularCurve_genusFF_xHFunctionFieldBar_le_genusFF_xHFunctionFieldC_of_not_dvd.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.WildIndexBound
-import FLTForHuman.ModularCurve.QExpNaturality.FibreCount
-import FLTForHuman.ModularCurve.X1.GenusBound
-import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularCurve.XH.ResidueFieldIndex
-import FLTForHuman.ModularCurve.LevelN.GenusFF
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Genus.HurwitzBound
-import FLTForHuman.ModularCurve.XH.ZModDictionary
-import FLTForHuman.ModularCurve.XH.DiamondPullbackBotCriterion
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.WildIndexBound
+public import FLTForHuman.ModularCurve.QExpNaturality.FibreCount
+public import FLTForHuman.ModularCurve.X1.GenusBound
+public import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
+public import FLTForHuman.ModularCurve.XH.ResidueFieldIndex
+public import FLTForHuman.ModularCurve.LevelN.GenusFF
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Genus.HurwitzBound
+public import FLTForHuman.ModularCurve.XH.ZModDictionary
+public import FLTForHuman.ModularCurve.XH.DiamondPullbackBotCriterion
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import Mathlib.Tactic
+public import FLTForHuman.FieldTheory.ValuationSubringResidueField
+public import FLTForHuman.ModularCurve.ConstantReductionQExp
+public import FLTForHuman.ModularCurve.XH.FunctionField
+
+@[expose] public section
 
 set_option autoImplicit false
 

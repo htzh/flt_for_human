@@ -31,13 +31,17 @@
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/P2M/Sol/S_AutomorphicForm_exists_isFundamentalDomain_globalPoints_range_restrict_ideleNorm_det_Icc.lean
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_AutomorphicForm_exists_isFundamentalDomain_globalPoints_range_restrict_ideleNorm_det_Icc.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+
+@[expose] public section
 
 set_option autoImplicit false
 

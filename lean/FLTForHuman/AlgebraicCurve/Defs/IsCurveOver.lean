@@ -6,9 +6,13 @@
 Statements are transcribed textually; the pin's imports are replaced by the
 port's adelic-index module plus the mathlib files it needs.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+
+@[expose] public section
 
 set_option autoImplicit false
 

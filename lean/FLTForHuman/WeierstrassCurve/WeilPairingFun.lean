@@ -31,10 +31,14 @@ References (public mirror, pinned):
 
   spec-pin: Definitions/Def_EllipticCurve_WeilPairingFun.lean
 -/
-import FLTForHuman.WeierstrassCurve.Place.PointPlace
-import Mathlib.LinearAlgebra.Span.Defs
-import Mathlib.RingTheory.PrincipalIdealDomain
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.Place.PointPlace
+public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

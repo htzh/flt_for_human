@@ -9,8 +9,12 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_WeylIntertwining.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

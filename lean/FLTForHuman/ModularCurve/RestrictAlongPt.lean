@@ -97,15 +97,19 @@ spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_restrictAlong_pt_eq_pt
 spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_restrictAlong_pt_qExpand.lean
 spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_restrictAlong_pt_qExpand.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularForms.HeckeTGL
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.MeromorphicQuotient
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularForms.HeckeTGL
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.MeromorphicQuotient
+
+@[expose] public section
 
 noncomputable section
 

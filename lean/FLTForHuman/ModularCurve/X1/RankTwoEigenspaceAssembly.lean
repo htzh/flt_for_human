@@ -8,15 +8,19 @@ This module is deliberately independent of the mechanical rank-two port
 provides the abstract lattice skeleton and the Frobenius packaging used by the
 alternate construction; no pin row carries these exact statements.
 -/
-import FLTForHuman.GaloisRep.Defs.Adic
-import FLTForHuman.Algebra.CharpolyOfQuadratic
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.Algebra.Module.Lattice
-import Mathlib.RingTheory.Localization.Finiteness
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.Dimension.Free
+module
+
+public import FLTForHuman.GaloisRep.Defs.Adic
+public import FLTForHuman.Algebra.CharpolyOfQuadratic
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.Algebra.Module.Lattice
+public import Mathlib.RingTheory.Localization.Finiteness
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Dimension.Free
+
+@[expose] public section
 
 set_option autoImplicit false
 

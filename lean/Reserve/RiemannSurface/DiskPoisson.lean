@@ -16,12 +16,15 @@ The main facts established here are:
   (`exists_holomorphic_re_eq_diskPoissonIntegral`), which will also be useful for local
   harmonic conjugates in `GreenFunction.lean`.
 -/
+module
 
-import Mathlib.Analysis.Complex.Harmonic.Poisson
-import Mathlib.Analysis.Complex.Harmonic.MeanValue
-import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
-import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-import Mathlib.Topology.UniformSpace.UniformApproximation
+public import Mathlib.Analysis.Complex.Harmonic.Poisson
+public import Mathlib.Analysis.Complex.Harmonic.MeanValue
+public import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
+public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
+public import Mathlib.Topology.UniformSpace.UniformApproximation
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

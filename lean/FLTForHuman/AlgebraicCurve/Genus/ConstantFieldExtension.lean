@@ -57,19 +57,24 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_genus_eq_of_constantFieldExtension_of_isAlgCl
 spec-pin: Theorems/Thm_AlgebraicCurve_constantsAreBase_of_isAlgClosed_of_transcendental.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_constantsAreBase_of_isAlgClosed_of_transcendental.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Differential.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.Localization.FractionRing
+module
+
+public import FLTForHuman.AlgebraicCurve.Differential.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.RingTheory.Etale.Field
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.Localization.FractionRing
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisorUniformizer
+
+@[expose] public section
 
 set_option autoImplicit false
 

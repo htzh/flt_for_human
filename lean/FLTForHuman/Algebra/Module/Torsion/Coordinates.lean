@@ -59,17 +59,19 @@
   spec-pin: P2M/Sol/S_AddCommGroup_exists_addEquiv_prod_torsionBy_apply_eq_of_forall_exists_ne_smul.lean
   spec-pin: P2M/Sol/S_AddCommGroup_exists_torsionBy_coords_of_dicyclic_relations.lean
 -/
+module
 
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.Data.Nat.ChineseRemainder
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.RingTheory.UniqueFactorizationDomain.Nat
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Data.Nat.ChineseRemainder
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

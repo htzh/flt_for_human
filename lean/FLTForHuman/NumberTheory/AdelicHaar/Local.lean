@@ -11,12 +11,16 @@
   (the pin's `Local` section, pinned `aa2d8b3`), the first of the three role
   modules the pin's single `AdelicHaar` node is split into (playbook §3.1).
 -/
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
-import Mathlib.LinearAlgebra.FreeModule.Basic
-import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
-import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
-import Mathlib.Topology.Algebra.Valued.LocallyCompact
+module
+
+public import Mathlib.NumberTheory.NumberField.AdeleRing -- shake: keep
+public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+public import Mathlib.LinearAlgebra.FreeModule.Basic
+public import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
+public import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
+public import Mathlib.Topology.Algebra.Valued.LocallyCompact
+
+@[expose] public section
 
 set_option autoImplicit false
 

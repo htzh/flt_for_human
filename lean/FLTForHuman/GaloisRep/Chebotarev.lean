@@ -65,11 +65,15 @@
   spec-pin: Theorems/Thm_GaloisRep_sub_mul_log_le_tsum_rpow_neg_of_frobenius_mem_of_surjective.lean
   spec-pin: P2M/Sol/S_GaloisRep_sub_mul_log_le_tsum_rpow_neg_of_frobenius_mem_of_surjective.lean
 -/
-import FLTForHuman.GaloisRep.Defs.Residual
-import FLTForHuman.GaloisRep.Defs.Ramification
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import FLTForHuman.NumberTheory.FrobeniusDensity.Chebotarev
+module
+
+public import FLTForHuman.GaloisRep.Defs.Residual
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Chebotarev
+
+@[expose] public section
 
 set_option autoImplicit false
 

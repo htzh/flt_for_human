@@ -40,10 +40,14 @@
   spec-pin: Theorems/Thm_NumberField_TateGlobal_exists_ideleNorm_eq_and_snd_eq_one.lean
   spec-pin: P2M/Sol/S_NumberField_TateGlobal_exists_ideleNorm_eq_and_snd_eq_one.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+module
+
+public import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

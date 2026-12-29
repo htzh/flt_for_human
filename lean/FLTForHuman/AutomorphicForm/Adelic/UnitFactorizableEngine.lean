@@ -50,11 +50,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_isUnitFactorizableAboveOfType_principalLevel_tendsto_rightConv_of_mem_archCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isUnitFactorizableAboveOfType_principalLevel_tendsto_rightConv_of_mem_archCutSubmodule.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZeroPrincipal
-import FLTForHuman.AutomorphicForm.Adelic.TwistedOrbital
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.NumberTheory.AdelicLevel.PrincipalLevel
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZeroPrincipal
+public import FLTForHuman.AutomorphicForm.Adelic.TwistedOrbital
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.NumberTheory.AdelicLevel.PrincipalLevel
+
+@[expose] public section
 
 set_option autoImplicit false
 

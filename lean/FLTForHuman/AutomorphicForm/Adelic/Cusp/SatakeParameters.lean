@@ -21,12 +21,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_a_mul_conj_b_eq_and_norm_b_eq_of_sesqForm_covariant_of_ne_zero.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_a_mul_conj_b_eq_and_norm_b_eq_of_sesqForm_covariant_of_ne_zero.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
 -- The three `IsLocalLevelOne` lemmas the pin's `WeylDatum` block proves are already public in the
 -- port, in the `Aux4SevenTN` chapter (`HeckeCosetSeam.lean`); imported, not re-proved.
-import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,29 +47,29 @@ namespace TableUnitarity
 
 variable {G : Type*} [Group G]
 
-private def rt (φ : G → ℂ) (t : G) : G → ℂ := fun z => φ (z * t)
+def rightTranslate (φ : G → ℂ) (t : G) : G → ℂ := fun z => φ (z * t)
 
-@[scoped simp] private theorem rt_apply (φ : G → ℂ) (t z : G) : rt φ t z = φ (z * t) := rfl
+@[scoped simp] private theorem rt_apply (φ : G → ℂ) (t z : G) : rightTranslate φ t z = φ (z * t) := rfl
 
-private theorem rt_one (φ : G → ℂ) : rt φ 1 = φ := by
+private theorem rt_one (φ : G → ℂ) : rightTranslate φ 1 = φ := by
   funext z
-  simp [rt]
+  simp [rightTranslate]
 
-private theorem rt_mul (φ : G → ℂ) (g t : G) : rt φ (g * t) = rt (rt φ t) g := by
+private theorem rt_mul (φ : G → ℂ) (g t : G) : rightTranslate φ (g * t) = rightTranslate (rightTranslate φ t) g := by
   funext z
-  simp [rt, mul_assoc]
+  simp [rightTranslate, mul_assoc]
 
 section Core
 
 variable {U : Subgroup G} {φ : G → ℂ} (hU : ∀ x : G, ∀ u ∈ U, φ (x * u) = φ x)
-variable {V : Submodule ℂ (G → ℂ)} (hV : ∀ t : G, rt φ t ∈ V)
+variable {V : Submodule ℂ (G → ℂ)} (hV : ∀ t : G, rightTranslate φ t ∈ V)
 variable (P : (G → ℂ) →ₗ[ℂ] (G → ℂ) →ₗ⋆[ℂ] ℂ) {c : G → ℂ}
 variable (hP : ∀ (g : G) (x y : G → ℂ), x ∈ V → y ∈ V →
   P (fun z => x (z * g)) (fun z => y (z * g)) = c g * P x y)
 variable (hself : P φ φ ≠ 0)
 
 include hU in
-private theorem rt_mem_eq (u : G) (hu : u ∈ U) : rt φ u = φ := by
+private theorem rt_mem_eq (u : G) (hu : u ∈ U) : rightTranslate φ u = φ := by
   funext z
   exact hU z u hu
 
@@ -77,9 +81,9 @@ private theorem self_mem : φ ∈ V := by
 include hV hP in
 
 private theorem P_rt_rt (g t t' : G) :
-    P (rt φ (g * t)) (rt φ (g * t')) = c g * P (rt φ t) (rt φ t') := by
+    P (rightTranslate φ (g * t)) (rightTranslate φ (g * t')) = c g * P (rightTranslate φ t) (rightTranslate φ t') := by
   rw [rt_mul φ g t, rt_mul φ g t']
-  exact hP g (rt φ t) (rt φ t') (hV t) (hV t')
+  exact hP g (rightTranslate φ t) (rightTranslate φ t') (hV t) (hV t')
 
 include hU hV hP hself in
 
@@ -91,24 +95,24 @@ private theorem c_eq_one (u : G) (hu : u ∈ U) : c u = 1 := by
 
 include hU in
 
-private theorem f_mul_mem_right (t u : G) (hu : u ∈ U) : P φ (rt φ (t * u)) = P φ (rt φ t) := by
+private theorem f_mul_mem_right (t u : G) (hu : u ∈ U) : P φ (rightTranslate φ (t * u)) = P φ (rightTranslate φ t) := by
   rw [rt_mul, rt_mem_eq hU u hu]
 
 include hU hV hP hself in
 
-private theorem f_mul_mem_left (t u : G) (hu : u ∈ U) : P φ (rt φ (u * t)) = P φ (rt φ t) := by
+private theorem f_mul_mem_left (t u : G) (hu : u ∈ U) : P φ (rightTranslate φ (u * t)) = P φ (rightTranslate φ t) := by
   have h := P_rt_rt hV P hP u 1 t
   rw [mul_one, rt_one, c_eq_one hU hV P hP hself u hu, one_mul, rt_mem_eq hU u hu] at h
   exact h
 
 include hU in
 
-private theorem g_mul_mem_right (t u : G) (hu : u ∈ U) : P (rt φ (t * u)) φ = P (rt φ t) φ := by
+private theorem g_mul_mem_right (t u : G) (hu : u ∈ U) : P (rightTranslate φ (t * u)) φ = P (rightTranslate φ t) φ := by
   rw [rt_mul, rt_mem_eq hU u hu]
 
 include hU hV hP hself in
 
-private theorem g_mul_mem_left (t u : G) (hu : u ∈ U) : P (rt φ (u * t)) φ = P (rt φ t) φ := by
+private theorem g_mul_mem_left (t u : G) (hu : u ∈ U) : P (rightTranslate φ (u * t)) φ = P (rightTranslate φ t) φ := by
   have h := P_rt_rt hV P hP u t 1
   rw [mul_one, rt_one, c_eq_one hU hV P hP hself u hu, one_mul, rt_mem_eq hU u hu] at h
   exact h
@@ -116,35 +120,35 @@ private theorem g_mul_mem_left (t u : G) (hu : u ∈ U) : P (rt φ (u * t)) φ =
 include hU hV hP hself in
 
 private theorem f_doubleCoset (g : G) {t : G} (ht : ∃ u ∈ U, ∃ u' ∈ U, u * g * u' = t) :
-    P φ (rt φ t) = P φ (rt φ g) := by
+    P φ (rightTranslate φ t) = P φ (rightTranslate φ g) := by
   obtain ⟨u, hu, u', hu', rfl⟩ := ht
   rw [f_mul_mem_right hU P (u * g) u' hu', f_mul_mem_left hU hV P hP hself g u hu]
 
 include hU hV hP hself in
 
 private theorem g_doubleCoset (g : G) {t : G} (ht : ∃ u ∈ U, ∃ u' ∈ U, u * g * u' = t) :
-    P (rt φ t) φ = P (rt φ g) φ := by
+    P (rightTranslate φ t) φ = P (rightTranslate φ g) φ := by
   obtain ⟨u, hu, u', hu', rfl⟩ := ht
   rw [g_mul_mem_right hU P (u * g) u' hu', g_mul_mem_left hU hV P hP hself g u hu]
 
 include hV hP in
 
-private theorem g_eq_c_mul_f (g : G) : P (rt φ g) φ = c g * P φ (rt φ g⁻¹) := by
+private theorem g_eq_c_mul_f (g : G) : P (rightTranslate φ g) φ = c g * P φ (rightTranslate φ g⁻¹) := by
   have h := P_rt_rt hV P hP g 1 g⁻¹
   rw [mul_one, mul_inv_cancel, rt_one] at h
   exact h
 
 private theorem f_central_mul {zc : G} (hzc : ∀ x : G, zc * x = x * zc) {b : ℂ}
     (hb : ∀ x : G, φ (zc * x) = b * φ x) (t : G) :
-    P φ (rt φ (zc * t)) = (starRingEnd ℂ) b * P φ (rt φ t) := by
-  have e : rt φ (zc * t) = b • rt φ t := by
+    P φ (rightTranslate φ (zc * t)) = (starRingEnd ℂ) b * P φ (rightTranslate φ t) := by
+  have e : rightTranslate φ (zc * t) = b • rightTranslate φ t := by
     funext z
     rw [rt_apply, Pi.smul_apply, rt_apply, smul_eq_mul, ← hb (z * t), ← mul_assoc, ← hzc z,
       mul_assoc]
-  rw [e, map_smulₛₗ (P φ) b (rt φ t), smul_eq_mul]
+  rw [e, map_smulₛₗ (P φ) b (rightTranslate φ t), smul_eq_mul]
 
 private theorem rt_central {zc : G} (hzc : ∀ x : G, zc * x = x * zc) {b : ℂ}
-    (hb : ∀ x : G, φ (zc * x) = b * φ x) : rt φ zc = b • φ := by
+    (hb : ∀ x : G, φ (zc * x) = b * φ x) : rightTranslate φ zc = b • φ := by
   funext z
   rw [rt_apply, Pi.smul_apply, smul_eq_mul, ← hzc z, hb z]
 
@@ -157,26 +161,26 @@ private theorem eigen_mul_conj_central {ι : Type*} [Fintype ι] {gv : G} {reps 
     {w : G} (hw : w ∈ U) (hweyl : zc = w * gv * w⁻¹ * gv) :
     a * (starRingEnd ℂ) b = c gv * (starRingEnd ℂ) a := by
 
-  have hsum : a • φ = ∑ i, rt φ (reps i) := by
+  have hsum : a • φ = ∑ i, rightTranslate φ (reps i) := by
     funext x
     simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply, rt_apply, ha]
 
-  have hE1 : (starRingEnd ℂ) a * P φ φ = ∑ _i : ι, P φ (rt φ gv) := by
+  have hE1 : (starRingEnd ℂ) a * P φ φ = ∑ _i : ι, P φ (rightTranslate φ gv) := by
     have h : P φ (a • φ) = (starRingEnd ℂ) a * P φ φ := by
       rw [map_smulₛₗ (P φ) a φ, smul_eq_mul]
     rw [← h, hsum, map_sum]
     exact Finset.sum_congr rfl fun i _ => f_doubleCoset hU hV P hP hself gv (hmem i)
 
-  have hE2 : a * P φ φ = ∑ _i : ι, c gv * P φ (rt φ gv⁻¹) := by
+  have hE2 : a * P φ φ = ∑ _i : ι, c gv * P φ (rightTranslate φ gv⁻¹) := by
     have h : P (a • φ) φ = a * P φ φ := by
       rw [map_smul P a φ, LinearMap.smul_apply, smul_eq_mul]
     rw [← h, hsum, map_sum, LinearMap.sum_apply]
     exact Finset.sum_congr rfl fun i _ =>
       (g_doubleCoset hU hV P hP hself gv (hmem i)).trans (g_eq_c_mul_f hV P hP gv)
 
-  have hE3 : P φ (rt φ gv) = (starRingEnd ℂ) b * P φ (rt φ gv⁻¹) := by
+  have hE3 : P φ (rightTranslate φ gv) = (starRingEnd ℂ) b * P φ (rightTranslate φ gv⁻¹) := by
     have hzg : zc * gv⁻¹ = w * gv * w⁻¹ := by rw [hweyl, mul_inv_cancel_right]
-    have h1 : P φ (rt φ (zc * gv⁻¹)) = P φ (rt φ gv) := by
+    have h1 : P φ (rightTranslate φ (zc * gv⁻¹)) = P φ (rightTranslate φ gv) := by
       rw [hzg]
       exact f_doubleCoset hU hV P hP hself gv ⟨w, hw, w⁻¹, inv_mem hw, rfl⟩
     rw [← h1, f_central_mul P hzc hb]
@@ -184,12 +188,12 @@ private theorem eigen_mul_conj_central {ι : Type*} [Fintype ι] {gv : G} {reps 
   apply mul_right_cancel₀ hself
   calc a * (starRingEnd ℂ) b * P φ φ
       = (starRingEnd ℂ) b * (a * P φ φ) := by ring
-    _ = (starRingEnd ℂ) b * ∑ _i : ι, c gv * P φ (rt φ gv⁻¹) := by rw [hE2]
-    _ = ∑ _i : ι, c gv * ((starRingEnd ℂ) b * P φ (rt φ gv⁻¹)) := by
+    _ = (starRingEnd ℂ) b * ∑ _i : ι, c gv * P φ (rightTranslate φ gv⁻¹) := by rw [hE2]
+    _ = ∑ _i : ι, c gv * ((starRingEnd ℂ) b * P φ (rightTranslate φ gv⁻¹)) := by
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun _ _ => by ring
-    _ = ∑ _i : ι, c gv * P φ (rt φ gv) := Finset.sum_congr rfl fun _ _ => by rw [hE3]
-    _ = c gv * ∑ _i : ι, P φ (rt φ gv) := by rw [Finset.mul_sum]
+    _ = ∑ _i : ι, c gv * P φ (rightTranslate φ gv) := Finset.sum_congr rfl fun _ _ => by rw [hE3]
+    _ = c gv * ∑ _i : ι, P φ (rightTranslate φ gv) := by rw [Finset.mul_sum]
     _ = c gv * ((starRingEnd ℂ) a * P φ φ) := by rw [hE1]
     _ = c gv * (starRingEnd ℂ) a * P φ φ := by ring
 
@@ -200,17 +204,17 @@ private theorem central_mul_conj_central {gv zc : G} (hzc : ∀ x : G, zc * x = 
     (hweyl : zc = w * gv * w⁻¹ * gv) :
     b * (starRingEnd ℂ) b = c gv * c gv := by
 
-  have hL : P (rt φ zc) (rt φ zc) = b * (starRingEnd ℂ) b * P φ φ := by
+  have hL : P (rightTranslate φ zc) (rightTranslate φ zc) = b * (starRingEnd ℂ) b * P φ φ := by
     rw [rt_central hzc hb, map_smul P b φ, LinearMap.smul_apply, map_smulₛₗ (P φ) b φ,
       smul_eq_mul, smul_eq_mul, mul_assoc]
 
-  have hR : P (rt φ zc) (rt φ zc) = c gv * c gv * P φ φ := by
+  have hR : P (rightTranslate φ zc) (rightTranslate φ zc) = c gv * c gv * P φ φ := by
     have e1 : zc = w * (gv * (w⁻¹ * gv)) := by
       rw [hweyl]
       group
     have e2 : c w = 1 := c_eq_one hU hV P hP hself w hw
     have e3 : c w⁻¹ = 1 := c_eq_one hU hV P hP hself w⁻¹ (inv_mem hw)
-    have e4 : P (rt φ gv) (rt φ gv) = c gv * P φ φ := by
+    have e4 : P (rightTranslate φ gv) (rightTranslate φ gv) = c gv * P φ φ := by
       have h := P_rt_rt hV P hP gv 1 1
       rwa [mul_one, rt_one] at h
     rw [e1, P_rt_rt hV P hP, e2, one_mul, P_rt_rt hV P hP, P_rt_rt hV P hP, e3, one_mul, e4,
@@ -427,7 +431,7 @@ theorem a_mul_conj_b_eq_and_norm_b_eq_of_sesqForm_covariant_of_ne_zero
   have hzc := fun x =>
     centralScalar_mul_comm (Matrix.GeneralLinearGroup.det (heckeGen (𝓞 F) F v)) x
   have hmem := fun i => HeckePair.mem_doubleCoset_iff.mp (hsys.mem_doubleCoset i)
-  have hV : ∀ t, TableUnitarity.rt R'.toFun t ∈
+  have hV : ∀ t, TableUnitarity.rightTranslate R'.toFun t ∈
       Submodule.span ℂ (Set.range fun h : AdelicGL2 (𝓞 F) F => fun z => R'.toFun (z * h)) :=
     fun t => Submodule.subset_span (Set.mem_range_self t)
 

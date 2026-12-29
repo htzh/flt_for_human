@@ -57,11 +57,15 @@
   spec-pin: Theorems/Thm_NumberField_denseRange_algebraMap_add_adeleSingleAt.lean
   spec-pin: P2M/Sol/S_NumberField_denseRange_algebraMap_add_adeleSingleAt.lean
 -/
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.Topology.Algebra.RestrictedProduct.TopologicalSpace
-import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
-import Mathlib.RingTheory.FractionalIdeal.Norm
+module
+
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.Topology.Algebra.RestrictedProduct.TopologicalSpace
+public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
+public import Mathlib.RingTheory.FractionalIdeal.Norm
+
+@[expose] public section
 
 set_option autoImplicit false
 

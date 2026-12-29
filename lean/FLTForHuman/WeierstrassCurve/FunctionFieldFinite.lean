@@ -15,7 +15,12 @@
   (pinned `aa2d8b3`, 29 + 18 lines); the statements are the `Theorems/` wrappers',
   and both are their own graph nodes, so taking them here closes them too.
 -/
-import FLTForHuman.WeierstrassCurve.FunctionFieldQuadratic
+module
+
+public import FLTForHuman.WeierstrassCurve.FunctionFieldQuadratic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

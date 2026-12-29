@@ -14,11 +14,15 @@
   additionally records the functoriality (`map_id`, `map_comp`), the ring
   equivalence action (`ProjectiveLine.congr`), and the product/CRT splittings.
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Basic.Finite.Prod
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Nat.GCD.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Basic.Finite.Prod
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Nat.GCD.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

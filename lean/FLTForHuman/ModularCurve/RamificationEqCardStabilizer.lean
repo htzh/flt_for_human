@@ -42,24 +42,27 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer.lean
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.AlgebraicCurve.OrbitStabilizer
-import FLTForHuman.ModularCurve.CardStabilizerRamification
-import FLTForHuman.ModularCurve.PlaceDegree
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.RelIndex.RatioField
-import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.Modular.Algebra.CuspStabilizers
-import FLTForHuman.ModularCurve.TateSlots.Invariants
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.AlgebraicCurve.Place.PlaceOfPointRamification
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.P1.Dictionary
-import Mathlib.NumberTheory.Modular
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+public import FLTForHuman.AlgebraicCurve.OrbitStabilizer
+public import FLTForHuman.ModularCurve.CardStabilizerRamification
+public import FLTForHuman.ModularCurve.PlaceDegree
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.Modular.Algebra.CuspStabilizers
+public import FLTForHuman.ModularCurve.TateSlots.Invariants
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.AlgebraicCurve.Place.PlaceOfPointRamification
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.AlgebraicCurve.P1.Dictionary
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

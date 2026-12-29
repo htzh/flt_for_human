@@ -13,10 +13,15 @@
   spec-pin: Theorems/Thm_ModularForm_exists_gamma1_weight_four_isIntegralQExp_partialDivisorSum_slash_eq.lean
   spec-pin: P2M/Sol/S_ModularForm_exists_gamma1_weight_four_isIntegralQExp_partialDivisorSum_slash_eq.lean
 -/
-import FLTForHuman.ModularForms.EisensteinSeries
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.ModularForms.Eisenstein.ResidueSumQExpansion
+module
+
+public import FLTForHuman.ModularForms.EisensteinSeries
+public import FLTForHuman.ModularForms.Eisenstein.ResidueSumQExpansion
+public import FLTForHuman.Modular.Algebra.Gamma0Units
+public import FLTForHuman.ModularCurve.X1.Integral
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

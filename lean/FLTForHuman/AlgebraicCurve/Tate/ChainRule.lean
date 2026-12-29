@@ -29,9 +29,13 @@ instances) are checker-invisible and are landed explicitly.
   spec-pin: Theorems/Thm_AlgebraicCurve_tateChainRule.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_tateChainRule.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
-import FLTForHuman.AlgebraicCurve.Tate.CommFinite
-import FLTForHuman.AlgebraicCurve.Tate.Prelude
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+public import FLTForHuman.AlgebraicCurve.Tate.Prelude
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

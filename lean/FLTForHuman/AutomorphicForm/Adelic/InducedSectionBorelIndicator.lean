@@ -29,15 +29,22 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isInducedSection_indicator_bottomRow_mul_adelicHeight_cpow.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isInducedSection_indicator_bottomRow_mul_adelicHeight_cpow.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFiniteFamilyTheorems
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -15,18 +15,23 @@
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_algEquiv_map_eq_smul_and_map_eq_smul_add_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_algEquiv_map_eq_smul_and_map_eq_smul_add_of_transcendental_j.lean
 -/
-import FLTForHuman.WeierstrassCurve.Monodromy.Prelude
-import FLTForHuman.ModularCurve.TateCurve.TateBaseQTwistPrimitiveRoot
-import FLTForHuman.ModularCurve.Defs.TateSlots
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Degree.TateInvariants
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.AlgebraicClosure
+module
+
+public import FLTForHuman.WeierstrassCurve.Monodromy.Prelude
+public import FLTForHuman.ModularCurve.TateCurve.TateBaseQTwistPrimitiveRoot
+public import FLTForHuman.ModularCurve.Defs.TateSlots
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Degree.TateInvariants
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.AlgebraicClosure
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

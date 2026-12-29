@@ -62,19 +62,21 @@ on the window set-equality `have hind` of `quotientIntegrand_centralScalar_mul`.
 * `dedup.py --within --module RankinSelbergTorusIntegral`: **0 clusters**.
 * `move_dead.py --source … --target /dev/null --dry-run`: **0 declarations, 0 lines**.
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.ShellMeasureIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
 
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
-import FLTForHuman.AutomorphicForm.Adelic.ShellMeasureIntegral
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.WeylTranslateValues
+@[expose] public section
 
 set_option autoImplicit false
 

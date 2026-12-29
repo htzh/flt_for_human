@@ -12,12 +12,16 @@ Public but unwired (tier 3): the headline lives in
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_RadialRegion_exists_recip.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Order.Fin.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

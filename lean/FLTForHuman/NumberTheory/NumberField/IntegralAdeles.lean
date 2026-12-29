@@ -26,10 +26,13 @@ principal idèles (an open set meeting them only at `1`).
   between 10 k and 20 k. The module is silent at the playbook cap 200 000 (a 10× margin).
   No in-file `set_option maxHeartbeats` is installed.
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+
+@[expose] public section
 
 set_option autoImplicit false
 

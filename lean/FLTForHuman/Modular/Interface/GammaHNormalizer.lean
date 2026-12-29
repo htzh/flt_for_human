@@ -8,11 +8,14 @@ both `Γ ≤ conjGL Γ g` and `Γ ≤ conjGL Γ g⁻¹`, it upgrades to a `ℂ`-
 automorphism.  Specialising to `g = tGL q u` gives the `tGL` automorphism on
 `XH (M * q) (diagKernel M q)` and its unitarity for the cell pairing.
 -/
-import FLTForHuman.Modular.Interface.GammaHDiagKernel
-import FLTForHuman.Modular.Interface.CellPairing
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.QExpansionDiv
-import FLTForHuman.ModularForms.HeckeTGL
+module
+
+public import FLTForHuman.Modular.Interface.GammaHDiagKernel
+public import FLTForHuman.Modular.Interface.CellPairing
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.QExpansionDiv
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -186,7 +189,7 @@ private theorem slash_ne_zero (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (modularFormSlashNormalizer N H g hg h)
     (modularFormSlashNormalizer_ne_zero N H g hg hh)
 
-private structure RatioRep (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+structure RatioRepresentation (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (x : qExpFunctionFieldC ℂ (ΓH(N,H))) where
   k : ℤ
   f : ModularForm (ΓH(N,H)) k
@@ -194,8 +197,8 @@ private structure RatioRep (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
   hh : h ≠ 0
   hx : x * qL h = qL f
 
-private theorem exists_ratioRep (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
-    (x : qExpFunctionFieldC ℂ (ΓH(N,H))) : Nonempty (RatioRep N H x) := by
+theorem exists_ratioRepresentation (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+    (x : qExpFunctionFieldC ℂ (ΓH(N,H))) : Nonempty (RatioRepresentation N H x) := by
   have hx : (x : LaurentSeries ℂ) ∈
       laurentBaseChange ℂ (qExpFunctionFieldC ℚ (ΓH(N,H))) := by
     rw [laurentBaseChange_qExpFunctionFieldC_eq ℂ (ΓH(N,H))]
@@ -205,11 +208,11 @@ private theorem exists_ratioRep (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
       (CohCarrier.translation_mem_GammaH N H) hx
   exact ⟨⟨k, f, h, hh, hx'⟩⟩
 
-private noncomputable def ratioRep (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
-    (x : qExpFunctionFieldC ℂ (ΓH(N,H))) : RatioRep N H x :=
-  Classical.choice (exists_ratioRep N H x)
+noncomputable def ratioRepresentation (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+    (x : qExpFunctionFieldC ℂ (ΓH(N,H))) : RatioRepresentation N H x :=
+  Classical.choice (exists_ratioRepresentation N H x)
 
-private theorem cross_normalizer (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem cross_normalizer (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g)
     (x : qExpFunctionFieldC ℂ (ΓH(N,H))) {k k' : ℤ}
@@ -260,7 +263,7 @@ noncomputable def pull (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g)
     (x : qExpFunctionFieldC ℂ (ΓH(N,H))) : LaurentSeries ℂ :=
-  let R := ratioRep N H x
+  let R := ratioRepresentation N H x
   qL (modularFormSlashNormalizer N H g hg R.f) /
     qL (modularFormSlashNormalizer N H g hg R.h)
 
@@ -273,15 +276,15 @@ theorem pull_eq (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     pull N H g hg x =
       qL (modularFormSlashNormalizer N H g hg f) /
         qL (modularFormSlashNormalizer N H g hg h) :=
-  cross_normalizer N H g hg x (ratioRep N H x).f (ratioRep N H x).h f h
-    (ratioRep N H x).hh hh (ratioRep N H x).hx hx
+  cross_normalizer N H g hg x (ratioRepresentation N H x).f (ratioRepresentation N H x).h f h
+    (ratioRepresentation N H x).hh hh (ratioRepresentation N H x).hx hx
 
 theorem pull_mem (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g)
     (x : qExpFunctionFieldC ℂ (ΓH(N,H))) :
     pull N H g hg x ∈ qExpFunctionFieldC ℂ (ΓH(N,H)) := by
-  let R := ratioRep N H x
+  let R := ratioRepresentation N H x
   rw [pull_eq N H g hg x R.f R.h R.hh R.hx]
   have hne : modularFormSlashNormalizer N H g hg R.h ≠ 0 :=
     modularFormSlashNormalizer_ne_zero N H g hg R.hh
@@ -293,7 +296,7 @@ theorem pull_mem (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     laurentBaseChange_qExpFunctionFieldC_eq ℂ (ΓH(N,H))
   rwa [hEq] at hmem
 
-private theorem pull_zero (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem pull_zero (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g) :
     pull N H g hg 0 = 0 := by
@@ -307,7 +310,7 @@ private theorem pull_zero (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     rw [slashNormalizer_zero, qL_zero]
   rw [hzero, zero_div]
 
-private theorem pull_one (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem pull_one (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g) :
     pull N H g hg 1 = 1 := by
@@ -319,13 +322,13 @@ private theorem pull_one (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
   rw [pull_eq N H g hg 1 (1 : ModularForm (ΓH(N,H)) 0) 1 one_ne_zero' hx]
   exact div_self (slash_ne_zero N H g hg one_ne_zero')
 
-private theorem pull_add (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem pull_add (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g)
     (x y : qExpFunctionFieldC ℂ (ΓH(N,H))) :
     pull N H g hg (x + y) = pull N H g hg x + pull N H g hg y := by
-  let R := ratioRep N H x
-  let S := ratioRep N H y
+  let R := ratioRepresentation N H x
+  let S := ratioRepresentation N H y
   have hT := CohCarrier.translation_mem_GammaH N H
   have hxy : (x + y) * qL (R.h.mul S.h) =
       qL (R.f.mul S.h + R.h.mul S.f) := by
@@ -356,13 +359,13 @@ private theorem pull_add (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
   rw [hnum, hden, mul_div_mul_left _ _ (HahnSeries.C_ne_zero slashDet_ne_zero), add_div]
   field_simp [hneB, hneD]
 
-private theorem pull_mul (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem pull_mul (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g)
     (x y : qExpFunctionFieldC ℂ (ΓH(N,H))) :
     pull N H g hg (x * y) = pull N H g hg x * pull N H g hg y := by
-  let R := ratioRep N H x
-  let S := ratioRep N H y
+  let R := ratioRepresentation N H x
+  let S := ratioRepresentation N H y
   have hT := CohCarrier.translation_mem_GammaH N H
   have hxy : (x * y) * qL (R.h.mul S.h) = qL (R.f.mul S.f) := by
     rw [qL_mul hT, qL_mul hT]
@@ -384,7 +387,7 @@ private theorem pull_mul (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
   rw [hnum, hden, mul_div_mul_left _ _ (HahnSeries.C_ne_zero slashDet_ne_zero)]
   field_simp [slash_ne_zero N H g hg R.hh, slash_ne_zero N H g hg S.hh]
 
-private theorem pull_algebraMap (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem pull_algebraMap (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : ΓH(N,H) ≤ CongruenceSubgroup.conjGL (ΓH(N,H)) g)
     (hg_det : 0 < (g.det : ℝ)) (c : ℂ) :
@@ -478,7 +481,7 @@ private theorem pull_pull_inv_aux (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (x : qExpFunctionFieldC ℂ (CohCarrier.GammaH N H)) :
     NormalizerRatio.pullField N H b hb
       (NormalizerRatio.pullField N H a ha x) = x := by
-  let R := NormalizerRatio.ratioRep N H x
+  let R := NormalizerRatio.ratioRepresentation N H x
   have hT := CohCarrier.translation_mem_GammaH N H
   have hden : RatioFieldOfGroup.qL R.h ≠ 0 :=
     RatioFieldOfGroup.qL_ne_zero hT R.h R.hh
@@ -518,7 +521,7 @@ private theorem pull_pull_inv_aux (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
   rw [hslash_gf, hslash_gh]
   exact hxdiv.symm
 
-private theorem pull_pull_inv (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem pull_pull_inv (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : CohCarrier.GammaH N H ≤
       CongruenceSubgroup.conjGL (CohCarrier.GammaH N H) g)
@@ -529,7 +532,7 @@ private theorem pull_pull_inv (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
       (NormalizerRatio.pullField N H g hg x) = x :=
   pull_pull_inv_aux N H g g⁻¹ hg hg_inv (mul_inv_cancel g) x
 
-private theorem pull_pull_inv' (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
+theorem pull_pull_inv' (N : ℕ) [NeZero N] (H : Subgroup (ZMod N)ˣ)
     (g : GL (Fin 2) ℝ)
     (hg : CohCarrier.GammaH N H ≤
       CongruenceSubgroup.conjGL (CohCarrier.GammaH N H) g)
@@ -595,7 +598,7 @@ theorem coe_normalizerEquivXH_apply_eq_of_qL_slash (N : ℕ) [NeZero N]
         (CohCarrier.GammaH N H)]
       exact x.2⟩
   have hX : (X : LaurentSeries ℂ) = (x : LaurentSeries ℂ) := rfl
-  let R := NormalizerRatio.ratioRep N H X
+  let R := NormalizerRatio.ratioRepresentation N H X
   have hT := CohCarrier.translation_mem_GammaH N H
   have hden : RatioFieldOfGroup.qL R.h ≠ 0 :=
     RatioFieldOfGroup.qL_ne_zero hT R.h R.hh

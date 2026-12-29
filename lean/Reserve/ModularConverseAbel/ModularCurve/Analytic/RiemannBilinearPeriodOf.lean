@@ -11,8 +11,12 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_isParabolicHom_sum_intCast_mul_edgeIntegral_eq_periodOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_isParabolicHom_sum_intCast_mul_edgeIntegral_eq_periodOf.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearIntegrality
-import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.CoeffCocyclesSL2Z
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearIntegrality
+public import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.CoeffCocyclesSL2Z
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -77,7 +81,7 @@ private theorem smul_eq_of_conj_mem {M β : SL(2, ℤ)} (h : M * β * M⁻¹ ∈
   have : β * M⁻¹ = M⁻¹ * (M * β * M⁻¹) := by group
   rw [← mul_smul, this, mul_smul, smul_q0_of_mem h]
 
-private def coind : Representation ℤ SL(2, ℤ) (Q → ℤ) where
+def coinducedRepresentation : Representation ℤ SL(2, ℤ) (Q → ℤ) where
   toFun M :=
     { toFun := fun f q => f (M⁻¹ • q)
       map_add' := fun _ _ => rfl
@@ -88,36 +92,36 @@ private def coind : Representation ℤ SL(2, ℤ) (Q → ℤ) where
     simp [mul_smul]
 
 omit hn in
-@[scoped simp] private theorem coind_apply (M : SL(2, ℤ)) (f : Q → ℤ) (q : Q) : coind M f q = f (M⁻¹ • q) := rfl
+@[scoped simp] private theorem coind_apply (M : SL(2, ℤ)) (f : Q → ℤ) (q : Q) : coinducedRepresentation M f q = f (M⁻¹ • q) := rfl
 
 variable (Γ) in
 
-private structure Cocycle where
+structure Cocycle where
   z : SL(2, ℤ) → (SL(2, ℤ) ⧸ Γ) → ℤ
-  cocycle : ∀ g h, z (g * h) = z g + coind g (z h)
+  cocycle : ∀ g h, z (g * h) = z g + coinducedRepresentation g (z h)
 
 private theorem exists_cocycle (c : Q → ℤ) :
     ∃ Z : Cocycle Γ, Z.z ModularGroup.S = 0 ∧
-      Z.z (ModularGroup.S * ModularGroup.T) = coind (ModularGroup.S * ModularGroup.T) c - c := by
-  have h3 : ∀ f : Q → ℤ, coind (ModularGroup.S * ModularGroup.T)
-      (coind (ModularGroup.S * ModularGroup.T) (coind (ModularGroup.S * ModularGroup.T) f)) = f := by
+      Z.z (ModularGroup.S * ModularGroup.T) = coinducedRepresentation (ModularGroup.S * ModularGroup.T) c - c := by
+  have h3 : ∀ f : Q → ℤ, coinducedRepresentation (ModularGroup.S * ModularGroup.T)
+      (coinducedRepresentation (ModularGroup.S * ModularGroup.T) (coinducedRepresentation (ModularGroup.S * ModularGroup.T) f)) = f := by
     intro f
     ext q
     simp only [coind_apply]
     rw [ST_inv_smul3]
-  have hy : coind (ModularGroup.S * ModularGroup.T) c - c
-      + coind (ModularGroup.S * ModularGroup.T) (coind (ModularGroup.S * ModularGroup.T) c - c)
-      + coind (ModularGroup.S * ModularGroup.T) (coind (ModularGroup.S * ModularGroup.T)
-          (coind (ModularGroup.S * ModularGroup.T) c - c)) = 0 := by
+  have hy : coinducedRepresentation (ModularGroup.S * ModularGroup.T) c - c
+      + coinducedRepresentation (ModularGroup.S * ModularGroup.T) (coinducedRepresentation (ModularGroup.S * ModularGroup.T) c - c)
+      + coinducedRepresentation (ModularGroup.S * ModularGroup.T) (coinducedRepresentation (ModularGroup.S * ModularGroup.T)
+          (coinducedRepresentation (ModularGroup.S * ModularGroup.T) c - c)) = 0 := by
     have e := h3 c
     ext q
     have e' := congr_fun e q
     simp only [coind_apply, Pi.add_apply, Pi.sub_apply, Pi.zero_apply] at e' ⊢
     rw [e']
     ring
-  obtain ⟨zz, hzS, hzU⟩ := (HeckeEis.existsUnique_coeffCocycles_sl2z_apply_S_ST_eq ℤ (Q → ℤ) coind 0
+  obtain ⟨zz, hzS, hzU⟩ := (HeckeEis.existsUnique_coeffCocycles_sl2z_apply_S_ST_eq ℤ (Q → ℤ) coinducedRepresentation 0
     _ (by simp) hy).exists
-  exact ⟨⟨zz, (HeckeEis.mem_coeffCocycles_iff coind (zz : SL(2, ℤ) → Q → ℤ)).1 zz.2⟩, hzS, hzU⟩
+  exact ⟨⟨zz, (HeckeEis.mem_coeffCocycles_iff coinducedRepresentation (zz : SL(2, ℤ) → Q → ℤ)).1 zz.2⟩, hzS, hzU⟩
 
 namespace Cocycle
 
@@ -191,7 +195,7 @@ section Values
 
 private def IsAdapted (Z : Cocycle Γ) (c : Q → ℤ) : Prop :=
   Z.z ModularGroup.S = 0 ∧
-    Z.z (ModularGroup.S * ModularGroup.T) = coind (ModularGroup.S * ModularGroup.T) c - c
+    Z.z (ModularGroup.S * ModularGroup.T) = coinducedRepresentation (ModularGroup.S * ModularGroup.T) c - c
 
 variable {Z}
 

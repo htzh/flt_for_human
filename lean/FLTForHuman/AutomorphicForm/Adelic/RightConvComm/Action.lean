@@ -30,18 +30,21 @@
   spec-pin: Theorems/Thm_AutomorphicForm_archCasimirAtComplex_rightTranslate_and_rightConv_of_continuous_archDerivAtComplex.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_archCasimirAtComplex_rightTranslate_and_rightConv_of_continuous_archDerivAtComplex.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
-import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+
+@[expose] public section
 
 set_option autoImplicit false
 

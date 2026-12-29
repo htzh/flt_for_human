@@ -38,15 +38,19 @@
   builds. Wire it only if a pin-derived statement is ever added here.
 
 -/
-import Mathlib.Data.Nat.Count
-import Mathlib.Data.Nat.Periodic
-import Mathlib.Data.Nat.Totient
-import Mathlib.Data.Finset.NatDivisors
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Data.Nat.Prime.Defs
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.NumberTheory.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
+module
+
+public import Mathlib.Data.Nat.Count
+public import Mathlib.Data.Nat.Periodic
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Finset.NatDivisors
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Data.Nat.Prime.Defs
+public import FLTForHuman.NumberTheory.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import Mathlib.RingTheory.LaurentSeries
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -64,7 +68,7 @@ variable {K : Type*} [Field K]
 over the divisors of `n`. The endpoint is `slots n = ψ(n)`, by
 `Nat.recOnPosPrimePosCoprime`. -/
 
-private def slotAt (n d : ℕ) : ℕ :=
+def slotAt (n d : ℕ) : ℕ :=
   ((Finset.range d).filter fun b => Nat.gcd (Nat.gcd (n / d) b) d = 1).card
 
 def slots (n : ℕ) : ℕ := ∑ d ∈ n.divisors, slotAt n d

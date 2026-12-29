@@ -68,51 +68,54 @@ ported theorem it rests on, so that the missing mathematics is visible at a glan
 imports of the `Period*`, `Parabolic*` and `ComplexPlaceDictionary*` modules are those
 ported inputs.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.JacobiInversion
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeFinite
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Normalization
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
-import FLTForHuman.AlgebraicCurve.Pic0.Torsion
-import FLTForHuman.AlgebraicCurve.WeilExchange.WeilReciprocity
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
-import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularCurve.Period.HeckeStability
-import FLTForHuman.ModularCurve.Period.PeriodMapHecke
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.GaloisRep.Defs.ComplexConjugation
-import FLTForHuman.ModularForms.ConjInvolution
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
-import FLTForHuman.ModularCurve.XH.GAGA
-import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.JacobiInversion
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeFinite
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Normalization
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
+public import FLTForHuman.AlgebraicCurve.Pic0.Torsion
+public import FLTForHuman.AlgebraicCurve.WeilExchange.WeilReciprocity
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularCurve.Period.HeckeStability
+public import FLTForHuman.ModularCurve.Period.PeriodMapHecke
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.GaloisRep.Defs.ComplexConjugation
+public import FLTForHuman.ModularForms.ConjInvolution
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
+public import FLTForHuman.ModularCurve.XH.GAGA
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

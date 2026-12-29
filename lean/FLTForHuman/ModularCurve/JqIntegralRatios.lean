@@ -40,9 +40,13 @@ spec-pin: P2M/Sol/S_ModularCurve_jqModC_eq_qExpansion_E4_cube_div_discriminant.l
 spec-pin: P2M/Sol/S_ModularCurve_relfinrank_x1HeckeCompositum_eq_mul.lean
 spec-pin: P2M/Sol/S_ModularCurve_relfinrank_xHHeckeCompositum_eq_mul.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularForms.JqAnalyticModel
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularForms.JqAnalyticModel
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

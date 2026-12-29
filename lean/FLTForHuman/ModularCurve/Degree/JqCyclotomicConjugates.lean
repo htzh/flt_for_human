@@ -101,19 +101,23 @@
   spec-pin: P2M/Sol/S_ModularCurve_PhiGen_splits_prime_of_isPrimitiveRoot.lean
   spec-pin: P2M/Sol/S_ModularCurve_jqNModC_prime_not_mem_adjoin_of_forall_aeval_ne.lean
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Degree.PhiData
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Degree.PhiData
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.RingTheory.Algebraic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -20,10 +20,13 @@
 
   spec-pin: P2M/Sol/S_EisensteinGeneral_Glue_integrable_mul_of_integrable_of_integrable.lean
 -/
-import FLTForHuman.NumberTheory.AdelicBox.Normalization
-import FLTForHuman.NumberTheory.AdelicHaar.Uniqueness
-import FLTForHuman.NumberTheory.AdelicFourier
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox.Normalization
+public import FLTForHuman.NumberTheory.AdelicHaar.Uniqueness
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 set_option autoImplicit false
 

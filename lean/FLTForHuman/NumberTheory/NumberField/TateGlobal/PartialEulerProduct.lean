@@ -34,39 +34,42 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_NumberField_TateGlobal_exists_meromorphicOn_eq_partialEulerProduct.lean
 spec-pin: P2M/Sol/S_NumberField_TateGlobal_exists_meromorphicOn_eq_partialEulerProduct.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
-import FLTForHuman.LanglandsTunnell.TateLocalZetaComparison
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.NumberField.InfinitePlaceWeightedSum
-import FLTForHuman.NumberTheory.NumberField.TateGlobal
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FiniteSlab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.PlaceSum
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellBound
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegralContinuation
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegralPrelude
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Basic.Real.Sign
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.LanglandsTunnell.TateLocalZetaComparison
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FiniteSlab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.PlaceSum
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellBound
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegralContinuation
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegralPrelude
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Basic.Real.Sign
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylPrelude
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

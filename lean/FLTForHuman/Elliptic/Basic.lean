@@ -7,9 +7,12 @@ before any proof work starts. It imports mathlib only.
 Origin: the pieces here are the parts of the FLT development that are pure
 plumbing over mathlib. See `logs/card-torsion-port.md` for the trace and the ground rules.
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
-import Mathlib.Algebra.Module.Torsion.Basic
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Data.Rat.Floor
+
+@[expose] public section
 
 open scoped WeierstrassCurve.Affine
 

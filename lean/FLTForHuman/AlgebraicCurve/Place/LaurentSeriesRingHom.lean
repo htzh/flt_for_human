@@ -25,8 +25,12 @@ declaration carries an `own:` row in `spec/decl_markers.tsv`.
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_ord_mul_eq_order_of_algHom_laurentSeries.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_ord_mul_eq_order_of_algHom_laurentSeries.lean
 -/
-import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
+public import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
+
+@[expose] public section
 
 set_option autoImplicit false
 

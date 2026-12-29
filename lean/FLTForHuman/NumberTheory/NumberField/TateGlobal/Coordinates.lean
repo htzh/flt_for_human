@@ -35,7 +35,13 @@
   sub-namespace is kept (A declares three names twice under different
   `M4aLocalCFT.*` sub-namespaces) and the block's statements are unchanged.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Ideles
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Ideles
+public import FLTForHuman.AlgebraicCurve.Place.AdicCompletion
+public import FLTForHuman.NumberTheory.NumberField.Completion.Finite
+
+@[expose] public section
 
 set_option autoImplicit false
 

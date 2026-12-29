@@ -10,7 +10,11 @@
   The pin statements are port-owned (`topics/TOPIC-interface-changes.md`); their
   `spec-pin:` lines are parked in `Reserve/ModularForms/PortOwnedSpecPins.lean`.
 -/
-import FLTForHuman.ModularForms.QCoeff
+module
+
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

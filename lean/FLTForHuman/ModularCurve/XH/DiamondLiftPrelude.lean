@@ -36,14 +36,18 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_algEquiv_intertwinesAlong_diamondAutHBar.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_algEquiv_intertwinesAlong_diamondAutBar.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.DiamondAut
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

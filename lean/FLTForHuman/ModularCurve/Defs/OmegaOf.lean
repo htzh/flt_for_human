@@ -27,14 +27,17 @@
 
   spec-pin: Definitions/Def_ModularCurve_OmegaOf.lean
 -/
+module
 
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Period.QExpansionDerivative
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Period.QExpansionDerivative
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+
+@[expose] public section
 
 set_option autoImplicit false
 

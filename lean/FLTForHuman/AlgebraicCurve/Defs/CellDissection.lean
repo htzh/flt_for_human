@@ -22,20 +22,24 @@ underlying set of arcs.
 The pin's `import Mathlib` is replaced by specific mathlib imports; the pin's
 names, namespaces, statements and proofs are kept verbatim.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import Mathlib.Algebra.Ring.Periodic
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Geometry.Manifold.ChartedSpace
-import Mathlib.Geometry.Manifold.IsManifold.Basic
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.Order.Monotone.Defs
-import Mathlib.Topology.OpenPartialHomeomorph.Defs
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import Mathlib.Algebra.Ring.Periodic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Geometry.Manifold.ChartedSpace
+public import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Order.Monotone.Defs
+public import Mathlib.Topology.OpenPartialHomeomorph.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

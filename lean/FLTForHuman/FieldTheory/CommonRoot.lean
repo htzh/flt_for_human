@@ -35,9 +35,15 @@
   instantiations in the last section). It is where future generic prerequisites
   of a `ModularCurve` theory belong, rather than inside a theory directory.
 -/
-import Mathlib.Algebra.Polynomial.Splits
-import Mathlib.Algebra.Polynomial.FieldDivision
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.Algebra.Polynomial.FieldDivision
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Tactic.ContinuousFunctionalCalculus
+
+@[expose] public section
 
 set_option autoImplicit false
 

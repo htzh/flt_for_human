@@ -58,14 +58,18 @@
   spec-pin: Theorems/Thm_RingHom_finiteDimensional_adjoin_range_of_finite_of_forall_mem_range.lean
   spec-pin: P2M/Sol/S_RingHom_finiteDimensional_adjoin_range_of_finite_of_forall_mem_range.lean
 -/
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.RingTheory.Algebraic.Defs
-import Mathlib.RingTheory.Polynomial.GaussLemma
-import Mathlib.RingTheory.Localization.Integral
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.FieldTheory.Minpoly.Basic
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.RingTheory.Algebraic.Defs
+public import Mathlib.RingTheory.Localization.Integral
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.FieldTheory.Minpoly.Basic
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

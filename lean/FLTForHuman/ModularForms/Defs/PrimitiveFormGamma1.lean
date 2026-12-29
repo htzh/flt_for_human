@@ -7,12 +7,16 @@
   Transcribed verbatim from `Definitions/Def_CuspForm_PrimitiveFormGamma1.lean`
   (pinned `aa2d8b3`, 72 lines). The mathematics is math/018 §7.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.DirichletCharacter.Basic
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.QCoeff
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

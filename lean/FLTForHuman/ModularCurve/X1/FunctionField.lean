@@ -47,18 +47,22 @@ through the weight-one leg of a transitive import.
 spec-pin: Theorems/Thm_ModularCurve_JOneES_exists_transcendental_finiteDimensional_qExpFunctionFieldC.lean
 spec-pin: P2M/Sol/S_ModularCurve_JOneES_exists_transcendental_finiteDimensional_qExpFunctionFieldC.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularForms.JqAnalyticModel
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import Mathlib.NumberTheory.ModularForms.Cusps
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.Algebra.Polynomial.Homogenize
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.FieldTheory.PrimitiveElement
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import Mathlib.NumberTheory.ModularForms.Cusps
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.Algebra.Polynomial.Homogenize
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.FieldTheory.PrimitiveElement
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -276,15 +280,14 @@ theorem qExpansion_discriminant :
 
 -- The `hk` binder is the pin's (`S_` states the weight inside the statement); renaming it
 -- would change the statement text the checker diffs, so the linter is narrowed here.
-set_option linter.unusedVariables false in
 theorem qExpansion_mem_monomialSpan (m : ℕ) :
-    ∀ (k : ℤ) (hk : k = 12 * (m : ℤ)) (h : ModularForm 𝒮ℒ k),
+    ∀ (k : ℤ) (_hk : k = 12 * (m : ℤ)) (h : ModularForm 𝒮ℒ k),
       qExpansion 1 (h : ℍ → ℂ) ∈ monomialSpan m := by
   induction m with
   | zero =>
-    intro k hk h
-    simp only [Nat.cast_zero, mul_zero] at hk
-    subst hk
+    intro k _hk h
+    simp only [Nat.cast_zero, mul_zero] at _hk
+    subst _hk
     obtain ⟨c, hc⟩ := ModularFormClass.levelOne_weight_zero_const h
     have hh : h = c • (1 : ModularForm 𝒮ℒ 0) := by
       ext z
@@ -296,10 +299,10 @@ theorem qExpansion_mem_monomialSpan (m : ℕ) :
     have := monomial_mem 0 0 le_rfl
     simpa using this
   | succ m ih =>
-    intro k hk h
+    intro k _hk h
 
     set a₀ : ℂ := PowerSeries.coeff 0 (qExpansion 1 (h : ℍ → ℂ)) with ha₀
-    let P : ModularForm 𝒮ℒ k := (E₄.pow (3 * (m + 1))).mcast (by rw [hk]; push_cast; ring)
+    let P : ModularForm 𝒮ℒ k := (E₄.pow (3 * (m + 1))).mcast (by rw [_hk]; push_cast; ring)
     have hP : qExpansion 1 (P : ℍ → ℂ) = q4 ^ (3 * (m + 1)) := by
       simp only [P, ModularForm.qExpansion_mcast,
         ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
@@ -317,8 +320,8 @@ theorem qExpansion_mem_monomialSpan (m : ℕ) :
 
     have hΔ := ModularForm.qExpansion_eq_qExpansion_discriminant_mul g hg0
     rw [← CuspForm.coe_discriminant] at hΔ
-    have hk' : k - 12 = 12 * (m : ℤ) := by rw [hk]; push_cast; ring
-    have hIH := ih (k - 12) hk' (CuspForm.discriminantEquiv (g.toCuspForm hg0))
+    have _hk' : k - 12 = 12 * (m : ℤ) := by rw [_hk]; push_cast; ring
+    have hIH := ih (k - 12) _hk' (CuspForm.discriminantEquiv (g.toCuspForm hg0))
 
     have hh : qExpansion 1 (h : ℍ → ℂ) =
         a₀ • q4 ^ (3 * (m + 1)) + (1728 : ℂ)⁻¹ • (q4 ^ 3 - q6 ^ 2) *
@@ -368,7 +371,7 @@ variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex] {k : ℤ}
 abbrev Cos (Γ : Subgroup SL(2, ℤ)) : Type :=
   ↥𝒮ℒ ⧸ (Γ : Subgroup (GL (Fin 2) ℝ)).subgroupOf 𝒮ℒ
 
-private noncomputable instance : Fintype (Cos Γ) := Fintype.ofFinite _
+noncomputable instance : Fintype (Cos Γ) := Fintype.ofFinite _
 
 omit [Γ.FiniteIndex] in
 theorem one_mem_strictPeriods (hT : ModularGroup.T ∈ Γ) :
@@ -794,11 +797,11 @@ theorem neg_mem_intFormRatiosC {a : LaurentSeries ℚ} (ha : a ∈ intFormRatios
 
 -- `hT` is unused here, but it is in the pin's auto-included binder block and this module's
 -- other proofs pass it positionally, so the linter is narrowed instead of omitting it.
-set_option linter.unusedSectionVars false in
 omit [Γ.FiniteIndex] in
 
 theorem inv_mem_intFormRatiosC {a : LaurentSeries ℚ} (ha : a ∈ intFormRatiosC ℚ Γ) :
     a⁻¹ ∈ intFormRatiosC ℚ Γ := by
+  have _ := hT
   obtain ⟨k, f, g, pf, pg, hf, hg, hg0, rfl⟩ := ha
   by_cases hf0 : intSeriesC ℚ pf = 0
   · rw [hf0, zero_div, inv_zero, ← zero_div (intSeriesC ℚ pg), ← hf0]

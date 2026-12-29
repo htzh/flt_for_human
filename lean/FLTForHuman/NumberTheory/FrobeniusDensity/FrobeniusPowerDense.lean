@@ -13,14 +13,18 @@
   `P2M/Sol/S_FrobeniusDensity_frobeniusPowerDense_of_le_ker.lean`, 47 lines). The
   mathematics is math/019 §4.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.Statement
-import FLTForHuman.NumberTheory.FrobeniusDensity.ExistsFrobeniusConjPow
-import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
-import FLTForHuman.GaloisRep.Defs.FrobeniusPowerDense
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.FieldTheory.Galois.Basic
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Statement
+public import FLTForHuman.NumberTheory.FrobeniusDensity.ExistsFrobeniusConjPow
+public import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
+public import FLTForHuman.GaloisRep.Defs.FrobeniusPowerDense
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.FieldTheory.Galois.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

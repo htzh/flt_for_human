@@ -100,15 +100,18 @@
   spec-pin: P2M/Sol/S_LanglandsTunnell_TateLocal_tateFourier_indicator_setOf_valued_sub_le.lean
   spec-pin: P2M/Sol/S_LanglandsTunnell_TateLocal_psiLocal_ne_one.lean
 -/
+module
 
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.AlgebraicCurve.Tate.CommFinite
-import FLTForHuman.AutomorphicForm.Adelic.AdelicTraceTail
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddCharRat
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicTraceTail
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddCharRat
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -123,24 +123,28 @@ Imports added to the scaffold's list: `Cusp/SpectrumIntegration` (for
 `IsotypicProjection.eq_of_isMulLeftInvariant_of_isProbabilityMeasure`); everything else the four
 proofs use was already in the closure.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutReproducer
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutSpan
-import FLTForHuman.AutomorphicForm.Adelic.ArchPeterssonPairing
-import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumIntegration
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.RightConvProductIntegral
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
-import FLTForHuman.MeasureTheory.IsotypicConvolution
-import FLTForHuman.MeasureTheory.ParametricIntegral
-import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutReproducer
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutSpan
+public import FLTForHuman.AutomorphicForm.Adelic.ArchPeterssonPairing
+public import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumIntegration
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvProductIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
+public import FLTForHuman.MeasureTheory.IsotypicConvolution
+public import FLTForHuman.MeasureTheory.ParametricIntegral
+public import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+
+@[expose] public section
 
 set_option autoImplicit false
 

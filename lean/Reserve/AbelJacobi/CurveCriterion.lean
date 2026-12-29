@@ -29,8 +29,12 @@ bridge it is built on: `CurveLatticeRow` and the assembly below consume `Segment
 differential dictionary, which no live route supplies. Nothing in `FLTForHuman/` imports this module. The
 plan for what the D–S rows actually need is `topics/deligneSerre/PLAN-consumers-clearance.md`.
 -/
-import FLTForHuman.ModularCurve.Period.AbelJacobiMap
-import Reserve.AbelJacobi.Bridge
+module
+
+public import FLTForHuman.ModularCurve.Period.AbelJacobiMap
+public import Reserve.AbelJacobi.Bridge
+
+@[expose] public section
 
 set_option autoImplicit false
 

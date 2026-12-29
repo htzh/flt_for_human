@@ -37,16 +37,20 @@ two-line rank-one argument is repeated here rather than exported twice.
   spec-pin: P2M/Sol/S_AlgebraicCurve_degree_canonicalDivisor_eq_of_riemannRoch.lean   -- comparable copy
   Drift against `v4.34.0`: none — the pin's duplicated prelude is not restated (its `ord_nonneg_of_mem_valuationSubring` / `mem_valuationSubring_of_ord_nonneg` / `differentialCoeff_ne_zero` are the port's `Place.ord_nonneg_of_mem` / `Place.mem_of_ord_nonneg` / `Place.differentialCoeff_ne_zero`, its `riemannRoch_and_constantsAreBase` is `ResidueTheorem/RRAssembly.lean`, and its ℤ-form `ell_canonical_eq_genus` is `ell_canonicalDivisor_eq_genus_of_riemannRoch`), and no statement differs from the pin's.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PolarDifferentials
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PolarDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -39,19 +39,23 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ncard_algHom_comp_eq_preimage_eq_ramifi
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_ord_sum_algebraMap_mul_le_ord_of_linearIndependent_of_constantFieldExtension.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ord_sum_algebraMap_mul_le_ord_of_linearIndependent_of_constantFieldExtension.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
-import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import Mathlib.FieldTheory.Galois.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import Mathlib.FieldTheory.Galois.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

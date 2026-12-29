@@ -17,14 +17,17 @@
   This is the entire analytic content of the row's `¬hpol` (class-group) branch.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
-import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.NumberTheory.LSeries.AbstractFuncEq
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs -- shake: keep
+public import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData -- shake: keep
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.NumberTheory.LSeries.AbstractFuncEq
+
+@[expose] public section
 
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 
 open NumberField NumberField.InfinitePlace NumberField.RayClass
   NumberField.RayClassCharacter NumberField.RayClassLSeries
@@ -54,67 +57,67 @@ private theorem sum_classCharacter_eq_zero (χ : ClassGroup (𝓞 K) →* ℂ) (
 /-! ### The covolume of a class representative and its regularised power -/
 
 /-- The covolume of the representative of an ideal class, as a complex number. -/
-private def covolC (C : ClassGroup (𝓞 K)) : ℂ := ((covolRepr K C : ℝ) : ℂ)
+def covolComplex (C : ClassGroup (𝓞 K)) : ℂ := ((covolRepr K C : ℝ) : ℂ)
 
-/-- The defining equation of `covolC`. -/
+/-- The defining equation of `covolComplex`. -/
 private theorem covolC_def (C : ClassGroup (𝓞 K)) :
-    covolC C = ((covolRepr K C : ℝ) : ℂ) := rfl
+    covolComplex C = ((covolRepr K C : ℝ) : ℂ) := rfl
 
 /-- The covolume of a class representative is nonzero. -/
-private theorem covolC_ne_zero (C : ClassGroup (𝓞 K)) : covolC C ≠ 0 := by
+private theorem covolC_ne_zero (C : ClassGroup (𝓞 K)) : covolComplex C ≠ 0 := by
   rw [covolC_def]
   exact Complex.ofReal_ne_zero.mpr (covolRepr_pos K C).ne'
 
 /-- The complex power of a covolume, as a function of the exponent. -/
-private def covolPow (C : ClassGroup (𝓞 K)) : ℂ → ℂ := fun z => covolC C ^ z
+def covolPower (C : ClassGroup (𝓞 K)) : ℂ → ℂ := fun z => covolComplex C ^ z
 
 /-- The regularised covolume power `(covol^s - 1) / s`, entire in the exponent. -/
-private def covolSlope (C : ClassGroup (𝓞 K)) : ℂ → ℂ := dslope (covolPow C) 0
+def covolRegularizedPower (C : ClassGroup (𝓞 K)) : ℂ → ℂ := dslope (covolPower C) 0
 
-/-- The defining equation of `covolPow`. -/
-private theorem covolPow_def (C : ClassGroup (𝓞 K)) (z : ℂ) : covolPow C z = covolC C ^ z := rfl
+/-- The defining equation of `covolPower`. -/
+private theorem covolPow_def (C : ClassGroup (𝓞 K)) (z : ℂ) : covolPower C z = covolComplex C ^ z := rfl
 
-/-- The defining equation of `covolSlope`. -/
-private theorem covolSlope_def (C : ClassGroup (𝓞 K)) : covolSlope C = dslope (covolPow C) 0 := rfl
+/-- The defining equation of `covolRegularizedPower`. -/
+private theorem covolSlope_def (C : ClassGroup (𝓞 K)) : covolRegularizedPower C = dslope (covolPower C) 0 := rfl
 
 /-- The covolume power is entire in the exponent. -/
-private theorem differentiable_covolPow (C : ClassGroup (𝓞 K)) : Differentiable ℂ (covolPow C) := by
-  rw [show covolPow C = fun z : ℂ => covolC C ^ z from funext (covolPow_def C)]
-  exact (differentiable_id (𝕜 := ℂ)).const_cpow (c := covolC C) (Or.inl (covolC_ne_zero C))
+private theorem differentiable_covolPow (C : ClassGroup (𝓞 K)) : Differentiable ℂ (covolPower C) := by
+  rw [show covolPower C = fun z : ℂ => covolComplex C ^ z from funext (covolPow_def C)]
+  exact (differentiable_id (𝕜 := ℂ)).const_cpow (c := covolComplex C) (Or.inl (covolC_ne_zero C))
 
 /-- The regularised covolume power is entire in the exponent. -/
 private theorem differentiable_covolSlope (C : ClassGroup (𝓞 K)) :
-    Differentiable ℂ (covolSlope C) := by
-  have h : Differentiable ℂ (covolPow C) := differentiable_covolPow C
-  rw [show covolSlope C = dslope (covolPow C) 0 from rfl, ← differentiableOn_univ]
-  exact (Complex.differentiableOn_dslope (f := covolPow C) (c := 0)
+    Differentiable ℂ (covolRegularizedPower C) := by
+  have h : Differentiable ℂ (covolPower C) := differentiable_covolPow C
+  rw [show covolRegularizedPower C = dslope (covolPower C) 0 from rfl, ← differentiableOn_univ]
+  exact (Complex.differentiableOn_dslope (f := covolPower C) (c := 0)
     (s := Set.univ) (Filter.univ_mem)).mpr h.differentiableOn
 
 /-- The regularised expansion of a covolume power at `1`. -/
 private theorem covolPow_eq_one_add_mul_covolSlope (C : ClassGroup (𝓞 K)) (t : ℂ) :
-    covolC C ^ t = 1 + t * covolSlope C t := by
-  have h := sub_smul_dslope (covolPow C) (0 : ℂ) t
+    covolComplex C ^ t = 1 + t * covolRegularizedPower C t := by
+  have h := sub_smul_dslope (covolPower C) (0 : ℂ) t
   rw [covolPow_def, covolPow_def, smul_eq_mul, sub_zero, Complex.cpow_zero] at h
-  rw [show covolSlope C t = dslope (covolPow C) 0 t from rfl]
+  rw [show covolRegularizedPower C t = dslope (covolPower C) 0 t from rfl]
   linear_combination -h
 
 /-- Dividing the weighted covolume power sum by the exponent gives the weighted slope sum. -/
 private theorem sum_mul_covolPow_div (χ₀ : ClassGroup (𝓞 K) →* ℂ) (hχ₀ : χ₀ ≠ 1) {t : ℂ}
     (ht : t ≠ 0) :
-    ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolC C ^ t / t) =
-      ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C t := by
+    ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolComplex C ^ t / t) =
+      ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C t := by
   have hzero := sum_classCharacter_eq_zero χ₀ hχ₀
-  have hsplit : ∑ C : ClassGroup (𝓞 K), χ₀ C * covolC C ^ t
-      = t * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C t := by
-    calc ∑ C : ClassGroup (𝓞 K), χ₀ C * covolC C ^ t
-        = ∑ C : ClassGroup (𝓞 K), χ₀ C * (1 + t * covolSlope C t) :=
+  have hsplit : ∑ C : ClassGroup (𝓞 K), χ₀ C * covolComplex C ^ t
+      = t * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C t := by
+    calc ∑ C : ClassGroup (𝓞 K), χ₀ C * covolComplex C ^ t
+        = ∑ C : ClassGroup (𝓞 K), χ₀ C * (1 + t * covolRegularizedPower C t) :=
           Finset.sum_congr rfl fun C _ => by rw [covolPow_eq_one_add_mul_covolSlope]
-      _ = ∑ C : ClassGroup (𝓞 K), (χ₀ C + t * (χ₀ C * covolSlope C t)) :=
+      _ = ∑ C : ClassGroup (𝓞 K), (χ₀ C + t * (χ₀ C * covolRegularizedPower C t)) :=
           Finset.sum_congr rfl fun C _ => by ring
-      _ = t * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C t := by
+      _ = t * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C t := by
           rw [Finset.sum_add_distrib, Finset.mul_sum, hzero, zero_add]
-  have hform : ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolC C ^ t / t)
-      = (∑ C : ClassGroup (𝓞 K), χ₀ C * covolC C ^ t) / t := by
+  have hform : ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolComplex C ^ t / t)
+      = (∑ C : ClassGroup (𝓞 K), χ₀ C * covolComplex C ^ t) / t := by
     rw [Finset.sum_div]
     exact Finset.sum_congr rfl fun C _ => by ring
   rw [hform, hsplit]
@@ -126,28 +129,28 @@ attribute [local fun_prop] WeakFEPair.differentiable_Λ₀ differentiable_covolS
 
 /-- The completed class-group `L`-series with the poles of `Λ` removed by `dslope`. -/
 def completedClassL (χ₀ : ClassGroup (𝓞 K) →* ℂ) (s : ℂ) : ℂ :=
-  (∑ C : ClassGroup (𝓞 K), χ₀ C * covolC C ^ s *
+  (∑ C : ClassGroup (𝓞 K), χ₀ C * covolComplex C ^ s *
       (heckeWeakFEPair K (classRepr K C)).Λ₀ ((nK K : ℂ) * s / 2))
-    - (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C s
-    + (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C (s - 1)
+    - (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C s
+    + (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C (s - 1)
 
 /-- The defining equation of `completedClassL`. -/
 theorem completedClassL_def (χ₀ : ClassGroup (𝓞 K) →* ℂ) (s : ℂ) :
     completedClassL χ₀ s
-      = (∑ C : ClassGroup (𝓞 K), χ₀ C * covolC C ^ s *
+      = (∑ C : ClassGroup (𝓞 K), χ₀ C * covolComplex C ^ s *
           (heckeWeakFEPair K (classRepr K C)).Λ₀ ((nK K : ℂ) * s / 2))
-        - (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C s
-        + (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C (s - 1) := rfl
+        - (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C s
+        + (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C (s - 1) := rfl
 
 /-- The pole-free completed class-group series is entire. -/
 theorem differentiable_completedClassL (χ₀ : ClassGroup (𝓞 K) →* ℂ) :
     Differentiable ℂ (completedClassL χ₀) := by
-  have hc : ∀ C : ClassGroup (𝓞 K), covolC C ≠ 0 := covolC_ne_zero
+  have hc : ∀ C : ClassGroup (𝓞 K), covolComplex C ≠ 0 := covolC_ne_zero
   rw [show completedClassL χ₀ = fun s : ℂ =>
-      (∑ C : ClassGroup (𝓞 K), χ₀ C * covolC C ^ s *
+      (∑ C : ClassGroup (𝓞 K), χ₀ C * covolComplex C ^ s *
         (heckeWeakFEPair K (classRepr K C)).Λ₀ ((nK K : ℂ) * s / 2))
-      - (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C s
-      + (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolSlope C (s - 1) from rfl]
+      - (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C s
+      + (2 / (nK K : ℂ)) * ∑ C : ClassGroup (𝓞 K), χ₀ C * covolRegularizedPower C (s - 1) from rfl]
   fun_prop (disch := exact Or.inl (hc _))
 
 /-! ### The archimedean completing factor -/
@@ -200,15 +203,15 @@ theorem archFactor_ne_zero {s : ℂ} (hs : 1 < s.re) : archFactor (K := K) s ≠
 /-- On the convergence half-plane the weighted `Λ` value of a class is the archimedean factor
 times `constK` times the partial zeta value. -/
 private theorem perClass_completedLambda_eq (C : ClassGroup (𝓞 K)) {s : ℂ} (hs : 1 < s.re) :
-    covolC C ^ s * (heckeWeakFEPair K (classRepr K C)).Λ ((nK K : ℂ) * s / 2)
+    covolComplex C ^ s * (heckeWeakFEPair K (classRepr K C)).Λ ((nK K : ℂ) * s / 2)
       = (((|(discr K : ℝ)| : ℝ) : ℂ) ^ (s / 2))
           * (Gammaℝ s ^ nrRealPlaces K * Gammaℂ s ^ nrComplexPlaces K)
           * (constK K) * partialDedekindZeta K C s := by
   have hcov : ((ZLattice.covolume (mixedEmbedding.idealLattice K (classRepr K C)) : ℝ) : ℂ)
-      = covolC C := by rw [covolC_def]
+      = covolComplex C := by rw [covolC_def]
   rw [heckeLambda_eq_completedPartialZeta K (classRepr K C) hs, mk_classRepr, inv_inv,
     ← constK_def, hcov]
-  have h1 : covolC C ^ s * covolC C ^ (-s) = 1 := by
+  have h1 : covolComplex C ^ s * covolComplex C ^ (-s) = 1 := by
     rw [← Complex.cpow_add _ _ (covolC_ne_zero C), add_neg_cancel, Complex.cpow_zero]
   rw [show ∀ p q r t u v w : ℂ, p * (q * r * t * u * v * w)
       = (p * r) * q * (t * (u * v)) * w from fun _ _ _ _ _ _ _ => by ring]
@@ -220,7 +223,7 @@ private theorem perClass_completedLambda_eq (C : ClassGroup (𝓞 K)) {s : ℂ} 
 /-- On the convergence half-plane the weighted sum of the `Λ` values is the pole-free series. -/
 private theorem sum_lambda_eq_completedClassL (χ₀ : ClassGroup (𝓞 K) →* ℂ) (hχ₀ : χ₀ ≠ 1) {s : ℂ}
     (hs : 1 < s.re) :
-    ∑ C : ClassGroup (𝓞 K), χ₀ C * covolC C ^ s *
+    ∑ C : ClassGroup (𝓞 K), χ₀ C * covolComplex C ^ s *
         (heckeWeakFEPair K (classRepr K C)).Λ ((nK K : ℂ) * s / 2)
       = completedClassL χ₀ s := by
   have hnk : (nK K : ℂ) ≠ 0 := by
@@ -236,32 +239,32 @@ private theorem sum_lambda_eq_completedClassL (χ₀ : ClassGroup (𝓞 K) →* 
   have h1s : (1 : ℂ) - s ≠ 0 := sub_ne_zero.mpr hs1.symm
   have hhalf : (((nK K : ℝ) / 2 : ℝ) : ℂ) = (nK K : ℂ) / 2 := by push_cast; ring
   have hterm : ∀ C : ClassGroup (𝓞 K),
-      χ₀ C * covolC C ^ s * (heckeWeakFEPair K (classRepr K C)).Λ ((nK K : ℂ) * s / 2)
-        = χ₀ C * covolC C ^ s *
+      χ₀ C * covolComplex C ^ s * (heckeWeakFEPair K (classRepr K C)).Λ ((nK K : ℂ) * s / 2)
+        = χ₀ C * covolComplex C ^ s *
             (heckeWeakFEPair K (classRepr K C)).Λ₀ ((nK K : ℂ) * s / 2)
-          - (2 / (nK K : ℂ)) * (χ₀ C * (covolC C ^ s / s))
-          - (2 / (nK K : ℂ)) * (χ₀ C * (covolC C ^ (s - 1) / (1 - s))) := by
+          - (2 / (nK K : ℂ)) * (χ₀ C * (covolComplex C ^ s / s))
+          - (2 / (nK K : ℂ)) * (χ₀ C * (covolComplex C ^ (s - 1) / (1 - s))) := by
     intro C
-    have hc : covolC C ≠ 0 := covolC_ne_zero C
-    have hpow : covolC C ^ s * (covolC C)⁻¹ = covolC C ^ (s - 1) := by
-      rw [← Complex.cpow_neg_one (covolC C), ← Complex.cpow_add _ _ hc,
+    have hc : covolComplex C ≠ 0 := covolC_ne_zero C
+    have hpow : covolComplex C ^ s * (covolComplex C)⁻¹ = covolComplex C ^ (s - 1) := by
+      rw [← Complex.cpow_neg_one (covolComplex C), ← Complex.cpow_add _ _ hc,
         show s + (-1) = s - 1 from by ring]
     have hΛ : (heckeWeakFEPair K (classRepr K C)).Λ ((nK K : ℂ) * s / 2)
         = (heckeWeakFEPair K (classRepr K C)).Λ₀ ((nK K : ℂ) * s / 2)
           - 1 / ((nK K : ℂ) * s / 2)
-          - (covolC C)⁻¹ / ((nK K : ℂ) / 2 - (nK K : ℂ) * s / 2) := by
+          - (covolComplex C)⁻¹ / ((nK K : ℂ) / 2 - (nK K : ℂ) * s / 2) := by
       simp only [WeakFEPair.Λ,
         show (heckeWeakFEPair K (classRepr K C)).k = (nK K : ℝ) / 2 from rfl,
-        show (heckeWeakFEPair K (classRepr K C)).ε = (covolC C)⁻¹ from rfl,
+        show (heckeWeakFEPair K (classRepr K C)).ε = (covolComplex C)⁻¹ from rfl,
         show (heckeWeakFEPair K (classRepr K C)).f₀ = 1 from rfl,
         show (heckeWeakFEPair K (classRepr K C)).g₀ = 1 from rfl,
         hhalf, smul_eq_mul, mul_one]
-    have hA : covolC C ^ s * (1 / ((nK K : ℂ) * s / 2))
-        = (2 / (nK K : ℂ)) * (covolC C ^ s / s) := by
+    have hA : covolComplex C ^ s * (1 / ((nK K : ℂ) * s / 2))
+        = (2 / (nK K : ℂ)) * (covolComplex C ^ s / s) := by
       rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_inv, mul_inv]
       field_simp
-    have hB : covolC C ^ s * ((covolC C)⁻¹ / ((nK K : ℂ) / 2 - (nK K : ℂ) * s / 2))
-        = (2 / (nK K : ℂ)) * (covolC C ^ (s - 1) / (1 - s)) := by
+    have hB : covolComplex C ^ s * ((covolComplex C)⁻¹ / ((nK K : ℂ) / 2 - (nK K : ℂ) * s / 2))
+        = (2 / (nK K : ℂ)) * (covolComplex C ^ (s - 1) / (1 - s)) := by
       rw [← hpow]
       rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv]
       field_simp
@@ -271,8 +274,8 @@ private theorem sum_lambda_eq_completedClassL (χ₀ : ClassGroup (𝓞 K) →* 
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
   have hSA := sum_mul_covolPow_div χ₀ hχ₀ (t := s) hs0
   have hSB := sum_mul_covolPow_div χ₀ hχ₀ (t := s - 1) (sub_ne_zero.mpr hs1)
-  have hneg : ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolC C ^ (s - 1) / (1 - s))
-      = - ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolC C ^ (s - 1) / (s - 1)) := by
+  have hneg : ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolComplex C ^ (s - 1) / (1 - s))
+      = - ∑ C : ClassGroup (𝓞 K), χ₀ C * (covolComplex C ^ (s - 1) / (s - 1)) := by
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun C _ => ?_
     rw [show (1 : ℂ) - s = -(s - 1) from by ring, div_neg]

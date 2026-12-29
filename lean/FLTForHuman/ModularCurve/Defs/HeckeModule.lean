@@ -17,8 +17,12 @@
   `Definitions/Def_ModularCurve_HeckeModule.lean` (122 lines).
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_HeckeModule.lean
 -/
-import FLTForHuman.ModularCurve.Defs.HeckeTotal
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+module
+
+public import FLTForHuman.ModularCurve.Defs.HeckeTotal
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+
+@[expose] public section
 
 set_option autoImplicit false
 

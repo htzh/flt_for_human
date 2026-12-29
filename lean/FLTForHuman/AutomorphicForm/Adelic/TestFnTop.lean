@@ -26,10 +26,14 @@
   spec-pin: Theorems/Thm_AutomorphicForm_continuous_and_hasCompactSupport_of_isFactorizableTestFn.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_continuous_and_hasCompactSupport_of_isFactorizableTestFn.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Maps.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Maps.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

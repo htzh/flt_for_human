@@ -11,8 +11,12 @@
   Transcribed from the pinned FLT solution file (`aa2d8b3`,
   `P2M/Sol/S_FrobeniusDensity_degOneAsymptotic.lean`).
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -98,16 +98,20 @@
   natural cost is far under the project's 4,000,000 cap, and it elaborates with no output at the
   default as well.
 -/
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.MeasureTheory.Measure.WithDensity
-import Mathlib.Topology.Compactness.SigmaCompact
+module
+
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.Topology.Compactness.SigmaCompact
 -- The pin's `Theorems/Thm_MeasureTheory_lintegral_mul_comp_eq_tsum_zpow_mul_setLIntegral_of_measure_image_eq_mul`
 -- import: the geometric-series engine the `tsum` row below ends in. The port's home is
 -- `MeasureTheory/HaarAveraging.lean`, which imports no module of this file's closure (no cycle).
-import FLTForHuman.MeasureTheory.HaarAveraging
+public import FLTForHuman.MeasureTheory.HaarAveraging
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal Pointwise

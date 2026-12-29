@@ -16,11 +16,15 @@ diamond generators:
 This is a new construction module over the ported period-lattice dictionary;
 no single pin row carries these exact statements.
 -/
-import FLTForHuman.ModularCurve.X1.JOnePeriodDictionary
-import FLTForHuman.Hecke.WeightTwoEigenpacketDimension
-import FLTForHuman.Hecke.WeightTwoPeriodComplexification
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
+module
+
+public import FLTForHuman.ModularCurve.X1.JOnePeriodDictionary
+public import FLTForHuman.Hecke.WeightTwoEigenpacketDimension
+public import FLTForHuman.Hecke.WeightTwoPeriodComplexification
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -175,7 +179,7 @@ theorem goodPsiOnSub_diamondGenA (M p : ℕ) [NeZero M] [Fact p.Prime]
   rw [hcoeeq, goodPsiAlg_diamondLambda M p hcomm u]
   rfl
 
-private theorem injective_const_map_of_compatible (p : ℕ) [Fact p.Prime] {O K R : Type}
+theorem injective_const_map_of_compatible (p : ℕ) [Fact p.Prime] {O K R : Type}
     [CommRing O] [IsDomain O] [Field K] [Algebra O K]
     [CommRing R] [Algebra ℚ_[p] R]
     (i₀ : ℤ_[p] →+* O) (Λ : R →+* K)
@@ -201,7 +205,7 @@ private theorem injective_const_map_of_compatible (p : ℕ) [Fact p.Prime] {O K 
   intro x y hxy
   exact sub_eq_zero.mp (hker (x - y) (by rw [map_sub, hxy, sub_self]))
 
-private theorem fraction_lift_agrees {O K R : Type}
+theorem fraction_lift_agrees {O K R : Type}
     [CommRing O] [IsDomain O] [Field K] [Algebra O K]
     (p : ℕ) [Fact p.Prime] [CommRing R] [Algebra ℚ_[p] R]
     (i₀ : ℤ_[p] →+* O) (Λ : R →+* K)

@@ -29,11 +29,14 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_Place_ramificationIndexAlong_eq_ord_sub_of_restrictAlong_eq_placeOfPoint.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ramificationIndexAlong_eq_ord_sub_of_restrictAlong_eq_placeOfPoint.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.AlgebraicCurve.P1.Dictionary
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+public import FLTForHuman.AlgebraicCurve.P1.Dictionary
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+
+@[expose] public section
 
 noncomputable section
 

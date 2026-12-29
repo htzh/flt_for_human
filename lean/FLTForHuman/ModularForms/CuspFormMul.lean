@@ -49,12 +49,20 @@
     measured pair 8000 / 4000 against the project cap 4,000,000.
   - `#print axioms` on all seven declarations: `[propext, Classical.choice, Quot.sound]`.
 -/
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Complex.Convex
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+module
+
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Complex.Convex
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.ModularForms.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

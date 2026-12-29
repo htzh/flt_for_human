@@ -14,7 +14,11 @@
   `set_option maxSynthPendingDepth 3 in` wrappers on `ordAt_nonneg_of_mem`.  No
   file-wide option beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegrand
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegrand -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

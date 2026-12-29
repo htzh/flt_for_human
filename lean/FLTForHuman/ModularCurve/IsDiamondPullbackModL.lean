@@ -13,13 +13,16 @@
   spec-pin: Theorems/Thm_ModularCurve_IsDiamondPullbackModL_apply_eq_one_iff_gamma0Units_mem.lean
   spec-pin: P2M/Sol/S_ModularCurve_IsDiamondPullbackModL_apply_eq_one_iff_gamma0Units_mem.lean
 -/
-import FLTForHuman.ModularCurve.Defs.XHDiamondModL
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.CohCarrier.DiamondDivisorSum
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularCurve.X1.Defs
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.CohCarrier.DiamondDivisorSum
+public import FLTForHuman.ModularCurve.X1.Defs
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

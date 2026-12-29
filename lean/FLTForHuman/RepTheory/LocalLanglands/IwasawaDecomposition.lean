@@ -36,10 +36,13 @@
   spec-pin: Theorems/Thm_LocalGL2_iwasawa_decomposition.lean
   spec-pin: P2M/Sol/S_LocalGL2_iwasawa_decomposition.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Localization.FractionRing
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
+module
+
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
+
+@[expose] public section
 
 set_option autoImplicit false
 

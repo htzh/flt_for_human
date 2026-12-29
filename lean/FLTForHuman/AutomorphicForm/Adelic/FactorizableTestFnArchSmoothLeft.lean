@@ -34,18 +34,21 @@
   `:34`–`:557` — the chart core through `e8l5_leftDeriv_tensor`, minus the `e8r5*` right half (which
   is the live module) and minus its `solution` (which is the live headline).
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.LinearAlgebra.Matrix.Adjugate
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Topology.Algebra.Constructions
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Instances.RealVectorSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Topology.Algebra.Constructions
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Instances.RealVectorSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

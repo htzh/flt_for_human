@@ -38,14 +38,18 @@ References (public mirror, pinned `aa2d8b3`):
 spec-pin: Theorems/Thm_ModularCurve_relrank_adjoin_qExpansion_div_le_relIndex.lean
 spec-pin: P2M/Sol/S_ModularCurve_relrank_adjoin_qExpansion_div_le_relIndex.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.AnalyticAtCusp
-import FLTForHuman.ModularCurve.RelIndex.RatioField
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.Algebra.Polynomial.Homogenize
-import Mathlib.FieldTheory.Relrank
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.FieldTheory.Perfect
+module
+
+public import FLTForHuman.ModularCurve.Analytic.AnalyticAtCusp
+public import FLTForHuman.ModularCurve.RelIndex.RatioField
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.Algebra.Polynomial.Homogenize
+public import Mathlib.FieldTheory.Relrank
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.FieldTheory.Perfect
+
+@[expose] public section
 
 set_option autoImplicit false
 

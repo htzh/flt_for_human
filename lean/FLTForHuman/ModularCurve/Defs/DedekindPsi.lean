@@ -18,7 +18,11 @@
   111–212.
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_X0.lean
 -/
-import FLTForHuman.NumberTheory.DedekindPsi
+module
+
+public import FLTForHuman.NumberTheory.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 

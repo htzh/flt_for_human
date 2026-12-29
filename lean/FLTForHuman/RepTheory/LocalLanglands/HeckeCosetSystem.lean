@@ -35,11 +35,15 @@
   spec-pin: Definitions/Def_LocalLanglands_HeckeCosetSystem.lean
   spec-pin: Theorems/Thm_HeckeIntegralSeam_heckeCosetSum_eq_of_isHeckeCosetSystem.lean
 -/
-import FLTForHuman.RepTheory.LocalLanglands.HeckePair
-import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.Algebra.Group.Pointwise.Set.Basic
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import FLTForHuman.RepTheory.LocalLanglands.HeckePair
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

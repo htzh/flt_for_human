@@ -13,15 +13,19 @@
   `…_HasIntegralStructure_exists_ne_zero_forall_apply_eq_smul.lean`,
   `…_HasIntegralStructure_exists_isNormalizedEigenform_qCoeff_eq.lean`.
 -/
-import FLTForHuman.Algebra.FaithfulLatticeEigenvector
-import FLTForHuman.Algebra.IntegralExtensionCharacters
-import FLTForHuman.ModularForms.Defs.Eigenform
-import FLTForHuman.ModularForms.HeckeEigenform
-import FLTForHuman.ModularForms.HeckeFiniteness.Finiteness
-import FLTForHuman.ModularForms.HeckeFiniteness.Lattice
-import FLTForHuman.ModularForms.QCoeffClass
-import FLTForHuman.ModularForms.SturmBound
-import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+module
+
+public import FLTForHuman.Algebra.FaithfulLatticeEigenvector
+public import FLTForHuman.Algebra.IntegralExtensionCharacters
+public import FLTForHuman.ModularForms.Defs.Eigenform
+public import FLTForHuman.ModularForms.HeckeEigenform
+public import FLTForHuman.ModularForms.HeckeFiniteness.Finiteness
+public import FLTForHuman.ModularForms.HeckeFiniteness.Lattice
+public import FLTForHuman.ModularForms.QCoeffClass
+public import FLTForHuman.ModularForms.SturmBound
+public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+
+@[expose] public section
 
 set_option autoImplicit false
 

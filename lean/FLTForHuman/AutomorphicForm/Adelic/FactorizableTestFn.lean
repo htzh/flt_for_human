@@ -22,10 +22,14 @@
   coordinates are mathlib's `mixedEmbedding.mixedSpace`, adopted as the interface
   from the first declaration.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
-import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Topology.LocallyConstant.Basic
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Topology.LocallyConstant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -57,10 +57,13 @@ Reference (public mirror, pinned):
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_IsogenyEndDatum_exists_pointEnd_eq_of_mem_isogenyEndSubring.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_exists_pointEnd_eq_of_mem_isogenyEndSubring.lean
 -/
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
-import FLTForHuman.WeierstrassCurve.Place.CoordinateRingDedekind
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -182,7 +185,7 @@ theorem isIntegral_comp_ι (D₁ D₂ : IsogenyEndDatum W) :
   isIntegral_comp W D₁ D₂
 
 /-- The pin's private `IsogenyEndDatum.comp`, the composite datum. -/
-private def comp (D₁ D₂ : IsogenyEndDatum W) : IsogenyEndDatum W where
+def comp (D₁ D₂ : IsogenyEndDatum W) : IsogenyEndDatum W where
   ι := D₂.ι.comp D₁.ι
   hι := isIntegral_comp_ι D₁ D₂
   hfin := finiteAlong_comp W D₁ D₂

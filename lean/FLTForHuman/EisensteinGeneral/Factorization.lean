@@ -35,12 +35,16 @@
   scaffolding, its `section Assembly` wrapper and its final `#print axioms` are dropped; no
   `maxHeartbeats` is set.
 -/
-import FLTForHuman.EisensteinGeneral.Factorization.ProductMeasure
-import FLTForHuman.EisensteinGeneral.Factorization.Stratum
-import FLTForHuman.EisensteinGeneral.Factorization.Measure
-import FLTForHuman.EisensteinGeneral.Factorization.Integrability
-import FLTForHuman.EisensteinGeneral.Factorization.Tprod
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import FLTForHuman.EisensteinGeneral.Factorization.ProductMeasure
+public import FLTForHuman.EisensteinGeneral.Factorization.Stratum
+public import FLTForHuman.EisensteinGeneral.Factorization.Measure
+public import FLTForHuman.EisensteinGeneral.Factorization.Integrability
+public import FLTForHuman.EisensteinGeneral.Factorization.Tprod
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -23,11 +23,14 @@
   spec-pin: Theorems/Thm_ModularCurve_nuThree_mul_of_coprime.lean
   spec-pin: P2M/Sol/S_EisensteinWeightOne_e1Chi3IsModular.lean
 -/
+module
 
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.GroupTheory.SpecificGroups.Cyclic
-import Mathlib.Tactic
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace ModularCurve
 

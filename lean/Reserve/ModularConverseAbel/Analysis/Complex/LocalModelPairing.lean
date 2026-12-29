@@ -21,9 +21,13 @@
   spec-pin: Theorems/Thm_UpperHalfPlane_exists_localModel_pair_integral_mul_dbarLogDeriv_eq.lean
   spec-pin: P2M/Sol/S_UpperHalfPlane_exists_localModel_pair_integral_mul_dbarLogDeriv_eq.lean
 -/
-import FLTForHuman.Analysis.Complex.MeromorphicResidue
-import FLTForHuman.Analysis.Complex.Dbar
-import Mathlib.Analysis.Complex.Liouville
+module
+
+public import FLTForHuman.Analysis.Complex.MeromorphicResidue
+public import FLTForHuman.Analysis.Complex.Dbar
+public import Mathlib.Analysis.Complex.Liouville
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

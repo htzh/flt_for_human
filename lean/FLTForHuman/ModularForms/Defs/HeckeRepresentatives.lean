@@ -43,11 +43,15 @@
   mathlib `v4.34.0` (`if_pos`/`if_neg` → `ite_eq_left`/`ite_eq_right`, which are
   proof-only and leave the statements unchanged).
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.Modular.Forms.Diamond
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.Modular.Forms.Diamond
+
+@[expose] public section
 
 set_option autoImplicit false
 

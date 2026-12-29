@@ -19,9 +19,13 @@ The main steps are:
 This is a new construction module over the landed good-algebra, period-lattice
 and primitive-form assets; no single pin row carries these exact statements.
 -/
-import FLTForHuman.Hecke.WeightTwoComplexify
-import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
-import FLTForHuman.Hecke.WeightTwoNebentypus
+module
+
+public import FLTForHuman.Hecke.WeightTwoComplexify
+public import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
+public import FLTForHuman.Hecke.WeightTwoNebentypus
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,27 +19,30 @@
   read-off below turns the splitting into the transpose's bounds, and the transpose comparison closes
   the argument. The read-off is private to this module.
 -/
+module
 
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
 
-import FLTForHuman.ModularCurve.Defs.BivariateEval
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.Polynomial
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.JqCoeffPositivity
-import FLTForHuman.ModularCurve.ModularEquation.Construction
-import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
-import FLTForHuman.ModularCurve.ModularEquation.Support.PoleBounds
-import FLTForHuman.ModularCurve.ModularEquation.Transpose
+public import FLTForHuman.ModularCurve.Defs.BivariateEval
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Polynomial
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.JqCoeffPositivity
+public import FLTForHuman.ModularCurve.ModularEquation.Construction
+public import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
+public import FLTForHuman.ModularCurve.ModularEquation.Support.PoleBounds
+public import FLTForHuman.ModularCurve.ModularEquation.Transpose
+
+@[expose] public section
 
 set_option autoImplicit false
 

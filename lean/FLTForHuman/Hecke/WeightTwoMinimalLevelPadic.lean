@@ -16,10 +16,14 @@ algebra on `J₁(M)`, this module:
 This is part of the alternate WP2/WP3 route; no single pin row carries these
 statements.
 -/
-import FLTForHuman.Hecke.WeightTwoMinimalLevelExtraction
-import FLTForHuman.Hecke.WeightTwoGoodCharacter
-import FLTForHuman.ModularCurve.X1.JOnePeriodDictionary
-import FLTForHuman.ModularCurve.X1.RationalHeckeFaithfulness
+module
+
+public import FLTForHuman.Hecke.WeightTwoMinimalLevelExtraction
+public import FLTForHuman.Hecke.WeightTwoGoodCharacter
+public import FLTForHuman.ModularCurve.X1.JOnePeriodDictionary
+public import FLTForHuman.ModularCurve.X1.RationalHeckeFaithfulness
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -18,8 +18,12 @@
   spelled `ite_eq_left`/`ite_eq_right` (proof-only change).  No file-wide option
   beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.UnifPowBridge
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.UnifPowBridge -- shake: keep
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+
+@[expose] public section
 
 set_option autoImplicit false
 

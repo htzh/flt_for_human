@@ -50,23 +50,26 @@ spec-pin: P2M/Sol/S_AutomorphicForm_exists_norm_rightConv_le_mul_max_ideleNorm_d
 spec-pin: Theorems/Thm_AutomorphicForm_exists_norm_whittakerCoefficient_rightConv_diagOne_mul_le_ideleNorm_rpow_mul_norm_infinitePlace_rpow_neg.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_norm_whittakerCoefficient_rightConv_diagOne_mul_le_ideleNorm_rpow_mul_norm_infinitePlace_rpow_neg.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerNormBound
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
-import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormExponent
-import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerNormBound
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
+public import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormExponent
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

@@ -30,15 +30,17 @@ bumps) is not transcribed. The helper-name adaptations to the port's spelling ar
 `differentialCoeff_add'`→`differentialCoeff_add_s2`,
 `differentialCoeff_ne_zero'`→`differentialCoeff_ne_zero`.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Canonical.WeilDifferential
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.RingTheory.Kaehler.TensorProduct
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Canonical.WeilDifferential
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+public import Mathlib.RingTheory.Kaehler.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -539,7 +541,7 @@ variable {K : Type*} (F : Type*) {F' : Type*} [Field K] [Field F] [Field F']
 
 namespace Place
 
-private noncomputable def restrictDCoord (w : Place K F') : Ω[F'⁄K] :=
+noncomputable def restrictDCoord (w : Place K F') : Ω[F'⁄K] :=
   KaehlerDifferential.D K F' (algebraMap F F' (w.restrict F).uniformizer)
 
 end Place

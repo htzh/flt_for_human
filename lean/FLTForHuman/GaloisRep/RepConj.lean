@@ -21,13 +21,17 @@
   pin's helpers are `private`; the only public declaration is the pin's target
   theorem.
 -/
-import FLTForHuman.Algebra.BrauerNesbitt
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.RepresentationTheory.Maschke
+module
+
+public import FLTForHuman.Algebra.BrauerNesbitt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Maschke
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

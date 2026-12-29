@@ -11,8 +11,12 @@
   modular-form vocabulary only). The weight-2 lattice vocabulary that consumes
   `e1Chi3In` is `Defs/IntegralLattice.lean`.
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.PowerSeries.Basic
+module
+
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

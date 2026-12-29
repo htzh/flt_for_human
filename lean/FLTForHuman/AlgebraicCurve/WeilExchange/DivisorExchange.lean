@@ -21,10 +21,13 @@ lemma, is not reproduced: the port imports `AlgebraicCurve.BifibreDev.restrict_r
 from `WeilExchange/Transport.lean`. This is the one topic reserved for the human
 reviewer in `topics/algebraicCurve/TOPIC-t7-divisor-exchange.md`.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.WeilExchange.LocalExchange
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.AlgebraicCurve.WeilExchange.LocalExchange
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's cone-algebra files, and SET 1's, disable this style lint rather than

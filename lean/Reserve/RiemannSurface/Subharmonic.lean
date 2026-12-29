@@ -17,12 +17,15 @@ Main contents:
   Poisson integral of upper semicontinuous boundary data defined via the supremum over
   continuous majorants (equivalently, the decreasing sup-convolution regularization).
 -/
+module
 
-import Reserve.RiemannSurface.DiskPoisson
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.Topology.Semicontinuity.Basic
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Reserve.RiemannSurface.DiskPoisson
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Topology.Semicontinuity.Basic
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

@@ -32,12 +32,15 @@
   spec-pin: Theorems/Thm_EisensteinSeries_sum_eisensteinG_vecCons_eq_mul_tsum_divisorSum_mul_cexp_pow.lean
   spec-pin: P2M/Sol/S_EisensteinSeries_sum_eisensteinG_vecCons_eq_mul_tsum_divisorSum_mul_cexp_pow.lean
 -/
+module
 
-import FLTForHuman.ModularForms.EisensteinSeries
-import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+public import FLTForHuman.ModularForms.EisensteinSeries
+public import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

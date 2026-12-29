@@ -22,10 +22,14 @@
   spec-pin: Theorems/Thm_ModularCurve_Period_IsEquivariantPrimitive_isParabolicHom_periodHom.lean
   spec-pin: P2M/Sol/S_ModularCurve_Period_IsEquivariantPrimitive_isParabolicHom_periodHom.lean
 -/
-import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
-import FLTForHuman.GroupTheory.ModularGroup.Parabolic
-import FLTForHuman.ModularCurve.Period.ParabolicHoms
-import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+public import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+public import FLTForHuman.ModularCurve.Period.ParabolicHoms
+public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+
+@[expose] public section
 
 set_option autoImplicit false
 

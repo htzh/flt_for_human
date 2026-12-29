@@ -20,10 +20,14 @@
   set.  The pin's `p2m_*` scaffolding is dropped; no file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegrand
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegrand
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+
+@[expose] public section
 
 set_option autoImplicit false
 

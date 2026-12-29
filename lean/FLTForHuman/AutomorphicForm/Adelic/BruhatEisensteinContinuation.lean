@@ -64,38 +64,41 @@ spec-pin: P2M/Sol/S_AutomorphicForm_exists_analyticOnNhd_bruhatEisenstein_sub_co
 spec-pin: Theorems/Thm_AutomorphicForm_exists_analyticOnNhd_sub_one_half_mul_bruhatEisenstein_norm_le_archHeight_pow_of_isArchKFinite_family.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_analyticOnNhd_sub_one_half_mul_bruhatEisenstein_norm_le_archHeight_pow_of_isArchKFinite_family.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.UnramifiedPackage
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionKRegular
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothSpan
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactReductions
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwiningContinuation
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneContinuation
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.EisensteinGeneral.ArchIntegralBound
-import FLTForHuman.EisensteinGeneral.Unfolding
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.AdelicCompactness
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionKRegular
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothSpan
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactReductions
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwiningContinuation
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneContinuation
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.EisensteinGeneral.ArchIntegralBound
+public import FLTForHuman.EisensteinGeneral.Unfolding
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.AdelicCompactness
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The rows' statements bind `letI := adeleBorel`; the pin's `letI` is load-bearing.

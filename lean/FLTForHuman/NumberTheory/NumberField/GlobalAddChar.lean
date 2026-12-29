@@ -23,8 +23,12 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_WhittakerCoefficient.lean
 -/
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.Algebra.Group.AddChar
+module
+
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.Algebra.Group.AddChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

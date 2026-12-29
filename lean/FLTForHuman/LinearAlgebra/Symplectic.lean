@@ -12,16 +12,18 @@ spec-pin: P2M/Sol/S_exists_fundamentalCycles_of_spanningTree.lean
 spec-pin: Theorems/Thm_ZMod_chordMatrix_transpose_eq_neg.lean
 spec-pin: P2M/Sol/S_ZMod_chordMatrix_transpose_eq_neg.lean
 -/
+module
 
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.LinearAlgebra.SymplecticGroup
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.LinearAlgebra.BilinearForm.Basic
-import Mathlib.LinearAlgebra.Basis.Prod
-import Mathlib.LinearAlgebra.Matrix.BilinearForm
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.SymplecticGroup
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.BilinearForm.Basic
+public import Mathlib.LinearAlgebra.Basis.Prod
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+@[expose] public section
 
 set_option autoImplicit false
 

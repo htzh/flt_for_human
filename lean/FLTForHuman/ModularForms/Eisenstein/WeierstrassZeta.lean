@@ -5,8 +5,12 @@
   Transcribed verbatim from `Definitions/Def_EisensteinSeries_WeierstrassZeta.lean`
   (pinned `aa2d8b3`, 14 lines). The mathematics is math/018 §3.
 -/
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Defs
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Defs
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
+@[expose] public section
 
 namespace EisensteinSeries
 

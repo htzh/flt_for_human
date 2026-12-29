@@ -20,9 +20,13 @@
   `Ideal.inertiaDeg`, so the two declarations that mention it carry a narrow
   deprecation-linter suppression.
 -/
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.NumberTheory.RamificationInertia.Inertia
+module
+
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+
+@[expose] public section
 
 set_option autoImplicit false
 

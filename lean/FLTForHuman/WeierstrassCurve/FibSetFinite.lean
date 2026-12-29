@@ -33,10 +33,14 @@ References (public mirror, pinned):
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_ncard_fibSet.lean
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_fibSet_finite.lean
 -/
-import FLTForHuman.WeierstrassCurve.WeilPairingFun
-import FLTForHuman.Elliptic.TorsionCard
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.WeilPairingFun
+public import FLTForHuman.Elliptic.TorsionCard
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Data.Set.Finite.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

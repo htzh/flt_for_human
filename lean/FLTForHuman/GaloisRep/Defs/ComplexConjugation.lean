@@ -23,9 +23,12 @@
 
   spec-pin: Definitions/Def_GaloisRep_ComplexConjugation.lean
 -/
-import Mathlib.FieldTheory.AbsoluteGaloisGroup
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -29,8 +29,12 @@
   spec-pin: Theorems/Thm_PeriodPair_scale_lattice_eq_of_pow_four_eq_one_or_g2_eq_zero.lean
   spec-pin: P2M/Sol/S_PeriodPair_scale_lattice_eq_of_pow_four_eq_one_or_g2_eq_zero.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.InvariantsTorsion
-import FLTForHuman.Elliptic.PeriodPair.Lattice
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.InvariantsTorsion
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+
+@[expose] public section
 
 noncomputable section
 

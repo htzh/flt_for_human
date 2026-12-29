@@ -14,10 +14,13 @@ centre are the norm-side rows of `Place/EvalAtNorm.lean`, reused rather than re-
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_evalAt_trace_eq_sum_fiber.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_evalAt_trace_eq_sum_fiber.lean   -- comparable copy
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
-import FLTForHuman.AlgebraicCurve.Place.IntegralClosureAtFiber
-import Mathlib.RingTheory.Trace.Quotient
+public import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+public import FLTForHuman.AlgebraicCurve.Place.IntegralClosureAtFiber
+public import Mathlib.RingTheory.Trace.Quotient
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,18 +65,6 @@ private instance : Module.Free v.toValuationSubring (integralClosureAt F' v) :=
   Module.free_of_finite_type_torsion_free'
 
 private instance : DecidableEq (Place K F') := Classical.decEq _
-
-private instance fiberIdealQuotientAlgebra (w : Place K F') :
-    Algebra (IsLocalRing.ResidueField v.toValuationSubring)
-      (integralClosureAt F' v ⧸ fiberIdeal v w) :=
-  Ideal.Quotient.algebraQuotientOfLEComap
-    (Ideal.map_le_iff_le_comap.mp (conductorIdeal_le_fiberIdeal v w))
-
-private instance prodFiberIdealQuotientAlgebra (s : Finset (Place K F')) :
-    Algebra (IsLocalRing.ResidueField v.toValuationSubring)
-      (integralClosureAt F' v ⧸ ∏ w ∈ s, fiberIdeal v w) :=
-  Ideal.Quotient.algebraQuotientOfLEComap
-    (Ideal.map_le_iff_le_comap.mp (conductorIdeal_le_prod_fiberIdeal v s))
 
 omit [CharZero F] in
 

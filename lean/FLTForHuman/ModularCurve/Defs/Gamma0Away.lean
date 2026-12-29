@@ -7,9 +7,13 @@
   Transcribed verbatim from `Definitions/Def_Gamma0Away.lean`
   (pinned `aa2d8b3`, 147 lines). The mathematics is math/018 §4.
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.RingTheory.Localization.Away.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.RingTheory.Localization.Away.Basic
+
+@[expose] public section
 
 namespace Ihara
 

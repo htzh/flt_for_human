@@ -17,28 +17,29 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
-import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
-import FLTForHuman.NumberTheory.AdelicFourier.SchwartzInversion
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.RepTheory.LocalLanglands.PadicHeckeCosetSystem
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
+public import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
+public import FLTForHuman.NumberTheory.AdelicFourier.SchwartzInversion
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the row's statements bind `letI`/instances for the adelic measures
-set_option linter.style.haveILetI false
 
 open IsDedekindDomain NumberField NumberField.AdelicBox NumberField.AdelicLevel
 open MeasureTheory Matrix Filter Topology
@@ -80,7 +81,7 @@ theorem exists_finset_of_mem_translateSpan (f : AdelicGL2 (𝓞 K) K → ℂ)
   simp only [Finsupp.sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
 /-- The archimedean unipotent attached to a mixed-space element (the pin's `archUnipotent`). -/
-private def archUnipotent (z : mixedEmbedding.mixedSpace K) : AdelicGL2 (𝓞 K) K :=
+def archUnipotent (z : mixedEmbedding.mixedSpace K) : AdelicGL2 (𝓞 K) K :=
   unipotentGL2 (R := AdeleRing (𝓞 K) K) ((InfiniteAdeleRing.ringEquiv_mixedSpace K).symm z, 0)
 
 def IsSmoothingKernel (N : Ideal (𝓞 K)) (U : Subgroup (GL (Fin 2) (FiniteAdeleRing (𝓞 K) K)))

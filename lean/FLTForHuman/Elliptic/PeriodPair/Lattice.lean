@@ -61,7 +61,11 @@
   spec-pin: P2M/Sol/S_PeriodPair_exists_scale_lattice_subset_and_sublatticeIndex_eq_and_isAddCyclic_sublatticeQuotient.lean
   spec-pin: P2M/Sol/S_PeriodPair_exists_mem_primCosetReps_and_jLattice_eq_of_isAddCyclic.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Basic
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+
+@[expose] public section
 
 noncomputable section
 

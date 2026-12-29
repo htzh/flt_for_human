@@ -29,17 +29,15 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_sum_smul_eq_of_isIntegralQExp_gamma1.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_sum_smul_eq_of_isIntegralQExp_gamma1.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.ModularForms.WeightOne.ModularFormIntegralBasis
-import FLTForHuman.RingTheory.PowerSeries.CoeffMem
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import FLTForHuman.ModularForms.WeightOne.ModularFormIntegralBasis
+public import FLTForHuman.RingTheory.PowerSeries.CoeffMem
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+
+@[expose] public section
 
 set_option autoImplicit false
 

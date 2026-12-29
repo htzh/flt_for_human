@@ -32,20 +32,24 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_slashInvariant_residue_eq_of_degree_eq_zero_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_slashInvariant_residue_eq_of_degree_eq_zero_gammaH.lean
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
-import FLTForHuman.ModularCurve.Period.RealizeDerivSlashDecay
-import FLTForHuman.ModularCurve.CardStabilizerRamification
-import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
-import FLTForHuman.ModularCurve.Period.SumResidueGammaH
-import FLTForHuman.ModularCurve.PlaceDegree
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+public import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
+public import FLTForHuman.ModularCurve.Period.RealizeDerivSlashDecay
+public import FLTForHuman.ModularCurve.CardStabilizerRamification
+public import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+public import FLTForHuman.ModularCurve.Period.SumResidueGammaH
+public import FLTForHuman.ModularCurve.PlaceDegree
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

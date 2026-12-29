@@ -12,9 +12,12 @@
   the specific mathlib modules. Names and the `LaurentSeries.XAdic` namespace are
   the pin's.
 -/
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.Topology.Algebra.Valued.NormedValued
-import Mathlib.RingTheory.Valuation.Discrete.RankOne
+module
+
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.Topology.Algebra.Valued.NormedValued
+
+@[expose] public section
 
 set_option autoImplicit false
 

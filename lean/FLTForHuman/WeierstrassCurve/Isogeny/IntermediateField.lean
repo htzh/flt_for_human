@@ -83,21 +83,22 @@ Reference (public mirror, pinned):
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_intermediateField_countable_map_eq_and_finrankAlong_eq.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_intermediateField_countable_map_eq_and_finrankAlong_eq.lean
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.FieldTheory.RatFunc.IntermediateField
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
-import Mathlib.SetTheory.Cardinal.Basic
-import Mathlib.SetTheory.Cardinal.Order
-import Mathlib.Data.Rat.Encodable
-import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
+module
+
+public import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
+public import Mathlib.SetTheory.Cardinal.Basic
+public import Mathlib.SetTheory.Cardinal.Order
+public import Mathlib.Data.Rat.Encodable
+public import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
+
+@[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -305,7 +306,7 @@ private theorem iA_crDescend_map (c : (E).toAffine.CoordinateRing)
     · exact h ▸ by rw [CoordinateRing.basis_one, CoordinateRing.basis_one,
         CoordinateRing.map_mk, Polynomial.map_X]
 
-private theorem iA_phiEquation :
+theorem phiEquation :
     (E₀.map (algebraMap K₀ (E).toAffine.FunctionField)).toAffine.Equation
       (polyToFunctionField (E).toAffine X) (yGen (E).toAffine) := by
   have h : E₀.map (algebraMap K₀ (E).toAffine.FunctionField)
@@ -316,7 +317,7 @@ private theorem iA_phiEquation :
       ← WeierstrassCurve.map_map]
   exact h ▸ equation_map_polyToFunctionField_yGen (W := (E).toAffine)
 
-private theorem iA_phiTranscendental :
+theorem phiTranscendental :
     Function.Injective
       (Polynomial.aeval (R := K₀) (polyToFunctionField (E).toAffine X)) :=
   (injective_iff_map_eq_zero _).mpr fun p hp => transcendental_iff.mp
@@ -326,7 +327,7 @@ private theorem iA_phiTranscendental :
 /-- The descended `K₀`-algebra map `E₀.FunctionField → E.FunctionField` (the pin's
 `kw_iA_phi`), promoted for set D-6: the two-curve descent names it. -/
 def iA_phi : E₀.toAffine.FunctionField →ₐ[K₀] (E).toAffine.FunctionField :=
-  pointPullbackHomTo (iA_phiEquation E₀) (iA_phiTranscendental E₀)
+  pointPullbackHomTo (phiEquation E₀) (phiTranscendental E₀)
 
 private theorem iA_polyToFF_eq_aeval (W : WeierstrassCurve.Affine K) :
     polyToFunctionField W = (Polynomial.aeval (R := K) (polyToFunctionField W X)).toRingHom := by
@@ -347,7 +348,7 @@ private theorem iA_phiCRCompat (c₀ : E₀.toAffine.CoordinateRing) :
   unfold iA_phi
   rw [pointPullbackHomTo_algebraMap, CoordinateRing.map_mk]
   revert g
-  suffices h : ((pointPullbackCoordHomTo (iA_phiEquation E₀)).toRingHom.comp
+  suffices h : ((pointPullbackCoordHomTo (phiEquation E₀)).toRingHom.comp
         (CoordinateRing.mk E₀.toAffine))
       = ((algebraMap (E).toAffine.CoordinateRing (E).toAffine.FunctionField).comp
           (CoordinateRing.mk (E).toAffine)).comp
@@ -359,7 +360,7 @@ private theorem iA_phiCRCompat (c₀ : E₀.toAffine.CoordinateRing) :
     rw [← algebraMap_polynomial_eq_mk_C, ← algebraMap_polynomial_eq_mk_C,
       ← polyToFunctionField_apply]
     have hlhs := congrFun (congrArg DFunLike.coe
-      (pointPullbackCoordHomTo_comp_algebraMap (iA_phiEquation E₀))) p
+      (pointPullbackCoordHomTo_comp_algebraMap (phiEquation E₀))) p
     simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe] at hlhs
     rw [hlhs, show polyToFunctionField (E).toAffine (p.map (algebraMap K₀ K))
         = (Polynomial.aeval (R := K) (polyToFunctionField (E).toAffine X))
@@ -401,7 +402,7 @@ variable (E₀ : WeierstrassCurve K₀) [E₀.IsElliptic]
 local notation3 "E" => E₀.map (algebraMap K₀ K)
 
 
-private def iA_CoeffsHyp (D : TreeIsogenyEndDatum (E).toAffine) : Prop :=
+def IsogenyEndCoeffsInBase (D : TreeIsogenyEndDatum (E).toAffine) : Prop :=
   (iA_crCoeffsIn E₀ (IsLocalization.sec (nonZeroDivisors (E).toAffine.CoordinateRing)
       (D.ι (polyToFunctionField (E).toAffine X))).1
     ∧ iA_crCoeffsIn E₀ ((IsLocalization.sec (nonZeroDivisors
@@ -431,7 +432,7 @@ variable {K : Type uK} [Field K] [Algebra ℚ K] [DecidableEq K] [IsAlgClosed K]
 variable {K₀ : IntermediateField ℚ K}
 variable (E₀ : WeierstrassCurve K₀) [E₀.IsElliptic]
 variable (D : TreeIsogenyEndDatum (E₀.map (algebraMap K₀ K)).toAffine)
-variable (hcoeffs : iA_CoeffsHyp E₀ D)
+variable (hcoeffs : IsogenyEndCoeffsInBase E₀ D)
 
 local notation3 "E" => E₀.map (algebraMap K₀ K)
 
@@ -531,14 +532,14 @@ section CoeffSet
 variable {K : Type uK} [Field K] [DecidableEq K]
 
 
-private def iCa_crRepr (E : WeierstrassCurve K) (c : E.toAffine.CoordinateRing)
+def coordRepr (E : WeierstrassCurve K) (c : E.toAffine.CoordinateRing)
     (i : Fin 2) : Polynomial K :=
   (CoordinateRing.basis E.toAffine).repr c i
 
-private def iCa_crCoeffSet (E : WeierstrassCurve K) (c : E.toAffine.CoordinateRing) :
+def coordCoeffSet (E : WeierstrassCurve K) (c : E.toAffine.CoordinateRing) :
     Finset K :=
-  ((iCa_crRepr E c 0).support.image (iCa_crRepr E c 0).coeff) ∪
-  ((iCa_crRepr E c 1).support.image (iCa_crRepr E c 1).coeff)
+  ((coordRepr E c 0).support.image (coordRepr E c 0).coeff) ∪
+  ((coordRepr E c 1).support.image (coordRepr E c 1).coeff)
 
 def iCa_ffNum (E : WeierstrassCurve K) (x : E.toAffine.FunctionField) :
     E.toAffine.CoordinateRing :=
@@ -551,14 +552,14 @@ def iCa_ffDen (E : WeierstrassCurve K) (x : E.toAffine.FunctionField) :
 
 def iCa_ffCoeffSet (E : WeierstrassCurve K) (x : E.toAffine.FunctionField) :
     Finset K :=
-  iCa_crCoeffSet E (iCa_ffNum E x) ∪ iCa_crCoeffSet E (iCa_ffDen E x)
+  coordCoeffSet E (iCa_ffNum E x) ∪ coordCoeffSet E (iCa_ffDen E x)
 
 private theorem iCa_crRepr_coeff_mem (E : WeierstrassCurve K)
     (c : E.toAffine.CoordinateRing) (i : Fin 2) (j : ℕ) :
-    (iCa_crRepr E c i).coeff j ∈ (↑(iCa_crCoeffSet E c) : Set K) ∪ {0} := by
-  by_cases hj : j ∈ (iCa_crRepr E c i).support
+    (coordRepr E c i).coeff j ∈ (↑(coordCoeffSet E c) : Set K) ∪ {0} := by
+  by_cases hj : j ∈ (coordRepr E c i).support
   · refine Or.inl ?_
-    simp only [iCa_crCoeffSet, Finset.coe_union, Finset.coe_image, Set.mem_union,
+    simp only [coordCoeffSet, Finset.coe_union, Finset.coe_image, Set.mem_union,
       Set.mem_image, Finset.mem_coe]
     rcases Fin.exists_fin_two.mp ⟨i, rfl⟩ with h | h
     · exact h ▸ Or.inl ⟨j, hj, rfl⟩
@@ -620,7 +621,7 @@ theorem iCa_crCoeffsIn_of_ffCoeffSet_subset (E' : WeierstrassCurve K)
     ((CoordinateRing.basis E'.toAffine).repr (iCa_ffDen E' x) i).coeff j ∈ K₀' := by
   have hN := iCa_crRepr_coeff_mem E' (iCa_ffNum E' x) i j
   have hD := iCa_crRepr_coeff_mem E' (iCa_ffDen E' x) i j
-  unfold iCa_crRepr at hN hD
+  unfold coordRepr at hN hD
   refine ⟨?_, ?_⟩
   · rcases hN with hN | hN
     · exact hsub (by simp only [iCa_ffCoeffSet, Finset.coe_union]; exact Or.inl hN)
@@ -634,7 +635,7 @@ private def iCa_D' :
   Eq.mpr (congrArg (fun W => TreeIsogenyEndDatum W.toAffine) (iCa_E₀_map E D)) D
 
 private def IotaCanonicalFinrank : Prop :=
-  ∀ hcoeffs : iA_CoeffsHyp (iCa_E₀ E D) (iCa_D' E D),
+  ∀ hcoeffs : IsogenyEndCoeffsInBase (iCa_E₀ E D) (iCa_D' E D),
     IotaPinnedFinrank (iCa_E₀ E D) (iCa_D' E D) hcoeffs
 
 private theorem iCa_ffCoeffSet_subset_X :
@@ -654,7 +655,7 @@ variable {K : Type uK} [Field K] [Algebra ℚ K] [DecidableEq K] [IsAlgClosed K]
 variable {K₀ : IntermediateField ℚ K}
 variable (E₀ : WeierstrassCurve K₀) [E₀.IsElliptic]
 variable (D : TreeIsogenyEndDatum (E₀.map (algebraMap K₀ K)).toAffine)
-variable (hcoeffs : iA_CoeffsHyp E₀ D)
+variable (hcoeffs : IsogenyEndCoeffsInBase E₀ D)
 
 local notation3 "E" => E₀.map (algebraMap K₀ K)
 
@@ -700,7 +701,7 @@ private theorem iCaW_coeffsHyp_of_subset_cast {K₀ : IntermediateField ℚ K}
       ⊆ (K₀ : Set K))
     (hY : (↑(iCa_ffCoeffSet W' (D.ι (yGen W'.toAffine))) : Set K)
       ⊆ (K₀ : Set K)) :
-    iA_CoeffsHyp E₀
+    IsogenyEndCoeffsInBase E₀
       (Eq.mpr (congrArg (fun V => TreeIsogenyEndDatum V.toAffine) heq) D) := by
   subst heq
   refine ⟨⟨fun i j => ?_, fun i j => ?_⟩, fun i j => ?_, fun i j => ?_⟩
@@ -714,7 +715,7 @@ private theorem iCaW_descend_of_pinned_cast {K₀ : IntermediateField ℚ K}
     {W' : WeierstrassCurve K} [W'.IsElliptic]
     (heq : E₀.map (algebraMap K₀ K) = W')
     (D : TreeIsogenyEndDatum W'.toAffine) (hfg : K₀.FG)
-    (hcoeffs : iA_CoeffsHyp E₀
+    (hcoeffs : IsogenyEndCoeffsInBase E₀
         (Eq.mpr (congrArg (fun V => TreeIsogenyEndDatum V.toAffine) heq) D))
     (hFinrank : IotaPinnedFinrank E₀
         (Eq.mpr (congrArg (fun V => TreeIsogenyEndDatum V.toAffine) heq) D) hcoeffs) :
@@ -733,7 +734,7 @@ variable (E : WeierstrassCurve K) [E.IsElliptic] (D : TreeIsogenyEndDatum E.toAf
 
 
 private theorem iCaW_hcoeffs_canonical :
-    iA_CoeffsHyp (iCa_E₀ E D) (iCa_D' E D) :=
+    IsogenyEndCoeffsInBase (iCa_E₀ E D) (iCa_D' E D) :=
   iCaW_coeffsHyp_of_subset_cast (iCa_E₀ E D) (iCa_E₀_map E D) D
     (iCa_ffCoeffSet_subset_X E D) (iCa_ffCoeffSet_subset_Y E D)
 
@@ -862,7 +863,7 @@ variable {K : Type uK} [Field K] [Algebra ℚ K] [DecidableEq K] [IsAlgClosed K]
 variable {K₀ : IntermediateField ℚ K}
 variable (E₀ : WeierstrassCurve K₀) [E₀.IsElliptic]
 variable (D : TreeIsogenyEndDatum (E₀.map (algebraMap K₀ K)).toAffine)
-variable (hcoeffs : iA_CoeffsHyp E₀ D)
+variable (hcoeffs : IsogenyEndCoeffsInBase E₀ D)
 
 local notation3 "E" => E₀.map (algebraMap K₀ K)
 
@@ -927,7 +928,7 @@ variable {K : Type uK} [Field K] [Algebra ℚ K] [DecidableEq K] [IsAlgClosed K]
 variable {K₀ : IntermediateField ℚ K}
 variable (E₀ : WeierstrassCurve K₀) [E₀.IsElliptic]
 variable (D : TreeIsogenyEndDatum (E₀.map (algebraMap K₀ K)).toAffine)
-variable (hcoeffs : iA_CoeffsHyp E₀ D)
+variable (hcoeffs : IsogenyEndCoeffsInBase E₀ D)
 
 local notation3 "E" => E₀.map (algebraMap K₀ K)
 

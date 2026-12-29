@@ -30,22 +30,25 @@ here and carries no consumer outside this module.
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_degree_eq_zero_and_abelJacobiDiv_sub_mem_pathPeriodLattice.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FibreSumConstancy
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Topology.LocallyConstant.Basic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Topology.LocallyConstant.Basic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+
+@[expose] public section
 
 set_option autoImplicit false
 

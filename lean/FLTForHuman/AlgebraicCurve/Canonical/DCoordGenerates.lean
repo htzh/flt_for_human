@@ -29,7 +29,12 @@ spec-pin: Theorems/Thm_AlgebraicCurve_dCoordGenerates_of_isCurveOver.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_dCoordGenerates_of_isCurveOver.lean   -- comparable copy
 spec-pin: P2M/Sol/S_AlgebraicCurve_hasCanonicalDivisor_of_isCurveOver.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.AffineChart
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.AffineChart
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.SeparatingTranscendental
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -62,16 +62,20 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_ord_placeOfPoint_algebr
 spec-pin: Theorems/Thm_AlgebraicCurve_RationalFunctionField_weilReciprocity.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_weilReciprocity.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import Mathlib.FieldTheory.RatFunc.Degree
-import Mathlib.NumberTheory.RatFunc.Ostrowski
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.FieldTheory.RatFunc.Degree
+public import Mathlib.NumberTheory.RatFunc.Ostrowski
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -459,10 +463,10 @@ theorem eq_placeOfPoint_or_eq_placeInfty [IsAlgClosed K] [DecidableEq (RatFunc K
     exact Or.inl ⟨a, hw.trans ha⟩
   · exact Or.inr hw
 
-private def ofOption [DecidableEq (RatFunc K)] : Option K → Place K (RatFunc K) :=
+def ofOption [DecidableEq (RatFunc K)] : Option K → Place K (RatFunc K) :=
   fun o => o.elim (placeInfty K) (placeOfPoint K)
 
-private theorem ofOption_bijective [IsAlgClosed K] [DecidableEq (RatFunc K)] :
+theorem ofOption_bijective [IsAlgClosed K] [DecidableEq (RatFunc K)] :
     Function.Bijective (ofOption K) := by
   constructor
   · rintro (_ | a) (_ | b) h

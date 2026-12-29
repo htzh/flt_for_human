@@ -53,10 +53,14 @@
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_evalEval_psi_sq.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_Point_smul_some_eq_zero_iff.lean
 -/
-import FLTForHuman.Elliptic.Bridge
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Elliptic.Bridge
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

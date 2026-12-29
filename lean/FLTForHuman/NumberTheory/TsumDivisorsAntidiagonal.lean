@@ -14,10 +14,14 @@
   `CardC` namespace of `P2M/Sol/S_EisensteinSeries_qExpansion_eisensteinG_coeff.lean`
   (pinned `aa2d8b3`); the statements are the pin's copies.
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
-import Mathlib.Topology.Algebra.InfiniteSum.Ring
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+public import Mathlib.Topology.Algebra.InfiniteSum.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

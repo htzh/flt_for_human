@@ -42,9 +42,13 @@
   injectivity of the coefficient extension carries the membership back to `κ`
   (`mem_of_mem_range_levelNome`).
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.FieldTheory.CommonRoot
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.FieldTheory.CommonRoot
+
+@[expose] public section
 
 set_option autoImplicit false
 

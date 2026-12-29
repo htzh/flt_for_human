@@ -9,14 +9,19 @@
   Transcribed verbatim from `Definitions/Def_GaloisRep_Residual.lean` (pinned
   `aa2d8b3`, 105 lines). The mathematics is math/018 §§1.1–1.3.
 -/
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.WeierstrassCurve.Defs.Modularity
-import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
-import Mathlib.LinearAlgebra.Charpoly.Basic
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.TensorProduct.Tower
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.FieldTheory.Finiteness
+module
+
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.LinearAlgebra.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.FieldTheory.Finiteness
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

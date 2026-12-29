@@ -43,23 +43,26 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Mod
   spec-pin: Theorems/Thm_ModularCurve_heckeOperatorHAlong_comm.lean
   spec-pin: P2M/Sol/S_ModularCurve_heckeOperatorHAlong_comm.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
-import FLTForHuman.AlgebraicCurve.WeilExchange.DivisorExchange
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.HeckeCompositum
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.XH.HeckeDegree
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.AlgebraicCurve.WeilExchange.DivisorExchange
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.HeckeCompositum
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.X1.Inputs
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.XH.HeckeDegree
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+
+@[expose] public section
 
 
 set_option autoImplicit false

@@ -18,13 +18,17 @@ spec-pin: Definitions/Def_AlgebraicCurve_DifferentialPushPull.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_Differential_pullbackAlong_traceAlong_eq_sum_lifts.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Differential_pullbackAlong_traceAlong_eq_sum_lifts.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.RingTheory.Etale.Kaehler
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.Trace.Defs
-import Mathlib.RingTheory.Trace.Basic
-import Mathlib.RingTheory.TensorProduct.Maps
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Etale.Field
+public import Mathlib.RingTheory.Trace.Defs
+public import Mathlib.RingTheory.Trace.Basic
+public import Mathlib.RingTheory.TensorProduct.Maps
+
+@[expose] public section
 
 set_option autoImplicit false
 

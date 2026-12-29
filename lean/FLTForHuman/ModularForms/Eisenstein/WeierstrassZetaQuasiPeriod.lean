@@ -16,9 +16,13 @@
   `pi_cot_add_eq`, `norm_pi_cot_add_le`, `norm_pi_cot_sub_le`, `NotLat` and its
   two translations, `ser`, `pval`) is imported from H1 rather than repeated.
 -/
-import FLTForHuman.ModularForms.Eisenstein.WeierstrassZetaSum
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+module
+
+public import FLTForHuman.ModularForms.Eisenstein.WeierstrassZetaSum
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,15 +16,18 @@ and the local-constancy row (`AbelJacobi/ForwardAbel.lean`) are imported, not co
 spec-pin: Theorems/Thm_AlgebraicCurve_abelJacobiDiv_correspondence_sub_vecMul_mem_pathPeriodLattice.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_abelJacobiDiv_correspondence_sub_vecMul_mem_pathPeriodLattice.lean   -- comparable copy
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBallDiv
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-import FLTForHuman.AlgebraicCurve.Differential.FreeAlgebraLift
-import Mathlib.Analysis.Calculus.MeanValue
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBallDiv
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import FLTForHuman.AlgebraicCurve.Differential.FreeAlgebraLift
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 set_option autoImplicit false
 

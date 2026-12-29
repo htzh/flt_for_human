@@ -13,12 +13,16 @@
   spec-pin: Theorems/Thm_DeligneSerre_isIrreducible_matrixRepresentation_of_tsum_norm_trace_sq_le_log_of_odd.lean
   spec-pin: P2M/Sol/S_DeligneSerre_isIrreducible_matrixRepresentation_of_tsum_norm_trace_sq_le_log_of_odd.lean
 -/
-import FLTForHuman.GaloisRep.Chebotarev
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import FLTForHuman.GaloisRep.Defs.Residual
-import FLTForHuman.GaloisRep.Prelude
-import Mathlib.Analysis.PSeries
-import Mathlib.RepresentationTheory.Irreducible
+module
+
+public import FLTForHuman.GaloisRep.Chebotarev
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import FLTForHuman.GaloisRep.Defs.Residual
+public import FLTForHuman.GaloisRep.Prelude
+public import Mathlib.Analysis.PSeries
+public import Mathlib.RepresentationTheory.Irreducible
+
+@[expose] public section
 
 set_option autoImplicit false
 

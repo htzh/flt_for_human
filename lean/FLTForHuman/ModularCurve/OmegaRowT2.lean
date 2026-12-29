@@ -37,16 +37,18 @@ spec-pin: P2M/Sol/S_omegaRow_T2.lean
 spec-pin: Theorems/Thm_ModularCurve_thetaL_coeffMap_eq_coeffMap_single_mul_derivative.lean
 spec-pin: P2M/Sol/S_ModularCurve_thetaL_coeffMap_eq_coeffMap_single_mul_derivative.lean
 -/
+module
 
-import FLTForHuman.ModularCurve.Analytic.ANb
-import FLTForHuman.ModularForms.QCoeffLevelOne
-import FLTForHuman.ModularCurve.Defs.OmegaOf
-import FLTForHuman.ModularCurve.Period.ThetaMul
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularForms.JqAnalyticModel
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import FLTForHuman.ModularCurve.Analytic.ANb
+public import FLTForHuman.ModularForms.QCoeffLevelOne
+public import FLTForHuman.ModularCurve.Period.ThetaMul
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+
+@[expose] public section
 
 set_option autoImplicit false
 

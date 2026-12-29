@@ -31,12 +31,16 @@
   spec-pin: Theorems/Thm_CuspForm_HasNebentypus_qCoeff_eq_zero_of_coprime_of_apply_eq_sum_slash.lean
   spec-pin: P2M/Sol/S_CuspForm_HasNebentypus_qCoeff_eq_zero_of_coprime_of_apply_eq_sum_slash.lean
 -/
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.AtkinLehnerLowering
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.AtkinLehnerLowering
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -249,7 +253,7 @@ lemma coeff_eq_zero_of_hasSum_zero {L : ℕ} {k : ℤ} (c : ℕ → ℂ)
   rw [this, FunLike.coe_zero, qExpansion_zero]
   simp
 
-private abbrev _root_.TraceDepletion.transGL (s : ℝ) : GL (Fin 2) ℝ := upperRightHom s
+abbrev _root_.TraceDepletion.transGL (s : ℝ) : GL (Fin 2) ℝ := upperRightHom s
 
 lemma val_transGL (s : ℝ) :
     ((transGL s : GL (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ) = !![1, s; 0, 1] := by
@@ -273,7 +277,7 @@ lemma sum_exp_two_pi_mul (p : ℕ) (hp : p ≠ 0) (n : ℕ) :
       = if p ∣ n then (p : ℂ) else 0 :=
   Depletion.sum_exp_two_pi_mul p hp n
 
-private def _root_.TraceDepletion.depOp (k : ℤ) (p : ℕ) (F : ℍ → ℂ) : ℍ → ℂ :=
+def _root_.TraceDepletion.depOp (k : ℤ) (p : ℕ) (F : ℍ → ℂ) : ℍ → ℂ :=
   F - (p : ℂ)⁻¹ • ∑ b ∈ Finset.range p, F ∣[k] transGL (((b : ℤ) : ℝ) / p)
 
 lemma depOp_apply (k : ℤ) (p : ℕ) (F : ℍ → ℂ) (τ : ℍ) :
@@ -309,7 +313,7 @@ lemma hasSum_depOp (k : ℤ) {p : ℕ} (hp : p ≠ 0) {F : ℍ → ℂ} {c : ℕ
   · field_simp; ring
   · ring
 
-private def _root_.TraceDepletion.depAll (k : ℤ) (l : List ℕ) (F : ℍ → ℂ) : ℍ → ℂ :=
+def _root_.TraceDepletion.depAll (k : ℤ) (l : List ℕ) (F : ℍ → ℂ) : ℍ → ℂ :=
   l.foldr (depOp k) F
 
 @[scoped simp] lemma depAll_nil (k : ℤ) (F : ℍ → ℂ) : depAll k [] F = F := rfl

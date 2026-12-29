@@ -18,20 +18,25 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergShellIndicator
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentBoxSheet
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowData
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.ArchInsertion
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CompactSlabComparison
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.UnipotentAveragePairing
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSum
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.RepTheory.LocalLanglands.WhittakerRecursion
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergShellIndicator
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowData
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.ArchInsertion
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CompactSlabComparison
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.UnipotentAveragePairing
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSum
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.RepTheory.LocalLanglands.WhittakerRecursion
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+public import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormExponent
+
+@[expose] public section
 
 set_option autoImplicit false
 

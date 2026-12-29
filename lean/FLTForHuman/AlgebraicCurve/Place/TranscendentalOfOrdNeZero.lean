@@ -22,8 +22,12 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_Place_transcendental_of_ord_ne_zero.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_transcendental_of_ord_ne_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import Mathlib.RingTheory.Algebraic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

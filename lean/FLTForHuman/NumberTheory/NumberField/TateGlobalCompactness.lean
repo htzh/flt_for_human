@@ -23,8 +23,12 @@
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_NumberField_TateGlobal_compactSpace_normOneIdeleClass.lean
   and the proof silo is the first of those files' `P2M/Sol/S_` pair.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

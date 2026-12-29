@@ -15,9 +15,13 @@
   `Def_Mathlib_Topology_Algebra_Module_Quotient` by the port's
   `Topology/Algebra/Module/Quotient`.
 -/
-import Mathlib.Topology.Algebra.ContinuousMonoidHom
-import Mathlib.Algebra.Module.Equiv.Basic
-import FLTForHuman.Topology.Algebra.Module.Quotient
+module
+
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import FLTForHuman.Topology.Algebra.Module.Quotient
+
+@[expose] public section
 
 set_option autoImplicit false
 

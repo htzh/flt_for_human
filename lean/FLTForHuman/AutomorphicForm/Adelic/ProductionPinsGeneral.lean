@@ -18,10 +18,14 @@
   pin's trailing `section Battery` of `#check`/`#print axioms` probes is dropped (a
   diagnostic, not mathematics).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArithRealization
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import Mathlib.NumberTheory.NumberField.ClassNumber
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArithRealization
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

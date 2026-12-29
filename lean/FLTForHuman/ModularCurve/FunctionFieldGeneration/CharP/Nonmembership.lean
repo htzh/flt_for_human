@@ -20,8 +20,12 @@
   spec-pin: Theorems/Thm_ModularCurve_jqNModC_prime_not_mem_fullC.lean
   spec-pin: P2M/Sol/S_ModularCurve_jqNModC_prime_not_mem_fullC.lean
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.PrimeNonmembership
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.LevelPackage
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.PrimeNonmembership
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.LevelPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 

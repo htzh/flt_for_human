@@ -25,14 +25,18 @@
   The pin's two `set_option maxHeartbeats 3200000 in` overrides on the `t15` pair
   are dropped: they sit below the port's global `maxHeartbeats` cap.
 -/
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.NumberTheory.NumberField.Discriminant.Basic
+module
+
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

@@ -12,17 +12,19 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_isFrickeAut_of_modularPolynomialData.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_isFrickeAutFull.lean
 -/
-import FLTForHuman.ModularCurve.Defs.AtkinLehner
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Degree.PhiData
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.Analytic.FrickeInvariance
-import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
-import FLTForHuman.ModularCurve.Analytic.ModularUnitQExpansion
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+module
+
+public import FLTForHuman.ModularCurve.Defs.AtkinLehner
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Degree.PhiData
+public import FLTForHuman.ModularCurve.Analytic.FrickeInvariance
+public import FLTForHuman.ModularCurve.Analytic.ModularUnitQExpansion
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,7 +35,7 @@ open scoped MatrixGroups
 
 namespace ModularCurve
 
-private instance instIsScalarTowerRatSubtypeMem {L : Type*} [Field L] [Algebra ℚ L]
+instance instIsScalarTowerRatSubtypeMem {L : Type*} [Field L] [Algebra ℚ L]
     (F : IntermediateField ℚ L) : IsScalarTower ℚ F L :=
   IsScalarTower.of_algebraMap_eq' (by apply RingHom.ext_rat)
 

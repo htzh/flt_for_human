@@ -9,10 +9,14 @@
   Transcribed verbatim from `Definitions/Def_FrobeniusDensity_BadPrimes.lean`
   (pinned `aa2d8b3`, 126 lines). The mathematics is math/018 §6.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
-import Mathlib.Data.ZMod.QuotientRing
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
+public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
+public import Mathlib.Data.ZMod.QuotientRing
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+
+@[expose] public section
 
 set_option autoImplicit false
 

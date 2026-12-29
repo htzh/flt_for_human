@@ -90,11 +90,15 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Mod
 spec-pin: Theorems/Thm_ModularCurve_exists_injective_heckeEquivariant_addMonoidHom_jH_pic0_complex.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_injective_heckeEquivariant_addMonoidHom_jH_pic0_complex.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.GaloisRep.Defs.ComplexConjugation
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.GaloisRep.Defs.ComplexConjugation
+
+@[expose] public section
 
 set_option autoImplicit false
 

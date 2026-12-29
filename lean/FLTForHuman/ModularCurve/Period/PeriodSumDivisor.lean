@@ -30,10 +30,14 @@ The row `principalPeriodSum` is a named target: it is the finite-level Abel stat
 `X_H(M)` — the period sum of the divisor of a nonzero function of the curve vanishes,
 `AJ(div x) = 0` for every `x ≠ 0`.
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.PeriodSum
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
+public import FLTForHuman.ModularCurve.PeriodSum
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
+
+@[expose] public section
 
 set_option autoImplicit false
 

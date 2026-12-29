@@ -67,10 +67,14 @@
   declaration-level timeout at `:102` (`main`). The module is silent at the project cap
   (`maxHeartbeats = 4000000`) with a wide margin, so the probe is a measurement, not a limit.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerPositivity
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.BesselInequality
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerPositivity
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.BesselInequality
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

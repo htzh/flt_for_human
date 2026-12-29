@@ -19,25 +19,29 @@ transcendence data, and `HasCanonicalDivisor` from
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_constantFieldExtension.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_constantFieldExtension.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Algebra.Polynomial.Eval.Coeff
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.Perfect
-import Mathlib.FieldTheory.Separable
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.RingTheory.Algebraic.Defs
-import Mathlib.RingTheory.EssentialFiniteness
-import Mathlib.RingTheory.Flat.Basic
-import Mathlib.RingTheory.Ideal.Maximal
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.TensorProduct.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.Eval.Coeff
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.RingTheory.Algebraic.Defs
+public import Mathlib.RingTheory.EssentialFiniteness
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.Ideal.Maximal
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.TensorProduct.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

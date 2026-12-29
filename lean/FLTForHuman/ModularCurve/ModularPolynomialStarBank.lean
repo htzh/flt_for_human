@@ -147,12 +147,17 @@
   spec-pin: Theorems/Thm_ModularCurve_StarBank_delta_pow_ne.lean
   spec-pin: P2M/Sol/S_ModularCurve_StarBank_delta_pow_ne.lean
 -/
-import FLTForHuman.ModularCurve.Defs.QExpandCharP
-import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+module
+
+public import FLTForHuman.ModularCurve.Defs.QExpandCharP
+public import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -35,15 +35,18 @@
     `A := v.adicCompletionIntegers F`;
   * no file-wide option beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.RingTheory.DiscreteValuationRing.Order
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.RingTheory.DiscreteValuationRing.Order
 -- the adic-completion facts the prelude consumes: the residue-field identification
 -- (`ResidueFieldEquivCompletionResidueField`, pin
 -- `Def_DedekindDomain_AdicValuation_InlineSpecific.lean`) and the openness/compactness
 -- of the completed integers (`isOpenAdicCompletionIntegers`, pin
 -- `Def_NumberField_Completion_Finite.lean`).
-import FLTForHuman.AlgebraicCurve.Place.AdicCompletion
-import FLTForHuman.NumberTheory.NumberField.Completion.Finite
+public import FLTForHuman.AlgebraicCurve.Place.Completion
+
+@[expose] public section
 
 set_option autoImplicit false
 

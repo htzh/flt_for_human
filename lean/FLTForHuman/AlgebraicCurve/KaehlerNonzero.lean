@@ -8,9 +8,11 @@ the port's. Pin source for each headline is wired below.
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_D_ne_zero.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_D_ne_zero.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+
+@[expose] public section
 
 set_option autoImplicit false
 

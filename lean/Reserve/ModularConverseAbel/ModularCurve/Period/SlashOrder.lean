@@ -19,8 +19,12 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_finset_orbitReps_of_meromorphicOrderAt_ne_zero_of_finiteIndex.lean
   spec-pin: P2M/Sol/S_ModularCurve_sum_meromorphicOrderAt_div_card_stabilizer_eq_zero_of_multiplier_eq_exp_periodOf.lean
 -/
-import FLTForHuman.ModularForms.Analytic.LevelOneResidue
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+module
+
+public import FLTForHuman.ModularForms.Analytic.LevelOneResidue
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+
+@[expose] public section
 
 set_option autoImplicit false
 

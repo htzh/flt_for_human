@@ -8,42 +8,45 @@
   transcribed; the module elaborates under the project's global cap via
   `lake build`.
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.AlgebraicClosure
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.Perfect
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.Polynomial.GaussLemma
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.Polynomial.Tower
-import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.PowerSeries.Ideal
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.PrincipalIdealDomain
-import FLTForHuman.ModularForms.SturmBound
-import FLTForHuman.ModularForms.DiscPow
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.AlgebraicClosure
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.Polynomial.GaussLemma
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.Polynomial.Tower
+public import Mathlib.RingTheory.Polynomial.UniqueFactorization
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.Ideal
+public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.PrincipalIdealDomain
+public import FLTForHuman.ModularForms.SturmBound
+public import FLTForHuman.ModularForms.DiscPow
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `haveI` walls are load-bearing; keep them literal.
-set_option linter.style.haveILetI false
 
 
 
@@ -111,7 +114,6 @@ theorem PowerSeries.mem_range_map_of_monic_of_mul_mem_range
 
 
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -196,36 +198,36 @@ private theorem charZero_KFld (F : IntermediateField ℚ ℂ) (L₀ : Intermedia
 
 variable (F : IntermediateField ℚ ℂ) (B S : Set K)
 
-private abbrev KFld : IntermediateField ↥F K := IntermediateField.adjoin ↥F S
+private abbrev fieldAdjoinS : IntermediateField ↥F K := IntermediateField.adjoin ↥F S
 
-private abbrev TRng : Subalgebra ↥F K := Algebra.adjoin ↥F B
+private abbrev subalgebraAdjoin : Subalgebra ↥F K := Algebra.adjoin ↥F B
 
-private def RSet : Set K := {y | y ∈ KFld F S ∧ IsIntegral ↥(TRng F B) y}
+private def integralElementsSet : Set K := {y | y ∈ fieldAdjoinS F S ∧ IsIntegral ↥(subalgebraAdjoin F B) y}
 
 variable {B S}
 
 private theorem isIntegral_TRng_algebraMap {a : ℂ} (ha : IsIntegral ↥F a) :
-    IsIntegral ↥(TRng F B) (algebraMap ℂ K a) :=
+    IsIntegral ↥(subalgebraAdjoin F B) (algebraMap ℂ K a) :=
   (ha.algebraMap (B := K)).tower_top
 
 private theorem isIntegral_KFld_algebraMap {a : ℂ} (ha : IsIntegral ↥F a) :
-    IsIntegral ↥(KFld F S) (algebraMap ℂ K a) :=
+    IsIntegral ↥(fieldAdjoinS F S) (algebraMap ℂ K a) :=
   (ha.algebraMap (B := K)).tower_top
 
 private theorem minpoly_KFld_dvd (c : ℂ) :
-    minpoly ↥(KFld F S) (algebraMap ℂ K c) ∣ (minpoly ↥F c).map (algebraMap ↥F ↥(KFld F S)) := by
+    minpoly ↥(fieldAdjoinS F S) (algebraMap ℂ K c) ∣ (minpoly ↥F c).map (algebraMap ↥F ↥(fieldAdjoinS F S)) := by
   apply minpoly.dvd
   rw [Polynomial.aeval_map_algebraMap, Polynomial.aeval_algebraMap_apply, minpoly.aeval, map_zero]
 
 private theorem root_minpoly_KFld_eq_algebraMap {c : ℂ} (hc : IsIntegral ↥F c) {r : K}
-    (hr : r ∈ (minpoly ↥(KFld F S) (algebraMap ℂ K c)).aroots K) :
+    (hr : r ∈ (minpoly ↥(fieldAdjoinS F S) (algebraMap ℂ K c)).aroots K) :
     ∃ a : ℂ, IsIntegral ↥F a ∧ algebraMap ℂ K a = r := by
   set ι := algebraMap ℂ K
   set q : ℂ[X] := (minpoly ↥F c).map (algebraMap ↥F ℂ) with hq
   have hqm : q.Monic := (minpoly.monic hc).map _
   have hq0 : q.map ι ≠ 0 := (hqm.map ι).ne_zero
-  have hdvd : (minpoly ↥(KFld F S) (ι c)).map (algebraMap ↥(KFld F S) K) ∣ q.map ι := by
-    have := Polynomial.map_dvd (algebraMap ↥(KFld F S) K) (minpoly_KFld_dvd F (S := S) c)
+  have hdvd : (minpoly ↥(fieldAdjoinS F S) (ι c)).map (algebraMap ↥(fieldAdjoinS F S) K) ∣ q.map ι := by
+    have := Polynomial.map_dvd (algebraMap ↥(fieldAdjoinS F S) K) (minpoly_KFld_dvd F (S := S) c)
     rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq] at this
     rwa [hq, Polynomial.map_map, ← IsScalarTower.algebraMap_eq ↥F ℂ K]
   have hroots : (q.map ι).roots = q.roots.map ι :=
@@ -241,10 +243,10 @@ private theorem root_minpoly_KFld_eq_algebraMap {c : ℂ} (hc : IsIntegral ↥F 
 attribute [local instance] Classical.propDecidable in
 
 private theorem card_rootFinset_minpoly_KFld {c : ℂ} (hc : IsIntegral ↥F c) :
-    ((minpoly ↥(KFld F S) (algebraMap ℂ K c)).aroots K).toFinset.card =
-      (minpoly ↥(KFld F S) (algebraMap ℂ K c)).natDegree := by
+    ((minpoly ↥(fieldAdjoinS F S) (algebraMap ℂ K c)).aroots K).toFinset.card =
+      (minpoly ↥(fieldAdjoinS F S) (algebraMap ℂ K c)).natDegree := by
   set ι := algebraMap ℂ K
-  set L₀ := KFld F S
+  set L₀ := fieldAdjoinS F S
   haveI : CharZero ↥L₀ := charZero_KFld F L₀
   have hint : IsIntegral ↥L₀ (ι c) := isIntegral_KFld_algebraMap F hc
   set m₁ := minpoly ↥L₀ (ι c)
@@ -263,47 +265,47 @@ private theorem card_rootFinset_minpoly_KFld {c : ℂ} (hc : IsIntegral ↥F c) 
 
 private theorem algebraMap_adjoinF_mem {c : ℂ} {z : ℂ} (hz : z ∈ IntermediateField.adjoin ↥F {c}) :
     algebraMap ℂ K z ∈
-      IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c} := by
+      IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c} := by
   set f := IsScalarTower.toAlgHom ↥F ℂ K
   have h1 : algebraMap ℂ K z ∈ (IntermediateField.adjoin ↥F {c}).map f := by
     rw [← SetLike.mem_coe, IntermediateField.coe_map]
     exact ⟨z, hz, rfl⟩
   rw [IntermediateField.adjoin_map, Set.image_singleton] at h1
   have h2 : IntermediateField.adjoin ↥F {f c} ≤
-      (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).restrictScalars ↥F :=
+      (IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}).restrictScalars ↥F :=
     IntermediateField.adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr
-      (IntermediateField.mem_adjoin_simple_self ↥(KFld F S) _))
+      (IntermediateField.mem_adjoin_simple_self ↥(fieldAdjoinS F S) _))
   exact h2 h1
 
 private theorem closure_adjoin_le {c : ℂ} :
     Subfield.closure
         (⇑(algebraMap ℂ K) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S) ≤
-      (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).toSubfield := by
+      (IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}).toSubfield := by
   refine Subfield.closure_le.mpr ?_
   rintro y (⟨z, hz, rfl⟩ | hy)
   · exact algebraMap_adjoinF_mem F hz
-  · exact (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).algebraMap_mem
+  · exact (IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}).algebraMap_mem
       ⟨y, IntermediateField.subset_adjoin ↥F S hy⟩
 
 variable (B) in
 
 private theorem exists_lift_of_mem_adjoin (hBS : B ⊆ S) {c : ℂ} (hc : IsIntegral ↥F c) {y : K}
     (hy : y ∈ Algebra.adjoin ↥(IntermediateField.adjoin ↥F {c}) B) :
-    ∃ y' : ↥(IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}),
+    ∃ y' : ↥(IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}),
       (y' : K) = y ∧
-      ∀ φ : ↥(IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}) →ₐ[↥(KFld F S)] K,
-        φ y' ∈ Algebra.adjoin ↥(TRng F B) {φ (IntermediateField.AdjoinSimple.gen ↥(KFld F S)
+      ∀ φ : ↥(IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}) →ₐ[↥(fieldAdjoinS F S)] K,
+        φ y' ∈ Algebra.adjoin ↥(subalgebraAdjoin F B) {φ (IntermediateField.AdjoinSimple.gen ↥(fieldAdjoinS F S)
           (algebraMap ℂ K c))} := by
   set ι := algebraMap ℂ K
-  set L₀ := KFld F S
+  set L₀ := fieldAdjoinS F S
   set E := IntermediateField.adjoin ↥L₀ {ι c}
   set g := IntermediateField.AdjoinSimple.gen ↥L₀ (ι c)
   induction hy using Algebra.adjoin_induction with
   | mem x hx =>
     refine ⟨algebraMap ↥L₀ ↥E ⟨x, IntermediateField.subset_adjoin ↥F S (hBS hx)⟩, rfl, fun φ ↦ ?_⟩
     rw [AlgHom.commutes]
-    exact Subalgebra.algebraMap_mem (Algebra.adjoin ↥(TRng F B) {φ g})
-      (⟨x, Algebra.subset_adjoin hx⟩ : ↥(TRng F B))
+    exact Subalgebra.algebraMap_mem (Algebra.adjoin ↥(subalgebraAdjoin F B) {φ g})
+      (⟨x, Algebra.subset_adjoin hx⟩ : ↥(subalgebraAdjoin F B))
   | algebraMap z =>
     have hz : (z : ℂ) ∈ IntermediateField.adjoin ↥F {c} := z.2
     rw [← IntermediateField.mem_toSubalgebra,
@@ -316,7 +318,7 @@ private theorem exists_lift_of_mem_adjoin (hBS : B ⊆ S) {c : ℂ} (hc : IsInte
         Polynomial.aeval_algebraMap_apply]
       exact congrArg ι hu
     · rw [← Polynomial.aeval_algHom_apply, Polynomial.aeval_map_algebraMap,
-        ← Polynomial.aeval_map_algebraMap ↥(TRng F B)]
+        ← Polynomial.aeval_map_algebraMap ↥(subalgebraAdjoin F B)]
       exact Polynomial.aeval_mem_adjoin_singleton _ _
   | add x y _ _ ihx ihy =>
     obtain ⟨x', hx', hx⟩ := ihx
@@ -334,7 +336,7 @@ attribute [local instance] Classical.propDecidable in
 private theorem isIntegral_coeff_lagrangeBasis {s : Finset K}
     (hs : ∀ r ∈ s, ∃ a : ℂ, IsIntegral ↥F a ∧ algebraMap ℂ K a = r)
     {r : K} (hr : r ∈ s) (k : ℕ) :
-    IsIntegral ↥(TRng F B) ((Lagrange.basis s id r).coeff k) := by
+    IsIntegral ↥(subalgebraAdjoin F B) ((Lagrange.basis s id r).coeff k) := by
   set ι := algebraMap ℂ K
   set Sf : Subfield K := (algebraicClosure ↥F ℂ).toSubfield.map ι
   have hmemS : ∀ r ∈ s, r ∈ Sf := by
@@ -369,10 +371,10 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
     (hxK : x ∈ Subfield.closure
       (⇑(algebraMap ℂ K) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S))
     (hxint : IsIntegral ↥(Algebra.adjoin ↥(IntermediateField.adjoin ↥F {c}) B) x) :
-    x ∈ Submodule.span ℂ (RSet F B S) := by
+    x ∈ Submodule.span ℂ (integralElementsSet F B S) := by
   classical
   set ι := algebraMap ℂ K
-  set L₀ := KFld F S
+  set L₀ := fieldAdjoinS F S
   haveI : CharZero ↥L₀ := charZero_KFld F L₀
   have hint : IsIntegral ↥L₀ (ι c) := isIntegral_KFld_algebraMap F hc
   set E := IntermediateField.adjoin ↥L₀ {ι c}
@@ -415,10 +417,10 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
     IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen ↥L₀ hint ⟨r, hr⟩
   let zf : K → K := fun r ↦ if hr : r ∈ roots then φ r hr x' else 0
 
-  have hZ1 : ∀ r hr, IsIntegral ↥(TRng F B) (φ r hr x') := by
+  have hZ1 : ∀ r hr, IsIntegral ↥(subalgebraAdjoin F B) (φ r hr x') := by
     intro r hr
-    set T := Algebra.adjoin ↥(TRng F B) {r}
-    have hrint : IsIntegral ↥(TRng F B) r := by
+    set T := Algebra.adjoin ↥(subalgebraAdjoin F B) {r}
+    have hrint : IsIntegral ↥(subalgebraAdjoin F B) r := by
       obtain ⟨a, ha, rfl⟩ := root_minpoly_KFld_eq_algebraMap F hc hr
       exact isIntegral_TRng_algebraMap F ha
     have hpcT : ∀ n, φ r hr (pc n) ∈ T := by
@@ -478,7 +480,7 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
       rw [ite_eq_right (fun h ↦ hji (Fin.ext h.symm))]
     · intro h; exact absurd (Finset.mem_univ i) h
 
-  have hZ4 : ∀ i : Fin pb.dim, IsIntegral ↥(TRng F B) (y i : K) := by
+  have hZ4 : ∀ i : Fin pb.dim, IsIntegral ↥(subalgebraAdjoin F B) (y i : K) := by
     intro i
     rw [← hYcoeff, hY, Lagrange.interpolate_apply, Polynomial.finsetSum_coeff]
     refine IsIntegral.sum _ fun r hr ↦ ?_
@@ -488,7 +490,7 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
     simp only [zf, dite_eq_left hr']
     exact hZ1 r hr'
 
-  have hZ5 : ∀ i : Fin pb.dim, (y i : K) ∈ RSet F B S := fun i ↦ ⟨(y i).2, hZ4 i⟩
+  have hZ5 : ∀ i : Fin pb.dim, (y i : K) ∈ integralElementsSet F B S := fun i ↦ ⟨(y i).2, hZ4 i⟩
 
   have hxsum : x = ∑ i : Fin pb.dim, (y i : K) * ι c ^ (i : ℕ) := by
     have := congrArg (fun e : ↥E ↦ (e : K)) hx'
@@ -505,12 +507,12 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
   exact Submodule.smul_mem _ _ (Submodule.subset_span (hZ5 i))
 
 private theorem mem_KFld_iff_closure (z : K) :
-    z ∈ KFld F S ↔ z ∈ Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
+    z ∈ fieldAdjoinS F S ↔ z ∈ Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
   rw [← IntermediateField.mem_toSubfield, IntermediateField.adjoin_toSubfield,
     range_algebraMap_subfield]
 
 private theorem isIntegral_TRng_iff_closure (z : K) :
-    IsIntegral ↥(TRng F B) z ↔
+    IsIntegral ↥(subalgebraAdjoin F B) z ↔
       IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ B)) z := by
   rw [isIntegral_adjoin_iff_closure, range_algebraMap_subfield]
 
@@ -543,7 +545,6 @@ theorem IsIntegral.mem_span_of_adjoin_simple_constants {K : Type*} [Field K] [Al
 
 
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -633,168 +634,168 @@ private theorem charZero_KFld (F : IntermediateField ℚ ℂ) (L₀ : Intermedia
 
 variable (F : IntermediateField ℚ ℂ) (t : K) (S : Set K)
 
-private abbrev KFld : IntermediateField ↥F K := IntermediateField.adjoin ↥F S
+abbrev fieldAdjoinS : IntermediateField ↥F K := IntermediateField.adjoin ↥F S
 
-private abbrev TRng : Subalgebra ↥F K := Algebra.adjoin ↥F {t}
+abbrev subalgebraAdjoin : Subalgebra ↥F K := Algebra.adjoin ↥F {t}
 
-private def RSet : Set K := {y | y ∈ KFld F S ∧ IsIntegral ↥(TRng F t) y}
+def integralElementsSet : Set K := {y | y ∈ fieldAdjoinS F S ∧ IsIntegral ↥(subalgebraAdjoin F t) y}
 
-private abbrev RFld : IntermediateField ↥F K := (↥F)⟮t⟯
+abbrev fieldAdjoinT : IntermediateField ↥F K := (↥F)⟮t⟯
 
-private abbrev KFldT : IntermediateField ↥(RFld F t) K := IntermediateField.adjoin ↥(RFld F t) S
+abbrev fieldAdjoinST : IntermediateField ↥(fieldAdjoinT F t) K := IntermediateField.adjoin ↥(fieldAdjoinT F t) S
 
-noncomputable scoped instance algebraTRng_KFldT : Algebra ↥(TRng F t) ↥(KFldT F t S) :=
-  ((algebraMap ↥(RFld F t) ↥(KFldT F t S)).comp (algebraMap ↥(TRng F t) ↥(RFld F t))).toAlgebra
+noncomputable scoped instance algebraTRng_KFldT : Algebra ↥(subalgebraAdjoin F t) ↥(fieldAdjoinST F t S) :=
+  ((algebraMap ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S)).comp (algebraMap ↥(subalgebraAdjoin F t) ↥(fieldAdjoinT F t))).toAlgebra
 
-noncomputable scoped instance smulTRng_KFldT : SMul ↥(TRng F t) ↥(KFldT F t S) := Algebra.toSMul
+noncomputable scoped instance smulTRng_KFldT : SMul ↥(subalgebraAdjoin F t) ↥(fieldAdjoinST F t S) := Algebra.toSMul
 
-noncomputable scoped instance moduleTRng_KFldT : Module ↥(TRng F t) ↥(KFldT F t S) := Algebra.toModule
+noncomputable scoped instance moduleTRng_KFldT : Module ↥(subalgebraAdjoin F t) ↥(fieldAdjoinST F t S) := Algebra.toModule
 
-scoped instance : IsScalarTower ↥(TRng F t) ↥(RFld F t) ↥(KFldT F t S) :=
+scoped instance : IsScalarTower ↥(subalgebraAdjoin F t) ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S) :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
-scoped instance : IsScalarTower ↥(TRng F t) ↥(KFldT F t S) K :=
+scoped instance : IsScalarTower ↥(subalgebraAdjoin F t) ↥(fieldAdjoinST F t S) K :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
-scoped instance : FaithfulSMul ↥(TRng F t) ↥(KFldT F t S) := by
+scoped instance : FaithfulSMul ↥(subalgebraAdjoin F t) ↥(fieldAdjoinST F t S) := by
   rw [faithfulSMul_iff_algebraMap_injective]
-  exact (FaithfulSMul.algebraMap_injective ↥(RFld F t) ↥(KFldT F t S)).comp
-    (FaithfulSMul.algebraMap_injective ↥(TRng F t) ↥(RFld F t))
+  exact (FaithfulSMul.algebraMap_injective ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S)).comp
+    (FaithfulSMul.algebraMap_injective ↥(subalgebraAdjoin F t) ↥(fieldAdjoinT F t))
 
-private abbrev RFa : Subalgebra ↥(TRng F t) ↥(KFldT F t S) := integralClosure ↥(TRng F t) ↥(KFldT F t S)
+abbrev integralClosureAdjoin : Subalgebra ↥(subalgebraAdjoin F t) ↥(fieldAdjoinST F t S) := integralClosure ↥(subalgebraAdjoin F t) ↥(fieldAdjoinST F t S)
 
-scoped instance commRing_RFa : CommRing ↥(RFa F t S) := inferInstance
+scoped instance commRing_RFa : CommRing ↥(integralClosureAdjoin F t S) := inferInstance
 
 private theorem KFldT_restrictScalars (htS : t ∈ S) :
-    (KFldT F t S).restrictScalars ↥F = KFld F S := by
-  rw [show KFldT F t S = IntermediateField.adjoin ↥(RFld F t) S from rfl,
+    (fieldAdjoinST F t S).restrictScalars ↥F = fieldAdjoinS F S := by
+  rw [show fieldAdjoinST F t S = IntermediateField.adjoin ↥(fieldAdjoinT F t) S from rfl,
     IntermediateField.adjoin_adjoin_left]
   congr 1
   simp [Set.insert_eq_self.mpr htS]
 
-private theorem mem_KFldT_iff (htS : t ∈ S) (z : K) : z ∈ KFldT F t S ↔ z ∈ KFld F S := by
+private theorem mem_KFldT_iff (htS : t ∈ S) (z : K) : z ∈ fieldAdjoinST F t S ↔ z ∈ fieldAdjoinS F S := by
   rw [← KFldT_restrictScalars F t S htS, IntermediateField.mem_restrictScalars]
 
 section instances
 
-scoped instance : IsDomain ↥(TRng F t) := Subalgebra.isDomain _
+scoped instance : IsDomain ↥(subalgebraAdjoin F t) := Subalgebra.isDomain _
 
-private def TRngEquiv (ht : Transcendental ℂ t) : (↥F)[X] ≃ₐ[↥F] ↥(TRng F t) :=
+private def TRngEquiv (ht : Transcendental ℂ t) : (↥F)[X] ≃ₐ[↥F] ↥(subalgebraAdjoin F t) :=
   Polynomial.algEquivOfTranscendental ↥F t
     (ht.restrictScalars (FaithfulSMul.algebraMap_injective ↥F ℂ))
 
 private theorem isPrincipalIdealRing_TRng (ht : Transcendental ℂ t) :
-    IsPrincipalIdealRing ↥(TRng F t) :=
+    IsPrincipalIdealRing ↥(subalgebraAdjoin F t) :=
   IsPrincipalIdealRing.of_surjective (TRngEquiv F t ht).toRingEquiv.toRingHom
     (TRngEquiv F t ht).surjective
 
 private theorem finiteDimensional_KFldT (hSfin : S.Finite)
-    (hSint : ∀ s ∈ S, IsIntegral ↥(TRng F t) s) :
-    FiniteDimensional ↥(RFld F t) ↥(KFldT F t S) := by
+    (hSint : ∀ s ∈ S, IsIntegral ↥(subalgebraAdjoin F t) s) :
+    FiniteDimensional ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S) := by
   haveI : Finite ↥S := hSfin.to_subtype
   refine IntermediateField.finiteDimensional_adjoin (fun s hs => ?_)
   exact (hSint s hs).tower_top
 
-scoped instance charZero_KFldT : CharZero ↥(KFldT F t S) :=
-  haveI : CharZero ↥(RFld F t) := charZero_KFld F (RFld F t)
-  charZero_of_injective_algebraMap (algebraMap ↥(RFld F t) ↥(KFldT F t S)).injective
+scoped instance charZero_KFldT : CharZero ↥(fieldAdjoinST F t S) :=
+  haveI : CharZero ↥(fieldAdjoinT F t) := charZero_KFld F (fieldAdjoinT F t)
+  charZero_of_injective_algebraMap (algebraMap ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S)).injective
 
-/-- `KFldT` is separable over `RFld` (characteristic zero, integral extension).
+/-- `fieldAdjoinST` is separable over `fieldAdjoinT` (characteristic zero, integral extension).
 Bricked explicitly: the instance search costs ~1.4 s and rides the default
-`synthInstance.maxHeartbeats` cap (`CharZero ↥(RFld F t)` is not an instance). -/
-private theorem isSeparable_KFldT (hSint : ∀ s ∈ S, IsIntegral ↥(TRng F t) s) :
-    Algebra.IsSeparable ↥(RFld F t) ↥(KFldT F t S) :=
-  haveI : CharZero ↥(RFld F t) := charZero_KFld F (RFld F t)
-  haveI : Algebra.IsIntegral ↥(RFld F t) ↥(KFldT F t S) :=
+`synthInstance.maxHeartbeats` cap (`CharZero ↥(fieldAdjoinT F t)` is not an instance). -/
+private theorem isSeparable_KFldT (hSint : ∀ s ∈ S, IsIntegral ↥(subalgebraAdjoin F t) s) :
+    Algebra.IsSeparable ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S) :=
+  haveI : CharZero ↥(fieldAdjoinT F t) := charZero_KFld F (fieldAdjoinT F t)
+  haveI : Algebra.IsIntegral ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S) :=
     Algebra.isAlgebraic_iff_isIntegral.mp
       (IntermediateField.isAlgebraic_adjoin fun s hs => (hSint s hs).tower_top)
-  Algebra.IsSeparable.of_integral ↥(RFld F t) ↥(KFldT F t S)
+  Algebra.IsSeparable.of_integral ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S)
 
 private theorem isDedekindDomain_RFa (ht : Transcendental ℂ t) (hSfin : S.Finite)
-    (hSint : ∀ s ∈ S, IsIntegral ↥(TRng F t) s) : IsDedekindDomain ↥(RFa F t S) := by
+    (hSint : ∀ s ∈ S, IsIntegral ↥(subalgebraAdjoin F t) s) : IsDedekindDomain ↥(integralClosureAdjoin F t S) := by
   haveI := isPrincipalIdealRing_TRng F t ht
   haveI := finiteDimensional_KFldT F t S hSfin hSint
   haveI := isSeparable_KFldT F t S hSint
-  exact integralClosure.isDedekindDomain ↥(TRng F t) ↥(RFld F t) ↥(KFldT F t S)
+  exact integralClosure.isDedekindDomain ↥(subalgebraAdjoin F t) ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S)
 
 private theorem isFractionRing_RFa (ht : Transcendental ℂ t) (hSfin : S.Finite)
-    (hSint : ∀ s ∈ S, IsIntegral ↥(TRng F t) s) :
-    IsFractionRing ↥(RFa F t S) ↥(KFldT F t S) := by
+    (hSint : ∀ s ∈ S, IsIntegral ↥(subalgebraAdjoin F t) s) :
+    IsFractionRing ↥(integralClosureAdjoin F t S) ↥(fieldAdjoinST F t S) := by
   have hPID := isPrincipalIdealRing_TRng F t ht
-  haveI : IsDedekindDomain ↥(TRng F t) := @IsPrincipalIdealRing.isDedekindDomain _ _ _ hPID
+  haveI : IsDedekindDomain ↥(subalgebraAdjoin F t) := @IsPrincipalIdealRing.isDedekindDomain _ _ _ hPID
   haveI := finiteDimensional_KFldT F t S hSfin hSint
   haveI := isSeparable_KFldT F t S hSint
-  exact integralClosure.isFractionRing_of_finite_extension ↥(RFld F t) ↥(KFldT F t S)
+  exact integralClosure.isFractionRing_of_finite_extension ↥(fieldAdjoinT F t) ↥(fieldAdjoinST F t S)
 
 end instances
 
 
 private theorem isIntegrallyClosed_RFa_polynomial (ht : Transcendental ℂ t) (hSfin : S.Finite)
-    (hSint : ∀ s ∈ S, IsIntegral ↥(TRng F t) s) :
-    IsIntegrallyClosed (Polynomial ↥(RFa F t S)) := by
-  haveI : IsDedekindDomain ↥(RFa F t S) := isDedekindDomain_RFa F t S ht hSfin hSint
+    (hSint : ∀ s ∈ S, IsIntegral ↥(subalgebraAdjoin F t) s) :
+    IsIntegrallyClosed (Polynomial ↥(integralClosureAdjoin F t S)) := by
+  haveI : IsDedekindDomain ↥(integralClosureAdjoin F t S) := isDedekindDomain_RFa F t S ht hSfin hSint
   exact instIsIntegrallyClosedPolynomialOfIsDomain
 
 private theorem algebraMap_adjoinF_mem {c : ℂ} {z : ℂ} (hz : z ∈ IntermediateField.adjoin ↥F {c}) :
     algebraMap ℂ K z ∈
-      IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c} := by
+      IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c} := by
   set f := IsScalarTower.toAlgHom ↥F ℂ K
   have h1 : algebraMap ℂ K z ∈ (IntermediateField.adjoin ↥F {c}).map f := by
     rw [← SetLike.mem_coe, IntermediateField.coe_map]
     exact ⟨z, hz, rfl⟩
   rw [IntermediateField.adjoin_map, Set.image_singleton] at h1
   have h2 : IntermediateField.adjoin ↥F {f c} ≤
-      (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).restrictScalars ↥F :=
+      (IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}).restrictScalars ↥F :=
     IntermediateField.adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr
-      (IntermediateField.mem_adjoin_simple_self ↥(KFld F S) _))
+      (IntermediateField.mem_adjoin_simple_self ↥(fieldAdjoinS F S) _))
   exact h2 h1
 
 private theorem closure_adjoin_le {c : ℂ} :
     Subfield.closure
         (⇑(algebraMap ℂ K) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S) ≤
-      (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).toSubfield := by
+      (IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}).toSubfield := by
   refine Subfield.closure_le.mpr ?_
   rintro y (⟨z, hz, rfl⟩ | hy)
   · exact algebraMap_adjoinF_mem F S hz
-  · exact (IntermediateField.adjoin ↥(KFld F S) {algebraMap ℂ K c}).algebraMap_mem
+  · exact (IntermediateField.adjoin ↥(fieldAdjoinS F S) {algebraMap ℂ K c}).algebraMap_mem
       ⟨y, IntermediateField.subset_adjoin ↥F S hy⟩
 
-private theorem t_mem_RSet (htS : t ∈ S) : t ∈ RSet F t S :=
+private theorem t_mem_RSet (htS : t ∈ S) : t ∈ integralElementsSet F t S :=
   ⟨IntermediateField.subset_adjoin ↥F S htS, isIntegral_algebraMap
-    (x := (⟨t, Algebra.self_mem_adjoin_singleton ↥F t⟩ : ↥(TRng F t)))⟩
+    (x := (⟨t, Algebra.self_mem_adjoin_singleton ↥F t⟩ : ↥(subalgebraAdjoin F t)))⟩
 
-private theorem algebraMap_mem_RSet (z : ↥F) : algebraMap ↥F K z ∈ RSet F t S :=
-  ⟨(KFld F S).algebraMap_mem z, isIntegral_algebraMap (x := algebraMap ↥F ↥(TRng F t) z)⟩
+private theorem algebraMap_mem_RSet (z : ↥F) : algebraMap ↥F K z ∈ integralElementsSet F t S :=
+  ⟨(fieldAdjoinS F S).algebraMap_mem z, isIntegral_algebraMap (x := algebraMap ↥F ↥(subalgebraAdjoin F t) z)⟩
 
 variable (c : ℂ)
 
 
-private def rfPolyEval : (↥(RFa F t S))[X] →+* K :=
-  Polynomial.eval₂RingHom ((algebraMap ↥(KFldT F t S) K).comp (RFa F t S).val.toRingHom)
+private def rfPolyEval : (↥(integralClosureAdjoin F t S))[X] →+* K :=
+  Polynomial.eval₂RingHom ((algebraMap ↥(fieldAdjoinST F t S) K).comp (integralClosureAdjoin F t S).val.toRingHom)
     (algebraMap ℂ K c)
 
 variable {c}
 
 private theorem rfPolyEval_injective
-    (htc : Transcendental ↥(KFldT F t S) (algebraMap ℂ K c)) :
+    (htc : Transcendental ↥(fieldAdjoinST F t S) (algebraMap ℂ K c)) :
     Function.Injective (rfPolyEval F t S c) := by
   have h1 : Function.Injective
-      (Polynomial.aeval (R := ↥(KFldT F t S)) (algebraMap ℂ K c)) :=
+      (Polynomial.aeval (R := ↥(fieldAdjoinST F t S)) (algebraMap ℂ K c)) :=
     transcendental_iff_injective.mp htc
-  have h2 : Function.Injective (Polynomial.map (RFa F t S).val.toRingHom) :=
+  have h2 : Function.Injective (Polynomial.map (integralClosureAdjoin F t S).val.toRingHom) :=
     Polynomial.map_injective _ Subtype.val_injective
   have hcomp : ⇑(rfPolyEval F t S c) =
-      ⇑(Polynomial.aeval (R := ↥(KFldT F t S)) (algebraMap ℂ K c)) ∘
-        Polynomial.map (RFa F t S).val.toRingHom := by
+      ⇑(Polynomial.aeval (R := ↥(fieldAdjoinST F t S)) (algebraMap ℂ K c)) ∘
+        Polynomial.map (integralClosureAdjoin F t S).val.toRingHom := by
     funext q
     simp only [rfPolyEval, Polynomial.coe_eval₂RingHom, Function.comp_apply,
       Polynomial.aeval_def, Polynomial.eval₂_map]
   rw [hcomp]; exact h1.comp h2
 
 
-private theorem isIntegral_KFldT_of (htS : t ∈ S) {y : K} (hyK : y ∈ KFld F S)
-    (hyI : IsIntegral ↥(TRng F t) y) :
-    IsIntegral ↥(TRng F t) (⟨y, (mem_KFldT_iff F t S htS y).mpr hyK⟩ : ↥(KFldT F t S)) := by
+private theorem isIntegral_KFldT_of (htS : t ∈ S) {y : K} (hyK : y ∈ fieldAdjoinS F S)
+    (hyI : IsIntegral ↥(subalgebraAdjoin F t) y) :
+    IsIntegral ↥(subalgebraAdjoin F t) (⟨y, (mem_KFldT_iff F t S htS y).mpr hyK⟩ : ↥(fieldAdjoinST F t S)) := by
   obtain ⟨P, hPm, hPe⟩ := hyI
   refine ⟨P, hPm, ?_⟩
   apply Subtype.ext
@@ -804,7 +805,7 @@ private theorem isIntegral_KFldT_of (htS : t ∈ S) {y : K} (hyK : y ∈ KFld F 
   simp only [SubmonoidClass.coe_pow, MulMemClass.coe_mul]
   rfl
 
-private theorem mem_range_rfPolyEval_of_mem_RSet (htS : t ∈ S) {y : K} (hy : y ∈ RSet F t S) :
+private theorem mem_range_rfPolyEval_of_mem_RSet (htS : t ∈ S) {y : K} (hy : y ∈ integralElementsSet F t S) :
     y ∈ Set.range ⇑(rfPolyEval F t S c) := by
   obtain ⟨hyK, hyI⟩ := hy
   exact ⟨Polynomial.C ⟨_, isIntegral_KFldT_of F t S htS hyK hyI⟩, by simp [rfPolyEval]⟩
@@ -833,23 +834,23 @@ private theorem evalF_ne_zero (hc : Transcendental ↥F c) {q : (↥F)[X]} (hq :
 
 private theorem range_rfPolyEval_subset_span (htS : t ∈ S) :
     Set.range ⇑(rfPolyEval F t S c) ⊆
-      (Submodule.span ℂ (RSet F t S) : Set K) := by
+      (Submodule.span ℂ (integralElementsSet F t S) : Set K) := by
   rintro _ ⟨p, rfl⟩
   induction p using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
   | monomial n z =>
     have hshape : rfPolyEval F t S c (Polynomial.monomial n z) =
-        (c ^ n) • ((z : ↥(KFldT F t S)) : K) := by
+        (c ^ n) • ((z : ↥(fieldAdjoinST F t S)) : K) := by
       rw [Algebra.smul_def, map_pow, rfPolyEval]
       simp only [Polynomial.coe_eval₂RingHom, Polynomial.eval₂_monomial]
       exact mul_comm _ _
     rw [hshape]
     refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨?_, ?_⟩)
-    · exact (mem_KFldT_iff F t S htS _).mp (z : ↥(KFldT F t S)).2
-    · have hzK : ((z : ↥(KFldT F t S)) : K) =
-          algebraMap ↥(KFldT F t S) K (z : ↥(KFldT F t S)) := rfl
+    · exact (mem_KFldT_iff F t S htS _).mp (z : ↥(fieldAdjoinST F t S)).2
+    · have hzK : ((z : ↥(fieldAdjoinST F t S)) : K) =
+          algebraMap ↥(fieldAdjoinST F t S) K (z : ↥(fieldAdjoinST F t S)) := rfl
       rw [hzK]
-      exact (z.2 : IsIntegral ↥(TRng F t) (z : ↥(KFldT F t S))).algebraMap
+      exact (z.2 : IsIntegral ↥(subalgebraAdjoin F t) (z : ↥(fieldAdjoinST F t S))).algebraMap
 
 
 private theorem exists_clear_denominator (htS : t ∈ S) {a : K}
@@ -895,53 +896,53 @@ variable {F t}
 set_option maxHeartbeats 2000000 in
 private theorem mem_span_RSet_of_adjoin_simple_transcendental
     (ht : Transcendental ℂ t) (htS : t ∈ S) (hSfin : S.Finite)
-    (hSint : ∀ s ∈ S, IsIntegral ↥(TRng F t) s)
+    (hSint : ∀ s ∈ S, IsIntegral ↥(subalgebraAdjoin F t) s)
     {c : ℂ} (hc : Transcendental ↥F c)
-    (htc : Transcendental ↥(KFldT F t S) (algebraMap ℂ K c))
+    (htc : Transcendental ↥(fieldAdjoinST F t S) (algebraMap ℂ K c))
     {x : K}
     (hxK : x ∈ Subfield.closure
       (⇑(algebraMap ℂ K) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S))
     (hxint : IsIntegral ↥(Algebra.adjoin ↥(IntermediateField.adjoin ↥F {c}) ({t} : Set K)) x) :
-    x ∈ Submodule.span ℂ (RSet F t S) := by
+    x ∈ Submodule.span ℂ (integralElementsSet F t S) := by
   classical
   set c' : K := algebraMap ℂ K c with hc'
 
-  set ψ : FractionRing ((↥(RFa F t S))[X]) →+* K :=
+  set ψ : FractionRing ((↥(integralClosureAdjoin F t S))[X]) →+* K :=
     IsFractionRing.lift (rfPolyEval_injective F t S htc) with hψ
-  have hψalg : ∀ a : (↥(RFa F t S))[X], ψ (algebraMap _ _ a) = rfPolyEval F t S c a :=
+  have hψalg : ∀ a : (↥(integralClosureAdjoin F t S))[X], ψ (algebraMap _ _ a) = rfPolyEval F t S c a :=
     fun a => IsFractionRing.lift_algebraMap _ _
   have hψinj : Function.Injective ψ := ψ.injective
-  haveI hDD : IsDedekindDomain ↥(RFa F t S) := isDedekindDomain_RFa F t S ht hSfin hSint
-  haveI hFR : IsFractionRing ↥(RFa F t S) ↥(KFldT F t S) :=
+  haveI hDD : IsDedekindDomain ↥(integralClosureAdjoin F t S) := isDedekindDomain_RFa F t S ht hSfin hSint
+  haveI hFR : IsFractionRing ↥(integralClosureAdjoin F t S) ↥(fieldAdjoinST F t S) :=
     isFractionRing_RFa F t S ht hSfin hSint
-  haveI hDomRFa0 : IsDomain ↥(RFa F t S) := Subalgebra.isDomain _
-  haveI hA0 : NonUnitalNonAssocSemiring (FractionRing ((↥(RFa F t S))[X])) := inferInstance
-  haveI hA : AddMonoidHomClass (FractionRing ((↥(RFa F t S))[X]) →+* K)
-      (FractionRing ((↥(RFa F t S))[X])) K := RingHom.instRingHomClass.toAddMonoidHomClass
+  haveI hDomRFa0 : IsDomain ↥(integralClosureAdjoin F t S) := Subalgebra.isDomain _
+  haveI hA0 : NonUnitalNonAssocSemiring (FractionRing ((↥(integralClosureAdjoin F t S))[X])) := inferInstance
+  haveI hA : AddMonoidHomClass (FractionRing ((↥(integralClosureAdjoin F t S))[X]) →+* K)
+      (FractionRing ((↥(integralClosureAdjoin F t S))[X])) K := RingHom.instRingHomClass.toAddMonoidHomClass
 
-  have hrange : ∀ z ∈ IntermediateField.adjoin ↥(KFldT F t S) {c'}, z ∈ ψ.fieldRange := by
+  have hrange : ∀ z ∈ IntermediateField.adjoin ↥(fieldAdjoinST F t S) {c'}, z ∈ ψ.fieldRange := by
     intro z hz
     rw [← IntermediateField.mem_toSubfield, IntermediateField.adjoin_toSubfield] at hz
     refine Subfield.closure_le (t := ψ.fieldRange) |>.mpr ?_ hz
     rintro w (⟨w', rfl⟩ | rfl)
-    · obtain ⟨r, s, hs, hrs⟩ := IsFractionRing.div_surjective (A := ↥(RFa F t S)) w'
+    · obtain ⟨r, s, hs, hrs⟩ := IsFractionRing.div_surjective (A := ↥(integralClosureAdjoin F t S)) w'
       rw [← hrs]
-      have h1 : algebraMap ↥(KFldT F t S) K (algebraMap ↥(RFa F t S) ↥(KFldT F t S) r) =
+      have h1 : algebraMap ↥(fieldAdjoinST F t S) K (algebraMap ↥(integralClosureAdjoin F t S) ↥(fieldAdjoinST F t S) r) =
           ψ (algebraMap _ _ (Polynomial.C r)) := by rw [hψalg]; simp [rfPolyEval]
-      have h2 : algebraMap ↥(KFldT F t S) K (algebraMap ↥(RFa F t S) ↥(KFldT F t S) s) =
+      have h2 : algebraMap ↥(fieldAdjoinST F t S) K (algebraMap ↥(integralClosureAdjoin F t S) ↥(fieldAdjoinST F t S) s) =
           ψ (algebraMap _ _ (Polynomial.C s)) := by rw [hψalg]; simp [rfPolyEval]
-      rw [map_div₀ (algebraMap ↥(KFldT F t S) K) _ _, h1, h2]
+      rw [map_div₀ (algebraMap ↥(fieldAdjoinST F t S) K) _ _, h1, h2]
       exact div_mem (RingHom.mem_fieldRange_self ψ _) (RingHom.mem_fieldRange_self ψ _)
     · exact ⟨algebraMap _ _ Polynomial.X, by rw [hψalg, hc']; simp [rfPolyEval]⟩
 
   have hxψ : x ∈ ψ.fieldRange := by
     refine hrange x ?_
     have h1 := closure_adjoin_le F S hxK
-    have heq : (IntermediateField.adjoin ↥(KFld F S) {c'}).toSubfield =
-        (IntermediateField.adjoin ↥(KFldT F t S) {c'}).toSubfield := by
+    have heq : (IntermediateField.adjoin ↥(fieldAdjoinS F S) {c'}).toSubfield =
+        (IntermediateField.adjoin ↥(fieldAdjoinST F t S) {c'}).toSubfield := by
       rw [IntermediateField.adjoin_toSubfield, IntermediateField.adjoin_toSubfield]
-      have hrng : Set.range ⇑(algebraMap ↥(KFld F S) K) =
-          Set.range ⇑(algebraMap ↥(KFldT F t S) K) := by
+      have hrng : Set.range ⇑(algebraMap ↥(fieldAdjoinS F S) K) =
+          Set.range ⇑(algebraMap ↥(fieldAdjoinST F t S) K) := by
         ext z
         exact ⟨fun ⟨w, hw⟩ => ⟨⟨w, (mem_KFldT_iff F t S htS w).mpr w.2⟩, hw⟩,
           fun ⟨w, hw⟩ => ⟨⟨w, (mem_KFldT_iff F t S htS w).mp w.2⟩, hw⟩⟩
@@ -1011,7 +1012,7 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
     rw [Finset.sum_congr rfl h1, ← Finset.mul_sum, hy, mul_pow, ← mul_add, hrel, mul_zero]
 
   choose B hB using fun k (hk : k ∈ Finset.range n) => hbW k hk
-  set BB : ℕ → (↥(RFa F t S))[X] := fun k => if h : k ∈ Finset.range n then B k h else 0 with hBB
+  set BB : ℕ → (↥(integralClosureAdjoin F t S))[X] := fun k => if h : k ∈ Finset.range n then B k h else 0 with hBB
   obtain ⟨m, hm⟩ := RingHom.mem_fieldRange.mp hyψ
   have hmrel : m ^ n + ∑ k ∈ Finset.range n, algebraMap _ _ (BB k) * m ^ k = 0 := by
     apply hψinj
@@ -1022,7 +1023,7 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
         rw [ψ.map_mul, map_pow ψ, hm, hψalg]; simp only [hBB, dite_eq_left hk]; rw [hB k hk]]
     exact hyrel
 
-  have hmint : IsIntegral ((↥(RFa F t S))[X]) m := by
+  have hmint : IsIntegral ((↥(integralClosureAdjoin F t S))[X]) m := by
     refine ⟨Polynomial.X ^ n + ∑ k ∈ Finset.range n, Polynomial.C (BB k) * Polynomial.X ^ k,
       ?_, ?_⟩
     · exact Polynomial.monic_X_pow_add ((Polynomial.degree_sum_le _ _).trans_lt
@@ -1038,8 +1039,8 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
           rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_pow,
             Polynomial.eval₂_X]]
       exact hmrel
-  haveI hDomRFa : IsDomain ↥(RFa F t S) := Subalgebra.isDomain _
-  haveI hICX : IsIntegrallyClosed ((↥(RFa F t S))[X]) :=
+  haveI hDomRFa : IsDomain ↥(integralClosureAdjoin F t S) := Subalgebra.isDomain _
+  haveI hICX : IsIntegrallyClosed ((↥(integralClosureAdjoin F t S))[X]) :=
     isIntegrallyClosed_RFa_polynomial F t S ht hSfin hSint
   obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hmint
   have hyrange : y ∈ Set.range ⇑(rfPolyEval F t S c) :=
@@ -1050,21 +1051,21 @@ private theorem mem_span_RSet_of_adjoin_simple_transcendental
     rw [Algebra.smul_def, hy, hDv, Polynomial.aeval_algebraMap_apply]
   have hs0 : (Polynomial.aeval c D : ℂ) ≠ 0 := by
     intro h0; exact hD0 ((transcendental_iff.mp hc) D h0)
-  have hsx : (Polynomial.aeval c D : ℂ) • x ∈ Submodule.span ℂ (RSet F t S) := by
+  have hsx : (Polynomial.aeval c D : ℂ) • x ∈ Submodule.span ℂ (integralElementsSet F t S) := by
     rw [hsmul]; exact hyspan
-  have h2 := Submodule.smul_mem (Submodule.span ℂ (RSet F t S))
+  have h2 := Submodule.smul_mem (Submodule.span ℂ (integralElementsSet F t S))
     ((Polynomial.aeval c D : ℂ))⁻¹ hsx
   rwa [← smul_assoc, smul_eq_mul, inv_mul_cancel₀ hs0, one_smul] at h2
 
 variable (F) in
 private theorem mem_KFld_iff_closure (z : K) :
-    z ∈ KFld F S ↔ z ∈ Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
+    z ∈ fieldAdjoinS F S ↔ z ∈ Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
   rw [← IntermediateField.mem_toSubfield, IntermediateField.adjoin_toSubfield,
     range_algebraMap_subfield]
 
 variable (F t) in
 private theorem isIntegral_TRng_iff_closure (z : K) :
-    IsIntegral ↥(TRng F t) z ↔
+    IsIntegral ↥(subalgebraAdjoin F t) z ↔
       IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ {t})) z := by
   rw [isIntegral_adjoin_iff_closure, range_algebraMap_subfield]
 
@@ -1076,8 +1077,8 @@ private theorem isIntegral_adjoin_iff_closure' (E₀ : IntermediateField ↥F �
 
 variable (F t) in
 private theorem KFldT_toSubfield_eq (htS : t ∈ S) :
-    (KFldT F t S).toSubfield = Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
-  have h1 : (KFldT F t S).toSubfield = ((KFldT F t S).restrictScalars ↥F).toSubfield := rfl
+    (fieldAdjoinST F t S).toSubfield = Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) := by
+  have h1 : (fieldAdjoinST F t S).toSubfield = ((fieldAdjoinST F t S).restrictScalars ↥F).toSubfield := rfl
   rw [h1, KFldT_restrictScalars F t S htS, IntermediateField.adjoin_toSubfield,
     range_algebraMap_subfield]
 
@@ -1085,14 +1086,14 @@ variable (F t) in
 private theorem transcendental_KFldT_of_closure (htS : t ∈ S)
     (htc : Transcendental ↥(Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S))
       (algebraMap ℂ K c)) :
-    Transcendental ↥(KFldT F t S) (algebraMap ℂ K c) := by
+    Transcendental ↥(fieldAdjoinST F t S) (algebraMap ℂ K c) := by
   rw [Transcendental] at htc ⊢
   intro ⟨P, hP0, hPe⟩
   set e := (RingEquiv.subfieldCongr (KFldT_toSubfield_eq F t S htS)).toRingHom
   refine htc ⟨P.map e, fun h => hP0 (Polynomial.map_eq_zero_iff (RingEquiv.injective _) |>.mp h),
     ?_⟩
   have hcomp : (algebraMap ↥(Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S)) K).comp e =
-      algebraMap ↥(KFldT F t S) K := by
+      algebraMap ↥(fieldAdjoinST F t S) K := by
     ext z; rfl
   rw [Polynomial.aeval_def, Polynomial.eval₂_map, hcomp]
   exact hPe
@@ -1115,7 +1116,7 @@ theorem IsIntegral.mem_span_of_adjoin_simple_constants_transcendental {K : Type*
       (⇑(algebraMap ℂ K) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ {t})) y) :
     y ∈ Submodule.span ℂ {z : K | z ∈ Subfield.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ S) ∧
       IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ {t})) z} := by
-  have hSint' : ∀ s ∈ S, IsIntegral ↥(IsIntAuxT.TRng F t) s := fun s hs =>
+  have hSint' : ∀ s ∈ S, IsIntegral ↥(IsIntAuxT.subalgebraAdjoin F t) s := fun s hs =>
     (IsIntAuxT.isIntegral_TRng_iff_closure F t s).mpr (hSint s hs)
   have hyB' : IsIntegral
       ↥(Algebra.adjoin ↥(IntermediateField.adjoin ↥F {c}) ({t} : Set K)) y :=
@@ -1277,7 +1278,6 @@ theorem IsAlgClosed.exists_algEquiv_apply_ne_of_notMem_range {F E : Type*} [Fiel
 
 
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -1536,7 +1536,6 @@ theorem UpperHalfPlane.linearIndependent_complex_of_qExpansion_coeff_mem (N : �
 
 
 
-set_option linter.style.haveILetI false
 
 open UpperHalfPlane ModularForm SlashInvariantForm Matrix.SpecialLinearGroup ConjAct
 open scoped MatrixGroups ModularForm Topology Manifold Pointwise

@@ -25,8 +25,12 @@ pin; its `import Mathlib` is replaced by specific imports.
 References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_GaloisRep_WeilPairing.lean>
 -/
-import FLTForHuman.GaloisRep.Defs.GaloisAction
-import Mathlib.RingTheory.RootsOfUnity.Basic
+module
+
+public import FLTForHuman.GaloisRep.Defs.GaloisAction
+public import Mathlib.RingTheory.RootsOfUnity.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

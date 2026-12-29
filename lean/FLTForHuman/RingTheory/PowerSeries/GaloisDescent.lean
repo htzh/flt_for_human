@@ -44,13 +44,16 @@
   spec-pin: Theorems/Thm_PowerSeries_exists_map_eq_sum_smul_map_of_forall_map_algEquiv_mem.lean
   spec-pin: P2M/Sol/S_PowerSeries_exists_map_eq_sum_smul_map_of_forall_map_algEquiv_mem.lean
 -/
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.Galois.GaloisClosure
-import Mathlib.FieldTheory.Normal.Closure
-import Mathlib.RingTheory.Trace.Basic
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
+module
+
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.Normal.Closure
+public import Mathlib.RingTheory.Trace.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

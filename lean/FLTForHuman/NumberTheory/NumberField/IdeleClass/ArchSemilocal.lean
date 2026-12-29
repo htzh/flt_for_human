@@ -39,17 +39,21 @@
 
   spec-pin: Definitions/Def_M4aHerbrand_ArchSemilocal.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.InfiniteAdeleRing.BaseChangeData
-import Mathlib.NumberTheory.NumberField.Completion.Ramification
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.Ideal.Operations
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Field.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.AbsoluteValue.Equivalence
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import FLTForHuman.NumberTheory.NumberField.InfiniteAdeleRing.BaseChangeData
+public import Mathlib.NumberTheory.NumberField.Completion.Ramification
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.AbsoluteValue.Equivalence
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+
+@[expose] public section
 
 set_option autoImplicit false
 

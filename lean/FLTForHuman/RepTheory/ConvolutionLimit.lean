@@ -32,12 +32,16 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isArchTestFactor_isArchFactorBiFinite_tendsto_integral_of_mem_archCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_rightConv_rightTranslate_mem_of_isCuspSubrep.lean
 -/
-import FLTForHuman.RepTheory.TypeReproducer
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Topology.Algebra.Support
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.RepTheory.TypeReproducer
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Topology.Algebra.Support
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -46,19 +46,23 @@ Reference (public mirror, pinned):
   spec-pin: Theorems/Thm_PeriodPair_exists_differentiable_toPoint_comp_eq_pointMapOfPushforward_toPoint.lean
   spec-pin: P2M/Sol/S_PeriodPair_exists_differentiable_toPoint_comp_eq_pointMapOfPushforward_toPoint.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Basic
-import FLTForHuman.Elliptic.PeriodPair.Lattice
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.Elliptic.PeriodPair.Uniformization
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Covering.AddCircle
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.Elliptic.PeriodPair.Uniformization
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Covering.AddCircle
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -90,46 +90,50 @@ mathlib (`lean v4.34.0`, mathlib `5ed2965`) forces against the pin's (`v4.33.1`,
   this restores the pin's pre-v4.34 pattern transparency for its `Function.update` and pair-literal
   rewrites. One `local` line, no heartbeat effect.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchAtomValues
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.BigCellExpansion
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
-import FLTForHuman.AutomorphicForm.Adelic.HeightWeylMass
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
-import FLTForHuman.AutomorphicForm.Adelic.LocalAtomIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergEulerProduct
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.PureTensorProd
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.ShiftConvergence
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.ShiftConvergenceArch
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WeylTranslateValues
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.EisensteinGeneral.ArchIntegralBound
-import FLTForHuman.EisensteinGeneral.Factorization
-import FLTForHuman.EisensteinGeneral.LocalUnr
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicFourier.IntegrableTensor
-import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.RegularizedZeta
-import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.PrimeNormSums
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.MeasureTheory.Integral.Pi
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchAtomValues
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.BigCellExpansion
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
+public import FLTForHuman.AutomorphicForm.Adelic.HeightWeylMass
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
+public import FLTForHuman.AutomorphicForm.Adelic.LocalAtomIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergEulerProduct
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.PureTensorProd
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.ShiftConvergence
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.ShiftConvergenceArch
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.WeylTranslateValues
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.EisensteinGeneral.ArchIntegralBound
+public import FLTForHuman.EisensteinGeneral.Factorization
+public import FLTForHuman.EisensteinGeneral.LocalUnr
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicFourier.IntegrableTensor
+public import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.RegularizedZeta
+public import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.PrimeNormSums
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Integral.Pi
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `letI` declarations are load-bearing in the statement.

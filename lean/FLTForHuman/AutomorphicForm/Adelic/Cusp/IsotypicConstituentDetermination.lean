@@ -20,20 +20,24 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_isCuspConstituent_isIsotypicCuspFormAt_mem_archCutSubmodule_of_isArithGenuineCuspRealizable.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isCuspConstituent_isIsotypicCuspFormAt_mem_archCutSubmodule_of_isArithGenuineCuspRealizable.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutRightConvDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentDetermination
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeCutIsotypic
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
-import FLTForHuman.LanglandsTunnell.IsotypicCuspSubmodule
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutDerivBounds
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutRightConvDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentDetermination
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeCutIsotypic
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
+public import FLTForHuman.LanglandsTunnell.IsotypicCuspSubmodule
+
+@[expose] public section
 
 set_option autoImplicit false
 

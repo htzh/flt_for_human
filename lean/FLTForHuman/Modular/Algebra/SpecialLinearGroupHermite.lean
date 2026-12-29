@@ -37,11 +37,14 @@
   spec-pin: Theorems/Thm_Matrix_exists_specialLinearGroup_mul_upperTriangular.lean
   spec-pin: P2M/Sol/S_Matrix_exists_specialLinearGroup_mul_upperTriangular.lean
 -/
+module
 
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

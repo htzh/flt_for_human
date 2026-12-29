@@ -16,7 +16,11 @@
   namespace `private`; here it is the shared engine and is public, so the
   statements are verbatim and every declaration lands as a promotion.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

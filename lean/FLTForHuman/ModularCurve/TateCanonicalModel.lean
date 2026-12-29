@@ -56,18 +56,18 @@
   spec-pin: Theorems/Thm_ModularCurve_equation_tateBase_nonToricPoint.lean
   spec-pin: P2M/Sol/S_ModularCurve_equation_tateBase_nonToricPoint.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.TateCurve.Equation
-import FLTForHuman.ModularCurve.TateSlots.CoefficientFormulas
-import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
-import FLTForHuman.ModularCurve.TateSlots.Convergence
-import FLTForHuman.TateCurve.SeriesIdentities
-import FLTForHuman.TateCurve.QShift
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import FLTForHuman.TateCurve.Equation
+public import FLTForHuman.ModularCurve.TateSlots.CoefficientFormulas
+public import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
+public import FLTForHuman.ModularCurve.TateSlots.Convergence
+public import FLTForHuman.TateCurve.SeriesIdentities
+public import FLTForHuman.TateCurve.QShift
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

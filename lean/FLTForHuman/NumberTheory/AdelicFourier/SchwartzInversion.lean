@@ -31,17 +31,22 @@ spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_fourierIntegral_eq
 spec-pin: Theorems/Thm_NumberField_AdelicFourier_fourierIntegral_fourierIntegral_eq.lean
 spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_fourierIntegral_eq.lean
 -/
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
-import FLTForHuman.NumberTheory.AdelicFourier.FourierInversion
-import FLTForHuman.NumberTheory.AdelicFourier.Transform
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.Analysis.Fourier.VectorIntegralFlip
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
+public import FLTForHuman.NumberTheory.AdelicFourier.FourierInversion
+public import FLTForHuman.NumberTheory.AdelicFourier.Transform
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.Analysis.Fourier.VectorIntegralFlip
+public import Mathlib.NumberTheory.NumberField.Discriminant.Different
+
+@[expose] public section
 
 open NumberField NumberField.AdelicFourier NumberField.AdelicBox AutomorphicForm IsDedekindDomain
   MeasureTheory

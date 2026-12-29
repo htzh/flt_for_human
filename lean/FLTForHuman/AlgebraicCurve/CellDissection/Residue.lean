@@ -54,23 +54,25 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_intervalIntegral_bdryIntegrand
 spec-pin: Theorems/Thm_AlgebraicCurve_CellDissection_exists_loop_pathIntegral_eq_sum_cycle_mul_edgeInt.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_exists_loop_pathIntegral_eq_sum_cycle_mul_edgeInt.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
-import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
-import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
-import FLTForHuman.AlgebraicCurve.CellDissection.RadialLoop
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Geometry.Manifold.IsManifold.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+public import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+public import FLTForHuman.AlgebraicCurve.CellDissection.RadialLoop
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+
+@[expose] public section
 
 set_option autoImplicit false
 

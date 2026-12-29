@@ -57,24 +57,27 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_slot_algHom_modularFunctionFieldFullC_of
   instance search; the linter's `have` suggestion would un-register it and break the proof. Nothing else
   is silenced, and no linter is silenced module-wide.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesRingHom
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Degree.FinrankAdjoinJqNModC
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.SlotProduct
-import FLTForHuman.ModularCurve.StarBank.StarBank
-import FLTForHuman.NumberTheory.DedekindPsi
-import Mathlib.Data.Int.CardIntervalMod
-import Mathlib.Tactic
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
+public import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesRingHom
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Degree.FinrankAdjoinJqNModC
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
+public import FLTForHuman.ModularCurve.FullLevelFunctionField
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.SlotProduct
+public import FLTForHuman.ModularCurve.StarBank.StarBank
+public import FLTForHuman.NumberTheory.DedekindPsi
+public import Mathlib.Data.Int.CardIntervalMod
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

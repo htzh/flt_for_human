@@ -17,8 +17,12 @@
   `H¹(disk, 𝒪) = 0`.  The `∂̄ = 0 ⇒ holomorphic` direction is supplied by the Wirtinger
   characterisation `differentiableAt_complex_iff_differentiableAt_real`.
 -/
-import FLTForHuman.RiemannSurface.PlanarDbarLocal
-import Mathlib.Analysis.Complex.Conformal
+module
+
+public import FLTForHuman.RiemannSurface.PlanarDbarLocal
+public import Mathlib.Analysis.Complex.Conformal
+
+@[expose] public section
 
 open Complex MeasureTheory Metric
 open scoped Topology

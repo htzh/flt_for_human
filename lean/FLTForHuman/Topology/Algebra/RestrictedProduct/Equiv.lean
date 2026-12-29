@@ -54,16 +54,20 @@
   replaced by the specific sources below and the port's
   `FLTForHuman.Topology.Algebra.RestrictedProduct.Basic`.
 -/
-import Mathlib.Topology.Algebra.RestrictedProduct.Basic
-import Mathlib.Algebra.Group.Submonoid.Units
-import Mathlib.Algebra.Ring.Equiv
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Set.Function
-import Mathlib.Data.Set.Prod
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Order.Filter.Map
-import Mathlib.Tactic
-import FLTForHuman.Topology.Algebra.RestrictedProduct.Basic
+module
+
+public import Mathlib.Topology.Algebra.RestrictedProduct.Basic
+public import Mathlib.Algebra.Group.Submonoid.Units
+public import Mathlib.Algebra.Ring.Equiv
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Set.Function
+public import Mathlib.Data.Set.Prod
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Order.Filter.Map
+public import Mathlib.Tactic
+public import FLTForHuman.Topology.Algebra.RestrictedProduct.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

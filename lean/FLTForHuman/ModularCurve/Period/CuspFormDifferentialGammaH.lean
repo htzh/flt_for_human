@@ -35,21 +35,25 @@ References (public mirror, pinned `aa2d8b3`):
 spec-pin: Theorems/Thm_ModularCurve_smul_D_mem_regularDifferentials_qExpFunctionFieldC_algebraicClosure_of_mul_thetaL_jqModC_eq.lean
 spec-pin: P2M/Sol/S_ModularCurve_smul_D_mem_regularDifferentials_qExpFunctionFieldC_algebraicClosure_of_mul_thetaL_jqModC_eq.lean
 -/
-import FLTForHuman.ModularCurve.Period.QExpansionDiff
-import FLTForHuman.ModularCurve.Period.QExpansionDerivative
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.QExpansionDifferentialLift
-import FLTForHuman.ModularCurve.X1.GenusBound
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Differential.Hurwitz
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+module
+
+public import FLTForHuman.ModularCurve.Period.QExpansionDiff
+public import FLTForHuman.ModularCurve.Period.QExpansionDerivative
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+public import FLTForHuman.ModularCurve.X1.GenusBound
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Differential.Hurwitz
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option synthInstance.maxHeartbeats 100000

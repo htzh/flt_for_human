@@ -38,8 +38,12 @@
 
   No file-wide option beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.UnifPowBridge
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegrand
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -28,13 +28,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_isFinTestFactor_conj_inv_mul_ideleNorm_det_rpow.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_isFinTestFactor_conj_inv_mul_ideleNorm_det_rpow.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

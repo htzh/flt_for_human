@@ -44,10 +44,14 @@
     `haveI : Fact (Nat.Prime 2)` (pin `S_` `:140`) is kept as an instance (it is needed for the
     `ℚ_[2]` norm), so the `have`-over-`haveI` style linter is silenced at that one line only.
 -/
-import FLTForHuman.TateCurve.DefectLines
-import FLTForHuman.TateCurve.SeriesIdentities
-import Mathlib.NumberTheory.Padics.PadicNumbers
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.TateCurve.DefectLines
+public import FLTForHuman.TateCurve.SeriesIdentities
+public import Mathlib.NumberTheory.Padics.PadicNumbers
+public import Mathlib.Tactic
+
+@[expose] public section
 
 
 set_option autoImplicit false

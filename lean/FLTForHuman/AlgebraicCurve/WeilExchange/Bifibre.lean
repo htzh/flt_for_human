@@ -35,11 +35,16 @@ spec-pin: Theorems/Thm_AlgebraicCurve_Place_restrictAlong_surjective.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_restrictAlong_surjective.lean   -- comparable copy
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_sum_ramificationIndex_mul_inertiaDeg_bifiber.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.FieldTheory.FiniteGroupAction
-import Mathlib.FieldTheory.Galois.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import FLTForHuman.FieldTheory.FiniteGroupAction
+public import Mathlib.FieldTheory.Galois.Basic
+public import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
+
+@[expose] public section
 
 set_option autoImplicit false
 

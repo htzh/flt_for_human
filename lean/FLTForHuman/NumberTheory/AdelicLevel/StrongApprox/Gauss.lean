@@ -19,7 +19,11 @@
   module: `exists_lowerUnip_translate_isUnit` for `t`, `gauss_factorization` for the
   matrix identity, and `lowerUnipGL2`/`unipotentGL2`/`diagTorusGL2` for the factors.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Conjugation
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Conjugation
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -8,8 +8,12 @@
   `P2M/Sol/S_FrobeniusDensity_primeSum_eq_degOneSum_add.lean`,
   `P2M/Sol/S_FrobeniusDensity_summable_degOne_term.lean`).
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
-import FLTForHuman.NumberTheory.FrobeniusDensity.IdealSum
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.IdealSum
+
+@[expose] public section
 
 set_option autoImplicit false
 

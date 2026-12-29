@@ -26,7 +26,11 @@
   Assumes only mathlib (`CyclotomicField`, `IsCyclotomicExtension`,
   `IsPrimitiveRoot`).
 -/
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+module
+
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The cyclotomic instances are installed with `haveI`; the style linter prefers

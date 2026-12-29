@@ -21,12 +21,16 @@
   spec-pin: Theorems/Thm_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean
   spec-pin: P2M/Sol/S_NumberField_exists_differentiable_eq_rayClassLSeries_of_ne_one.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernel
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupLSeries
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupBranch
-import Mathlib.Analysis.Complex.RemovableSingularity
+module
+
+public import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernel
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupLSeries
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupBranch
+public import Mathlib.Analysis.Complex.RemovableSingularity
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

@@ -25,16 +25,18 @@ This module contains the Hecke-independent Abel–Jacobi/period-sum layer; the
 closed Hecke-equivariant uniformization theorem lives in
 `ModularCurve/Period/ModularUniformization.lean`.
 -/
-import FLTForHuman.ModularCurve.Period.ModularAJBijection
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularForms.ConjInvolution
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
+module
+
+public import FLTForHuman.ModularCurve.Period.ModularAJBijection
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularForms.ConjInvolution
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+
+@[expose] public section
 
 set_option autoImplicit false
 

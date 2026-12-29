@@ -29,9 +29,15 @@
   spec-pin: Theorems/Thm_ModularForm_exists_mul_E4_pow_mul_E6_pow_eq_iff.lean
   spec-pin: P2M/Sol/S_ModularForm_exists_mul_E4_pow_mul_E6_pow_eq_iff.lean
 -/
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+module
+
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

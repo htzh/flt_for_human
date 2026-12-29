@@ -18,7 +18,11 @@
 
   Pin `anthropics/fermats-last-theorem@aa2d8b3`, mathlib `v4.34.0`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylShell
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylShell
+
+@[expose] public section
 
 set_option autoImplicit false
 

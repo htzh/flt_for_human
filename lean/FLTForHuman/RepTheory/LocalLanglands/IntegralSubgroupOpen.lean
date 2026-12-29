@@ -19,10 +19,13 @@
 
   spec-pin: Definitions/Def_LocalLanglands_IntegralSubgroupOpen.lean
 -/
-import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
-import Mathlib.NumberTheory.Padics.PadicIntegers
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

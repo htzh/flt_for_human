@@ -15,8 +15,12 @@
   (module 2). `notLat_of_not_dvd` and `denom_eq` are written once here and
   reused by `EisensteinG1QExpansion.lean` / `WeightOneMultiplier.lean`.
 -/
-import FLTForHuman.ModularForms.Eisenstein.WeierstrassZetaQuasiPeriod
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Transform
+module
+
+public import FLTForHuman.ModularForms.Eisenstein.WeierstrassZetaQuasiPeriod
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Transform
+
+@[expose] public section
 
 set_option autoImplicit false
 

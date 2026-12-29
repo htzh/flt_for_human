@@ -18,9 +18,13 @@
   first of the five tier-3 engine modules of the GL₂ strong-approximation port and
   assumes nothing beyond `AutomorphicForm.unipotentGL2`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

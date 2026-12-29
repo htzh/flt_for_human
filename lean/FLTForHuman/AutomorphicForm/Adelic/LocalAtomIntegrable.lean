@@ -44,14 +44,18 @@
   spec-pin: Theorems/Thm_AutomorphicForm_LocalIntertwining_integrable_realAtom_and_integrable_moebiusShift.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_LocalIntertwining_integrable_realAtom_and_integrable_moebiusShift.lean
 -/
-import FLTForHuman.EisensteinGeneral.LocalRam
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+module
+
+public import FLTForHuman.EisensteinGeneral.LocalRam
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+
+@[expose] public section
 
 set_option autoImplicit false
 

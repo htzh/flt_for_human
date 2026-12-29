@@ -41,10 +41,14 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_gamma1_peaked_auxiliary_form.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_gamma1_peaked_auxiliary_form.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.SiegelUnit.ProductForm
-import FLTForHuman.ModularCurve.SiegelUnit.BernoulliWeight
-import FLTForHuman.ModularCurve.SiegelUnit.Eisenstein
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+module
+
+public import FLTForHuman.ModularCurve.SiegelUnit.ProductForm
+public import FLTForHuman.ModularCurve.SiegelUnit.BernoulliWeight
+public import FLTForHuman.ModularCurve.SiegelUnit.Eisenstein
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+
+@[expose] public section
 
 open scoped MatrixGroups ModularForm
 

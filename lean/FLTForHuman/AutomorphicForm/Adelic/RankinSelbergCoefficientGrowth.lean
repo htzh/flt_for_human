@@ -31,40 +31,43 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_tsum_norm_a_sq_mul_rpow_absNorm_le_log_of_isArithGenuineCuspRealizable.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_tsum_norm_a_sq_mul_rpow_absNorm_le_log_of_isArithGenuineCuspRealizable.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigenfunction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.LanglandsTunnell.RankinSelberg.EulerPolyRecursion
-import FLTForHuman.LanglandsTunnell.Converse
-import FLTForHuman.NumberTheory.LSeries.AnalyticContinuation
-import FLTForHuman.RingTheory.DedekindDomain.HeightOneSpectrumRat
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergMeromorphic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.LanglandsTunnell.RankinSelberg.EulerPolyRecursion
+public import FLTForHuman.LanglandsTunnell.Converse
+public import FLTForHuman.NumberTheory.LSeries.AnalyticContinuation
+public import FLTForHuman.RingTheory.DedekindDomain.HeightOneSpectrumRat
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergMeromorphic
+
+@[expose] public section
 
 set_option autoImplicit false
 

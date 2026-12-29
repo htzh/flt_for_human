@@ -23,14 +23,18 @@ This module is Hecke-free: the curve/field facts that had been parked in
 `deg_pt_eq_one`, `degree_mapDomain_pt`) are now defined here, directly from the Hecke-free
 `Γ_H` base, the `q`-expansion function-field base change, and the place dictionary.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+
+@[expose] public section
 
 set_option autoImplicit false
 

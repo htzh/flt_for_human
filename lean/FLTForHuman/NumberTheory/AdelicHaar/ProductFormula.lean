@@ -39,10 +39,14 @@
   spec-pin: P2M/Sol/S_NumberField_AdelicHaar_measurePreserving_mul_algebraMap_adelicAddHaar.lean
   spec-pin: P2M/Sol/S_NumberField_AdeleRing_distribHaarChar_algebraMap.lean
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+@[expose] public section
 
 set_option autoImplicit false
 

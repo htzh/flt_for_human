@@ -88,14 +88,16 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularForm_qExpansion_slash_coeff_mem_of_peaked_auxiliary.lean
 spec-pin: P2M/Sol/S_ModularForm_qExpansion_slash_coeff_mem_of_peaked_auxiliary.lean
 -/
+module
 
-import FLTForHuman.ModularForms.FrickeReciprocity
-import FLTForHuman.ModularForms.IsArithmeticQExpansion
-import FLTForHuman.ModularForms.LevelOneSlash
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
-import FLTForHuman.NumberTheory.ModularForms.QExpansionCoeff
-import FLTForHuman.RingTheory.PowerSeries.CoeffMem
-import Mathlib.Tactic
+public import FLTForHuman.ModularForms.IsArithmeticQExpansion
+public import FLTForHuman.ModularForms.LevelOneSlash
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+public import FLTForHuman.NumberTheory.ModularForms.QExpansionCoeff
+public import FLTForHuman.RingTheory.PowerSeries.CoeffMem
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open ModularForm UpperHalfPlane
 open scoped MatrixGroups

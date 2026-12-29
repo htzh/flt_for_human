@@ -17,12 +17,16 @@
   spec-pin: Theorems/Thm_CuspForm_linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne.lean
   spec-pin: P2M/Sol/S_CuspForm_linearIndependent_degeneracy_of_isEigenformWith_of_pairwise_qCoeff_ne.lean
 -/
-import FLTForHuman.Modular.Algebra.Gamma1Group
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.HeckeNebentypus
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
-import FLTForHuman.ModularForms.Level.DegeneracyString
-import Mathlib.NumberTheory.ModularForms.QExpansion
+module
+
+public import FLTForHuman.Modular.Algebra.Gamma1Group
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.HeckeNebentypus
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+public import FLTForHuman.ModularForms.Level.DegeneracyString
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+
+@[expose] public section
 
 set_option autoImplicit false
 

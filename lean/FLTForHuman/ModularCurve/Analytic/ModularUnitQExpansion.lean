@@ -14,15 +14,19 @@
   * `P2M/Sol/S_ModularCurve_hasSum_smul_modularUnitSeries_inv_qParam.lean` (325)
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_hasSum_modularUnitSeries_qParam.lean
 -/
-import FLTForHuman.ModularCurve.Defs.ModularUnit
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.Hauptmodul
-import FLTForHuman.ModularCurve.Analytic.QParamUnique
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.Analysis.Complex.TaylorSeries
+module
+
+public import FLTForHuman.ModularCurve.Defs.ModularUnit
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.Hauptmodul
+public import FLTForHuman.ModularCurve.Analytic.QParamUnique
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import FLTForHuman.Modular.Algebra.HeckeMatrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

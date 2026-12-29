@@ -29,39 +29,38 @@
   `set_option maxHeartbeats 3200000`/`synthInstance.maxHeartbeats 1600000` are
   **not** transcribed (the project's global cap is `4000000`, above both).
 -/
+module
 
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.WeightOne.MonicRel
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import FLTForHuman.ModularForms.WeightOne.WeierstrassPTorsion
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.Unramified.Field
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import FLTForHuman.ModularForms.WeightOne.WeierstrassPTorsion
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.RingTheory.Adjoin.PowerBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair -- shake: keep
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.WeightOne.Fricke
+public import FLTForHuman.ModularForms.DiscPow
 
-set_option linter.unusedSectionVars false
+@[expose] public section
+
 open WLight
 open UpperHalfPlaneAux
 
@@ -919,57 +918,14 @@ variable {N : ℕ}
 -- `Defs/PeriodPair.lean` from `Elliptic/PeriodPair/Lattice.lean`; the former
 -- private copy here is deleted.
 
-private def zetaN (N : ℕ) : ℂ := cexp (2 * π * I / N)
-
-private def qN (N : ℕ) (τ : ℂ) : ℂ := cexp (2 * π * I * τ / N)
-
-
-private def wpTail (N a₁ a₂ : ℕ) (p : ℕ+ × ℕ+) (τ : ℂ) : ℂ :=
-  ((p.2 : ℕ) : ℂ) *
-    (zetaN N ^ (a₂ * (p.2 : ℕ)) * qN N τ ^ (((p.1 : ℕ) * N + a₁) * (p.2 : ℕ)) +
-      (zetaN N)⁻¹ ^ (a₂ * (p.2 : ℕ)) * qN N τ ^ (((p.1 : ℕ) * N - a₁) * (p.2 : ℕ)) -
-        2 * qN N τ ^ ((p.1 : ℕ) * N * (p.2 : ℕ)))
-
-private def wpTorsion (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ :=
-  PeriodPair.weierstrassP (periodPairOfTau τ) (((a₁ : ℂ) * τ + a₂) / N)
-
-private def wpTorsionSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
-  (2 * π * I) ^ 2 *
-    (zetaN N ^ a₂ * qN N τ ^ a₁ / (1 - zetaN N ^ a₂ * qN N τ ^ a₁) ^ 2 + 1 / 12 +
-      ∑' p : ℕ+ × ℕ+, wpTail N a₁ a₂ p τ)
-
-private def kN (N : ℕ) : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ {zetaN N}
-
-
-
-
-
-
-private def wpNormSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
-  zetaN N ^ a₂ * qN N τ ^ a₁ / (1 - zetaN N ^ a₂ * qN N τ ^ a₁) ^ 2 + 1 / 12 +
-    ∑' p : ℕ+ × ℕ+, wpTail N a₁ a₂ p τ
-
-
-private def wpNorm (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ := ((2 * π * I) ^ 2)⁻¹ * wpTorsion N a₁ a₂ τ
-
-private def j : ℍ → ℂ := fun z => E₄ z ^ 3 / ModularForm.discriminant z
+def j : ℍ → ℂ := fun z => E₄ z ^ 3 / ModularForm.discriminant z
 
 private def frickeTorsionPt (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ :=
   (((a 0).val : ℂ) * (τ : ℂ) + ((a 1).val : ℂ)) / (N : ℂ)
 
-private def vecMulSL (N : ℕ) (a : Fin 2 → ZMod N) (γ : SL(2, ℤ)) : Fin 2 → ZMod N :=
-  Matrix.vecMul a ((γ : Matrix (Fin 2) (Fin 2) ℤ).map ((↑) : ℤ → ZMod N))
-
-private def wpNormZ (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ := wpNorm N (a 0).val (a 1).val τ
-
-private def frickeF (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ :=
-  -(ModularForm.E₄ τ * ModularForm.E₆ τ / ModularForm.discriminant τ) / 2592 * wpNormZ N a τ
-
-private abbrev FrickeIdx (N : ℕ) : Type := {a : Fin 2 → ZMod N // a ≠ 0}
-
 open UpperHalfPlane hiding I
 
-private scoped instance slFnAction : MulSemiringAction SL(2, ℤ) (ℍ → ℂ) where
+scoped instance slFnAction : MulSemiringAction SL(2, ℤ) (ℍ → ℂ) where
   smul γ f := fun τ ↦ f (γ⁻¹ • τ)
   one_smul f := by funext τ; show f ((1 : SL(2, ℤ))⁻¹ • τ) = f τ; rw [inv_one, one_smul]
   mul_smul γ δ f := by
@@ -985,7 +941,7 @@ lemma sl_smul_apply (γ : SL(2, ℤ)) (f : ℍ → ℂ) (τ : ℍ) : (γ • f) 
 
 private lemma sl_smul_def (γ : SL(2, ℤ)) (f : ℍ → ℂ) : γ • f = fun τ ↦ f (γ⁻¹ • τ) := rfl
 
-private scoped instance slFn_smulCommClass : SMulCommClass SL(2, ℤ) ℂ (ℍ → ℂ) where
+scoped instance slFn_smulCommClass : SMulCommClass SL(2, ℤ) ℂ (ℍ → ℂ) where
   smul_comm _ _ _ := rfl
 
 private lemma sl_smul_const (γ : SL(2, ℤ)) (c : ℂ) : γ • (fun _ : ℍ ↦ c) = fun _ ↦ c := rfl
@@ -1334,6 +1290,7 @@ variable {I : Type*} [Fintype I] (h : I → ℍ → ℂ) (m : ℕ)
 
 private def orbitCoeff (k : ℕ) : ℍ → ℂ := fun τ => (∏ i, (X - C (h i τ))).coeff k
 
+omit [Fintype I] in
 private lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDiff (h i)) (s : Finset I) (k : ℕ) :
     MDiff ((fun τ : ℍ => (∏ i ∈ s, (X - C (h i τ))).coeff k) : ℍ → ℂ) := by
   induction s using Finset.cons_induction generalizing k with
@@ -1741,32 +1698,32 @@ private lemma mdiff_jf {jf : ℍ → ℂ}
   exact (ModularForm.E₄.holo'.pow 3).div CuspForm.discriminant.holo'
     ModularForm.discriminant_ne_zero
 
-private def holSub : Subalgebra ℂ (ℍ → ℂ) where
+def holSub : Subalgebra ℂ (ℍ → ℂ) where
   carrier := {f | MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f}
   mul_mem' ha hb := ha.mul hb
   add_mem' ha hb := ha.add hb
   algebraMap_mem' _ := mdifferentiable_const
 
-private scoped instance : Nontrivial ↥holSub := ⟨⟨0, 1, fun h => by
+scoped instance : Nontrivial ↥holSub := ⟨⟨0, 1, fun h => by
   have := congrArg (fun f : ↥holSub => (f : ℍ → ℂ) UpperHalfPlane.I) h
   simp at this⟩⟩
 
-private scoped instance : NoZeroDivisors ↥holSub := ⟨fun {a b} h => by
+scoped instance : NoZeroDivisors ↥holSub := ⟨fun {a b} h => by
   rcases mdifferentiable_eq_zero_or_eq_zero_of_mul_eq_zero a.2 b.2 (congrArg Subtype.val h)
     with h | h
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (Subtype.ext h)⟩
 
-private scoped instance : IsDomain ↥holSub := NoZeroDivisors.to_isDomain _
+scoped instance : IsDomain ↥holSub := NoZeroDivisors.to_isDomain _
 
-private abbrev KK : Type := FractionRing ↥holSub
+abbrev holSubFractionRing : Type := FractionRing ↥holSub
 
-private abbrev ι : ↥holSub →+* KK := algebraMap ↥holSub KK
+private abbrev ι : ↥holSub →+* holSubFractionRing := algebraMap ↥holSub holSubFractionRing
 
 private lemma ι_injective : Function.Injective ι := IsFractionRing.injective _ _
 
-private lemma ι_algebraMap (c : ℂ) : ι (algebraMap ℂ ↥holSub c) = algebraMap ℂ KK c :=
-  (IsScalarTower.algebraMap_apply ℂ ↥holSub KK c).symm
+private lemma ι_algebraMap (c : ℂ) : ι (algebraMap ℂ ↥holSub c) = algebraMap ℂ holSubFractionRing c :=
+  (IsScalarTower.algebraMap_apply ℂ ↥holSub holSubFractionRing c).symm
 
 private lemma adjoin_le_holSub {R : Type*} [CommSemiring R] [Algebra R ℂ] {T : Set (ℍ → ℂ)}
     (hT : T ⊆ holSub) {x : ℍ → ℂ} (hx : x ∈ Algebra.adjoin R T) :
@@ -1800,30 +1757,30 @@ private lemma range_gen : Set.range (gen jf fricke) =
 
 variable {jf fricke}
 
-private structure GenMD (jf : ℍ → ℂ) (fricke : (Fin 2 → ZMod N) → ℍ → ℂ) : Prop where
+structure MDiffGenerators (jf : ℍ → ℂ) (fricke : (Fin 2 → ZMod N) → ℍ → ℂ) : Prop where
   jmd : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf
   fmd : ∀ v : Fin 2 → ZMod N, v ≠ 0 → MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fricke v)
 
-private lemma GenMD.mdiff (hg : GenMD jf fricke) (o : Option {v : Fin 2 → ZMod N // v ≠ 0}) :
+private lemma MDiffGenerators.mdiff (hg : MDiffGenerators jf fricke) (o : Option {v : Fin 2 → ZMod N // v ≠ 0}) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (gen jf fricke o) := by
   cases o with
   | none => exact hg.jmd
   | some v => exact hg.fmd v.1 v.2
 
-private lemma range_gen_subset_holSub (hg : GenMD jf fricke) :
+private lemma range_gen_subset_holSub (hg : MDiffGenerators jf fricke) :
     Set.range (gen jf fricke) ⊆ (holSub : Set (ℍ → ℂ)) := by
   rintro _ ⟨o, rfl⟩; exact hg.mdiff o
 
-private def genH (hg : GenMD jf fricke) (o : Option {v : Fin 2 → ZMod N // v ≠ 0}) : ↥holSub :=
+private def genH (hg : MDiffGenerators jf fricke) (o : Option {v : Fin 2 → ZMod N // v ≠ 0}) : ↥holSub :=
   ⟨gen jf fricke o, hg.mdiff o⟩
 
-private def SK (hg : GenMD jf fricke) : Set KK := Set.range fun o => ι (genH hg o)
+private def SK (hg : MDiffGenerators jf fricke) : Set holSubFractionRing := Set.range fun o => ι (genH hg o)
 
-private def tK (hg : GenMD jf fricke) : KK := ι (genH hg none)
+private def tK (hg : MDiffGenerators jf fricke) : holSubFractionRing := ι (genH hg none)
 
-private lemma tK_mem_SK (hg : GenMD jf fricke) : tK hg ∈ SK hg := ⟨none, rfl⟩
+private lemma tK_mem_SK (hg : MDiffGenerators jf fricke) : tK hg ∈ SK hg := ⟨none, rfl⟩
 
-private lemma SK_finite (hg : GenMD jf fricke) [NeZero N] : (SK hg).Finite := Set.finite_range _
+private lemma SK_finite (hg : MDiffGenerators jf fricke) [NeZero N] : (SK hg).Finite := Set.finite_range _
 
 end Generators
 
@@ -1831,23 +1788,23 @@ section Correspondence
 
 variable (F : IntermediateField ℚ ℂ)
 
-private theorem isIntegral_subring_iff (T : Subring KK) (y : KK) :
-    IsIntegral ↥T y ↔ ∃ p : KK[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
+private theorem isIntegral_subring_iff (T : Subring holSubFractionRing) (y : holSubFractionRing) :
+    IsIntegral ↥T y ↔ ∃ p : holSubFractionRing[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
   constructor
   · rintro ⟨p, hm, hp⟩
-    refine ⟨p.map (algebraMap ↥T KK), hm.map _, fun n ↦ ?_, ?_⟩
+    refine ⟨p.map (algebraMap ↥T holSubFractionRing), hm.map _, fun n ↦ ?_, ?_⟩
     · rw [Polynomial.coeff_map]; exact (p.coeff n).2
     · rwa [Polynomial.eval_map]
   · rintro ⟨p, hm, hc, hp⟩
-    have hl : p ∈ Polynomial.lifts (algebraMap ↥T KK) := by
+    have hl : p ∈ Polynomial.lifts (algebraMap ↥T holSubFractionRing) := by
       rw [Polynomial.lifts_iff_coeff_lifts]
       intro n; exact ⟨⟨p.coeff n, hc n⟩, rfl⟩
     obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hm
     refine ⟨q, hqm, ?_⟩
     rw [← Polynomial.eval_map, hq, hp]
 
-private theorem mem_closure_iff_exists_adjoin {T : Set (ℍ → ℂ)} (hT : T ⊆ holSub) (z : KK) :
-    z ∈ Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪
+private theorem mem_closure_iff_exists_adjoin {T : Set (ℍ → ℂ)} (hT : T ⊆ holSub) (z : holSubFractionRing) :
+    z ∈ Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪
         (fun f : ↥holSub => ι f) '' {f | (f : ℍ → ℂ) ∈ T}) ↔
       ∃ a : ↥holSub, (a : ℍ → ℂ) ∈ Algebra.adjoin ↥F T ∧ ι a = z := by
   constructor
@@ -1873,7 +1830,7 @@ private theorem mem_closure_iff_exists_adjoin {T : Set (ℍ → ℂ)} (hT : T �
       exact ⟨a * b, Subalgebra.mul_mem _ ha hb, map_mul ι a b⟩
   · rintro ⟨a, ha, rfl⟩
     suffices h : ∀ (x : ℍ → ℂ), x ∈ Algebra.adjoin ↥F T → ∀ hx : x ∈ holSub,
-        ι ⟨x, hx⟩ ∈ Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪
+        ι ⟨x, hx⟩ ∈ Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪
           (fun f : ↥holSub => ι f) '' {f | (f : ℍ → ℂ) ∈ T}) from h a ha a.2
     intro x hx
     induction hx using Algebra.adjoin_induction with
@@ -1898,7 +1855,7 @@ private theorem mem_closure_iff_exists_adjoin {T : Set (ℍ → ℂ)} (hT : T �
       rw [this, map_mul]
       exact Subring.mul_mem _ (ihx hx) (ihy hy)
 
-variable {N : ℕ} {jf : ℍ → ℂ} {fricke : (Fin 2 → ZMod N) → ℍ → ℂ} (hg : GenMD jf fricke)
+variable {N : ℕ} {jf : ℍ → ℂ} {fricke : (Fin 2 → ZMod N) → ℍ → ℂ} (hg : MDiffGenerators jf fricke)
 
 private lemma SK_eq :
     SK hg = (fun f : ↥holSub => ι f) '' {f | (f : ℍ → ℂ) ∈ Set.range (gen jf fricke)} := by
@@ -1911,7 +1868,7 @@ private lemma SK_eq :
     congr 1
     exact Subtype.ext ho
 
-private lemma singleton_tK_eq : ({tK hg} : Set KK) =
+private lemma singleton_tK_eq : ({tK hg} : Set holSubFractionRing) =
     (fun f : ↥holSub => ι f) '' {f | (f : ℍ → ℂ) ∈ ({jf} : Set (ℍ → ℂ))} := by
   ext z
   constructor
@@ -1922,13 +1879,13 @@ private lemma singleton_tK_eq : ({tK hg} : Set KK) =
     congr 1
     exact Subtype.ext hf
 
-private theorem mem_closureS_iff (z : KK) :
-    z ∈ Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ SK hg) ↔
+private theorem mem_closureS_iff (z : holSubFractionRing) :
+    z ∈ Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ SK hg) ↔
       ∃ a : ↥holSub, (a : ℍ → ℂ) ∈ Algebra.adjoin ↥F (Set.range (gen jf fricke)) ∧ ι a = z := by
   rw [SK_eq, mem_closure_iff_exists_adjoin F (range_gen_subset_holSub hg)]
 
-private theorem mem_closureT_iff (z : KK) :
-    z ∈ Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ {tK hg}) ↔
+private theorem mem_closureT_iff (z : holSubFractionRing) :
+    z ∈ Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ {tK hg}) ↔
       ∃ a : ↥holSub, (a : ℍ → ℂ) ∈ Algebra.adjoin ↥F ({jf} : Set (ℍ → ℂ)) ∧ ι a = z := by
   rw [singleton_tK_eq, mem_closure_iff_exists_adjoin F (by rintro _ rfl; exact hg.jmd)]
 
@@ -2020,7 +1977,7 @@ private lemma KPoleAt.mono {F : IntermediateField ℚ ℂ} (h : K ≤ F) {m : �
     (hf : KPoleAt K N m f) : KPoleAt F N m f :=
   ⟨hf.1, hf.2.1, fun n => h (hf.2.2 n)⟩
 
-private lemma kPole_of_mem_adjoinF (hg : GenMD jf fricke)
+private lemma kPole_of_mem_adjoinF (hg : MDiffGenerators jf fricke)
     (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ)
     (hkp : ∀ v : Fin 2 → ZMod N, v ≠ 0 → KPoleAt K N 1 (fricke v))
     {F : IntermediateField ℚ ℂ} (hKF : K ≤ F) {x : ℍ → ℂ}
@@ -2101,7 +2058,7 @@ private lemma combo_props {ι : Type} [Fintype ι] (c : ι → ℂ) (e : ι → 
         exact ((hm a).2.1.const_smul_left (c a)).add ih
     exact this Finset.univ
 
-private theorem eq_zero_of_const_relation (hg : GenMD jf fricke)
+private theorem eq_zero_of_const_relation (hg : MDiffGenerators jf fricke)
     (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ)
     (hkp : ∀ v : Fin 2 → ZMod N, v ≠ 0 → KPoleAt K N 1 (fricke v))
     {F : IntermediateField ℚ ℂ} (hKF : K ≤ F) {c : ℂ} (hc : Transcendental ↥F c) {d : ℕ}
@@ -2153,21 +2110,21 @@ private theorem eq_zero_of_const_relation (hg : GenMD jf fricke)
   exact hτ.resolve_right (pow_ne_zero _ (by
     rw [CuspForm.coe_discriminant]; exact ModularForm.discriminant_ne_zero τ))
 
-private theorem transcendental_closureS (hg : GenMD jf fricke)
+private theorem transcendental_closureS (hg : MDiffGenerators jf fricke)
     (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ)
     (hkp : ∀ v : Fin 2 → ZMod N, v ≠ 0 → KPoleAt K N 1 (fricke v))
     {F : IntermediateField ℚ ℂ} (hKF : K ≤ F) {c : ℂ} (hc : Transcendental ↥F c) :
-    Transcendental ↥(Subfield.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ SK hg))
-      (algebraMap ℂ KK c) := by
+    Transcendental ↥(Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ SK hg))
+      (algebraMap ℂ holSubFractionRing c) := by
   classical
-  set gS : Set KK := ⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ SK hg with hgS
+  set gS : Set holSubFractionRing := ⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ SK hg with hgS
   rw [transcendental_iff]
   intro p hpe
   by_contra hp0
   set d : ℕ := p.natDegree + 1 with hd
 
   have hy : ∀ i : Fin d, ∃ u ∈ Subring.closure gS, ∃ w ∈ Subring.closure gS,
-      w ≠ 0 ∧ u / w = ((p.coeff i : ↥(Subfield.closure gS)) : KK) := by
+      w ≠ 0 ∧ u / w = ((p.coeff i : ↥(Subfield.closure gS)) : holSubFractionRing) := by
     intro i
     obtain ⟨u, hu, w, hw, huw⟩ := Subfield.mem_closure_iff.mp (p.coeff (i : ℕ)).2
     by_cases hw0 : w = 0
@@ -2175,27 +2132,27 @@ private theorem transcendental_closureS (hg : GenMD jf fricke)
       rw [← huw, hw0, div_zero, zero_div]
     · exact ⟨u, hu, w, hw, hw0, huw⟩
   choose u hu w hw hw0 huw using hy
-  set W : KK := ∏ i, w i with hW
+  set W : holSubFractionRing := ∏ i, w i with hW
   have hW0 : W ≠ 0 := Finset.prod_ne_zero_iff.mpr fun i _ => hw0 i
-  set A : Fin d → KK := fun i => u i * ∏ j ∈ Finset.univ.erase i, w j with hA
+  set A : Fin d → holSubFractionRing := fun i => u i * ∏ j ∈ Finset.univ.erase i, w j with hA
   have hAmem : ∀ i, A i ∈ Subring.closure gS := fun i =>
     Subring.mul_mem _ (hu i) (Subring.prod_mem _ fun j _ => hw j)
-  have hAW : ∀ i, A i = ((p.coeff i : ↥(Subfield.closure gS)) : KK) * W := by
+  have hAW : ∀ i, A i = ((p.coeff i : ↥(Subfield.closure gS)) : holSubFractionRing) * W := by
     intro i
     have hwi := hw0 i
     rw [← huw i, hW, ← Finset.mul_prod_erase Finset.univ w (Finset.mem_univ i)]
     simp only [hA]
     field_simp
 
-  have hrel : ∑ i : Fin d, A i * algebraMap ℂ KK c ^ (i : ℕ) = 0 := by
-    have h1 : (aeval (algebraMap ℂ KK c) p : KK) = 0 := hpe
+  have hrel : ∑ i : Fin d, A i * algebraMap ℂ holSubFractionRing c ^ (i : ℕ) = 0 := by
+    have h1 : (aeval (algebraMap ℂ holSubFractionRing c) p : holSubFractionRing) = 0 := hpe
     rw [Polynomial.aeval_eq_sum_range, Finset.sum_range] at h1
-    have h2 : ∑ i : Fin d, A i * algebraMap ℂ KK c ^ (i : ℕ) =
-        W * ∑ i : Fin d, p.coeff (i : ℕ) • algebraMap ℂ KK c ^ (i : ℕ) := by
+    have h2 : ∑ i : Fin d, A i * algebraMap ℂ holSubFractionRing c ^ (i : ℕ) =
+        W * ∑ i : Fin d, p.coeff (i : ℕ) • algebraMap ℂ holSubFractionRing c ^ (i : ℕ) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hAW, Algebra.smul_def,
-        show algebraMap (↥(Subfield.closure gS)) KK (p.coeff i) = (p.coeff i : KK) from rfl]
+        show algebraMap (↥(Subfield.closure gS)) holSubFractionRing (p.coeff i) = (p.coeff i : holSubFractionRing) from rfl]
       ring
     rw [h2, h1, mul_zero]
 
@@ -2220,7 +2177,7 @@ private theorem transcendental_closureS (hg : GenMD jf fricke)
     intro i
     have hA0 : A i = 0 := by
       rw [← hιa i, show aH i = 0 from Subtype.ext (hall i), map_zero]
-    have hc0 : ((p.coeff i : ↥(Subfield.closure gS)) : KK) = 0 := by
+    have hc0 : ((p.coeff i : ↥(Subfield.closure gS)) : holSubFractionRing) = 0 := by
       have := hAW i
       rw [hA0] at this
       exact (mul_eq_zero.mp this.symm).resolve_right hW0
@@ -2312,16 +2269,16 @@ private theorem aeval_jf_eq_zero_imp (hjf : ∀ τ : ℍ, jf τ = ModularForm.E�
   exact hp0 (Polynomial.leadingCoeff_eq_zero.mp this)
 
 omit [NeZero N] in
-private theorem transcendental_tK (hg : GenMD jf fricke)
+private theorem transcendental_tK (hg : MDiffGenerators jf fricke)
     (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ) :
     Transcendental ℂ (tK hg) := by
   rw [transcendental_iff]
   intro p hp
   apply aeval_jf_eq_zero_imp hjf p
-  have h1 : (Polynomial.aeval (tK hg) p : KK) = ι (Polynomial.aeval (genH hg none) p) := by
-    rw [tK, show (ι : ↥holSub →+* KK) = (IsScalarTower.toAlgHom ℂ ↥holSub KK : ↥holSub →+* KK)
+  have h1 : (Polynomial.aeval (tK hg) p : holSubFractionRing) = ι (Polynomial.aeval (genH hg none) p) := by
+    rw [tK, show (ι : ↥holSub →+* holSubFractionRing) = (IsScalarTower.toAlgHom ℂ ↥holSub holSubFractionRing : ↥holSub →+* holSubFractionRing)
       from rfl]
-    exact Polynomial.aeval_algHom_apply (IsScalarTower.toAlgHom ℂ ↥holSub KK) _ _
+    exact Polynomial.aeval_algHom_apply (IsScalarTower.toAlgHom ℂ ↥holSub holSubFractionRing) _ _
   rw [h1, map_eq_zero_iff _ ι_injective] at hp
   have h2 := congrArg (fun f : ↥holSub => (f : ℍ → ℂ)) hp
   simp only [Subalgebra.coe_zero] at h2
@@ -2335,49 +2292,49 @@ section Chain
 variable {N : ℕ} [NeZero N] (K : IntermediateField ℚ ℂ) {jf : ℍ → ℂ}
   {fricke : (Fin 2 → ZMod N) → ℍ → ℂ}
 
-private def Gch : List ℂ → IntermediateField ℚ ℂ
+private def adjoinComplexList : List ℂ → IntermediateField ℚ ℂ
   | [] => K
-  | c :: l => (IntermediateField.adjoin ↥(Gch l) {c}).restrictScalars ℚ
+  | c :: l => (IntermediateField.adjoin ↥(adjoinComplexList l) {c}).restrictScalars ℚ
 
 omit [NeZero N] in
 private lemma Gch_cons (c : ℂ) (l : List ℂ) :
-    Gch K (c :: l) = (IntermediateField.adjoin ↥(Gch K l) {c}).restrictScalars ℚ := rfl
+    adjoinComplexList K (c :: l) = (IntermediateField.adjoin ↥(adjoinComplexList K l) {c}).restrictScalars ℚ := rfl
 
 omit [NeZero N] in
 private lemma le_adjoin_restrictScalars (F : IntermediateField ℚ ℂ) (c : ℂ) :
     F ≤ (IntermediateField.adjoin ↥F {c}).restrictScalars ℚ := fun x hx ↦
   IntermediateField.algebraMap_mem (IntermediateField.adjoin ↥F {c}) (⟨x, hx⟩ : ↥F)
 
-private lemma Gch_le_cons (c : ℂ) (l : List ℂ) : Gch K l ≤ Gch K (c :: l) :=
+private lemma Gch_le_cons (c : ℂ) (l : List ℂ) : adjoinComplexList K l ≤ adjoinComplexList K (c :: l) :=
   le_adjoin_restrictScalars _ c
 
-private lemma K_le_Gch : ∀ l : List ℂ, K ≤ Gch K l
+private lemma K_le_Gch : ∀ l : List ℂ, K ≤ adjoinComplexList K l
   | [] => le_rfl
   | c :: l => (K_le_Gch l).trans (Gch_le_cons K c l)
 
-private lemma mem_Gch_of_mem : ∀ {l : List ℂ} {c : ℂ}, c ∈ l → c ∈ Gch K l
+private lemma mem_Gch_of_mem : ∀ {l : List ℂ} {c : ℂ}, c ∈ l → c ∈ adjoinComplexList K l
   | d :: l, c, h => by
     rcases List.mem_cons.mp h with rfl | h
-    · exact IntermediateField.mem_adjoin_simple_self ↥(Gch K l) c
+    · exact IntermediateField.mem_adjoin_simple_self ↥(adjoinComplexList K l) c
     · exact Gch_le_cons K d l (mem_Gch_of_mem h)
 
 private lemma Gch_le {M : IntermediateField ℚ ℂ} (hk : K ≤ M) :
-    ∀ {l : List ℂ}, (∀ c ∈ l, c ∈ M) → Gch K l ≤ M
+    ∀ {l : List ℂ}, (∀ c ∈ l, c ∈ M) → adjoinComplexList K l ≤ M
   | [], _ => hk
   | c :: l, h => by
     intro x hx
-    have ih : Gch K l ≤ M := Gch_le hk fun d hd ↦ h d (List.mem_cons_of_mem c hd)
-    change x ∈ IntermediateField.adjoin ↥(Gch K l) {c} at hx
+    have ih : adjoinComplexList K l ≤ M := Gch_le hk fun d hd ↦ h d (List.mem_cons_of_mem c hd)
+    change x ∈ IntermediateField.adjoin ↥(adjoinComplexList K l) {c} at hx
     rw [← IntermediateField.mem_toSubfield, IntermediateField.adjoin_toSubfield] at hx
     refine (Subfield.closure_le (t := M.toSubfield)).mpr ?_ hx
     rintro y (⟨z, rfl⟩ | hy)
     · exact ih z.2
     · rw [Set.mem_singleton_iff] at hy; subst hy; exact h _ List.mem_cons_self
 
-private lemma Gch_le_append_left (l₁ l₂ : List ℂ) : Gch K l₁ ≤ Gch K (l₁ ++ l₂) :=
+private lemma Gch_le_append_left (l₁ l₂ : List ℂ) : adjoinComplexList K l₁ ≤ adjoinComplexList K (l₁ ++ l₂) :=
   Gch_le K (K_le_Gch K _) fun _ hc ↦ mem_Gch_of_mem K (List.mem_append_left l₂ hc)
 
-private lemma Gch_le_append_right (l₁ l₂ : List ℂ) : Gch K l₂ ≤ Gch K (l₁ ++ l₂) :=
+private lemma Gch_le_append_right (l₁ l₂ : List ℂ) : adjoinComplexList K l₂ ≤ adjoinComplexList K (l₁ ++ l₂) :=
   Gch_le K (K_le_Gch K _) fun _ hc ↦ mem_Gch_of_mem K (List.mem_append_right l₁ hc)
 
 omit [NeZero N] in
@@ -2391,13 +2348,13 @@ private lemma adjoin_subfield_mono {F F' : IntermediateField ℚ ℂ} (h : F ≤
   | mul x y _ _ hx hy => exact Subalgebra.mul_mem _ hx hy
 
 private lemma exists_list_of_mem_adjoin {T : Set (ℍ → ℂ)} {y : ℍ → ℂ} (hy : y ∈ Algebra.adjoin ℂ T) :
-    ∃ l : List ℂ, y ∈ Algebra.adjoin ↥(Gch K l) T := by
+    ∃ l : List ℂ, y ∈ Algebra.adjoin ↥(adjoinComplexList K l) T := by
   induction hy using Algebra.adjoin_induction with
   | mem x hx => exact ⟨[], Algebra.subset_adjoin hx⟩
   | algebraMap z =>
     refine ⟨[z], ?_⟩
     have : algebraMap ℂ (ℍ → ℂ) z =
-        algebraMap ↥(Gch K [z]) (ℍ → ℂ) ⟨z, mem_Gch_of_mem K List.mem_cons_self⟩ := rfl
+        algebraMap ↥(adjoinComplexList K [z]) (ℍ → ℂ) ⟨z, mem_Gch_of_mem K List.mem_cons_self⟩ := rfl
     rw [this]
     exact Subalgebra.algebraMap_mem _ _
   | add x y _ _ ihx ihy =>
@@ -2411,11 +2368,11 @@ private lemma exists_list_of_mem_adjoin {T : Set (ℍ → ℂ)} {y : ℍ → ℂ
     exact ⟨l₁ ++ l₂, Subalgebra.mul_mem _ (adjoin_subfield_mono (Gch_le_append_left K l₁ l₂) T h₁)
       (adjoin_subfield_mono (Gch_le_append_right K l₁ l₂) T h₂)⟩
 
-variable (hg : GenMD jf fricke)
+variable (hg : MDiffGenerators jf fricke)
 
-private def RS (F : IntermediateField ℚ ℂ) : Set KK :=
-  {z : KK | z ∈ Subfield.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ SK hg) ∧
-    IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ {tK hg})) z}
+private def integralAdjoinSet (F : IntermediateField ℚ ℂ) : Set holSubFractionRing :=
+  {z : holSubFractionRing | z ∈ Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ SK hg) ∧
+    IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ {tK hg})) z}
 
 variable {K hg}
 
@@ -2425,8 +2382,8 @@ private lemma isIntegral_closureT_of_monicRel (F : IntermediateField ℚ ℂ) {f
     (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) {d : ℕ} (p : Fin d → Polynomial ℂ)
     (hpF : ∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ F)
     (hrel : ∀ τ : ℍ, f τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * f τ ^ (i : ℕ) = 0) :
-    IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ {tK hg})) (ι ⟨f, hf⟩) := by
-  set T := Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ {tK hg}) with hT
+    IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ {tK hg})) (ι ⟨f, hf⟩) := by
+  set T := Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ {tK hg}) with hT
 
   have hlift : ∀ i : Fin d, ∃ q : Polynomial ↥F, q.map (algebraMap ↥F ℂ) = p i := fun i => by
     rw [← Polynomial.mem_lifts, Polynomial.lifts_iff_coeff_lifts]
@@ -2459,7 +2416,7 @@ private lemma isIntegral_closureT_of_monicRel (F : IntermediateField ℚ ℂ) {f
     exact hrel τ
   set a : ↥holSub := ⟨f, hf⟩ with ha
   have e1 : ι a ^ d = ι (a ^ d) := (map_pow ι a d).symm
-  have e2 : ∀ x : Fin d, algebraMap (↥T) KK (cT x) * ι a ^ (x : ℕ) =
+  have e2 : ∀ x : Fin d, algebraMap (↥T) holSubFractionRing (cT x) * ι a ^ (x : ℕ) =
       ι (⟨_, hcmem x⟩ * a ^ (x : ℕ)) := fun x => by
     rw [map_mul ι, map_pow ι]
     rfl
@@ -2472,58 +2429,58 @@ private lemma isIntegral_SK {F : IntermediateField ℚ ℂ} (hKF : K ≤ F)
     (hint : ∀ v : Fin 2 → ZMod N, v ≠ 0 → ∃ (d : ℕ) (p : Fin d → Polynomial ℂ),
       (∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ K) ∧
       ∀ τ : ℍ, fricke v τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * fricke v τ ^ (i : ℕ) = 0)
-    {s : KK} (hs : s ∈ SK hg) :
-    IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ {tK hg})) s := by
+    {s : holSubFractionRing} (hs : s ∈ SK hg) :
+    IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ {tK hg})) s := by
   obtain ⟨o, rfl⟩ := hs
   cases o with
   | none =>
-    exact isIntegral_algebraMap (R := ↥(Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪
-      {tK hg}))) (A := KK) (x := ⟨tK hg, Subring.subset_closure (Or.inr rfl)⟩)
+    exact isIntegral_algebraMap (R := ↥(Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪
+      {tK hg}))) (A := holSubFractionRing) (x := ⟨tK hg, Subring.subset_closure (Or.inr rfl)⟩)
   | some v =>
     obtain ⟨d, p, hpK, hrel⟩ := hint v.1 v.2
     exact isIntegral_closureT_of_monicRel F (hg.fmd v.1 v.2) p (fun i n => hKF (hpK i n)) hrel
 
-private def R7bShape : Prop :=
-  ∀ (F : IntermediateField ℚ ℂ) (B S : Set KK), B ⊆ S → ∀ (c : ℂ), IsAlgebraic ↥F c → ∀ (y : KK),
+def algebraicAdjoinSpanProperty : Prop :=
+  ∀ (F : IntermediateField ℚ ℂ) (B S : Set holSubFractionRing), B ⊆ S → ∀ (c : ℂ), IsAlgebraic ↥F c → ∀ (y : holSubFractionRing),
     y ∈ Subfield.closure
-      (⇑(algebraMap ℂ KK) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S) →
+      (⇑(algebraMap ℂ holSubFractionRing) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S) →
     IsIntegral ↥(Subring.closure
-      (⇑(algebraMap ℂ KK) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ B)) y →
-    y ∈ Submodule.span ℂ {z : KK | z ∈ Subfield.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ S) ∧
-      IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ B)) z}
+      (⇑(algebraMap ℂ holSubFractionRing) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ B)) y →
+    y ∈ Submodule.span ℂ {z : holSubFractionRing | z ∈ Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ S) ∧
+      IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ B)) z}
 
-private def R8aShape : Prop :=
-  ∀ (F : IntermediateField ℚ ℂ) (t : KK), Transcendental ℂ t → ∀ (S : Set KK), t ∈ S → S.Finite →
-    (∀ s ∈ S, IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ {t})) s) →
+def transcendentalAdjoinSpanProperty : Prop :=
+  ∀ (F : IntermediateField ℚ ℂ) (t : holSubFractionRing), Transcendental ℂ t → ∀ (S : Set holSubFractionRing), t ∈ S → S.Finite →
+    (∀ s ∈ S, IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ {t})) s) →
     ∀ (c : ℂ), Transcendental ↥F c →
-    Transcendental ↥(Subfield.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ S)) (algebraMap ℂ KK c) →
-    ∀ (y : KK),
-    y ∈ Subfield.closure (⇑(algebraMap ℂ KK) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S) →
+    Transcendental ↥(Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ S)) (algebraMap ℂ holSubFractionRing c) →
+    ∀ (y : holSubFractionRing),
+    y ∈ Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ S) →
     IsIntegral ↥(Subring.closure
-      (⇑(algebraMap ℂ KK) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ {t})) y →
-    y ∈ Submodule.span ℂ {z : KK | z ∈ Subfield.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ S) ∧
-      IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ KK) '' (F : Set ℂ) ∪ {t})) z}
+      (⇑(algebraMap ℂ holSubFractionRing) '' (IntermediateField.adjoin ↥F {c} : Set ℂ) ∪ {t})) y →
+    y ∈ Submodule.span ℂ {z : holSubFractionRing | z ∈ Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ S) ∧
+      IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ holSubFractionRing) '' (F : Set ℂ) ∪ {t})) z}
 
 variable (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / ModularForm.discriminant τ)
   (hkp : ∀ v : Fin 2 → ZMod N, v ≠ 0 → KPoleAt K N 1 (fricke v))
   (hint : ∀ v : Fin 2 → ZMod N, v ≠ 0 → ∃ (d : ℕ) (p : Fin d → Polynomial ℂ),
     (∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ K) ∧
     ∀ τ : ℍ, fricke v τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * fricke v τ ^ (i : ℕ) = 0)
-  (h7 : R7bShape) (h8 : R8aShape)
+  (h7 : algebraicAdjoinSpanProperty) (h8 : transcendentalAdjoinSpanProperty)
 include hjf hkp hint h7 h8
 
 private theorem RS_cons_subset_span (c : ℂ) (l : List ℂ) :
-    RS hg (Gch K (c :: l)) ⊆ (Submodule.span ℂ (RS hg (Gch K l)) : Set KK) := by
+    integralAdjoinSet hg (adjoinComplexList K (c :: l)) ⊆ (Submodule.span ℂ (integralAdjoinSet hg (adjoinComplexList K l)) : Set holSubFractionRing) := by
   rintro y ⟨hyS, hyB⟩
   rw [Gch_cons, IntermediateField.coe_restrictScalars] at hyS hyB
-  by_cases hc : IsAlgebraic ↥(Gch K l) c
-  · exact h7 (Gch K l) {tK hg} (SK hg) (Set.singleton_subset_iff.mpr (tK_mem_SK hg)) c hc y hyS hyB
-  · exact h8 (Gch K l) (tK hg) (transcendental_tK hg hjf) (SK hg) (tK_mem_SK hg) (SK_finite hg)
+  by_cases hc : IsAlgebraic ↥(adjoinComplexList K l) c
+  · exact h7 (adjoinComplexList K l) {tK hg} (SK hg) (Set.singleton_subset_iff.mpr (tK_mem_SK hg)) c hc y hyS hyB
+  · exact h8 (adjoinComplexList K l) (tK hg) (transcendental_tK hg hjf) (SK hg) (tK_mem_SK hg) (SK_finite hg)
       (fun s hs => isIntegral_SK (K_le_Gch K l) hint hs) c hc
       (transcendental_closureS hg hjf hkp (K_le_Gch K l) hc) y hyS hyB
 
 private theorem RS_Gch_subset_span (l : List ℂ) :
-    RS hg (Gch K l) ⊆ (Submodule.span ℂ (RS hg K) : Set KK) := by
+    integralAdjoinSet hg (adjoinComplexList K l) ⊆ (Submodule.span ℂ (integralAdjoinSet hg K) : Set holSubFractionRing) := by
   induction l with
   | nil => exact Submodule.subset_span
   | cons c l ih =>
@@ -2536,15 +2493,15 @@ private theorem exists_list_mem_RS {G a b : ℍ → ℂ} (hG : MDifferentiable �
     (hb : b ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke))) (hb0 : b ≠ 0) (hGb : G * b = a)
     {d : ℕ} (p : Fin d → Polynomial ℂ)
     (hprel : ∀ τ : ℍ, G τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * G τ ^ (i : ℕ) = 0) :
-    ∃ l : List ℂ, ι ⟨G, hG⟩ ∈ RS hg (Gch K l) := by
+    ∃ l : List ℂ, ι ⟨G, hG⟩ ∈ integralAdjoinSet hg (adjoinComplexList K l) := by
   classical
   obtain ⟨la, hla⟩ := exists_list_of_mem_adjoin K ha
   obtain ⟨lb, hlb⟩ := exists_list_of_mem_adjoin K hb
   let lc : Fin d → List ℂ := fun i => (List.range ((p i).natDegree + 1)).map (p i).coeff
   set L : List ℂ := la ++ lb ++ (List.finRange d).flatMap lc with hL
-  have hLa : Gch K la ≤ Gch K L := (Gch_le_append_left K la lb).trans (Gch_le_append_left K _ _)
-  have hLb : Gch K lb ≤ Gch K L := (Gch_le_append_right K la lb).trans (Gch_le_append_left K _ _)
-  have hLc : ∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ Gch K L := by
+  have hLa : adjoinComplexList K la ≤ adjoinComplexList K L := (Gch_le_append_left K la lb).trans (Gch_le_append_left K _ _)
+  have hLb : adjoinComplexList K lb ≤ adjoinComplexList K L := (Gch_le_append_right K la lb).trans (Gch_le_append_left K _ _)
+  have hLc : ∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ adjoinComplexList K L := by
     intro i n
     by_cases hn : n ≤ (p i).natDegree
     · refine Gch_le_append_right K _ _ (mem_Gch_of_mem K ?_)
@@ -2554,15 +2511,15 @@ private theorem exists_list_mem_RS {G a b : ℍ → ℂ} (hG : MDifferentiable �
       exact zero_mem _
   have hamd : a ∈ holSub := adjoin_le_holSub (range_gen_subset_holSub hg) ha
   have hbmd : b ∈ holSub := adjoin_le_holSub (range_gen_subset_holSub hg) hb
-  have haS := (mem_closureS_iff (Gch K L) hg _).mpr ⟨⟨a, hamd⟩, adjoin_subfield_mono hLa _ hla, rfl⟩
-  have hbS := (mem_closureS_iff (Gch K L) hg _).mpr ⟨⟨b, hbmd⟩, adjoin_subfield_mono hLb _ hlb, rfl⟩
+  have haS := (mem_closureS_iff (adjoinComplexList K L) hg _).mpr ⟨⟨a, hamd⟩, adjoin_subfield_mono hLa _ hla, rfl⟩
+  have hbS := (mem_closureS_iff (adjoinComplexList K L) hg _).mpr ⟨⟨b, hbmd⟩, adjoin_subfield_mono hLb _ hlb, rfl⟩
   have hb0' : ι ⟨b, hbmd⟩ ≠ 0 := fun h => hb0 (congrArg Subtype.val ((map_eq_zero_iff ι ι_injective).mp h))
-  refine ⟨L, ?_, isIntegral_closureT_of_monicRel (Gch K L) hG p hLc hprel⟩
+  refine ⟨L, ?_, isIntegral_closureT_of_monicRel (adjoinComplexList K L) hG p hLc hprel⟩
   have hGab : ι ⟨G, hG⟩ = ι ⟨a, hamd⟩ / ι ⟨b, hbmd⟩ :=
     eq_div_of_mul_eq hb0' ((map_mul ι ⟨G, hG⟩ ⟨b, hbmd⟩).symm.trans (congrArg ι (Subtype.ext hGb)))
-  have haF : ι ⟨a, hamd⟩ ∈ Subfield.closure (⇑(algebraMap ℂ KK) '' ((Gch K L : IntermediateField ℚ ℂ) : Set ℂ) ∪ SK hg) :=
+  have haF : ι ⟨a, hamd⟩ ∈ Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' ((adjoinComplexList K L : IntermediateField ℚ ℂ) : Set ℂ) ∪ SK hg) :=
     Subfield.subring_closure_le _ haS
-  have hbF : ι ⟨b, hbmd⟩ ∈ Subfield.closure (⇑(algebraMap ℂ KK) '' ((Gch K L : IntermediateField ℚ ℂ) : Set ℂ) ∪ SK hg) :=
+  have hbF : ι ⟨b, hbmd⟩ ∈ Subfield.closure (⇑(algebraMap ℂ holSubFractionRing) '' ((adjoinComplexList K L : IntermediateField ℚ ℂ) : Set ℂ) ∪ SK hg) :=
     Subfield.subring_closure_le _ hbS
   rw [hGab]
   exact Subfield.div_mem _ haF hbF
@@ -2572,9 +2529,9 @@ end Chain
 section Assembly
 
 variable {N : ℕ} [NeZero N] {K : IntermediateField ℚ ℂ} {jf : ℍ → ℂ}
-  {fricke : (Fin 2 → ZMod N) → ℍ → ℂ} {hg : GenMD jf fricke}
+  {fricke : (Fin 2 → ZMod N) → ℍ → ℂ} {hg : MDiffGenerators jf fricke}
 
-private def R6h2Shape : Prop :=
+private def transcendentalPolynomialProperty : Prop :=
   ∀ {a b : ℍ → ℂ} {c : ℕ → ℍ → ℂ} {d : ℕ}, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) a →
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) b → b ≠ 0 → (∀ k < d, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (c k)) →
     a ^ d + ∑ k ∈ Finset.range d, c k * b ^ (d - k) * a ^ k = 0 →
@@ -2591,7 +2548,7 @@ private lemma aeval_pi_apply (q : Polynomial ↥K) (τ : ℍ) :
 
 omit [NeZero N] in
 
-private theorem holRep (h6 : R6h2Shape) {z : KK} (hz : z ∈ RS hg K) :
+private theorem holRep (h6 : transcendentalPolynomialProperty) {z : holSubFractionRing} (hz : z ∈ integralAdjoinSet hg K) :
     ∃ (Gf u w : ℍ → ℂ) (hGf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) Gf),
       u ∈ Algebra.adjoin ↥K (Set.range (gen jf fricke)) ∧
       w ∈ Algebra.adjoin ↥K (Set.range (gen jf fricke)) ∧ w ≠ 0 ∧ Gf * w = u ∧ ι ⟨Gf, hGf⟩ = z ∧
@@ -2683,7 +2640,7 @@ private theorem main (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / Modu
     (hint : ∀ v : Fin 2 → ZMod N, v ≠ 0 → ∃ (d : ℕ) (p : Fin d → Polynomial ℂ),
       (∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ K) ∧
       ∀ τ : ℍ, fricke v τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * fricke v τ ^ (i : ℕ) = 0)
-    (h6 : R6h2Shape) (h7 : R7bShape) (h8 : R8aShape)
+    (h6 : transcendentalPolynomialProperty) (h7 : algebraicAdjoinSpanProperty) (h8 : transcendentalAdjoinSpanProperty)
     {G a b : ℍ → ℂ} (hG : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G)
     (ha : a ∈ Algebra.adjoin ℂ
       (insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke v}))
@@ -2707,7 +2664,7 @@ private theorem main (hjf : ∀ τ : ℍ, jf τ = ModularForm.E₄ τ ^ 3 / Modu
         ∑ k : Fin (di i), (pi i k).eval (jf τ) * Gi i τ ^ (k : ℕ) = 0) := by
   rw [← range_gen jf fricke] at ha hb ⊢
   obtain ⟨Lc, hLc⟩ := exists_list_mem_RS (K := K) (hg := hg) hG ha hb hb0 hGb p hprel
-  have hspan : ι ⟨G, hG⟩ ∈ Submodule.span ℂ (RS hg K) :=
+  have hspan : ι ⟨G, hG⟩ ∈ Submodule.span ℂ (integralAdjoinSet hg K) :=
     RS_Gch_subset_span hjf hkp hint h7 h8 Lc hLc
   obtain ⟨n, lam, z, hz⟩ := Submodule.mem_span_set'.mp hspan
   choose Gf u w hGf hu hw hw0 hGw hιG D q hrel using fun i => holRep h6 (z i).2
@@ -2758,7 +2715,7 @@ private theorem solutionInterim
     (hR4int : ∀ v : Fin 2 → ZMod N, v ≠ 0 → ∃ (d : ℕ) (p : Fin d → Polynomial ℂ),
       (∀ (i : Fin d) (n : ℕ), (p i).coeff n ∈ K) ∧
       ∀ τ : ℍ, fricke v τ ^ d + ∑ i : Fin d, (p i).eval (jf τ) * fricke v τ ^ (i : ℕ) = 0)
-    (hR6 : R6h2Shape) (hR7b : R7bShape) (hR8a : R8aShape) :
+    (hR6 : transcendentalPolynomialProperty) (hR7b : algebraicAdjoinSpanProperty) (hR8a : transcendentalAdjoinSpanProperty) :
     letI kN : IntermediateField ℚ ℂ :=
       IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))}
     ∃ (n : ℕ) (lam : Fin n → ℂ) (Gi : Fin n → (ℍ → ℂ))
@@ -2778,7 +2735,7 @@ private theorem solutionInterim
   have _hW := hW
   have _hfricke := hfricke
   subst hK
-  have hg : GenMD jf fricke := ⟨mdiff_jf hjf, hR4a⟩
+  have hg : MDiffGenerators jf fricke := ⟨mdiff_jf hjf, hR4a⟩
   have hkp : ∀ v : Fin 2 → ZMod N, v ≠ 0 → KPoleAt
       (IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))})
       N 1 (fricke v) := fun v hv => by

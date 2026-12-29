@@ -119,20 +119,23 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_exists_primitives_jump_eq_zero
 spec-pin: Theorems/Thm_AlgebraicCurve_CellDissection_jump_kirchhoff_and_wordFormula_of_primitives.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_jump_kirchhoff_and_wordFormula_of_primitives.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
-import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
-import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
-import FLTForHuman.AlgebraicCurve.CellDissection.Residue
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
-import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Data.ZMod.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.Topology.LocallyConstant.Basic
+public import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+public import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+public import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+public import FLTForHuman.AlgebraicCurve.CellDissection.Residue
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
+public import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.Topology.LocallyConstant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

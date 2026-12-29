@@ -2,13 +2,16 @@
 spec-pin: Theorems/Thm_ModularCurve_exists_realizeOf_eventuallyEq_of_meromorphic_gammaH.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_realizeOf_eventuallyEq_of_meromorphic_gammaH.lean
 -/
+module
 
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularForms.MeromorphicQuotient
-import FLTForHuman.ModularCurve.X1.QExpansionDiv
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularForms.MeromorphicQuotient
+public import FLTForHuman.ModularCurve.X1.QExpansionDiv
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -57,22 +57,26 @@
   spec-pin: P2M/Sol/S_PeriodPair_exists_scale_lattice_subset_and_sublatticeIndex_eq_and_isAddCyclic_sublatticeQuotient.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_isAddCyclic_ker_pointMapOfPushforward_of_algEquiv_conj.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Basic
-import FLTForHuman.Elliptic.PeriodPair.Lattice
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.Elliptic.PeriodPair.Uniformization
-import FLTForHuman.Elliptic.PeriodPair.HoloLift
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
-import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.Analysis.Real.Cardinality
-import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
-import Mathlib.LinearAlgebra.FreeModule.ModN
-import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.Elliptic.PeriodPair.Uniformization
+public import FLTForHuman.Elliptic.PeriodPair.HoloLift
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.Analysis.Real.Cardinality
+public import Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient
+public import Mathlib.LinearAlgebra.FreeModule.ModN
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 

@@ -20,7 +20,12 @@
   (pinned `aa2d8b3`, 892 lines), whose statement is the `Theorems/` wrapper
   verbatim.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutEngine
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutEngine
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+
+@[expose] public section
 
 set_option autoImplicit false
 

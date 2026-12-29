@@ -15,8 +15,12 @@
   ported `CuspForm.heckeAlgebra` (`ModularForms/HeckeAlgebra.lean`). The
   mathematics is math/018 §4.
 -/
-import FLTForHuman.GaloisRep.Defs.Adic
-import FLTForHuman.ModularForms.HeckeAlgebra
+module
+
+public import FLTForHuman.GaloisRep.Defs.Adic
+public import FLTForHuman.ModularForms.HeckeAlgebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

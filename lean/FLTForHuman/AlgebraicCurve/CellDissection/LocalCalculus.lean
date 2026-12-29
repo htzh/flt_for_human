@@ -42,21 +42,23 @@ needed changing.
 spec-pin: Theorems/Thm_AlgebraicCurve_coeffIn_local_calculus.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_coeffIn_local_calculus.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.CoveringMap
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+
+@[expose] public section
 
 set_option autoImplicit false
 

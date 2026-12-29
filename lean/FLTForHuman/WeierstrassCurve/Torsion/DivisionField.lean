@@ -39,11 +39,15 @@ References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_exists_intermediateField_isGalois_card_torsion_eq_sq.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_exists_intermediateField_isGalois_card_torsion_eq_sq.lean>
 -/
-import FLTForHuman.Elliptic.TorsionCard
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.WeierstrassCurve.Velu.Formula
-import Mathlib.FieldTheory.Normal.Closure
-import Mathlib.FieldTheory.Galois.Basic
+module
+
+public import FLTForHuman.Elliptic.TorsionCard
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.WeierstrassCurve.Velu.Formula
+public import Mathlib.FieldTheory.Normal.Closure
+public import Mathlib.FieldTheory.Galois.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

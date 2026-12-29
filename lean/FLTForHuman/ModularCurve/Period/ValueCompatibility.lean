@@ -13,18 +13,21 @@ modular-forms ring, and each such element is a modular form divided by a power o
 discriminant.  This gives the unconditional `evalAt_eq_realizeOf` and its `Γ_H(M)`
 specialization.
 -/
-import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
-import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
-import FLTForHuman.AlgebraicCurve.Canonical.ValSubringKaehler
-import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
+module
+
+public import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
+public import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+public import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
+public import FLTForHuman.AlgebraicCurve.Canonical.ValSubringKaehler
+public import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

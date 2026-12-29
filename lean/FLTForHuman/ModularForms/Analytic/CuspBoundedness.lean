@@ -26,12 +26,16 @@
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_UpperHalfPlane_isBoundedAtImInfty_of_hasDerivAt_of_periodic.lean>,
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_UpperHalfPlane_apply_add_eq_apply_of_hasDerivAt_of_isZeroAtImInfty.lean>.
 -/
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.NumberTheory.ModularForms.QExpansion
+module
+
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+
+@[expose] public section
 
 open scoped Interval Manifold Topology Real UpperHalfPlane
 open Function Filter Topology Complex Metric Set MeasureTheory intervalIntegral

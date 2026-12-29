@@ -8,16 +8,18 @@ Abel–Jacobi additive equivalence.
 
 All names are public and require no bridge parameter.
 -/
-import FLTForHuman.ModularCurve.Period.PeriodDictionary
-import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
-import FLTForHuman.ModularCurve.Period.ModularAJBijection
-import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.Modular.Algebra.GammaH
+module
+
+public import FLTForHuman.ModularCurve.Period.PeriodDictionary
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
+public import FLTForHuman.ModularCurve.Period.ModularAJBijection
+public import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.Modular.Algebra.GammaH
+
+@[expose] public section
 
 set_option autoImplicit false
 

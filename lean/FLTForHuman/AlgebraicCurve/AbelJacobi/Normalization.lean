@@ -22,13 +22,16 @@ The Lagrangian step is phrased through the frame's transpose period map: injecti
 the range contained in its kernel by isotropy, and surjectivity of the transpose (spanning of the dual)
 plus the dimension count make the two subspaces equal.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Frame
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Periods
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Frame
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Periods
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+
+@[expose] public section
 
 set_option autoImplicit false
 

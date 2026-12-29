@@ -16,9 +16,14 @@
   (pinned `aa2d8b3`). The wrapper's `attribute [-simp]`/`[-instance]` prelude is not
   transcribed.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.SliceCentrality
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.MeasureAssembly
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.SliceCentrality
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.MeasureAssembly
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent -- shake: keep
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

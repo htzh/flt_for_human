@@ -48,27 +48,30 @@
     binder variants in `RepTheory/TypeReproducer.lean` and
     `AutomorphicForm/Adelic/PeterssonSlabPairing.lean`; the pin's forms are kept.
 -/
-import Mathlib.Algebra.Group.Pointwise.Set.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.Topology.Baire.CompleteMetrizable
-import Mathlib.Topology.Baire.Lemmas
-import Mathlib.Topology.Compactness.LocallyCompact
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.Topology.Baire.CompleteMetrizable
+public import Mathlib.Topology.Baire.Lemmas
+public import Mathlib.Topology.Compactness.LocallyCompact
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Tactic
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+
+@[expose] public section
 
 set_option autoImplicit false
 

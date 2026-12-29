@@ -26,8 +26,12 @@
   (prefix-stripped) except the recorded `ValuationOrd.ord` → `IsDiscreteValuationRing.ord`
   rename.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylShell
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+module
+
+public import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylShell -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

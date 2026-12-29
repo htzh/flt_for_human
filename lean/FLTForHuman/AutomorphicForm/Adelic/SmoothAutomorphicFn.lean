@@ -12,9 +12,13 @@
   (pinned `aa2d8b3`). The pin's `Def_NumberField_AdelicLevel` import is the port's
   `AdelicLevel/Projections` (`glArch`).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.AutomorphicFn
-import FLTForHuman.RepTheory.SmoothVectors
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.AutomorphicFn
+public import FLTForHuman.RepTheory.SmoothVectors
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+
+@[expose] public section
 
 set_option autoImplicit false
 

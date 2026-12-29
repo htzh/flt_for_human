@@ -9,10 +9,13 @@ of `tGL q u` in the `SL(2, ℤ)` deck group for `q > 1` and `q ∤ u`, and the
 counterexample `M = 1, q = 2` to the proposal's claim that the diagonal
 conjugate has degree ratio `q` over the inclusion.
 -/
-import FLTForHuman.Modular.Interface.FullLevelPullback
-import FLTForHuman.ModularForms.HeckeTGL
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+module
+
+public import FLTForHuman.Modular.Interface.FullLevelPullback
+public import FLTForHuman.Modular.Algebra.Gamma0Index
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+
+@[expose] public section
 
 set_option autoImplicit false
 

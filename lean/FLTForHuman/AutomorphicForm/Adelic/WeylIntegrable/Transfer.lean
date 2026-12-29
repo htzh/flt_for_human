@@ -13,11 +13,14 @@
   lines 871–1107 (pinned `aa2d8b3`), sections `Generic`, `Adelic`, `Generic2`, `Adelic2`
   of the pin namespace `AutomorphicForm.WeylIntegrable`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Coset
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.LinearCombination
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 set_option autoImplicit false
 

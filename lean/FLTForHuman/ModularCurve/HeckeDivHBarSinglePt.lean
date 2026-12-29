@@ -81,15 +81,19 @@ Port notes (order HDH6, module 2 of 2).
   `pullbackAlong_single` from the port's `Divisor.pullback_single` — the pin's own
   declaration is a three-line `letI` bridge to exactly that lemma, so nothing is lost.
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.RestrictAlongPt
-import FLTForHuman.ModularCurve.RamificationEqCardStabilizer
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.XH.FunctionFieldComap
-import FLTForHuman.ModularCurve.PlaceDegree
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
+public import FLTForHuman.ModularCurve.RestrictAlongPt
+public import FLTForHuman.ModularCurve.RamificationEqCardStabilizer
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.FunctionFieldComap
+public import FLTForHuman.ModularCurve.PlaceDegree
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

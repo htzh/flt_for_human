@@ -81,7 +81,11 @@
   the port's `Defs/Laurent`/`Defs/Jq`. Names are FLT's verbatim where the pin has
   them.
 -/
-import FLTForHuman.ModularCurve.Defs.PhiGen
+module
+
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

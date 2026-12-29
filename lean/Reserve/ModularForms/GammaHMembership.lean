@@ -18,7 +18,11 @@
 
   Verified against mathlib `v4.34.0`.
 -/
-import FLTForHuman.Modular.Algebra.GammaH
+module
+
+public import FLTForHuman.Modular.Algebra.GammaH
+
+@[expose] public section
 
 set_option autoImplicit false
 

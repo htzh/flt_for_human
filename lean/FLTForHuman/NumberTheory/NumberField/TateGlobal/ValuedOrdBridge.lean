@@ -16,7 +16,11 @@
   Build notes: the pin's `p2m_*` scaffolding is dropped; no file-wide option
   beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.MulHaar
+
+@[expose] public section
 
 set_option autoImplicit false
 

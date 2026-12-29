@@ -40,26 +40,29 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_mem_iSup_isCuspConstitue
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_norm_whittakerCoefficient_le_mul_ideleNorm_det_rpow_of_isCuspConstituent.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_norm_whittakerCoefficient_le_mul_ideleNorm_det_rpow_of_isCuspConstituent.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CarrierWindowMonotonicity
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentDetermination
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightIterate
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IsotypicVanishing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubmoduleStability
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
-import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CarrierWindowMonotonicity
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentDetermination
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightIterate
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IsotypicVanishing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubmoduleStability
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
+public import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

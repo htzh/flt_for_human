@@ -20,17 +20,21 @@ The general place and span lemmas of the pin's opening block are the port's
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_baseChange_correspondence_of_constantFieldExtension.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_baseChange_correspondence_of_constantFieldExtension.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.RingTheory.Localization.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+public import Mathlib.RingTheory.Localization.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

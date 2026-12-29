@@ -17,8 +17,12 @@
   `simp [rightTranslate]` no longer normalizes the `Representation` structure literal's
   coercion.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+
+@[expose] public section
 
 set_option autoImplicit false
 

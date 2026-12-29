@@ -77,16 +77,20 @@
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_separable_map_ratFunc_of_natCast_ne_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_separable_map_ratFunc_of_natCast_ne_zero.lean   -- comparable copy
 -/
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.Analysis.Complex.Periodic
-import FLTForHuman.ModularCurve.Defs.PrimCosetReps
-import FLTForHuman.ModularCurve.Defs.Polynomial
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Analytic.QParamUnique
-import FLTForHuman.ModularCurve.ModularPolynomialE4Cube
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+module
+
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.Analysis.Complex.Periodic
+public import FLTForHuman.ModularCurve.Defs.PrimCosetReps
+public import FLTForHuman.ModularCurve.Defs.Polynomial
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Analytic.QParamUnique
+public import FLTForHuman.ModularCurve.ModularPolynomialE4Cube
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 

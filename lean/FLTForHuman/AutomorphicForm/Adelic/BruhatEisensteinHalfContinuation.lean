@@ -48,32 +48,27 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_tendsto_sub_one_half_mul_bruhatEisenstein_continuation_of_isArchKFinite_family.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_tendsto_sub_one_half_mul_bruhatEisenstein_continuation_of_isArchKFinite_family.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinContinuation
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IsotypicVanishing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.EulerProductEntire
-import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergEulerProduct
-import FLTForHuman.AutomorphicForm.Adelic.WeylEulerProductTendsto
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.RegularizedZeta
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.PartialEulerProduct
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.EulerProductEntire
+public import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergEulerProduct
+public import FLTForHuman.AutomorphicForm.Adelic.WeylEulerProductTendsto
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.RegularizedZeta
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.PartialEulerProduct
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

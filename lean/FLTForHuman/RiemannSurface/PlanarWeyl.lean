@@ -5,16 +5,19 @@
 
   Main results: `PlanarWeyl.planar_weyl` and `PlanarWeyl.planar_weyl_unique`.
 -/
-import FLTForHuman.RiemannSurface.PlanarDbarDisk
-import Mathlib.Analysis.Calculus.BumpFunction.Convolution
-import Mathlib.Analysis.Complex.MeanValue
-import Mathlib.Analysis.Complex.Conformal
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Analysis.Normed.Module.HahnBanach
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+module
+
+public import FLTForHuman.RiemannSurface.PlanarDbarDisk
+public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+public import Mathlib.Analysis.Complex.MeanValue
+public import Mathlib.Analysis.Complex.Conformal
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Analysis.Normed.Module.HahnBanach
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+
+@[expose] public section
 
 open Complex MeasureTheory Metric Filter Topology
 open scoped BoundedContinuousFunction ENNReal NNReal Convolution Real Pointwise

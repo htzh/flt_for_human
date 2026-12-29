@@ -33,9 +33,13 @@
   spec-pin: Theorems/Thm_AutomorphicForm_SmoothCuspRealizationAt_isIdeleClassChar_and_admitsModulus_level_and_continuous_of_genuine.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_SmoothCuspRealizationAt_isIdeleClassChar_and_admitsModulus_level_and_continuous_of_genuine.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.HeckeCharacter.FiniteOrder
-import FLTForHuman.AutomorphicForm.Adelic.LsXiCharacter
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.HeckeCharacter.FiniteOrder
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiCharacter
+
+@[expose] public section
 
 set_option autoImplicit false
 

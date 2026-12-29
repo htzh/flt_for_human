@@ -17,14 +17,18 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_algEquiv_intertwinesAlong_diamondAutBar.
 spec-pin: Theorems/Thm_ModularCurve_heckeOperatorOneBar_comm_diamondOneBar.lean
 spec-pin: P2M/Sol/S_ModularCurve_heckeOperatorOneBar_comm_diamondOneBar.lean
 -/
-import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularCurve.X1.BaseChangeCover
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
-import FLTForHuman.Modular.Forms.Diamond
+module
+
+public import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularCurve.X1.DiamondAut
+public import FLTForHuman.ModularCurve.X1.BaseChangeCover
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
+public import FLTForHuman.Modular.Forms.Diamond
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

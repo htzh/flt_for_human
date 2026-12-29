@@ -27,10 +27,14 @@
   spec-pin: Theorems/Thm_FrobeniusDensity_tailSum_le.lean
   spec-pin: P2M/Sol/S_FrobeniusDensity_tailSum_le.lean
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumSplit
-import FLTForHuman.NumberTheory.FrobeniusDensity.IdealSum
-import Mathlib.NumberTheory.RamificationInertia.Basic
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumSplit
+public import FLTForHuman.NumberTheory.FrobeniusDensity.IdealSum
+public import Mathlib.NumberTheory.RamificationInertia.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

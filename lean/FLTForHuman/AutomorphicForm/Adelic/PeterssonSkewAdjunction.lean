@@ -107,17 +107,21 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_setIntegral_archCasimirAt_mul_conj_eq_and_lower_adjoint_of_isFundamentalDomain.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_setIntegral_archCasimirAtComplex_mul_conj_eq_and_archDelAt_adjoint_of_isFundamentalDomain.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import Mathlib.Analysis.Calculus.Deriv.Star
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import Mathlib.Analysis.Calculus.Deriv.Star
+
+@[expose] public section
 
 set_option autoImplicit false
 

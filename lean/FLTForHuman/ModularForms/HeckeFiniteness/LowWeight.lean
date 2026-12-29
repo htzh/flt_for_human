@@ -12,10 +12,14 @@
   FLT provenance, pinned `aa2d8b3`: the pin has no wrapper for these — its `k ≤ 1`
   branches are inline in the `S_` files.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Cusps
-import Mathlib.NumberTheory.ModularForms.NormTrace
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.Cusps
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+
+@[expose] public section
 
 set_option autoImplicit false
 

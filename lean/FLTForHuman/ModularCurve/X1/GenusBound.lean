@@ -105,39 +105,44 @@ spec-pin: P2M/Sol/S_ModularCurve_ord_le_three_and_ord_sub_le_two_and_ord_sub_le_
 spec-pin: P2M/Sol/S_ModularCurve_two_mul_genusFF_add_card_fibres_le_finrank_add_two_of_gamma1_le.lean
 spec-pin: P2M/Sol/S_ModularCurve_mem_regularDifferentials_x1FunctionFieldBar_of_coeffMap_diffQExp_eq_qExpansion.lean
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
-import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-import FLTForHuman.AlgebraicCurve.Differential.Different
-import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.Genus.RatFunc
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.LevelN.QExpBridge
-import FLTForHuman.ModularCurve.LevelN.SpecialRamification
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.X1.JqRamification
-import FLTForHuman.ModularCurve.X1.Structure
-import FLTForHuman.ModularForms.AtkinLehnerLowering
-import FLTForHuman.ModularForms.WeightOne.LevelN
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import FLTForHuman.AlgebraicCurve.Differential.Different
+public import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.Genus.RatFunc
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.ModularCurve.LevelN.QExpBridge
+public import FLTForHuman.ModularCurve.LevelN.SpecialRamification
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.X1.JqRamification
+public import FLTForHuman.ModularCurve.X1.Structure
+public import FLTForHuman.ModularForms.AtkinLehnerLowering
+public import FLTForHuman.ModularForms.WeightOne.LevelN
+public import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+
+@[expose] public section
 
 noncomputable section
 

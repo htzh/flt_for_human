@@ -11,22 +11,22 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_reductionQExpModL_gamma1_heckeOperatorOneBar.lean
 -/
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.QExpReductionModL
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.Frobenius.QExpModL
-import FLTForHuman.ModularCurve.Reduction.JHGalois
-import FLTForHuman.AlgebraicCurve.Pic0Congr
-import FLTForHuman.Modular.Algebra.GammaH
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.QExpReductionModL
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+public import FLTForHuman.Modular.Algebra.GammaH
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,9 +12,13 @@
   Build notes: the pin's `p2m_*` scaffolding is dropped.  No file-wide option
   beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerBookkeeping
-import Mathlib.Analysis.PSeries
-import Mathlib.RingTheory.RamificationInertia.Basic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerBookkeeping -- shake: keep
+public import Mathlib.Analysis.PSeries
+public import Mathlib.RingTheory.RamificationInertia.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -9,7 +9,11 @@ Its definition is arranged so that `2 * ωe n + a₁ φ n ψ n + a₃ ψ n³ = �
 holds in every characteristic, which is why it is built from `redInvarDenom` and
 `complEDSAux` rather than by dividing by `2`.
 -/
-import FLTForHuman.Elliptic.Net
+module
+
+public import FLTForHuman.Elliptic.Net
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open scoped nonZeroDivisors

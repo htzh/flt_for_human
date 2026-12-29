@@ -20,8 +20,12 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_tateCurve_curve_X_pow_eq_tateBase.lean
   (and the four sibling wrappers `Theorems/Thm_ModularCurve_tateCurve_*.lean`).
 -/
-import FLTForHuman.ModularCurve.TateCurve.Bridge
-import FLTForHuman.ModularCurve.TateCurve.NonToricSlot
+module
+
+public import FLTForHuman.ModularCurve.TateCurve.Bridge
+public import FLTForHuman.ModularCurve.TateCurve.NonToricSlot
+
+@[expose] public section
 
 set_option autoImplicit false
 

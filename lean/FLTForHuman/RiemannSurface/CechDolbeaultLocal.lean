@@ -7,12 +7,14 @@ the holomorphic Čech cocycle `c_ij = v_j - v_i`; on the bounded model this give
 linear map into `Z1Bdd`/`H1Bdd`, exactness on `∂̄`-exact data, and the partition-of-unity
 spanning identity.
 -/
+module
 
-import FLTForHuman.RiemannSurface.CechBound
-import FLTForHuman.RiemannSurface.PlanarDbarBounded
-import FLTForHuman.RiemannSurface.PlanarWeyl
-import FLTForHuman.RiemannSurface.PlanarCousin
-import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import FLTForHuman.RiemannSurface.CechBound
+public import FLTForHuman.RiemannSurface.PlanarDbarBounded
+public import FLTForHuman.RiemannSurface.PlanarCousin
+public import Mathlib.Geometry.Manifold.PartitionOfUnity
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

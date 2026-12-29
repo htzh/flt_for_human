@@ -69,21 +69,25 @@
   spec-pin: Theorems/Thm_ModularCurve_jqN_prime_not_mem_full.lean
   spec-pin: Theorems/Thm_ModularCurve_jqN_pow_not_mem_adjoin_full.lean
 -/
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import FLTForHuman.FieldTheory.CommonRoot
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.Defs.Invariants
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.PhiSlotRoots
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotProduct
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.PrimeNonmembership
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.LevelPackage
+module
+
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import FLTForHuman.FieldTheory.CommonRoot
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.Defs.Invariants
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.PhiSlotRoots
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotProduct
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.PrimeNonmembership
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.LevelPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin installs the `Algebra ℚ⟮jq⟯ (LaurentSeries K)` instance (via `letI`) and uses

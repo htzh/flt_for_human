@@ -19,12 +19,16 @@ are dropped and deprecated `if_pos`/`if_neg` are spelled `ite_eq_left`/`ite_eq_r
 spec-pin: Theorems/Thm_DeligneSerre_exists_residual_galoisRep_charpoly_frobenius_eq_of_weightOne_hecke_eigen.lean
 spec-pin: P2M/Sol/S_DeligneSerre_exists_residual_galoisRep_charpoly_frobenius_eq_of_weightOne_hecke_eigen.lean
 -/
-import FLTForHuman.GaloisRep.Defs.Residual
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.AtkinLehnerLowering
-import FLTForHuman.DeligneSerre.Lifting
-import FLTForHuman.DeligneSerre.ResidualWeightTwo
+module
+
+public import FLTForHuman.GaloisRep.Defs.Residual
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.AtkinLehnerLowering
+public import FLTForHuman.DeligneSerre.Lifting
+public import FLTForHuman.DeligneSerre.ResidualWeightTwo
+
+@[expose] public section
 
 set_option autoImplicit false
 

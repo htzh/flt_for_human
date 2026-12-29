@@ -18,16 +18,20 @@
   `sum_moebius_mem_zpowers` needs `ArithmeticFunction.sum_moebius_filter_dvd`
   and `degOneSum_ne_top` needs `FrobeniusDensity.idealSum_ne_top`.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.Data.Set.Card
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Tactic.Group
-import Mathlib.Tactic.Positivity
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.Data.Set.Card
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 set_option autoImplicit false
 

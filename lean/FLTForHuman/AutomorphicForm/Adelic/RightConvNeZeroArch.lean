@@ -21,11 +21,15 @@
   `Adelic/ArchWeightChar{,Transport}`; and `isMulRightInvariant_adelicGLHaar` from
   `AdelicHaar/MulRightInvariant`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.NumberTheory.AdelicLevel.Level
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -20,16 +20,20 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_algHom_qExpFunctionFieldC_gammaH_coe_eq_div_of_map_eq_smul_qExpansion_slash.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_algHom_qExpFunctionFieldC_gammaH_coe_eq_div_of_map_eq_smul_qExpansion_slash.lean
 -/
-import FLTForHuman.ModularCurve.QExpansionIntegrality
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.FieldTheory.AdjoinExtension
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpansionIntegrality
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.FieldTheory.AdjoinExtension
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

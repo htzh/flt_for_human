@@ -26,9 +26,13 @@
   `v4.34.0`); `modulus_adicCompletion_eq_nnnorm` is the port's `(x)`-binder copy in
   `TateGlobal/NormIntegrable.lean`.
 -/
-import FLTForHuman.EisensteinGeneral.LocalTwisted
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+module
+
+public import FLTForHuman.EisensteinGeneral.LocalTwisted
+public import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+
+@[expose] public section
 
 set_option autoImplicit false
 

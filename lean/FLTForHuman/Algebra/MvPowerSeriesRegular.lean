@@ -39,15 +39,22 @@
   facts (`residue_comp_C_surjective`, `isAdicComplete_maximalIdeal`) rather than
   re-deriving the shared engine in a new file.
 -/
-import Mathlib.RingTheory.MvPowerSeries.Inverse
-import Mathlib.RingTheory.MvPowerSeries.Equiv
-import Mathlib.RingTheory.MvPowerSeries.Trunc
-import Mathlib.RingTheory.AdicCompletion.Noetherian
-import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.RingTheory.Regular.IsSMulRegular
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
-import Mathlib.Data.Finsupp.Order
+module
+
+public import Mathlib.RingTheory.MvPowerSeries.Inverse
+public import Mathlib.RingTheory.MvPowerSeries.Trunc
+public import Mathlib.RingTheory.Regular.RegularSequence
+public import Mathlib.RingTheory.Regular.IsSMulRegular
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+public import Mathlib.Data.Finsupp.Order
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.Tactic.Continuity
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 set_option autoImplicit false
 

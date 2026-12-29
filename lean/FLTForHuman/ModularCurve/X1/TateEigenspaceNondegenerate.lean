@@ -6,11 +6,15 @@ simultaneous splitting by commuting semisimple operators.
 This is a new construction module for the alternate WP2/WP3 route; no single
 pin row carries these statements.
 -/
-import FLTForHuman.ModularCurve.X1.TatePairingEigenspace
-import Mathlib.LinearAlgebra.Semisimple
-import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import Mathlib.FieldTheory.Perfect
-import Mathlib.Algebra.Squarefree.Basic
+module
+
+public import FLTForHuman.ModularCurve.X1.TatePairingEigenspace
+public import Mathlib.LinearAlgebra.Semisimple
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.Algebra.Squarefree.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

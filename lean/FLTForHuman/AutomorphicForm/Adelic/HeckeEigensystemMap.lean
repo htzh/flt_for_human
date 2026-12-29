@@ -13,7 +13,11 @@
   `AutomorphicForm.HeckeEigensystem` is kept. Every declaration is residue (mathlib
   `v4.34.0` has no counterpart), with no proof-level drift.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
+
+@[expose] public section
 
 set_option autoImplicit false
 

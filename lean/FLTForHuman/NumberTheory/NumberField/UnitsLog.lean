@@ -43,13 +43,16 @@ spec-pin: P2M/Sol/S_NumberField_Units_exists_forall_abs_sub_mult_mul_log_le.lean
   5000 and 1000 fail — at `_impl`'s `(Fintype.card {w : InfinitePlace K // w ≠ w₀} : ℝ)` (`whnf`).
   Module floor passes at 1000, so the cost is in the proof term, not the types.
 -/
+module
 
-import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
-import Mathlib.NumberTheory.NumberField.Norm
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic
+public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+public import Mathlib.NumberTheory.NumberField.Norm
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open NumberField NumberField.InfinitePlace NumberField.Units NumberField.Units.dirichletUnitTheorem
 open Module

@@ -97,14 +97,17 @@
 
   spec-pin: P2M/Sol/S_LanglandsTunnell_exists_mem_finset_inf_isotypicCuspSubmodule_inf_archCutSubmodule_ne_bot_of_mem_sup.lean
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.CuspidalSpace
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import Mathlib.Tactic
 
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutSpan
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.CuspidalSpace
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+@[expose] public section
 
 set_option autoImplicit false
 

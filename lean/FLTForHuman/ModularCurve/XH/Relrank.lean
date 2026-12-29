@@ -19,12 +19,16 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_le_relrank_xHFunctionField_xHTopFunctionFieldC_of_not_dvd.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_le_relrank_xHFunctionField_xHTopFunctionFieldC_of_not_dvd.lean
 -/
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularCurve.Defs.Twist
+module
+
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

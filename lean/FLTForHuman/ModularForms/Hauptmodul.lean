@@ -66,13 +66,17 @@
   respectively (they were unused here), so the cone's remaining topics no longer
   repeat FLT's nine private copies.
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.LaurentSeries
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularForms.QExpansionPrinciple
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.Defs.JInvariant
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.LaurentSeries
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularForms.QExpansionPrinciple
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.Defs.JInvariant
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -357,7 +361,7 @@ private theorem exists_aeval_jq_sub_holomorphicAtInfty (n : ℕ) :
 private abbrev castC : ℚ →+* ℂ := Rat.castHom ℂ
 
 /-- `jq` with its coefficients pushed to `ℂ`. -/
-def jqC : LaurentSeries ℂ := coeffMap castC jq
+def jqC : LaurentSeries ℂ := coeffMap (Rat.castHom ℂ) jq
 
 @[simp]
 theorem jqC_coeff (m : ℤ) : jqC.coeff m = ((jq.coeff m : ℚ) : ℂ) := rfl

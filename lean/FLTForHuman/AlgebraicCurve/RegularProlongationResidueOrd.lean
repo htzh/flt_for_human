@@ -115,19 +115,23 @@ be definitionally the headline.
 * `Place.ord_nonneg_of_isIntegral_adjoin_of_ord_nonneg w hint hw` and
   `Place.ord_smul_of_ne_zero w hc` are the port's, at the pin's application shapes.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.DivisorPlaceReduction
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.AlgebraicCurve.RegularProlongationGaussDegree
-import FLTForHuman.AlgebraicCurve.RegularProlongationGaussRepresentation
-import FLTForHuman.FieldTheory.ValuationSubringFinrank
-import FLTForHuman.FieldTheory.ValuationSubringResiduePolynomial
-import FLTForHuman.NumberTheory.ValuationSubring.TranscendentalDivision
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.Tactic
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.DivisorPlaceReduction
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
+public import FLTForHuman.AlgebraicCurve.RegularProlongationGaussDegree
+public import FLTForHuman.AlgebraicCurve.RegularProlongationGaussRepresentation
+public import FLTForHuman.FieldTheory.ValuationSubringFinrank
+public import FLTForHuman.FieldTheory.ValuationSubringResiduePolynomial
+public import FLTForHuman.NumberTheory.ValuationSubring.TranscendentalDivision
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.Tactic
+public import FLTForHuman.FieldTheory.ValuationSubringPolynomial
+
+@[expose] public section
 
 open AlgebraicCurve Polynomial IsLocalRing
 

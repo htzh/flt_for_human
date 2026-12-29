@@ -48,23 +48,23 @@ spec-pin: P2M/Sol/S_ModularCurve_coeffMap_diffQExp_correspondence_diamondAutBar_
 spec-pin: Theorems/Thm_ModularCurve_diamondOneBar_comm.lean
 spec-pin: P2M/Sol/S_ModularCurve_diamondOneBar_comm.lean
 -/
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularCurve.X1.DiamondLift
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.XH.Relrank
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
-import FLTForHuman.ModularForms.QCoeffLevelOne
-import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.HeckeNebentypus
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.Differential.AutTrace
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+module
+
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.X1.DiamondAut
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.XH.Relrank
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+public import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
+public import FLTForHuman.ModularForms.QCoeffLevelOne
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.Differential.AutTrace
+
+@[expose] public section
 
 set_option autoImplicit false
 

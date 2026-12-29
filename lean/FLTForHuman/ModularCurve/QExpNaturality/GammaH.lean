@@ -21,19 +21,23 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_algHom_qExpFunctionFieldC_gammaH_bot_comp_eq_iff_and_comp_diamondPullbackModL_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_algHom_qExpFunctionFieldC_gammaH_bot_comp_eq_iff_and_comp_diamondPullbackModL_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.Prelude
-import FLTForHuman.ModularCurve.TateCurve.TateLaurentPrimitiveRoot
-import FLTForHuman.ModularCurve.TateSlots.ToricPointDictionary
-import FLTForHuman.WeierstrassCurve.Monodromy.TorsionOrbit
-import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
-import FLTForHuman.ModularCurve.Degree.TateInvariants
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.Defs.XHDiamondModL
-import FLTForHuman.Modular.Algebra.GammaH
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.Prelude
+public import FLTForHuman.ModularCurve.TateCurve.TateLaurentPrimitiveRoot
+public import FLTForHuman.ModularCurve.TateSlots.ToricPointDictionary
+public import FLTForHuman.WeierstrassCurve.Monodromy.TorsionOrbit
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
+public import FLTForHuman.ModularCurve.Degree.TateInvariants
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+public import FLTForHuman.Modular.Algebra.GammaH
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

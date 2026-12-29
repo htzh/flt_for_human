@@ -67,18 +67,23 @@ Reference (public mirror, pinned):
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_exists_algHom_functionField_baseChange_finrankAlong_eq.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_intermediateField_countable_map_eq_and_finrankAlong_eq.lean
 -/
-import FLTForHuman.WeierstrassCurve.FunctionFieldQuadratic
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
-import Mathlib.Algebra.Polynomial.Basis
-import Mathlib.RingTheory.PolynomialAlgebra
-import Mathlib.RingTheory.TensorProduct.Free
-import Mathlib.RingTheory.TensorProduct.Finite
-import Mathlib.RingTheory.Localization.BaseChange
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.RingTheory.Flat.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.FunctionFieldQuadratic
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+public import Mathlib.Algebra.Polynomial.Basis
+public import Mathlib.RingTheory.PolynomialAlgebra
+public import Mathlib.RingTheory.TensorProduct.Free
+public import Mathlib.RingTheory.TensorProduct.Finite
+public import Mathlib.RingTheory.Localization.BaseChange
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -18,11 +18,15 @@
   Build notes: the pin's `p2m_*` scaffolding is dropped; no file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.DistribHaarChar
+module
+
 -- the local modulus `modulus`/`mulMeasure` (pin `Def_LanglandsTunnell_TateLocalZeta.lean`),
 -- consumed by `MulHaar`/`ArchMulHaar`; the pin's block opens `LanglandsTunnell.TateLocal`
 -- here.
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.DistribHaarChar -- shake: keep
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

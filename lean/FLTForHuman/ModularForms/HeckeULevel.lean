@@ -21,11 +21,19 @@
   spec-pin: Theorems/Thm_CuspForm_exists_gamma1_div_coe_eq_heckeU_of_dvd_div.lean
   spec-pin: P2M/Sol/S_CuspForm_exists_gamma1_div_coe_eq_heckeU_of_dvd_div.lean
 -/
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.HeckeCusps
-import FLTForHuman.ModularForms.HeckeNebentypus
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckePrelude
+module
+
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.HeckeCusps
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 set_option autoImplicit false
 

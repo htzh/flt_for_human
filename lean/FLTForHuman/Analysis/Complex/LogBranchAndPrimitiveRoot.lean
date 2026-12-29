@@ -81,16 +81,18 @@
   spec-pin: Theorems/Thm_Complex_exists_ringHom_integralClosure_int_apply_eq_of_isPrimitiveRoot.lean
   spec-pin: P2M/Sol/S_Complex_exists_ringHom_integralClosure_int_apply_eq_of_isPrimitiveRoot.lean
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
-import Mathlib.RingTheory.Ideal.GoingUp
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.Algebra.CharP.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
+public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.Algebra.CharP.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

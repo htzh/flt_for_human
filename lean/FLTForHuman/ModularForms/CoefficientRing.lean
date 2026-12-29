@@ -24,11 +24,14 @@
   spec-pin: Theorems/Thm_CuspForm_IsEigenformWith_OperatorAlgebra_finite_adjoin_qCoeff.lean
   spec-pin: P2M/Sol/S_CuspForm_IsEigenformWith_OperatorAlgebra_finite_adjoin_qCoeff.lean
 -/
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.Gamma1CuspStructure
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

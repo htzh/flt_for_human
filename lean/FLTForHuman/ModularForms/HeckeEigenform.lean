@@ -42,9 +42,15 @@
   spec-pin: Theorems/Thm_LaurentSeries_eq_zero_of_heckeT_eq_smul_of_heckeU_eq_smul_of_coeff_one_eq_zero.lean
 
 -/
-import FLTForHuman.ModularForms.Defs.Eigenform
-import FLTForHuman.ModularForms.HeckeCommute
-import FLTForHuman.ModularForms.Defs.FormalHeckeOperators
+module
+
+public import FLTForHuman.ModularForms.Defs.Eigenform
+public import FLTForHuman.ModularForms.Defs.FormalHeckeOperators
+public import Mathlib.FieldTheory.Finite.Basic -- shake: keep
+public import FLTForHuman.ModularCurve.Defs.LaurentSeriesHecke
+public import FLTForHuman.ModularForms.HeckeOperatorForms
+
+@[expose] public section
 
 set_option autoImplicit false
 

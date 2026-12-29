@@ -61,16 +61,19 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_linearEquiv_tensor_regularDifferentials_
   The full downward ladder `40000 / 20000 / 10000 / 5000 / 1000` (and the `160000 / 120000 / 80000 / 60000`
   bisection) is in `lean/tmp/af108/AF108D-REPORT.md`.  No `set_option maxHeartbeats` is installed.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.ModularCurve.QExpansionDifferentialLift
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.GenusBound
-import FLTForHuman.ModularCurve.X1.IntegralityDifferential
-import FLTForHuman.ModularCurve.X1.Structure
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import Mathlib.Tactic
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.GenusBound
+public import FLTForHuman.ModularCurve.X1.IntegralityDifferential
+public import FLTForHuman.ModularCurve.X1.Structure
+public import FLTForHuman.ModularForms.Gamma1CuspStructure
+public import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open scoped TensorProduct
 

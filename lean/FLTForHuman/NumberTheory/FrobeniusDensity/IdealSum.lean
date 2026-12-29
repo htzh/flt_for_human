@@ -15,8 +15,12 @@
   `P2M/Sol/S_FrobeniusDensity_idealSum_ne_top.lean`,
   `P2M/Sol/S_FrobeniusDensity_tendsto_sub_one_mul_idealSum_test.lean`).
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
-import Mathlib.NumberTheory.NumberField.DedekindZeta
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+
+@[expose] public section
 
 set_option autoImplicit false
 

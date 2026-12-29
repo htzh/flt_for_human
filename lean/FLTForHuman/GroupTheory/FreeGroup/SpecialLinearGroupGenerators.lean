@@ -32,17 +32,21 @@
   spec-pin: P2M/Sol/S_Matrix_SpecialLinearGroup_exists_addMonoidHom_conj_T_pow_minimalPeriod_eq_of_finsum_eq_zero.lean
   spec-pin: Theorems/Thm_Matrix_SpecialLinearGroup_exists_addMonoidHom_conj_T_pow_minimalPeriod_eq_of_finsum_eq_zero.lean
 -/
-import FLTForHuman.GroupTheory.FreeGroup.KuroshRank
-import FLTForHuman.GroupTheory.BassSerre.MinimalPeriod
-import FLTForHuman.GroupTheory.FreeDoubleCoset
-import FLTForHuman.GroupTheory.ModularGroup.FreeProduct
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.CoprodI
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.GroupTheory.FreeGroup.KuroshRank
+public import FLTForHuman.GroupTheory.BassSerre.MinimalPeriod
+public import FLTForHuman.GroupTheory.FreeDoubleCoset
+public import FLTForHuman.GroupTheory.ModularGroup.FreeProduct
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.CoprodI
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

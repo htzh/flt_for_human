@@ -113,14 +113,18 @@
   spec-pin: Theorems/Thm_Representation_exists_conj_eq_map_of_charpoly_coeff_mem_range_of_finite_of_span_range_eq_top.lean
   spec-pin: P2M/Sol/S_Representation_exists_conj_eq_map_of_charpoly_coeff_mem_range_of_finite_of_span_range_eq_top.lean
 -/
+module
 
-import FLTForHuman.RepresentationTheory.BrauerNesbitt
-import FLTForHuman.GaloisRep.Deformation.Cocycle
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.FieldTheory.Finite.GaloisField
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.Tactic.Group
+public import FLTForHuman.RepresentationTheory.BrauerNesbitt
+public import FLTForHuman.GaloisRep.Deformation.Cocycle
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.Tactic.Group
+public import Mathlib.RingTheory.SimpleModule.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

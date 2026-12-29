@@ -18,21 +18,25 @@ into the wrapper headline.
 spec-pin: Theorems/Thm_ModularCurve_rationalRankTwoNebentypus_family.lean
 spec-pin: P2M/Sol/S_ModularCurve_rationalRankTwoNebentypus_family.lean
 -/
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.X1.JHOperatorMatching
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
-import FLTForHuman.ModularCurve.X1.DiamondLift
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import Reserve.ModularCurve.TateModule.NonemptyBasisFinTwo
-import Reserve.ModularCurve.TateModule.DiamondMulCoordDet
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.ModularCurve.QExpansionIntegrality
+module
+
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.X1.Inputs
+public import FLTForHuman.ModularCurve.X1.JHOperatorMatching
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
+public import FLTForHuman.ModularCurve.X1.DiamondLift
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+public import Reserve.ModularCurve.TateModule.NonemptyBasisFinTwo
+public import Reserve.ModularCurve.TateModule.DiamondMulCoordDet
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.ModularCurve.QExpansionIntegrality
+
+@[expose] public section
 
 set_option autoImplicit false
 

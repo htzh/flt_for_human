@@ -37,11 +37,15 @@
   N = 250** (`isDefEq` in the `smul` row's closing `rw`). The measured pair for the probe is
   500 / 250. No `set_option maxHeartbeats` is in this module.
 -/
+module
 
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.NumberTheory.NumberField.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.Basic -- shake: keep
+public import Mathlib.NumberTheory.NumberField.Basic -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 set_option autoImplicit false
 

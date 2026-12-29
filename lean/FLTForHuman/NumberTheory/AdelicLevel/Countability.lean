@@ -23,10 +23,14 @@
   spec-pin: Theorems/Thm_NumberField_AdeleRing_secondCountableTopology_generalLinearGroup_finTwo.lean
   spec-pin: P2M/Sol/S_NumberField_AdeleRing_secondCountableTopology_generalLinearGroup_finTwo.lean
 -/
-import FLTForHuman.LinearAlgebra.Countable
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
-import Mathlib.Topology.Algebra.Valued.LocallyCompact
+module
+
+public import FLTForHuman.LinearAlgebra.Countable
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
+public import Mathlib.GroupTheory.ArchimedeanDensely
+
+@[expose] public section
 
 set_option autoImplicit false
 

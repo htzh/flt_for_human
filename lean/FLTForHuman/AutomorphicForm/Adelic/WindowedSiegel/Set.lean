@@ -13,8 +13,12 @@
   `Adelic/CarrierPins` and `AdelicLevel/Level`; the pin's `AutomorphicForm.WindowedSiegel`
   namespace is kept.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.NumberTheory.AdelicLevel.Level
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

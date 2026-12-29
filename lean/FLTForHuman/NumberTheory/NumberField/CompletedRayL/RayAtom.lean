@@ -15,9 +15,12 @@
   cancelled by `signAt · rayPolyWeight`. Nothing here mentions a kernel or an ideal class.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Mellin
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Mellin
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

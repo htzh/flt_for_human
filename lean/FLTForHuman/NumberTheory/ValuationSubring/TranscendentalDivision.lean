@@ -31,7 +31,11 @@
 
   spec-pin: P2M/Sol/S_ValuationSubring_exists_aeval_div_eq_aeval_div_add_inv_pow_mul_add_aeval_inv.lean
 -/
-import FLTForHuman.FieldTheory.ValuationSubringPartialFraction
+module
+
+public import FLTForHuman.FieldTheory.ValuationSubringPartialFraction
+
+@[expose] public section
 
 set_option autoImplicit false
 

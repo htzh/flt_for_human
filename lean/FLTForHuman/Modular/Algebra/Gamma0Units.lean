@@ -23,8 +23,12 @@
 
   spec-pin: Definitions/Def_CohCarrier_Level.lean
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

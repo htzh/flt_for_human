@@ -15,9 +15,13 @@
   spec-pin: Theorems/Thm_DeligneSerre_exists_finset_qCoeff_mem_of_upperDensity_le_of_weightOne_hecke_eigen.lean
   spec-pin: P2M/Sol/S_DeligneSerre_exists_finset_qCoeff_mem_of_upperDensity_le_of_weightOne_hecke_eigen.lean
 -/
-import FLTForHuman.DeligneSerre.CoefficientRing
-import FLTForHuman.DeligneSerre.QCoeffGrowth
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+module
+
+public import FLTForHuman.DeligneSerre.CoefficientRing
+public import FLTForHuman.DeligneSerre.QCoeffGrowth
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+
+@[expose] public section
 
 set_option autoImplicit false
 

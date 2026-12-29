@@ -7,11 +7,15 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_LocalIntertwining_bounded_and_tendsto_integral_weylShift_sub_integral_smoothAtom_adicCompletion.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Coset
-import FLTForHuman.EisensteinGeneral.LocalRam
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.LanglandsTunnell.TateLocal.HaarInvariance
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Coset -- shake: keep
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure -- shake: keep
+public import FLTForHuman.EisensteinGeneral.LocalRam
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.LanglandsTunnell.TateLocal.HaarInvariance
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -28,18 +28,22 @@
   spec-pin: Theorems/Thm_AutomorphicForm_cosetSum_rightConv_of_isLevelSphericalOfType.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_cosetSum_rightConv_of_isLevelSphericalOfType.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

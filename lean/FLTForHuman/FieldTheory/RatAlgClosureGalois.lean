@@ -5,9 +5,13 @@
   Transcribed verbatim from `Definitions/Def_FieldTheory_RatAlgClosureGalois.lean`
   (pinned `aa2d8b3`, 7 lines).
 -/
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.Galois.Basic
+module
+
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.Galois.Basic
+
+@[expose] public section
 
 instance AlgebraicClosure.Rat.isGalois :
     @IsGalois ℚ _ (AlgebraicClosure ℚ) _ DivisionRing.toRatAlgebra :=

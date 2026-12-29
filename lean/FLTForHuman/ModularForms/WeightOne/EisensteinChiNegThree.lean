@@ -81,41 +81,43 @@
   made plain (single-file port). The pin's local `set_option maxRecDepth 16384`
   on `reprCount_twentyone` is **not** transcribed.
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Data.Int.GCD
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.GroupTheory.Schreier
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.EuclideanDomain
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.UniqueFactorizationDomain.Basic
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic
-import FLTForHuman.ModularForms.Defs.EisensteinChiNegThree
-import FLTForHuman.ModularCurve.Numerics.NuThree
-import FLTForHuman.NumberTheory.ModularForms.Gamma0Three
-import FLTForHuman.Analysis.Theta.HexagonalLattice
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.GroupTheory.Schreier
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.EuclideanDomain
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.UniqueFactorizationDomain.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic
+public import FLTForHuman.ModularForms.Defs.EisensteinChiNegThree
+public import FLTForHuman.ModularCurve.Numerics.NuThree
+public import FLTForHuman.NumberTheory.ModularForms.Gamma0Three
+public import FLTForHuman.Analysis.Theta.HexagonalLattice
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+
+@[expose] public section
 
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -140,7 +142,7 @@ namespace EisensteinWeightOne
 open Finset Nat Finset.Nat ArithmeticFunction CongruenceSubgroup
 open scoped Finset Nat Finset.Nat ArithmeticFunction CongruenceSubgroup
 
-@[simp] private theorem chiNegThree_zero : chiNegThree 0 = 0 := rfl
+@[simp] theorem chiNegThree_zero : chiNegThree 0 = 0 := rfl
 
 @[simp] theorem chiNegThree_one : chiNegThree 1 = 1 := rfl
 
@@ -1022,7 +1024,7 @@ variable {p : ℕ}
 
 private theorem not_isRoot_of_inert (hp : p.Prime) (h2 : p % 3 = 2) (t : ZMod p) :
     t ^ 2 + t + 1 ≠ 0 := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   intro ht
   have hp3 : p ≠ 3 := by rintro rfl; omega
   have hord : orderOf t = 3 :=
@@ -1036,7 +1038,7 @@ private theorem not_isRoot_of_inert (hp : p.Prime) (h2 : p % 3 = 2) (t : ZMod p)
 
 private theorem inert_dvd_right_of_dvd_hexForm (hp : p.Prime) (h2 : p % 3 = 2) {x y : ℤ}
     (h : (p : ℤ) ∣ hexForm x y) : (p : ℤ) ∣ y := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at h ⊢
   by_contra hy
   have hyu : (y : ZMod p) * (y : ZMod p)⁻¹ = 1 := mul_inv_cancel₀ hy
@@ -1260,34 +1262,34 @@ structure HexInt where
 
 namespace HexInt
 
-private instance : Zero HexInt := ⟨⟨0, 0⟩⟩
+instance : Zero HexInt := ⟨⟨0, 0⟩⟩
 
-@[simp] private theorem re_zero : (0 : HexInt).re = 0 := rfl
-@[simp] private theorem im_zero : (0 : HexInt).im = 0 := rfl
+@[simp] theorem re_zero : (0 : HexInt).re = 0 := rfl
+@[simp] theorem im_zero : (0 : HexInt).im = 0 := rfl
 
-private instance : One HexInt := ⟨⟨1, 0⟩⟩
+instance : One HexInt := ⟨⟨1, 0⟩⟩
 
-@[simp] private theorem re_one : (1 : HexInt).re = 1 := rfl
-@[simp] private theorem im_one : (1 : HexInt).im = 0 := rfl
+@[simp] theorem re_one : (1 : HexInt).re = 1 := rfl
+@[simp] theorem im_one : (1 : HexInt).im = 0 := rfl
 
-private instance : Add HexInt := ⟨fun z w => ⟨z.re + w.re, z.im + w.im⟩⟩
+instance : Add HexInt := ⟨fun z w => ⟨z.re + w.re, z.im + w.im⟩⟩
 
-@[simp] private theorem re_add (z w : HexInt) : (z + w).re = z.re + w.re := rfl
-@[simp] private theorem im_add (z w : HexInt) : (z + w).im = z.im + w.im := rfl
+@[simp] theorem re_add (z w : HexInt) : (z + w).re = z.re + w.re := rfl
+@[simp] theorem im_add (z w : HexInt) : (z + w).im = z.im + w.im := rfl
 
-private instance : Neg HexInt := ⟨fun z => ⟨-z.re, -z.im⟩⟩
+instance : Neg HexInt := ⟨fun z => ⟨-z.re, -z.im⟩⟩
 
-@[simp] private theorem re_neg (z : HexInt) : (-z).re = -z.re := rfl
-@[simp] private theorem im_neg (z : HexInt) : (-z).im = -z.im := rfl
+@[simp] theorem re_neg (z : HexInt) : (-z).re = -z.re := rfl
+@[simp] theorem im_neg (z : HexInt) : (-z).im = -z.im := rfl
 
-private instance : Mul HexInt :=
+instance : Mul HexInt :=
   ⟨fun z w => ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re + z.im * w.im⟩⟩
 
-@[simp] private theorem re_mul (z w : HexInt) : (z * w).re = z.re * w.re - z.im * w.im := rfl
-@[simp] private theorem im_mul (z w : HexInt) :
+@[simp] theorem re_mul (z w : HexInt) : (z * w).re = z.re * w.re - z.im * w.im := rfl
+@[simp] theorem im_mul (z w : HexInt) :
     (z * w).im = z.re * w.im + z.im * w.re + z.im * w.im := rfl
 
-private instance addCommGroup : AddCommGroup HexInt := by
+instance addCommGroup : AddCommGroup HexInt := by
   refine
   { sub := fun a b => a + -b
     nsmul := @nsmulRec HexInt ⟨0⟩ ⟨(· + ·)⟩
@@ -1301,15 +1303,15 @@ private instance addCommGroup : AddCommGroup HexInt := by
   ext <;>
   simp [add_comm, add_left_comm]
 
-@[simp] private theorem re_sub (z w : HexInt) : (z - w).re = z.re - w.re := rfl
-@[simp] private theorem im_sub (z w : HexInt) : (z - w).im = z.im - w.im := rfl
+@[simp] theorem re_sub (z w : HexInt) : (z - w).re = z.re - w.re := rfl
+@[simp] theorem im_sub (z w : HexInt) : (z - w).im = z.im - w.im := rfl
 
-private instance addGroupWithOne : AddGroupWithOne HexInt :=
+instance addGroupWithOne : AddGroupWithOne HexInt :=
   { HexInt.addCommGroup with
     natCast := fun n => ⟨(n : ℤ), 0⟩
     intCast := fun n => ⟨n, 0⟩ }
 
-private instance commRing : CommRing HexInt := by
+instance commRing : CommRing HexInt := by
   refine
   { HexInt.addGroupWithOne with
     npow := @npowRec HexInt ⟨1⟩ ⟨(· * ·)⟩
@@ -1327,61 +1329,61 @@ private instance commRing : CommRing HexInt := by
   simp <;>
   ring
 
-private instance : Nontrivial HexInt :=
+instance : Nontrivial HexInt :=
   ⟨⟨0, 1, fun h => one_ne_zero (α := ℤ) (by simpa using congrArg HexInt.re h.symm)⟩⟩
 
-@[simp] private theorem re_intCast (n : ℤ) : (n : HexInt).re = n := by cases n <;> rfl
-@[simp] private theorem im_intCast (n : ℤ) : (n : HexInt).im = 0 := by cases n <;> rfl
-@[simp] private theorem re_natCast (n : ℕ) : (n : HexInt).re = n := rfl
-@[simp] private theorem im_natCast (n : ℕ) : (n : HexInt).im = 0 := rfl
+@[simp] theorem re_intCast (n : ℤ) : (n : HexInt).re = n := by cases n <;> rfl
+@[simp] theorem im_intCast (n : ℤ) : (n : HexInt).im = 0 := by cases n <;> rfl
+@[simp] theorem re_natCast (n : ℕ) : (n : HexInt).re = n := rfl
+@[simp] theorem im_natCast (n : ℕ) : (n : HexInt).im = 0 := rfl
 
 def conj (z : HexInt) : HexInt := ⟨z.re + z.im, -z.im⟩
 
-@[simp] private theorem re_conj (z : HexInt) : z.conj.re = z.re + z.im := rfl
-@[simp] private theorem im_conj (z : HexInt) : z.conj.im = -z.im := rfl
+@[simp] theorem re_conj (z : HexInt) : z.conj.re = z.re + z.im := rfl
+@[simp] theorem im_conj (z : HexInt) : z.conj.im = -z.im := rfl
 
-@[simp] private theorem conj_zero : (0 : HexInt).conj = 0 := by ext <;> simp [conj]
+@[simp] theorem conj_zero : (0 : HexInt).conj = 0 := by ext <;> simp [conj]
 
-private def norm (z : HexInt) : ℤ := hexForm z.re z.im
+def norm (z : HexInt) : ℤ := hexForm z.re z.im
 
-@[simp] private theorem norm_mk (a b : ℤ) : norm ⟨a, b⟩ = hexForm a b := rfl
+@[simp] theorem norm_mk (a b : ℤ) : norm ⟨a, b⟩ = hexForm a b := rfl
 
-@[simp] private theorem norm_zero : (0 : HexInt).norm = 0 := rfl
+@[simp] theorem norm_zero : (0 : HexInt).norm = 0 := rfl
 
-@[simp] private theorem norm_one : (1 : HexInt).norm = 1 := rfl
+@[simp] theorem norm_one : (1 : HexInt).norm = 1 := rfl
 
-@[simp] private theorem norm_intCast (n : ℤ) : (n : HexInt).norm = n ^ 2 := by
+@[simp] theorem norm_intCast (n : ℤ) : (n : HexInt).norm = n ^ 2 := by
   simp only [norm, re_intCast, im_intCast, hexForm]; ring
 
-@[simp] private theorem norm_natCast (n : ℕ) : ((n : ℕ) : HexInt).norm = (n : ℤ) ^ 2 := by
+@[simp] theorem norm_natCast (n : ℕ) : ((n : ℕ) : HexInt).norm = (n : ℤ) ^ 2 := by
   simp only [norm, re_natCast, im_natCast, hexForm]; ring
 
-private theorem norm_mul (z w : HexInt) : (z * w).norm = z.norm * w.norm := by
+theorem norm_mul (z w : HexInt) : (z * w).norm = z.norm * w.norm := by
   simp only [norm, re_mul, im_mul, hexForm]; ring
 
-private def normHom : HexInt →* ℤ where
+def normHom : HexInt →* ℤ where
   toFun := norm
   map_one' := norm_one
   map_mul' := norm_mul
 
-@[simp] private theorem normHom_apply (z : HexInt) : normHom z = z.norm := rfl
+@[simp] theorem normHom_apply (z : HexInt) : normHom z = z.norm := rfl
 
 theorem norm_nonneg (z : HexInt) : 0 ≤ z.norm := hexForm_nonneg _ _
 
-private theorem norm_eq_zero_iff {z : HexInt} : z.norm = 0 ↔ z = 0 := by
+theorem norm_eq_zero_iff {z : HexInt} : z.norm = 0 ↔ z = 0 := by
   rw [norm, hexForm_eq_zero_iff, HexInt.ext_iff, re_zero, im_zero]
 
-private theorem norm_pos {z : HexInt} (hz : z ≠ 0) : 0 < z.norm :=
+theorem norm_pos {z : HexInt} (hz : z ≠ 0) : 0 < z.norm :=
   lt_of_le_of_ne (norm_nonneg z) fun h => hz (norm_eq_zero_iff.mp h.symm)
 
-private theorem mul_conj (z : HexInt) : z * z.conj = (z.norm : HexInt) := by
+theorem mul_conj (z : HexInt) : z * z.conj = (z.norm : HexInt) := by
   ext <;> simp only [re_mul, im_mul, re_conj, im_conj, re_intCast, im_intCast, norm,
     hexForm] <;> ring
 
-private theorem norm_conj (z : HexInt) : z.conj.norm = z.norm := by
+theorem norm_conj (z : HexInt) : z.conj.norm = z.norm := by
   simp only [norm, re_conj, im_conj, hexForm]; ring
 
-private theorem norm_dvd_norm {z w : HexInt} (h : z ∣ w) : z.norm ∣ w.norm := by
+theorem norm_dvd_norm {z w : HexInt} (h : z ∣ w) : z.norm ∣ w.norm := by
   obtain ⟨c, rfl⟩ := h
   exact ⟨c.norm, norm_mul z c⟩
 
@@ -1397,9 +1399,9 @@ theorem isUnit_iff_norm_eq_one {z : HexInt} : IsUnit z ↔ z.norm = 1 := by
     exact isUnit_of_dvd_one ⟨z.conj, (show z * z.conj = 1 by
       rw [mul_conj, h, Int.cast_one]).symm⟩
 
-private def nearestDiv (u n : ℤ) : ℤ := (2 * u + n) / (2 * n)
+def nearestDiv (u n : ℤ) : ℤ := (2 * u + n) / (2 * n)
 
-private theorem nearestDiv_bound {n : ℤ} (hn : 0 < n) (u : ℤ) :
+theorem nearestDiv_bound {n : ℤ} (hn : 0 < n) (u : ℤ) :
     -n ≤ 2 * (u - n * nearestDiv u n) ∧ 2 * (u - n * nearestDiv u n) < n := by
   have h2n : (0 : ℤ) < 2 * n := by linarith
   have hdiv := Int.mul_ediv_add_emod (2 * u + n) (2 * n)
@@ -1410,20 +1412,20 @@ private theorem nearestDiv_bound {n : ℤ} (hn : 0 < n) (u : ℤ) :
     linear_combination -hdiv
   constructor <;> rw [key] <;> linarith
 
-private instance : Div HexInt :=
+instance : Div HexInt :=
   ⟨fun x y => ⟨nearestDiv (x * y.conj).re y.norm, nearestDiv (x * y.conj).im y.norm⟩⟩
 
-private theorem div_def (x y : HexInt) :
+theorem div_def (x y : HexInt) :
     x / y = ⟨nearestDiv (x * y.conj).re y.norm, nearestDiv (x * y.conj).im y.norm⟩ := rfl
 
-private theorem div_zero' (x : HexInt) : x / 0 = 0 := by
+theorem div_zero' (x : HexInt) : x / 0 = 0 := by
   ext <;> simp [div_def, nearestDiv]
 
-private instance : Mod HexInt := ⟨fun x y => x - y * (x / y)⟩
+instance : Mod HexInt := ⟨fun x y => x - y * (x / y)⟩
 
-private theorem mod_def (x y : HexInt) : x % y = x - y * (x / y) := rfl
+theorem mod_def (x y : HexInt) : x % y = x - y * (x / y) := rfl
 
-private theorem norm_mod_lt (x : HexInt) {y : HexInt} (hy : y ≠ 0) : (x % y).norm < y.norm := by
+theorem norm_mod_lt (x : HexInt) {y : HexInt} (hy : y ≠ 0) : (x % y).norm < y.norm := by
   have hn : 0 < y.norm := norm_pos hy
 
   have hkey : (x % y) * y.conj = x * y.conj - (y.norm : HexInt) * (x / y) := by
@@ -1462,14 +1464,14 @@ private theorem norm_mod_lt (x : HexInt) {y : HexInt} (hy : y ≠ 0) : (x % y).n
   rw [hprod] at hbound
   nlinarith
 
-private theorem natAbs_norm_mod_lt (x : HexInt) {y : HexInt} (hy : y ≠ 0) :
+theorem natAbs_norm_mod_lt (x : HexInt) {y : HexInt} (hy : y ≠ 0) :
     (x % y).norm.natAbs < y.norm.natAbs := by
   have h := norm_mod_lt x hy
   have h1 := norm_nonneg (x % y)
   have h2 := norm_nonneg y
   omega
 
-private theorem natAbs_norm_le_natAbs_norm_mul (a : HexInt) {b : HexInt} (hb : b ≠ 0) :
+theorem natAbs_norm_le_natAbs_norm_mul (a : HexInt) {b : HexInt} (hb : b ≠ 0) :
     a.norm.natAbs ≤ (a * b).norm.natAbs := by
   have h1 : a.norm ≤ (a * b).norm := by
     rw [norm_mul]
@@ -1478,7 +1480,7 @@ private theorem natAbs_norm_le_natAbs_norm_mul (a : HexInt) {b : HexInt} (hb : b
   have h2 := norm_nonneg a
   omega
 
-private instance : EuclideanDomain HexInt :=
+instance : EuclideanDomain HexInt :=
   { HexInt.commRing, (inferInstance : Nontrivial HexInt) with
     quotient := (· / ·)
     quotient_zero := div_zero'
@@ -1492,7 +1494,7 @@ private instance : EuclideanDomain HexInt :=
 def unitFinset : Finset HexInt :=
   {⟨1, 0⟩, ⟨0, 1⟩, ⟨-1, 1⟩, ⟨-1, 0⟩, ⟨0, -1⟩, ⟨1, -1⟩}
 
-private theorem card_unitFinset : unitFinset.card = 6 := by decide
+theorem card_unitFinset : unitFinset.card = 6 := by decide
 
 theorem norm_eq_one_iff_mem {z : HexInt} : z.norm = 1 ↔ z ∈ unitFinset := by
   constructor
@@ -1508,7 +1510,7 @@ theorem norm_eq_one_iff_mem {z : HexInt} : z.norm = 1 ↔ z ∈ unitFinset := by
   · intro h
     fin_cases h <;> decide
 
-private theorem exists_nat_prime_dvd_of_dvd_natCast {π : HexInt} (hπ : Prime π) :
+theorem exists_nat_prime_dvd_of_dvd_natCast {π : HexInt} (hπ : Prime π) :
     ∀ k : ℕ, k ≠ 0 → π ∣ (k : HexInt) → ∃ q : ℕ, q.Prime ∧ π ∣ (q : HexInt) := by
   intro k
   induction k using Nat.strong_induction_on with
@@ -1525,7 +1527,7 @@ private theorem exists_nat_prime_dvd_of_dvd_natCast {π : HexInt} (hπ : Prime �
     · refine ih (k / k.minFac) (Nat.div_lt_self (by omega) hkp.one_lt)
         (Nat.div_pos (Nat.le_of_dvd (by omega) hkd) hkp.pos).ne' h
 
-private theorem exists_nat_prime_dvd {π : HexInt} (hπ : Prime π) :
+theorem exists_nat_prime_dvd {π : HexInt} (hπ : Prime π) :
     ∃ q : ℕ, q.Prime ∧ π ∣ (q : HexInt) := by
   have h0 : π.norm ≠ 0 := fun h => hπ.ne_zero (norm_eq_zero_iff.mp h)
   have hnn := norm_nonneg π
@@ -1536,7 +1538,7 @@ private theorem exists_nat_prime_dvd {π : HexInt} (hπ : Prime π) :
       rw [← Int.cast_natCast, Int.toNat_of_nonneg hnn]]
   exact exists_nat_prime_dvd_of_dvd_natCast hπ π.norm.toNat (by omega) hπk
 
-private theorem norm_eq_of_prime_of_dvd {π : HexInt} (hπ : Prime π) {p : ℕ} (hp : p.Prime)
+theorem norm_eq_of_prime_of_dvd {π : HexInt} (hπ : Prime π) {p : ℕ} (hp : p.Prime)
     (hdvd : (p : ℤ) ∣ π.norm) : π.norm = (p : ℤ) ∨ π.norm = (p : ℤ) ^ 2 := by
   obtain ⟨q, hq, hπq⟩ := exists_nat_prime_dvd hπ
 
@@ -1574,7 +1576,7 @@ private theorem norm_eq_of_prime_of_dvd {π : HexInt} (hπ : Prime π) {p : ℕ}
   · left; rw [hcast]; push_cast; ring
   · right; rw [hcast]; push_cast; ring
 
-private theorem exists_dvd_norm_eq {γ : HexInt} (hγ : γ ≠ 0) {p : ℕ} (hp : p.Prime)
+theorem exists_dvd_norm_eq {γ : HexInt} (hγ : γ ≠ 0) {p : ℕ} (hp : p.Prime)
     (hdvd : (p : ℤ) ∣ γ.norm) :
     ∃ δ : HexInt, δ ∣ γ ∧ (δ.norm = (p : ℤ) ∨ δ.norm = (p : ℤ) ^ 2) := by
   obtain ⟨f, hfprime, hfprod⟩ := UniqueFactorizationMonoid.exists_prime_factors γ hγ
@@ -1595,7 +1597,7 @@ private theorem exists_dvd_norm_eq {γ : HexInt} (hγ : γ ≠ 0) {p : ℕ} (hp 
   refine ⟨π, ?_, norm_eq_of_prime_of_dvd hπ hp hpx⟩
   exact (Multiset.dvd_prod hπmem).trans hfprod.dvd
 
-private theorem exists_factorization :
+theorem exists_factorization :
     ∀ m n : ℕ, Nat.Coprime m n → ∀ γ : HexInt, γ.norm = (m : ℤ) * (n : ℤ) →
       ∃ α β : HexInt, γ = α * β ∧ α.norm = (m : ℤ) ∧ β.norm = (n : ℤ) := by
   intro m
@@ -1674,7 +1676,7 @@ private theorem exists_factorization :
       rw [norm_mul, hδp, hα']
       exact_mod_cast congrArg (Nat.cast (R := ℤ)) (Nat.mul_div_cancel' hsq)
 
-private theorem dvd_of_mul_eq_mul {α β α' β' : HexInt} {m n : ℕ} (hmn : Nat.Coprime m n)
+theorem dvd_of_mul_eq_mul {α β α' β' : HexInt} {m n : ℕ} (hmn : Nat.Coprime m n)
     (hα : α.norm = (m : ℤ)) (hβ' : β'.norm = (n : ℤ))
     (heq : α * β = α' * β') : α ∣ α' := by
   classical
@@ -1697,7 +1699,7 @@ private theorem dvd_of_mul_eq_mul {α β α' β' : HexInt} {m n : ℕ} (hmn : Na
 
   exact hcop.dvd_of_dvd_mul_right (heq ▸ dvd_mul_right α β)
 
-private theorem eq_unit_mul_of_mul_eq_mul {α β α' β' : HexInt} {m n : ℕ} (hmn : Nat.Coprime m n)
+theorem eq_unit_mul_of_mul_eq_mul {α β α' β' : HexInt} {m n : ℕ} (hmn : Nat.Coprime m n)
     (hm : m ≠ 0)
     (hα : α.norm = (m : ℤ)) (_hβ : β.norm = (n : ℤ))
     (hα' : α'.norm = (m : ℤ)) (hβ' : β'.norm = (n : ℤ))
@@ -1726,25 +1728,25 @@ private theorem eq_unit_mul_of_mul_eq_mul {α β α' β' : HexInt} {m n : ℕ} (
       _ = (u * α) * (u.conj * β) := by ring
   exact mul_left_cancel₀ (mul_ne_zero hu0 hα0) hcancel
 
-private def toPair (z : HexInt) : ℤ × ℤ := (z.re, z.im)
+def toPair (z : HexInt) : ℤ × ℤ := (z.re, z.im)
 
-private def ofPair (p : ℤ × ℤ) : HexInt := ⟨p.1, p.2⟩
+def ofPair (p : ℤ × ℤ) : HexInt := ⟨p.1, p.2⟩
 
-@[simp] private theorem toPair_ofPair (p : ℤ × ℤ) : toPair (ofPair p) = p := rfl
+@[simp] theorem toPair_ofPair (p : ℤ × ℤ) : toPair (ofPair p) = p := rfl
 
-@[simp] private theorem ofPair_toPair (z : HexInt) : ofPair (toPair z) = z := rfl
+@[simp] theorem ofPair_toPair (z : HexInt) : ofPair (toPair z) = z := rfl
 
-private theorem toPair_injective : Function.Injective toPair := fun z w h => by
+theorem toPair_injective : Function.Injective toPair := fun z w h => by
   have h1 := congrArg Prod.fst h
   have h2 := congrArg Prod.snd h
   exact HexInt.ext h1 h2
 
-@[simp] private theorem norm_ofPair (p : ℤ × ℤ) : (ofPair p).norm = hexForm p.1 p.2 := rfl
+@[simp] theorem norm_ofPair (p : ℤ × ℤ) : (ofPair p).norm = hexForm p.1 p.2 := rfl
 
-private theorem mem_reprSols_iff_norm {p : ℤ × ℤ} {n : ℕ} :
+theorem mem_reprSols_iff_norm {p : ℤ × ℤ} {n : ℕ} :
     p ∈ reprSols n ↔ (ofPair p).norm = (n : ℤ) := mem_reprSols_iff
 
-private theorem mul_mem_reprSols {m n : ℕ} {pq : (ℤ × ℤ) × (ℤ × ℤ)}
+theorem mul_mem_reprSols {m n : ℕ} {pq : (ℤ × ℤ) × (ℤ × ℤ)}
     (h : pq ∈ reprSols m ×ˢ reprSols n) :
     toPair (ofPair pq.1 * ofPair pq.2) ∈ reprSols (m * n) := by
   rw [Finset.mem_product] at h
@@ -1753,7 +1755,7 @@ private theorem mul_mem_reprSols {m n : ℕ} {pq : (ℤ × ℤ) × (ℤ × ℤ)}
   push_cast
   ring
 
-private theorem card_fiber {m n : ℕ} (hmn : Nat.Coprime m n) (hm : m ≠ 0) (_hn : n ≠ 0)
+theorem card_fiber {m n : ℕ} (hmn : Nat.Coprime m n) (hm : m ≠ 0) (_hn : n ≠ 0)
     {γp : ℤ × ℤ} (hγp : γp ∈ reprSols (m * n)) :
     ((reprSols m ×ˢ reprSols n).filter
       fun pq => toPair (ofPair pq.1 * ofPair pq.2) = γp).card = 6 := by
@@ -1839,11 +1841,11 @@ namespace AnalyticCore
 
 open FLT.EisensteinWeightOne
 
-private theorem latticeSum_hexForm_eq (v : ℤ × ℤ) : LatticeSum.hexForm v = hexForm v.1 v.2 := by
+theorem latticeSum_hexForm_eq (v : ℤ × ℤ) : LatticeSum.hexForm v = hexForm v.1 v.2 := by
   simp only [LatticeSum.hexForm, hexForm]
   ring
 
-private theorem preimage_hexFormNat_eq_coe_reprSols (n : ℕ) :
+theorem preimage_hexFormNat_eq_coe_reprSols (n : ℕ) :
     LatticeSum.hexFormNat ⁻¹' {n} = ↑(reprSols n) := by
   ext v
   simp only [Set.mem_preimage, Set.mem_singleton_iff, LatticeSum.hexFormNat_eq_iff,
@@ -1853,7 +1855,7 @@ theorem repCount_eq_reprCount (n : ℕ) : LatticeSum.repCount n = reprCount n :=
   rw [LatticeSum.repCount, preimage_hexFormNat_eq_coe_reprSols, Set.ncard_coe_finset]
   rfl
 
-private theorem representationCountAgrees_iff_reprCountEqCoeffE1Chi3 :
+theorem representationCountAgrees_iff_reprCountEqCoeffE1Chi3 :
     LatticeSum.RepresentationCountAgrees ↔ ReprCountEqCoeffE1Chi3 := by
   constructor
   · intro h n
@@ -1878,40 +1880,40 @@ namespace AnalyticCore
 
 open Finset
 
-private def emul (z w : ℤ × ℤ) : ℤ × ℤ :=
+def emul (z w : ℤ × ℤ) : ℤ × ℤ :=
   (z.1 * w.1 - z.2 * w.2, z.1 * w.2 + z.2 * w.1 + z.2 * w.2)
 
-private theorem hexForm_emul_mk (a b : ℤ) (w : ℤ × ℤ) :
+theorem hexForm_emul_mk (a b : ℤ) (w : ℤ × ℤ) :
     hexForm (emul (a, b) w).1 (emul (a, b) w).2 = hexForm a b * hexForm w.1 w.2 :=
   (hexForm_mul a b w.1 w.2).symm
 
-private theorem hexForm_conj (a b : ℤ) : hexForm (a + b) (-b) = hexForm a b := by
+theorem hexForm_conj (a b : ℤ) : hexForm (a + b) (-b) = hexForm a b := by
   simp only [hexForm]; ring
 
-private theorem emul_assoc (z w v : ℤ × ℤ) : emul (emul z w) v = emul z (emul w v) := by
+theorem emul_assoc (z w v : ℤ × ℤ) : emul (emul z w) v = emul z (emul w v) := by
   simp only [emul, Prod.mk.injEq]
   exact ⟨by ring, by ring⟩
 
-private theorem emul_conj_self (a b : ℤ) : emul (a, b) (a + b, -b) = (hexForm a b, 0) := by
+theorem emul_conj_self (a b : ℤ) : emul (a, b) (a + b, -b) = (hexForm a b, 0) := by
   simp only [emul, hexForm, Prod.mk.injEq]
   exact ⟨by ring, by ring⟩
 
-private theorem emul_conj_self' (a b : ℤ) : emul (a + b, -b) (a, b) = (hexForm a b, 0) := by
+theorem emul_conj_self' (a b : ℤ) : emul (a + b, -b) (a, b) = (hexForm a b, 0) := by
   simp only [emul, hexForm, Prod.mk.injEq]
   exact ⟨by ring, by ring⟩
 
-private theorem emul_intCast (n : ℤ) (z : ℤ × ℤ) : emul (n, 0) z = (n * z.1, n * z.2) := by
+theorem emul_intCast (n : ℤ) (z : ℤ × ℤ) : emul (n, 0) z = (n * z.1, n * z.2) := by
   simp only [emul, Prod.mk.injEq]
   exact ⟨by ring, by ring⟩
 
-private theorem ne_zero_of_hexForm_eq_prime {p : ℕ} (hp : p.Prime) {a b : ℤ}
+theorem ne_zero_of_hexForm_eq_prime {p : ℕ} (hp : p.Prime) {a b : ℤ}
     (hπ : hexForm a b = (p : ℤ)) : ¬(a = 0 ∧ b = 0) := by
   rintro ⟨rfl, rfl⟩
   have h0 : hexForm (0 : ℤ) 0 = 0 := by simp [hexForm]
   rw [h0] at hπ
   exact hp.ne_zero (by exact_mod_cast hπ.symm)
 
-private theorem emul_left_cancel {a b : ℤ} (hz : ¬(a = 0 ∧ b = 0)) {w v : ℤ × ℤ}
+theorem emul_left_cancel {a b : ℤ} (hz : ¬(a = 0 ∧ b = 0)) {w v : ℤ × ℤ}
     (h : emul (a, b) w = emul (a, b) v) : w = v := by
   obtain ⟨c, d⟩ := w
   obtain ⟨e, f⟩ := v
@@ -1932,13 +1934,13 @@ private theorem emul_left_cancel {a b : ℤ} (hz : ¬(a = 0 ∧ b = 0)) {w v : �
     · linarith
   exact Prod.ext hce hdf
 
-private theorem emul_injOn {a b : ℤ} (hz : ¬(a = 0 ∧ b = 0)) (s : Finset (ℤ × ℤ)) :
+theorem emul_injOn {a b : ℤ} (hz : ¬(a = 0 ∧ b = 0)) (s : Finset (ℤ × ℤ)) :
     Set.InjOn (emul (a, b)) ↑s := fun _ _ _ _ h => emul_left_cancel hz h
 
-private theorem thue_lemma (p : ℕ) (hp : p.Prime) (t : ZMod p) :
+theorem thue_lemma (p : ℕ) (hp : p.Prime) (t : ZMod p) :
     ∃ x y : ℤ, ¬(x = 0 ∧ y = 0) ∧ x.natAbs ≤ p.sqrt ∧ y.natAbs ≤ p.sqrt ∧
       (x : ZMod p) = t * (y : ZMod p) := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   have hlt : (Finset.univ : Finset (ZMod p)).card <
       (Finset.range (p.sqrt + 1) ×ˢ Finset.range (p.sqrt + 1)).card := by
     rw [Finset.card_product, Finset.card_range, Finset.card_univ, ZMod.card]
@@ -1956,7 +1958,7 @@ private theorem thue_lemma (p : ℕ) (hp : p.Prime) (t : ZMod p) :
     push_cast
     linear_combination hkey
 
-private theorem sqrt_mul_self_lt_of_prime {p : ℕ} (hp : p.Prime) : p.sqrt * p.sqrt < p := by
+theorem sqrt_mul_self_lt_of_prime {p : ℕ} (hp : p.Prime) : p.sqrt * p.sqrt < p := by
   rcases lt_or_eq_of_le (Nat.sqrt_le p) with h | h
   · exact h
   · exfalso
@@ -1967,9 +1969,9 @@ private theorem sqrt_mul_self_lt_of_prime {p : ℕ} (hp : p.Prime) : p.sqrt * p.
       have h2 := hp.two_le
       nlinarith
 
-private theorem exists_hexForm_eq_prime {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) :
+theorem exists_hexForm_eq_prime {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) :
     ∃ x y : ℤ, hexForm x y = (p : ℤ) := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   have hp3 : p ≠ 3 := by omega
   obtain ⟨t, ht3⟩ := ModularCurve.exists_orderOf_eq_three hp h1
   have htroot : t ^ 2 + t + 1 = 0 :=
@@ -2031,7 +2033,7 @@ private theorem exists_hexForm_eq_prime {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1
       ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp (by exact_mod_cast h2p)).symm
     omega
 
-private theorem dvd_fst_of_dvd_snd_of_sq_dvd_hexForm {p : ℕ} (hp : p.Prime) {S T : ℤ}
+theorem dvd_fst_of_dvd_snd_of_sq_dvd_hexForm {p : ℕ} (hp : p.Prime) {S T : ℤ}
     (hN : ((p : ℤ)) ^ 2 ∣ hexForm S T) (hT : (p : ℤ) ∣ T) : (p : ℤ) ∣ S := by
   have h1 : (p : ℤ) ∣ S * S := by
     have hrw : S * S = hexForm S T - S * T - T * T := by simp only [hexForm]; ring
@@ -2040,7 +2042,7 @@ private theorem dvd_fst_of_dvd_snd_of_sq_dvd_hexForm {p : ℕ} (hp : p.Prime) {S
       (hT.mul_left T)
   rcases Int.Prime.dvd_mul' hp h1 with h | h <;> exact h
 
-private theorem exists_eq_emul_conj_of_dvd {p : ℕ} (hp : p.Prime) {a b : ℤ} {z : ℤ × ℤ}
+theorem exists_eq_emul_conj_of_dvd {p : ℕ} (hp : p.Prime) {a b : ℤ} {z : ℤ × ℤ}
     (hπ : hexForm a b = (p : ℤ))
     (hS : (p : ℤ) ∣ (emul (a, b) z).1) (hT : (p : ℤ) ∣ (emul (a, b) z).2) :
     ∃ v : ℤ × ℤ, z = emul (a + b, -b) v ∧
@@ -2055,7 +2057,7 @@ private theorem exists_eq_emul_conj_of_dvd {p : ℕ} (hp : p.Prime) {a b : ℤ} 
   refine ⟨(c, d), hz, ?_⟩
   rw [hz, hexForm_emul_mk, hexForm_conj, hπ]
 
-private theorem exists_emul_of_dvd_hexForm {p : ℕ} (hp : p.Prime) {a b x y : ℤ}
+theorem exists_emul_of_dvd_hexForm {p : ℕ} (hp : p.Prime) {a b x y : ℤ}
     (hπ : hexForm a b = (p : ℤ)) (hz : (p : ℤ) ∣ hexForm x y) :
     (∃ v : ℤ × ℤ, (x, y) = emul (a, b) v ∧
         (p : ℤ) * hexForm v.1 v.2 = hexForm x y) ∨
@@ -2101,7 +2103,7 @@ private theorem exists_emul_of_dvd_hexForm {p : ℕ} (hp : p.Prime) {a b x y : �
     obtain ⟨v, hv, hnorm⟩ := exists_eq_emul_conj_of_dvd hp hπ hS hT
     exact ⟨v, hv, hnorm⟩
 
-private theorem dvd_of_dvd_lin {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b x y : ℤ}
+theorem dvd_of_dvd_lin {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b x y : ℤ}
     (hπ : hexForm a b = (p : ℤ))
     (hT : (p : ℤ) ∣ a * y - b * x) (hT' : (p : ℤ) ∣ a * y + b * x + b * y) :
     (p : ℤ) ∣ x ∧ (p : ℤ) ∣ y := by
@@ -2171,7 +2173,7 @@ private theorem dvd_of_dvd_lin {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b x 
     linarith
   · exact h
 
-private theorem dvd_of_emul_eq_of_emul_eq {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b x y : ℤ}
+theorem dvd_of_emul_eq_of_emul_eq {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b x y : ℤ}
     (hπ : hexForm a b = (p : ℤ)) {w1 w2 : ℤ × ℤ}
     (he1 : emul (a, b) w1 = (x, y)) (he2 : emul (a + b, -b) w2 = (x, y)) :
     (p : ℤ) ∣ x ∧ (p : ℤ) ∣ y := by
@@ -2194,11 +2196,11 @@ private theorem dvd_of_emul_eq_of_emul_eq {p : ℕ} (hp : p.Prime) (h1 : p % 3 =
     have h2' : a * y + b * x + b * y = (p : ℤ) * w2.2 := h2
     linear_combination h2'
 
-private theorem emul_mem_reprSols {p : ℕ} {a b : ℤ} (hπ : hexForm a b = (p : ℤ)) {n : ℕ}
+theorem emul_mem_reprSols {p : ℕ} {a b : ℤ} (hπ : hexForm a b = (p : ℤ)) {n : ℕ}
     {w : ℤ × ℤ} (hw : w ∈ reprSols n) : emul (a, b) w ∈ reprSols (p * n) := by
   rw [mem_reprSols_iff, hexForm_emul_mk, hπ, mem_reprSols_iff.mp hw, Nat.cast_mul]
 
-private theorem reprSols_mul_eq_union {p : ℕ} (hp : p.Prime) {a b : ℤ}
+theorem reprSols_mul_eq_union {p : ℕ} (hp : p.Prime) {a b : ℤ}
     (hπ : hexForm a b = (p : ℤ)) (n : ℕ) :
     reprSols (p * n) =
       (reprSols n).image (emul (a, b)) ∪ (reprSols n).image (emul (a + b, -b)) := by
@@ -2228,7 +2230,7 @@ private theorem reprSols_mul_eq_union {p : ℕ} (hp : p.Prime) {a b : ℤ}
     · obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hq
       exact emul_mem_reprSols hπ' hw
 
-private theorem inter_image_one_eq_empty {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b : ℤ}
+theorem inter_image_one_eq_empty {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b : ℤ}
     (hπ : hexForm a b = (p : ℤ)) :
     (reprSols 1).image (emul (a, b)) ∩ (reprSols 1).image (emul (a + b, -b)) = ∅ := by
   rw [Finset.eq_empty_iff_forall_notMem]
@@ -2256,7 +2258,7 @@ private theorem inter_image_one_eq_empty {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 
   have hgt' : (1 : ℤ) < (p : ℤ) := by exact_mod_cast hgt
   linarith
 
-private theorem inter_image_eq_dilate {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b : ℤ}
+theorem inter_image_eq_dilate {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b : ℤ}
     (hπ : hexForm a b = (p : ℤ)) (m : ℕ) :
     (reprSols (p * m)).image (emul (a, b)) ∩
         (reprSols (p * m)).image (emul (a + b, -b))
@@ -2291,11 +2293,11 @@ private theorem inter_image_eq_dilate {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) 
     · rw [← emul_assoc, emul_conj_self', hπ, emul_intCast]
       exact heq
 
-private theorem card_image_emul {p : ℕ} (hp : p.Prime) {a b : ℤ} (hπ : hexForm a b = (p : ℤ))
+theorem card_image_emul {p : ℕ} (hp : p.Prime) {a b : ℤ} (hπ : hexForm a b = (p : ℤ))
     (s : Finset (ℤ × ℤ)) : (s.image (emul (a, b))).card = s.card :=
   Finset.card_image_of_injOn (emul_injOn (ne_zero_of_hexForm_eq_prime hp hπ) s)
 
-private theorem card_image_dilate {p : ℕ} (hp : p.Prime) (s : Finset (ℤ × ℤ)) :
+theorem card_image_dilate {p : ℕ} (hp : p.Prime) (s : Finset (ℤ × ℤ)) :
     (s.image (fun w : ℤ × ℤ => ((p : ℤ) * w.1, (p : ℤ) * w.2))).card = s.card := by
   apply Finset.card_image_of_injOn
   intro w1 _ w2 _ h
@@ -2303,7 +2305,7 @@ private theorem card_image_dilate {p : ℕ} (hp : p.Prime) (s : Finset (ℤ × �
   simp only [Prod.mk.injEq] at h
   exact Prod.ext (mul_left_cancel₀ hp0 h.1) (mul_left_cancel₀ hp0 h.2)
 
-private theorem reprCount_eq_twelve_of_split {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) :
+theorem reprCount_eq_twelve_of_split {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) :
     reprCount p = 12 := by
   obtain ⟨a, b, hπ⟩ := exists_hexForm_eq_prime hp h1
   have hπ' : hexForm (a + b) (-b) = (p : ℤ) := (hexForm_conj a b).trans hπ
@@ -2318,7 +2320,7 @@ private theorem reprCount_eq_twelve_of_split {p : ℕ} (hp : p.Prime) (h1 : p % 
     omega
   simpa using hgoal
 
-private theorem reprCount_mul_mul {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b : ℤ}
+theorem reprCount_mul_mul {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b : ℤ}
     (hπ : hexForm a b = (p : ℤ)) (m : ℕ) :
     reprCount (p * (p * m)) + reprCount m = 2 * reprCount (p * m) := by
   have hπ' : hexForm (a + b) (-b) = (p : ℤ) := (hexForm_conj a b).trans hπ
@@ -2331,7 +2333,7 @@ private theorem reprCount_mul_mul {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) {a b
   rw [reprSols_mul_eq_union hp hπ (p * m)]
   omega
 
-private theorem splitPrimePowCount : SplitPrimePowCount := by
+theorem splitPrimePowCount : SplitPrimePowCount := by
   intro p k hp h1
   obtain ⟨a, b, hπ⟩ := exists_hexForm_eq_prime hp h1
   suffices h : ∀ j : ℕ, reprCount (p ^ j) = 6 * (j + 1) ∧
@@ -2349,7 +2351,7 @@ private theorem splitPrimePowCount : SplitPrimePowCount := by
       show p * p ^ j = p ^ (j + 1) by ring] at hrec
     omega
 
-private theorem reprCountEqCoeffE1Chi3 : ReprCountEqCoeffE1Chi3 :=
+theorem reprCountEqCoeffE1Chi3 : ReprCountEqCoeffE1Chi3 :=
   reprCountEqCoeffE1Chi3_of_residuals HexInt.orbitCountMultiplicative_holds
     splitPrimePowCount
 
@@ -2383,19 +2385,19 @@ Everything else in that `S_` file is the theta/lattice-sum development already h
 open Matrix Subgroup UpperHalfPlane
 open scoped MatrixGroups ModularForm
 
-private def thetaForm : ModularForm (Gamma1 3) 1 :=
+def thetaForm : ModularForm (Gamma1 3) 1 :=
   { slashInvariantForm_of_T_U hexThetaH hexThetaH_slash_T hexThetaH_slash_U with
     holo' := mdifferentiable_hexThetaH
     bdd_at_cusps' := fun {c} hc => hexThetaH_isBoundedAt_cusp c hc }
 
-@[simp] private lemma coe_thetaForm : (⇑thetaForm : ℍ → ℂ) = hexThetaH := rfl
+@[simp] lemma coe_thetaForm : (⇑thetaForm : ℍ → ℂ) = hexThetaH := rfl
 
-private lemma one_mem_strictPeriods_Gamma1_three :
+lemma one_mem_strictPeriods_Gamma1_three :
     (1 : ℝ) ∈ ((Gamma1 3 : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
   rw [CongruenceSubgroup.strictPeriods_Gamma1]
   exact AddSubgroup.mem_zmultiples _
 
-private lemma qExpansion_coeff_thetaForm (n : ℕ) :
+lemma qExpansion_coeff_thetaForm (n : ℕ) :
     (qExpansion 1 (⇑thetaForm : ℍ → ℂ)).coeff n = (repCount n : ℂ) := by
   symm
   refine ModularFormClass.qExpansion_coeff_unique (c := fun n => (repCount n : ℂ)) one_pos
@@ -2410,7 +2412,7 @@ private lemma qExpansion_coeff_thetaForm (n : ℕ) :
   push_cast
   ring_nf
 
-private lemma thetaForm_slash_fricke (W : GL (Fin 2) ℝ)
+lemma thetaForm_slash_fricke (W : GL (Fin 2) ℝ)
     (hW : (W : Matrix (Fin 2) (Fin 2) ℝ) = !![(0 : ℝ), -1; 3, 0]) :
     (⇑thetaForm : ℍ → ℂ) ∣[(1 : ℤ)] W = (-Complex.I / (Real.sqrt 3 : ℂ)) • (⇑thetaForm : ℍ → ℂ) := by
   funext τ

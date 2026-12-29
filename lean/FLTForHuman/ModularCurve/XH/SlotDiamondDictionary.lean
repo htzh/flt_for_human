@@ -20,19 +20,21 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_algHom_qExpFunctionFieldC_gammaH_eq_slot_and_diamondPullbackModL_eq_qTwist.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_algHom_qExpFunctionFieldC_gammaH_eq_slot_and_diamondPullbackModL_eq_qTwist.lean
 -/
-import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
-import FLTForHuman.ModularCurve.IsDiamondPullbackModL
-import FLTForHuman.ModularCurve.Defs.XHDiamondModL
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.QExpandCharP
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.PrimCosetReps
-import FLTForHuman.ModularCurve.ModularPolynomialCoset
-import FLTForHuman.Analysis.Complex.LogBranchAndPrimitiveRoot
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
+public import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.PrimCosetReps
+public import FLTForHuman.ModularCurve.ModularPolynomialCoset
+public import FLTForHuman.Analysis.Complex.LogBranchAndPrimitiveRoot
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

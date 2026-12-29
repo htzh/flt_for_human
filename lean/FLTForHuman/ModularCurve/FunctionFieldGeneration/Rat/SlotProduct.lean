@@ -31,8 +31,12 @@
   Both proofs are one-line instantiations; the source condition `jg = jqModC κ` holds at `κ = ℚ`
   by `rfl` (`jqModC ℚ = jq`).
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.LevelPackage
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.LevelPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -44,19 +44,23 @@
   spec-pin: Theorems/Thm_CuspForm_IsPrimitiveForm_sum_slash_S_mul_T_zpow_mul_S_inv_comp_heckeDiagMatrix_apply_eq_of_not_dvd.lean
   spec-pin: P2M/Sol/S_CuspForm_IsPrimitiveForm_sum_slash_S_mul_T_zpow_mul_S_inv_comp_heckeDiagMatrix_apply_eq_of_not_dvd.lean
 -/
-import Reserve.ModularForms.NewformDecomposition
-import Reserve.ModularForms.Analytic.HeckeEigenvalueConj
-import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckeNebentypusFricke
-import FLTForHuman.ModularForms.HeckeFrickeTrace
-import FLTForHuman.ModularForms.QCoeffClass
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import Reserve.ModularForms.NewformDecomposition
+public import Reserve.ModularForms.Analytic.HeckeEigenvalueConj
+public import FLTForHuman.ModularForms.HeckeULevel
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckeNebentypusFricke
+public import FLTForHuman.ModularForms.HeckeFrickeTrace
+public import FLTForHuman.ModularForms.QCoeffClass
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

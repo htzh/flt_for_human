@@ -24,22 +24,22 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_pos_forall_rightConv_integral_prod_mul_indicator_eq_mul_integral_of_forall_integral_mul_apply_mul_eq.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_pos_forall_rightConv_integral_prod_mul_indicator_eq_mul_integral_of_forall_integral_mul_apply_mul_eq.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.MeasurableFundamentalDomainCover
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicDiscreteness
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -26,11 +26,15 @@
   spec-pin: P2M/Sol/S_UpperHalfPlane_sum_slash_S_mul_T_zpow_mul_S_inv_apply_eq_of_fricke_heckeU.lean
   spec-pin: Theorems/Thm_UpperHalfPlane_sum_slash_S_mul_T_zpow_mul_S_inv_apply_eq_of_fricke_heckeU.lean
 -/
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.Tactic.LinearCombination
+module
+
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Combinatorics.Matroid.Init
+
+@[expose] public section
 
 set_option autoImplicit false
 

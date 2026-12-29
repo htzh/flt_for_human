@@ -12,9 +12,14 @@
   at the elliptic point `ρ`; the `gate_*` lemmas pin that point down. The
   `private` helper `one_le_quadratic_form` stays `private`.
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.HyperbolicMeasure
-import Mathlib.NumberTheory.Modular
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+module
+
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+
+@[expose] public section
 
 set_option autoImplicit false
 

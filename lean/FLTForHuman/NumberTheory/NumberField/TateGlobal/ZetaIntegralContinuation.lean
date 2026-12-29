@@ -59,37 +59,37 @@ for the headline), so every pin proof line that names a declaration of the port 
 spec-pin: Theorems/Thm_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 spec-pin: P2M/Sol/S_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.LocalIntertwiningFinprod
-import FLTForHuman.AutomorphicForm.Adelic.PolyDecay
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.EisensteinGeneral.Factorization.ProductMeasure
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicFourier.PoissonNormalized
-import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.AdelicFourier.Transform
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FundamentalDomain
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Ideles
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegralPrelude
-import FLTForHuman.NumberTheory.RatIdele.ClassCharNorm
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.MeasureTheory.Integral.Pi
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.PolyDecay
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicFourier.PoissonNormalized
+public import FLTForHuman.NumberTheory.AdelicFourier.SchwartzClosure
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import FLTForHuman.NumberTheory.AdelicFourier.Transform
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FundamentalDomain
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Ideles
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegralPrelude
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.MeasureTheory.Integral.Pi
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The rows' statements bind `letI`/instances for the adelic measures; the allowance is the

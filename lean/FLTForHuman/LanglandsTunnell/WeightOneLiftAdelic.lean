@@ -61,18 +61,20 @@
     isDefEq`, `:513`), so the natural cost of the heaviest declaration is ≈5–10 k. No
     `set_option maxHeartbeats` is carried.
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
 
-import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
+@[expose] public section
 
 set_option autoImplicit false
 

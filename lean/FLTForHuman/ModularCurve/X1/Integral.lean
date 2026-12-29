@@ -22,9 +22,13 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 
 spec-pin: Definitions/Def_ModularCurve_X1.lean
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.Data.Int.Cast.Lemmas
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.Data.Int.Cast.Lemmas
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,7 +12,11 @@
   lines 2369–2681 (pinned `aa2d8b3`), sections `LatticeSum` and `Uniform` of the pin
   namespace `AutomorphicForm.WeylIntegrable`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Assembly
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Assembly
+
+@[expose] public section
 
 set_option autoImplicit false
 

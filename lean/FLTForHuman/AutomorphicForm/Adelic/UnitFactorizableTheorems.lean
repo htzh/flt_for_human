@@ -57,9 +57,13 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_isUnitFactorizableAboveOfType_principalLevel_tendsto_rightConv_of_mem_archCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isUnitFactorizableAboveOfType_biInvariant_rightConv_ne_zero_of_mem_archCutSubmodule.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.UnitFactorizableEngine
-import FLTForHuman.AutomorphicForm.Adelic.LocalIntegralSet
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.UnitFactorizableEngine
+public import FLTForHuman.AutomorphicForm.Adelic.LocalIntegralSet
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
+
+@[expose] public section
 
 set_option autoImplicit false
 

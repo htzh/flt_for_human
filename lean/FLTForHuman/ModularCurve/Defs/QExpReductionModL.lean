@@ -24,9 +24,13 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 
 spec-pin: Definitions/Def_ModularCurve_QExpReductionModL.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+
+@[expose] public section
 
 set_option autoImplicit false
 

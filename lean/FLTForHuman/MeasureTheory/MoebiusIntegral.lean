@@ -27,10 +27,14 @@
   spec-pin: P2M/Sol/S_MeasureTheory_integral_abs_det_div_sq_mul_comp_moebius_real.lean
   spec-pin: P2M/Sol/S_MeasureTheory_integral_normSq_det_div_mul_comp_moebius_complex.lean
 -/
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.RingTheory.Norm.Transitivity
-import Mathlib.RingTheory.Complex
+module
+
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.RingTheory.Norm.Transitivity
+public import Mathlib.RingTheory.Complex
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,9 +19,13 @@
   and the proof silos are `P2M/Sol/S_NumberField_TateGlobal_continuous_ideleNorm*.lean`
   of the same pin.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import Mathlib.Topology.Algebra.Group.Matrix
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import Mathlib.Topology.Algebra.Group.Matrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

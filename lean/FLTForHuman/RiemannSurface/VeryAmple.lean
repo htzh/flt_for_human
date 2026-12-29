@@ -1,6 +1,9 @@
-import FLTForHuman.RiemannSurface.PlaceLineBundles
-import FLTForHuman.RiemannSurface.CanonicalAndPullback
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+module
+
+public import FLTForHuman.RiemannSurface.PlaceLineBundles
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

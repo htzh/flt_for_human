@@ -34,16 +34,19 @@
   unused-section-variable linter on the declarations whose statement never
   mentions the `K`-instance.
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Places
-import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import Mathlib.Analysis.SpecialFunctions.MulExpNegMulSqIntegral
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.NumberTheory.LSeries.AbstractFuncEq
-import Mathlib.NumberTheory.NumberField.Discriminant.Different
-import Mathlib.RingTheory.DedekindDomain.Different
-import Mathlib.RingTheory.FractionalIdeal.Norm
-import Mathlib.RingTheory.Trace.Basic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Places
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.NumberTheory.LSeries.AbstractFuncEq
+public import Mathlib.NumberTheory.NumberField.Discriminant.Different
+public import Mathlib.RingTheory.DedekindDomain.Different
+public import Mathlib.RingTheory.FractionalIdeal.Norm
+public import Mathlib.RingTheory.Trace.Basic
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

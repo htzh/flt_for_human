@@ -20,9 +20,13 @@
   two pin sections are kept as separate `section`s.  No file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellSupport
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellSupport
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+
+@[expose] public section
 
 set_option autoImplicit false
 

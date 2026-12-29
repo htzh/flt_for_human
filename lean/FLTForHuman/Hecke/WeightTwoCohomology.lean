@@ -25,26 +25,30 @@
   reason.  The API keeps the pin's binder exactly.
 
 -/
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
-import FLTForHuman.ModularForms.CohCarrier.CharInvolution
-import FLTForHuman.Hecke.WeightTwoMultiplicityOne
-import FLTForHuman.ModularForms.ConjInvolution
-import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularCurve.Period.ParabolicHoms
-import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
-import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
-import FLTForHuman.ModularCurve.Period.PeriodMapHecke
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+public import FLTForHuman.ModularForms.CohCarrier.CharInvolution
+public import FLTForHuman.Hecke.WeightTwoMultiplicityOne
+public import FLTForHuman.ModularForms.ConjInvolution
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularCurve.Period.ParabolicHoms
+public import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
+public import FLTForHuman.ModularCurve.Period.PeriodMapHecke
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -390,42 +394,42 @@ namespace EichlerShimuraGammaH
 
 variable (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
 
-private abbrev S2 : Type := CuspForm (CohCarrier.GammaH M H) 2
+abbrev weightTwoCuspForms : Type := CuspForm (CohCarrier.GammaH M H) 2
 
-private abbrev V : Type := ↥(parabolicHoms ℂ (CohCarrier.GammaH M H) ℂ)
+abbrev complexParabolicHoms : Type := ↥(parabolicHoms ℂ (CohCarrier.GammaH M H) ℂ)
 
-scoped instance instAddCommGroupV : AddCommGroup (V M H) := Submodule.addCommGroup _
+scoped instance instAddCommGroupV : AddCommGroup (complexParabolicHoms M H) := Submodule.addCommGroup _
 
-scoped instance (priority := 10000) instAddCommMonoidV : AddCommMonoid (V M H) :=
+scoped instance (priority := 10000) instAddCommMonoidV : AddCommMonoid (complexParabolicHoms M H) :=
   (instAddCommGroupV M H).toAddCommMonoid
 
 variable (S : Set ℕ)
 
-private def Gf : Set (Module.End ℂ (S2 M H)) :=
+def cuspHeckeGenerators : Set (Module.End ℂ (weightTwoCuspForms M H)) :=
   {T | (∃ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M), ℓ ∉ S ∧ T = CuspForm.heckeTLinH 2 hℓ hℓM) ∨
        (∃ q : ℕ, q.Prime ∧ q ∣ M ∧ T = CuspForm.heckeULinH 2 q) ∨
        (∃ d : (ZMod M)ˣ, T = CuspForm.diamondLinH 2 d)}
 
-private abbrev 𝔸 : Subalgebra ℂ (Module.End ℂ (S2 M H)) := Algebra.adjoin ℂ (Gf M H S)
+abbrev cuspHeckeAlgebra : Subalgebra ℂ (Module.End ℂ (weightTwoCuspForms M H)) := Algebra.adjoin ℂ (cuspHeckeGenerators M H S)
 
-private def Gc : Set (Module.End ℂ (V M H)) :=
-  {T : Module.End ℂ (V M H) |
+def parabolicHeckeGenerators : Set (Module.End ℂ (complexParabolicHoms M H)) :=
+  {T : Module.End ℂ (complexParabolicHoms M H) |
     (∃ (ℓ : ℕ) (hℓ : ℓ.Prime), (ℓ ∉ S ∨ ℓ ∣ M) ∧ ∀ v, haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
-      ((T v : V M H) : CohCarrier.H1 M H ℂ) = CohCarrier.heckeT M H ℓ ℂ (v : CohCarrier.H1 M H ℂ)) ∨
+      ((T v : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) = CohCarrier.heckeT M H ℓ ℂ (v : CohCarrier.H1 M H ℂ)) ∨
     (∃ d : (ZMod M)ˣ, ∀ v,
-      ((T v : V M H) : CohCarrier.H1 M H ℂ) = CohCarrier.diamondL M H ℂ d (v : CohCarrier.H1 M H ℂ))}
+      ((T v : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) = CohCarrier.diamondL M H ℂ d (v : CohCarrier.H1 M H ℂ))}
 
-private def A : Subalgebra ℂ (Module.End ℂ (V M H)) := Algebra.adjoin ℂ (Gc M H S)
+def parabolicHeckeAlgebra : Subalgebra ℂ (Module.End ℂ (complexParabolicHoms M H)) := Algebra.adjoin ℂ (parabolicHeckeGenerators M H S)
 
-private theorem A_def : A M H S = Algebra.adjoin ℂ (Gc M H S) := by
+private theorem A_def : parabolicHeckeAlgebra M H S = Algebra.adjoin ℂ (parabolicHeckeGenerators M H S) := by
   rfl
 
 section Psi
 
 variable {M H}
-variable (E : (S2 M H × S2 M H) ≃ₗ[ℂ] V M H)
+variable (E : (weightTwoCuspForms M H × weightTwoCuspForms M H) ≃ₗ[ℂ] complexParabolicHoms M H)
 
-private def Ψ : Module.End ℂ (S2 M H) →ₐ[ℂ] Module.End ℂ (V M H) where
+def heckeActionAlgHom : Module.End ℂ (weightTwoCuspForms M H) →ₐ[ℂ] Module.End ℂ (complexParabolicHoms M H) where
   toFun t := E.toLinearMap ∘ₗ (t.prodMap t) ∘ₗ E.symm.toLinearMap
   map_one' := by
     apply LinearMap.ext; intro v
@@ -450,25 +454,25 @@ private def Ψ : Module.End ℂ (S2 M H) →ₐ[ℂ] Module.End ℂ (V M H) wher
     rfl
   commutes' c := by
     apply LinearMap.ext; intro v
-    change E (LinearMap.prodMap (algebraMap ℂ (Module.End ℂ (S2 M H)) c)
-      (algebraMap ℂ (Module.End ℂ (S2 M H)) c) (E.symm v)) = (algebraMap ℂ (Module.End ℂ (V M H)) c) v
+    change E (LinearMap.prodMap (algebraMap ℂ (Module.End ℂ (weightTwoCuspForms M H)) c)
+      (algebraMap ℂ (Module.End ℂ (weightTwoCuspForms M H)) c) (E.symm v)) = (algebraMap ℂ (Module.End ℂ (complexParabolicHoms M H)) c) v
     rw [Module.algebraMap_end_eq_smul_id, Module.algebraMap_end_eq_smul_id]
     change E (c • (E.symm v).1, c • (E.symm v).2) = c • v
     rw [← Prod.smul_mk, map_smul]
     exact congrArg (c • ·) (E.apply_symm_apply v)
 
 omit [NeZero M] in
-private theorem Ψ_apply_E (t : Module.End ℂ (S2 M H)) (f g : S2 M H) : Ψ E t (E (f, g)) = E (t f, t g) := by
+private theorem Ψ_apply_E (t : Module.End ℂ (weightTwoCuspForms M H)) (f g : weightTwoCuspForms M H) : heckeActionAlgHom E t (E (f, g)) = E (t f, t g) := by
   change E (LinearMap.prodMap t t (E.symm (E (f, g)))) = _
   rw [E.symm_apply_apply]
   rfl
 
 omit [NeZero M] in
-private theorem Ψ_injective : Function.Injective (Ψ E) := by
+private theorem Ψ_injective : Function.Injective (heckeActionAlgHom E) := by
   intro s t h
   apply LinearMap.ext
   intro f
-  have := congrArg (fun x : Module.End ℂ (V M H) => (E.symm (x (E (f, 0)))).1) h
+  have := congrArg (fun x : Module.End ℂ (complexParabolicHoms M H) => (E.symm (x (E (f, 0)))).1) h
   simp only [Ψ_apply_E, LinearEquiv.symm_apply_apply] at this
   exact this
 
@@ -481,47 +485,47 @@ namespace EichlerShimuraGammaH
 section Main
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ} {S : Set ℕ}
-variable (E : (S2 M H × S2 M H) ≃ₗ[ℂ] V M H)
-  (hT : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f g : S2 M H),
+variable (E : (weightTwoCuspForms M H × weightTwoCuspForms M H) ≃ₗ[ℂ] complexParabolicHoms M H)
+  (hT : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f g : weightTwoCuspForms M H),
     haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-    ((E (CuspForm.heckeTLinH 2 hℓ hℓM f, CuspForm.heckeTLinH 2 hℓ hℓM g) : V M H) : CohCarrier.H1 M H ℂ) =
-      CohCarrier.heckeT M H ℓ ℂ ((E (f, g) : V M H) : CohCarrier.H1 M H ℂ))
-  (hU : ∀ (q : ℕ) (hq : q.Prime) (hqM : q ∣ M) (f g : S2 M H),
+    ((E (CuspForm.heckeTLinH 2 hℓ hℓM f, CuspForm.heckeTLinH 2 hℓ hℓM g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
+      CohCarrier.heckeT M H ℓ ℂ ((E (f, g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ))
+  (hU : ∀ (q : ℕ) (hq : q.Prime) (hqM : q ∣ M) (f g : weightTwoCuspForms M H),
     haveI : NeZero q := ⟨hq.ne_zero⟩
-    ((E (CuspForm.heckeULinH 2 q f, CuspForm.heckeULinH 2 q g) : V M H) : CohCarrier.H1 M H ℂ) =
-      CohCarrier.heckeT M H q ℂ ((E (f, g) : V M H) : CohCarrier.H1 M H ℂ))
-  (hD : ∀ (d : (ZMod M)ˣ) (f g : S2 M H),
-    ((E (CuspForm.diamondLinH 2 d f, CuspForm.diamondLinH 2 d g) : V M H) : CohCarrier.H1 M H ℂ) =
-      CohCarrier.diamondL M H ℂ d ((E (f, g) : V M H) : CohCarrier.H1 M H ℂ))
+    ((E (CuspForm.heckeULinH 2 q f, CuspForm.heckeULinH 2 q g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
+      CohCarrier.heckeT M H q ℂ ((E (f, g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ))
+  (hD : ∀ (d : (ZMod M)ˣ) (f g : weightTwoCuspForms M H),
+    ((E (CuspForm.diamondLinH 2 d f, CuspForm.diamondLinH 2 d g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
+      CohCarrier.diamondL M H ℂ d ((E (f, g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ))
 
 include hT in
-private theorem coe_Ψ_T (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (v : V M H) :
+private theorem coe_Ψ_T (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (v : complexParabolicHoms M H) :
     haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-    ((Ψ E (CuspForm.heckeTLinH 2 hℓ hℓM) v : V M H) : CohCarrier.H1 M H ℂ) =
+    ((heckeActionAlgHom E (CuspForm.heckeTLinH 2 hℓ hℓM) v : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
       CohCarrier.heckeT M H ℓ ℂ (v : CohCarrier.H1 M H ℂ) := by
   obtain ⟨⟨f, g⟩, rfl⟩ := E.surjective v
   rw [Ψ_apply_E]
   exact hT ℓ hℓ hℓM f g
 
 include hU in
-private theorem coe_Ψ_U (q : ℕ) (hq : q.Prime) (hqM : q ∣ M) (v : V M H) :
+private theorem coe_Ψ_U (q : ℕ) (hq : q.Prime) (hqM : q ∣ M) (v : complexParabolicHoms M H) :
     haveI : NeZero q := ⟨hq.ne_zero⟩
-    ((Ψ E (CuspForm.heckeULinH 2 q) v : V M H) : CohCarrier.H1 M H ℂ) =
+    ((heckeActionAlgHom E (CuspForm.heckeULinH 2 q) v : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
       CohCarrier.heckeT M H q ℂ (v : CohCarrier.H1 M H ℂ) := by
   obtain ⟨⟨f, g⟩, rfl⟩ := E.surjective v
   rw [Ψ_apply_E]
   exact hU q hq hqM f g
 
 include hD in
-private theorem coe_Ψ_D (d : (ZMod M)ˣ) (v : V M H) :
-    ((Ψ E (CuspForm.diamondLinH 2 d) v : V M H) : CohCarrier.H1 M H ℂ) =
+private theorem coe_Ψ_D (d : (ZMod M)ˣ) (v : complexParabolicHoms M H) :
+    ((heckeActionAlgHom E (CuspForm.diamondLinH 2 d) v : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
       CohCarrier.diamondL M H ℂ d (v : CohCarrier.H1 M H ℂ) := by
   obtain ⟨⟨f, g⟩, rfl⟩ := E.surjective v
   rw [Ψ_apply_E]
   exact hD d f g
 
 include hT hU hD in
-private theorem Gc_eq : Gc M H S = (Ψ E) '' (Gf M H S) := by
+private theorem Gc_eq : parabolicHeckeGenerators M H S = (heckeActionAlgHom E) '' (cuspHeckeGenerators M H S) := by
   ext T
   constructor
   · rintro (⟨ℓ, hℓ, hℓS, h⟩ | ⟨d, h⟩)
@@ -542,31 +546,31 @@ private theorem Gc_eq : Gc M H S = (Ψ E) '' (Gf M H S) := by
     · exact Or.inr ⟨d, fun v => coe_Ψ_D E hD d v⟩
 
 include hT hU hD in
-private theorem A_eq_map : A M H S = (𝔸 M H S).map (Ψ E) := by
+private theorem A_eq_map : parabolicHeckeAlgebra M H S = (cuspHeckeAlgebra M H S).map (heckeActionAlgHom E) := by
   rw [A_def, Gc_eq E hT hU hD, AlgHom.map_adjoin]
 
-variable (b : Module.Basis (Fin 1) ↥(𝔸 M H S) (S2 M H))
+variable (b : Module.Basis (Fin 1) ↥(cuspHeckeAlgebra M H S) (weightTwoCuspForms M H))
 
-private def f₀ : S2 M H := b 0
+private def f₀ : weightTwoCuspForms M H := b 0
 
-private theorem hf₀ (g : S2 M H) : ∃ T : ↥(𝔸 M H S), (T : Module.End ℂ (S2 M H)) (f₀ b) = g := by
+private theorem hf₀ (g : weightTwoCuspForms M H) : ∃ T : ↥(cuspHeckeAlgebra M H S), (T : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) = g := by
   refine ⟨b.repr g 0, ?_⟩
   have := b.sum_repr g
   rw [Fin.sum_univ_one] at this
   exact this
 
-private theorem eq_zero_of_apply_f₀ (t : ↥(𝔸 M H S)) (ht : (t : Module.End ℂ (S2 M H)) (f₀ b) = 0) : t = 0 := by
+private theorem eq_zero_of_apply_f₀ (t : ↥(cuspHeckeAlgebra M H S)) (ht : (t : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) = 0) : t = 0 := by
   have hli := b.linearIndependent
   rw [Fintype.linearIndependent_iff] at hli
   exact hli (fun _ => t) (by rw [Fin.sum_univ_one]; exact ht) 0
 
-private def κ : (↥(𝔸 M H S) × ↥(𝔸 M H S)) →ₗ[ℂ] V M H :=
+private def κ : (↥(cuspHeckeAlgebra M H S) × ↥(cuspHeckeAlgebra M H S)) →ₗ[ℂ] complexParabolicHoms M H :=
   E.toLinearMap ∘ₗ
-    (((LinearMap.applyₗ (f₀ b)).comp (𝔸 M H S).val.toLinearMap).prodMap
-      ((LinearMap.applyₗ (f₀ b)).comp (𝔸 M H S).val.toLinearMap))
+    (((LinearMap.applyₗ (f₀ b)).comp (cuspHeckeAlgebra M H S).val.toLinearMap).prodMap
+      ((LinearMap.applyₗ (f₀ b)).comp (cuspHeckeAlgebra M H S).val.toLinearMap))
 
-private theorem κ_apply (t : ↥(𝔸 M H S) × ↥(𝔸 M H S)) :
-    κ E b t = E ((t.1 : Module.End ℂ (S2 M H)) (f₀ b), (t.2 : Module.End ℂ (S2 M H)) (f₀ b)) := by
+private theorem κ_apply (t : ↥(cuspHeckeAlgebra M H S) × ↥(cuspHeckeAlgebra M H S)) :
+    κ E b t = E ((t.1 : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b), (t.2 : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b)) := by
   rfl
 
 private theorem κ_bijective : Function.Bijective (κ E b) := by
@@ -586,72 +590,72 @@ private theorem κ_bijective : Function.Bijective (κ E b) := by
     obtain ⟨T₁, hT₁⟩ := hf₀ b g
     exact ⟨(T₀, T₁), by rw [κ_apply, hT₀, hT₁]⟩
 
-variable (hA : A M H S = (𝔸 M H S).map (Ψ E))
+variable (hA : parabolicHeckeAlgebra M H S = (cuspHeckeAlgebra M H S).map (heckeActionAlgHom E))
 
-private def bv : Fin 2 → V M H := ![E (f₀ b, 0), E (0, f₀ b)]
+private def bv : Fin 2 → complexParabolicHoms M H := ![E (f₀ b, 0), E (0, f₀ b)]
 
 include hA in
-private theorem exists_of_mem_A (a : ↥(A M H S)) : ∃ t : ↥(𝔸 M H S), (a : Module.End ℂ (V M H)) = Ψ E t := by
-  have ha : (a : Module.End ℂ (V M H)) ∈ (𝔸 M H S).map (Ψ E) := hA ▸ a.2
+private theorem exists_of_mem_A (a : ↥(parabolicHeckeAlgebra M H S)) : ∃ t : ↥(cuspHeckeAlgebra M H S), (a : Module.End ℂ (complexParabolicHoms M H)) = heckeActionAlgHom E t := by
+  have ha : (a : Module.End ℂ (complexParabolicHoms M H)) ∈ (cuspHeckeAlgebra M H S).map (heckeActionAlgHom E) := hA ▸ a.2
   obtain ⟨t, ht, hta⟩ := Subalgebra.mem_map.mp ha
   exact ⟨⟨t, ht⟩, hta.symm⟩
 
-private theorem smul_bv_sum (t₀ t₁ : ↥(𝔸 M H S)) :
-    (Ψ E t₀) (E (f₀ b, 0)) + (Ψ E t₁) (E (0, f₀ b)) =
-      E ((t₀ : Module.End ℂ (S2 M H)) (f₀ b), (t₁ : Module.End ℂ (S2 M H)) (f₀ b)) := by
+private theorem smul_bv_sum (t₀ t₁ : ↥(cuspHeckeAlgebra M H S)) :
+    (heckeActionAlgHom E t₀) (E (f₀ b, 0)) + (heckeActionAlgHom E t₁) (E (0, f₀ b)) =
+      E ((t₀ : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b), (t₁ : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b)) := by
   rw [Ψ_apply_E, Ψ_apply_E, map_zero, map_zero, ← map_add, Prod.mk_add_mk, add_zero, zero_add]
 
 include hA in
-private theorem linearIndependent_bv : LinearIndependent ↥(A M H S) (bv E b) := by
-  refine (Fintype.linearIndependent_iff (ι := Fin 2) (R := ↥(A M H S)) (v := bv E b)).mpr ?_
+private theorem linearIndependent_bv : LinearIndependent ↥(parabolicHeckeAlgebra M H S) (bv E b) := by
+  refine (Fintype.linearIndependent_iff (ι := Fin 2) (R := ↥(parabolicHeckeAlgebra M H S)) (v := bv E b)).mpr ?_
   intro c hc
   obtain ⟨t₀, ht₀⟩ := exists_of_mem_A E hA (c 0)
   obtain ⟨t₁, ht₁⟩ := exists_of_mem_A E hA (c 1)
   rw [Fin.sum_univ_two] at hc
-  change (c 0 : Module.End ℂ (V M H)) (E (f₀ b, 0)) + (c 1 : Module.End ℂ (V M H)) (E (0, f₀ b)) = 0 at hc
+  change (c 0 : Module.End ℂ (complexParabolicHoms M H)) (E (f₀ b, 0)) + (c 1 : Module.End ℂ (complexParabolicHoms M H)) (E (0, f₀ b)) = 0 at hc
   rw [ht₀, ht₁, smul_bv_sum, ← κ_apply E b (t₀, t₁)] at hc
   have h0 : (t₀, t₁) = 0 := (κ_bijective E b).1 (hc.trans (map_zero _).symm)
   simp only [Prod.mk_eq_zero] at h0
   intro i
   fin_cases i
-  · apply Subtype.ext; change (c 0 : Module.End ℂ (V M H)) = 0; rw [ht₀, h0.1]; exact map_zero _
-  · apply Subtype.ext; change (c 1 : Module.End ℂ (V M H)) = 0; rw [ht₁, h0.2]; exact map_zero _
+  · apply Subtype.ext; change (c 0 : Module.End ℂ (complexParabolicHoms M H)) = 0; rw [ht₀, h0.1]; exact map_zero _
+  · apply Subtype.ext; change (c 1 : Module.End ℂ (complexParabolicHoms M H)) = 0; rw [ht₁, h0.2]; exact map_zero _
 
 include hA in
-private theorem span_bv : ⊤ ≤ Submodule.span ↥(A M H S) (Set.range (bv E b)) := by
+private theorem span_bv : ⊤ ≤ Submodule.span ↥(parabolicHeckeAlgebra M H S) (Set.range (bv E b)) := by
   intro v _
   obtain ⟨⟨t₀, t₁⟩, rfl⟩ := (κ_bijective E b).2 v
   rw [κ_apply, ← smul_bv_sum]
-  have hm0 : Ψ E t₀ ∈ A M H S := by rw [hA]; exact Subalgebra.mem_map.mpr ⟨_, t₀.2, rfl⟩
-  have hm1 : Ψ E t₁ ∈ A M H S := by rw [hA]; exact Subalgebra.mem_map.mpr ⟨_, t₁.2, rfl⟩
-  have e0 : (Ψ E t₀) (E (f₀ b, 0)) = (⟨Ψ E t₀, hm0⟩ : ↥(A M H S)) • bv E b 0 := rfl
-  have e1 : (Ψ E t₁) (E (0, f₀ b)) = (⟨Ψ E t₁, hm1⟩ : ↥(A M H S)) • bv E b 1 := rfl
+  have hm0 : heckeActionAlgHom E t₀ ∈ parabolicHeckeAlgebra M H S := by rw [hA]; exact Subalgebra.mem_map.mpr ⟨_, t₀.2, rfl⟩
+  have hm1 : heckeActionAlgHom E t₁ ∈ parabolicHeckeAlgebra M H S := by rw [hA]; exact Subalgebra.mem_map.mpr ⟨_, t₁.2, rfl⟩
+  have e0 : (heckeActionAlgHom E t₀) (E (f₀ b, 0)) = (⟨heckeActionAlgHom E t₀, hm0⟩ : ↥(parabolicHeckeAlgebra M H S)) • bv E b 0 := rfl
+  have e1 : (heckeActionAlgHom E t₁) (E (0, f₀ b)) = (⟨heckeActionAlgHom E t₁, hm1⟩ : ↥(parabolicHeckeAlgebra M H S)) • bv E b 1 := rfl
   rw [e0, e1]
   exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
     (Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, rfl⟩))
 
-private def basisA : Module.Basis (Fin 2) ↥(A M H S) (V M H) :=
+private def basisA : Module.Basis (Fin 2) ↥(parabolicHeckeAlgebra M H S) (complexParabolicHoms M H) :=
   Module.Basis.mk (linearIndependent_bv E b hA) (span_bv E b hA)
 
-private def eig𝔸 (χ' : ↥(𝔸 M H S) → ℂ) : Submodule ℂ ↥(𝔸 M H S) where
-  carrier := {x | ∀ t : ↥(𝔸 M H S), t * x = χ' t • x}
+private def eig𝔸 (χ' : ↥(cuspHeckeAlgebra M H S) → ℂ) : Submodule ℂ ↥(cuspHeckeAlgebra M H S) where
+  carrier := {x | ∀ t : ↥(cuspHeckeAlgebra M H S), t * x = χ' t • x}
   zero_mem' t := by simp
   add_mem' {x y} hx hy t := by rw [mul_add, hx t, hy t, smul_add]
   smul_mem' c x hx t := by rw [mul_smul_comm, hx t, smul_comm]
 
 include b in
-private theorem eig𝔸_line (χ' : ↥(𝔸 M H S) →ₐ[ℂ] ℂ)
-    (hone : Module.finrank ℂ ↥(⨅ a : ↥(𝔸 M H S),
-      Module.End.eigenspace (a : Module.End ℂ (S2 M H)) (χ' a)) = 1) :
-    ∃ x₀ : ↥(𝔸 M H S), x₀ ∈ eig𝔸 (S := S) χ' ∧ x₀ ≠ 0 ∧
+private theorem eig𝔸_line (χ' : ↥(cuspHeckeAlgebra M H S) →ₐ[ℂ] ℂ)
+    (hone : Module.finrank ℂ ↥(⨅ a : ↥(cuspHeckeAlgebra M H S),
+      Module.End.eigenspace (a : Module.End ℂ (weightTwoCuspForms M H)) (χ' a)) = 1) :
+    ∃ x₀ : ↥(cuspHeckeAlgebra M H S), x₀ ∈ eig𝔸 (S := S) χ' ∧ x₀ ≠ 0 ∧
       ∀ y ∈ eig𝔸 (S := S) χ', ∃ c : ℂ, y = c • x₀ := by
-  set W : Submodule ℂ (S2 M H) := ⨅ a : ↥(𝔸 M H S),
-    Module.End.eigenspace (a : Module.End ℂ (S2 M H)) (χ' a) with hW
-  have hmemW : ∀ w : S2 M H, w ∈ W ↔ ∀ a : ↥(𝔸 M H S), (a : Module.End ℂ (S2 M H)) w = χ' a • w := by
+  set W : Submodule ℂ (weightTwoCuspForms M H) := ⨅ a : ↥(cuspHeckeAlgebra M H S),
+    Module.End.eigenspace (a : Module.End ℂ (weightTwoCuspForms M H)) (χ' a) with hW
+  have hmemW : ∀ w : weightTwoCuspForms M H, w ∈ W ↔ ∀ a : ↥(cuspHeckeAlgebra M H S), (a : Module.End ℂ (weightTwoCuspForms M H)) w = χ' a • w := by
     intro w
     simp only [hW, Submodule.mem_iInf, Module.End.mem_eigenspace_iff]
   have : Module.Finite ℂ ↥W := Module.finite_of_finrank_eq_succ hone
-  obtain ⟨w₀, hw₀W, hw₀⟩ : ∃ w₀ : S2 M H, w₀ ∈ W ∧ w₀ ≠ 0 := by
+  obtain ⟨w₀, hw₀W, hw₀⟩ : ∃ w₀ : weightTwoCuspForms M H, w₀ ∈ W ∧ w₀ ≠ 0 := by
     have : 0 < Module.finrank ℂ ↥W := by rw [hone]; exact one_pos
     obtain ⟨⟨w, hw⟩, hne⟩ := (Module.finrank_pos_iff_exists_ne_zero).mp this
     exact ⟨w, hw, fun h => hne (Subtype.ext h)⟩
@@ -670,7 +674,7 @@ private theorem eig𝔸_line (χ' : ↥(𝔸 M H S) →ₐ[ℂ] ℂ)
   have hx₀ne : x₀ ≠ 0 := by
     intro h; apply hw₀; rw [← hx₀, h]; rfl
   refine ⟨x₀, hx₀mem, hx₀ne, fun y hy => ?_⟩
-  have hyW : (y : Module.End ℂ (S2 M H)) (f₀ b) ∈ W := by
+  have hyW : (y : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) ∈ W := by
     rw [hmemW]
     intro a
     rw [← Module.End.mul_apply, ← Subalgebra.coe_mul, hy a, Subalgebra.coe_smul, LinearMap.smul_apply]
@@ -681,22 +685,22 @@ private theorem eig𝔸_line (χ' : ↥(𝔸 M H S) →ₐ[ℂ] ℂ)
   rw [Subalgebra.coe_sub, LinearMap.sub_apply, hc, Subalgebra.coe_smul, LinearMap.smul_apply, hx₀, sub_self]
 
 include b hA in
-private theorem finrank_eigenspace_eq_two (χ : ↥(A M H S) →ₐ[ℂ] ℂ) (χ' : ↥(𝔸 M H S) → ℂ)
-    (hχ' : ∀ t : ↥(𝔸 M H S), χ' t = χ ⟨Ψ E t, hA ▸ Subalgebra.mem_map.mpr ⟨_, t.2, rfl⟩⟩)
-    (x₀ : ↥(𝔸 M H S)) (hx₀ : x₀ ∈ eig𝔸 (S := S) χ') (hx₀ne : x₀ ≠ 0)
+private theorem finrank_eigenspace_eq_two (χ : ↥(parabolicHeckeAlgebra M H S) →ₐ[ℂ] ℂ) (χ' : ↥(cuspHeckeAlgebra M H S) → ℂ)
+    (hχ' : ∀ t : ↥(cuspHeckeAlgebra M H S), χ' t = χ ⟨heckeActionAlgHom E t, hA ▸ Subalgebra.mem_map.mpr ⟨_, t.2, rfl⟩⟩)
+    (x₀ : ↥(cuspHeckeAlgebra M H S)) (hx₀ : x₀ ∈ eig𝔸 (S := S) χ') (hx₀ne : x₀ ≠ 0)
     (hline : ∀ y ∈ eig𝔸 (S := S) χ', ∃ c : ℂ, y = c • x₀) :
-    Module.finrank ℂ ↥(⨅ a : ↥(A M H S), Module.End.eigenspace (a : Module.End ℂ (V M H)) (χ a)) = 2 := by
-  set Eχ : Submodule ℂ (V M H) := ⨅ a : ↥(A M H S), Module.End.eigenspace (a : Module.End ℂ (V M H)) (χ a)
-  have hmem : ∀ t : ↥(𝔸 M H S) × ↥(𝔸 M H S),
+    Module.finrank ℂ ↥(⨅ a : ↥(parabolicHeckeAlgebra M H S), Module.End.eigenspace (a : Module.End ℂ (complexParabolicHoms M H)) (χ a)) = 2 := by
+  set Eχ : Submodule ℂ (complexParabolicHoms M H) := ⨅ a : ↥(parabolicHeckeAlgebra M H S), Module.End.eigenspace (a : Module.End ℂ (complexParabolicHoms M H)) (χ a)
+  have hmem : ∀ t : ↥(cuspHeckeAlgebra M H S) × ↥(cuspHeckeAlgebra M H S),
       κ E b t ∈ Eχ ↔ t.1 ∈ eig𝔸 (S := S) χ' ∧ t.2 ∈ eig𝔸 (S := S) χ' := by
     intro t
     simp only [Eχ, Submodule.mem_iInf, Module.End.mem_eigenspace_iff]
     constructor
     · intro h
-      have key : ∀ s : ↥(𝔸 M H S), (s * t.1, s * t.2) = (χ' s • t.1, χ' s • t.2) := by
+      have key : ∀ s : ↥(cuspHeckeAlgebra M H S), (s * t.1, s * t.2) = (χ' s • t.1, χ' s • t.2) := by
         intro s
-        have hs := h ⟨Ψ E s, hA ▸ Subalgebra.mem_map.mpr ⟨_, s.2, rfl⟩⟩
-        change Ψ E s (κ E b t) = _ at hs
+        have hs := h ⟨heckeActionAlgHom E s, hA ▸ Subalgebra.mem_map.mpr ⟨_, s.2, rfl⟩⟩
+        change heckeActionAlgHom E s (κ E b t) = _ at hs
         rw [κ_apply, Ψ_apply_E, ← hχ'] at hs
         apply (κ_bijective E b).1
         rw [κ_apply, κ_apply]
@@ -707,18 +711,18 @@ private theorem finrank_eigenspace_eq_two (χ : ↥(A M H S) →ₐ[ℂ] ℂ) (�
       exact ⟨fun s => (Prod.ext_iff.mp (key s)).1, fun s => (Prod.ext_iff.mp (key s)).2⟩
     · rintro ⟨h1, h2⟩ a
       obtain ⟨s, hs⟩ := exists_of_mem_A E hA a
-      have has : a = ⟨Ψ E s, hA ▸ Subalgebra.mem_map.mpr ⟨_, s.2, rfl⟩⟩ := Subtype.ext hs
+      have has : a = ⟨heckeActionAlgHom E s, hA ▸ Subalgebra.mem_map.mpr ⟨_, s.2, rfl⟩⟩ := Subtype.ext hs
       rw [has, ← hχ']
-      change Ψ E s (κ E b t) = χ' s • κ E b t
+      change heckeActionAlgHom E s (κ E b t) = χ' s • κ E b t
       rw [κ_apply, Ψ_apply_E]
-      have e1 : (s : Module.End ℂ (S2 M H)) ((t.1 : Module.End ℂ (S2 M H)) (f₀ b)) =
-          χ' s • (t.1 : Module.End ℂ (S2 M H)) (f₀ b) := by
+      have e1 : (s : Module.End ℂ (weightTwoCuspForms M H)) ((t.1 : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b)) =
+          χ' s • (t.1 : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) := by
         rw [← Module.End.mul_apply, ← Subalgebra.coe_mul, h1 s, Subalgebra.coe_smul, LinearMap.smul_apply]
-      have e2 : (s : Module.End ℂ (S2 M H)) ((t.2 : Module.End ℂ (S2 M H)) (f₀ b)) =
-          χ' s • (t.2 : Module.End ℂ (S2 M H)) (f₀ b) := by
+      have e2 : (s : Module.End ℂ (weightTwoCuspForms M H)) ((t.2 : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b)) =
+          χ' s • (t.2 : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) := by
         rw [← Module.End.mul_apply, ← Subalgebra.coe_mul, h2 s, Subalgebra.coe_smul, LinearMap.smul_apply]
       rw [e1, e2, ← Prod.smul_mk, map_smul]
-  have hxf : (x₀ : Module.End ℂ (S2 M H)) (f₀ b) ≠ 0 := fun h => hx₀ne (eq_zero_of_apply_f₀ b x₀ h)
+  have hxf : (x₀ : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) ≠ 0 := fun h => hx₀ne (eq_zero_of_apply_f₀ b x₀ h)
   let φ : (ℂ × ℂ) →ₗ[ℂ] ↥Eχ :=
     { toFun := fun c => ⟨κ E b (c.1 • x₀, c.2 • x₀), (hmem _).mpr
         ⟨Submodule.smul_mem _ _ hx₀, Submodule.smul_mem _ _ hx₀⟩⟩
@@ -734,14 +738,14 @@ private theorem finrank_eigenspace_eq_two (χ : ↥(A M H S) →ₐ[ℂ] ℂ) (�
   have hφ : Function.Bijective φ := by
     constructor
     · intro c d h
-      have h' := congrArg (fun z : ↥Eχ => (z : V M H)) h
+      have h' := congrArg (fun z : ↥Eχ => (z : complexParabolicHoms M H)) h
       change κ E b _ = κ E b _ at h'
       rw [κ_apply, κ_apply] at h'
       have h'' := E.injective h'
       simp only [Prod.mk.injEq, Subalgebra.coe_smul, LinearMap.smul_apply] at h''
       obtain ⟨ha, hb⟩ := h''
-      have ha' : (c.1 - d.1) • (x₀ : Module.End ℂ (S2 M H)) (f₀ b) = 0 := by rw [sub_smul, ha, sub_self]
-      have hb' : (c.2 - d.2) • (x₀ : Module.End ℂ (S2 M H)) (f₀ b) = 0 := by rw [sub_smul, hb, sub_self]
+      have ha' : (c.1 - d.1) • (x₀ : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) = 0 := by rw [sub_smul, ha, sub_self]
+      have hb' : (c.2 - d.2) • (x₀ : Module.End ℂ (weightTwoCuspForms M H)) (f₀ b) = 0 := by rw [sub_smul, hb, sub_self]
       rw [smul_eq_zero] at ha' hb'
       exact Prod.ext (sub_eq_zero.mp (ha'.resolve_right hxf)) (sub_eq_zero.mp (hb'.resolve_right hxf))
     · rintro ⟨v, hv⟩
@@ -757,9 +761,9 @@ private theorem finrank_eigenspace_eq_two (χ : ↥(A M H S) →ₐ[ℂ] ℂ) (�
 end Main
 
 private def mkE {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
-    (ES : (S2 M H × S2 M H) →ₗ[ℂ] CohCarrier.H1 M H ℂ) (hinj : Function.Injective ES)
+    (ES : (weightTwoCuspForms M H × weightTwoCuspForms M H) →ₗ[ℂ] CohCarrier.H1 M H ℂ) (hinj : Function.Injective ES)
     (hrange : LinearMap.range ES = parabolicHoms ℂ (CohCarrier.GammaH M H) ℂ) :
-    (S2 M H × S2 M H) ≃ₗ[ℂ] V M H :=
+    (weightTwoCuspForms M H × weightTwoCuspForms M H) ≃ₗ[ℂ] complexParabolicHoms M H :=
   LinearEquiv.ofBijective (ES.codRestrict _ (fun fg => hrange ▸ LinearMap.mem_range_self ES fg))
     ⟨fun x y h => hinj (congrArg Subtype.val h), by
       rintro ⟨v, hv⟩
@@ -768,41 +772,41 @@ private def mkE {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
       exact ⟨fg, rfl⟩⟩
 
 private theorem coe_mkE {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
-    (ES : (S2 M H × S2 M H) →ₗ[ℂ] CohCarrier.H1 M H ℂ) (hinj : Function.Injective ES)
-    (hrange : LinearMap.range ES = parabolicHoms ℂ (CohCarrier.GammaH M H) ℂ) (fg : S2 M H × S2 M H) :
-    ((mkE ES hinj hrange fg : V M H) : CohCarrier.H1 M H ℂ) = ES fg := by
+    (ES : (weightTwoCuspForms M H × weightTwoCuspForms M H) →ₗ[ℂ] CohCarrier.H1 M H ℂ) (hinj : Function.Injective ES)
+    (hrange : LinearMap.range ES = parabolicHoms ℂ (CohCarrier.GammaH M H) ℂ) (fg : weightTwoCuspForms M H × weightTwoCuspForms M H) :
+    ((mkE ES hinj hrange fg : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) = ES fg := by
   rfl
 
 private theorem main (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (S : Set ℕ) (hSfin : S.Finite) :
-    Nonempty (Module.Basis (Fin 2) ↥(A M H S) (V M H)) ∧
-    ∀ χ : ↥(A M H S) →ₐ[ℂ] ℂ,
-      Module.finrank ℂ ↥(⨅ a : ↥(A M H S), Module.End.eigenspace (a : Module.End ℂ (V M H)) (χ a)) = 2 := by
+    Nonempty (Module.Basis (Fin 2) ↥(parabolicHeckeAlgebra M H S) (complexParabolicHoms M H)) ∧
+    ∀ χ : ↥(parabolicHeckeAlgebra M H S) →ₐ[ℂ] ℂ,
+      Module.finrank ℂ ↥(⨅ a : ↥(parabolicHeckeAlgebra M H S), Module.End.eigenspace (a : Module.End ℂ (complexParabolicHoms M H)) (χ a)) = 2 := by
   obtain ⟨J, ES, -, -, hinj, hrange, hT', hU', hD'⟩ := CohCarrier.exists_eichlerShimura_H1_gammaH M H
   have hEcoe := coe_mkE ES hinj hrange
   generalize hE : mkE ES hinj hrange = E at hEcoe
-  have hT : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f g : S2 M H),
+  have hT : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (f g : weightTwoCuspForms M H),
       haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-      ((E (CuspForm.heckeTLinH 2 hℓ hℓM f, CuspForm.heckeTLinH 2 hℓ hℓM g) : V M H) : CohCarrier.H1 M H ℂ) =
-        CohCarrier.heckeT M H ℓ ℂ ((E (f, g) : V M H) : CohCarrier.H1 M H ℂ) := by
+      ((E (CuspForm.heckeTLinH 2 hℓ hℓM f, CuspForm.heckeTLinH 2 hℓ hℓM g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
+        CohCarrier.heckeT M H ℓ ℂ ((E (f, g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) := by
     intro ℓ hℓ hℓM f g; rw [hEcoe, hEcoe]; exact hT' ℓ hℓ hℓM f g
-  have hU : ∀ (q : ℕ) (hq : q.Prime) (hqM : q ∣ M) (f g : S2 M H),
+  have hU : ∀ (q : ℕ) (hq : q.Prime) (hqM : q ∣ M) (f g : weightTwoCuspForms M H),
       haveI : NeZero q := ⟨hq.ne_zero⟩
-      ((E (CuspForm.heckeULinH 2 q f, CuspForm.heckeULinH 2 q g) : V M H) : CohCarrier.H1 M H ℂ) =
-        CohCarrier.heckeT M H q ℂ ((E (f, g) : V M H) : CohCarrier.H1 M H ℂ) := by
+      ((E (CuspForm.heckeULinH 2 q f, CuspForm.heckeULinH 2 q g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
+        CohCarrier.heckeT M H q ℂ ((E (f, g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) := by
     intro q hq hqM f g; rw [hEcoe, hEcoe]; exact hU' q hq hqM f g
-  have hD : ∀ (d : (ZMod M)ˣ) (f g : S2 M H),
-      ((E (CuspForm.diamondLinH 2 d f, CuspForm.diamondLinH 2 d g) : V M H) : CohCarrier.H1 M H ℂ) =
-        CohCarrier.diamondL M H ℂ d ((E (f, g) : V M H) : CohCarrier.H1 M H ℂ) := by
+  have hD : ∀ (d : (ZMod M)ˣ) (f g : weightTwoCuspForms M H),
+      ((E (CuspForm.diamondLinH 2 d f, CuspForm.diamondLinH 2 d g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) =
+        CohCarrier.diamondL M H ℂ d ((E (f, g) : complexParabolicHoms M H) : CohCarrier.H1 M H ℂ) := by
     intro d f g; rw [hEcoe, hEcoe]; exact hD' d f g
   obtain ⟨⟨b⟩, hone⟩ := CuspForm.nonempty_basis_fin_one_gammaH_and_finrank_eigenspace_eq_one M H S hSfin
 
-  obtain ⟨hA⟩ : PLift (A M H S = (𝔸 M H S).map (Ψ E)) := ⟨A_eq_map E hT hU hD⟩
+  obtain ⟨hA⟩ : PLift (parabolicHeckeAlgebra M H S = (cuspHeckeAlgebra M H S).map (heckeActionAlgHom E)) := ⟨A_eq_map E hT hU hD⟩
   refine ⟨Nonempty.intro (basisA (S := S) E b hA), fun χ => ?_⟩
-  let ι : ↥(𝔸 M H S) →ₐ[ℂ] ↥(A M H S) :=
-    ((Ψ E).comp (𝔸 M H S).val).codRestrict (A M H S)
+  let ι : ↥(cuspHeckeAlgebra M H S) →ₐ[ℂ] ↥(parabolicHeckeAlgebra M H S) :=
+    ((heckeActionAlgHom E).comp (cuspHeckeAlgebra M H S).val).codRestrict (parabolicHeckeAlgebra M H S)
       (fun t => hA ▸ Subalgebra.mem_map.mpr ⟨_, t.2, rfl⟩)
-  let χ' : ↥(𝔸 M H S) →ₐ[ℂ] ℂ := χ.comp ι
-  have hχ' : ∀ t : ↥(𝔸 M H S), χ' t = χ ⟨Ψ E t, hA ▸ Subalgebra.mem_map.mpr ⟨_, t.2, rfl⟩⟩ :=
+  let χ' : ↥(cuspHeckeAlgebra M H S) →ₐ[ℂ] ℂ := χ.comp ι
+  have hχ' : ∀ t : ↥(cuspHeckeAlgebra M H S), χ' t = χ ⟨heckeActionAlgHom E t, hA ▸ Subalgebra.mem_map.mpr ⟨_, t.2, rfl⟩⟩ :=
     fun t => rfl
   obtain ⟨x₀, hx₀, hx₀ne, hline⟩ := eig𝔸_line b χ' (hone χ')
   exact finrank_eigenspace_eq_two E b hA χ χ' hχ' x₀ hx₀ hx₀ne hline

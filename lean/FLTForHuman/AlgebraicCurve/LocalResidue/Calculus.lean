@@ -35,19 +35,23 @@ chain imports, and the `P1` re-landings were deleted in the P3.2 refactor round
   spec-pin: Theorems/Thm_AlgebraicCurve_Place_CanonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_eq_zero_of_surjective_algebraMap.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_CanonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_eq_zero_of_surjective_algebraMap.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.RingTheory.Derivation.Basic
-import Mathlib.Algebra.CharP.Defs
-import Mathlib.Algebra.CharP.Lemmas
-import Mathlib.Algebra.CharP.Frobenius
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Algebra.Module.NatInt
-import Mathlib.Algebra.GroupWithZero.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.RingTheory.Derivation.Basic
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Algebra.CharP.Lemmas
+public import Mathlib.Algebra.CharP.Frobenius
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Algebra.Module.NatInt
+public import Mathlib.Algebra.GroupWithZero.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

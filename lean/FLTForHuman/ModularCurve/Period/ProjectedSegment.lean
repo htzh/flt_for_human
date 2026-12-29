@@ -18,15 +18,19 @@ from these hypotheses.  The two analytic inputs `PtChartedHolomorphic` and
 path-integral steps are proved without the A-side Riemann-bilinear or
 multiplier/Petersson routes.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import Mathlib.Analysis.Complex.HasPrimitives
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import Mathlib.Analysis.Complex.HasPrimitives
+
+@[expose] public section
 
 set_option autoImplicit false
 

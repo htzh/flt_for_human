@@ -54,14 +54,18 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_slash_fricke_eq_sum_smul_of_ratCast_qExpansion.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_slash_fricke_eq_sum_smul_of_ratCast_qExpansion.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularForms.CohCarrier.Fricke
-import FLTForHuman.ModularForms.FrickeReciprocity
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.RingTheory.PowerSeries.GaloisDescent
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularForms.CohCarrier.Fricke
+public import FLTForHuman.ModularForms.FrickeReciprocity
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.RingTheory.PowerSeries.GaloisDescent
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

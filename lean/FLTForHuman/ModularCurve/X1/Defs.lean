@@ -28,11 +28,15 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 
 spec-pin: Definitions/Def_ModularCurve_X1.lean
 -/
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+module
+
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+
+@[expose] public section
 
 set_option autoImplicit false
 

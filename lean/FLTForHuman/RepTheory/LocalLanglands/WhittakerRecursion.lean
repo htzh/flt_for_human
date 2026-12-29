@@ -61,11 +61,15 @@
   spec-pin: P2M/Sol/S_UnramifiedWhittaker_summable_heckeRecursionSeq_mul_heckeRecursionSeq_mul_pow.lean
   spec-pin: P2M/Sol/S_UnramifiedWhittaker_tsum_heckeRecursionSeq_mul_heckeRecursionSeq_mul_pow_mul_rsEulerPoly_eval.lean
 -/
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

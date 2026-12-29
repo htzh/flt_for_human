@@ -45,19 +45,21 @@
   spec-pin: Theorems/Thm_CohCarrier_exists_surjective_doubleCoset_gammaH_zpowers_of_addOrderOf_eq.lean
   spec-pin: P2M/Sol/S_CohCarrier_exists_surjective_doubleCoset_gammaH_zpowers_of_addOrderOf_eq.lean
 -/
-import FLTForHuman.ModularForms.CohCarrier.CharInvolution
-import FLTForHuman.ModularForms.CohCarrier.Inst
-import FLTForHuman.ModularForms.CohCarrier.HeckeData
-import FLTForHuman.ModularForms.CohCarrier.CommTriplet
-import FLTForHuman.ModularForms.CohCarrier.Engine.CommTriplet
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularCurve.Gamma0Index
-import FLTForHuman.ModularCurve.PeriodHomPair
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.GroupTheory.Schreier
-import Mathlib.GroupTheory.DoubleCoset
-import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.CohCarrier.CharInvolution
+public import FLTForHuman.ModularForms.CohCarrier.Inst
+public import FLTForHuman.ModularForms.CohCarrier.HeckeData
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularCurve.PeriodHomPair
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+public import Mathlib.GroupTheory.Schreier
+public import Mathlib.GroupTheory.DoubleCoset
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.Gamma0Index -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

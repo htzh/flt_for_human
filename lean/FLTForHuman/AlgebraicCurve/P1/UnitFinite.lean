@@ -5,7 +5,12 @@ The original declaration order is preserved; import the preceding slice.
 
   spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.DivisorAction
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.DXCoeff
+public import FLTForHuman.AlgebraicCurve.P1.UnitNormalForm
+
+@[expose] public section
 
 noncomputable section
 

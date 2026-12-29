@@ -29,12 +29,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_le_iSup_typeSubmodule_dual_of_invariant_pairing.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_le_iSup_typeSubmodule_dual_of_invariant_pairing.lean   -- comparable copy
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.RepresentationTheory.SubrepresentationExtension
-import Mathlib.RepresentationTheory.Subrepresentation
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.Tactic
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.RepresentationTheory.SubrepresentationExtension
+public import Mathlib.RepresentationTheory.Subrepresentation
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

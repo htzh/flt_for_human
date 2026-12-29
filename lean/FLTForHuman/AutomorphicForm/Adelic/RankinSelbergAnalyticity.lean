@@ -114,23 +114,27 @@ must lower the cap knows the budget and the sites.
 * `dedup.py --within --module …`: 36 declarations, **0 duplicate clusters**, 0 removable lines.
 * `move_dead.py --dry-run`: **0 declarations, 0 lines**.
 -/
-import FLTForHuman.Analysis.SpecialFunctions.Pow.Decay
-import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergShellIndicator
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergTorusIntegral
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.MeasureTheory.ParametricIntegral
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.IdeleSPartIntegral
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+module
+
+public import FLTForHuman.Analysis.SpecialFunctions.Pow.Decay
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergShellIndicator
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergTorusIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.MeasureTheory.ParametricIntegral
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.IdeleSPartIntegral
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+
+@[expose] public section
 
 noncomputable section
 

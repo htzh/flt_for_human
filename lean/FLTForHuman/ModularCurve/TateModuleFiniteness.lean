@@ -24,12 +24,14 @@ spec-pin: P2M/Sol/S_ModularCurve_moduleFinite_and_free_padicInt_tateModule_jH.le
 spec-pin: Theorems/Thm_ModularCurve_moduleFinite_padicInt_tateModule_jOne.lean
 spec-pin: P2M/Sol/S_ModularCurve_moduleFinite_padicInt_tateModule_jOne.lean
 -/
-import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
-import FLTForHuman.Elliptic.TateModuleRankD
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.X1.Structure
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularForms.Gamma1CuspStructure
+module
+
+public import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.Modular.Series.QExpCalculus
+
+@[expose] public section
 
 set_option autoImplicit false
 

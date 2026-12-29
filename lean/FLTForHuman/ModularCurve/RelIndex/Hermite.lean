@@ -4,7 +4,11 @@
   The mathematics moved to `FLTForHuman/Modular/Algebra/Hermite.lean`; this file
   re-exports the declarations under the historical `ModularCurve.RelIndex` names.
 -/
-import FLTForHuman.Modular.Algebra.Hermite
+module
+
+public import FLTForHuman.Modular.Algebra.Hermite -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

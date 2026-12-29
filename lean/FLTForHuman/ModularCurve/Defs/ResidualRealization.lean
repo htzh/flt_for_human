@@ -21,10 +21,14 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 
 spec-pin: Definitions/Def_ModularCurve_ResidualRealization.lean
 -/
-import FLTForHuman.ModularCurve.Defs.HeckeModule
-import FLTForHuman.GaloisRep.Defs.Ramification
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import Mathlib.LinearAlgebra.Determinant
+module
+
+public import FLTForHuman.ModularCurve.Defs.HeckeModule
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import Mathlib.LinearAlgebra.Determinant
+
+@[expose] public section
 
 set_option autoImplicit false
 

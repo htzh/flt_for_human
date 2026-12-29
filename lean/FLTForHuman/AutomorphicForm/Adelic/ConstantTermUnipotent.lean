@@ -22,12 +22,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_constantTerm_adelicBox_unipotentGL2_mul.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_constantTerm_adelicBox_unipotentGL2_mul.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Tactic
+public import FLTForHuman.LinearAlgebra.Countable
+
+@[expose] public section
 
 set_option autoImplicit false
 

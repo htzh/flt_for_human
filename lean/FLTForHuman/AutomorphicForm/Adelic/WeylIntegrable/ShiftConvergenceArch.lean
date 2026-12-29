@@ -52,11 +52,15 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_LocalIntertwining_bounded_and_tendsto_integral_moebiusShift_sub_integral_realAtom.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_LocalIntertwining_bounded_and_tendsto_integral_moebiusShift_sub_integral_complexAtom.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchAtomValues
-import FLTForHuman.MeasureTheory.MoebiusIntegral
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchAtomValues
+public import FLTForHuman.MeasureTheory.MoebiusIntegral
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

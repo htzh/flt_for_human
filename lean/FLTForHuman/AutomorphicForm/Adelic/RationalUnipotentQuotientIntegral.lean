@@ -26,10 +26,14 @@
   spec-pin: Theorems/Thm_AutomorphicForm_integral_rationalTorusUnipotentQuotient_tsum_units_eq_integral_rationalCentreUnipotentQuotient.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_integral_rationalTorusUnipotentQuotient_tsum_units_eq_integral_rationalCentreUnipotentQuotient.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentBoxSheet
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentClosed
-import FLTForHuman.MeasureTheory.HaarQuotient
-import FLTForHuman.MeasureTheory.IsFundamentalDomainCosets
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentBoxSheet
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentClosed
+public import FLTForHuman.MeasureTheory.HaarQuotient
+public import FLTForHuman.MeasureTheory.IsFundamentalDomainCosets
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,7 +6,11 @@ Repartitions and the Riemann–Roch space, after FLT's
 Statements are transcribed textually; only the pin's `import Mathlib` /
 `Def_AlgebraicCurve_DivisorClassGroup` are replaced by the port's `Defs` modules.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+
+@[expose] public section
 
 set_option autoImplicit false
 

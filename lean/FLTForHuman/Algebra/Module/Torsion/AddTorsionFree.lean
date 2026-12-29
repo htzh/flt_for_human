@@ -23,8 +23,12 @@
   Assumes: mathlib `v4.34.0` only. The statement is the port's, not the pin's, so the module
   carries no `spec-pin:` wire.
 -/
-import Mathlib.Algebra.Module.Torsion.Field
-import Mathlib.Basic.Complex.Basic
+module
+
+public import Mathlib.Algebra.Module.Torsion.Field
+public import Mathlib.Basic.Complex.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

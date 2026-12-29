@@ -24,17 +24,20 @@ Reference (public mirror, pinned):
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_exists_pointEnd_eq_of_mem_isogenyEndSubring.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_exists_restrictAlong_placeOfPoint_eq_add.lean
 -/
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.Isogeny.DualAPI
-import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.WeierstrassCurve.PrincipalDivisors
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
-import Mathlib.Tactic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.WeierstrassCurve.PrincipalDivisors
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+public import Mathlib.Tactic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -98,7 +101,7 @@ is what makes `Engine.lean` and `GenusOnePlaceGateCentred.lean` unimportable tog
 `private` name is mangled, so it can no longer clash, while instance search still finds it for
 the modules that rely on it (`IsogenyEndDatum/DualEndData.lean`, `Isogeny/KernelBaseChange.lean`).
 Which side yields is the playbook §2.4 rule: the pin-public copy stays. -/
-private instance instInfinitePlace : InfinitePlace W where
+instance infinitePlaceOfCentredGate : InfinitePlace W where
   place := placeOfPoint (0 : W.Point)
   not_isFinitePlace := fun h =>
     algebraMap_mk_C_X_notMem_toValuationSubring_placeOfPoint_zero (W := W) (h _)

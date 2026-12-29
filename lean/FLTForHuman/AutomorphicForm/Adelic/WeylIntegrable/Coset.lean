@@ -13,8 +13,12 @@
   lines 677–851 (pinned `aa2d8b3`), sections `Coset` and `ModFin` of the pin namespace
   `AutomorphicForm.WeylIntegrable`.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

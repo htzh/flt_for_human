@@ -19,18 +19,22 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_injective_doubleCoset_forall_diamondPullbackModL_smul_place_eq_of_ord_pos.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_injective_doubleCoset_forall_diamondPullbackModL_smul_place_eq_of_ord_pos.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
-import FLTForHuman.ModularCurve.QExpNaturality.GammaHDiamond
-import FLTForHuman.ModularCurve.XH.CyclicTorsionDictionary
-import FLTForHuman.ModularCurve.XH.OrdNegInjection
-import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.WeierstrassCurve.Automorphism.TorsionBasis
-import FLTForHuman.ModularCurve.Defs.XHDiamondModL
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
+public import FLTForHuman.ModularCurve.QExpNaturality.GammaHDiamond
+public import FLTForHuman.ModularCurve.XH.CyclicTorsionDictionary
+public import FLTForHuman.ModularCurve.XH.OrdNegInjection
+public import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.WeierstrassCurve.Automorphism.TorsionBasis
+public import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+public import FLTForHuman.ModularCurve.FullLevelFunctionField
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

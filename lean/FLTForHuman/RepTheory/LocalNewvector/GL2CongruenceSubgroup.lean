@@ -82,14 +82,20 @@
     `gl2UnipotentPadic_mem_gl2CongruenceSubgroup`), so the heaviest declaration costs ≈4–8 k
     heartbeats against the project cap of 4 M. No `set_option maxHeartbeats` is carried.
 -/
+module
 
-import Mathlib.Topology.Algebra.Nonarchimedean.Basic
-import Mathlib.NumberTheory.Padics.PadicNumbers
-import Mathlib.Topology.Algebra.Constructions
-import Mathlib.Topology.Algebra.Group.Matrix
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Algebra.Nonarchimedean.Basic
+public import Mathlib.NumberTheory.Padics.PadicNumbers
+public import Mathlib.Topology.Algebra.Constructions
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Data.EReal.Inv
+public import Mathlib.Tactic.Bound
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

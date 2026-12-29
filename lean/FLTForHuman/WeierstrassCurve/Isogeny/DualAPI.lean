@@ -15,9 +15,13 @@ kinds are kept.  This is a mathlib-only leaf: it imports no `FLTForHuman` module
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_DualIsogenyAPI.lean>
 -/
-import Mathlib.Algebra.Group.End
-import Mathlib.Algebra.Ring.Subring.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -307,7 +311,7 @@ end NamedResiduals
 
 section SatGates
 
-private theorem one_charPoly_int :
+theorem one_charPoly_int :
     (1 : AddMonoid.End ℤ) * 1 - ((2 : ℤ) : AddMonoid.End ℤ) * 1
       + ((1 : ℤ) : AddMonoid.End ℤ) = 0 := by
   norm_num

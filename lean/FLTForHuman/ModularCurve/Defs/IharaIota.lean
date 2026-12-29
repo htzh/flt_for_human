@@ -7,7 +7,11 @@
   Transcribed verbatim from `Definitions/Def_IharaIota.lean`
   (pinned `aa2d8b3`, 188 lines). The mathematics is math/018 §4.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+
+@[expose] public section
 
 namespace Ihara
 

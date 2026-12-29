@@ -84,24 +84,28 @@ side-specific `BB` and `relfinrank_B0_BB` stay `private` in `DBetaH`.
   spec-pin: Theorems/Thm_ModularCurve_finrankAlong_heckeBetaHBar.lean
   spec-pin: P2M/Sol/S_ModularCurve_finrankAlong_heckeBetaHBar.lean
 -/
-import FLTForHuman.ModularCurve.XH.Relrank
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
-import FLTForHuman.ModularCurve.X1.QExpansionDiv
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularCurve.RelIndex.LeRelrank
-import FLTForHuman.ModularCurve.RelIndex.LeRelIndex
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.ModularCurve.Degree.Relfinrank
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import FLTForHuman.ModularCurve.Gamma0Index
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+module
+
+public import FLTForHuman.ModularCurve.XH.Relrank
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
+public import FLTForHuman.ModularCurve.X1.QExpansionDiv
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.ModularCurve.RelIndex.LeRelrank
+public import FLTForHuman.ModularCurve.RelIndex.LeRelIndex
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.ModularCurve.Degree.Relfinrank
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.ModularCurve.Gamma0Index
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupLattice
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -27,12 +27,15 @@
   `NumberTheory/AdelicHaar/PlaceMeasure.lean` for exactly this pin name, which is why this
   module imports it.  Elsewhere the pin writes the term bare and so does the port.
 -/
-import FLTForHuman.EisensteinGeneral.Factorization.ProductMeasure
-import FLTForHuman.EisensteinGeneral.Factorization.Stratum
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import FLTForHuman.EisensteinGeneral.Factorization.ProductMeasure
+public import FLTForHuman.EisensteinGeneral.Factorization.Stratum
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+@[expose] public section
 
 set_option autoImplicit false
 

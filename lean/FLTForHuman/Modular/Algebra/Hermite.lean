@@ -24,8 +24,12 @@ ground, not a lift.
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_relIndex_gamma0_le_relrank_adjoin_insert_jqNModC.lean
 -/
-import FLTForHuman.Modular.Algebra.SpecialLinearGroupHermite
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+module
+
+public import FLTForHuman.Modular.Algebra.SpecialLinearGroupHermite
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+
+@[expose] public section
 
 set_option autoImplicit false
 

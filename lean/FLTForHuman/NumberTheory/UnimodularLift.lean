@@ -32,14 +32,17 @@
   `linter.unreachableTactic`.
 
 -/
+module
 
-import Mathlib.Data.Int.GCD
-import Mathlib.Data.Int.ModEq
-import Mathlib.RingTheory.Coprime.Lemmas
-import Mathlib.Data.Nat.PrimeFin
-import Mathlib.Algebra.BigOperators.Associated
-import Mathlib.Data.Nat.Prime.Int
-import Mathlib.Tactic.LinearCombination
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Data.Int.ModEq
+public import Mathlib.RingTheory.Coprime.Lemmas
+public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.Algebra.BigOperators.Associated
+public import Mathlib.Data.Nat.Prime.Int
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 set_option autoImplicit false
 

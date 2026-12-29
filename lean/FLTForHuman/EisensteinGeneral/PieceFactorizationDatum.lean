@@ -57,16 +57,20 @@
 
   spec-pin: P2M/Sol/S_EisensteinGeneral_Piece_exists_forall_nonempty_factorizationDatum.lean
 -/
-import FLTForHuman.EisensteinGeneral.FactorizationDatum
-import FLTForHuman.AutomorphicForm.Adelic.BigCellExpansion
-import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import Mathlib.Topology.Homotopy.Lifting
+module
+
+public import FLTForHuman.EisensteinGeneral.FactorizationDatum
+public import FLTForHuman.AutomorphicForm.Adelic.BigCellExpansion
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import Mathlib.Topology.Homotopy.Lifting
+
+@[expose] public section
 
 set_option autoImplicit false
 

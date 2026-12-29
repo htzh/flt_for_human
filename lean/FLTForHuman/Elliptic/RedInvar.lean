@@ -10,7 +10,11 @@ clearing the powers of the parameter `b = ψ₂` that `complEDS` leaves in
 numerators; the identity `invarDenom (normEDS) 1 m = redInvarDenom m * b * c`
 relates it to the naive invariant denominator.
 -/
-import FLTForHuman.Elliptic.Complement
+module
+
+public import FLTForHuman.Elliptic.Complement
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open scoped nonZeroDivisors

@@ -49,63 +49,62 @@
   spec-pin: P2M/Sol/S_CuspForm_exists_gamma1_qCoeff_eq_algEquiv_apply.lean
 
 -/
+module
 
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.Cyclotomic.Basic
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.MvPolynomial.Tower
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.RootsOfUnity.Minpoly
-import Mathlib.RingTheory.Unramified.Field
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.WeightOne.MonicRel
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import FLTForHuman.ModularForms.WeightOne.FrickeFunction
-import FLTForHuman.ModularForms.WeightOne.LevelFraction
-import FLTForHuman.ModularForms.WeightOne.LevelN
-import FLTForHuman.ModularForms.EisensteinSeries
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.WeightOne.Gamma0Rationality
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
+public import Mathlib.Algebra.Algebra.Hom.Rat
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.Adjoin.PowerBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.MvPolynomial.Tower
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Minpoly
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import FLTForHuman.ModularForms.WeightOne.FrickeFunction
+public import FLTForHuman.ModularForms.WeightOne.LevelFraction
+public import FLTForHuman.ModularForms.WeightOne.LevelN
+public import FLTForHuman.ModularForms.EisensteinSeries
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
+public import FLTForHuman.ModularForms.WeightOne.Fricke
+public import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+
+@[expose] public section
 open X1DiamondRational
 open UpperHalfPlaneAux
 open WLight
@@ -2726,26 +2725,26 @@ theorem qExpansion_widthN_rat_of_levelOne {k : ℤ} (F : ModularForm 𝒮ℒ k)
   · exact hrat _
   · exact ⟨0, by simp⟩
 
-private def E4cube : ModularForm 𝒮ℒ 12 := (E₄.pow 3).mcast (by norm_num)
+def E4CubeForm : ModularForm 𝒮ℒ 12 := (E₄.pow 3).mcast (by norm_num)
 
-private def E6sq : ModularForm 𝒮ℒ 12 := (E₆.pow 2).mcast (by norm_num)
+def E6SquareForm : ModularForm 𝒮ℒ 12 := (E₆.pow 2).mcast (by norm_num)
 
-private def discForm : ModularForm 𝒮ℒ 12 := (1728 : ℂ)⁻¹ • (E4cube - E6sq)
+def discriminantModularForm : ModularForm 𝒮ℒ 12 := (1728 : ℂ)⁻¹ • (E4CubeForm - E6SquareForm)
 
-@[scoped simp] private theorem coe_discForm : (⇑discForm : ℍ → ℂ) = Δ := by
+@[scoped simp] private theorem coe_discForm : (⇑discriminantModularForm : ℍ → ℂ) = Δ := by
   funext z
-  rw [discForm, smul_apply, sub_apply, discriminant_eq_E₄_cube_sub_E₆_sq]
-  simp only [E4cube, E6sq, coe_mcast, coe_pow, Pi.pow_apply, smul_eq_mul]
+  rw [discriminantModularForm, smul_apply, sub_apply, discriminant_eq_E₄_cube_sub_E₆_sq]
+  simp only [E4CubeForm, E6SquareForm, coe_mcast, coe_pow, Pi.pow_apply, smul_eq_mul]
   ring
 
 theorem qExpansion_disc_rat_one (n : ℕ) :
-    ∃ r : ℚ, (qExpansion 1 (⇑discForm : ℍ → ℂ)).coeff n = (r : ℂ) := by
+    ∃ r : ℚ, (qExpansion 1 (⇑discriminantModularForm : ℍ → ℂ)).coeff n = (r : ℂ) := by
   obtain ⟨p4, hp4⟩ := exists_map_of_rat qExpansion_E₄_rat
   obtain ⟨p6, hp6⟩ := exists_map_of_rat qExpansion_E₆_rat
   refine rat_of_exists_map ⟨PowerSeries.C (1728 : ℚ)⁻¹ * (p4 ^ 3 - p6 ^ 2), ?_⟩ n
-  rw [discForm, FunLike.coe_smul, ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
+  rw [discriminantModularForm, FunLike.coe_smul, ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
     FunLike.coe_sub, ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL]
-  simp only [E4cube, E6sq, ModularForm.qExpansion_mcast, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
+  simp only [E4CubeForm, E6SquareForm, ModularForm.qExpansion_mcast, ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
   rw [PowerSeries.smul_eq_C_mul, map_mul, PowerSeries.map_C, map_sub, map_pow, map_pow, hp4, hp6]
   congr 1
   simp
@@ -3076,7 +3075,7 @@ private theorem exists_multSeries (σ : (kN N) ≃ₐ[ℚ] (kN N)) (a b d : ℕ)
       e.map (phiOf N σ) = qExpansion N (⇑(Ek a b) * Δ ^ d) ∧
       qExpansion N (⇑(Ek a b) * Δ ^ d) ≠ 0 := by
 
-  let F : ModularForm 𝒮ℒ (((a : ℤ) * 4 + (b : ℤ) * 6) + (d : ℤ) * 12) := (Ek a b).mul (discForm.pow d)
+  let F : ModularForm 𝒮ℒ (((a : ℤ) * 4 + (b : ℤ) * 6) + (d : ℤ) * 12) := (Ek a b).mul (discriminantModularForm.pow d)
   have hF : (⇑F : ℍ → ℂ) = ⇑(Ek a b) * Δ ^ d := by
     simp only [F, coe_mul, coe_pow, coe_discForm]
   have hrat1 : ∀ n, ∃ r : ℚ, (qExpansion 1 (⇑F : ℍ → ℂ)).coeff n = (r : ℂ) := by
@@ -3217,7 +3216,7 @@ private theorem main (k : ℤ) (hk : Even k) (σ : (kN N) ≃ₐ[ℚ] (kN N)) (f
   have hanf : ∀ g : CuspForm (Γ₁ℝ N) k, AnalyticAt ℂ (cuspFunction N (⇑g)) 0 := fun g =>
     analyticAt_cuspFunction_zero (natCast_pos N) (periodic_ofComplex_natCast (hperf g) N) g.holo'
       (ModularFormClass.bdd_at_infty g)
-  let F : ModularForm 𝒮ℒ (((a : ℤ) * 4 + (b : ℤ) * 6) + (m₁ : ℤ) * 12) := (Ek a b).mul (discForm.pow m₁)
+  let F : ModularForm 𝒮ℒ (((a : ℤ) * 4 + (b : ℤ) * 6) + (m₁ : ℤ) * 12) := (Ek a b).mul (discriminantModularForm.pow m₁)
   have hFcoe : (⇑F : ℍ → ℂ) = ⇑(Ek a b) * Δ ^ m₁ := by
     simp only [F, coe_mul, coe_pow, coe_discForm]
   have hanE : AnalyticAt ℂ (cuspFunction N (⇑(Ek a b) * Δ ^ m₁)) 0 := by
@@ -3320,26 +3319,26 @@ section Transport
 
 variable (K : IntermediateField ℚ ℂ) (N : ℕ) (k : ℤ)
 
-private abbrev ι : ↥K →+* ℂ := algebraMap ↥K ℂ
+abbrev coefficientEmbedding : ↥K →+* ℂ := algebraMap ↥K ℂ
 
-private def Stab : Prop :=
+def StabilizesExpansions : Prop :=
   ∀ (σ : ↥K ≃ₐ[ℚ] ↥K) (f : CuspForm (Γ₁ℝ N) k) (p : PowerSeries ↥K),
-    qExpansion 1 (⇑f) = p.map (ι K) →
-      ∃ f' : CuspForm (Γ₁ℝ N) k, qExpansion 1 (⇑f') = (p.map (σ : ↥K →+* ↥K)).map (ι K)
+    qExpansion 1 (⇑f) = p.map (coefficientEmbedding K) →
+      ∃ f' : CuspForm (Γ₁ℝ N) k, qExpansion 1 (⇑f') = (p.map (σ : ↥K →+* ↥K)).map (coefficientEmbedding K)
 
 variable {K N k}
 
-theorem stab_of_forall_eq_zero (h : ∀ f : CuspForm (Γ₁ℝ N) k, f = 0) : Stab K N k := by
+theorem stab_of_forall_eq_zero (h : ∀ f : CuspForm (Γ₁ℝ N) k, f = 0) : StabilizesExpansions K N k := by
   intro σ f p hp
   refine ⟨0, ?_⟩
   have hp0 : p = 0 := by
-    apply PowerSeries.map_injective (ι K) (algebraMap ↥K ℂ).injective
+    apply PowerSeries.map_injective (coefficientEmbedding K) (algebraMap ↥K ℂ).injective
     rw [← hp, h f, FunLike.coe_zero, qExpansion_zero, map_zero]
   rw [FunLike.coe_zero, qExpansion_zero, hp0, map_zero, map_zero]
 
 private theorem stab_of_even [NeZero N]
     (hK : K = IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))})
-    (hk : Even k) : Stab K N k := by
+    (hk : Even k) : StabilizesExpansions K N k := by
   intro σ f p hp
   obtain ⟨f', hf'⟩ := CuspForm.exists_gamma1_qCoeff_eq_algEquiv_apply_of_even N k hk K hK σ f
     (fun m => PowerSeries.coeff m p) (fun m => by
@@ -3372,25 +3371,25 @@ variable (K : IntermediateField ℚ ℂ) {N : ℕ} {k : ℤ} [NeZero N]
 
 private theorem stab_of_anchor {w : ℤ} (E : ModularForm (Γ₁ℝ N) w) (hE : E ≠ 0)
     (e : PowerSeries ℤ) (hEe : ModularCurve.IsIntegralQExp (⇑E) e)
-    (h1 : Stab K N (k + w)) (h2 : Stab K N (k + k)) : Stab K N k := by
+    (h1 : StabilizesExpansions K N (k + w)) (h2 : StabilizesExpansions K N (k + k)) : StabilizesExpansions K N k := by
   classical
   intro σ f p hp
 
   set eK : PowerSeries ↥K := e.map (Int.castRingHom ↥K) with heK
   have hEe' : e.map (Int.castRingHom ℂ) = qExpansion 1 (⇑E) := hEe
-  have heKι : eK.map (ι K) = qExpansion 1 (⇑E) := by
+  have heKι : eK.map (coefficientEmbedding K) = qExpansion 1 (⇑E) := by
     rw [← hEe']
     ext n
     simp [heK, PowerSeries.coeff_map]
   have heKσ : eK.map (σ : ↥K →+* ↥K) = eK := by
     ext n
     simp [heK, PowerSeries.coeff_map]
-  set φh : PowerSeries ℂ := (p.map (σ : ↥K →+* ↥K)).map (ι K) with hφh
+  set φh : PowerSeries ℂ := (p.map (σ : ↥K →+* ↥K)).map (coefficientEmbedding K) with hφh
 
-  have hfE : qExpansion 1 (⇑(f.mulModularForm E)) = (p * eK).map (ι K) := by
+  have hfE : qExpansion 1 (⇑(f.mulModularForm E)) = (p * eK).map (coefficientEmbedding K) := by
     rw [qExpansion_mulModularForm, map_mul, hp, heKι]
   have hff : qExpansion 1 (⇑(f.mulModularForm (ModularFormClass.modularForm f))) =
-      (p * p).map (ι K) := by
+      (p * p).map (coefficientEmbedding K) := by
     rw [qExpansion_mulModularForm, coe_modularForm, map_mul, hp]
   obtain ⟨G, hG⟩ := h1 σ (f.mulModularForm E) (p * eK) hfE
   obtain ⟨H, hH⟩ := h2 σ (f.mulModularForm (ModularFormClass.modularForm f)) (p * p) hff
@@ -3539,7 +3538,7 @@ theorem neg_one_mem_Gamma1GL (hN : N ∣ 2) : (-1 : GL (Fin 2) ℝ) ∈ Γ₁ℝ
   rw [Matrix.SpecialLinearGroup.mapGL_coe_matrix]
   fin_cases i <;> fin_cases j <;> simp [Units.val_neg]
 
-private theorem stab_all [NeZero N] (k : ℤ) : Stab (kN N) N k := by
+private theorem stab_all [NeZero N] (k : ℤ) : StabilizesExpansions (kN N) N k := by
   rcases Int.even_or_odd k with hk | hk
   · exact stab_of_even rfl hk
   by_cases hN : N ∣ 2
@@ -3571,7 +3570,7 @@ private theorem stab_all [NeZero N] (k : ℤ) : Stab (kN N) N k := by
 private theorem main [NeZero N] (k : ℤ) (σ : ↥(kN N) ≃ₐ[ℚ] ↥(kN N)) (f : CuspForm (Γ₁ℝ N) k)
     (c : ℕ → ↥(kN N)) (hf : ∀ m : ℕ, ModularFormClass.qCoeff f m = (c m : ℂ)) :
     ∃ f' : CuspForm (Γ₁ℝ N) k, ∀ m : ℕ, ModularFormClass.qCoeff f' m = (σ (c m) : ℂ) := by
-  have hp : qExpansion 1 (⇑f) = (PowerSeries.mk c).map (ι (kN N)) := by
+  have hp : qExpansion 1 (⇑f) = (PowerSeries.mk c).map (coefficientEmbedding (kN N)) := by
     ext m
     rw [PowerSeries.coeff_map, PowerSeries.coeff_mk]
     exact hf m

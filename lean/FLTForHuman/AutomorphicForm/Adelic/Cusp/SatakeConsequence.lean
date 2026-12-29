@@ -19,11 +19,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_SmoothCuspRealizationAt_a_sq_ne_b_mul_of_not_dvd_level_of_not_mem_exceptionalSet.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_SmoothCuspRealizationAt_a_sq_ne_b_mul_of_not_dvd_level_of_not_mem_exceptionalSet.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SatakeParameters
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SatakeBound
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SatakeParameters
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SatakeBound
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+
+@[expose] public section
 
 set_option autoImplicit false
 

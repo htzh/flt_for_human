@@ -14,10 +14,14 @@ cell-pairing strong-multiplicity-one route:
   eigenvalue satisfies `conj lam = ε⁻¹ p * lam`.  The proof uses the concrete
   cell Hermitian pairing and `heckeTOpV_star_eq`; no Petersson integral is used.
 -/
-import FLTForHuman.Hecke.HeckeSpectral
-import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Modular.Forms.LevelLowering
-import FLTForHuman.Hecke.WeightTwoNormSqPow
+module
+
+public import FLTForHuman.Hecke.HeckeSpectral
+public import FLTForHuman.Hecke.PeriodLatticeStability
+public import FLTForHuman.Modular.Forms.LevelLowering
+public import FLTForHuman.Hecke.WeightTwoNormSqPow
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

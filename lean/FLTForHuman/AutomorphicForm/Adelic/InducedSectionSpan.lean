@@ -32,18 +32,22 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_flat_isInducedSection_sum_eq_of_differentiable_family.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_flat_isInducedSection_sum_eq_of_differentiable_family.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFiniteFamilyTheorems
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
-import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
-import FLTForHuman.RepTheory.TranslateSpan
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFiniteFamilyTheorems
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
+public import FLTForHuman.RepTheory.TranslateSpan
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+@[expose] public section
 
 set_option autoImplicit false
 

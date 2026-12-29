@@ -21,7 +21,11 @@
   Assumes `Defs/Fields`'s `modularFunctionField`/`modularFunctionFieldFull`/`Tight`/`Gen`,
   `Defs/Jq`'s `jqN`, and `NumberTheory/DedekindPsi`'s `dedekindPsi`.
 -/
-import FLTForHuman.ModularCurve.Defs.Fields
+module
+
+public import FLTForHuman.ModularCurve.Defs.Fields
+
+@[expose] public section
 
 set_option autoImplicit false
 

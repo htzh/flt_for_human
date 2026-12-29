@@ -60,29 +60,33 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_unitaryChar_entire_partialEulerProduct_mul_eq_tsum_whittakerCoefficient_bruhatEisenstein.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_unitaryChar_entire_partialEulerProduct_mul_eq_tsum_whittakerCoefficient_bruhatEisenstein.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.EisensteinGeneral.PieceFactorizationDatum
-import FLTForHuman.EisensteinGeneral.PiecePartialEulerProduct
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinWhittakerSummability
-import FLTForHuman.EisensteinGeneral.PieceWeylIntegrability
-import FLTForHuman.EisensteinGeneral.ArchIntegralBound
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
-import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
-import Mathlib.Analysis.Complex.LocallyUniformLimit
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.EisensteinGeneral.PieceFactorizationDatum
+public import FLTForHuman.EisensteinGeneral.PiecePartialEulerProduct
+public import FLTForHuman.EisensteinGeneral.PieceWeylIntegrability
+public import FLTForHuman.EisensteinGeneral.ArchIntegralBound
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
+public import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Data.Nat.Choose.Multinomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

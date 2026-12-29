@@ -56,14 +56,15 @@
     `7000` (`deterministic timeout at whnf`, in `weightOneLift_centralScalar_mul_eq`), so the
     heaviest declaration costs ≈7–8 k. No `set_option maxHeartbeats` is carried.
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.NumberTheory.RatIdele.UnitResidue
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.NumberTheory.RatIdele.UnitResidue
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
+@[expose] public section
 
 set_option autoImplicit false
 

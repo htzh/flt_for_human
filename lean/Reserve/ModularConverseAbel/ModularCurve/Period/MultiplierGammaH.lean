@@ -34,14 +34,18 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_exp_of_abelJacobi_add_petersson_eq_zero_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_multiplier_eq_exp_of_abelJacobi_add_petersson_eq_zero_gammaH.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.MultiplierExpPeriod
-import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodLatticeNegOne
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.RamificationGammaH
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.MultiplierExpPeriod
+public import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodLatticeNegOne
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
+public import FLTForHuman.ModularCurve.RamificationGammaH
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

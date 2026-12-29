@@ -48,27 +48,30 @@
   spec-pin: Theorems/Thm_NumberField_sub_mul_log_le_tsum_ncard_isArithFrobAt.lean
   spec-pin: P2M/Sol/S_NumberField_sub_mul_log_le_tsum_ncard_isArithFrobAt.lean
 -/
-import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
-import Mathlib.NumberTheory.Cyclotomic.Gal
-import Mathlib.RingTheory.Frobenius
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.FieldTheory.Galois.Abelian
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.Normal.Basic
-import Mathlib.FieldTheory.SplittingField.IsSplittingField
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.RingTheory.Invariant.Basic
-import Mathlib.RingTheory.Invariant.Galois
-import Mathlib.RingTheory.IsGaloisGroup.Basic
-import Mathlib.GroupTheory.SpecificGroups.Cyclic
-import Mathlib.NumberTheory.PrimesCongruentOne
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.RingTheory.ZMod.UnitsCyclic
-import Mathlib.RingTheory.Ideal.Pointwise
-import FLTForHuman.NumberTheory.FrobeniusDensity.ArithFrobCount
-import FLTForHuman.NumberTheory.FrobeniusDensity.CyclotomicChebotarev
+module
+
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Cyclotomic.Gal
+public import Mathlib.RingTheory.Frobenius
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.FieldTheory.Galois.Abelian
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.Normal.Basic
+public import Mathlib.FieldTheory.SplittingField.IsSplittingField
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.RingTheory.Invariant.Basic
+public import Mathlib.RingTheory.Invariant.Galois
+public import Mathlib.RingTheory.IsGaloisGroup.Basic
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.NumberTheory.PrimesCongruentOne
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.RingTheory.Ideal.Pointwise
+public import FLTForHuman.NumberTheory.FrobeniusDensity.ArithFrobCount
+public import FLTForHuman.NumberTheory.FrobeniusDensity.CyclotomicChebotarev
+
+@[expose] public section
 
 set_option autoImplicit false
 

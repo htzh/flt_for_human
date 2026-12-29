@@ -30,11 +30,15 @@
   `P2M/Sol/S_ModularForm_heckeU_add_slash_fricke_eq_zero.lean`,
   `P2M/Sol/S_ModularForm_exists_levelOne_coe_eq_zpow_smul_add_heckeU_slash_fricke.lean`.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+
+@[expose] public section
 
 set_option autoImplicit false
 

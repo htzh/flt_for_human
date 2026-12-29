@@ -51,15 +51,19 @@ shared vector, and the smooth-cusp realization attached to a nonzero isotypic fo
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_eq_of_isCuspConstituent_of_exists_mem_ne_zero.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_IsIsotypicCuspFormAt_exists_smoothCuspRealizationAt_toFun_eq_of_ne_bot.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
-import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
-import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
+public import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+
+@[expose] public section
 
 set_option autoImplicit false
 

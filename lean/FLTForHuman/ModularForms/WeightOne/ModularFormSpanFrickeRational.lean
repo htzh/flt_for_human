@@ -39,12 +39,14 @@
   spec-pin: Theorems/Thm_ModularForm_span_frickeRational_E4_pow_E6_pow_eq_top.lean
   spec-pin: P2M/Sol/S_ModularForm_span_frickeRational_E4_pow_E6_pow_eq_top.lean
 -/
-import FLTForHuman.ModularForms.WeightOne.WeightLoweringPrelude
-import FLTForHuman.ModularForms.WeightOne.ModularFormMulE4E6
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.ModularForms.WeightOne.LevelN
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+module
+
+public import FLTForHuman.ModularForms.WeightOne.WeightLoweringPrelude
+public import FLTForHuman.ModularForms.WeightOne.ModularFormMulE4E6
+public import FLTForHuman.ModularForms.WeightOne.LevelN
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -351,12 +353,12 @@ theorem ratCast_mem (r : ℚ) : ((r : ℂ)) ∈ K := by
   have : (r : ℂ) = algebraMap ℚ ℂ r := rfl
   rw [this]; exact K.algebraMap_mem r
 
-private structure Nice (m : ℕ) (g : ℍ → ℂ) : Prop where
+structure Nice (m : ℕ) (g : ℍ → ℂ) : Prop where
   mdiff : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) g
   periodic : Periodic ((g * Δ ^ m) ∘ ofComplex) N
   bdd : IsBoundedAtImInfty (g * Δ ^ m)
 
-private structure RatAt (m : ℕ) (g : ℍ → ℂ) : Prop extends Nice N m g where
+structure RatAt (m : ℕ) (g : ℍ → ℂ) : Prop extends Nice N m g where
   mem : ∀ n, (qExpansion N (g * Δ ^ m)).coeff n ∈ K
 
 variable {N K}

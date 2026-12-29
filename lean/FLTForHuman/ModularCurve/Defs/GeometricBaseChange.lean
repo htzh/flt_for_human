@@ -15,11 +15,15 @@
   `Def_FieldTheory_RatAlgClosureGalois` import (a one-instance Galois file) is
   not needed here and is not pulled in.
 -/
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.RingTheory.TensorProduct.Free
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Algebra.Module.LinearMap.Rat
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import Mathlib.FieldTheory.LinearDisjoint
+public import Mathlib.RingTheory.TensorProduct.Free
+public import Mathlib.Algebra.Algebra.Hom.Rat
+public import Mathlib.Algebra.Module.LinearMap.Rat
+public import FLTForHuman.ModularCurve.Defs.Laurent
+
+@[expose] public section
 
 set_option autoImplicit false
 

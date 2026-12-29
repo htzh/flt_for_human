@@ -74,15 +74,18 @@
     for `DistribMulAction`/`Module`/`SMulCommClass` over `ℚ_[p]`, not the proofs. No
     `set_option maxHeartbeats` is carried.
 -/
+module
 
-import Mathlib.Algebra.Module.Submodule.Basic
-import Mathlib.Algebra.Group.Units.Hom
-import Mathlib.Basic.Complex.Basic
-import Mathlib.RingTheory.Finiteness.Defs
-import Mathlib.Order.Basic
-import FLTForHuman.RepTheory.LocalNewvector.CongruenceSubgroupK1
-import FLTForHuman.RepTheory.LocalNewvector.GL2CongruenceSubgroup
-import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
+public import Mathlib.Algebra.Module.Submodule.Basic
+public import Mathlib.Algebra.Group.Units.Hom
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.RingTheory.Finiteness.Defs
+public import Mathlib.Order.Basic
+public import FLTForHuman.RepTheory.LocalNewvector.CongruenceSubgroupK1
+public import FLTForHuman.RepTheory.LocalNewvector.GL2CongruenceSubgroup
+public import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

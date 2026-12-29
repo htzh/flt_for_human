@@ -12,7 +12,12 @@
   by the port modules below; the pin namespace `AutomorphicForm` is kept. mathlib
   `v4.34.0` has no counterpart.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

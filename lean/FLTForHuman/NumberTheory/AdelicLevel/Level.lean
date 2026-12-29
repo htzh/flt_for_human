@@ -13,9 +13,14 @@
   (the pin's `FiniteLevel` and `Adelic` sections, pinned `aa2d8b3`), one of the four
   role modules the pin node is split into (playbook §3.1).
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import Mathlib.Topology.Algebra.Group.Units
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+
+@[expose] public section
 
 set_option autoImplicit false
 

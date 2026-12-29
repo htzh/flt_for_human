@@ -29,9 +29,13 @@
   under `WeierstrassCurve/`, which must not depend on `ModularCurve/`); the pin
   wire is retired in `Reserve/Modular/RetirementPins.lean`.
 -/
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.WeierstrassCurve.Velu.CyclicCount
-import FLTForHuman.NumberTheory.DedekindPsi
+module
+
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.WeierstrassCurve.Velu.CyclicCount
+public import FLTForHuman.NumberTheory.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 

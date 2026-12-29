@@ -11,7 +11,11 @@ no finite generation of the lattice is assumed.  Finiteness is what the torsion 
 follows because a finitely generated torsion-free module over a principal ideal domain is free, the
 lattice being a submodule of the `ℂ`-vector space of first-kind functionals.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
+
+@[expose] public section
 
 set_option autoImplicit false
 

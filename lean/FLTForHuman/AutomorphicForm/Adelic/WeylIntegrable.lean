@@ -32,7 +32,11 @@
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_AutomorphicForm_weylIntertwiningIntegrand_integrable_of_re_gt_half.lean
   and the proof silos are the three `P2M/Sol/S_AutomorphicForm_*` files of the same pin.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Caps
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Caps
+
+@[expose] public section
 
 set_option autoImplicit false
 

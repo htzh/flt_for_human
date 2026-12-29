@@ -49,9 +49,13 @@ spec-pin: P2M/Sol/S_ModularForm_exists_gammaH_apply_mul_apply_ne_of_forall_smul_
 spec-pin: Theorems/Thm_ModularForm_exists_gammaH_apply_mul_apply_ne_of_forall_smul_ne.lean
 spec-pin: P2M/Sol/S_ModularForm_exists_gammaH_apply_mul_apply_ne_of_forall_smul_ne.lean
 -/
-import FLTForHuman.ModularForms.CohCarrier.DivisionValues
-import FLTForHuman.Elliptic.PeriodPair.InvariantsTorsion
-import FLTForHuman.ModularForms.Gamma0Separation
+module
+
+public import FLTForHuman.ModularForms.CohCarrier.DivisionValues
+public import FLTForHuman.Elliptic.PeriodPair.InvariantsTorsion
+public import FLTForHuman.ModularForms.Gamma0Separation
+
+@[expose] public section
 
 noncomputable section
 

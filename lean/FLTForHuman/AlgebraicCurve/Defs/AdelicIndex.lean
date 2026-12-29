@@ -11,7 +11,11 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_mul_mem_lSpace_nsmul_succ_and_reflects_of_pol
 spec-pin: Theorems/Thm_AlgebraicCurve_lSpace_nsmul_succ_poleDivisor_le_sup_map_mulLeft_of_ell_eq.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_lSpace_nsmul_succ_poleDivisor_le_sup_map_mulLeft_of_ell_eq.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+
+@[expose] public section
 
 set_option autoImplicit false
 

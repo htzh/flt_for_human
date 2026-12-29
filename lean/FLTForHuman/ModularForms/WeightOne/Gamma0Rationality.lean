@@ -37,57 +37,56 @@
   The pin's `set_option maxHeartbeats` bumps are **not** transcribed (the
   project's global `maxHeartbeats` cap is 4,000,000).
 -/
+module
 
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.WeightOne.MonicRel
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import FLTForHuman.ModularForms.WeightOne.FrickeFunction
-import FLTForHuman.ModularForms.WeightOne.LevelFraction
-import FLTForHuman.ModularForms.WeightOne.LevelN
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.MvPolynomial.Tower
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.RootsOfUnity.Minpoly
-import Mathlib.RingTheory.Unramified.Field
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
-import FLTForHuman.ModularForms.QExpansionCoeff
-import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import FLTForHuman.ModularForms.WeightOne.FrickeFunction
+public import FLTForHuman.ModularForms.WeightOne.LevelFraction
+public import FLTForHuman.ModularForms.WeightOne.LevelN
+public import Mathlib.Algebra.Algebra.Hom.Rat
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.Adjoin.PowerBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.MvPolynomial.Tower
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Minpoly
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
+public import FLTForHuman.ModularForms.WeightOne.Fricke
+public import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularForms.QExpansionCoeff
+public import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+
+@[expose] public section
 open X1DiamondRational
 open UpperHalfPlaneAux
 open WLight
@@ -594,16 +593,16 @@ private theorem qExpansion_widthN_of_int {k : ℤ} (f : ModularForm 𝒮ℒ k) (
   · rw [← hP, PowerSeries.coeff_map]
   · simp
 
-private def P4 : PowerSeries ℤ :=
+def eisenstein4Series : PowerSeries ℤ :=
   PowerSeries.mk fun m => if m = 0 then 1 else 240 * (ArithmeticFunction.sigma 3 m : ℤ)
 
-private def P6 : PowerSeries ℤ :=
+def eisenstein6Series : PowerSeries ℤ :=
   PowerSeries.mk fun m => if m = 0 then 1 else -504 * (ArithmeticFunction.sigma 5 m : ℤ)
 
-theorem map_P4 : P4.map (Int.castRingHom ℂ) = qExpansion 1 (E₄ : ℍ → ℂ) := by
+theorem map_P4 : eisenstein4Series.map (Int.castRingHom ℂ) = qExpansion 1 (E₄ : ℍ → ℂ) := by
   ext n
   rw [PowerSeries.coeff_map, ModularForm.E₄, EisensteinSeries.E_qExpansion_coeff (by norm_num) (by decide) n,
-    P4, PowerSeries.coeff_mk, eq_intCast]
+    eisenstein4Series, PowerSeries.coeff_mk, eq_intCast]
   split_ifs with h
   · simp
   · rw [show _root_.bernoulli 4 = -1 / 30 by
@@ -619,10 +618,10 @@ theorem bernoulli'_six : bernoulli' 6 = 1 / 42 := by
   rw [h5]
   norm_num
 
-theorem map_P6 : P6.map (Int.castRingHom ℂ) = qExpansion 1 (E₆ : ℍ → ℂ) := by
+theorem map_P6 : eisenstein6Series.map (Int.castRingHom ℂ) = qExpansion 1 (E₆ : ℍ → ℂ) := by
   ext n
   rw [PowerSeries.coeff_map, ModularForm.E₆, EisensteinSeries.E_qExpansion_coeff (by norm_num) (by decide) n,
-    P6, PowerSeries.coeff_mk, eq_intCast]
+    eisenstein6Series, PowerSeries.coeff_mk, eq_intCast]
   split_ifs with h
   · simp
   · rw [show _root_.bernoulli 6 = 1 / 42 by
@@ -634,12 +633,12 @@ private def E46 : ModularForm 𝒮ℒ 10 := (E₄.mul E₆).mcast (by norm_num)
 
 private theorem coe_E46 : (⇑E46 : ℍ → ℂ) = (E₄ : ℍ → ℂ) * E₆ := by rw [E46, coe_mcast, coe_mul]
 
-private theorem map_E46 : (spread N (P4 * P6)).map (Int.castRingHom ℂ) = qExpansion N (⇑E46 : ℍ → ℂ) := by
+private theorem map_E46 : (spread N (eisenstein4Series * eisenstein6Series)).map (Int.castRingHom ℂ) = qExpansion N (⇑E46 : ℍ → ℂ) := by
   apply qExpansion_widthN_of_int
   rw [map_mul, map_P4, map_P6, E46, ModularForm.qExpansion_mcast, ModularForm.coe_mul,
     ModularForm.qExpansion_mul_coe one_pos one_mem_strictPeriods_SL]
 
-private structure FD where
+structure FrickeData where
   L : ℍ → PeriodPair
   hL : ∀ τ : ℍ, (L τ).ω₁ = (τ : ℂ) ∧ (L τ).ω₂ = 1
   W : (Fin 2 → ZMod N) → ℍ → ℂ
@@ -651,7 +650,7 @@ private structure FD where
 
 variable {N}
 
-private theorem main (X : FD N) (v : Fin 2 → ZMod N) (hv : v ≠ 0) :
+private theorem main (X : FrickeData N) (v : Fin 2 → ZMod N) (hv : v ≠ 0) :
     ∃ D : ℕ, D ≠ 0 ∧ ∀ n : ℕ,
       (D : ℂ) * (qExpansion N (X.fricke v * Δ)).coeff n ∈ AZ N := by
   classical
@@ -709,15 +708,15 @@ private theorem main (X : FD N) (v : Fin 2 → ZMod N) (hv : v ≠ 0) :
     analyticAt_cuspFunction_zero (natCast_pos N) hperEW (E46.holo'.mul hmdW)
       ((ModularFormClass.bdd_at_infty E46).mul hbdW)
   have hq : qExpansion N (X.fricke v * Δ) =
-      (-(1 / 2592 : ℂ)) • ((spread N (P4 * P6)).map (Int.castRingHom ℂ) * qExpansion N Wv) := by
+      (-(1 / 2592 : ℂ)) • ((spread N (eisenstein4Series * eisenstein6Series)).map (Int.castRingHom ℂ) * qExpansion N Wv) := by
     rw [hfun, qExpansion_smul haEW, qExpansion_mul haE haW, map_E46]
 
   refine ⟨2592 * 12 * N ^ 2, mul_ne_zero (by norm_num) (pow_ne_zero 2 (NeZero.ne N)), fun n => ?_⟩
   rw [hq, PowerSeries.coeff_smul, PowerSeries.coeff_mul, smul_eq_mul]
   have hc : ((2592 * 12 * N ^ 2 : ℕ) : ℂ) * (-(1 / 2592) *
-      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, PowerSeries.coeff ij.1 ((spread N (P4 * P6)).map (Int.castRingHom ℂ)) *
+      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, PowerSeries.coeff ij.1 ((spread N (eisenstein4Series * eisenstein6Series)).map (Int.castRingHom ℂ)) *
         PowerSeries.coeff ij.2 (qExpansion N Wv))
-      = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, -(PowerSeries.coeff ij.1 ((spread N (P4 * P6)).map (Int.castRingHom ℂ)) *
+      = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, -(PowerSeries.coeff ij.1 ((spread N (eisenstein4Series * eisenstein6Series)).map (Int.castRingHom ℂ)) *
         ((12 * (N : ℂ) ^ 2) * PowerSeries.coeff ij.2 (qExpansion N Wv))) := by
     rw [Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun ij _ => ?_
@@ -1305,7 +1304,7 @@ open scoped Real Manifold MatrixGroups ModularForm Topology
 
 namespace GammaNDescent
 
-private structure FD (N : ℕ) [NeZero N] where
+structure FrickeData (N : ℕ) [NeZero N] where
   L : ℍ → PeriodPair
   hL : ∀ τ : ℍ, (L τ).ω₁ = (τ : ℂ) ∧ (L τ).ω₂ = 1
   W : (Fin 2 → ZMod N) → ℍ → ℂ
@@ -1322,7 +1321,7 @@ variable (N : ℕ) [NeZero N]
 
 
 variable {N}
-variable (X : FD N)
+variable (X : FrickeData N)
 
 private def genSet : Set (ℍ → ℂ) := insert X.jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = X.fricke v}
 
@@ -1385,7 +1384,7 @@ end Invariance
 
 section Fricke
 
-variable {N : ℕ} [NeZero N] (X : FD N)
+variable {N : ℕ} [NeZero N] (X : FrickeData N)
 
 local notation "Δ" => ModularForm.discriminant
 
@@ -1433,7 +1432,7 @@ end Fricke
 
 section Descent
 
-variable {N : ℕ} [NeZero N] (X : FD N)
+variable {N : ℕ} [NeZero N] (X : FrickeData N)
 
 local notation "Δ" => ModularForm.discriminant
 
@@ -1545,7 +1544,7 @@ private theorem descent {m : ℕ} {G : ℍ → ℂ} (hG : MDifferentiable 𝓘(�
 
 end Descent
 
-private theorem main (N : ℕ) [NeZero N] (X : FD N) (K : IntermediateField ℚ ℂ) (hK : K = kN N)
+private theorem main (N : ℕ) [NeZero N] (X : FrickeData N) (K : IntermediateField ℚ ℂ) (hK : K = kN N)
     (m : ℕ) (G : ℍ → ℂ) (hG : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G)
     (hinv : ∀ γ ∈ CongruenceSubgroup.Gamma N, ∀ τ : ℍ, G (γ • τ) = G τ)
     (hbd : ∀ α : SL(2, ℤ), IsBoundedAtImInfty ((fun τ : ℍ => G (α • τ)) * ModularForm.discriminant ^ m))

@@ -22,11 +22,15 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_finiteDimensional_adjoin_of_transcendental.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_finiteDimensional_adjoin_of_transcendental.lean
 -/
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
+module
+
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
+
+@[expose] public section
 
 set_option autoImplicit false
 

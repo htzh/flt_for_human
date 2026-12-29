@@ -16,13 +16,15 @@
   Public source:
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Complex_exists_hasDerivAt_of_starConvex.lean>.
 -/
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Complex.Convex
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+@[expose] public section
 
 open scoped Interval Topology Real
 open Function Filter Topology Complex Metric Set MeasureTheory intervalIntegral

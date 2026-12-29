@@ -46,8 +46,12 @@
   needs its family `A` named) and the `dif_pos` / `dif_neg` → `dite_eq_left` / `dite_eq_right`
   rename of `v4.34.0` in `continuous_localSection` and `norm_localSection_pow_mult`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
+
+@[expose] public section
 
 set_option autoImplicit false
 

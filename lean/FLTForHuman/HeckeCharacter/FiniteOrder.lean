@@ -22,9 +22,12 @@
 
   spec-pin: Definitions/Def_HeckeCharacter_FiniteOrder.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import Mathlib.RingTheory.UniqueFactorizationDomain.FactorSet
+
+@[expose] public section
 
 set_option autoImplicit false
 

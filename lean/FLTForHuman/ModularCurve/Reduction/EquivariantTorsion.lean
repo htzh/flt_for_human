@@ -62,19 +62,23 @@ ladder on `main`: 200000/400000/500000/750000/1 000 000/1 500 000 fail, **2 000 
 file); the only cap it misses is the edit loop's 200 k discipline cap.  `main`'s named sites and the
 carves are recorded in `lean/tmp/af103/AF103A-REPORT.md`.
 -/
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Place.IsPrimeOverValuationSubring
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.WeierstrassCurve.Automorphism.DeuringForm
-import FLTForHuman.WeierstrassCurve.Automorphism.NormalForm
-import FLTForHuman.WeierstrassCurve.Automorphism.StabilizerOrder
-import FLTForHuman.WeierstrassCurve.Reduction.InertiaFaithful
-import FLTForHuman.WeierstrassCurve.Reduction.InertiaReduction
-import FLTForHuman.WeierstrassCurve.Torsion.DivisionField
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
-import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
-import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
+module
+
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Place.IsPrimeOverValuationSubring
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.WeierstrassCurve.Automorphism.DeuringForm
+public import FLTForHuman.WeierstrassCurve.Automorphism.NormalForm
+public import FLTForHuman.WeierstrassCurve.Automorphism.StabilizerOrder
+public import FLTForHuman.WeierstrassCurve.Reduction.InertiaFaithful
+public import FLTForHuman.WeierstrassCurve.Reduction.InertiaReduction
+public import FLTForHuman.WeierstrassCurve.Torsion.DivisionField
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
+public import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

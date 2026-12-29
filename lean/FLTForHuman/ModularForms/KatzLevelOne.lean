@@ -12,8 +12,12 @@
   the specific mathlib modules, and the pin's `Def_ModularCurve_TateFormal` import
   is the already-ported `ModularCurve/Defs/TateFormal.lean`. Names are the pin's.
 -/
-import FLTForHuman.ModularCurve.Defs.TateFormal
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+
+@[expose] public section
 
 universe u
 

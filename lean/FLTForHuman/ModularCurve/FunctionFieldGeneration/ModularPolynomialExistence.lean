@@ -25,14 +25,17 @@
   `Capstone.lean`, `phiAtSeed` and its lemmas from `Defs/PhiAtSlot.lean`, and
   `ModularPolynomialData`/`PhiIrreducible` from `Defs/Polynomial.lean`.
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import Mathlib.Data.Nat.Factorization.Induction
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import Mathlib.Data.Nat.Factorization.Induction
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The proofs install algebra and integrality instances with `haveI`/`letI`.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -113,7 +116,7 @@ private theorem evalAtJ_C (b : ℤ) : evalAtJ (Polynomial.C b) = (b : LaurentSer
 ratio of two integer polynomials evaluated at `jq`. The numerator and denominator
 come from `ℚ[X]` by `mem_adjoin_simple_iff`; `integerNormalization` clears their
 coefficients. -/
-private instance isFractionRing_polynomial_jq : IsFractionRing (Polynomial ℤ) ↥ℚ⟮jq⟯ := by
+instance isFractionRing_polynomial_jq : IsFractionRing (Polynomial ℤ) ↥ℚ⟮jq⟯ := by
   refine { map_units := ?_, surj := ?_, exists_of_eq := ?_ }
   · rintro ⟨y, hy⟩
     rw [mem_nonZeroDivisors_iff_ne_zero] at hy

@@ -20,8 +20,12 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_meromorphicOrderAt_eq_coe_of_tendsto_atImInfty.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_meromorphicOrderAt_eq_coe_of_tendsto_atImInfty.lean
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
-import Mathlib.Analysis.Meromorphic.Order
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

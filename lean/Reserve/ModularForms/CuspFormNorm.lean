@@ -56,7 +56,11 @@
   `zero_at_cusps'` to us; the deprecated `tendsto_finset_prod` is spelled
   `tendsto_finsetProd`; and the `coe_zero` lemmas are now `map_zero`/`simp`.
 -/
-import Mathlib.NumberTheory.ModularForms.NormTrace
+module
+
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+
+@[expose] public section
 
 set_option autoImplicit false
 

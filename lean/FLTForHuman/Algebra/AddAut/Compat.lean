@@ -33,11 +33,14 @@
 
   spec-pin: Definitions/Def_Compat_Mathlib430.lean
 -/
+module
 
-import Mathlib.Algebra.Ring.AddAut
-import Mathlib.Algebra.Group.End
-import Mathlib.Algebra.GroupWithZero.Action.Basic
-import Mathlib.Tactic
+public import Mathlib.Algebra.Ring.AddAut
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.GroupWithZero.Action.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

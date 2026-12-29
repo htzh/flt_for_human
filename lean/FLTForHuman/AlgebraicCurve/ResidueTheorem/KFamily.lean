@@ -23,11 +23,15 @@ debt, pin `S_` 269/282/288).
   spec-pin: Theorems/Thm_AlgebraicCurve_Place_sum_ramificationIndexAlong_mul_inertiaDegAlong.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_sum_ramificationIndexAlong_mul_inertiaDegAlong.lean
 -/
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KCotrace
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KRatFunc
-import FLTForHuman.AlgebraicCurve.Tate.CompletionTraceSum
-import FLTForHuman.AlgebraicCurve.Tate.TraceCompletionCommute
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+module
+
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KCotrace
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KRatFunc
+public import FLTForHuman.AlgebraicCurve.Tate.CompletionTraceSum
+public import FLTForHuman.AlgebraicCurve.Tate.TraceCompletionCommute
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

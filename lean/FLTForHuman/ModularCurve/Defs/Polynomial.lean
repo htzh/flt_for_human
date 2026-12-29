@@ -17,8 +17,12 @@
   `FLTForHuman/ModularCurve/Defs/DedekindPsi.lean` (whose mathematics lives in
   `FLTForHuman/NumberTheory/DedekindPsi.lean`).
 -/
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
+module
+
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 

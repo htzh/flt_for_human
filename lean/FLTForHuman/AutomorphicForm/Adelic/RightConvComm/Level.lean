@@ -15,9 +15,13 @@
   `Theorems/Thm_AutomorphicForm_rightConv_rightConv_comm_of_isLevelSphericalOfType.lean`
   (pinned `aa2d8b3`); `hf` keeps the wrapper's `(productionPinsOf …).U N` spelling.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Compact
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.MeasureAssembly
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Compact
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.MeasureAssembly
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

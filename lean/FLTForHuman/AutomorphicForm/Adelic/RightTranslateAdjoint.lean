@@ -30,17 +30,22 @@
   spec-pin: Theorems/Thm_AutomorphicForm_rightTranslate_adjoint_weightedPairing_of_isLsXiFunction.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_rightTranslate_adjoint_weightedPairing_of_isLsXiFunction.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
 -- The pin's file imports `Theorems/Thm_NumberField_AdelicHaar_isMulRightInvariant_adelicGLHaar`
 -- (line 5): the right-invariance of `adelicGLHaar` is what re-indexes the pairing, and the port's
 -- home for that theorem is `NumberTheory/AdelicHaar/MulRightInvariant.lean`.
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+
+@[expose] public section
 
 set_option autoImplicit false
 

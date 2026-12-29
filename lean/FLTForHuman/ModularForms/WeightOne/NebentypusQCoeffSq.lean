@@ -23,7 +23,11 @@
   spec-pin: P2M/Sol/S_CuspForm_qCoeff_sq_eq_mul_zpow_or_exists_hasNebentypus_qCoeff_hecke_eigen_of_dvd_of_not_sq_dvd.lean
   spec-pin: Theorems/Thm_CuspForm_qCoeff_sq_eq_mul_zpow_or_exists_hasNebentypus_qCoeff_hecke_eigen_of_dvd_of_not_sq_dvd.lean
 -/
-import FLTForHuman.ModularForms.WeightOne.PrimitiveQCoeffNorm
+module
+
+public import FLTForHuman.ModularForms.WeightOne.PrimitiveQCoeffNorm
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 3200000

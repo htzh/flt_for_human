@@ -2,8 +2,12 @@
   Annulus-local point addition for the Tate curve, using the Route-2
   universal identities transferred through `KPower` presentations.
 -/
-import FLTForHuman.ModularCurve.TateXSeriesTransfer
-import FLTForHuman.TateCurve.PointSeparation
+module
+
+public import FLTForHuman.ModularCurve.TateXSeriesTransfer
+public import FLTForHuman.TateCurve.PointSeparation
+
+@[expose] public section
 
 set_option autoImplicit false
 

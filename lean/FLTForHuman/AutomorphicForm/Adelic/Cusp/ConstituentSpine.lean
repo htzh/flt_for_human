@@ -92,13 +92,17 @@ uses; the private `continuous_of_mem_cuspKFiniteSubmodule` does not clash with t
 `CuspidalConstituent.continuous_of_mem_cuspKFiniteSubmodule` — the two elaborate together
 (`tmp/af103/collision-D.lean`, silent).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumIntegration
-import FLTForHuman.AutomorphicForm.Adelic.RightConvIntegral
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.TestFnInvariance
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumIntegration
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnInvariance
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+
+@[expose] public section
 
 set_option autoImplicit false
 

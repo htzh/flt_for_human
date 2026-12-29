@@ -112,29 +112,30 @@ spec-pin: Theorems/Thm_AutomorphicForm_norm_integral_weyl_unipotent_mul_addChar_
 spec-pin: P2M/Sol/S_AutomorphicForm_norm_integral_weyl_unipotent_mul_addChar_le_polyDecay_of_unitary.lean
 spec-pin: P2M/Sol/S_MeasureTheory_Measure_exists_eq_prod_of_forall_map_add_left.lean
 -/
-import FLTForHuman.Analysis.MatrixGroup.OrthogonalRightFinite
-import FLTForHuman.Analysis.MatrixGroup.UnitaryRightFinite
-import FLTForHuman.AutomorphicForm.Adelic.LocalIntertwiningFinprod
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.FiniteSlice
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.LatticeEstimates
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Core
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Decay
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Estimates
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Decay
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Estimates
-import FLTForHuman.EisensteinGeneral.ArchKType
-import FLTForHuman.EisensteinGeneral.Factorization.ProductMeasure
-import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import Mathlib.RingTheory.Complex
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Analysis.MatrixGroup.OrthogonalRightFinite
+public import FLTForHuman.Analysis.MatrixGroup.UnitaryRightFinite
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.FiniteSlice
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.LatticeEstimates
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Core
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Decay
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Estimates
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Decay
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Estimates
+public import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import Mathlib.RingTheory.Complex
+public import Mathlib.Tactic
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+
+@[expose] public section
 
 set_option autoImplicit false
 

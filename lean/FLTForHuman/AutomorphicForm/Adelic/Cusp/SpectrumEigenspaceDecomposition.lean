@@ -57,26 +57,29 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_isArchBiFinite_flat_
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_exists_ne_zero_mem_cuspKFiniteSubmodule_toCuspSubcarrier_mem_of_isClosedCuspSubrep_of_ne_bot.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_ne_zero_mem_cuspKFiniteSubmodule_toCuspSubcarrier_mem_of_isClosedCuspSubrep_of_ne_bot.lean
 -/
+module
 
-import FLTForHuman.Analysis.InnerProductSpace.HighPart
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentIntersection
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalTestFn
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubmoduleStability
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumDensity
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+public import FLTForHuman.Analysis.InnerProductSpace.HighPart
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentIntersection
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubmoduleStability
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumDensity
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

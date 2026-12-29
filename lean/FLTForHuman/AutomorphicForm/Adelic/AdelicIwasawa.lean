@@ -34,16 +34,19 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_mem_adelicBorel_mul_eq.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_mem_adelicBorel_mul_eq.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.RepTheory.LocalLanglands.IwasawaDecomposition
-import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.RepTheory.LocalLanglands.IwasawaDecomposition
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Matrix.Notation
+
+@[expose] public section
 
 set_option autoImplicit false
 

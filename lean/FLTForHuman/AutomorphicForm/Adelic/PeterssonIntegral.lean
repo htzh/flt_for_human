@@ -15,9 +15,13 @@
 
   Pin: `anthropics/fermats-last-theorem` at `aa2d8b3`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

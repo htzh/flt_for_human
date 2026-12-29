@@ -7,10 +7,14 @@
 
   spec-pin: P2M/Sol/S_EisensteinGeneral_Factorization_inv_measure_adelicBox_mul_fourierIntegral_tensor_eq.lean
 -/
-import FLTForHuman.NumberTheory.AdelicBox.Normalization
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import Mathlib.NumberTheory.NumberField.Discriminant.Different
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox.Normalization
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.RingTheory.Flat.TorsionFree
+
+@[expose] public section
 
 set_option autoImplicit false
 

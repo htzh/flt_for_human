@@ -21,12 +21,16 @@ Reference (public mirror, pinned):
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_exists_restrictAlong_placeOfPoint_eq_add.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_exists_dualEndData_dual_mem_and_norm_eq_finrankAlong.lean
 -/
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

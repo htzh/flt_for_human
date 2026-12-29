@@ -27,17 +27,21 @@ spec-pin: P2M/Sol/S_ModularCurve_relfinrank_qExpand_full.lean
 spec-pin: P2M/Sol/S_ModularCurve_relfinrank_x1HeckeCompositum_eq_mul.lean
 spec-pin: P2M/Sol/S_ModularCurve_relfinrank_xHHeckeCompositum_eq_mul.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.PhiSlotRoots
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotProduct
-import Mathlib.FieldTheory.Relrank
-import Mathlib.RingTheory.AlgebraTower
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.PhiSlotRoots
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotProduct
+public import Mathlib.FieldTheory.Relrank
+public import Mathlib.RingTheory.AlgebraTower
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -52,7 +56,7 @@ namespace TransportDev
 variable (L : Type*) [Field L] [Algebra ℚ L]
 variable (F₀ : IntermediateField ℚ (LaurentSeries ℚ)) (t : LaurentSeries ℚ)
 
-private abbrev K₀ : IntermediateField ℚ (LaurentSeries ℚ) :=
+abbrev K₀ : IntermediateField ℚ (LaurentSeries ℚ) :=
   IntermediateField.adjoin ℚ ({t} : Set (LaurentSeries ℚ))
 
 private abbrev K : IntermediateField L (LaurentSeries L) :=
@@ -60,7 +64,7 @@ private abbrev K : IntermediateField L (LaurentSeries L) :=
 
 variable {F₀ t}
 
-private theorem K₀_le (ht : t ∈ F₀) : K₀ t ≤ F₀ :=
+theorem K₀_le (ht : t ∈ F₀) : K₀ t ≤ F₀ :=
   adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr ht)
 
 private theorem K_le (ht : t ∈ F₀) : K L t ≤ laurentBaseChange L F₀ :=
@@ -81,7 +85,7 @@ private theorem coeffEmb_mem_K {x : LaurentSeries ℚ} (hx : x ∈ K₀ t) :
 
 variable (F₀ t) in
 
-private abbrev E₀ (ht : t ∈ F₀) : IntermediateField (K₀ t) (LaurentSeries ℚ) :=
+abbrev E₀ (ht : t ∈ F₀) : IntermediateField (K₀ t) (LaurentSeries ℚ) :=
   extendScalars (K₀_le ht)
 
 variable (F₀ t) in

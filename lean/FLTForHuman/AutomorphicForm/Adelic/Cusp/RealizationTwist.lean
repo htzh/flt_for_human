@@ -48,14 +48,18 @@
   spec-pin: Theorems/Thm_AutomorphicForm_SmoothCuspRealizationAt_exists_twist_rpow_absNorm_exceptionalSet_eq_toFun_eq_ideleNorm_det_rpow_mul.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_SmoothCuspRealizationAt_exists_twist_rpow_absNorm_exceptionalSet_eq_toFun_eq_ideleNorm_det_rpow_mul.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.FnTwist
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.FnTwist
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+
+@[expose] public section
 
 set_option autoImplicit false
 

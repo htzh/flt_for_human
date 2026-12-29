@@ -14,12 +14,16 @@ spec-pin: P2M/Sol/S_ModularCurve_eq_qExpansionDiffAlong_of_isQExpansionDiffAlong
 spec-pin: Theorems/Thm_ModularCurve_qExpansionDiffAlong_val_eq_diffQExp.lean
 spec-pin: P2M/Sol/S_ModularCurve_qExpansionDiffAlong_val_eq_diffQExp.lean
 -/
-import FLTForHuman.ModularCurve.Period.QExpansionDerivative
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularCurve.Period.ThetaMul
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.Etale.Kaehler
+module
+
+public import FLTForHuman.ModularCurve.Period.QExpansionDerivative
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.Period.ThetaMul
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.RingTheory.Etale.Field
+public import Mathlib.RingTheory.Etale.Kaehler
+
+@[expose] public section
 
 set_option autoImplicit false
 

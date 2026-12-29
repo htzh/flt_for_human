@@ -4,13 +4,17 @@
 This module implements Layer 4 of `SerreDuality.md`: assembly of the injection
 `(Ȟ¹(O_X))^* ↪ H⁰(X, Ω¹_X)` and the resulting analytic genus upper bound.
 -/
+module
 
-import FLTForHuman.RiemannSurface.HoloOneForm
-import FLTForHuman.RiemannSurface.CechDolbeaultLocal
-import FLTForHuman.RiemannSurface.AnalyticRR
-import FLTForHuman.RiemannSurface.AnalyticGenusSupport
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.RingTheory.Complex
+public import FLTForHuman.RiemannSurface.HoloOneForm
+public import FLTForHuman.RiemannSurface.CechDolbeaultLocal
+public import FLTForHuman.RiemannSurface.AnalyticRR
+public import FLTForHuman.RiemannSurface.AnalyticGenusSupport
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.RingTheory.Complex
+public import FLTForHuman.RiemannSurface.PlanarWeyl
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -1367,7 +1371,7 @@ private lemma sd_meromorphicOrderAt_ratioCoeff_eq (𝒟 : ChartDiskCover X)
   rw [sub_eq_add_neg]
 
 
-private lemma sd_ratioMeroField_mem (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
+lemma ratioMeroField_mem (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     {ω₀ : Ω[MeroField X⁄ℂ]} (hω₀ : ω₀ ≠ 0)
     (hc₀ : c₀ • KaehlerDifferential.D ℂ (MeroField X) t = ω₀)
     (ht : Transcendental ℂ t) (η : HoloOneForm 𝒟) :
@@ -1434,7 +1438,7 @@ noncomputable def sdRatioMap (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     (ht : Transcendental ℂ t) :
     HoloOneForm 𝒟 →ₗ[ℂ] riemannRochSpace (canonicalDivisorOf hω₀) where
   toFun η := ⟨ratioMeroField 𝒟 c₀ t η,
-    sd_ratioMeroField_mem 𝒟 c₀ t hω₀ hc₀ ht η⟩
+    ratioMeroField_mem 𝒟 c₀ t hω₀ hc₀ ht η⟩
   map_add' η ξ := Subtype.ext (ratioMeroField_add 𝒟 c₀ t η ξ)
   map_smul' c η := Subtype.ext (ratioMeroField_smul 𝒟 c₀ t c η)
 

@@ -32,13 +32,17 @@
   Names are FLT's verbatim; `PowerSeries`, `HahnSeries`, `Finset` are mathlib's.
   Assumes `qExpand` and its coefficient lemmas from `FLTForHuman.ModularCurve.Defs.Laurent`.
 -/
-import Mathlib.RingTheory.PowerSeries.PiTopology
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.NumberTheory.Divisors
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.Tactic.IntervalCases
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import Mathlib.RingTheory.PowerSeries.PiTopology
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.Tactic.IntervalCases
+public import FLTForHuman.ModularCurve.Defs.Laurent
+
+@[expose] public section
 
 set_option autoImplicit false
 

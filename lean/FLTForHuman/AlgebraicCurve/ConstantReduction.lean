@@ -49,10 +49,13 @@
     checker cuts at the first top-level `:=`).
 
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

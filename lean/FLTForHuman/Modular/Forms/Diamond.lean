@@ -30,15 +30,18 @@
   over `CuspForm.Gamma1Hecke` and the diamond layer over `CuspForm`; here both
   live in one home, `ModularForm.Level`.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
-import Mathlib.Tactic.Group
-import Mathlib.Tactic.LinearCombination
-import FLTForHuman.Modular.Algebra.Gamma0Units
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic.LinearCombination
+public import FLTForHuman.Modular.Algebra.Gamma0Units
+
+@[expose] public section
 
 set_option autoImplicit false
 

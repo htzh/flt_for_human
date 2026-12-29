@@ -58,22 +58,26 @@
   spec-pin: P2M/Sol/S_Module_End_mem_span_prod_apply_and_finrank_iInf_eigenspace_le_one_of_divisorString.lean
   spec-pin: P2M/Sol/S_Module_End_exists_mem_adjoin_apply_eq_self_and_apply_eq_zero_of_forall_ne_exists_ne.lean
 -/
+module
 
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Algebra.Module.Submodule.Basic
-import Mathlib.Order.SupIndep
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.RingTheory.Adjoin.Basic
-import Mathlib.RingTheory.Finiteness.Nakayama
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.Data.Fintype.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Algebra.Module.Submodule.Basic
+public import Mathlib.Order.SupIndep
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.RingTheory.Adjoin.Basic
+public import Mathlib.RingTheory.Finiteness.Nakayama
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Analysis.Complex.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

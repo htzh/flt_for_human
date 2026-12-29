@@ -9,8 +9,12 @@ This layer transports the division polynomials (`ψ₂`, `Ψ₃`, `preΨ₄`, `�
 `polyEval W x y`, and introduces `ψᵤ = polyToField (curve.ψ n)`, the universal
 division polynomial seen in the fraction field of the universal coordinate ring.
 -/
-import FLTForHuman.Elliptic.Omega
-import FLTForHuman.Elliptic.Universal
+module
+
+public import FLTForHuman.Elliptic.Omega
+public import FLTForHuman.Elliptic.Universal
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open scoped FLTForHuman.Elliptic

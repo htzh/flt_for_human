@@ -90,30 +90,34 @@
   spec-pin: Theorems/Thm_NumberField_AdelicHaar_exists_lintegral_adelicGLHaar_eq_mul_lintegral_iwasawa.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicHaar_exists_lintegral_adelicGLHaar_eq_mul_lintegral_iwasawa.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
-import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
-import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
+public import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
 -- Three imports beyond the scaffold, each carrying one of the pin's own `Theorems/` imports:
 -- `TateGlobalContinuousIdeleNorm` = the pin's `Thm_NumberField_TateGlobal_continuous_ideleNorm`
 -- (pin `:189`), `AdelicLevel.Countability` = the pin's second-countability theorems (pin `:209`,
 -- `:215`), `AdelicHaar.ProductFormula` = the port's `regular_adelicAddHaar` for the pin's
 -- `unfold adelicAddHaar Measure.addHaar; infer_instance` (pin `:252`).
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.AdelicHaar.ProductFormula
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.AdelicHaar.ProductFormula
 -- The pin's `Theorems/Thm_MeasureTheory_Measure_exists_eq_smul_map_smul_of_forall_map_smul_eq_of_isCompact_stabilizer`
 -- import (`S_…iwasawa.lean:6`): the Haar-uniqueness engine the Iwasawa row opens with. The port's
 -- home is `MeasureTheory/HaarAveraging.lean` (no module of this file's closure reaches it, and it
 -- imports none of this file's closure, so there is no cycle).
-import FLTForHuman.MeasureTheory.HaarAveraging
+public import FLTForHuman.MeasureTheory.HaarAveraging
 -- The pin's `Theorems/Thm_NumberField_AdelicHaar_isMulRightInvariant_adelicGLHaar` import
 -- (`S_…iwasawa.lean:9`): the port's home of `isMulRightInvariant_adelicGLHaar`, and (through its
 -- own `Mathlib.MeasureTheory.Group.ModularCharacter` import) of the modular-character lemma the
 -- pin's `isInvInvariant_of_compactSpace` uses.
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -172,7 +176,7 @@ private theorem continuous_diagOne :
   exact hval.comp continuous_inv
 
 -- pin `:68`
-private def psiG (p : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :
+def psiG (p : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :
     AdelicGL2 (𝓞 K) K :=
   unipotentGL2 p.1 * centralScalar (𝓞 K) K p.2.1 * diagOne p.2.2
 
@@ -190,7 +194,7 @@ private theorem psiG_apply (p : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ
   fin_cases i <;> fin_cases j <;> simp [mul_comm]
 
 -- pin `:81`
-private theorem psiG_mem (p : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :
+theorem psiG_mem (p : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :
     psiG K p ∈ adelicBorel (𝓞 K) K := by
   rw [mem_borelSubgroup_iff, psiG_apply]; rfl
 
@@ -201,7 +205,7 @@ private theorem continuous_psiG : Continuous (psiG K) :=
     ((continuous_diagOne K).comp (continuous_snd.comp continuous_snd))
 
 -- pin `:90`
-private def psi (p : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :
+def psi (p : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :
     adelicBorel (𝓞 K) K :=
   ⟨psiG K p, psiG_mem K p⟩
 
@@ -324,7 +328,7 @@ private theorem psi_mul (p q : AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ 
 /-! ### Block 2 — the densities and the measures -/
 
 -- pin `:184`
-private def dens (t : (AdeleRing (𝓞 K) K)ˣ) : ℝ≥0∞ :=
+def dens (t : (AdeleRing (𝓞 K) K)ˣ) : ℝ≥0∞ :=
   ENNReal.ofReal ((NumberField.TateGlobal.ideleNorm K t)⁻¹)
 
 -- pin `:186`
@@ -349,15 +353,15 @@ private theorem dens_mul (t₀ t : (AdeleRing (𝓞 K) K)ˣ) :
     ENNReal.ofReal_mul (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
 
 -- pin `:202`
-private def idelicHaarW : Measure (AdeleRing (𝓞 K) K)ˣ :=
+def idelicHaarW : Measure (AdeleRing (𝓞 K) K)ˣ :=
   (NumberField.Idele.idelicHaar K).withDensity (dens K)
 
 -- pin `:204`
-private def rho : Measure (AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :=
+def rho : Measure (AdeleRing (𝓞 K) K × (AdeleRing (𝓞 K) K)ˣ × (AdeleRing (𝓞 K) K)ˣ) :=
   (adelicAddHaar (𝓞 K) K).prod ((NumberField.Idele.idelicHaar K).prod (idelicHaarW K))
 
 -- pin `:207`
-private def kappa : Measure (adelicBorel (𝓞 K) K) := (rho K).map (psi K)
+def kappa : Measure (adelicBorel (𝓞 K) K) := (rho K).map (psi K)
 
 -- pin `:209`
 scoped instance : SecondCountableTopology (AdeleRing (𝓞 K) K) :=

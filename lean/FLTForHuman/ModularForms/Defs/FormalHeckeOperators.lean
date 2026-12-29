@@ -28,7 +28,11 @@
   two are identified only in `ModularFormClass.qExpansion_heckeT_eq_heckeT`, which
   casts `k : ℕ` to `ℤ` and rewrites with `zpow_natCast`.
 -/
-import Mathlib.RingTheory.PowerSeries.Basic
+module
+
+public import Mathlib.RingTheory.PowerSeries.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

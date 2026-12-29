@@ -21,8 +21,12 @@
   `EssFiniteType` API has no `of_finiteDimensional` shortcut for this shape, so
   the localization/`AlgEquiv` transports are the route.
 -/
-import Mathlib.RingTheory.EssentialFiniteness
-import Mathlib.FieldTheory.RatFunc.IntermediateField
+module
+
+public import Mathlib.RingTheory.EssentialFiniteness
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

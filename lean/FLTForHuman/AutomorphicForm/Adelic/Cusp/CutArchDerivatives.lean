@@ -53,18 +53,21 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_isArchSmoothAt_and_conti
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_isArchSmoothAt_and_continuous_archDerivAt_and_archCasimirAt_mem_of_mem_cut.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_isArchSmoothAt_and_continuous_archDerivAt_and_archCasimirAt_mem_of_mem_cut.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

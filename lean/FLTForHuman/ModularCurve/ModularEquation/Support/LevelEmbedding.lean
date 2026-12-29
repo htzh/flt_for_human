@@ -7,10 +7,13 @@
   substitution every splitting hypothesis is stated with; `conj_succ_zero` is the other reading it
   needs, that the untwisted conjugate `conj 1` is `j(q)` itself.
 -/
+module
 
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -37,20 +37,22 @@
   spec-pin: Theorems/Thm_ContinuousLinearMap_map_eigenspace_orthogonal_le_of_commute.lean
   spec-pin: P2M/Sol/S_ContinuousLinearMap_map_eigenspace_orthogonal_le_of_commute.lean
 -/
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Integral
-import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.Normed.Operator.Compact.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.ContinuousMap.CompactlySupported
-import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Instances
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+public import Mathlib.Topology.ContinuousMap.CompactlySupported
+public import Mathlib.Topology.Algebra.Module.Basic
+public import Mathlib.Tactic
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+
+@[expose] public section
 
 set_option autoImplicit false
 

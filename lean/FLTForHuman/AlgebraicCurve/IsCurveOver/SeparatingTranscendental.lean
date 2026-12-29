@@ -17,15 +17,19 @@ This module is the refactor round's home for the block that H2 re-provisioned
 mathlib is that `Basis` lives in `Module`; `open Module` restores the pin's spelling
 so the statements diff verbatim.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import Mathlib.RingTheory.Kaehler.Polynomial
-import Mathlib.RingTheory.Etale.Kaehler
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.Etale.Basic
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.FieldTheory.SeparablyGenerated
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.LinearAlgebra.Basis.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import Mathlib.RingTheory.Kaehler.Polynomial
+public import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Etale.Field
+public import Mathlib.RingTheory.Etale.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.FieldTheory.SeparablyGenerated
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.LinearAlgebra.Basis.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -7,11 +7,15 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_eq_all.lean   -- homes `toAdjoin_eq_minpoly_all`
 -/
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
-import FLTForHuman.ModularCurve.Degree.PhiData
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
+public import FLTForHuman.ModularCurve.Degree.PhiData
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

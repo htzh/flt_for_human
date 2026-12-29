@@ -36,10 +36,14 @@
   spec-pin: P2M/Sol/S_ModularCurve_periodAlongOf_eq_neg_conj_periodAlongOf_J_smul.lean   -- comparable copy
   spec-pin: Definitions/Def_ModularCurve_PeriodOf.lean
 -/
-import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.PeriodIntegral
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodIntegral
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

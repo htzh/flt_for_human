@@ -61,3 +61,5 @@
 
 -- Body retired: this module's content now lives in
 -- `FLTForHuman.ModularCurve.ModularEquation.Construction`.
+module
+

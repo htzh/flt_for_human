@@ -29,13 +29,17 @@
   names and does **not** import the WeightOne module (the work order keeps the pin's
   `scale` shape).
 -/
-import Mathlib.Algebra.Quotient
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
+module
+
+public import Mathlib.Algebra.Quotient
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+
+@[expose] public section
 
 noncomputable section
 

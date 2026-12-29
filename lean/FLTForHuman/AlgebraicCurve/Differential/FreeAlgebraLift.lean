@@ -59,13 +59,17 @@ The pin's proofs are walls of `letI`/`haveI` instance bindings; transcribed lite
 declaration-scoped `set_option linter.style.haveILetI false in` — the same cure
 `Pic0/BaseChangeDescent.lean` applies to its headline, and no proof is weakened by it.
 -/
-import FLTForHuman.AlgebraicCurve.Pic0.BaseChangeDescent
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.TraceSum
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Pic0.BaseChangeDescent
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.TraceSum
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

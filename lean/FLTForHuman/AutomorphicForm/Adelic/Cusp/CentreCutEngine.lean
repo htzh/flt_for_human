@@ -19,7 +19,16 @@
   in `spec/UNWIRED-PUBLIC.md` through the `-- pin:` markers below, so a later
   proof can import it. The checker wires only the two façades.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.RingTheory.Flat.TorsionFree
+
+@[expose] public section
 
 set_option autoImplicit false
 

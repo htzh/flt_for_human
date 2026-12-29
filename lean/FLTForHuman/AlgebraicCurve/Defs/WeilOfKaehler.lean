@@ -6,8 +6,12 @@ The Kähler-to-Weil differential and the residue-theorem predicate, after FLT's
 Statements are transcribed textually; the pin's `import Mathlib` /
 `Def_AlgebraicCurve_LocalResidue` are replaced by the port's `Defs.LocalResidue`.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import Mathlib.RingTheory.Trace.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import Mathlib.RingTheory.Trace.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

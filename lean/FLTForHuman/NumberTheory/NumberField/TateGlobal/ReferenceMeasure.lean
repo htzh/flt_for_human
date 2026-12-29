@@ -21,8 +21,13 @@
   local Haar measures need.  No file-wide option beyond `setOption autoImplicit
   false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
-import Mathlib.MeasureTheory.Integral.Pi
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
+public import Mathlib.MeasureTheory.Integral.Pi
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
+
+@[expose] public section
 
 set_option autoImplicit false
 

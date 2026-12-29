@@ -22,15 +22,19 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_point_tateLaurent_nsmul_eq_toricPoint_of_isPrimitiveRoot.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot.lean
 -/
-import FLTForHuman.ModularCurve.Defs.TateFormal
-import FLTForHuman.ModularCurve.Defs.TateSlots
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.TateCanonicalModel
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.RingTheory.Localization.AtPrime.Basic
-import Mathlib.RingTheory.Localization.FractionRing
+module
+
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+public import FLTForHuman.ModularCurve.Defs.TateSlots
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.TateCanonicalModel
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.RingTheory.Localization.AtPrime.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

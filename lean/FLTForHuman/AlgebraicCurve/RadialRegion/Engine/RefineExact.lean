@@ -12,12 +12,16 @@ Public but unwired (tier 3): the headline lives in
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_RadialRegion_exists_refine_exact.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Set.Card
-import Mathlib.Order.Fin.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,22 +37,22 @@ section Refine
 
 variable (R : RadialRegion) (T : Finset ℝ)
 
-private def brk : Finset ℝ := Finset.univ.image R.φs ∪ T
+def brk : Finset ℝ := Finset.univ.image R.φs ∪ T
 
-private theorem zero_mem_brk : (0 : ℝ) ∈ brk R T := by
+theorem zero_mem_brk : (0 : ℝ) ∈ brk R T := by
   show (0 : ℝ) ∈ Finset.univ.image R.φs ∪ T
   exact Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr ⟨0, Finset.mem_univ _, R.hφ0⟩))
 
-private theorem two_pi_mem_brk : (2 * Real.pi) ∈ brk R T := by
+theorem two_pi_mem_brk : (2 * Real.pi) ∈ brk R T := by
   show (2 * Real.pi) ∈ Finset.univ.image R.φs ∪ T
   exact Finset.mem_union.mpr
     (Or.inl (Finset.mem_image.mpr ⟨Fin.last _, Finset.mem_univ _, R.hφN⟩))
 
-private theorem mem_brk_of_φs (i : Fin (R.N + 1)) : R.φs i ∈ brk R T := by
+theorem mem_brk_of_φs (i : Fin (R.N + 1)) : R.φs i ∈ brk R T := by
   show R.φs i ∈ Finset.univ.image R.φs ∪ T
   exact Finset.mem_union.mpr (Or.inl (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩))
 
-private theorem brk_nonneg (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
+theorem brk_nonneg (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
     ∀ z ∈ brk R T, 0 ≤ z := by
   intro z hz
   have hz' : z ∈ Finset.univ.image R.φs ∪ T := hz
@@ -58,7 +62,7 @@ private theorem brk_nonneg (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
     exact R.hmono.monotone (Fin.zero_le k)
   · exact (hT z h).1
 
-private theorem brk_le (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
+theorem brk_le (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
     ∀ z ∈ brk R T, z ≤ 2 * Real.pi := by
   intro z hz
   have hz' : z ∈ Finset.univ.image R.φs ∪ T := hz
@@ -68,29 +72,29 @@ private theorem brk_le (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
     exact R.hmono.monotone (Fin.le_last k)
   · exact (hT z h).2
 
-private def N' : ℕ := (brk R T).card - 1
+def N' : ℕ := (brk R T).card - 1
 
-private theorem brk_card : (brk R T).card = N' R T + 1 := by
+theorem brk_card : (brk R T).card = N' R T + 1 := by
   have h : 0 < (brk R T).card := Finset.card_pos.mpr ⟨0, zero_mem_brk R T⟩
   unfold N'
   omega
 
-private def emb : Fin (N' R T + 1) → ℝ := ⇑((brk R T).orderEmbOfFin (brk_card R T))
+def emb : Fin (N' R T + 1) → ℝ := ⇑((brk R T).orderEmbOfFin (brk_card R T))
 
-private theorem emb_mem (i : Fin (N' R T + 1)) : emb R T i ∈ brk R T :=
+theorem emb_mem (i : Fin (N' R T + 1)) : emb R T i ∈ brk R T :=
   (brk R T).orderEmbOfFin_mem (brk_card R T) i
 
-private theorem emb_surj {z : ℝ} (hz : z ∈ brk R T) : ∃ i, emb R T i = z := by
+theorem emb_surj {z : ℝ} (hz : z ∈ brk R T) : ∃ i, emb R T i = z := by
   have hz' : z ∈ Set.range ((brk R T).orderEmbOfFin (brk_card R T)) := by
     rw [Finset.range_orderEmbOfFin]
     exact_mod_cast hz
   obtain ⟨i, hi⟩ := hz'
   exact ⟨i, hi⟩
 
-private theorem emb_strictMono : StrictMono (emb R T) :=
+theorem emb_strictMono : StrictMono (emb R T) :=
   ((brk R T).orderEmbOfFin (brk_card R T)).strictMono
 
-private theorem emb_zero (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) : emb R T 0 = 0 := by
+theorem emb_zero (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) : emb R T 0 = 0 := by
   have h1 := (brk R T).orderEmbOfFin_zero (brk_card R T) (Nat.succ_pos (N' R T))
   have h2 : (brk R T).min' ⟨0, zero_mem_brk R T⟩ = 0 :=
     le_antisymm ((brk R T).min'_le 0 (zero_mem_brk R T))
@@ -98,7 +102,7 @@ private theorem emb_zero (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) : emb
   rw [← h2]
   exact h1
 
-private theorem emb_last (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
+theorem emb_last (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
     emb R T (Fin.last (N' R T)) = 2 * Real.pi := by
   have h1 := (brk R T).orderEmbOfFin_last (brk_card R T) (Nat.succ_pos (N' R T))
   have h2 : (brk R T).max' ⟨0, zero_mem_brk R T⟩ = 2 * Real.pi :=
@@ -107,16 +111,16 @@ private theorem emb_last (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) :
   rw [← h2]
   exact h1
 
-private theorem coe_brk : ((brk R T : Finset ℝ) : Set ℝ) = Set.range R.φs ∪ (T : Set ℝ) := by
+theorem coe_brk : ((brk R T : Finset ℝ) : Set ℝ) = Set.range R.φs ∪ (T : Set ℝ) := by
   unfold brk
   simp only [Finset.coe_union, Finset.coe_image, Finset.coe_univ, Set.image_univ]
 
-private theorem range_emb : Set.range (emb R T) = Set.range R.φs ∪ (T : Set ℝ) := by
+theorem range_emb : Set.range (emb R T) = Set.range R.φs ∪ (T : Set ℝ) := by
   unfold emb
   rw [Finset.range_orderEmbOfFin]
   exact coe_brk R T
 
-private theorem harc (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) (k' : Fin (N' R T)) :
+theorem harc (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) (k' : Fin (N' R T)) :
     ∃ k : Fin R.N,
       R.φs k.castSucc ≤ emb R T k'.castSucc ∧ emb R T k'.succ ≤ R.φs k.succ := by
   classical
@@ -167,7 +171,7 @@ private theorem harc (hT : ∀ t ∈ T, 0 ≤ t ∧ t ≤ 2 * Real.pi) (k' : Fin
   rw [Fin.val_succ] at hj2
   omega
 
-private theorem emb_consec (k' : Fin (N' R T)) :
+theorem emb_consec (k' : Fin (N' R T)) :
     ∀ t ∈ brk R T, t ∉ Set.Ioo (emb R T k'.castSucc) (emb R T k'.succ) := by
   intro t ht hmem
   obtain ⟨j, hj⟩ := emb_surj R T ht

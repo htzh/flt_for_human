@@ -44,14 +44,17 @@
   spec-pin: Definitions/Def_ModularCurve_XH.lean
   spec-pin: Definitions/Def_CuspForm_HeckeOperatorFormsGammaH.lean
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.ZMod.Units
-import Mathlib.GroupTheory.Index
-import Mathlib.Tactic.Group
-import FLTForHuman.Modular.Algebra.Gamma0Units
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Tactic.Group
+public import FLTForHuman.Modular.Algebra.Gamma0Units
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

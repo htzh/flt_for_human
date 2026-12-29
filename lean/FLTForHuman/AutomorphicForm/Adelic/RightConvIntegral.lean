@@ -15,16 +15,20 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_integral_rightConv_eq_rightConv.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_integral_rightConv_eq_rightConv.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.AutomorphicForm.Adelic.TestFnInvariance
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

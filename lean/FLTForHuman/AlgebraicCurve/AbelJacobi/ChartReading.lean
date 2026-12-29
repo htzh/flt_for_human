@@ -17,43 +17,45 @@ The rows of this module:
   `eq_of_hasDerivAt_zero_off_center`, `sum_eq_sum_sum` — the circle integrals and the regrouping of
   a sum over a fibre that the fibre-sum computation consumes.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Genus.RatFunc
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
-import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
-import FLTForHuman.Analysis.Complex.CircleIntegralOrderNat
-import FLTForHuman.Analysis.Complex.CircleIntegralResidue
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import Mathlib.FieldTheory.RatFunc.IntermediateField
-import Mathlib.RingTheory.Trace.Defs
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Choose
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Connected.LocallyPathConnected
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Genus.RatFunc
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.Analysis.Complex.CircleIntegralResidue
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import Mathlib.RingTheory.Trace.Defs
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Connected.LocallyPathConnected
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

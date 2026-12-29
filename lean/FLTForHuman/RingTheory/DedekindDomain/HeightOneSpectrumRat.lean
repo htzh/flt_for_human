@@ -36,13 +36,14 @@ spec-pin: P2M/Sol/S_IsDedekindDomain_HeightOneSpectrum_exists_prime_and_asIdeal_
 * **Heartbeat probe (recorded, never installed)**: passes the whole downward ladder —
   40000 / 20000 / 10000 / 5000 / **1000** all pass; module floor passes at 1000.
 -/
+module
 
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.NumberTheory.Padics.HeightOneSpectrum
-import Mathlib.Tactic
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open IsDedekindDomain NumberField
 

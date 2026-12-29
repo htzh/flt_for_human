@@ -37,11 +37,15 @@ Assumes from lower modules: `IsogenyEndDatum/PointEndSubring.lean` (gateway 1 â€
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_exists_sq_lt_four_mul_and_forall_exists_finrankAlong_eq.lean>
 -/
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.PointEndSubring
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DualEndData
-import FLTForHuman.Elliptic.TorsionCardLight
-import FLTForHuman.Elliptic.TorsionZMod
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.PointEndSubring
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DualEndData
+public import FLTForHuman.Elliptic.TorsionCardLight
+public import FLTForHuman.Elliptic.TorsionZMod
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

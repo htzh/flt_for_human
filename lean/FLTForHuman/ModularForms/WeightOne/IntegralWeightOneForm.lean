@@ -30,10 +30,15 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_nonempty_integralWeightOneForm.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_nonempty_integralWeightOneForm.lean
 -/
-import FLTForHuman.ModularForms.Eisenstein.WeightOneMultiplier
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+module
+
+public import FLTForHuman.ModularForms.Eisenstein.WeightOneMultiplier
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import FLTForHuman.ModularCurve.X1.Defs
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

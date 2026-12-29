@@ -63,12 +63,15 @@ spec-pin: P2M/Sol/S_NumberField_InfinitePlace_exists_sum_prod_inv_one_add_mul_po
   `exact hsum.sum_le_tsum _ fun z _ => by positivity`); bisected upward on the same site:
   fails at 50000 / 80000 / 100000, **silent at 120000**. No cap is installed.
 -/
+module
 
-import FLTForHuman.NumberTheory.NumberField.UnitsLog
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
-import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.NumberField.UnitsLog
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open NumberField NumberField.InfinitePlace NumberField.mixedEmbedding
 open scoped Classical

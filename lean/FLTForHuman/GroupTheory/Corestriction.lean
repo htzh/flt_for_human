@@ -26,10 +26,14 @@
   transversal before the group element, `transfer_def ϕ T g`.  The proof below
   is the pin's, adapted only in that respect.
 -/
-import Mathlib.GroupTheory.Transfer
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Tactic.Group
+module
+
+public import Mathlib.GroupTheory.Transfer
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Tactic.Group
+
+@[expose] public section
 
 set_option autoImplicit false
 

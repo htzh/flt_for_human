@@ -13,7 +13,11 @@
 
   spec-pin: Theorems/Thm_CuspForm_peterssonOn_hecke_eq_conj_mul_of_hasNebentypus.lean
 -/
-import Reserve.ModularForms.Analytic.PeterssonHecke
+module
+
+public import Reserve.ModularForms.Analytic.PeterssonHecke
+
+@[expose] public section
 
 set_option autoImplicit false
 

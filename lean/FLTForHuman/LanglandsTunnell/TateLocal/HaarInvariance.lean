@@ -13,18 +13,22 @@
   declaration, with `set_option linter.overlappingInstances false in`, rather than by repairing the
   statement. Nothing else in the module needs a silencer.
 -/
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import Mathlib.MeasureTheory.Group.LIntegral
-import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Algebra.GroupWithZero
+module
+
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import Mathlib.MeasureTheory.Group.LIntegral
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Algebra.GroupWithZero
+
+@[expose] public section
 
 set_option autoImplicit false
 

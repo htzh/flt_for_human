@@ -53,17 +53,21 @@ imports.
 spec-pin: Theorems/Thm_AlgebraicCurve_hasCanonicalLocalResidueK.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_hasCanonicalLocalResidueK.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.RingTheory.AdicCompletion.Algebra
-import Mathlib.RingTheory.AdicCompletion.Completeness
-import Mathlib.RingTheory.AdicCompletion.LocalRing
-import Mathlib.RingTheory.Henselian
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.RingTheory.AdicCompletion.Algebra
+public import Mathlib.RingTheory.AdicCompletion.Completeness
+public import Mathlib.RingTheory.AdicCompletion.LocalRing
+public import Mathlib.RingTheory.Henselian
+
+@[expose] public section
 
 set_option autoImplicit false
 

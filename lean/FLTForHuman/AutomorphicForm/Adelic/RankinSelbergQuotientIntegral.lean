@@ -51,11 +51,13 @@ is **silent at N = 1 000** and **fails at N = 500** (= 1 000 / 2), at
 * `dedup.py --within --module RankinSelbergQuotientIntegral`: **0 clusters** (4 declarations).
 * `move_dead.py --dry-run`: **0 declarations, 0 lines**.
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
 
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+@[expose] public section
 
 set_option autoImplicit false
 

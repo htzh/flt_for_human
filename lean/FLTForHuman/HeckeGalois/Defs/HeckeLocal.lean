@@ -19,10 +19,13 @@
   already-ported modules it imports, and its three algebra inputs are
   `Algebra/FiniteAlgebraComplete.lean`. The mathematics is math/018 §3.3.
 -/
-import FLTForHuman.HeckeGalois.Defs.HeckeGaloisRepDatum
-import FLTForHuman.ModularForms.Defs.IntegralStructure
-import FLTForHuman.ModularForms.HeckeFiniteness.Lattice
-import FLTForHuman.Algebra.FiniteAlgebraComplete
+module
+
+public import FLTForHuman.ModularForms.Defs.IntegralStructure
+public import FLTForHuman.ModularForms.HeckeFiniteness.Lattice
+public import FLTForHuman.Algebra.FiniteAlgebraComplete
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,9 +6,13 @@ The Riemann–Roch predicate rows, after FLT's
 Statements are transcribed textually; the pin's imports are replaced by the
 port's `Defs` modules.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+
+@[expose] public section
 
 set_option autoImplicit false
 

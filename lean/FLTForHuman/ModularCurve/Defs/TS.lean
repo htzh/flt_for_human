@@ -44,9 +44,13 @@
   spec-pin: P2M/Sol/S_ModularCurve_finrank_adjoin_jqN_pow_succ_of_not_mem.lean
   spec-pin: P2M/Sol/S_ModularCurve_jqN_pow_not_mem_adjoin_full.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.Twist
+module
+
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 

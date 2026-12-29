@@ -49,22 +49,20 @@
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_eval_jLattice_eq_zero_of_isAddCyclic.lean
   spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_eval_jLattice_eq_zero_of_isAddCyclic.lean
 -/
-import FLTForHuman.ModularCurve.ModularEquation.Construction
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.Defs.PrimCosetReps
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularForms.Defs.JInvariant
-import FLTForHuman.ModularForms.DiscPow
-import FLTForHuman.ModularForms.HeckeQExpansion
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.Level.Degeneracy
-import FLTForHuman.ModularForms.Gamma1Vanishing
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.Algebra.SpecialLinearGroupSmith
-import FLTForHuman.Elliptic.PeriodPair.PrimCosetReps
-import FLTForHuman.Elliptic.PeriodPair.Lattice
-import FLTForHuman.Elliptic.PeriodPair.JLine
+module
+
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularForms.Defs.JInvariant
+public import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.Level.Degeneracy
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.Algebra.SpecialLinearGroupSmith
+public import FLTForHuman.Elliptic.PeriodPair.PrimCosetReps
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import FLTForHuman.Elliptic.PeriodPair.JLine
+
+@[expose] public section
 
 set_option autoImplicit false
 

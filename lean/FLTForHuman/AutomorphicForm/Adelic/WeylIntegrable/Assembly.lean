@@ -13,7 +13,11 @@
   `S_AutomorphicForm_weylIntertwiningIntegrand_integrable_of_re_gt_half.lean:2339` is
   the same declaration; the public pin name is written once here.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.LatticeEstimates
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.LatticeEstimates
+
+@[expose] public section
 
 set_option autoImplicit false
 

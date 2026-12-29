@@ -17,16 +17,20 @@ headline is public.
 spec-pin: Theorems/Thm_ModularCurve_exists_heckeEquivariant_parabolicHoms_to_dual_tateModule_jH.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_heckeEquivariant_parabolicHoms_to_dual_tateModule_jH.lean
 -/
-import FLTForHuman.ModularCurve.Period.TatePeriodLatticeEquiv
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularForms.CohCarrier.Inst
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+module
+
+public import FLTForHuman.ModularCurve.Period.TatePeriodLatticeEquiv
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularForms.CohCarrier.Inst
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+public import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -162,31 +166,31 @@ variable (Λ : Type) [AddCommGroup Λ] [Module.Free ℤ Λ] [Module.Finite ℤ �
 variable (per : Γ → Λ)
 variable (EV : ModularCurve.Period.parabolicHoms ℤ Γ ℤ ≃ₗ[ℤ] Module.Dual ℤ Λ)
 
-private def EvalProp : Prop :=
+def EvalCompatible : Prop :=
   ∀ (ψ : ModularCurve.Period.parabolicHoms ℤ Γ ℤ) (δ : Γ),
     EV ψ (per δ) = (ψ : Additive Γ →+ ℤ) (Additive.ofMul δ)
 
-private abbrev ParZ : Submodule ℤ (Additive Γ →+ ℤ) :=
+abbrev integralParabolicHoms : Submodule ℤ (Additive Γ →+ ℤ) :=
   ModularCurve.Period.parabolicHoms ℤ Γ ℤ
 
-private abbrev ParP : Submodule ℤ_[p] (Additive Γ →+ ℤ_[p]) :=
+abbrev padicParabolicHoms : Submodule ℤ_[p] (Additive Γ →+ ℤ_[p]) :=
   ModularCurve.Period.parabolicHoms ℤ_[p] Γ ℤ_[p]
 
-private structure BasisDatum where
+structure ParabolicBasisDatum where
   n : ℕ
-  b : Module.Basis (Fin n) ℤ (ParZ Γ)
-  bP : Module.Basis (Fin n) ℤ_[p] (ParP p Γ)
+  b : Module.Basis (Fin n) ℤ (integralParabolicHoms Γ)
+  bP : Module.Basis (Fin n) ℤ_[p] (padicParabolicHoms p Γ)
   hbP : ∀ i, (bP i : Additive Γ →+ ℤ_[p]) =
     (Int.castAddHom ℤ_[p]).comp (b i : Additive Γ →+ ℤ)
 
-private theorem nonempty_basisDatum : Nonempty (BasisDatum p Γ) := by
+private theorem nonempty_basisDatum : Nonempty (ParabolicBasisDatum p Γ) := by
   obtain ⟨n, b, hb⟩ := ModularCurve.Period.exists_basis_parabolicHoms_of_isAddTorsionFree Γ
   obtain ⟨bP, hbP⟩ := hb ℤ_[p]
   exact ⟨⟨n, b, bP, hbP⟩⟩
 
-variable (B : BasisDatum p Γ)
+variable (B : ParabolicBasisDatum p Γ)
 
-private def iota : ParP p Γ ≃ₗ[ℤ_[p]] ℤ_[p] ⊗[ℤ] ParZ Γ :=
+private def iota : padicParabolicHoms p Γ ≃ₗ[ℤ_[p]] ℤ_[p] ⊗[ℤ] integralParabolicHoms Γ :=
   B.bP.repr.trans (Algebra.TensorProduct.basis ℤ_[p] B.b).repr.symm
 
 omit [Γ.FiniteIndex] in
@@ -204,15 +208,15 @@ private theorem toD_tmul (a : ℤ_[p]) (f : Module.Dual ℤ Λ) (v : Λ) :
     toD p Λ (a ⊗ₜ f) (1 ⊗ₜ v) = a * (f v : ℤ_[p]) := by
   exact (TensorProduct.isBaseChange ℤ Λ ℤ_[p]).toDualBaseChange_tmul a f v
 
-private def Theta : ParP p Γ ≃ₗ[ℤ_[p]] Module.Dual ℤ_[p] (ℤ_[p] ⊗[ℤ] Λ) :=
+private def Theta : padicParabolicHoms p Γ ≃ₗ[ℤ_[p]] Module.Dual ℤ_[p] (ℤ_[p] ⊗[ℤ] Λ) :=
   (iota p Γ B).trans ((EV.baseChange ℤ ℤ_[p] _ _).trans (toD p Λ))
 
 omit [Γ.FiniteIndex] in
-private theorem Theta_apply_tmul_per (hEV : EvalProp Γ Λ per EV) (v : ParP p Γ) (δ : Γ) :
+private theorem Theta_apply_tmul_per (hEV : EvalCompatible Γ Λ per EV) (v : padicParabolicHoms p Γ) (δ : Γ) :
     Theta p Γ Λ EV B v (1 ⊗ₜ per δ) = (v : Additive Γ →+ ℤ_[p]) (Additive.ofMul δ) := by
-  let L₁ : ParP p Γ →ₗ[ℤ_[p]] ℤ_[p] :=
+  let L₁ : padicParabolicHoms p Γ →ₗ[ℤ_[p]] ℤ_[p] :=
     (LinearMap.applyₗ (1 ⊗ₜ[ℤ] per δ)) ∘ₗ (Theta p Γ Λ EV B).toLinearMap
-  let L₂ : ParP p Γ →ₗ[ℤ_[p]] ℤ_[p] :=
+  let L₂ : padicParabolicHoms p Γ →ₗ[ℤ_[p]] ℤ_[p] :=
     { toFun := fun v => (v : Additive Γ →+ ℤ_[p]) (Additive.ofMul δ)
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
@@ -224,21 +228,21 @@ private theorem Theta_apply_tmul_per (hEV : EvalProp Γ Λ per EV) (v : ParP p �
     LinearEquiv.baseChange_tmul, toD_tmul, one_mul, hEV, B.hbP]
   rfl
 
-private def chiOf (v : ParP p Γ) : Λ →ₗ[ℤ] ℤ_[p] :=
+private def chiOf (v : padicParabolicHoms p Γ) : Λ →ₗ[ℤ] ℤ_[p] :=
   (Theta p Γ Λ EV B v).restrictScalars ℤ ∘ₗ
     ((TensorProduct.mk ℤ ℤ_[p] Λ) 1).restrictScalars ℤ
 
 omit [Γ.FiniteIndex] in
-private theorem chiOf_apply (v : ParP p Γ) (x : Λ) :
+private theorem chiOf_apply (v : padicParabolicHoms p Γ) (x : Λ) :
     chiOf p Γ Λ EV B v x = Theta p Γ Λ EV B v (1 ⊗ₜ x) := rfl
 
 omit [Γ.FiniteIndex] in
-private theorem chiOf_per (hEV : EvalProp Γ Λ per EV) (v : ParP p Γ) (δ : Γ) :
+private theorem chiOf_per (hEV : EvalCompatible Γ Λ per EV) (v : padicParabolicHoms p Γ) (δ : Γ) :
     chiOf p Γ Λ EV B v (per δ) = (v : Additive Γ →+ ℤ_[p]) (Additive.ofMul δ) := by
   rw [chiOf_apply, Theta_apply_tmul_per p Γ Λ per EV B hEV]
 
 omit [Γ.FiniteIndex] in
-private theorem liftBaseChange_chiOf (v : ParP p Γ) :
+private theorem liftBaseChange_chiOf (v : padicParabolicHoms p Γ) :
     (chiOf p Γ Λ EV B v).liftBaseChange ℤ_[p] = Theta p Γ Λ EV B v := by
   refine TensorProduct.AlgebraTensorModule.ext fun a x => ?_
   rw [LinearMap.liftBaseChange_tmul, chiOf_apply, ← map_smul, TensorProduct.smul_tmul',
@@ -247,18 +251,18 @@ private theorem liftBaseChange_chiOf (v : ParP p Γ) :
 variable (T : Type) [AddCommGroup T] [Module ℤ_[p] T]
   (e : T ≃ₗ[ℤ_[p]] ℤ_[p] ⊗[ℤ] Λ)
 
-private def PhiPar : ParP p Γ ≃ₗ[ℤ_[p]] Module.Dual ℤ_[p] T :=
+private def PhiPar : padicParabolicHoms p Γ ≃ₗ[ℤ_[p]] Module.Dual ℤ_[p] T :=
   (Theta p Γ Λ EV B).trans e.dualMap
 
 omit [Γ.FiniteIndex] in
-private theorem PhiPar_apply (v : ParP p Γ) (x : T) :
+private theorem PhiPar_apply (v : padicParabolicHoms p Γ) (x : T) :
     PhiPar p Γ Λ EV B T e v x = Theta p Γ Λ EV B v (e x) := rfl
 
 variable [Module.Finite ℤ_[p] (Additive Γ →+ ℤ_[p])]
 
 omit [Γ.FiniteIndex] [Module.Finite ℤ_[p] (Additive Γ →+ ℤ_[p])] in
 private theorem isTorsionFree_quotient :
-    Module.IsTorsionFree ℤ_[p] ((Additive Γ →+ ℤ_[p]) ⧸ (ParP p Γ)) := by
+    Module.IsTorsionFree ℤ_[p] ((Additive Γ →+ ℤ_[p]) ⧸ (padicParabolicHoms p Γ)) := by
   rw [Module.isTorsionFree_iff_smul_eq_zero]
   intro a x hax
   rcases eq_or_ne a 0 with ha | ha
@@ -275,15 +279,15 @@ private theorem isTorsionFree_quotient :
 
 omit [Γ.FiniteIndex] in
 private theorem exists_retraction :
-    ∃ π : (Additive Γ →+ ℤ_[p]) →ₗ[ℤ_[p]] ParP p Γ, ∀ v : ParP p Γ, π v = v := by
+    ∃ π : (Additive Γ →+ ℤ_[p]) →ₗ[ℤ_[p]] padicParabolicHoms p Γ, ∀ v : padicParabolicHoms p Γ, π v = v := by
   have := isTorsionFree_quotient p Γ
-  have : Module.Finite ℤ_[p] ((Additive Γ →+ ℤ_[p]) ⧸ (ParP p Γ)) := inferInstance
-  have : Module.Free ℤ_[p] ((Additive Γ →+ ℤ_[p]) ⧸ (ParP p Γ)) :=
+  have : Module.Finite ℤ_[p] ((Additive Γ →+ ℤ_[p]) ⧸ (padicParabolicHoms p Γ)) := inferInstance
+  have : Module.Free ℤ_[p] ((Additive Γ →+ ℤ_[p]) ⧸ (padicParabolicHoms p Γ)) :=
     Module.free_of_finite_type_torsion_free'
-  obtain ⟨s, hs⟩ := (ParP p Γ).mkQ.exists_rightInverse_of_surjective (Submodule.range_mkQ _)
-  have hsapp : ∀ y, (ParP p Γ).mkQ (s y) = y := fun y => LinearMap.congr_fun hs y
-  refine ⟨LinearMap.codRestrict (ParP p Γ)
-    (LinearMap.id - s ∘ₗ (ParP p Γ).mkQ) (fun x => ?_), fun v => ?_⟩
+  obtain ⟨s, hs⟩ := (padicParabolicHoms p Γ).mkQ.exists_rightInverse_of_surjective (Submodule.range_mkQ _)
+  have hsapp : ∀ y, (padicParabolicHoms p Γ).mkQ (s y) = y := fun y => LinearMap.congr_fun hs y
+  refine ⟨LinearMap.codRestrict (padicParabolicHoms p Γ)
+    (LinearMap.id - s ∘ₗ (padicParabolicHoms p Γ).mkQ) (fun x => ?_), fun v => ?_⟩
   · rw [← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply, LinearMap.sub_apply,
       map_sub, LinearMap.comp_apply, hsapp, LinearMap.id_apply, sub_self]
   · apply Subtype.ext
@@ -292,23 +296,23 @@ private theorem exists_retraction :
     rw [(Submodule.Quotient.mk_eq_zero _).mpr v.2, map_zero, sub_zero]
 
 omit [Γ.FiniteIndex] in
-private theorem main (B : BasisDatum p Γ) (hEV : EvalProp Γ Λ per EV)
+private theorem main (B : ParabolicBasisDatum p Γ) (hEV : EvalCompatible Γ Λ per EV)
     {G : Type} (op : G → Module.End ℤ_[p] (Additive Γ →+ ℤ_[p]))
-    (hop : ∀ (g : G) (v : Additive Γ →+ ℤ_[p]), v ∈ ParP p Γ → op g v ∈ ParP p Γ)
+    (hop : ∀ (g : G) (v : Additive Γ →+ ℤ_[p]), v ∈ padicParabolicHoms p Γ → op g v ∈ padicParabolicHoms p Γ)
     (Tg : G → Module.End ℤ_[p] T)
-    (hcompat : ∀ (g : G) (ψ : Additive Γ →+ ℤ_[p]), ψ ∈ ParP p Γ →
+    (hcompat : ∀ (g : G) (ψ : Additive Γ →+ ℤ_[p]), ψ ∈ padicParabolicHoms p Γ →
       ∀ (χ χ' : Λ →ₗ[ℤ] ℤ_[p]),
         (∀ δ : Γ, χ (per δ) = ψ (Additive.ofMul δ)) →
         (∀ δ : Γ, χ' (per δ) = op g ψ (Additive.ofMul δ)) →
         ∀ x : T, χ'.liftBaseChange ℤ_[p] (e x) = χ.liftBaseChange ℤ_[p] (e (Tg g x))) :
     ∃ Φ : (Additive Γ →+ ℤ_[p]) →ₗ[ℤ_[p]] Module.Dual ℤ_[p] T,
-      (∀ (g : G) (v : Additive Γ →+ ℤ_[p]), v ∈ ParP p Γ →
+      (∀ (g : G) (v : Additive Γ →+ ℤ_[p]), v ∈ padicParabolicHoms p Γ →
         Φ (op g v) = (Φ v) ∘ₗ Tg g) ∧
-      (ParP p Γ).map Φ = ⊤ ∧
-      (∀ v ∈ ParP p Γ, Φ v = 0 → v = 0) := by
+      (padicParabolicHoms p Γ).map Φ = ⊤ ∧
+      (∀ v ∈ padicParabolicHoms p Γ, Φ v = 0 → v = 0) := by
   obtain ⟨π, hπ⟩ := exists_retraction p Γ
   set E := PhiPar p Γ Λ EV B T e with hE
-  have hΦpar : ∀ v : Additive Γ →+ ℤ_[p], ∀ hv : v ∈ ParP p Γ,
+  have hΦpar : ∀ v : Additive Γ →+ ℤ_[p], ∀ hv : v ∈ padicParabolicHoms p Γ,
       (E.toLinearMap ∘ₗ π) v = E ⟨v, hv⟩ := fun v hv => by
     rw [LinearMap.comp_apply, hπ ⟨v, hv⟩]
     rfl
@@ -325,12 +329,12 @@ private theorem main (B : BasisDatum p Γ) (hEV : EvalProp Γ Λ per EV)
     rwa [liftBaseChange_chiOf, liftBaseChange_chiOf] at h1
   · rw [eq_top_iff]
     intro μ _
-    refine ⟨(E.symm μ : ParP p Γ), (E.symm μ).2, ?_⟩
+    refine ⟨(E.symm μ : padicParabolicHoms p Γ), (E.symm μ).2, ?_⟩
     rw [hΦpar _ (E.symm μ).2]
     simp
   · intro v hv h0
     rw [hΦpar v hv] at h0
-    have : (⟨v, hv⟩ : ParP p Γ) = 0 := E.injective (by rw [h0, LinearEquiv.map_zero])
+    have : (⟨v, hv⟩ : padicParabolicHoms p Γ) = 0 := E.injective (by rw [h0, LinearEquiv.map_zero])
     exact congrArg Subtype.val this
 
 end Engine

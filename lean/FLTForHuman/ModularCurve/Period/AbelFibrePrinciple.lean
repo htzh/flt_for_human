@@ -28,8 +28,12 @@
   spec-pin: Theorems/Thm_ModularCurve_abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_card_stabilizer.lean
   spec-pin: P2M/Sol/S_ModularCurve_abelJacobi_mem_periodLatticeOf_of_meromorphicOrderAt_eq_card_stabilizer.lean
 -/
-import FLTForHuman.ModularCurve.Period.AbelFibreConstancy
-import Mathlib.Analysis.Normed.Module.Connected
+module
+
+public import FLTForHuman.ModularCurve.Period.AbelFibreConstancy
+public import Mathlib.Analysis.Normed.Module.Connected
+
+@[expose] public section
 
 noncomputable section
 

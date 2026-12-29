@@ -50,13 +50,17 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_mapDomain_eq_heckeDivHBar_abelJacobi_sub_mem_periodLatticeOf.lean
 -/
-import FLTForHuman.ModularCurve.Period.HeckeStability
-import FLTForHuman.ModularCurve.PeriodSum
-import FLTForHuman.ModularCurve.HeckeDivHBarSinglePt
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularCurve.XH.Curve
+module
+
+public import FLTForHuman.ModularCurve.Period.HeckeStability
+public import FLTForHuman.ModularCurve.PeriodSum
+public import FLTForHuman.ModularCurve.HeckeDivHBarSinglePt
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularCurve.XH.Curve
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,9 +12,13 @@
   finite quotient.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
+public import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

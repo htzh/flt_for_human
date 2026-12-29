@@ -25,7 +25,11 @@ injectivity, `isFinitePlace_placeOfEquation`, and
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_exists_genusOnePlaceGate_isCentred_and_abelTheorem.lean#L924-L1035>
 -/
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
+module
+
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

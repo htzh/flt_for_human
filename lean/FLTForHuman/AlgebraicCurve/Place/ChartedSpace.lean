@@ -42,18 +42,22 @@ carried, because the port does not install those instances in the first place.
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_chartedSpace_meromorphicOrderAt_evalAt_eq_ord_complex.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_chartedSpace_meromorphicOrderAt_evalAt_eq_ord_complex.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Place.Approximation
-import FLTForHuman.AlgebraicCurve.Place.BranchUniqueness
-import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
-import FLTForHuman.AlgebraicCurve.Place.FiniteCover
-import FLTForHuman.AlgebraicCurve.Place.LocalParamDatum
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Geometry.Manifold.ChartedSpace
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Topology.MetricSpace.ProperSpace
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Place.Approximation
+public import FLTForHuman.AlgebraicCurve.Place.BranchUniqueness
+public import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
+public import FLTForHuman.AlgebraicCurve.Place.FiniteCover
+public import FLTForHuman.AlgebraicCurve.Place.LocalParamDatum
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Geometry.Manifold.ChartedSpace
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Topology.MetricSpace.Basic
+public import Mathlib.Topology.MetricSpace.ProperSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

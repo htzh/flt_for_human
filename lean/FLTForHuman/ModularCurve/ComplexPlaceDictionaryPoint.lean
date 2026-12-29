@@ -76,13 +76,18 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_pt_eq_of_mem.lean
 spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_pt_eq_of_mem.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
-import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.X1.FunctionField
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
+public import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.Modular.Series.QExpCalculus
+
+@[expose] public section
 
 noncomputable section
 

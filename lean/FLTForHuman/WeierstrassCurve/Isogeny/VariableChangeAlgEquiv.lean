@@ -31,8 +31,12 @@ Only proof bodies are adapted to mathlib `v4.34.0`.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_nonempty_functionField_algEquiv_of_variableChange.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+module
+
+public import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
+public import FLTForHuman.WeierstrassCurve.Velu.Equivariance
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -28,14 +28,18 @@
   `AutomorphicForm.RealIwasawa.rot`/`rotGL` (`Iwasawa/Real/Core.lean`), re-parametrised by
   the angle sign of that module's convention (see the drift note at `rotMat` below).
 -/
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.RingTheory.Noetherian.Basic
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZeroArch
+module
+
+public import Mathlib.Analysis.Fourier.AddCircle
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.RingTheory.Noetherian.Basic
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZeroArch
+
+@[expose] public section
 
 attribute [-ext] IsDedekindDomain.HeightOneSpectrum.adicCompletion.ext
 
@@ -153,7 +157,7 @@ structure IsPeriodicFlow (act : ℝ → X → X) : Prop where
   act_add_two_pi : ∀ (t : ℝ) (x : X), act (t + 2 * π) x = act t x
   act_zero : ∀ x : X, act 0 x = x
 
-private def ker (n : ℤ) (θ : ℝ) : ℂ := exp (-((n : ℂ) * θ * I))
+def ker (n : ℤ) (θ : ℝ) : ℂ := exp (-((n : ℂ) * θ * I))
 
 -- pin: P2MW.S_AutomorphicForm_CuspidalConstituent_exists_eq_sum_hasArchCharacterAt_archWeightCharAt_of_isCuspConstituent.PeriodicFlow.continuous_ker (P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_eq_sum_hasArchCharacterAt_archWeightCharAt_of_isCuspConstituent.lean:120)
 theorem continuous_ker (n : ℤ) : Continuous (ker n) := by

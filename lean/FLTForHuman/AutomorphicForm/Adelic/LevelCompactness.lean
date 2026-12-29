@@ -28,9 +28,13 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isCompact_levelOne_inf_finiteAdelicGL2Subgroup.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isCompact_levelOne_inf_finiteAdelicGL2Subgroup.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.RepTheory.SmoothVectors
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.RepTheory.SmoothVectors
+
+@[expose] public section
 
 set_option autoImplicit false
 

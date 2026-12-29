@@ -9,7 +9,12 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_nonempty_modularPolynomialData_of_squarefree.lean
 -/
-import FLTForHuman.ModularCurve.Degree.PhiData
+module
+
+public import FLTForHuman.ModularCurve.Degree.PhiData
+public import FLTForHuman.ModularCurve.Defs.FibrePoly -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -14,9 +14,13 @@
   here; it reuses mathlib's `sigmaAntidiagonalEquivProd` and
   `summable_prod_mul_pow`.
 -/
-import FLTForHuman.ModularForms.Eisenstein.EisensteinG1Transform
-import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+module
+
+public import FLTForHuman.ModularForms.Eisenstein.EisensteinG1Transform
+public import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+
+@[expose] public section
 
 set_option autoImplicit false
 

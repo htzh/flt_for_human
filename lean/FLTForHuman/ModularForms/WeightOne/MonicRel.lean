@@ -32,14 +32,16 @@
   `set_option maxHeartbeats 1600000` in `exists_twist_of_flat` is **not**
   transcribed (the project's global cap is `4000000`, above it).
 -/
+module
 
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.DivisionRing
-import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.DivisionRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

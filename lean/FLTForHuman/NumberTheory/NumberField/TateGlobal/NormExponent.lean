@@ -44,12 +44,16 @@
   spec-pin: Theorems/Thm_NumberField_TateGlobal_exists_norm_apply_eq_ideleNorm_rpow.lean
   spec-pin: P2M/Sol/S_NumberField_TateGlobal_exists_norm_apply_eq_ideleNorm_rpow.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormSection
-import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormSection
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
+
+@[expose] public section
 
 set_option autoImplicit false
 

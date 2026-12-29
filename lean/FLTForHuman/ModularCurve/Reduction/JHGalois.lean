@@ -48,17 +48,19 @@
   spec-pin: Theorems/Thm_ModularCurve_reductionQExpModL_gammaH_smul_eq_self_of_mem_inertiaSubgroupIn.lean
   spec-pin: P2M/Sol/S_ModularCurve_reductionQExpModL_gammaH_smul_eq_self_of_mem_inertiaSubgroupIn.lean
 -/
-import FLTForHuman.ModularCurve.Reduction.QExpModL
-import FLTForHuman.ModularCurve.ConstantReductionQExp
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.Frobenius.QExpModL
-import FLTForHuman.ModularCurve.Defs.QExpReductionModL
-import FLTForHuman.ModularCurve.Defs.QExpValuationReduction
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+module
+
+public import FLTForHuman.ModularCurve.ConstantReductionQExp
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+public import FLTForHuman.ModularCurve.Frobenius.QExpModL
+public import FLTForHuman.ModularCurve.Defs.QExpReductionModL
+public import FLTForHuman.ModularCurve.Defs.QExpValuationReduction
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+
+@[expose] public section
 
 set_option autoImplicit false
 

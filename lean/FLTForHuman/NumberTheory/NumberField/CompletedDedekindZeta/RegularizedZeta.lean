@@ -20,13 +20,17 @@
   spec-pin: Theorems/Thm_NumberField_exists_differentiable_eq_sub_one_mul_dedekindZeta_and_apply_neg_two_mul_add_one_eq_zero.lean
   spec-pin: P2M/Sol/S_NumberField_exists_differentiable_eq_sub_one_mul_dedekindZeta_and_apply_neg_two_mul_add_one_eq_zero.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.NumberTheory.LSeries.Dirichlet
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Asymptotics.Defs
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Tactic
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 

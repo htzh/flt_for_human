@@ -95,21 +95,25 @@ statement.
   the proofs, not in the statements. No `set_option maxHeartbeats` is installed.
 * `dedup.py --within` — 0 duplicate clusters; `move_dead.py --dry-run` — 0 declarations, 0 lines.
 -/
-import FLTForHuman.Analysis.Fourier.FundamentalDomainIntegration
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.EisensteinGeneral.Factorization.BoxFourier
-import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.Analysis.Fourier.FundamentalDomainIntegration
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.EisensteinGeneral.Factorization.BoxFourier
+public import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
 -- `continuous_eA_symm` is imported, not restated (see the header).
-import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives
 -- `AutomorphicForm.μA` is imported, not restated (FR-0274; see the header).
-import FLTForHuman.AutomorphicForm.Adelic.HeightWeylMass
-import Mathlib.Tactic
+public import FLTForHuman.AutomorphicForm.Adelic.HeightWeylMass
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

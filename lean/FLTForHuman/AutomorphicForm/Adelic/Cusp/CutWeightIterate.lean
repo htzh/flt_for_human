@@ -57,14 +57,17 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_iterate_lower_mem
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_iterate_lower_mem_cut_ofChar_and_iterate_raise_mem_cut_ofChar.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_iterate_lower_mem_cut_ofChar_and_iterate_raise_mem_cut_ofChar.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

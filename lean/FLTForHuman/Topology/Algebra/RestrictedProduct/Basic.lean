@@ -24,15 +24,19 @@
   specific sources below, and the pin's `to_additive` names are kept as
   generated.
 -/
-import Mathlib.Topology.Algebra.RestrictedProduct.Basic
-import Mathlib.Algebra.Group.Pointwise.Set.Basic
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.Algebra.Group.Submonoid.Membership
-import Mathlib.Algebra.Module.LinearMap.Defs
-import Mathlib.Algebra.Ring.Subring.Basic
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Topology.Algebra.RestrictedProduct.Basic
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Algebra.Group.Submonoid.Membership
+public import Mathlib.Algebra.Module.LinearMap.Defs
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

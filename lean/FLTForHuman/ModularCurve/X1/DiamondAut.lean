@@ -10,7 +10,7 @@ The X₁ diamond face of `ModularCurve.heckeDiamondInputsAll`: the two headlines
   `ModularForm`-carrier slash `diamondSlash`.
 * The second is the pin's `X1DiamondPullback`: the `q`-expansion ratio field
   `ratioField`, the pullback `pull`/`pullHom` on it, its transport to
-  `LaurentSeries ℂ` (`toC`, `iota`, `jC`), the resulting `ℚ`-automorphism `sigma`
+  `LaurentSeries ℂ` (`coefficientMapToComplex`, `iota`, `jC`), the resulting `ℚ`-automorphism `sigma`
   of `x1FunctionField M`, and `isDiamondAut_sigma`.
 
 Dedup applied at dispatch (set order §Dedup):
@@ -36,12 +36,16 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_Modula
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_exists_isIntegralQExp_smul_slash_of_mem_Gamma0.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_exists_isDiamondAut.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option synthInstance.maxHeartbeats 1600000
@@ -190,7 +194,7 @@ section QExp
 
 variable {M : ℕ}
 
-private def qC (F : ℍ → ℂ) : LaurentSeries ℂ :=
+def qExpansionLaurent (F : ℍ → ℂ) : LaurentSeries ℂ :=
   HahnSeries.ofPowerSeries ℤ ℂ (qExpansion 1 F)
 
 private theorem one_mem_strictPeriods (M : ℕ) : (1 : ℝ) ∈ (Γ₁(M)).strictPeriods := by
@@ -198,41 +202,41 @@ private theorem one_mem_strictPeriods (M : ℕ) : (1 : ℝ) ∈ (Γ₁(M)).stric
   exact AddSubgroup.mem_zmultiples 1
 
 private theorem qC_mul {a b : ℤ} (f : ModularForm Γ₁(M) a) (g : ModularForm Γ₁(M) b) :
-    qC ((⇑f : ℍ → ℂ) * ⇑g) = qC ⇑f * qC ⇑g := by
-  rw [qC, ModularForm.qExpansion_mul_coe one_pos (one_mem_strictPeriods M) f g, map_mul]
+    qExpansionLaurent ((⇑f : ℍ → ℂ) * ⇑g) = qExpansionLaurent ⇑f * qExpansionLaurent ⇑g := by
+  rw [qExpansionLaurent, ModularForm.qExpansion_mul_coe one_pos (one_mem_strictPeriods M) f g, map_mul]
   rfl
 
 private theorem qC_coe_mul {a b : ℤ} (f : ModularForm Γ₁(M) a) (g : ModularForm Γ₁(M) b) :
-    qC (⇑(f.mul g)) = qC ⇑f * qC ⇑g := by
+    qExpansionLaurent (⇑(f.mul g)) = qExpansionLaurent ⇑f * qExpansionLaurent ⇑g := by
   rw [ModularForm.coe_mul, qC_mul]
 
 private theorem qC_add {a : ℤ} (f g : ModularForm Γ₁(M) a) :
-    qC (⇑(f + g)) = qC ⇑f + qC ⇑g := by
-  rw [FunLike.coe_add, qC, ModularForm.qExpansion_add one_pos (one_mem_strictPeriods M) f g,
+    qExpansionLaurent (⇑(f + g)) = qExpansionLaurent ⇑f + qExpansionLaurent ⇑g := by
+  rw [FunLike.coe_add, qExpansionLaurent, ModularForm.qExpansion_add one_pos (one_mem_strictPeriods M) f g,
     map_add]
   rfl
 
-private theorem qC_neg {a : ℤ} (f : ModularForm Γ₁(M) a) : qC (⇑(-f)) = -qC ⇑f := by
-  rw [FunLike.coe_neg, qC, ModularForm.qExpansion_neg one_pos (one_mem_strictPeriods M) f,
+private theorem qC_neg {a : ℤ} (f : ModularForm Γ₁(M) a) : qExpansionLaurent (⇑(-f)) = -qExpansionLaurent ⇑f := by
+  rw [FunLike.coe_neg, qExpansionLaurent, ModularForm.qExpansion_neg one_pos (one_mem_strictPeriods M) f,
     map_neg]
   rfl
 
 private theorem qC_smul {a : ℤ} (c : ℂ) (f : ModularForm Γ₁(M) a) :
-    qC (⇑(c • f)) = c • qC ⇑f := by
-  rw [FunLike.coe_smul, qC,
-    ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods M) c f, qC,
+    qExpansionLaurent (⇑(c • f)) = c • qExpansionLaurent ⇑f := by
+  rw [FunLike.coe_smul, qExpansionLaurent,
+    ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods M) c f, qExpansionLaurent,
     PowerSeries.smul_eq_C_mul, map_mul, HahnSeries.ofPowerSeries_C, HahnSeries.C_mul_eq_smul]
 
-theorem qC_zero : qC (0 : ℍ → ℂ) = 0 := by
-  rw [qC, qExpansion_zero, map_zero]
+theorem qC_zero : qExpansionLaurent (0 : ℍ → ℂ) = 0 := by
+  rw [qExpansionLaurent, qExpansion_zero, map_zero]
 
-theorem qC_one : qC (1 : ℍ → ℂ) = 1 := by
-  rw [qC, qExpansion_one, map_one]
+theorem qC_one : qExpansionLaurent (1 : ℍ → ℂ) = 1 := by
+  rw [qExpansionLaurent, qExpansion_one, map_one]
 
-private theorem qC_coe_zero {a : ℤ} : qC (⇑(0 : ModularForm Γ₁(M) a)) = 0 := by
+private theorem qC_coe_zero {a : ℤ} : qExpansionLaurent (⇑(0 : ModularForm Γ₁(M) a)) = 0 := by
   rw [FunLike.coe_zero]; exact qC_zero
 
-private theorem qC_coe_one : qC (⇑(1 : ModularForm Γ₁(M) 0)) = 1 := by
+private theorem qC_coe_one : qExpansionLaurent (⇑(1 : ModularForm Γ₁(M) 0)) = 1 := by
   rw [ModularForm.one_coe_eq_one]; exact qC_one
 
 variable [NeZero M]
@@ -244,7 +248,7 @@ private theorem hasSum_qC {a : ℤ} (f : ModularForm Γ₁(M) a) (τ : ℍ) :
     f.holo' (ModularFormClass.bdd_at_infty f) τ
 
 private theorem coe_eq_of_qC_eq {a b : ℤ} (f : ModularForm Γ₁(M) a) (g : ModularForm Γ₁(M) b)
-    (h : qC ⇑f = qC ⇑g) : (⇑f : ℍ → ℂ) = ⇑g := by
+    (h : qExpansionLaurent ⇑f = qExpansionLaurent ⇑g) : (⇑f : ℍ → ℂ) = ⇑g := by
   have h' : qExpansion 1 (⇑f) = qExpansion 1 (⇑g) := HahnSeries.ofPowerSeries_injective h
   funext τ
   have hf := hasSum_qC f τ
@@ -253,8 +257,8 @@ private theorem coe_eq_of_qC_eq {a b : ℤ} (f : ModularForm Γ₁(M) a) (g : Mo
   exact hf.unique hg
 
 omit [NeZero M] in
-private theorem qC_eq_zero_iff {a : ℤ} (f : ModularForm Γ₁(M) a) : qC ⇑f = 0 ↔ f = 0 := by
-  rw [← ModularForm.qExpansion_eq_zero_iff one_pos (one_mem_strictPeriods M) f, qC]
+private theorem qC_eq_zero_iff {a : ℤ} (f : ModularForm Γ₁(M) a) : qExpansionLaurent ⇑f = 0 ↔ f = 0 := by
+  rw [← ModularForm.qExpansion_eq_zero_iff one_pos (one_mem_strictPeriods M) f, qExpansionLaurent]
   constructor
   · intro h
     exact HahnSeries.ofPowerSeries_injective (by rw [h, map_zero])
@@ -269,25 +273,25 @@ section Ratio
 variable (M : ℕ) [NeZero M]
 
 def IsRatio (x : LaurentSeries ℂ) : Prop :=
-  ∃ (k : ℤ) (f g : ModularForm Γ₁(M) k), qC ⇑g ≠ 0 ∧ x = qC ⇑f / qC ⇑g
+  ∃ (k : ℤ) (f g : ModularForm Γ₁(M) k), qExpansionLaurent ⇑g ≠ 0 ∧ x = qExpansionLaurent ⇑f / qExpansionLaurent ⇑g
 
 variable {M}
 
 omit [NeZero M] in
-private theorem isRatio_of_eq {k : ℤ} (f g : ModularForm Γ₁(M) k) (hg : qC ⇑g ≠ 0) :
-    IsRatio M (qC ⇑f / qC ⇑g) :=
+private theorem isRatio_of_eq {k : ℤ} (f g : ModularForm Γ₁(M) k) (hg : qExpansionLaurent ⇑g ≠ 0) :
+    IsRatio M (qExpansionLaurent ⇑f / qExpansionLaurent ⇑g) :=
   ⟨k, f, g, hg, rfl⟩
 
-private theorem qC_coe_one_ne_zero : qC (⇑(1 : ModularForm Γ₁(M) 0)) ≠ 0 := by
+private theorem qC_coe_one_ne_zero : qExpansionLaurent (⇑(1 : ModularForm Γ₁(M) 0)) ≠ 0 := by
   rw [qC_coe_one]; exact one_ne_zero
 
-private theorem isRatio_zero : IsRatio M 0 :=
+theorem isRatio_zero : IsRatio M 0 :=
   ⟨0, 0, 1, qC_coe_one_ne_zero, by rw [qC_coe_zero, zero_div]⟩
 
-private theorem isRatio_one : IsRatio M 1 :=
+theorem isRatio_one : IsRatio M 1 :=
   ⟨0, 1, 1, qC_coe_one_ne_zero, by rw [qC_coe_one, div_one]⟩
 
-private theorem IsRatio.add {x y : LaurentSeries ℂ} (hx : IsRatio M x) (hy : IsRatio M y) :
+theorem IsRatio.add {x y : LaurentSeries ℂ} (hx : IsRatio M x) (hy : IsRatio M y) :
     IsRatio M (x + y) := by
   obtain ⟨k, f, g, hg, rfl⟩ := hx
   obtain ⟨k', f', g', hg', rfl⟩ := hy
@@ -296,11 +300,11 @@ private theorem IsRatio.add {x y : LaurentSeries ℂ} (hx : IsRatio M x) (hy : I
   · rw [qC_add, qC_coe_mul, qC_coe_mul, qC_coe_mul, div_add_div _ _ hg hg']
 
 omit [NeZero M] in
-private theorem IsRatio.neg {x : LaurentSeries ℂ} (hx : IsRatio M x) : IsRatio M (-x) := by
+theorem IsRatio.neg {x : LaurentSeries ℂ} (hx : IsRatio M x) : IsRatio M (-x) := by
   obtain ⟨k, f, g, hg, rfl⟩ := hx
   exact ⟨k, -f, g, hg, by rw [qC_neg]; ring⟩
 
-private theorem IsRatio.mul {x y : LaurentSeries ℂ} (hx : IsRatio M x) (hy : IsRatio M y) :
+theorem IsRatio.mul {x y : LaurentSeries ℂ} (hx : IsRatio M x) (hy : IsRatio M y) :
     IsRatio M (x * y) := by
   obtain ⟨k, f, g, hg, rfl⟩ := hx
   obtain ⟨k', f', g', hg', rfl⟩ := hy
@@ -308,9 +312,9 @@ private theorem IsRatio.mul {x y : LaurentSeries ℂ} (hx : IsRatio M x) (hy : I
   · rw [qC_coe_mul]; exact mul_ne_zero hg hg'
   · rw [qC_coe_mul, qC_coe_mul, div_mul_div_comm]
 
-private theorem IsRatio.inv {x : LaurentSeries ℂ} (hx : IsRatio M x) : IsRatio M x⁻¹ := by
+theorem IsRatio.inv {x : LaurentSeries ℂ} (hx : IsRatio M x) : IsRatio M x⁻¹ := by
   obtain ⟨k, f, g, hg, rfl⟩ := hx
-  by_cases hf : qC ⇑f = 0
+  by_cases hf : qExpansionLaurent ⇑f = 0
   · rw [hf, zero_div, inv_zero]; exact isRatio_zero
   · exact ⟨k, g, f, hf, by rw [inv_div]⟩
 
@@ -331,16 +335,16 @@ def ratioField : Subfield (LaurentSeries ℂ) where
 private theorem mem_ratioField {x : LaurentSeries ℂ} : x ∈ ratioField M ↔ IsRatio M x := Iff.rfl
 
 private theorem qC_slash_ne_zero (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) {k : ℤ}
-    {g : ModularForm Γ₁(M) k} (hg : qC ⇑g ≠ 0) :
-    qC ((⇑g : ℍ → ℂ) ∣[k] γ) ≠ 0 := by
+    {g : ModularForm Γ₁(M) k} (hg : qExpansionLaurent ⇑g ≠ 0) :
+    qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) ≠ 0 := by
   rw [← coe_diamondSlash_SL γ hγ, Ne, qC_eq_zero_iff]
   exact diamondSlash_ne_zero hγ (fun h => hg ((qC_eq_zero_iff g).mpr h))
 
 private theorem cross (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) {k k' : ℤ}
     (f g : ModularForm Γ₁(M) k) (f' g' : ModularForm Γ₁(M) k')
-    (hg : qC ⇑g ≠ 0) (hg' : qC ⇑g' ≠ 0) (h : qC ⇑f / qC ⇑g = qC ⇑f' / qC ⇑g') :
-    qC ((⇑f : ℍ → ℂ) ∣[k] γ) / qC ((⇑g : ℍ → ℂ) ∣[k] γ)
-      = qC ((⇑f' : ℍ → ℂ) ∣[k'] γ) / qC ((⇑g' : ℍ → ℂ) ∣[k'] γ) := by
+    (hg : qExpansionLaurent ⇑g ≠ 0) (hg' : qExpansionLaurent ⇑g' ≠ 0) (h : qExpansionLaurent ⇑f / qExpansionLaurent ⇑g = qExpansionLaurent ⇑f' / qExpansionLaurent ⇑g') :
+    qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) / qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ)
+      = qExpansionLaurent ((⇑f' : ℍ → ℂ) ∣[k'] γ) / qExpansionLaurent ((⇑g' : ℍ → ℂ) ∣[k'] γ) := by
   rw [div_eq_div_iff hg hg'] at h
 
   have hfun : (⇑(f.mul g') : ℍ → ℂ) = ⇑(f'.mul g) := by
@@ -352,9 +356,9 @@ private theorem cross (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) {k k' : ℤ}
     rw [hfun, add_comm]
   rw [ModularForm.mul_slash_SL2, ModularForm.mul_slash_SL2] at hsl
 
-  have hq : qC ((⇑f : ℍ → ℂ) ∣[k] γ) * qC ((⇑g' : ℍ → ℂ) ∣[k'] γ)
-      = qC ((⇑f' : ℍ → ℂ) ∣[k'] γ) * qC ((⇑g : ℍ → ℂ) ∣[k] γ) := by
-    have := congrArg qC hsl
+  have hq : qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) * qExpansionLaurent ((⇑g' : ℍ → ℂ) ∣[k'] γ)
+      = qExpansionLaurent ((⇑f' : ℍ → ℂ) ∣[k'] γ) * qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) := by
+    have := congrArg qExpansionLaurent hsl
     rwa [← coe_diamondSlash_SL γ hγ f, ← coe_diamondSlash_SL γ hγ g',
       ← coe_diamondSlash_SL γ hγ f', ← coe_diamondSlash_SL γ hγ g, qC_mul, qC_mul,
       coe_diamondSlash_SL, coe_diamondSlash_SL, coe_diamondSlash_SL, coe_diamondSlash_SL] at this
@@ -362,13 +366,13 @@ private theorem cross (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) {k k' : ℤ}
   exact hq
 
 private def pull (γ : SL(2, ℤ)) (x : ratioField M) : LaurentSeries ℂ :=
-  qC ((⇑(x.2.choose_spec.choose) : ℍ → ℂ) ∣[x.2.choose] γ)
-    / qC ((⇑(x.2.choose_spec.choose_spec.choose) : ℍ → ℂ) ∣[x.2.choose] γ)
+  qExpansionLaurent ((⇑(x.2.choose_spec.choose) : ℍ → ℂ) ∣[x.2.choose] γ)
+    / qExpansionLaurent ((⇑(x.2.choose_spec.choose_spec.choose) : ℍ → ℂ) ∣[x.2.choose] γ)
 
 private theorem pull_eq (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) (x : ratioField M) {k : ℤ}
-    (f g : ModularForm Γ₁(M) k) (hg : qC ⇑g ≠ 0)
-    (hx : (x : LaurentSeries ℂ) = qC ⇑f / qC ⇑g) :
-    pull γ x = qC ((⇑f : ℍ → ℂ) ∣[k] γ) / qC ((⇑g : ℍ → ℂ) ∣[k] γ) := by
+    (f g : ModularForm Γ₁(M) k) (hg : qExpansionLaurent ⇑g ≠ 0)
+    (hx : (x : LaurentSeries ℂ) = qExpansionLaurent ⇑f / qExpansionLaurent ⇑g) :
+    pull γ x = qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) / qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) := by
   have hspec := x.2.choose_spec.choose_spec.choose_spec
   exact cross γ hγ _ _ f g hspec.1 hg (hspec.2.symm.trans hx)
 
@@ -386,7 +390,7 @@ private theorem pull_mul (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) (x y : ratioF
     pull γ (x * y) = pull γ x * pull γ y := by
   obtain ⟨k, f, g, hg, hx⟩ := x.2
   obtain ⟨k', f', g', hg', hy⟩ := y.2
-  have hxy : ((x * y : ratioField M) : LaurentSeries ℂ) = qC ⇑(f.mul f') / qC ⇑(g.mul g') := by
+  have hxy : ((x * y : ratioField M) : LaurentSeries ℂ) = qExpansionLaurent ⇑(f.mul f') / qExpansionLaurent ⇑(g.mul g') := by
     rw [Subfield.coe_mul, hx, hy, qC_coe_mul, qC_coe_mul, div_mul_div_comm]
   rw [pull_eq γ hγ x f g hg hx, pull_eq γ hγ y f' g' hg' hy,
     pull_eq γ hγ (x * y) (f.mul f') (g.mul g') (by rw [qC_coe_mul]; exact mul_ne_zero hg hg') hxy,
@@ -399,7 +403,7 @@ private theorem pull_add (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) (x y : ratioF
   obtain ⟨k, f, g, hg, hx⟩ := x.2
   obtain ⟨k', f', g', hg', hy⟩ := y.2
   have hxy : ((x + y : ratioField M) : LaurentSeries ℂ)
-      = qC ⇑(f.mul g' + g.mul f') / qC ⇑(g.mul g') := by
+      = qExpansionLaurent ⇑(f.mul g' + g.mul f') / qExpansionLaurent ⇑(g.mul g') := by
     rw [Subfield.coe_add, hx, hy, qC_add, qC_coe_mul, qC_coe_mul, qC_coe_mul,
       div_add_div _ _ hg hg']
   rw [pull_eq γ hγ x f g hg hx, pull_eq γ hγ y f' g' hg' hy,
@@ -407,15 +411,15 @@ private theorem pull_add (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) (x y : ratioF
     FunLike.coe_add, SlashAction.add_slash, ModularForm.coe_mul, ModularForm.coe_mul,
     ModularForm.coe_mul, ModularForm.mul_slash_SL2, ModularForm.mul_slash_SL2,
     ModularForm.mul_slash_SL2]
-  have e1 : qC ((⇑f : ℍ → ℂ) ∣[k] γ * (⇑g' : ℍ → ℂ) ∣[k'] γ
+  have e1 : qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ * (⇑g' : ℍ → ℂ) ∣[k'] γ
         + (⇑g : ℍ → ℂ) ∣[k] γ * (⇑f' : ℍ → ℂ) ∣[k'] γ)
-      = qC ((⇑f : ℍ → ℂ) ∣[k] γ) * qC ((⇑g' : ℍ → ℂ) ∣[k'] γ)
-        + qC ((⇑g : ℍ → ℂ) ∣[k] γ) * qC ((⇑f' : ℍ → ℂ) ∣[k'] γ) := by
+      = qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) * qExpansionLaurent ((⇑g' : ℍ → ℂ) ∣[k'] γ)
+        + qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) * qExpansionLaurent ((⇑f' : ℍ → ℂ) ∣[k'] γ) := by
     rw [← coe_diamondSlash_SL γ hγ f, ← coe_diamondSlash_SL γ hγ f', ← coe_diamondSlash_SL γ hγ g,
       ← coe_diamondSlash_SL γ hγ g', ← ModularForm.coe_mul, ← ModularForm.coe_mul,
       ← FunLike.coe_add, qC_add, qC_coe_mul, qC_coe_mul]
-  have e2 : qC ((⇑g : ℍ → ℂ) ∣[k] γ * (⇑g' : ℍ → ℂ) ∣[k'] γ)
-      = qC ((⇑g : ℍ → ℂ) ∣[k] γ) * qC ((⇑g' : ℍ → ℂ) ∣[k'] γ) := by
+  have e2 : qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ * (⇑g' : ℍ → ℂ) ∣[k'] γ)
+      = qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) * qExpansionLaurent ((⇑g' : ℍ → ℂ) ∣[k'] γ) := by
     rw [← coe_diamondSlash_SL γ hγ g, ← coe_diamondSlash_SL γ hγ g', qC_mul]
   rw [e1, e2, div_add_div _ _ (qC_slash_ne_zero γ hγ hg) (qC_slash_ne_zero γ hγ hg')]
 
@@ -438,7 +442,7 @@ private theorem pull_mem (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) (x : ratioFie
 private theorem pull_pull_inv (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma0 M) (x : ratioField M) :
     pull γ ⟨pull γ⁻¹ x, pull_mem γ⁻¹ (inv_mem hγ) x⟩ = x := by
   obtain ⟨k, f, g, hg, hx⟩ := x.2
-  have hg' : qC (⇑(diamondSlash γ⁻¹ (inv_mem hγ) g)) ≠ 0 := by
+  have hg' : qExpansionLaurent (⇑(diamondSlash γ⁻¹ (inv_mem hγ) g)) ≠ 0 := by
     rw [coe_diamondSlash_SL]; exact qC_slash_ne_zero γ⁻¹ (inv_mem hγ) hg
   rw [pull_eq γ hγ _ (diamondSlash γ⁻¹ (inv_mem hγ) f) (diamondSlash γ⁻¹ (inv_mem hγ) g) hg'
     (by rw [coe_diamondSlash_SL, coe_diamondSlash_SL]; exact pull_eq γ⁻¹ (inv_mem hγ) x f g hg hx),
@@ -454,10 +458,10 @@ open IntermediateField
 
 variable (M : ℕ) [NeZero M]
 
-private abbrev toC : LaurentSeries ℚ →+* LaurentSeries ℂ := coeffMap (algebraMap ℚ ℂ)
+abbrev coefficientMapToComplex : LaurentSeries ℚ →+* LaurentSeries ℂ := coeffMap (algebraMap ℚ ℂ)
 
 omit [NeZero M] in
-theorem toC_injective : Function.Injective toC := by
+theorem toC_injective : Function.Injective coefficientMapToComplex := by
   intro x y h
   ext n
   have := congrArg (fun z : LaurentSeries ℂ => z.coeff n) h
@@ -468,9 +472,9 @@ variable {M}
 
 omit [NeZero M] in
 private theorem toC_intSeriesC {k : ℤ} {f : ModularForm Γ₁(M) k} {p : PowerSeries ℤ}
-    (hp : IsIntegralQExp f p) : toC (intSeriesC ℚ p) = qC ⇑f := by
+    (hp : IsIntegralQExp f p) : coefficientMapToComplex (intSeriesC ℚ p) = qExpansionLaurent ⇑f := by
   ext n
-  rw [coeffMap_coeff, intSeriesC, qC, ← hp, PowerSeries.coeff_coe, PowerSeries.coeff_coe]
+  rw [coeffMap_coeff, intSeriesC, qExpansionLaurent, ← hp, PowerSeries.coeff_coe, PowerSeries.coeff_coe]
   split_ifs with hn
   · exact map_zero _
   · rw [PowerSeries.coeff_map, PowerSeries.coeff_map, eq_intCast, eq_intCast, map_intCast]
@@ -478,30 +482,30 @@ private theorem toC_intSeriesC {k : ℤ} {f : ModularForm Γ₁(M) k} {p : Power
 omit [NeZero M] in
 private theorem toC_ratio {k : ℤ} {f g : ModularForm Γ₁(M) k} {pf pg : PowerSeries ℤ}
     (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) :
-    toC (intSeriesC ℚ pf / intSeriesC ℚ pg) = qC ⇑f / qC ⇑g := by
+    coefficientMapToComplex (intSeriesC ℚ pf / intSeriesC ℚ pg) = qExpansionLaurent ⇑f / qExpansionLaurent ⇑g := by
   rw [map_div₀, toC_intSeriesC hf, toC_intSeriesC hg]
 
 omit [NeZero M] in
 private theorem qC_ne_zero_of_intSeriesC_ne_zero {k : ℤ} {g : ModularForm Γ₁(M) k}
     {pg : PowerSeries ℤ} (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0) :
-    qC ⇑g ≠ 0 := by
+    qExpansionLaurent ⇑g ≠ 0 := by
   rw [← toC_intSeriesC hg]
   exact fun h => hg0 (toC_injective (by rw [h, map_zero]))
 
 omit [NeZero M] in
 theorem toC_algebraMap (c : ℚ) :
-    toC (algebraMap ℚ (LaurentSeries ℚ) c) = HahnSeries.C (algebraMap ℚ ℂ c) := by
+    coefficientMapToComplex (algebraMap ℚ (LaurentSeries ℚ) c) = HahnSeries.C (algebraMap ℚ ℂ c) := by
   rw [algebraMap_laurentSeries_eq_single, coeffMap_single]
   rfl
 
 omit [NeZero M] in
 private theorem toC_comp_algebraMap :
-    toC.comp (algebraMap ℚ (LaurentSeries ℚ)) = algebraMap ℚ (LaurentSeries ℂ) :=
+    coefficientMapToComplex.comp (algebraMap ℚ (LaurentSeries ℚ)) = algebraMap ℚ (LaurentSeries ℂ) :=
   Subsingleton.elim _ _
 
 private theorem toC_mem_ratioField {x : LaurentSeries ℚ}
     (hx : x ∈ IntermediateField.adjoin ℚ (intFormRatiosC ℚ (Gamma1 M))) :
-    toC x ∈ ratioField M := by
+    coefficientMapToComplex x ∈ ratioField M := by
   induction hx using IntermediateField.adjoin_induction with
   | mem y hy =>
       obtain ⟨k, f, g, pf, pg, hf, hg, hg0, rfl⟩ := hy
@@ -513,17 +517,17 @@ private theorem toC_mem_ratioField {x : LaurentSeries ℚ}
   | mul y z _ _ hy hz => rw [map_mul]; exact mul_mem hy hz
 
 private def iota : x1FunctionField M →+* ratioField M :=
-  (toC.comp (algebraMap (x1FunctionField M) (LaurentSeries ℚ))).codRestrict (ratioField M)
+  (coefficientMapToComplex.comp (algebraMap (x1FunctionField M) (LaurentSeries ℚ))).codRestrict (ratioField M)
     (fun x => toC_mem_ratioField x.2)
 
 @[scoped simp] private theorem coe_iota (x : x1FunctionField M) :
-    ((iota x : ratioField M) : LaurentSeries ℂ) = toC x := rfl
+    ((iota x : ratioField M) : LaurentSeries ℂ) = coefficientMapToComplex x := rfl
 
 private def jC : x1FunctionField M →+* LaurentSeries ℂ :=
-  toC.comp (algebraMap (x1FunctionField M) (LaurentSeries ℚ))
+  coefficientMapToComplex.comp (algebraMap (x1FunctionField M) (LaurentSeries ℚ))
 
 omit [NeZero M] in
-private theorem jC_apply (x : x1FunctionField M) : jC x = toC x := rfl
+private theorem jC_apply (x : x1FunctionField M) : jC x = coefficientMapToComplex x := rfl
 
 omit [NeZero M] in
 private theorem jC_injective : Function.Injective (jC (M := M)) :=
@@ -540,18 +544,18 @@ private theorem exists_psi_generator_eq {k : ℤ} (f g : ModularForm Γ₁(M) k)
     (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0) :
     ∃ y : x1FunctionField M,
       psi γ hγ ⟨intSeriesC ℚ pf / intSeriesC ℚ pg, div_mem_qExpFunctionFieldC f g hf hg hg0⟩
-        = toC y := by
-  have hqg : qC ⇑g ≠ 0 := qC_ne_zero_of_intSeriesC_ne_zero hg hg0
+        = coefficientMapToComplex y := by
+  have hqg : qExpansionLaurent ⇑g ≠ 0 := qC_ne_zero_of_intSeriesC_ne_zero hg hg0
   obtain ⟨D, f₁, p₁, hD, hp₁, hf₁⟩ :=
     exists_isIntegralQExp_smul_slash_of_mem_Gamma0 M f hf γ hγ
   obtain ⟨D', g₁, p₁', hD', hp₁', hg₁⟩ :=
     exists_isIntegralQExp_smul_slash_of_mem_Gamma0 M g hg γ hγ
 
-  have hqf₁ : qC ⇑f₁ = (D : ℂ) • qC ((⇑f : ℍ → ℂ) ∣[k] γ) := by
+  have hqf₁ : qExpansionLaurent ⇑f₁ = (D : ℂ) • qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) := by
     have : (⇑f₁ : ℍ → ℂ) = ⇑((D : ℂ) • diamondSlash γ hγ f) := by
       rw [hf₁, FunLike.coe_smul, coe_diamondSlash_SL]
     rw [this, qC_smul, coe_diamondSlash_SL]
-  have hqg₁ : qC ⇑g₁ = (D' : ℂ) • qC ((⇑g : ℍ → ℂ) ∣[k] γ) := by
+  have hqg₁ : qExpansionLaurent ⇑g₁ = (D' : ℂ) • qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) := by
     have : (⇑g₁ : ℍ → ℂ) = ⇑((D' : ℂ) • diamondSlash γ hγ g) := by
       rw [hg₁, FunLike.coe_smul, coe_diamondSlash_SL]
     rw [this, qC_smul, coe_diamondSlash_SL]
@@ -566,13 +570,13 @@ private theorem exists_psi_generator_eq {k : ℤ} (f g : ModularForm Γ₁(M) k)
     rw [map_mul, PowerSeries.map_C, hp₁', FunLike.coe_smul,
       ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods M) _ g₁, PowerSeries.smul_eq_C_mul,
       eq_intCast]
-  have hqG : qC (⇑(((D : ℤ) : ℂ) • g₁)) = ((D : ℂ) * D') • qC ((⇑g : ℍ → ℂ) ∣[k] γ) := by
+  have hqG : qExpansionLaurent (⇑(((D : ℤ) : ℂ) • g₁)) = ((D : ℂ) * D') • qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) := by
     rw [qC_smul, hqg₁, smul_smul]
-  have hqF : qC (⇑(((D' : ℤ) : ℂ) • f₁)) = ((D' : ℂ) * D) • qC ((⇑f : ℍ → ℂ) ∣[k] γ) := by
+  have hqF : qExpansionLaurent (⇑(((D' : ℤ) : ℂ) • f₁)) = ((D' : ℂ) * D) • qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) := by
     rw [qC_smul, hqf₁, smul_smul]
   have hG0 : intSeriesC ℚ (PowerSeries.C (D : ℤ) * p₁') ≠ 0 := by
     intro h0
-    have h1 : qC (⇑(((D : ℤ) : ℂ) • g₁)) = 0 := by rw [← toC_intSeriesC hG, h0, map_zero]
+    have h1 : qExpansionLaurent (⇑(((D : ℤ) : ℂ) • g₁)) = 0 := by rw [← toC_intSeriesC hG, h0, map_zero]
     rw [hqG, ← HahnSeries.C_mul_eq_smul, mul_eq_zero] at h1
     rcases h1 with h1 | h1
     · exact HahnSeries.C_ne_zero (mul_ne_zero (Int.cast_ne_zero.mpr hD) (Int.cast_ne_zero.mpr hD')) h1
@@ -580,12 +584,12 @@ private theorem exists_psi_generator_eq {k : ℤ} (f g : ModularForm Γ₁(M) k)
   refine ⟨⟨intSeriesC ℚ (PowerSeries.C (D' : ℤ) * p₁) / intSeriesC ℚ (PowerSeries.C (D : ℤ) * p₁'),
     div_mem_qExpFunctionFieldC _ _ hF hG hG0⟩, ?_⟩
   rw [psi_apply, pull_eq γ hγ _ f g hqg (by rw [coe_iota]; exact toC_ratio hf hg)]
-  show _ = toC (intSeriesC ℚ (PowerSeries.C (D' : ℤ) * p₁) / intSeriesC ℚ (PowerSeries.C (D : ℤ) * p₁'))
+  show _ = coefficientMapToComplex (intSeriesC ℚ (PowerSeries.C (D' : ℤ) * p₁) / intSeriesC ℚ (PowerSeries.C (D : ℤ) * p₁'))
   rw [toC_ratio hF hG, hqF, hqG, mul_comm (D' : ℂ) (D : ℂ), ← HahnSeries.C_mul_eq_smul,
     ← HahnSeries.C_mul_eq_smul, mul_div_mul_left _ _ ?_]
   exact HahnSeries.C_ne_zero (mul_ne_zero (Int.cast_ne_zero.mpr hD) (Int.cast_ne_zero.mpr hD'))
 
-private theorem exists_psi_eq (x : x1FunctionField M) : ∃ y : x1FunctionField M, psi γ hγ x = toC y := by
+private theorem exists_psi_eq (x : x1FunctionField M) : ∃ y : x1FunctionField M, psi γ hγ x = coefficientMapToComplex y := by
   obtain ⟨x, hx⟩ := x
   have hx' : x ∈ IntermediateField.adjoin ℚ (intFormRatiosC ℚ (Gamma1 M)) := hx
   induction hx' using IntermediateField.adjoin_induction with
@@ -597,7 +601,7 @@ private theorem exists_psi_eq (x : x1FunctionField M) : ∃ y : x1FunctionField 
       let j₁ : ℚ →+* x1FunctionField M := (algebraMap ℚ (LaurentSeries ℚ)).codRestrict
         (x1FunctionField M) (fun c => IntermediateField.algebraMap_mem _ c)
       exact RingHom.congr_fun
-        (Subsingleton.elim ((psi γ hγ).comp j₁) (toC.comp (algebraMap ℚ (LaurentSeries ℚ)))) c
+        (Subsingleton.elim ((psi γ hγ).comp j₁) (coefficientMapToComplex.comp (algebraMap ℚ (LaurentSeries ℚ)))) c
   | add y z hy hz ihy ihz =>
       obtain ⟨y₁, hy₁⟩ := ihy hy
       obtain ⟨z₁, hz₁⟩ := ihz hz
@@ -675,9 +679,9 @@ private theorem sigma_apply (x : x1FunctionField M) : sigma γ hγ x = sigma0 γ
 
 private theorem toC_sigma_generator {k : ℤ} (f g : ModularForm Γ₁(M) k) {pf pg : PowerSeries ℤ}
     (hf : IsIntegralQExp f pf) (hg : IsIntegralQExp g pg) (hg0 : intSeriesC ℚ pg ≠ 0) :
-    toC ((sigma γ hγ ⟨intSeriesC ℚ pf / intSeriesC ℚ pg, div_mem_qExpFunctionFieldC f g hf hg hg0⟩ :
+    coefficientMapToComplex ((sigma γ hγ ⟨intSeriesC ℚ pf / intSeriesC ℚ pg, div_mem_qExpFunctionFieldC f g hf hg hg0⟩ :
         x1FunctionField M) : LaurentSeries ℚ)
-      = qC ((⇑f : ℍ → ℂ) ∣[k] γ) / qC ((⇑g : ℍ → ℂ) ∣[k] γ) := by
+      = qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) / qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) := by
   rw [sigma_apply, ← jC_apply, jC_sigma0, psi_apply,
     pull_eq γ hγ _ f g (qC_ne_zero_of_intSeriesC_ne_zero hg hg0)
       (by rw [coe_iota]; exact toC_ratio hf hg)]
@@ -715,11 +719,11 @@ private theorem isDiamondAut_sigma {d : ℕ} (hd : Nat.Coprime d M) {γd : SL(2,
     slash_eq_of_apply_eq F hγd hγ (hγd00.trans hγ00.symm)
   have hval := toC_sigma_generator γd hγd f g hf hg hg0
   rw [hslash f, hslash g] at hval
-  show toC _ * slashQExpC k g γ = slashQExpC k f γ
+  show coefficientMapToComplex _ * slashQExpC k g γ = slashQExpC k f γ
   rw [hval]
-  have e1 : slashQExpC k (⇑g) γ = qC ((⇑g : ℍ → ℂ) ∣[k] γ) := by
+  have e1 : slashQExpC k (⇑g) γ = qExpansionLaurent ((⇑g : ℍ → ℂ) ∣[k] γ) := by
     rw [slashQExpC, ModularForm.SL_slash]; rfl
-  have e2 : slashQExpC k (⇑f) γ = qC ((⇑f : ℍ → ℂ) ∣[k] γ) := by
+  have e2 : slashQExpC k (⇑f) γ = qExpansionLaurent ((⇑f : ℍ → ℂ) ∣[k] γ) := by
     rw [slashQExpC, ModularForm.SL_slash]; rfl
   rw [e1, e2, div_mul_cancel₀]
   exact qC_slash_ne_zero γ hγ (qC_ne_zero_of_intSeriesC_ne_zero hg hg0)

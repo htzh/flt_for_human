@@ -22,13 +22,18 @@ the wrapper's name and text, over the internal engine `Fam` and its eleven lemma
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_finset_forall_exists_localParam_eq_complex.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_finset_forall_exists_localParam_eq_complex.lean
 -/
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.RingTheory.RootsOfUnity.Complex
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

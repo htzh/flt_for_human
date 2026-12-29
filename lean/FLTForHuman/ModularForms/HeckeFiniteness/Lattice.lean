@@ -13,12 +13,16 @@
   `…_mem_intLattice_of_mem_heckeAlgebra.lean`, `…_intLattice_fg.lean`,
   `…_intLattice_free_and_finite.lean`.
 -/
-import FLTForHuman.Algebra.Module.Torsion.AddTorsionFree
-import FLTForHuman.ModularForms.Defs.IntegralStructure
-import FLTForHuman.ModularForms.HeckeAlgebra
-import FLTForHuman.ModularForms.HeckeFiniteness.LowWeight
-import FLTForHuman.ModularForms.QCoeffClass
-import FLTForHuman.ModularForms.SturmBound
+module
+
+public import FLTForHuman.Algebra.Module.Torsion.AddTorsionFree
+public import FLTForHuman.ModularForms.Defs.IntegralStructure
+public import FLTForHuman.ModularForms.HeckeAlgebra
+public import FLTForHuman.ModularForms.HeckeFiniteness.LowWeight
+public import FLTForHuman.ModularForms.QCoeffClass
+public import FLTForHuman.ModularForms.SturmBound
+
+@[expose] public section
 
 set_option autoImplicit false
 

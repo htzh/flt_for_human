@@ -48,14 +48,18 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_finset_slab_covering_of_coversModCentre.lean   -- comparable copy
 spec-pin: P2M/Sol/S_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
+
+@[expose] public section
 
 set_option autoImplicit false
 

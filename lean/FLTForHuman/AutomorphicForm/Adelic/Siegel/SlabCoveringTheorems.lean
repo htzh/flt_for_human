@@ -13,7 +13,11 @@
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_AutomorphicForm_exists_finset_central_slab_covering_of_coversModCentre_centreCutSiegelSetAmple.lean
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_AutomorphicForm_exists_finset_slab_covering_of_coversModCentre.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
+
+@[expose] public section
 
 set_option autoImplicit false
 

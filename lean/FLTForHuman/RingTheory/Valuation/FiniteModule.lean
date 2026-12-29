@@ -29,11 +29,15 @@
   spec-pin: Theorems/Thm_ValuationRing_exists_ne_zero_forall_smul_eq_zero_of_module_finite.lean
   spec-pin: P2M/Sol/S_ValuationRing_exists_ne_zero_forall_smul_eq_zero_of_module_finite.lean
 -/
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.Algebra.Module.Projective
-import Mathlib.RingTheory.Valuation.ValuationRing
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.LocalRing.Module
+module
+
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.RingTheory.Valuation.ValuationRing
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.LocalRing.Module
+
+@[expose] public section
 
 set_option autoImplicit false
 

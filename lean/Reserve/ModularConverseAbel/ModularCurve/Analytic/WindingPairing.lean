@@ -21,15 +21,19 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_mem_periodLatticeOf_tendsto_windingPairing_smoothedFundamental.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_mem_periodLatticeOf_tendsto_windingPairing_smoothedFundamental.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.InvariantLocalModel
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamentalIntegral
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.SidePairingIntegral
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearIntegrality
-import FLTForHuman.ModularCurve.Period.ParabolicHomsDetermination
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
-import FLTForHuman.Analysis.Complex.MeromorphicResidue
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.InvariantLocalModel
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamentalIntegral
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.SidePairingIntegral
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearIntegrality
+public import FLTForHuman.ModularCurve.Period.ParabolicHomsDetermination
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
+public import FLTForHuman.Analysis.Complex.MeromorphicResidue
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

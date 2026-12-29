@@ -28,7 +28,11 @@ References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_exists_addMonoidHom_i_tau_vcInvFun_of_char_three.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_exists_addMonoidHom_i_tau_vcInvFun_of_char_three.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Automorphism.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.Automorphism.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

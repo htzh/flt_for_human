@@ -38,8 +38,12 @@
   spec-pin: Theorems/Thm_ModularCurve_SiegelUnit_exists_modularForm_gamma1_weight_three_isIntegral_qExpansion.lean
   spec-pin: P2M/Sol/S_ModularCurve_SiegelUnit_exists_modularForm_gamma1_weight_three_isIntegral_qExpansion.lean
 -/
-import FLTForHuman.ModularForms.EisensteinSeries
-import FLTForHuman.ModularForms.Eisenstein.ConstTermCubeIntegral
+module
+
+public import FLTForHuman.ModularForms.EisensteinSeries
+public import FLTForHuman.ModularForms.Eisenstein.ConstTermCubeIntegral
+
+@[expose] public section
 
 set_option autoImplicit false
 

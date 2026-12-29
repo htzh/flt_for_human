@@ -13,11 +13,15 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_orbitMap_torsionOrbit_places_qExpFunctionFieldC_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_injective_doubleCoset_forall_diamondPullbackModL_smul_place_eq_of_ord_pos.lean
 -/
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import FLTForHuman.WeierstrassCurve.Automorphism.Basic
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+module
+
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import FLTForHuman.WeierstrassCurve.Automorphism.Basic
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,9 +19,13 @@
   uses in `Def_Mathlib_Topology_Algebra_RestrictedProduct_TopologicalSpace.lean`),
   which restores the pin's proof terms unchanged.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.MeasureTheory.ContractionDecay
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Coordinates
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.MeasureTheory.ContractionDecay
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Coordinates
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

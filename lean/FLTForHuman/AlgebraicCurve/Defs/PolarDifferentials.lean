@@ -34,11 +34,15 @@ lemmas, and the `Place.HasValue` block they rest on (which lives in
   spec-pin: P2M/Sol/S_AlgebraicCurve_finite_and_finrank_polarDifferentials_eq.lean   -- polarDivisor
   Drift against `v4.34.0`: definitions only, statements are the pin's verbatim.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+
+@[expose] public section
 
 set_option autoImplicit false
 

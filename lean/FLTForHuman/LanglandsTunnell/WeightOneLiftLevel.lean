@@ -102,20 +102,22 @@
   is silent at `N = 100000` and fails at `N = 50000` (`sum_apply_eq_slash`, `:1067`, deterministic
   timeout at `whnf`). The project default is `4000000`; no `set_option maxHeartbeats` is installed.
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftGlobalPoints
+public import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.LanglandsTunnell.WeightOneLiftGlobalPoints
-import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.HeckeNebentypusExistence
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -497,7 +499,7 @@ noncomputable def repZ (i : Fin (p + 1)) : Matrix (Fin 2) (Fin 2) ℤ_[p] :=
 
 namespace HeckeCosets
 
-private def repZ (i : Fin (p + 1)) : Matrix (Fin 2) (Fin 2) ℤ_[p] := DihedralWeightOne.repZ p i
+def repZ (i : Fin (p + 1)) : Matrix (Fin 2) (Fin 2) ℤ_[p] := DihedralWeightOne.repZ p i
 
 end HeckeCosets
 

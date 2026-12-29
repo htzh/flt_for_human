@@ -53,18 +53,22 @@
   spec-pin: Theorems/Thm_ModularCurve_SiegelUnit_prod_siegelFun_pow_specialLinearGroup_smul.lean
   spec-pin: P2M/Sol/S_ModularCurve_SiegelUnit_prod_siegelFun_pow_specialLinearGroup_smul.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.Defs.SiegelFunction
-import FLTForHuman.Analysis.Theta.JacobiThetaTripleProduct
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.Analysis.RCLike.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.NumberTheory.ModularForms.DedekindEta
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.Defs.SiegelFunction
+public import FLTForHuman.Analysis.Theta.JacobiThetaTripleProduct
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.Analysis.RCLike.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+public import Mathlib.NumberTheory.ModularForms.DedekindEta
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -71,14 +71,18 @@
   spec-pin: P2M/Sol/S_ModularCurve_meromorphicOrderAt_E4_cube_div_discriminant_sub_eq_card_stabilizer_div_two.lean
 spec-pin: P2M/Sol/S_ModularCurve_LevelN_exists_place_ord_jGen_le_two_three_level.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.InvariantsTorsion
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.TateSlots
-import FLTForHuman.ModularForms.JqAnalyticModel
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.NumberTheory.ModularForms.Derivative
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.InvariantsTorsion
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.TateSlots
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.NumberTheory.ModularForms.Derivative
+
+@[expose] public section
 
 set_option autoImplicit false
 

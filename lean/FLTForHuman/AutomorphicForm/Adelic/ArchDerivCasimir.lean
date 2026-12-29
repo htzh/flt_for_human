@@ -34,11 +34,15 @@
   `FLTForHuman.LanglandsTunnell.ArchParam`; the pin's `import Mathlib` in the
   `ConstantTerm` chain is already narrowed there, so nothing here widens it.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.LanglandsTunnell.ArchParam
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.LanglandsTunnell.ArchParam
+
+@[expose] public section
 
 set_option autoImplicit false
 

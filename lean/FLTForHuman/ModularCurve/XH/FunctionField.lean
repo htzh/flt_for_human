@@ -39,14 +39,21 @@ top/bottom specialization (`ModularForms/Defs/GammaH.lean`) and `laurentBaseChan
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_XH.lean
 -/
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Elliptic.TateModule
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.Elliptic.TateModule
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 

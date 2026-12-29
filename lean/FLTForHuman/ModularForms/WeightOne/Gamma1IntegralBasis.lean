@@ -30,66 +30,65 @@
   The pin's `set_option maxHeartbeats` bumps are **not** transcribed (the
   project's global `maxHeartbeats` cap is 4,000,000).
 -/
+module
 
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.Cyclotomic.Basic
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.MvPolynomial.Tower
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.RootsOfUnity.Minpoly
-import Mathlib.RingTheory.Unramified.Field
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.WeightOne.MonicRel
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import FLTForHuman.ModularForms.WeightOne.FrickeFunction
-import FLTForHuman.ModularForms.WeightOne.LevelFraction
-import FLTForHuman.ModularForms.WeightOne.LevelN
-import FLTForHuman.ModularForms.EisensteinSeries
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.WeightOne.Gamma0Rationality
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import Mathlib.Algebra.Algebra.Hom.Rat
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.Adjoin.PowerBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.MvPolynomial.Tower
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Minpoly
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import FLTForHuman.ModularForms.WeightOne.FrickeFunction
+public import FLTForHuman.ModularForms.WeightOne.LevelFraction
+public import FLTForHuman.ModularForms.WeightOne.LevelN
+public import FLTForHuman.ModularForms.EisensteinSeries
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Rationality
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
+public import FLTForHuman.ModularForms.WeightOne.Fricke
+public import FLTForHuman.ModularForms.DiscPow
+
+@[expose] public section
 open UpperHalfPlaneAux
 open WLight
 
@@ -630,7 +629,7 @@ variable (N : ℕ)
 
 def zetaN : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))
 
-private def kN : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ {zetaN N}
+def kN : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ {zetaN N}
 
 private theorem kN_eq : kN N = IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ))} :=
   rfl

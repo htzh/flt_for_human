@@ -14,10 +14,14 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_RealIwasawa_continuousOn_differentiableOn_norm_le_polyDecay_weightFourierIntegral.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_RealIwasawa_norm_fourierIntegral_cpow_rad_mul_le_polyDecay.lean
 -/
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Decay
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Continuation
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Core
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Decay
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Continuation
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

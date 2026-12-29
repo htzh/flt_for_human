@@ -30,9 +30,13 @@
   spec-pin: Theorems/Thm_Complex_hasDerivAt_circleIntegral_mul_deriv_div_sub.lean
   spec-pin: P2M/Sol/S_Complex_hasDerivAt_circleIntegral_mul_deriv_div_sub.lean
 -/
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.MeasureTheory.Integral.CircleIntegral
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.MeasureTheory.Integral.CircleIntegral
+
+@[expose] public section
 
 set_option autoImplicit false
 

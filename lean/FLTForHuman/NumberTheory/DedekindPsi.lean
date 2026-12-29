@@ -46,14 +46,18 @@
   spec-pin: Theorems/Thm_ModularCurve_dedekindPsi_mul_prime.lean
   spec-pin: Theorems/Thm_ModularCurve_dedekindPsi_pos.lean
 -/
-import Mathlib.NumberTheory.Divisors
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.Data.Nat.Totient
-import Mathlib.Data.Nat.Periodic
-import Mathlib.Data.Nat.Count
-import Mathlib.Data.Nat.GCD.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.Data.Nat.Squarefree
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Nat.Periodic
+public import Mathlib.Data.Nat.Count
+public import Mathlib.Data.Nat.GCD.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,7 +115,7 @@ theorem dedekindPsi_prime_pow (p k : ℕ) (hp : p.Prime) (hk : k ≠ 0) :
 /-! ### `ψ` as a multiplicative arithmetic function -/
 
 /-- The squarefree indicator as an arithmetic function. -/
-private def squarefreeIndicator : ArithmeticFunction ℕ :=
+def squarefreeIndicator : ArithmeticFunction ℕ :=
   ⟨fun n => if Squarefree n then 1 else 0, by simp [not_squarefree_zero]⟩
 
 @[simp]

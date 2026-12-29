@@ -28,13 +28,17 @@
   `ModularCurve.TateCurve.<kernel>` with the binders of their `Theorems/` wrappers
   (work order §3.2); the facade `ModularCurve.<headline>` is the manager's.
 -/
-import FLTForHuman.Algebra.LaurentSeriesXAdic
-import FLTForHuman.TateCurve.QSeries
-import FLTForHuman.TateCurve.PointSeries
-import FLTForHuman.ModularForms.KatzLevelOne
-import FLTForHuman.ModularCurve.Defs.KatzLevelP
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.TateSlots
+module
+
+public import FLTForHuman.Algebra.LaurentSeriesXAdic
+public import FLTForHuman.TateCurve.QSeries
+public import FLTForHuman.TateCurve.PointSeries
+public import FLTForHuman.ModularForms.KatzLevelOne
+public import FLTForHuman.ModularCurve.Defs.KatzLevelP
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.TateSlots
+
+@[expose] public section
 
 set_option autoImplicit false
 

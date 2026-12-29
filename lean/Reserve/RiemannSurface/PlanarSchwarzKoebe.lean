@@ -1,9 +1,13 @@
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Complex.BranchLogRoot
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.OpenMapping
-import Mathlib.Analysis.Meromorphic.Order
+module
+
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.Complex.BranchLogRoot
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.OpenMapping
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

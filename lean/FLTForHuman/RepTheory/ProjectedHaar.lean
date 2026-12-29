@@ -19,16 +19,20 @@
   pinned `aa2d8b3`. All three namespaces are `private` at the pin and land here public
   as the shared engine; the statements are verbatim.
 -/
-import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Topology.Algebra.Support
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Topology.Algebra.Support
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic
+public import Mathlib.MeasureTheory.Group.Integral
+
+@[expose] public section
 
 set_option autoImplicit false
 

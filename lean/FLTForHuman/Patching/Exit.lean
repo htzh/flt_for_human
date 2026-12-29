@@ -31,12 +31,16 @@
 
   The mathematics is math/018 §5; the driver plan is studies/t-side-driver.md §1.
 -/
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import FLTForHuman.Patching.PatchingConstruction
-import FLTForHuman.Patching.LevelDescent
-import FLTForHuman.Algebra.FaithfulFreeness
+module
+
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import FLTForHuman.Patching.PatchingConstruction
+public import FLTForHuman.Patching.LevelDescent
+public import FLTForHuman.Algebra.FaithfulFreeness
+
+@[expose] public section
 
 set_option autoImplicit false
 

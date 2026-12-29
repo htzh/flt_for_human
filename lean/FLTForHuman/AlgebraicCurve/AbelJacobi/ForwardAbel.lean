@@ -38,13 +38,16 @@ so the two statements agree definitionally.
 spec-pin: Theorems/Thm_AlgebraicCurve_abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_abelJacobiDiv_mem_pathPeriodLattice_of_isPrincipal.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FibreSumConstancy
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FibreSumConstancy
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

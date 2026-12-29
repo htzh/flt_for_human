@@ -14,9 +14,13 @@ imports; its `attribute [-instance]`/`[-simp]` scaffolding is not transcribed.
 References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_WeierstrassCurve_ZeroComponentReduction.lean>
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.RingTheory.Valuation.LocalSubring
-import FLTForHuman.WeierstrassCurve.Reduction.ReduceHom
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import FLTForHuman.WeierstrassCurve.Reduction.ReduceHom
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

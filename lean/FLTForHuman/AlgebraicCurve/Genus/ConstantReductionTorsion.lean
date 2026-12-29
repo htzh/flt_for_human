@@ -29,15 +29,19 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_ConstantReduction_finiteDimensional_and_finra
 spec-pin: Theorems/Thm_AlgebraicCurve_ConstantReduction_exists_transcendental_residue_finrank_adjoin_eq_of_isGood.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_ConstantReduction_exists_transcendental_residue_finrank_adjoin_eq_of_isGood.lean
 -/
-import FLTForHuman.AlgebraicCurve.ConstantReduction
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.Genus.ResiduePowerKrullDim
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionDivisor
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.Genus.Index
+module
+
+public import FLTForHuman.AlgebraicCurve.ConstantReduction
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.Genus.ResiduePowerKrullDim
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+
+@[expose] public section
 
 set_option autoImplicit false
 

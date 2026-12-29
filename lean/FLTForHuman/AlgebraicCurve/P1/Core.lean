@@ -11,7 +11,11 @@ handful of `S_` files, so the statements resolve against those copies by content
   spec-pin: Theorems/Thm_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.PerfectResidue
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.PerfectResidue
+
+@[expose] public section
 
 noncomputable section
 open Polynomial IsDedekindDomain WithZero IsLocalRing UniqueFactorizationMonoid

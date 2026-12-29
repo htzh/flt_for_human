@@ -22,27 +22,27 @@
   first two files; the third differs by 2 lines):
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_mem_modularFunctionField_of_hasSum_of_gamma0_invariant.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Defs.AtkinLehner
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.ModularEquation.Construction
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.ModularEquation.Support.Descent
-import FLTForHuman.ModularCurve.Analytic.QParamUnique
-import FLTForHuman.ModularCurve.Analytic.Gamma0Cosets
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.Hauptmodul
-import FLTForHuman.ModularForms.HeckeQExpansion
-import Mathlib.NumberTheory.Cyclotomic.Basic
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.GroupTheory.Perm.Fin
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.ModularEquation.Construction
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.ModularEquation.Support.Descent
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.Hauptmodul
+public import FLTForHuman.ModularForms.HeckeQExpansion
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import FLTForHuman.ModularCurve.Analytic.Gamma0Cosets -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

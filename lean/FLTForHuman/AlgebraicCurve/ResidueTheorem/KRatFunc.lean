@@ -15,7 +15,11 @@ body `P2M/Sol/S_AlgebraicCurve_residueTheoremK_ratFunc_of_isAlgClosed.lean`
 
   spec-pin: Theorems/Thm_AlgebraicCurve_residueTheoremK_ratFunc_of_isAlgClosed.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.Core
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.Core
+
+@[expose] public section
 
 set_option autoImplicit false
 

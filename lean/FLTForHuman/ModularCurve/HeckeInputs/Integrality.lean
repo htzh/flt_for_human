@@ -22,15 +22,18 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_towerSubstBar_finiteAlong.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_towerInclBar_surjective_of_dvd_dvd.lean
 -/
-import FLTForHuman.ModularCurve.Defs.HeckeOperator
-import FLTForHuman.ModularCurve.Defs.DegeneracyTower
-import FLTForHuman.ModularCurve.Defs.HeckeTotal
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.ModularCurve.Degree.PhiData
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+module
+
+public import FLTForHuman.ModularCurve.Defs.HeckeOperator
+public import FLTForHuman.ModularCurve.Defs.DegeneracyTower
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.ModularCurve.Degree.PhiData
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -93,34 +93,38 @@ The pin's search-stage preamble (`attribute [-instance] …`, `attribute [-simp]
 The module is silent at the edit-loop cap (`-DmaxHeartbeats=200000`, no `set_option
 maxHeartbeats` installed, `#print axioms` clean on the three headlines).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
-import FLTForHuman.AutomorphicForm.Adelic.CuspidalityBound
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
-import FLTForHuman.AutomorphicForm.Adelic.LsXiL2Bound
-import FLTForHuman.AutomorphicForm.Adelic.LsXiL2BoundExists
-import FLTForHuman.AutomorphicForm.Adelic.LsXiL2FundamentalDomain
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.TestFnInvariance
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentKernelDecay
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicDiscreteness
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.NumberField.InfinitePlaceWeightedSum
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
+public import FLTForHuman.AutomorphicForm.Adelic.CuspidalityBound
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiL2Bound
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiL2BoundExists
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiL2FundamentalDomain
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnInvariance
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentKernelDecay
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.NumberField.InfinitePlaceWeightedSum
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

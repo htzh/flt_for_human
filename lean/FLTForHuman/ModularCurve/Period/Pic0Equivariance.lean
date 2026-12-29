@@ -8,11 +8,15 @@ compatibility of the curve Abel–Jacobi map with any regular correspondence;
 transporting through `periodLattice_eq` and `diffEquiv_hecke_comm` /
 `diffEquiv_heckeU_comm` yields the Hecke equivariance of the induced map.
 -/
-import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
-import FLTForHuman.ModularCurve.Period.ModularUniformizationBase
-import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
+module
+
+public import FLTForHuman.Hecke.PeriodLatticeStability
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
+public import FLTForHuman.ModularCurve.Period.ModularUniformizationBase
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeComparison
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

@@ -13,12 +13,16 @@
   factorization lemmas.  The historical private block in
   `ModularCurve/HeckeCompositum.lean` is gone and that file now imports this one.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.GroupTheory.Index
-import Mathlib.Tactic
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import FLTForHuman.Modular.Algebra.SL2Lift
-import FLTForHuman.Modular.Algebra.GammaH
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import FLTForHuman.Modular.Algebra.SL2Lift
+public import FLTForHuman.Modular.Algebra.GammaH
+
+@[expose] public section
 
 set_option autoImplicit false
 

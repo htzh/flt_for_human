@@ -89,35 +89,39 @@ Only the first changes a proof; the rest are the port's names.
   labels are not transcribed: the port has no such instances to demote, and the stage namespace is
   replaced by the `FinOneKit`/`A6Kit` inner namespaces (the pin's only inner labels here).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
-import FLTForHuman.AutomorphicForm.Adelic.FiniteIntegralConjugation
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionKRegular
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionMaximalCompact
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergEulerProduct
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwiningTendsto
-import FLTForHuman.AutomorphicForm.Adelic.WeylTranslateValues
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.EisensteinGeneral.ArchIntegralBound
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.RegularizedZeta
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import Mathlib.Analysis.Meromorphic.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.EulerProductMeromorphic
+public import FLTForHuman.AutomorphicForm.Adelic.FiniteIntegralConjugation
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionKRegular
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionMaximalCompact
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergEulerProduct
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwiningTendsto
+public import FLTForHuman.AutomorphicForm.Adelic.WeylTranslateValues
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.EisensteinGeneral.ArchIntegralBound
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.RegularizedZeta
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import Mathlib.Analysis.Meromorphic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The rows' statements bind `letI := adeleBorel`; the pin's `letI` is load-bearing.

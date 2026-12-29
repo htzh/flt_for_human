@@ -44,12 +44,16 @@ spec-pin: Definitions/Def_ModularCurve_ComplexPlaceDictionaryOf.lean
 spec-pin: Theorems/Thm_ModularCurve_realizeOf_eq_div.lean
 spec-pin: P2M/Sol/S_ModularCurve_realizeOf_eq_div.lean
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Analysis.Meromorphic.Order
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.ModularCurve.ComplexPlaceDictionary
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Analysis.Meromorphic.Order
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 

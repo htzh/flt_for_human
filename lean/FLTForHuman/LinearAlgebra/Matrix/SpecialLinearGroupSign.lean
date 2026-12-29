@@ -15,7 +15,11 @@ checked directly; the membership characterisation of `Γ ⊔ ⟨−1⟩` then fo
   spec-pin: P2M/Sol/S_Matrix_SpecialLinearGroup_mem_sup_zpowers_neg_one_iff.lean
   spec-pin: P2M/Sol/S_CohCarrier_exists_bottomRow_eq_and_torsionOrbit_bottomRow_eq_iff.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

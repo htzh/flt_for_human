@@ -61,15 +61,17 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_StarBank_starBank.lean
 spec-pin: P2M/Sol/S_ModularCurve_StarBank_starBank.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.LsXiL2FundamentalDomain
-import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
-import FLTForHuman.ModularCurve.ModularPolynomialHasseDescent
-import FLTForHuman.ModularCurve.ModularPolynomialStarBank
-import FLTForHuman.ModularCurve.StarBank.Hasse
-import FLTForHuman.ModularCurve.StarBank.Norm
-import Mathlib.RingTheory.HahnSeries.Basic
-import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
+public import FLTForHuman.ModularCurve.ModularPolynomialHasseDescent
+public import FLTForHuman.ModularCurve.ModularPolynomialStarBank
+public import FLTForHuman.ModularCurve.StarBank.Hasse
+public import FLTForHuman.ModularCurve.StarBank.Norm
+public import Mathlib.RingTheory.HahnSeries.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open Polynomial HahnSeries
 

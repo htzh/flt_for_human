@@ -58,17 +58,20 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_exists_mk_eq_forall_notMem_support.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_torsion_move_of_forall_isRational.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_torsion_move_of_forall_isRational.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.FieldTheory.KummerExtension
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import Mathlib.Algebra.Ring.GeomSum
+
+@[expose] public section
 
 set_option autoImplicit false
 

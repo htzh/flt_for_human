@@ -37,8 +37,12 @@
 
   spec-pin: Definitions/Def_UnramifiedWhittaker_HeckeRecursion.lean
 -/
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+module
+
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

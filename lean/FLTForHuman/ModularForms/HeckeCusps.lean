@@ -22,9 +22,13 @@
   FLT provenance: `P2M/Sol/S_ModularFormClass_isBoundedAt_heckeU.lean` lines
   14–127 (the shared block) and the three sibling files.
 -/
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.Topology.Compactification.OnePoint.Basic
-import FLTForHuman.ModularForms.Defs.HeckeOperator
+module
+
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+
+@[expose] public section
 
 set_option autoImplicit false
 

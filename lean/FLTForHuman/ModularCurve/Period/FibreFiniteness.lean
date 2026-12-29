@@ -11,10 +11,14 @@
   spec-pin: Theorems/Thm_ModularCurve_finite_image_orbitRel_meromorphicOrderAt_sub_ne_zero_of_finiteIndex.lean
   spec-pin: P2M/Sol/S_ModularCurve_finite_image_orbitRel_meromorphicOrderAt_sub_ne_zero_of_finiteIndex.lean   -- comparable copy
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.NumberTheory.Modular
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.NumberTheory.Modular
+
+@[expose] public section
 
 set_option autoImplicit false
 

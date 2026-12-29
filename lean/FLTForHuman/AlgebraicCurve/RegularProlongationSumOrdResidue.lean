@@ -24,26 +24,29 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_RegularProlongation_sum_ord_eq_sum_ord_residue_of_isIntegral_adjoin.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_RegularProlongation_sum_ord_eq_sum_ord_residue_of_isIntegral_adjoin.lean
 -/
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.AlgebraicCurve.RegularProlongationGaussBasis
-import FLTForHuman.AlgebraicCurve.RegularProlongationReducedPlace
-import FLTForHuman.AlgebraicCurve.DeuringMultiplicity
-import FLTForHuman.AlgebraicCurve.Genus.DegreeIdentity
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import FLTForHuman.AlgebraicCurve.Place.Approximation
-import FLTForHuman.AlgebraicCurve.IsCurveOver.PerfectField
-import FLTForHuman.FieldTheory.ValuationSubringComposite
-import FLTForHuman.FieldTheory.ValuationSubringResidueField
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
+public import FLTForHuman.AlgebraicCurve.RegularProlongationReducedPlace
+public import FLTForHuman.AlgebraicCurve.DeuringMultiplicity
+public import FLTForHuman.AlgebraicCurve.Genus.DegreeIdentity
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import FLTForHuman.AlgebraicCurve.Place.Approximation
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.PerfectField
+public import FLTForHuman.FieldTheory.ValuationSubringComposite
+public import FLTForHuman.FieldTheory.ValuationSubringResidueField
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

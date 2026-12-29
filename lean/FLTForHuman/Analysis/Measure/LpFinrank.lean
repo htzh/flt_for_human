@@ -73,15 +73,18 @@ compactness engine was needed. 275 lines (215 before); `check_port`
   (`isDefEq`, `card_le_of_orthonormal`'s `Fin (Module.finrank 𝕜 W)`) — the pair AF107F recorded
   for this module, unchanged by the new row.
 -/
+module
 
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.MeasureTheory.Function.SimpleFuncDense
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Tactic
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Mathlib.MeasureTheory.Function.SimpleFuncDense
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal InnerProductSpace ComplexConjugate

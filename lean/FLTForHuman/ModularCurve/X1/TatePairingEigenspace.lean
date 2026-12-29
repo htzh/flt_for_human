@@ -7,17 +7,23 @@ assembly.
 This is a new construction module for the alternate WP2/WP3 route; no single
 pin row carries these statements.
 -/
-import FLTForHuman.Hecke.WeightTwoMinimalLevelTate
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
-import Mathlib.LinearAlgebra.Matrix.BilinearForm
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.RingTheory.Unramified.Field
-import Mathlib.FieldTheory.Separable
-import Mathlib.RingTheory.Nilpotent.Lemmas
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.TensorProduct.Pi
+module
+
+public import FLTForHuman.Hecke.WeightTwoMinimalLevelTate
+public import FLTForHuman.ModularCurve.TateModuleFiniteness
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.RingTheory.Unramified.Field
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.RingTheory.Nilpotent.Lemmas
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.TensorProduct.Pi
+public import FLTForHuman.Hecke.WeightTwoComplexify
+public import FLTForHuman.ModularCurve.X1.JOneSimilitudePairing
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

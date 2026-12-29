@@ -7,12 +7,16 @@
   Transcribed verbatim from `Definitions/Def_RepTheory_BrauerNesbitt_TraceCharZero.lean`
   (pinned `aa2d8b3`, 453 lines). The mathematics is math/018 §5.
 -/
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.RingTheory.SimpleModule.Isotypic
-import Mathlib.Algebra.MonoidAlgebra.Basic
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.SimpleModule.Isotypic
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+
+@[expose] public section
 
 open Module LinearMap
 

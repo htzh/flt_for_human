@@ -44,15 +44,18 @@ hg', inv_mul_cancel_left]` of `exists_mem_productionPinsCompact_U_mul_eq_rat_imp
 * The frozen binder `hκ` of row 1 is dead in the pin's proof; it is spent once
   (`have hκ' : 1 ≤ κ := hκ`) rather than renamed (FR-0236).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleFiniteness
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.LanglandsTunnell.DeltaLift
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IsotypicVanishing
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleFiniteness
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.LanglandsTunnell.DeltaLift
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
+
+@[expose] public section
 
 set_option autoImplicit false
 

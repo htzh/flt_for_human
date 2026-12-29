@@ -26,8 +26,12 @@
   spec-pin: P2M/Sol/S_ModularCurve_relfinrank_full_eq_mul.lean   -- comparable copy (`w1_relfinrank_insert`)
   spec-pin: P2M/Sol/S_ModularCurve_functionFieldGeneration.lean   -- comparable copy (the `Tight`/`Gen`/`Hall` vocabulary, `tight_one`, `gen_one`)
 -/
-import Mathlib.FieldTheory.Relrank
-import FLTForHuman.ModularCurve.Defs.Polynomial
+module
+
+public import Mathlib.FieldTheory.Relrank
+public import FLTForHuman.ModularCurve.Defs.Polynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

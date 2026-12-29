@@ -26,8 +26,12 @@ field automorphism for `tGL q u` on `XH (M q) (diagKernel M q)`, the compatibili
 the period dictionary with `tGL`/diagonal slash, and the character orthogonality step
 on `FirstKind`; see `topics/hecke/TOPIC-rebuild-3-weight-two-switch.md` §6.11.
 -/
-import FLTForHuman.Modular.Interface.FullLevelTGLObstruction
-import FLTForHuman.ModularCurve.XH.FunctionFieldComap
+module
+
+public import FLTForHuman.Modular.Interface.FullLevelTGLObstruction
+public import FLTForHuman.ModularCurve.XH.FunctionFieldComap
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

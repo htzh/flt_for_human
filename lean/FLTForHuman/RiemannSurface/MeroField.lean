@@ -37,15 +37,18 @@ are quotiented by equality on a punctured neighbourhood of every point.  The quo
 a field: on the dense open set where representatives are finite and nonzero, the field
 operations are simply pointwise.
 -/
+module
 
-import FLTForHuman.RiemannSurface.RiemannExistence
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import Mathlib.Algebra.Field.MinimalAxioms
-import Mathlib.FieldTheory.Minpoly.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import FLTForHuman.Analysis.Complex.MeromorphicConstancy
-import FLTForHuman.FieldTheory.ValuationSubringFinrank
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionDivisor
+public import FLTForHuman.RiemannSurface.RiemannExistence
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import Mathlib.Algebra.Field.MinimalAxioms
+public import Mathlib.FieldTheory.Minpoly.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import FLTForHuman.Analysis.Complex.MeromorphicConstancy
+public import FLTForHuman.FieldTheory.ValuationSubringFinrank
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionDivisor
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -844,7 +847,7 @@ lemma orderAtInt_const_mul (P : X) {c : ℂ} (hc : c ≠ 0) (x : MeroField X) :
 
 /-- A meromorphic function of nonnegative order at `P` has an analytic extension across the
 chart centre. -/
-private lemma exists_analytic_extension (P : X) (f : MeroFun X)
+lemma exists_analytic_extension (P : X) (f : MeroFun X)
     (h0 : (0 : WithTop ℤ) ≤ analyticOrd f.toFun P) :
     ∃ G : ℂ → ℂ, AnalyticAt ℂ G (ctr P) ∧
       rd f.toFun P =ᶠ[𝓝[≠] (ctr P)] G := by

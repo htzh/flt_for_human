@@ -19,15 +19,19 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_orbitMap_torsionOrbit_places_qExpFunctionFieldC_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_orbitMap_torsionOrbit_places_qExpFunctionFieldC_gammaH.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
-import FLTForHuman.ModularCurve.QExpNaturality.GammaHEquiv
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
-import FLTForHuman.WeierstrassCurve.Automorphism.Basic
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
+public import FLTForHuman.ModularCurve.QExpNaturality.GammaHEquiv
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import FLTForHuman.WeierstrassCurve.Automorphism.Basic
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

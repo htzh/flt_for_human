@@ -3,12 +3,13 @@ Copyright (c) 2026 FLT-for-human contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FLT-for-human contributors
 -/
+module
 
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic.Abel
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Tactic.Abel
 
 /-!
 # Coefficient cohomology of a representation, parabolic classes
@@ -57,6 +58,8 @@ Nothing from other `FLTForHuman` modules.
 None in the statements; the proofs are the pin's. The pin's `open
 CongruenceSubgroup` is dropped (unused here).
 -/
+
+@[expose] public section
 
 open scoped MatrixGroups
 

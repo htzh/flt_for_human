@@ -16,8 +16,12 @@
   deprecated `if_pos`/`if_neg` are spelled `ite_eq_left`/`ite_eq_right`
   (proof-only change).  No file-wide option beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellBound
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellBound
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+
+@[expose] public section
 
 set_option autoImplicit false
 

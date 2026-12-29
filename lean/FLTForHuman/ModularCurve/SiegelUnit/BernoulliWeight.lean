@@ -40,17 +40,21 @@
   spec-pin: Theorems/Thm_ModularCurve_SiegelUnit_exists_peaked_exponent.lean
   spec-pin: P2M/Sol/S_ModularCurve_SiegelUnit_exists_peaked_exponent.lean   -- comparable copy
 -/
-import Mathlib.NumberTheory.ZetaValues
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.NumberTheory.LSeries.Dirichlet
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
-import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.Analysis.SumOverResidueClass
-import Mathlib.Analysis.PSeries
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Data.ZMod.Units
-import Mathlib.Tactic
+module
+
+public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.NumberTheory.LSeries.Dirichlet
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import Mathlib.Analysis.SumOverResidueClass
+public import Mathlib.Analysis.PSeries
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

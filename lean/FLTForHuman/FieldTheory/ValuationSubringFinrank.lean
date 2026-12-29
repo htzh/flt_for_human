@@ -31,18 +31,21 @@
   spec-pin: Theorems/Thm_ValuationSubring_exists_mul_pow_inv_mem_of_finiteDimensional_adjoin.lean
   spec-pin: P2M/Sol/S_ValuationSubring_exists_mul_pow_inv_mem_of_finiteDimensional_adjoin.lean
 -/
-import FLTForHuman.FieldTheory.ValuationSubringApproximation
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Ideal.IsPrincipal
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.RingTheory.Valuation.Discrete.Basic
-import Mathlib.RingTheory.Polynomial.ScaleRoots
-import Mathlib.RingTheory.Polynomial.Subring
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.FieldTheory.ValuationSubringApproximation
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.Valuation.Discrete.Basic
+public import Mathlib.RingTheory.Polynomial.ScaleRoots
+public import Mathlib.RingTheory.Polynomial.Subring
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

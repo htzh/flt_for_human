@@ -59,12 +59,16 @@
 
   spec-pin: P2M/Sol/S_EisensteinGeneral_LocalUnr_integral_twisted_eq.lean
 -/
-import FLTForHuman.EisensteinGeneral.LocalTwisted
-import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevel
-import FLTForHuman.LanglandsTunnell.TateLocal.BallVolume
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylUnramified
+module
+
+public import FLTForHuman.EisensteinGeneral.LocalTwisted
+public import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevel
+public import FLTForHuman.LanglandsTunnell.TateLocal.BallVolume
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylUnramified
+
+@[expose] public section
 
 set_option autoImplicit false
 

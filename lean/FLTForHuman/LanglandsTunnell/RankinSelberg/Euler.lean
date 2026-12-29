@@ -11,14 +11,18 @@
 
   spec-pin: Definitions/Def_LanglandsTunnell_RankinSelbergEuler.lean
 -/
-import FLTForHuman.LanglandsTunnell.HonestLDatum
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.NumberTheory.RamificationInertia.Inertia
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import FLTForHuman.LanglandsTunnell.HonestLDatum
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Tactic.Ring
+public import Mathlib.RingTheory.RamificationInertia.Inertia
+
+@[expose] public section
 
 set_option autoImplicit false
 

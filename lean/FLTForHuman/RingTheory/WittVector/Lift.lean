@@ -45,15 +45,19 @@
   spec-pin: Theorems/Thm_WittVector_exists_valuationSubring_lift_with_transcendental.lean
   spec-pin: P2M/Sol/S_WittVector_exists_valuationSubring_lift_with_transcendental.lean
 -/
-import Mathlib.RingTheory.WittVector.Complete
-import Mathlib.RingTheory.WittVector.DiscreteValuationRing
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.Algebra.CharP.Algebra
+module
+
+public import Mathlib.RingTheory.WittVector.Complete
+public import Mathlib.RingTheory.WittVector.DiscreteValuationRing
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.Algebra.CharP.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

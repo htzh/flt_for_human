@@ -38,11 +38,15 @@ Reference (public mirror, pinned):
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_eq_ofHeightOneSpectrum_of_XClass_mem_nonunits_of_YClass_mem_nonunits.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_veluFunctionFieldHom_restrictAlong_placeOfPoint_eq_of_isAlgClosed.lean
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
-import FLTForHuman.WeierstrassCurve.Velu.OddOrder
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
-import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+module
+
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+public import Mathlib.RingTheory.DedekindDomain.Different
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

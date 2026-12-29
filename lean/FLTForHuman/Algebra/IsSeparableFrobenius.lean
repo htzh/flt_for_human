@@ -14,9 +14,13 @@ mathlib has the converse (`Algebra.IsSeparable` gives the Frobenius subfield
 index) but not the "prime index of the Frobenius subfield + one non-surjective
 Frobenius value implies separable" direction, which is what the pin needs.
 -/
-import Mathlib.RingTheory.Unramified.Field
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.Algebra.CharP.Frobenius
+module
+
+public import Mathlib.RingTheory.Unramified.Field
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.Algebra.CharP.Frobenius
+
+@[expose] public section
 
 set_option autoImplicit false
 

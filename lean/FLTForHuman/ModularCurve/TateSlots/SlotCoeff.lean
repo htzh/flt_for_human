@@ -27,9 +27,13 @@
   kernels of this module are promoted to public `ModularCurve.TateSlots.<name>`
   with the binders of their `Theorems/` wrappers.
 -/
-import FLTForHuman.ModularCurve.Defs.TateSlots
-import Mathlib.RingTheory.MvPowerSeries.Substitution
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.TateSlots
+public import Mathlib.RingTheory.MvPowerSeries.Substitution
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

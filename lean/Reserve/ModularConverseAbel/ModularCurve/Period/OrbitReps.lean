@@ -20,11 +20,15 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_finset_orbitReps_of_meromorphicOrderAt_ne_zero_of_finiteIndex.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_finset_orbitReps_of_meromorphicOrderAt_ne_zero_of_finiteIndex.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.SlashOrder
-import Reserve.ModularConverseAbel.ModularCurve.Period.MeromorphicOrder
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import Mathlib.Analysis.Meromorphic.Divisor
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.SlashOrder
+public import Reserve.ModularConverseAbel.ModularCurve.Period.MeromorphicOrder
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import Mathlib.Analysis.Meromorphic.Divisor
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

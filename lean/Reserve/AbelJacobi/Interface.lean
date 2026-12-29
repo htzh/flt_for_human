@@ -54,8 +54,11 @@ demand is 58 / 32,895 with six `AlgebraicCurve` rows, and each per-node count in
 drops by up to five on the 53-row reading, so those counts are quoted on the 58-row demand.)
 
 -/
+module
 
-import Reserve.AbelJacobi.Uniformization
+public import Reserve.AbelJacobi.Uniformization
+
+@[expose] public section
 
 set_option autoImplicit false
 

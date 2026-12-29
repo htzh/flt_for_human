@@ -40,11 +40,15 @@ found: the Euler-product module imports both this one and `TateGlobal.Defs`.
 
 spec-pin: Definitions/Def_AutomorphicForm_HeckeEigenfunction.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.RepTheory.AbstractHeckeOperator
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.RepTheory.AbstractHeckeOperator
+
+@[expose] public section
 
 set_option autoImplicit false
 

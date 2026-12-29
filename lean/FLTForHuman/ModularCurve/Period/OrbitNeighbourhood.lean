@@ -15,7 +15,11 @@
   spec-pin: Theorems/Thm_UpperHalfPlane_eventually_forall_exists_smul_mem_of_meromorphicOrderAt_pos.lean
   spec-pin: P2M/Sol/S_UpperHalfPlane_eventually_forall_exists_smul_mem_of_meromorphicOrderAt_pos.lean   -- comparable copy
 -/
-import FLTForHuman.ModularForms.Analytic.LevelOneResidue
+module
+
+public import FLTForHuman.ModularForms.Analytic.LevelOneResidue
+
+@[expose] public section
 
 set_option autoImplicit false
 

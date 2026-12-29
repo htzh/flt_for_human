@@ -13,9 +13,13 @@
   `FLTForHuman.ModularCurve.X1.IntegralityJqNModC` and
   `FLTForHuman.ModularCurve.TateSlots.Invariants`.
 -/
-import FLTForHuman.ModularCurve.TateXBridge
-import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
-import FLTForHuman.ModularForms.QExpansionCoeff
+module
+
+public import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
+public import FLTForHuman.ModularForms.QExpansionCoeff
+public import FLTForHuman.ModularCurve.TateSlots.Invariants
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

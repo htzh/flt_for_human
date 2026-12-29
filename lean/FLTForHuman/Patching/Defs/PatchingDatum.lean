@@ -14,9 +14,12 @@
   `aa2d8b3`, 44 lines); mathlib-only, exactly as the pin. The mathematics is
   math/018 §5.
 -/
-import Mathlib.RingTheory.MvPowerSeries.Basic
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.RingTheory.Ideal.Operations
+module
+
+public import Mathlib.RingTheory.MvPowerSeries.Basic
+public import Mathlib.RingTheory.Ideal.Span
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -23,11 +23,14 @@ The finite-dimensionality of `H⁰` is available unconditionally for a function 
 the only explicit hypotheses in the divisor Euler step are the finite-dimensionality of
 the two cover-dependent `H¹` groups.
 -/
+module
 
-import FLTForHuman.RiemannSurface.SixTerm
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
-import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
-import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.RiemannSurface.SixTerm
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+public import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

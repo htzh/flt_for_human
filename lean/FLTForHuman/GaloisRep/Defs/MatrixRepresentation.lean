@@ -6,8 +6,12 @@
   Transcribed verbatim from `Definitions/Def_Deformations_MatrixRepresentation.lean`
   (pinned `aa2d8b3`, 23 lines).
 -/
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+module
+
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

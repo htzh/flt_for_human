@@ -11,11 +11,15 @@
   FLT provenance, pinned `aa2d8b3`:
   `Theorems/Thm_CuspForm_finrank_span_heckeAlgebra_eq_finrank.lean`.
 -/
-import FLTForHuman.ModularForms.HeckeAlgebra
-import FLTForHuman.ModularForms.HeckeEigenform
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.QCoeffClass
-import FLTForHuman.ModularForms.SturmBound
+module
+
+public import FLTForHuman.ModularForms.HeckeAlgebra
+public import FLTForHuman.ModularForms.HeckeEigenform
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.QCoeffClass
+public import FLTForHuman.ModularForms.SturmBound
+
+@[expose] public section
 
 set_option autoImplicit false
 

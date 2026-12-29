@@ -8,7 +8,7 @@ This is the pin's
 `P2M/Sol/S_ModularCurve_linearIndependent_rationalHeckeRepOne_of_linearIndependent.lean`
 (875 lines, pinned `aa2d8b3`), assembled on the landed algebraic Abel–Jacobi
 quotient (`ModularCurve.exists_injective_heckeEquivariant_addMonoidHom_jH_quotient_periodLatticeOf`)
-and the period-lattice basis, through the torsion `divLevel`/`ψ`/`φ₂` model of the
+and the period-lattice basis, through the torsion `divisionLevelMap`/`ψ`/`φ₂` model of the
 `p`-adic Tate module and the `J₁(M) ≃⁺ J_H(M, ⊥)` operator dictionary.
 
 The pin's `set_option maxHeartbeats`/`synthInstance.maxHeartbeats` caps and its
@@ -19,17 +19,20 @@ All pin helper blocks are kept `private`; only the headline is public.
 spec-pin: Theorems/Thm_ModularCurve_linearIndependent_rationalHeckeRepOne_of_linearIndependent.lean
 spec-pin: P2M/Sol/S_ModularCurve_linearIndependent_rationalHeckeRepOne_of_linearIndependent.lean
 -/
-import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.Pic0Correspondence
-import FLTForHuman.ModularCurve.X1.JHOperatorMatching
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.X1.DiamondLift
-import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
-import FLTForHuman.ModularCurve.X1.BaseChangeCover
-import FLTForHuman.ModularCurve.X1.HeckeDiamondCuspForm
+module
+
+public import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.Pic0Correspondence
+public import FLTForHuman.ModularCurve.X1.JHOperatorMatching
+public import FLTForHuman.ModularCurve.X1.Inputs
+public import FLTForHuman.ModularCurve.X1.DiamondLift
+public import FLTForHuman.Hecke.PeriodLatticeStability
+public import FLTForHuman.Hecke.WeightTwoPrimitiveBasis
+public import FLTForHuman.ModularCurve.X1.BaseChangeCover
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -48,7 +51,7 @@ section Functorial
 variable {p : ℕ} [Fact p.Prime] {M M' M'' : Type} [AddCommGroup M] [AddCommGroup M']
   [AddCommGroup M'']
 
-private def tateMap (p : ℕ) [Fact p.Prime] (f : M →+ M') : TateModule p M →ₗ[ℤ_[p]] TateModule p M' where
+def padicTateModuleMap (p : ℕ) [Fact p.Prime] (f : M →+ M') : TateModule p M →ₗ[ℤ_[p]] TateModule p M' where
   toFun x := ⟨fun n => f ((x : ℕ → M) n), fun n =>
     ⟨by rw [← map_zsmul, TateModule.torsion, map_zero],
      by rw [← map_zsmul, TateModule.compat]⟩⟩
@@ -61,21 +64,21 @@ private def tateMap (p : ℕ) [Fact p.Prime] (f : M →+ M') : TateModule p M �
     rw [TateModule.smul_apply, TateModule.smul_apply, map_zsmul])
 
 private theorem coe_tateMap_apply (f : M →+ M') (x : TateModule p M) (n : ℕ) :
-    ((tateMap p f x : TateModule p M') : ℕ → M') n = f ((x : ℕ → M) n) := rfl
+    ((padicTateModuleMap p f x : TateModule p M') : ℕ → M') n = f ((x : ℕ → M) n) := rfl
 
 theorem tateMap_comp_apply (f : M →+ M') (g : M' →+ M'') (x : TateModule p M) :
-    tateMap p (g.comp f) x = tateMap p g (tateMap p f x) :=
+    padicTateModuleMap p (g.comp f) x = padicTateModuleMap p g (padicTateModuleMap p f x) :=
   Subtype.ext (funext fun _ => rfl)
 
 private theorem tateMap_injective (f : M →+ M') (hf : Function.Injective f) :
-    Function.Injective (tateMap p f) := by
+    Function.Injective (padicTateModuleMap p f) := by
   intro x y h
   refine Subtype.ext (funext fun n => hf ?_)
   exact congrArg (fun z : TateModule p M' => (z : ℕ → M') n) h
 
 private theorem tateMap_surjective (f : M →+ M') (hf : Function.Injective f)
     (hsurj : ∀ y : M', IsOfFinAddOrder y → y ∈ f.range) :
-    Function.Surjective (tateMap p f) := by
+    Function.Surjective (padicTateModuleMap p f) := by
   intro y
   have hfin : ∀ n, IsOfFinAddOrder ((y : ℕ → M') n) := fun n => by
     refine (isOfFinAddOrder_iff_nsmul_eq_zero).mpr ⟨p ^ n, pow_pos (Fact.out : p.Prime).pos n, ?_⟩
@@ -89,15 +92,15 @@ private theorem tateMap_surjective (f : M →+ M') (hf : Function.Injective f)
 private def tateEquivOfInjective (f : M →+ M') (hf : Function.Injective f)
     (hsurj : ∀ y : M', IsOfFinAddOrder y → y ∈ f.range) :
     TateModule p M ≃ₗ[ℤ_[p]] TateModule p M' :=
-  LinearEquiv.ofBijective (tateMap p f) ⟨tateMap_injective f hf, tateMap_surjective f hf hsurj⟩
+  LinearEquiv.ofBijective (padicTateModuleMap p f) ⟨tateMap_injective f hf, tateMap_surjective f hf hsurj⟩
 
 private theorem tateEquivOfInjective_apply (f : M →+ M') (hf : Function.Injective f)
     (hsurj : ∀ y : M', IsOfFinAddOrder y → y ∈ f.range) (x : TateModule p M) :
-    tateEquivOfInjective f hf hsurj x = tateMap p f x := rfl
+    tateEquivOfInjective f hf hsurj x = padicTateModuleMap p f x := rfl
 
 private theorem tateMap_naturality (u : M →+ M') (S : M →+ M) (T : M' →+ M')
     (h : ∀ m, u (S m) = T (u m)) (x : TateModule p M) :
-    tateMap p u (tateMap p S x) = tateMap p T (tateMap p u x) :=
+    padicTateModuleMap p u (padicTateModuleMap p S x) = padicTateModuleMap p T (padicTateModuleMap p u x) :=
   Subtype.ext (funext fun _ => h _)
 
 end Functorial
@@ -111,14 +114,14 @@ variable (K) (p : ℕ) [Fact p.Prime] (Λ : Submodule ℤ V)
 
 private theorem natCast_ne_zero_K : (p : K) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
 
-private def divLevel (n : ℕ) : V →+ V ⧸ Λ where
+def divisionLevelMap (n : ℕ) : V →+ V ⧸ Λ where
   toFun v := Submodule.Quotient.mk ((((p : K) ^ n)⁻¹) • v)
   map_zero' := by rw [smul_zero, Submodule.Quotient.mk_zero]
   map_add' v w := by rw [smul_add, Submodule.Quotient.mk_add]
 
 omit [CharZero K] [Fact p.Prime] in
 private theorem divLevel_apply (n : ℕ) (v : V) :
-    divLevel K p Λ n v = Submodule.Quotient.mk ((((p : K) ^ n)⁻¹) • v) := rfl
+    divisionLevelMap K p Λ n v = Submodule.Quotient.mk ((((p : K) ^ n)⁻¹) • v) := rfl
 
 omit [CharZero K] [Fact p.Prime] in
 private theorem natCast_pow_zsmul_eq (n : ℕ) (v : V) : (((p ^ n : ℕ) : ℤ) • v) = ((p : K) ^ n) • v := by
@@ -129,38 +132,38 @@ private theorem natCast_zsmul_eq (v : V) : (((p : ℕ) : ℤ) • v) = (p : K) �
   rw [Nat.cast_smul_eq_nsmul ℤ, ← Nat.cast_smul_eq_nsmul K]
 
 private theorem divLevel_natCast_pow_smul (n : ℕ) (v : V) :
-    divLevel K p Λ n (((p ^ n : ℕ) : ℤ) • v) = Submodule.Quotient.mk v := by
+    divisionLevelMap K p Λ n (((p ^ n : ℕ) : ℤ) • v) = Submodule.Quotient.mk v := by
   rw [divLevel_apply, natCast_pow_zsmul_eq K p, smul_smul,
     inv_mul_cancel₀ (pow_ne_zero n (natCast_ne_zero_K K p)), one_smul]
 
 private theorem divLevel_succ_natCast_smul (n : ℕ) (v : V) :
-    divLevel K p Λ (n + 1) (((p : ℕ) : ℤ) • v) = divLevel K p Λ n v := by
+    divisionLevelMap K p Λ (n + 1) (((p : ℕ) : ℤ) • v) = divisionLevelMap K p Λ n v := by
   rw [divLevel_apply, divLevel_apply, natCast_zsmul_eq K p, smul_smul, pow_succ, mul_inv,
     inv_mul_cancel_right₀ (natCast_ne_zero_K K p)]
 
 omit [CharZero K] [Fact p.Prime] in
-theorem divLevel_zero (v : V) : divLevel K p Λ 0 v = Submodule.Quotient.mk v := by
+theorem divLevel_zero (v : V) : divisionLevelMap K p Λ 0 v = Submodule.Quotient.mk v := by
   rw [divLevel_apply, pow_zero, inv_one, one_smul]
 
 private theorem divLevel_coe_eq_of_eq_add (n : ℕ) (l₁ l₂ μ : Λ) (h : l₁ = l₂ + ((p ^ n : ℕ) : ℤ) • μ) :
-    divLevel K p Λ n (l₁ : V) = divLevel K p Λ n (l₂ : V) := by
+    divisionLevelMap K p Λ n (l₁ : V) = divisionLevelMap K p Λ n (l₂ : V) := by
   rw [h, Submodule.coe_add, Submodule.coe_smul, map_add, divLevel_natCast_pow_smul,
     (Submodule.Quotient.mk_eq_zero Λ).2 μ.2, add_zero]
 
 private def iota : Λ →ₗ[ℤ] TateModule p (V ⧸ Λ) :=
   AddMonoidHom.toIntLinearMap
-    { toFun := fun l => ⟨fun n => divLevel K p Λ n (l : V), fun n =>
+    { toFun := fun l => ⟨fun n => divisionLevelMap K p Λ n (l : V), fun n =>
         ⟨by rw [← map_zsmul, divLevel_natCast_pow_smul, (Submodule.Quotient.mk_eq_zero Λ).2 l.2],
          by rw [← map_zsmul, divLevel_succ_natCast_smul]⟩⟩
       map_zero' := Subtype.ext (funext fun n => by
-        show divLevel K p Λ n ((0 : Λ) : V) = ((0 : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n
+        show divisionLevelMap K p Λ n ((0 : Λ) : V) = ((0 : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n
         rw [Submodule.coe_zero, map_zero, TateModule.coe_zero, Pi.zero_apply])
       map_add' := fun l m => Subtype.ext (funext fun n => by
-        show divLevel K p Λ n ((l + m : Λ) : V) = divLevel K p Λ n (l : V) + divLevel K p Λ n (m : V)
+        show divisionLevelMap K p Λ n ((l + m : Λ) : V) = divisionLevelMap K p Λ n (l : V) + divisionLevelMap K p Λ n (m : V)
         rw [Submodule.coe_add, map_add]) }
 
 private theorem coe_iota_apply (l : Λ) (n : ℕ) :
-    ((iota K p Λ l : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n = divLevel K p Λ n (l : V) := rfl
+    ((iota K p Λ l : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n = divisionLevelMap K p Λ n (l : V) := rfl
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ Λ)
 
@@ -176,7 +179,7 @@ private def lam (c : ι → ℤ_[p]) (n : ℕ) : Λ := ∑ i, (((c i).appr n : �
 
 omit [DecidableEq ι] in
 private theorem coe_psi_apply (c : ι → ℤ_[p]) (n : ℕ) :
-    ((psi K p Λ b c : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n = divLevel K p Λ n (lam p Λ b c n : V) := by
+    ((psi K p Λ b c : TateModule p (V ⧸ Λ)) : ℕ → V ⧸ Λ) n = divisionLevelMap K p Λ n (lam p Λ b c n : V) := by
   rw [psi_apply, AddSubmonoidClass.coe_finsetSum, Finset.sum_apply, lam, Submodule.coe_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [TateModule.smul_apply, coe_iota_apply, ← map_zsmul, Submodule.coe_smul]
@@ -189,7 +192,7 @@ private theorem equivFun_lam (c : ι → ℤ_[p]) (n : ℕ) (i : ι) :
   rw [this, LinearEquiv.apply_symm_apply]
 
 private theorem exists_eq_smul_of_divLevel_eq_zero (n : ℕ) (l : Λ)
-    (h : divLevel K p Λ n (l : V) = 0) : ∃ μ : Λ, l = ((p ^ n : ℕ) : ℤ) • μ := by
+    (h : divisionLevelMap K p Λ n (l : V) = 0) : ∃ μ : Λ, l = ((p ^ n : ℕ) : ℤ) • μ := by
   rw [divLevel_apply, Submodule.Quotient.mk_eq_zero] at h
   refine ⟨⟨_, h⟩, Subtype.ext ?_⟩
   rw [Submodule.coe_smul, natCast_pow_zsmul_eq K p, smul_smul,
@@ -251,7 +254,7 @@ private theorem psi_surjective : Function.Surjective (psi K p Λ b) := by
     PadicInt.toZModPow_ofIntSeq_of_pow_dvd_sub (fun n => a n i) p (hdvd i) n
   refine ⟨c, Subtype.ext (funext fun n => ?_)⟩
   rw [coe_psi_apply, ← hv, ← divLevel_natCast_pow_smul K p Λ n (v n)]
-  change divLevel K p Λ n (lam p Λ b c n : V) = divLevel K p Λ n (L n : V)
+  change divisionLevelMap K p Λ n (lam p Λ b c n : V) = divisionLevelMap K p Λ n (L n : V)
 
   have hcoef : ∀ i, ∃ e : ℤ, (((c i).appr n : ℕ) : ℤ) - a n i = ((p ^ n : ℕ) : ℤ) * e := fun i => by
     have h1 : ((a n i : ℤ) : ZMod (p ^ n)) = ((((c i).appr n : ℕ) : ℤ) : ZMod (p ^ n)) := by
@@ -302,18 +305,18 @@ private theorem quotEnd_mk (v : V) :
 
 omit [CharZero K] [Fact p.Prime] in
 private theorem quotEnd_divLevel (n : ℕ) (v : V) :
-    quotEnd K Λ T hT (divLevel K p Λ n v) = divLevel K p Λ n (T v) := by
+    quotEnd K Λ T hT (divisionLevelMap K p Λ n v) = divisionLevelMap K p Λ n (T v) := by
   rw [divLevel_apply, divLevel_apply, quotEnd_mk, LinearMap.map_smul]
 
 variable (TΛ : Λ →ₗ[ℤ] Λ)
 
 private theorem iota_restrict (hTΛ : ∀ l : Λ, ((TΛ l : Λ) : V) = T l) (l : Λ) :
-    iota K p Λ (TΛ l) = tateMap p (quotEnd K Λ T hT) (iota K p Λ l) :=
+    iota K p Λ (TΛ l) = padicTateModuleMap p (quotEnd K Λ T hT) (iota K p Λ l) :=
   Subtype.ext (funext fun n => by
     rw [coe_iota_apply, coe_tateMap_apply, coe_iota_apply, hTΛ, quotEnd_divLevel])
 
 private theorem phi2_baseChange (hTΛ : ∀ l : Λ, ((TΛ l : Λ) : V) = T l) (z : ℤ_[p] ⊗[ℤ] Λ) :
-    phi2 K p Λ b (TΛ.baseChange ℤ_[p] z) = tateMap p (quotEnd K Λ T hT) (phi2 K p Λ b z) := by
+    phi2 K p Λ b (TΛ.baseChange ℤ_[p] z) = padicTateModuleMap p (quotEnd K Λ T hT) (phi2 K p Λ b z) := by
   induction z using TensorProduct.inductionOn with
   | tmul a l =>
       rw [LinearMap.baseChange_tmul, phi2_tmul, phi2_tmul, iota_restrict K p Λ T hT TΛ hTΛ, map_smul]
@@ -326,7 +329,7 @@ private theorem assemble (hTΛ : ∀ l : Λ, ((TΛ l : Λ) : V) = T l)
     (hy : ∀ n, (y : ℕ → M) n = S ((x : ℕ → M) n)) :
     ((tateEquivOfInjective u hu htors).trans (phi2 K p Λ b).symm) y =
       TΛ.baseChange ℤ_[p] (((tateEquivOfInjective u hu htors).trans (phi2 K p Λ b).symm) x) := by
-  have hy' : y = tateMap p S x := Subtype.ext (funext hy)
+  have hy' : y = padicTateModuleMap p S x := Subtype.ext (funext hy)
   subst hy'
   apply (phi2 K p Λ b).injective
   rw [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply, LinearEquiv.trans_apply,
@@ -387,15 +390,15 @@ variable (p : ℕ) [Fact p.Prime] (J : Type) [AddCommGroup J] [Module HeckeAlgOn
 variable {Λ : Type} [AddCommGroup Λ] (ρΛ : HeckeAlgOne →+* Module.End ℤ Λ)
 variable {n : ℕ} (bΛ : Module.Basis (Fin n) ℤ Λ)
 
-private def M : HeckeAlgOne →+* Matrix (Fin n) (Fin n) ℤ :=
+def heckeMatrixInt : HeckeAlgOne →+* Matrix (Fin n) (Fin n) ℤ :=
   (LinearMap.toMatrixAlgEquiv bΛ).toRingEquiv.toRingHom.comp ρΛ
 
-theorem M_apply (t : HeckeAlgOne) : M ρΛ bΛ t = LinearMap.toMatrix bΛ bΛ (ρΛ t) := rfl
+theorem M_apply (t : HeckeAlgOne) : heckeMatrixInt ρΛ bΛ t = LinearMap.toMatrix bΛ bΛ (ρΛ t) := rfl
 
-private def Mp : HeckeAlgOne →+* Matrix (Fin n) (Fin n) ℚ_[p] :=
-  ((Int.castRingHom ℚ_[p]).mapMatrix).comp (M ρΛ bΛ)
+def heckeMatrixPadic : HeckeAlgOne →+* Matrix (Fin n) (Fin n) ℚ_[p] :=
+  ((Int.castRingHom ℚ_[p]).mapMatrix).comp (heckeMatrixInt ρΛ bΛ)
 
-theorem Mp_apply (t : HeckeAlgOne) : Mp p ρΛ bΛ t = (M ρΛ bΛ t).map (Int.cast : ℤ → ℚ_[p]) := rfl
+theorem Mp_apply (t : HeckeAlgOne) : heckeMatrixPadic p ρΛ bΛ t = (heckeMatrixInt ρΛ bΛ t).map (Int.cast : ℤ → ℚ_[p]) := rfl
 
 variable (e₁ : TateModule p J ≃ₗ[ℤ_[p]] ℤ_[p] ⊗[ℤ] Λ)
 
@@ -432,7 +435,7 @@ private theorem E2_equivariant (t : HeckeAlgOne) (v : ℚ_[p] ⊗[ℤ_[p]] (ℤ_
   | add x y hx hy => simp [map_add, hx, hy]
 
 private theorem E3_equivariant (t : HeckeAlgOne) (v : ℚ_[p] ⊗[ℤ] Λ) :
-    E3 p bΛ ((ρΛ t).baseChange ℚ_[p] v) = (Mp p ρΛ bΛ t).mulVec (E3 p bΛ v) := by
+    E3 p bΛ ((ρΛ t).baseChange ℚ_[p] v) = (heckeMatrixPadic p ρΛ bΛ t).mulVec (E3 p bΛ v) := by
   have h := LinearMap.toMatrix_mulVec_repr (Algebra.TensorProduct.basis ℚ_[p] bΛ)
     (Algebra.TensorProduct.basis ℚ_[p] bΛ) ((ρΛ t).baseChange ℚ_[p]) v
   rw [LinearMap.toMatrix_baseChange] at h
@@ -443,7 +446,7 @@ private theorem E3_equivariant (t : HeckeAlgOne) (v : ℚ_[p] ⊗[ℤ] Λ) :
 private theorem E_equivariant
     (he : ∀ t x, e₁ (tateHeckeRepOne p J t x) = (ρΛ t).baseChange ℤ_[p] (e₁ x))
     (t : HeckeAlgOne) (v : RationalTateModule p J) :
-    E p J bΛ e₁ (rationalHeckeRepOne p J t v) = (Mp p ρΛ bΛ t).mulVec (E p J bΛ e₁ v) := by
+    E p J bΛ e₁ (rationalHeckeRepOne p J t v) = (heckeMatrixPadic p ρΛ bΛ t).mulVec (E p J bΛ e₁ v) := by
   simp only [E, LinearEquiv.trans_apply]
   rw [E1_equivariant p J ρΛ e₁ t he, E2_equivariant, E3_equivariant]
 
@@ -459,9 +462,9 @@ private theorem Δ_apply (f : Module.End ℚ_[p] (RationalTateModule p J)) :
 
 private theorem Δ_rationalHeckeRepOne
     (he : ∀ t x, e₁ (tateHeckeRepOne p J t x) = (ρΛ t).baseChange ℤ_[p] (e₁ x)) (t : HeckeAlgOne) :
-    Δ p J bΛ e₁ (rationalHeckeRepOne p J t) = Mp p ρΛ bΛ t := by
+    Δ p J bΛ e₁ (rationalHeckeRepOne p J t) = heckeMatrixPadic p ρΛ bΛ t := by
   have hconj : ((E p J bΛ e₁).toLinearMap ∘ₗ rationalHeckeRepOne p J t) ∘ₗ (E p J bΛ e₁).symm.toLinearMap
-      = Matrix.toLin' (Mp p ρΛ bΛ t) := by
+      = Matrix.toLin' (heckeMatrixPadic p ρΛ bΛ t) := by
     apply LinearMap.ext
     intro w
     simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, Matrix.toLin'_apply]
@@ -471,10 +474,10 @@ private theorem Δ_rationalHeckeRepOne
 private theorem linearIndependent_rationalHeckeRepOne_of_matrix
     (he : ∀ t x, e₁ (tateHeckeRepOne p J t x) = (ρΛ t).baseChange ℤ_[p] (e₁ x))
     {ι : Type*} (t : ι → HeckeAlgOne)
-    (h : LinearIndependent ℚ_[p] (fun i => Mp p ρΛ bΛ (t i))) :
+    (h : LinearIndependent ℚ_[p] (fun i => heckeMatrixPadic p ρΛ bΛ (t i))) :
     LinearIndependent ℚ_[p] (fun i => rationalHeckeRepOne p J (t i)) := by
   have h' : LinearIndependent ℚ_[p] (fun i => Δ p J bΛ e₁ (rationalHeckeRepOne p J (t i))) := by
-    have hfun : (fun i => Δ p J bΛ e₁ (rationalHeckeRepOne p J (t i))) = fun i => Mp p ρΛ bΛ (t i) := by
+    have hfun : (fun i => Δ p J bΛ e₁ (rationalHeckeRepOne p J (t i))) = fun i => heckeMatrixPadic p ρΛ bΛ (t i) := by
       funext i; exact Δ_rationalHeckeRepOne p J ρΛ bΛ e₁ he (t i)
     rw [hfun]; exact h
   exact LinearIndependent.of_comp (Δ p J bΛ e₁) h'
@@ -538,8 +541,8 @@ include hspan hinj hu in
 
 private theorem linearIndependent_M_of {ι : Type} (t : ι → HeckeAlgOne)
     (hli : LinearIndependent ℤ (fun i => Ideal.Quotient.mk (Module.annihilator HeckeAlgOne J) (t i))) :
-    LinearIndependent ℤ (fun i => M (rhoΛ Λ ρD hst) b (t i)) := by
-  let f : HeckeAlgOne →ₗ[ℤ] Matrix (Fin n) (Fin n) ℤ := (M (rhoΛ Λ ρD hst) b).toAddMonoidHom.toIntLinearMap
+    LinearIndependent ℤ (fun i => heckeMatrixInt (rhoΛ Λ ρD hst) b (t i)) := by
+  let f : HeckeAlgOne →ₗ[ℤ] Matrix (Fin n) (Fin n) ℤ := (heckeMatrixInt (rhoΛ Λ ρD hst) b).toAddMonoidHom.toIntLinearMap
   let g : HeckeAlgOne →ₗ[ℤ] (HeckeAlgOne ⧸ Module.annihilator HeckeAlgOne J) :=
     (Ideal.Quotient.mk (Module.annihilator HeckeAlgOne J)).toAddMonoidHom.toIntLinearMap
   have hker : ∀ s, f s = 0 → g s = 0 := by
@@ -597,10 +600,10 @@ private theorem linearIndependent_rationalHeckeRepOne_of_uniformization
       Ideal.Quotient.mk (Module.annihilator HeckeAlgOne J) (t i))) :
     LinearIndependent ℚ_[p] (fun i => rationalHeckeRepOne p J (t i)) := by
 
-  have hM : LinearIndependent ℤ (fun i => M (rhoΛ Λ ρD hst) b (t i)) :=
+  have hM : LinearIndependent ℤ (fun i => heckeMatrixInt (rhoΛ Λ ρD hst) b (t i)) :=
     linearIndependent_M_of J Λ b ρD hst hspan u hinj hu t hli
 
-  have hMp : LinearIndependent ℚ_[p] (fun i => Mp p (rhoΛ Λ ρD hst) b (t i)) :=
+  have hMp : LinearIndependent ℚ_[p] (fun i => heckeMatrixPadic p (rhoΛ Λ ρD hst) b (t i)) :=
     linearIndependent_padic_of_int p _ hM
 
   exact linearIndependent_rationalHeckeRepOne_of_matrix p J (rhoΛ Λ ρD hst) b (e₁ K p J Λ b u hinj htors)

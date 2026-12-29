@@ -50,11 +50,13 @@ order's `π → pi` rule finds no site; `I` is the imaginary unit throughout.
 spec-pin: Theorems/Thm_AlgebraicCurve_CellDissection_two_pi_I_mul_sum_residue_mul_primitive_eq_sum_jump_mul_edgeInt.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_two_pi_I_mul_sum_residue_mul_primitive_eq_sum_jump_mul_edgeInt.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
-import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
-import FLTForHuman.AlgebraicCurve.CellDissection.Residue
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+public import FLTForHuman.AlgebraicCurve.CellDissection.Residue
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

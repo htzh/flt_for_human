@@ -53,17 +53,20 @@
   spec-pin: Theorems/Thm_ModularForm_exists_rankinCohen_one_qExpansion_eq.lean
   spec-pin: P2M/Sol/S_ModularForm_exists_rankinCohen_one_qExpansion_eq.lean
 -/
+module
 
-import FLTForHuman.ModularForms.Level.Degeneracy
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularCurve.Period.QExpansionDerivative
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.Derivative
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.RingTheory.LaurentSeries
+public import FLTForHuman.ModularForms.Level.Degeneracy
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularCurve.Period.QExpansionDerivative
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.Derivative
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.RingTheory.LaurentSeries
+
+@[expose] public section
 
 set_option autoImplicit false
 

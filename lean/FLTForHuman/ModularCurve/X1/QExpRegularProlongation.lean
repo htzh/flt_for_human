@@ -50,9 +50,13 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_regularProlongation_laurentBaseChange_qExpFunctionFieldC_residue_div.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_regularProlongation_laurentBaseChange_qExpFunctionFieldC_residue_mul_eq.lean
 -/
-import FLTForHuman.ModularCurve.X1.GaussResidue
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.AlgebraicCurve.RegularProlongation
+module
+
+public import FLTForHuman.ModularCurve.X1.GaussResidue
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

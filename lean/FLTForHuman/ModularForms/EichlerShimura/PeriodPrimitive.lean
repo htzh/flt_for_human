@@ -31,13 +31,17 @@
   `EichlerShimura/ExistsEquivariantPrimitive.lean`, which imports `PeriodOf.lean`
   and therefore this module, so importing it back would close a cycle.
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.Algebra.Module.Hom
-import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Tactic.LinearCombination
-import FLTForHuman.ModularForms.Analytic.CuspBoundedness
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.Algebra.Module.Hom
+public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Tactic.LinearCombination
+public import FLTForHuman.ModularForms.Analytic.CuspBoundedness
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,11 +16,15 @@
   `ModularCurve.exists_hasEquivariantPrimitiveOf` reaches it, and it is the only
   thing that pulls in the Hecke-algebra layer.
 -/
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.LinearAlgebra.Dual.Defs
+module
+
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.LinearAlgebra.Dual.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

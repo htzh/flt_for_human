@@ -36,28 +36,31 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_archCasimirAt_rightTranslate_and_rightConv_of_continuous_archDerivAt.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isArchSmoothAt_rightConv_and_exists_archCasimirAt_rightConv_eq_of_isArchBiFinite_ofChar.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothLeft
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmooth
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothLeft
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmooth
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
 -- The Casimir engine (the `leftCasimir_eq_archCasimirAt_of_isArchSmoothAt` half): the two
 -- Casimir rows of SET-AF9 are transcribed against it, and nothing below this module imports it.
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
 -- The cusp/level vocabulary of the second Casimir row's statement
 -- (`levelInvariantSubmodule`, `productionPinsOf`, `levelOne`, `heckeGen`, `adelicBox`).
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -60,13 +60,16 @@
     instance search on `Matrix (Fin 2) (Fin 2) R`, not the argument. No `set_option maxHeartbeats`
     is carried.
 -/
+module
 
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Algebra.Monoid
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.NumberTheory.Padics.ProperSpace
-import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Algebra.Monoid
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.NumberTheory.Padics.ProperSpace
+public import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

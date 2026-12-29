@@ -7,8 +7,12 @@ form a Banach space whenever `U` is contained in a chart source.  Chart reading 
 space linearly and isometrically with the planar `BddHol` space, which transfers completeness and
 Montel compactness of restrictions.
 -/
+module
 
-import FLTForHuman.RiemannSurface.CechMontel
+public import FLTForHuman.RiemannSurface.CechMontel
+public import FLTForHuman.RiemannSurface.AnalyticOD
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

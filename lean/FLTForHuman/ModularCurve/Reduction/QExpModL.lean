@@ -115,19 +115,23 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_reductionInputsQExpModL_of_finrank_le_of_genusFF_eq.lean
 spec-pin: P2M/Sol/S_ModularCurve_reductionInputsQExpModL_of_finrank_le_of_genusFF_eq.lean
 -/
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
-import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
-import FLTForHuman.FieldTheory.ValuationSubringResidueField
-import FLTForHuman.ModularCurve.ConstantReductionQExp
-import FLTForHuman.ModularCurve.Defs.QExpReductionModL
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
-import FLTForHuman.ModularCurve.X1.GaussResidue
-import FLTForHuman.ModularForms.JqAnalyticModel
+module
+
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+public import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
+public import FLTForHuman.FieldTheory.ValuationSubringResidueField
+public import FLTForHuman.ModularCurve.ConstantReductionQExp
+public import FLTForHuman.ModularCurve.Defs.QExpReductionModL
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import FLTForHuman.ModularCurve.X1.GaussResidue
+public import FLTForHuman.ModularForms.JqAnalyticModel
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -21,8 +21,12 @@
   `FLTForHuman.NumberTheory.NumberField.StandardGlobalAddCharRat`; the one mathlib module the
   pin names is kept as it is.
 -/
-import Mathlib.RingTheory.Trace.Basic
-import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddCharRat
+module
+
+public import Mathlib.RingTheory.Trace.Basic
+public import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddCharRat
+
+@[expose] public section
 
 set_option autoImplicit false
 

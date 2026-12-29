@@ -31,12 +31,16 @@
   spec-pin: Theorems/Thm_ModularCurve_multiplier_eq_exp_of_periodAlongOf_add_petersson_mem_periodLatticeOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_multiplier_eq_exp_of_periodAlongOf_add_petersson_mem_periodLatticeOf.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodPeterssonLattice
-import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormMultiplier
-import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.RiemannBilinearPairing
-import Reserve.HeckeRefactor.PeterssonPeriodPairing
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.NumberTheory.ModularForms.Petersson
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.PeriodPeterssonLattice
+public import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormMultiplier
+public import Reserve.ModularConverseAbel.ModularForms.EichlerShimura.RiemannBilinearPairing
+public import Reserve.HeckeRefactor.PeterssonPeriodPairing
+public import Mathlib.NumberTheory.ModularForms.Bounds
+public import Mathlib.NumberTheory.ModularForms.Petersson
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

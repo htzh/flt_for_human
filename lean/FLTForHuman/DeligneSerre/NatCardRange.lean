@@ -13,10 +13,14 @@
   spec-pin: Theorems/Thm_DeligneSerre_exists_natCard_range_le_of_charpoly_frobenius_mem_of_upperDensity_le.lean
   spec-pin: P2M/Sol/S_DeligneSerre_exists_natCard_range_le_of_charpoly_frobenius_mem_of_upperDensity_le.lean
 -/
-import FLTForHuman.DeligneSerre.Irreducibility
-import FLTForHuman.GaloisRep.Chebotarev
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import FLTForHuman.ModularCurve.SerreImage.SemisimpleOrderBound
+module
+
+public import FLTForHuman.DeligneSerre.Irreducibility
+public import FLTForHuman.GaloisRep.Chebotarev
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import FLTForHuman.ModularCurve.SerreImage.SemisimpleOrderBound
+
+@[expose] public section
 
 set_option autoImplicit false
 

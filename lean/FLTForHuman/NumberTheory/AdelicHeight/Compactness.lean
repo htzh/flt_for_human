@@ -44,9 +44,16 @@ per line — silent at `N = 8000` (and at the gate's 200000), fails at `N = 4000
 (`timeout at isDefEq`, `Compactness.lean:291`). The natural cost of the whole module is
 therefore a little under 8 k heartbeats; no `set_option maxHeartbeats` is installed.
 -/
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.BoundedGenuineRealization
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+module
+
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.BoundedGenuineRealization -- shake: keep
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 set_option autoImplicit false
 

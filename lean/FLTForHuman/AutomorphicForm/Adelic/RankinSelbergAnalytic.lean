@@ -38,16 +38,19 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_analyticOnNhd_eq_sub_mul_peterssonIntegral_of_norm_le_archHeight_pow_centreCutSiegelSet.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_analyticOnNhd_eq_sub_one_half_mul_peterssonIntegral_of_norm_le_archHeight_pow.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.MeasureTheory.ParametricIntegral
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.Analysis.Meromorphic.Order
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.MeasureTheory.ParametricIntegral
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+
+@[expose] public section
 
 set_option autoImplicit false
 

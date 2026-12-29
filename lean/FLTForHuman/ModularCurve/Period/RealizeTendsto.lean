@@ -4,12 +4,12 @@
   For `Γ ≤ SL(2, ℤ)` of finite index with `T ∈ Γ`, a nonzero `x` in the function field of
   `X(Γ)`, and `y` the `j`-line of the field, the realisation `realizeOf Γ x` has a nonzero
   limit at the cusp along every translate `τ ↦ σ • τ`, provided `x` is integral at every
-  place at which `y` is not.  The engine is the multiplier `wd Γ = (normalCore Γ).index`,
+  place at which `y` is not.  The engine is the multiplier `periodWidth Γ = (normalCore Γ).index`,
   a strict period of every conjugate of `Γ` (`natCast_mem_strictPeriods_translate`), and the
   cuspidal chart of a `q`-expansion `∑_n c_n q^n = q^k u(q)` with `u` continuous and nonzero
   at `0` (`exists_chart`).  The proof then reads `x` as a ratio of two modular forms of equal
-  weight (`Pres`), transports it to the conjugate group by `Φσ`, compares the `j`-line's order
-  there with `-wd Γ` (`order_Φσ_jq`), and concludes equal `q`-expansion orders, hence a
+  weight (`PreservesQExpansion`), transports it to the conjugate group by `Φσ`, compares the `j`-line's order
+  there with `-periodWidth Γ` (`order_Φσ_jq`), and concludes equal `q`-expansion orders, hence a
   nonzero limit of the ratio.
 
   The statement is the pin's `ModularCurve.exists_tendsto_realizeOf_smul_of_forall_ord_eq_zero`.
@@ -28,13 +28,18 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_tendsto_realizeOf_smul_of_forall_ord_eq_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_tendsto_realizeOf_smul_of_forall_ord_eq_zero.lean
 -/
-import FLTForHuman.ModularCurve.JqdRatioOfLevel
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularForms.SturmBound
+module
+
+public import FLTForHuman.ModularCurve.JqdRatioOfLevel
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import Mathlib.RingTheory.Henselian
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -53,20 +58,20 @@ namespace CuspLimit
 variable {k : ℤ}
 
 /-- The multiplier `(normalCore Γ).index`, a strict period of every conjugate of `Γ`. -/
-private def wd (Γ : Subgroup SL(2, ℤ)) : ℕ := Γ.normalCore.index
+def periodWidth (Γ : Subgroup SL(2, ℤ)) : ℕ := Γ.normalCore.index
 
-private instance wd_neZero (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] : NeZero (wd Γ) :=
+instance periodWidth_neZero (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] : NeZero (periodWidth Γ) :=
   ⟨Subgroup.FiniteIndex.index_ne_zero⟩
 
-private theorem wd_pos (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] : (0 : ℝ) < wd Γ := by
-  exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne (wd Γ))
+private theorem wd_pos (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] : (0 : ℝ) < periodWidth Γ := by
+  exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne (periodWidth Γ))
 
 private theorem conj_T_zpow_mem (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] (σ : SL(2, ℤ)) :
-    σ * ModularGroup.T ^ (wd Γ : ℤ) * σ⁻¹ ∈ Γ := by
-  have h1 : ModularGroup.T ^ (wd Γ : ℤ) ∈ Γ.normalCore := by
+    σ * ModularGroup.T ^ (periodWidth Γ : ℤ) * σ⁻¹ ∈ Γ := by
+  have h1 : ModularGroup.T ^ (periodWidth Γ : ℤ) ∈ Γ.normalCore := by
     rw [zpow_natCast]
     exact Subgroup.pow_index_mem Γ.normalCore ModularGroup.T
-  have h2 : σ * ModularGroup.T ^ (wd Γ : ℤ) * σ⁻¹ ∈ Γ.normalCore :=
+  have h2 : σ * ModularGroup.T ^ (periodWidth Γ : ℤ) * σ⁻¹ ∈ Γ.normalCore :=
     (Subgroup.normalCore_normal Γ).conj_mem _ h1 σ
   exact Subgroup.normalCore_le Γ h2
 
@@ -88,10 +93,10 @@ private theorem mapGL_T_zpow (N : ℕ) :
 
 private theorem natCast_mem_strictPeriods_translate (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex]
     (σ : SL(2, ℤ)) :
-    (wd Γ : ℝ) ∈ Subgroup.strictPeriods
+    (periodWidth Γ : ℝ) ∈ Subgroup.strictPeriods
       (ConjAct.toConjAct ((σ : GL (Fin 2) ℝ))⁻¹ • ((Γ : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))) := by
   rw [Subgroup.mem_strictPeriods_iff, map_inv, Subgroup.mem_inv_pointwise_smul_iff,
-    ConjAct.toConjAct_smul, ← mapGL_T_zpow (wd Γ), coe_eq_mapGL, ← map_inv, ← map_mul, ← map_mul]
+    ConjAct.toConjAct_smul, ← mapGL_T_zpow (periodWidth Γ), coe_eq_mapGL, ← map_inv, ← map_mul, ← map_mul]
   exact Subgroup.mem_map_of_mem _ (conj_T_zpow_mem Γ σ)
 
 variable {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
@@ -102,7 +107,7 @@ private theorem coe_translate_SL (g : ModularForm (Γ : Subgroup (GL (Fin 2) ℝ
   exact ModularForm.coe_translate g _
 
 theorem slash_periodic (g : ModularForm (Γ : Subgroup (GL (Fin 2) ℝ)) k) (σ : SL(2, ℤ)) :
-    Periodic ((⇑g ∣[k] σ) ∘ ofComplex) (wd Γ : ℝ) := by
+    Periodic ((⇑g ∣[k] σ) ∘ ofComplex) (periodWidth Γ : ℝ) := by
   rw [← coe_translate_SL g σ]
   exact SlashInvariantFormClass.periodic_comp_ofComplex
     (ModularForm.translate g (σ : GL (Fin 2) ℝ))
@@ -239,7 +244,7 @@ private theorem div_comp_smul_eq_div_slash (k : ℤ) (g h : ℍ → ℂ) (σ : S
 
 theorem qExpansion_slash_ne_zero
     (h : ModularForm (Γ : Subgroup (GL (Fin 2) ℝ)) k) (σ : SL(2, ℤ)) (hh : h ≠ 0) :
-    qExpansion (wd Γ) (⇑h ∣[k] σ) ≠ 0 := by
+    qExpansion (periodWidth Γ) (⇑h ∣[k] σ) ≠ 0 := by
   rw [Ne, qExpansion_eq_zero_iff (wd_pos Γ) (slash_periodic h σ) (slash_mdiff h σ)
     (slash_bddAtImInfty h σ)]
   intro h0
@@ -773,7 +778,7 @@ section Concrete
 
 variable (Γ : Subgroup SL(2, ℤ)) (N : ℕ) [NeZero N] (σ : SL(2, ℤ))
 
-private abbrev Γ0 : Subgroup (GL (Fin 2) ℝ) := (Γ : Subgroup (GL (Fin 2) ℝ))
+abbrev gamma0GL : Subgroup (GL (Fin 2) ℝ) := (Γ : Subgroup (GL (Fin 2) ℝ))
 
 private abbrev Γ1top : Subgroup (GL (Fin 2) ℝ) := (CongruenceSubgroup.Gamma0 1 : Subgroup SL(2, ℤ))
 
@@ -788,27 +793,27 @@ private theorem one_mem_strictPeriods_levelOne : (1 : ℝ) ∈ Γ1top.strictPeri
 
 variable [hTΓ : Fact (ModularGroup.T ∈ Γ)]
 
-private theorem one_mem_strictPeriods_Gamma0 : (1 : ℝ) ∈ (Γ0 Γ).strictPeriods := by
+private theorem one_mem_strictPeriods_Gamma0 : (1 : ℝ) ∈ (gamma0GL Γ).strictPeriods := by
   show (1 : ℝ) ∈ Subgroup.strictPeriods ((Γ : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))
   rw [Subgroup.strictPeriods_eq_zmultiples_one_of_T_mem hTΓ.out]
   exact AddSubgroup.mem_zmultiples _
 
-private def Pres : Prop :=
+def PreservesQExpansion : Prop :=
   ∀ x : LaurentSeries ℂ,
     x ∈ laurentBaseChange ℂ (qExpFunctionFieldC ℚ Γ) →
-      ∃ (k : ℤ) (g h : ModularForm (Γ0 Γ) k), h ≠ 0 ∧
+      ∃ (k : ℤ) (g h : ModularForm (gamma0GL Γ) k), h ≠ 0 ∧
         x * ((qExpansion 1 (h : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) =
           ((qExpansion 1 (g : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ)
 
-variable (pres : Pres Γ)
-variable (hN : (N : ℝ) ∈ (ConjAct.toConjAct (σ : GL (Fin 2) ℝ)⁻¹ • Γ0 Γ).strictPeriods)
+variable (pres : PreservesQExpansion Γ)
+variable (hN : (N : ℝ) ∈ (ConjAct.toConjAct (σ : GL (Fin 2) ℝ)⁻¹ • gamma0GL Γ).strictPeriods)
 
 private def presWt (x : CF Γ) : ℤ := (pres x x.2).choose
 
-private def presNum (x : CF Γ) : ModularForm (Γ0 Γ) (presWt Γ pres x) :=
+private def presNum (x : CF Γ) : ModularForm (gamma0GL Γ) (presWt Γ pres x) :=
   (pres x x.2).choose_spec.choose
 
-private def presDen (x : CF Γ) : ModularForm (Γ0 Γ) (presWt Γ pres x) :=
+private def presDen (x : CF Γ) : ModularForm (gamma0GL Γ) (presWt Γ pres x) :=
   (pres x x.2).choose_spec.choose_spec.choose
 
 private theorem presDen_ne_zero (x : CF Γ) : presDen Γ pres x ≠ 0 :=
@@ -822,7 +827,7 @@ private def Φσfun (x : CF Γ) : LaurentSeries ℂ :=
   cuspRatio σ N (presNum Γ pres x) (presDen Γ pres x)
 
 include hN in
-private theorem Φσfun_eq {x : CF Γ} {k : ℤ} {g h : ModularForm (Γ0 Γ) k} (hh : h ≠ 0)
+private theorem Φσfun_eq {x : CF Γ} {k : ℤ} {g h : ModularForm (gamma0GL Γ) k} (hh : h ≠ 0)
     (hx : (x : LaurentSeries ℂ) * Lq 1 ⇑h = Lq 1 ⇑g) :
     Φσfun Γ N σ pres x = cuspRatio σ N g h := by
   apply cuspRatio_eq_of_cross σ N hN (one_mem_strictPeriods_Gamma0 Γ) (presDen_ne_zero Γ pres x) hh
@@ -851,7 +856,7 @@ private def Φσ : CF Γ →+* LaurentSeries ℂ where
     rw [h, cuspRatio_mul σ N hN, Φσfun, Φσfun]
   map_zero' := by
     have h := Φσfun_eq Γ N σ pres hN (x := 0) (presDen_ne_zero Γ pres 1)
-      (g := (0 : ModularForm (Γ0 Γ) (presWt Γ pres 1))) (by
+      (g := (0 : ModularForm (gamma0GL Γ) (presWt Γ pres 1))) (by
         rw [Lq_one_zero]; simp)
     rw [h, cuspRatio_zero_left]
   map_add' x y := by
@@ -874,7 +879,7 @@ include hN in
 private theorem Φσ_apply (x : CF Γ) : Φσ Γ N σ pres hN x = Φσfun Γ N σ pres x := rfl
 
 include hN in
-private theorem Φσ_eq {x : CF Γ} {k : ℤ} {g h : ModularForm (Γ0 Γ) k} (hh : h ≠ 0)
+private theorem Φσ_eq {x : CF Γ} {k : ℤ} {g h : ModularForm (gamma0GL Γ) k} (hh : h ≠ 0)
     (hx : (x : LaurentSeries ℂ) * Lq 1 ⇑h = Lq 1 ⇑g) :
     Φσ Γ N σ pres hN x = Lq N (⇑g ∣[k] σ) / Lq N (⇑h ∣[k] σ) :=
   Φσfun_eq Γ N σ pres hN hh hx
@@ -888,10 +893,10 @@ private theorem Φσ_algebraMap (c : ℂ) :
       simp [algebraMap_laurentSeries_eq_single, HahnSeries.C_apply])
   rw [Φσ_apply, h, cuspRatio_smul σ N hN c (presDen_ne_zero Γ pres 1)]
 
-private theorem Gamma0_le_Gamma0_one : Γ0 Γ ≤ Γ1top :=
+private theorem Gamma0_le_Gamma0_one : gamma0GL Γ ≤ Γ1top :=
   Subgroup.map_mono fun _ _ => CongruenceSubgroup.Gamma0_mem.mpr (Subsingleton.elim _ _)
 
-private def restrictOne {k : ℤ} (f : ModularForm (Γ1top) k) : ModularForm (Γ0 Γ) k where
+private def restrictOne {k : ℤ} (f : ModularForm (Γ1top) k) : ModularForm (gamma0GL Γ) k where
   toSlashInvariantForm :=
     { toFun := ⇑f
       slash_action_eq' := fun γ hγ =>
@@ -953,7 +958,7 @@ open ModularCurve
 
 variable (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIndex] [hTΓ : Fact (ModularGroup.T ∈ Γ)]
 
-private theorem presN : Ratio.Pres Γ := fun x hx =>
+private theorem presN : Ratio.PreservesQExpansion Γ := fun x hx =>
   exists_modularForm_mul_qExpansion_eq_of_mem_laurentBaseChange_qExpFunctionFieldC Γ hTΓ.out x hx
 
 private theorem presJ1 : Ratio.PresJ :=
@@ -969,8 +974,8 @@ private theorem reindexN (N : ℕ) [NeZero N] : Ratio.Reindex N := fun k f n => 
 variable (σ : SL(2, ℤ))
 
 private theorem hNσ :
-    ((CuspLimit.wd Γ : ℕ) : ℝ) ∈
-      (ConjAct.toConjAct (σ : GL (Fin 2) ℝ)⁻¹ • Ratio.Γ0 Γ).strictPeriods :=
+    ((CuspLimit.periodWidth Γ : ℕ) : ℝ) ∈
+      (ConjAct.toConjAct (σ : GL (Fin 2) ℝ)⁻¹ • Ratio.gamma0GL Γ).strictPeriods :=
   CuspLimit.natCast_mem_strictPeriods_translate Γ σ
 
 private theorem realizeOf_smul_eventuallyEq_div {k : ℤ}
@@ -1038,43 +1043,43 @@ theorem exists_tendsto_realizeOf_smul_of_forall_ord_eq_zero
         (RealizeTendsto.Ratio.one_mem_strictPeriods_Gamma0 Γ) hh
     exact (mul_eq_zero.mp h1).resolve_right hhL
   have hNσ := RealizeTendsto.Glue.hNσ Γ σ
-  set Φ := RealizeTendsto.Ratio.Φσ Γ (RealizeTendsto.CuspLimit.wd Γ) σ
+  set Φ := RealizeTendsto.Ratio.Φσ Γ (RealizeTendsto.CuspLimit.periodWidth Γ) σ
     (RealizeTendsto.Glue.presN Γ) hNσ with hΦdef
   have hyeq : (y : LaurentSeries ℂ) = coeffEmb ℂ jq :=
     hy.trans (RealizeTendsto.Glue.jqModC_complex_eq_coeffEmb)
   have hjmem : coeffEmb ℂ jq ∈ RealizeTendsto.Ratio.CF Γ := hyeq ▸ y.2
   have hyel : y = ⟨coeffEmb ℂ jq, hjmem⟩ := Subtype.ext hyeq
-  have hordj : (Φ ⟨coeffEmb ℂ jq, hjmem⟩).order = -(RealizeTendsto.CuspLimit.wd Γ : ℤ) :=
-    RealizeTendsto.Ratio.order_Φσ_jq Γ (RealizeTendsto.CuspLimit.wd Γ) σ
+  have hordj : (Φ ⟨coeffEmb ℂ jq, hjmem⟩).order = -(RealizeTendsto.CuspLimit.periodWidth Γ : ℤ) :=
+    RealizeTendsto.Ratio.order_Φσ_jq Γ (RealizeTendsto.CuspLimit.periodWidth Γ) σ
       (RealizeTendsto.Glue.presN Γ) hNσ RealizeTendsto.Glue.presJ1
-      (RealizeTendsto.Glue.reindexN (RealizeTendsto.CuspLimit.wd Γ)) hjmem
+      (RealizeTendsto.Glue.reindexN (RealizeTendsto.CuspLimit.periodWidth Γ)) hjmem
   have htj : (Φ ⟨coeffEmb ℂ jq, hjmem⟩).order < 0 := by
     rw [hordj]
-    simp [Nat.pos_of_ne_zero (NeZero.ne (RealizeTendsto.CuspLimit.wd Γ))]
+    simp [Nat.pos_of_ne_zero (NeZero.ne (RealizeTendsto.CuspLimit.periodWidth Γ))]
   set vσ := RealizeTendsto.Val.orderPlace Φ
-    (RealizeTendsto.Ratio.Φσ_algebraMap Γ (RealizeTendsto.CuspLimit.wd Γ) σ
+    (RealizeTendsto.Ratio.Φσ_algebraMap Γ (RealizeTendsto.CuspLimit.periodWidth Γ) σ
       (RealizeTendsto.Glue.presN Γ) hNσ) htj
   have hjnmem : (⟨coeffEmb ℂ jq, hjmem⟩ : RealizeTendsto.Ratio.CF Γ) ∉ vσ.toValuationSubring :=
     RealizeTendsto.Val.not_mem_orderPlace Φ
-      (RealizeTendsto.Ratio.Φσ_algebraMap Γ (RealizeTendsto.CuspLimit.wd Γ) σ
+      (RealizeTendsto.Ratio.Φσ_algebraMap Γ (RealizeTendsto.CuspLimit.periodWidth Γ) σ
         (RealizeTendsto.Glue.presN Γ) hNσ) htj
   have hordx : vσ.ord x = 0 := hord vσ (hyel ▸ hjnmem)
   have hΦx : (Φ x).order = 0 :=
     (RealizeTendsto.Val.ord_eq_zero_iff Φ
-      (RealizeTendsto.Ratio.Φσ_algebraMap Γ (RealizeTendsto.CuspLimit.wd Γ) σ
+      (RealizeTendsto.Ratio.Φσ_algebraMap Γ (RealizeTendsto.CuspLimit.periodWidth Γ) σ
         (RealizeTendsto.Glue.presN Γ) hNσ) htj hx).mp hordx
   have hxL : (x : LaurentSeries ℂ) * RealizeTendsto.Ratio.Lq 1 ⇑h =
       RealizeTendsto.Ratio.Lq 1 ⇑g := hxgh
-  have hΦval : Φ x = RealizeTendsto.Ratio.Lq (RealizeTendsto.CuspLimit.wd Γ) (⇑g ∣[k] σ) /
-      RealizeTendsto.Ratio.Lq (RealizeTendsto.CuspLimit.wd Γ) (⇑h ∣[k] σ) :=
-    RealizeTendsto.Ratio.Φσ_eq Γ (RealizeTendsto.CuspLimit.wd Γ) σ
+  have hΦval : Φ x = RealizeTendsto.Ratio.Lq (RealizeTendsto.CuspLimit.periodWidth Γ) (⇑g ∣[k] σ) /
+      RealizeTendsto.Ratio.Lq (RealizeTendsto.CuspLimit.periodWidth Γ) (⇑h ∣[k] σ) :=
+    RealizeTendsto.Ratio.Φσ_eq Γ (RealizeTendsto.CuspLimit.periodWidth Γ) σ
       (RealizeTendsto.Glue.presN Γ) hNσ hh hxL
-  have hgqne : qExpansion (RealizeTendsto.CuspLimit.wd Γ : ℝ) (⇑g ∣[k] σ) ≠ 0 :=
+  have hgqne : qExpansion (RealizeTendsto.CuspLimit.periodWidth Γ : ℝ) (⇑g ∣[k] σ) ≠ 0 :=
     RealizeTendsto.CuspLimit.qExpansion_slash_ne_zero g σ hg
-  have hhqne : qExpansion (RealizeTendsto.CuspLimit.wd Γ : ℝ) (⇑h ∣[k] σ) ≠ 0 :=
+  have hhqne : qExpansion (RealizeTendsto.CuspLimit.periodWidth Γ : ℝ) (⇑h ∣[k] σ) ≠ 0 :=
     RealizeTendsto.CuspLimit.qExpansion_slash_ne_zero h σ hh
-  have horder : (qExpansion (RealizeTendsto.CuspLimit.wd Γ : ℝ) (⇑g ∣[k] σ)).order =
-      (qExpansion (RealizeTendsto.CuspLimit.wd Γ : ℝ) (⇑h ∣[k] σ)).order := by
+  have horder : (qExpansion (RealizeTendsto.CuspLimit.periodWidth Γ : ℝ) (⇑g ∣[k] σ)).order =
+      (qExpansion (RealizeTendsto.CuspLimit.periodWidth Γ : ℝ) (⇑h ∣[k] σ)).order := by
     apply RealizeTendsto.Ratio.PowerSeries_order_eq_of_div_order_eq_zero hgqne hhqne
     rw [← RealizeTendsto.Ratio.Lq_def, ← RealizeTendsto.Ratio.Lq_def, ← hΦval]
     exact hΦx

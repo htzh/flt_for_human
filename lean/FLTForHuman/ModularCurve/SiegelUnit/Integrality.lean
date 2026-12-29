@@ -54,17 +54,21 @@
   spec-pin: Theorems/Thm_ModularCurve_SiegelUnit_exists_isIntegral_hasSum_prod_siegelFun_pow.lean
   spec-pin: P2M/Sol/S_ModularCurve_SiegelUnit_exists_isIntegral_hasSum_prod_siegelFun_pow.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.SiegelUnit.Basic
-import FLTForHuman.ModularCurve.Analytic.QParamUnique
-import FLTForHuman.ModularForms.Hauptmodul
-import Mathlib.Algebra.Polynomial.Expand
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.PowerSeries.PiTopology
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+module
+
+public import FLTForHuman.ModularCurve.Analytic.QParamUnique
+public import FLTForHuman.ModularForms.Hauptmodul
+public import Mathlib.Algebra.Polynomial.Expand
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.PowerSeries.PiTopology
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import FLTForHuman.ModularCurve.Defs.SiegelFunction
+
+@[expose] public section
 
 set_option autoImplicit false
 

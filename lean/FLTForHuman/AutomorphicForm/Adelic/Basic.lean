@@ -10,10 +10,14 @@
   with the `LsXi` L²-space; the port splits it (playbook §3.1) and this module is
   the first half, transcribed verbatim from the pin (pinned `aa2d8b3`).
 -/
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

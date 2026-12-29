@@ -16,7 +16,11 @@
   FLT `anthropics/fermats-last-theorem@aa2d8b3`:
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WLight_frickeFunction_modularity_package.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Lattice
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Lattice -- shake: keep
+
+@[expose] public section
 
 export PeriodPair (periodPairOfTau periodPairOfTau_ω₁ periodPairOfTau_ω₂
   smulPeriodPair smulPeriodPair_ω₁ smulPeriodPair_ω₂ mem_smulPeriodPair_lattice

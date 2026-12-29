@@ -31,12 +31,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_continuous_conj_invariant_integral_mul_apply_mul_eq_of_finiteDimensional_of_le_archCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_continuous_conj_invariant_integral_mul_apply_mul_eq_of_finiteDimensional_of_le_archCutSubmodule.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.RepTheory.TypeReproducer
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import Mathlib.LinearAlgebra.Matrix.Hermitian
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.RepTheory.TypeReproducer
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent -- shake: keep
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+
+@[expose] public section
 
 set_option autoImplicit false
 

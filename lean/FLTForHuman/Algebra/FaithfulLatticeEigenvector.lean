@@ -19,21 +19,25 @@
   `Module.Finite.of_restrict_scalars_finite` → `of_restrictScalars_finite` and
   `TensorProduct.induction_on` (three cases) → `TensorProduct.inductionOn`.
 -/
-import Mathlib.RingTheory.Ideal.GoingUp
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
-import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.HopkinsLevitzki
-import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.Algebra.Algebra.Tower
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.RingTheory.TensorProduct.Free
-import Mathlib.RingTheory.TensorProduct.Maps
-import Mathlib.RingTheory.TensorProduct.Finite
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.Algebra.Module.LinearMap.End
-import Mathlib.RingTheory.Finiteness.Defs
+module
+
+public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.HopkinsLevitzki
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.Algebra.Algebra.Tower
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.RingTheory.TensorProduct.Free
+public import Mathlib.RingTheory.TensorProduct.Maps
+public import Mathlib.RingTheory.TensorProduct.Finite
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.RingTheory.Finiteness.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

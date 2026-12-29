@@ -4,10 +4,14 @@
 
   spec-pin: P2M/Sol/S_NumberField_multipliable_differentiableOn_tprod_ne_zero_eulerProduct_of_norm_le_one.lean
 -/
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
-import Mathlib.Analysis.Normed.Group.Tannery
+module
+
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEuler
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+
+@[expose] public section
 
 set_option autoImplicit false
 

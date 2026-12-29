@@ -14,10 +14,14 @@
   A `Reserve/` shelf module: it is not wired into the statement checker (no `spec-pin:` line), and it is
   built by the `Reserve` library so that it stays green.
 -/
-import FLTForHuman.MeasureTheory.HaarQuotient
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.MeasureTheory.HaarQuotient
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -54,20 +54,23 @@
   * one unused `simp` argument (`Equiv.apply_symm_apply`) is dropped at the last conjunct of the
     headline.
 -/
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.AlgebraicCurve.GaussProlongation
-import FLTForHuman.FieldTheory.TranscendentalAdjoin
-import FLTForHuman.RingTheory.IntegralClosure.FunctionField
-import FLTForHuman.FieldTheory.ValuationSubringFinrank
-import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Polynomial.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.RingTheory.LocalRing.Module
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
+public import FLTForHuman.AlgebraicCurve.GaussProlongation
+public import FLTForHuman.FieldTheory.TranscendentalAdjoin
+public import FLTForHuman.RingTheory.IntegralClosure.FunctionField
+public import FLTForHuman.FieldTheory.ValuationSubringFinrank
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.RingTheory.LocalRing.Module
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 
 set_option autoImplicit false

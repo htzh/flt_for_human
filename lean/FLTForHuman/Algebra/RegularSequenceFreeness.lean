@@ -31,16 +31,20 @@
     kept, with the v4.34 `ENat` renames (`coe_add`/`coe_le_coe`/`coe_lt_top` →
     `natCast_add`/`natCast_le_natCast`/`natCast_lt_top`).
 -/
-import Mathlib.RingTheory.Regular.ProjectiveDimension
-import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.RingTheory.LocalRing.Module
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-import Mathlib.RingTheory.FiniteLength
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.LinearAlgebra.FreeModule.Basic
-import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+module
+
+public import Mathlib.RingTheory.Regular.ProjectiveDimension
+public import Mathlib.RingTheory.Regular.RegularSequence
+public import Mathlib.RingTheory.LocalRing.Module
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.RingTheory.FiniteLength
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.LinearAlgebra.FreeModule.Basic
+public import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+
+@[expose] public section
 
 set_option autoImplicit false
 

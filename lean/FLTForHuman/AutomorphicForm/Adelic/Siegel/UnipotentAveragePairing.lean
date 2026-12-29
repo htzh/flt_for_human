@@ -21,34 +21,36 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
-import FLTForHuman.AutomorphicForm.Adelic.LeftCasimirTestFn
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentBoxSheet
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.RepTheory.LocalLanglands.PadicHeckeCosetSystem
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowData
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CompactSlabComparison
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.ShellMeasureIntegral
-import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentralCharacter
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
-import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowData
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CompactSlabComparison
+
+public import FLTForHuman.AutomorphicForm.Adelic.ShellMeasureIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentralCharacter
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
+public import Mathlib.Analysis.CStarAlgebra.Classes
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the row's statements bind `letI`/instances for the adelic measures

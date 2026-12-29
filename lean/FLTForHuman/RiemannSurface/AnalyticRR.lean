@@ -30,10 +30,13 @@ The reverse genus inequality (cover-independence of the bounded Čech
 available in the project; it is isolated as the hypothesis of the conditional
 theorem at the end of the module and recorded in `RiemannExistence.md`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.MeroFieldBridge
-import FLTForHuman.RiemannSurface.EulerCharacteristic
-import FLTForHuman.RiemannSurface.Weierstrass
+public import FLTForHuman.RiemannSurface.MeroFieldBridge
+public import FLTForHuman.RiemannSurface.EulerCharacteristic
+public import FLTForHuman.RiemannSurface.Weierstrass
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

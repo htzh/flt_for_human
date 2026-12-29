@@ -24,15 +24,19 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_integral_prod_conj_eq_and_eq_conj_mul_of_conj_invariant_of_flat.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isArchTestFactor_of_contDiff_of_hasCompactSupport_of_tsupport_subset_isUnit_det.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

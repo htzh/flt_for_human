@@ -26,9 +26,13 @@
   spec-pin: Theorems/Thm_ModularCurve_integral_dbar_mul_cuspForm_gammaFundamentalSet_eq_sidePairing.lean
   spec-pin: P2M/Sol/S_ModularCurve_integral_dbar_mul_cuspForm_gammaFundamentalSet_eq_sidePairing.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinear
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
-import FLTForHuman.ModularForms.Analytic.GammaFundamentalSetBoundary
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinear
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
+public import FLTForHuman.ModularForms.Analytic.GammaFundamentalSetBoundary
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

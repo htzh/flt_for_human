@@ -46,14 +46,17 @@
   spec-pin: Theorems/Thm_HeckeCharacter_eq_of_forall_apply_localUnit_uniformizerUnit_eq.lean
   spec-pin: P2M/Sol/S_HeckeCharacter_eq_of_forall_apply_localUnit_uniformizerUnit_eq.lean
 -/
+module
 
-import FLTForHuman.HeckeCharacter.FiniteOrder
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import Mathlib.Analysis.AbsoluteValue.Equivalence
-import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
-import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
-import Mathlib.Topology.Algebra.Valued.ValuedField
+public import FLTForHuman.HeckeCharacter.FiniteOrder
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import Mathlib.Analysis.AbsoluteValue.Equivalence
+public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+public import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
+public import Mathlib.Topology.Algebra.Valued.ValuedField
+
+@[expose] public section
 
 set_option autoImplicit false
 

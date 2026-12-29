@@ -20,9 +20,15 @@
 
   spec-pin: Definitions/Def_NumberField_PrimeNormSums.lean
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.NumberTheory.LSeries.SumCoeff
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
+public import Mathlib.NumberTheory.LSeries.SumCoeff
+public import Mathlib.Algebra.BigOperators.Ring.Nat
+public import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+
+@[expose] public section
 
 set_option autoImplicit false
 

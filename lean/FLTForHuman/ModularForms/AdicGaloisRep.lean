@@ -18,17 +18,21 @@ the pin `solution` is folded into the wrapper headline.
 spec-pin: Theorems/Thm_CuspForm_IsEigenformWith_exists_galoisRepAdic_charpoly_frobenius_eq_and_isUnramifiedAt.lean
 spec-pin: P2M/Sol/S_CuspForm_IsEigenformWith_exists_galoisRepAdic_charpoly_frobenius_eq_and_isUnramifiedAt.lean
 -/
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.GaloisRep.Defs.Adic
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import FLTForHuman.ModularForms.RationalHeckeCharacter
-import FLTForHuman.ModularCurve.X1.MinimalLevelGaloisRep
-import FLTForHuman.FieldTheory.AdjoinExtension
-import FLTForHuman.RingTheory.IntegralClosure.CompleteDVR
+module
+
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.GaloisRep.Defs.Adic
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.Inputs
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+public import FLTForHuman.ModularCurve.TateModuleFiniteness
+public import FLTForHuman.ModularForms.RationalHeckeCharacter
+public import FLTForHuman.ModularCurve.X1.MinimalLevelGaloisRep
+public import FLTForHuman.FieldTheory.AdjoinExtension
+public import FLTForHuman.RingTheory.IntegralClosure.CompleteDVR
+
+@[expose] public section
 
 set_option autoImplicit false
 

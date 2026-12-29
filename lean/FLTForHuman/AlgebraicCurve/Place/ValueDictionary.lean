@@ -36,11 +36,14 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_Algebr
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_Place_exists_of_orderMap.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_Place_exists_ord_mul_eq_order_of_hasRamBound.lean
 -/
+module
 
-import FLTForHuman.NumberTheory.ValuationSubring.Domination
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import FLTForHuman.AlgebraicCurve.Defs.HahnSeriesRamificationBound
+public import FLTForHuman.NumberTheory.ValuationSubring.Domination
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import FLTForHuman.AlgebraicCurve.Defs.HahnSeriesRamificationBound
+
+@[expose] public section
 
 set_option autoImplicit false
 

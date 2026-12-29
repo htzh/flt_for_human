@@ -114,11 +114,13 @@
   isDefEq` first at `lowerRight_mul_sub_mem`). It is a cheap module — the whole file re-elaborates
   in seconds — so the margin is reported and no floor is set.
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftGlobalPoints
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.LanglandsTunnell.WeightOneLiftGlobalPoints
+@[expose] public section
 
 set_option autoImplicit false
 

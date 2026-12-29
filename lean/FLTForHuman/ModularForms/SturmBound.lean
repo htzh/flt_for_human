@@ -58,12 +58,16 @@
   `CuspForm.finiteDimensional_of_isArithmetic`; this file's same-named instance
   has no consumer outside the file.)
 -/
-import FLTForHuman.ModularForms.QExpansionOrder
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.Cusps
+module
+
+public import FLTForHuman.ModularForms.QExpansionOrder
+public import FLTForHuman.Modular.Algebra.Gamma0Index
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.Cusps
+
+@[expose] public section
 
 set_option autoImplicit false
 

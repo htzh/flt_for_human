@@ -20,13 +20,17 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isArchTestFactor_isArchFactorBiFinite_tendsto_integral_of_mem_archCutSubmodule.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.EntryBall
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.RepTheory.ConvolutionLimit
-import FLTForHuman.RepTheory.TypeReproducer
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.EntryBall
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.RepTheory.ConvolutionLimit
+public import FLTForHuman.RepTheory.TypeReproducer
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -42,13 +42,15 @@ spec-pin: P2M/Sol/S_NumberField_InfinitePlace_sign_norm_eq_prod_sign_embedding_o
   `rw [← Fintype.prod_subtype_mul_prod_subtype …]` (`isDefEq`). Module floor passes at
   1000, so the cost is in the proof term, not the types.
 -/
+module
 
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
-import Mathlib.NumberTheory.NumberField.Norm
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.Basic.Real.Sign
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+public import Mathlib.NumberTheory.NumberField.Norm
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open NumberField NumberField.InfinitePlace
 open scoped Classical

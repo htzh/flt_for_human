@@ -15,11 +15,15 @@ The proof on the cusp-form side uses the `q`-expansion laws `qCoeff_heckeTLinH` 
 maps.  Transporting through `periodNormalizedEquiv` and using the adjoint formula
 `heckeTOpV_star_eq` gives the same invariance on the newform complement.
 -/
-import FLTForHuman.Hecke.HeckeSpectral
-import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Modular.Forms.LevelLowering
-import FLTForHuman.Modular.Forms.CuspFormHecke
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+module
+
+public import FLTForHuman.Hecke.HeckeSpectral
+public import FLTForHuman.Hecke.PeriodLatticeStability
+public import FLTForHuman.Modular.Forms.LevelLowering
+public import FLTForHuman.Modular.Forms.CuspFormHecke
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false
@@ -1105,7 +1109,7 @@ private lemma genOp_star_comm_eq (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     rw [hstar]
     simpa [genOp] using genOp_comm_eq M H (Sum.inr d⁻¹) h
 
-private theorem genOp_newformFirstKind (M : ℕ) [NeZero M]
+theorem genOp_newformFirstKind (M : ℕ) [NeZero M]
     (H : Subgroup (ZMod M)ˣ) (g : GenIdx M) :
     ∀ x ∈ newformFirstKind M H,
       genOp (M := M) (H := H) g x ∈ newformFirstKind M H := by

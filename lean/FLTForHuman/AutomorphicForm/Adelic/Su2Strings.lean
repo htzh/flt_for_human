@@ -64,12 +64,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_hasArchCharacterAtZero_one_of_archDerivAtComplex_compact_eq_zero.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_hasArchCharacterAtZero_one_of_archDerivAtComplex_compact_eq_zero.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
-import FLTForHuman.Analysis.MatrixGroup.SpecialUnitary2
-import FLTForHuman.LinearAlgebra.Eigenspace.Sl2Strings
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import FLTForHuman.Analysis.MatrixGroup.SpecialUnitary2
+public import FLTForHuman.LinearAlgebra.Eigenspace.Sl2Strings
+
+@[expose] public section
 
 set_option autoImplicit false
 

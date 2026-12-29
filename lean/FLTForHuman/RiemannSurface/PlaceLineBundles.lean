@@ -1,9 +1,13 @@
-import FLTForHuman.RiemannSurface.LineBundleGeometry
-import FLTForHuman.RiemannSurface.AnalyticRR
-import FLTForHuman.RiemannSurface.Weierstrass
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+module
+
+public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.RiemannSurface.AnalyticRR
+public import FLTForHuman.RiemannSurface.Weierstrass
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -69,7 +73,7 @@ private lemma evalAt_eq_zero_of_ord_pos {v : Place ℂ F} {g : F} (hg : g ≠ 0)
 
 /-! ## Additivity & duality of `ofDivisor` via `BundleEquiv` -/
 
-private lemma ord_add_ratio_eq_zero (D₁ D₂ : Divisor ℂ F)
+lemma ord_add_ratio_eq_zero (D₁ D₂ : Divisor ℂ F)
     (i : Fin (ofDivisor (D₁ + D₂)).cover.n)
     (j : Fin (tensor (ofDivisor D₁) (ofDivisor D₂)).cover.n)
     {q : Place ℂ F}
@@ -161,7 +165,7 @@ noncomputable def ofDivisorAddEquiv (D₁ D₂ : Divisor ℂ F) :
       rw [htr]
       exact hval }
 
-private lemma ord_neg_prod_eq_zero (D : Divisor ℂ F)
+lemma ord_neg_prod_eq_zero (D : Divisor ℂ F)
     (i : Fin (ofDivisor (-D)).cover.n) (j : Fin (dual (ofDivisor D)).cover.n)
     {q : Place ℂ F}
     (hq : q ∈ ((ofDivisor (-D)).cover.U i ⊓

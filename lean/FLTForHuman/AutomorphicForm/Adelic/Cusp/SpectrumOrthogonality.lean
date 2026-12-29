@@ -25,15 +25,19 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_apply_eq_zero_of_mem_orthogonal_cuspLevelSubcarrier_of_isLift_rightConv_of_rightInvariant.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_apply_eq_zero_of_mem_orthogonal_cuspLevelSubcarrier_of_isLift_rightConv_of_rightInvariant.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

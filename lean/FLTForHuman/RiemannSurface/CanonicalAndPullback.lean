@@ -1,5 +1,9 @@
-import FLTForHuman.RiemannSurface.LineBundleGeometry
-import FLTForHuman.RiemannSurface.HoloOneForm
+module
+
+public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.RiemannSurface.HoloOneForm
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -191,14 +195,14 @@ private lemma mem_chartOverlap_of_mem_inter {𝒟 : ChartDiskCover X} {i j : Fin
 
 /-- Local coordinate transition derivative `P ↦ deriv (chartTransition 𝒟 i j) (e_i P)` on
 `innerDisk i ⊓ innerDisk j`. -/
-private lemma holoRes_eval {U V : Opens X} (h : V ≤ U) (f : Holo (X := X) U) (x : V) :
+lemma holoRes_eval {U V : Opens X} (h : V ≤ U) (f : Holo (X := X) U) (x : V) :
     (holoRes (X := X) h f).1 x = f.1 ⟨x.1, h x.2⟩ := rfl
 
-private noncomputable def canonicalTransFun (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
+noncomputable def canonicalTransFun (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) : ℂ :=
   deriv (chartTransition 𝒟 i j) (extChartAt 𝓘(ℂ) (𝒟.center i) P.1)
 
-private lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
+lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (canonicalTransFun 𝒟 i j) := by
   intro P
   have hP_ov : extChartAt 𝓘(ℂ) (𝒟.center i) P.1 ∈ chartOverlap 𝒟 i j :=
@@ -227,13 +231,13 @@ private lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.
       extChartAt 𝓘(ℂ) (𝒟.center i) Q.1) P
     (g := deriv (chartTransition 𝒟 i j)) hDeriv_md hVal_md
 
-private lemma canonicalTransFun_ne_zero (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
+lemma canonicalTransFun_ne_zero (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     canonicalTransFun 𝒟 i j P ≠ 0 :=
   deriv_chartTransition_ne_zero i j (mem_chartOverlap_of_mem_inter P.2)
 
 /-- Chain-rule cocycle identity for `chartTransition` derivatives on triple overlaps. -/
-private lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n)
+lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n)
     {P : X} (hP : P ∈ ((𝒟.innerDisk i ⊓ 𝒟.innerDisk j) ⊓ 𝒟.innerDisk k : Opens X)) :
     deriv (chartTransition 𝒟 i k) (extChartAt 𝓘(ℂ) (𝒟.center i) P) =
       deriv (chartTransition 𝒟 j k) (extChartAt 𝓘(ℂ) (𝒟.center j) P) *
@@ -268,7 +272,7 @@ private lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟
     simpa [Function.comp_def, htrans_val] using hcomp.deriv
   rw [← hcomp_ev.deriv_eq, hderiv]
 
-private lemma unitHolo_extX {U : Opens X} {g h : UnitHolo (X := X) U}
+lemma unitHolo_extX {U : Opens X} {g h : UnitHolo (X := X) U}
     (H : ∀ x : U, (g.toMul.1 x : ℂ) = (h.toMul.1 x : ℂ)) : g = h := by
   apply Additive.ext; apply Subtype.ext; funext x; exact Units.ext (H x)
 
@@ -302,7 +306,7 @@ noncomputable def canonicalBundle (𝒟 : ChartDiskCover X) : HoloLineBundle X :
         rw [mul_right_comm, hchain.symm]
         exact mul_inv_cancel₀ hik_ne }⟩
 
-private lemma canonicalBundle_transition_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
+lemma canonicalBundle_transition_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     (((canonicalBundle 𝒟).bundle.transition i j).toMul.1 P : ℂ) =
       deriv (chartTransition 𝒟 i j) (extChartAt 𝓘(ℂ) (𝒟.center i) P.1) := rfl

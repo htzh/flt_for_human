@@ -57,13 +57,17 @@ No `set_option maxHeartbeats` is carried — the probe is a measurement, not a f
 
   spec-pin: P2M/Sol/S_AutomorphicForm_finite_setOf_exists_globalPoints_mul_mem_image_centreCutSiegelSetAmple.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.NumberTheory.AdelicHeight.Compactness
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
-import FLTForHuman.NumberTheory.AdelicDiscreteness
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.NumberTheory.AdelicHeight.Compactness
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+
+@[expose] public section
 
 set_option autoImplicit false
 

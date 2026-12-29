@@ -19,7 +19,11 @@
 
   Pin: `anthropics/fermats-last-theorem` at `aa2d8b3`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+
+@[expose] public section
 
 open AutomorphicForm AutomorphicForm.WindowedSiegel NumberField IsDedekindDomain Matrix
 

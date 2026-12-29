@@ -20,8 +20,12 @@
   `jqModC K`; the transcriptions of the slot-product objects (`pushedMinpoly`, `slotPolynomial`)
   belong to the headline module, as at `ℚ`.
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
-import FLTForHuman.ModularCurve.Defs.JqCoeff
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

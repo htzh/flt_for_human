@@ -24,13 +24,17 @@
   spec-pin: P2M/Sol/S_CuspForm_norm_qCoeff_sq_eq_pow_of_isPrimitiveForm_of_not_sq_dvd.lean
 
 -/
-import FLTForHuman.ModularForms.Gamma1Vanishing
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import Mathlib.Data.Nat.Factorization.Induction
-import Mathlib.NumberTheory.DirichletCharacter.Basic
+module
+
+public import FLTForHuman.ModularForms.Gamma1Vanishing
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import Mathlib.Data.Nat.Factorization.Induction
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -21,11 +21,15 @@
   `dite_eq_left`/`dite_eq_right`; the pin's `letI`/`haveI` walls keep a narrow
   `set_option linter.style.haveILetI false` (they feed instance search).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.SigmaAdelicAction
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
-import Mathlib.RepresentationTheory.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.SigmaAdelicAction
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import Mathlib.RepresentationTheory.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -32,9 +32,13 @@
   Everything else in the pin's 1,246 lines elaborated unchanged against the workspace's mathlib (no
   `Finset.sum_nbij'`, `Nat.divisors`, `omega` or `ZMod`/`Int`-cast adaptation was needed).
 -/
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 
 set_option autoImplicit false

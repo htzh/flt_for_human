@@ -1,16 +1,17 @@
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
-import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
-import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
-import FLTForHuman.ModularCurve.RamificationGammaH
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularForms.EichlerShimura.PeriodIntegral
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
+public import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
+public import FLTForHuman.ModularCurve.RamificationGammaH
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodIntegral
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 
 /-!
 # Chart holomorphy of the complex-place dictionary map
@@ -21,6 +22,8 @@ coordinate along `D.pt`, continuity and the local chart form of `D.pt`, the loca
 form and the unramified local inverse, the projected segment path
 `t ↦ D.pt (segmentPath τ₀ τ₁ t)`, and the specialization to `X_H(M)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -78,27 +78,28 @@
   spec-pin: Theorems/Thm_ModularCurve_minpoly_jqN_map_eq_prod_slots.lean
   spec-pin: Theorems/Thm_ModularCurve_jqN_prime_not_mem_full.lean
 -/
+module
 
-import Mathlib.Data.Nat.Count
-import Mathlib.Data.Nat.Periodic
-import Mathlib.NumberTheory.Divisors
-import Mathlib.Data.Nat.Totient
-import Mathlib.Data.Finset.NatDivisors
-import FLTForHuman.FieldTheory.CommonRoot
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotValues
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.Defs.Invariants
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.PhiSlotRoots
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.NumberTheory.DedekindPsi
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.SlotProduct
+public import Mathlib.Data.Nat.Count
+public import Mathlib.Data.Nat.Periodic
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Finset.NatDivisors
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotValues
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.Defs.Invariants
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.NumberTheory.DedekindPsi
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Rat.SlotProduct
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin installs the `Algebra ℚ⟮jq⟯ (LaurentSeries K)` instance (via `letI`) and

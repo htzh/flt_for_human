@@ -41,11 +41,15 @@
   spec-pin: P2M/Sol/S_Complex_integral_mul_logDeriv_mul_dbar_eq_neg_pi_mul_finsum.lean   -- comparable copy
   spec-pin: P2M/Sol/S_Complex_integral_logDeriv_wedge_add_finsum_eq_integral_dbarLogDeriv.lean   -- comparable copy
 -/
-import FLTForHuman.Analysis.Complex.Pompeiu
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Geometry.Manifold.PartitionOfUnity
+module
+
+public import FLTForHuman.Analysis.Complex.Pompeiu
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Geometry.Manifold.PartitionOfUnity
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -18,10 +18,14 @@
   (`slash_rhoInf_diag`, available whenever `ρ 1 1 ≡ ℓ (mod M)`), which is how the pinned consumers
   state their operators.
 -/
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.GroupTheory.Corestriction
+module
+
+public import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.GroupTheory.Corestriction
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -14,11 +14,15 @@
   checker's `PORT_FILES` until the pin `S_` files that carry these names join `SOURCES`
   (that happens with the first `LocalIntertwining` set).
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.MulHaar
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.DistribHaarChar
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.MulHaar
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.DistribHaarChar
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -43,15 +43,18 @@ wrapper's name and text, over the internal blocks `Place.TraceDifferentBound`,
 spec-pin: Theorems/Thm_AlgebraicCurve_Differential_correspondence_mem_regularDifferentials.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Differential_correspondence_mem_regularDifferentials.lean
 -/
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.Differential.TraceDiff
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
-import Mathlib.RingTheory.DedekindDomain.Different
+module
+
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+public import Mathlib.RingTheory.DedekindDomain.Different
+
+@[expose] public section
 
 set_option autoImplicit false
 

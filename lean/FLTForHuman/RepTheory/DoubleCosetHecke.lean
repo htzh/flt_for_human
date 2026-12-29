@@ -26,12 +26,15 @@
   hypothesis is not satisfied by a discrete congruence subgroup: a concrete coset system
   supplies the finiteness through `heckeFun_eq_sum`'s covering hypothesis instead.
 -/
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Algebra.Group.Subgroup.Actions
-import Mathlib.GroupTheory.DoubleCoset
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.RepresentationTheory.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Algebra.Group.Subgroup.Actions
+public import Mathlib.GroupTheory.DoubleCoset
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.RepresentationTheory.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

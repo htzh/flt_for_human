@@ -27,15 +27,19 @@ differences of `periodAlongOf` along `Γ`-translates, that is, a period.
 spec-pin: Theorems/Thm_ModularCurve_eventually_abelFibreSumOf_sub_mem_periodLatticeOf.lean
 spec-pin: P2M/Sol/S_ModularCurve_eventually_abelFibreSumOf_sub_mem_periodLatticeOf.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.Period.FibreFiniteness
-import FLTForHuman.ModularCurve.Period.AbelFibreSum
-import FLTForHuman.ModularCurve.Period.OrbitNeighbourhood
-import FLTForHuman.ModularForms.Analytic.SlashInvariantResidueSum
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.Analysis.Complex.CircleIntegralResidue
-import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
-import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
-import Mathlib.Analysis.Meromorphic.NormalForm
+module
+
+public import FLTForHuman.ModularCurve.Period.FibreFiniteness
+public import FLTForHuman.ModularCurve.Period.AbelFibreSum
+public import FLTForHuman.ModularCurve.Period.OrbitNeighbourhood
+public import FLTForHuman.ModularForms.Analytic.SlashInvariantResidueSum
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.Analysis.Complex.CircleIntegralResidue
+public import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
+public import Mathlib.Analysis.Meromorphic.NormalForm
+
+@[expose] public section
 
 set_option autoImplicit false
 

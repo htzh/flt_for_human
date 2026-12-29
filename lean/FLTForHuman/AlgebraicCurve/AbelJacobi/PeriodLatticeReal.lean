@@ -8,9 +8,14 @@ the coordinate space over `ℝ`.  Both facts transfer here: the coordinate map i
 `ℝ`-linear, and injective, so real spanning on the coordinate side gives real spanning on the
 basis-free side.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Periods
+
+@[expose] public section
 
 set_option autoImplicit false
 

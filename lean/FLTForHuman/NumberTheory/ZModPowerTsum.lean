@@ -30,11 +30,14 @@ namespace BernoulliTsum`, kept here under the pin's own
   spec-pin: Theorems/Thm_ZMod_tsum_intCast_pow_inv_eq_sum_bernoulliFun.lean
   spec-pin: P2M/Sol/S_ZMod_tsum_intCast_pow_inv_eq_sum_bernoulliFun.lean
 -/
+module
 
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
-import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+public import Mathlib.NumberTheory.ZetaValues
+
+@[expose] public section
 
 set_option autoImplicit false
 

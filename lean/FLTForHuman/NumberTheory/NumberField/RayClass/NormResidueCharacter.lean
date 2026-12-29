@@ -34,13 +34,17 @@
 
   spec-pin: Definitions/Def_NumberField_NormResidueCharacter.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.RayClass.NormClassCharacter
-import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
-import Mathlib.NumberTheory.DirichletCharacter.Basic
-import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
-import Mathlib.NumberTheory.NumberField.Ideal.Basic
-import Mathlib.NumberTheory.Cyclotomic.Gal
-import Mathlib.RingTheory.Frobenius
+module
+
+public import FLTForHuman.NumberTheory.NumberField.RayClass.NormClassCharacter
+public import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+public import Mathlib.NumberTheory.NumberField.Ideal.Basic
+public import Mathlib.NumberTheory.Cyclotomic.Gal
+public import Mathlib.RingTheory.Frobenius
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

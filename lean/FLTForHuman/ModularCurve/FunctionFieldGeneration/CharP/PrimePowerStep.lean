@@ -142,21 +142,25 @@ step of the divisor field (§6) and the assembly that turns the prime step into
   spec-pin: P2M/Sol/S_ModularCurve_package_of_socket.lean
   spec-pin: Theorems/Thm_ModularCurve_package_of_socket.lean
 -/
-import FLTForHuman.FieldTheory.CommonRoot
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.PrimeStep
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.Nonmembership
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+module
+
+public import FLTForHuman.FieldTheory.CommonRoot
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.PrimeStep
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.Nonmembership
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin installs the `Algebra F (LaurentSeries K)` instance (via `letI`) and

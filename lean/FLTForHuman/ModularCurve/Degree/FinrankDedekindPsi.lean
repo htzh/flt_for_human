@@ -46,13 +46,16 @@ spec-pin: P2M/Sol/S_ModularCurve_modularFunctionFieldC_eq_modularFunctionFieldFu
   the full downward ladder `40000 / 20000 / 10000 / 5000 / 1000` is in `lean/tmp/af108/AF108D-REPORT.md`.
   No `set_option maxHeartbeats` is installed.
 -/
+module
 
-import FLTForHuman.ModularCurve.Degree.FinrankAdjoinJqNModC
-import FLTForHuman.ModularCurve.Degree.PhiData
-import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.StarBank.StarBank
-import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.Degree.FinrankAdjoinJqNModC
+public import FLTForHuman.ModularCurve.Degree.PhiData
+public import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
+public import FLTForHuman.ModularCurve.StarBank.StarBank
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open ModularCurve
 

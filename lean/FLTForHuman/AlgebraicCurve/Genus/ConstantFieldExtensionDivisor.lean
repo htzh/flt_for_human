@@ -107,20 +107,23 @@ PORT NOTES (SET-AF108, order A).
   the insertion's, imported together over the whole tree): silent — no public full name of this module
   exists elsewhere in the port.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.Genus.PlaceReductionRiemannRoch
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
-import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.Tactic
+public import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.Genus.PlaceReductionRiemannRoch
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+public import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open AlgebraicCurve
 open IsLocalRing

@@ -73,17 +73,21 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_RegularProlongation_sum_genusFF_le_of_sum_fin
   real module fails — so the cost is in the proofs, not in the types. The probe is a bisector and no cap
   is installed.
 -/
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.PoleDivisor
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueBasis
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueFinrank
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueKrullDim
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueSpan
-import FLTForHuman.FieldTheory.ValuationSubringResidueField
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.PoleDivisor
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueBasis
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueFinrank
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueKrullDim
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueSpan
+public import FLTForHuman.FieldTheory.ValuationSubringResidueField
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

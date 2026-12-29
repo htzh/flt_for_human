@@ -21,23 +21,27 @@
   spec-pin: Theorems/Thm_NumberField_exists_forall_abs_tsum_absNorm_rpow_neg_sub_inv_finrank_mul_log_le_of_isCyclotomicExtension.lean
   spec-pin: P2M/Sol/S_NumberField_exists_forall_abs_tsum_absNorm_rpow_neg_sub_inv_finrank_mul_log_le_of_isCyclotomicExtension.lean
 -/
-import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.GroupTheory.FiniteAbelian.Duality
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import FLTForHuman.NumberTheory.PrimeNormSums
-import FLTForHuman.NumberTheory.NumberField.RayClass.NormResidueCharacter
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.LogEulerProduct
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.FunctionalEquation
-import FLTForHuman.NumberTheory.NumberField.InfinitePlaceSign
-import FLTForHuman.NumberTheory.FrobeniusDensity.CyclotomicSplit
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
-import FLTForHuman.Analysis.Complex.LogBranchAndPrimitiveRoot
+module
+
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.GroupTheory.FiniteAbelian.Duality
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import FLTForHuman.NumberTheory.PrimeNormSums
+public import FLTForHuman.NumberTheory.NumberField.RayClass.NormResidueCharacter
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.LogEulerProduct
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.FunctionalEquation
+public import FLTForHuman.NumberTheory.NumberField.InfinitePlaceSign
+public import FLTForHuman.NumberTheory.FrobeniusDensity.CyclotomicSplit
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
+public import FLTForHuman.Analysis.Complex.LogBranchAndPrimitiveRoot
+
+@[expose] public section
 
 set_option autoImplicit false
 

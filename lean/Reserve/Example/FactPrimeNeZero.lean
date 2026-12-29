@@ -46,8 +46,12 @@
   The refactor's other technical hazards are catalogued in
   `../../topics/functionFieldGeneration/TOPIC-refactor-friction.md` §1.
 -/
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Algebra.Order.Ring.Nat
+module
+
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.Algebra.Order.Ring.Nat
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -24,12 +24,16 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_isPrincipal_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.AbelSufficiency
-import FLTForHuman.ModularCurve.Period.OrdZeroOfRealize
-import FLTForHuman.ModularCurve.XH.GAGA
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.AbelSufficiency
+public import FLTForHuman.ModularCurve.Period.OrdZeroOfRealize
+public import FLTForHuman.ModularCurve.XH.GAGA
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

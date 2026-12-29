@@ -32,11 +32,15 @@
   spec-pin: Theorems/Thm_ModularCurve_natDegree_fibrePoly.lean
   spec-pin: Theorems/Thm_ModularCurve_card_roots_fibrePoly_of_monic.lean
 -/
-import Mathlib.Algebra.CharP.Lemmas
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.Perfect
+module
+
+public import Mathlib.Algebra.CharP.Lemmas
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.Perfect
+
+@[expose] public section
 
 set_option autoImplicit false
 

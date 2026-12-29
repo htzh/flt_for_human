@@ -81,13 +81,16 @@ spec-pin: P2M/Sol/S_AutomorphicForm_WindowedSiegel_exists_isCompact_cover_of_arc
   (`tmp/af108/collision-probe-G.lean`) it prints nothing, so none of this module's 14 public full
   names collides with the port.
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.DetWindowCover
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.UnitsLog
-import Mathlib.Tactic
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.DetWindowCover
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.UnitsLog
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open NumberField NumberField.InfinitePlace IsDedekindDomain Matrix Set
 

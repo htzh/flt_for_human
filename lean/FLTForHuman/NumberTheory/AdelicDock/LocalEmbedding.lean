@@ -45,11 +45,15 @@
   * `isLevelOneMatrix_localMat_iff`: `zero_le'` (deprecated in v4.34.0) is replaced
     by `zero_le`, twice.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.RepTheory.LocalNewvector.CongruenceSubgroupK1
-import Mathlib.NumberTheory.Padics.HeightOneSpectrum
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.RepTheory.LocalNewvector.CongruenceSubgroupK1
+public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
+
+@[expose] public section
 
 set_option autoImplicit false
 

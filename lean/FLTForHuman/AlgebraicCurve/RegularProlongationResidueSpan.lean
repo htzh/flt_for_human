@@ -11,16 +11,22 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_RegularProlongation_span_residue_lSpace_le_residueSpan_inf.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_RegularProlongation_span_residue_lSpace_le_residueSpan_inf.lean
 -/
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Differential.PullbackOrd
-import FLTForHuman.FieldTheory.ValuationSubringFinrank
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.FieldTheory.ValuationSubringFinrank
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.Tactic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.Flat.TorsionFree
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -106,14 +106,17 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_fibrePoly_j_eq_prod_veluQuotient_j.lean
 spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_fibrePoly_j_eq_prod_veluQuotient_j.lean
 -/
+module
 
-import FLTForHuman.ModularCurve.ModularPolynomialVelu
-import FLTForHuman.RingTheory.WittVector.Lift
-import FLTForHuman.WeierstrassCurve.Automorphism.NormalForm
-import FLTForHuman.WeierstrassCurve.Reduction.ReduceHomSurjective
-import FLTForHuman.WeierstrassCurve.Velu.Discriminant
-import FLTForHuman.WeierstrassCurve.Velu.Reduction
-import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.ModularPolynomialVelu
+public import FLTForHuman.RingTheory.WittVector.Lift
+public import FLTForHuman.WeierstrassCurve.Automorphism.NormalForm
+public import FLTForHuman.WeierstrassCurve.Reduction.ReduceHomSurjective
+public import FLTForHuman.WeierstrassCurve.Velu.Discriminant
+public import FLTForHuman.WeierstrassCurve.Velu.Reduction
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open Polynomial ModularCurve IsLocalRing TDescent WeierstrassCurve
 

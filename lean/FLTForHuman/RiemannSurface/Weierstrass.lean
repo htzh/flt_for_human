@@ -44,8 +44,11 @@ does not misclassify genus `0` or `1` curves.
 The gap theorems are stated for `F : Type` (universe `0`), the universe of the
 concrete sheaf layer in `SixTerm.lean`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.EulerCharacteristic
+public import FLTForHuman.RiemannSurface.EulerCharacteristic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

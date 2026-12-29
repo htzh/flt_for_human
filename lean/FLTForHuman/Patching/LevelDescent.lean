@@ -29,18 +29,23 @@
   `Module.free_of_isWeaklyRegular_of_isRegular_ofList_eq_maximalIdeal`
   (`FLTForHuman/Algebra/RegularSequenceFreeness.lean`).
 -/
-import Mathlib.RingTheory.Regular.RegularSequence
-import Mathlib.RingTheory.FiniteLength
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.MvPowerSeries.Inverse
-import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
-import Mathlib.LinearAlgebra.TensorProduct.Basic
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import FLTForHuman.Patching.Defs.PatchingDatum
-import FLTForHuman.Algebra.RegularSequenceFreeness
-import FLTForHuman.Algebra.MvPowerSeriesRegular
+module
+
+public import Mathlib.RingTheory.Regular.RegularSequence
+public import Mathlib.RingTheory.FiniteLength
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.MvPowerSeries.Inverse
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import FLTForHuman.Patching.Defs.PatchingDatum
+public import FLTForHuman.Algebra.RegularSequenceFreeness
+public import FLTForHuman.Algebra.MvPowerSeriesRegular
+public import Mathlib.RingTheory.MvPowerSeries.Equiv
+
+@[expose] public section
 
 set_option autoImplicit false
 

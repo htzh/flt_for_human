@@ -17,20 +17,24 @@ headline is public.
 spec-pin: Theorems/Thm_ModularCurve_nonempty_basis_fin_two_rationalTateModule_jH.lean
 spec-pin: P2M/Sol/S_ModularCurve_nonempty_basis_fin_two_rationalTateModule_jH.lean
 -/
-import Reserve.ModularCurve.Period.ParabolicHomsDual
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import FLTForHuman.Hecke.WeightTwoCohomology
-import FLTForHuman.LinearAlgebra.Matrix.SimultaneousEigenbasis
-import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
-import FLTForHuman.GroupTheory.ModularGroup.Parabolic
-import FLTForHuman.ModularForms.CohCarrier.CommTriplet
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
-import FLTForHuman.ModularForms.CohCarrier.Inst
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+module
+
+public import Reserve.ModularCurve.Period.ParabolicHomsDual
+public import FLTForHuman.ModularCurve.TateModuleFiniteness
+public import FLTForHuman.Hecke.WeightTwoCohomology
+public import FLTForHuman.LinearAlgebra.Matrix.SimultaneousEigenbasis
+public import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
+public import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+public import FLTForHuman.ModularForms.CohCarrier.CommTriplet
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+public import FLTForHuman.ModularForms.CohCarrier.Inst
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -257,35 +261,35 @@ private theorem isCongruenceSubgroup_GammaH : IsCongruenceSubgroup (GammaH M Hs)
 
 scoped instance finiteIndex_GammaH : (GammaH M Hs).FiniteIndex := (isCongruenceSubgroup_GammaH M Hs).finiteIndex
 
-private abbrev parR (R : Type) [CommRing R] : Submodule R (H1 M Hs R) :=
+abbrev parabolicHomSubmodule (R : Type) [CommRing R] : Submodule R (H1 M Hs R) :=
   parabolicHoms R (GammaH M Hs) R
 
 omit [NeZero M] in
 private theorem heckeT_mem_parR (R : Type) [CommRing R] (ℓ : ℕ) [NeZero ℓ] (φ : H1 M Hs R)
-    (hφ : φ ∈ parR M Hs R) : heckeT M Hs ℓ R φ ∈ parR M Hs R :=
+    (hφ : φ ∈ parabolicHomSubmodule M Hs R) : heckeT M Hs ℓ R φ ∈ parabolicHomSubmodule M Hs R :=
   heckeT_isParabolicHom M Hs ℓ φ hφ
 
 private theorem diamondL_mem_parR (R : Type) [CommRing R] (d : (ZMod M)ˣ) (φ : H1 M Hs R)
-    (hφ : φ ∈ parR M Hs R) : diamondL M Hs R d φ ∈ parR M Hs R :=
+    (hφ : φ ∈ parabolicHomSubmodule M Hs R) : diamondL M Hs R d φ ∈ parabolicHomSubmodule M Hs R :=
   diamondL_isParabolicHom M Hs R d φ hφ
 
 private abbrev Idx (S : Set ℕ) : Type := {ℓ : ℕ // ℓ.Prime ∧ (ℓ ∉ S ∨ ℓ ∣ M)} ⊕ (ZMod M)ˣ
 
-private def TparI (S : Set ℕ) (R : Type) [CommRing R] : Idx M S → Module.End R ↥(parR M Hs R)
+private def TparI (S : Set ℕ) (R : Type) [CommRing R] : Idx M S → Module.End R ↥(parabolicHomSubmodule M Hs R)
   | Sum.inl i =>
       haveI : NeZero i.1 := ⟨i.2.1.ne_zero⟩
       (heckeTL M Hs R i.1).restrict fun φ hφ => heckeT_mem_parR M Hs R i.1 φ hφ
   | Sum.inr d => (diamondL M Hs R d).restrict fun φ hφ => diamondL_mem_parR M Hs R d φ hφ
 
 private theorem coe_TparI_inl (S : Set ℕ) (R : Type) [CommRing R] (i : {ℓ : ℕ // ℓ.Prime ∧ (ℓ ∉ S ∨ ℓ ∣ M)})
-    (φ : ↥(parR M Hs R)) :
-    ((TparI M Hs S R (Sum.inl i) φ : ↥(parR M Hs R)) : H1 M Hs R) =
+    (φ : ↥(parabolicHomSubmodule M Hs R)) :
+    ((TparI M Hs S R (Sum.inl i) φ : ↥(parabolicHomSubmodule M Hs R)) : H1 M Hs R) =
       (haveI : NeZero i.1 := ⟨i.2.1.ne_zero⟩; heckeT M Hs i.1 R φ) := rfl
 
-private theorem coe_TparI_inr (S : Set ℕ) (R : Type) [CommRing R] (d : (ZMod M)ˣ) (φ : ↥(parR M Hs R)) :
-    ((TparI M Hs S R (Sum.inr d) φ : ↥(parR M Hs R)) : H1 M Hs R) = diamondL M Hs R d φ := rfl
+private theorem coe_TparI_inr (S : Set ℕ) (R : Type) [CommRing R] (d : (ZMod M)ˣ) (φ : ↥(parabolicHomSubmodule M Hs R)) :
+    ((TparI M Hs S R (Sum.inr d) φ : ↥(parabolicHomSubmodule M Hs R)) : H1 M Hs R) = diamondL M Hs R d φ := rfl
 
-private def castPar (R : Type) [CommRing R] : ↥(parR M Hs ℤ) →+ ↥(parR M Hs R) where
+private def castPar (R : Type) [CommRing R] : ↥(parabolicHomSubmodule M Hs ℤ) →+ ↥(parabolicHomSubmodule M Hs R) where
   toFun φ := ⟨(Int.castAddHom R).comp (φ : H1 M Hs ℤ), by
     intro γ hγ
     show (Int.castAddHom R) ((φ : H1 M Hs ℤ) (Additive.ofMul γ)) = 0
@@ -294,11 +298,11 @@ private def castPar (R : Type) [CommRing R] : ↥(parR M Hs ℤ) →+ ↥(parR M
   map_add' φ ψ := by ext; simp
 
 omit [NeZero M] in
-private theorem coe_castPar (R : Type) [CommRing R] (φ : ↥(parR M Hs ℤ)) :
-    ((castPar M Hs R φ : ↥(parR M Hs R)) : H1 M Hs R) =
+private theorem coe_castPar (R : Type) [CommRing R] (φ : ↥(parabolicHomSubmodule M Hs ℤ)) :
+    ((castPar M Hs R φ : ↥(parabolicHomSubmodule M Hs R)) : H1 M Hs R) =
       (Int.castAddHom R).comp (φ : H1 M Hs ℤ) := rfl
 
-private theorem castPar_TparI (S : Set ℕ) (R : Type) [CommRing R] (i : Idx M S) (φ : ↥(parR M Hs ℤ)) :
+private theorem castPar_TparI (S : Set ℕ) (R : Type) [CommRing R] (i : Idx M S) (φ : ↥(parabolicHomSubmodule M Hs ℤ)) :
     castPar M Hs R (TparI M Hs S ℤ i φ) = TparI M Hs S R i (castPar M Hs R φ) := by
   rcases i with i | d
   · have : NeZero i.1 := ⟨i.2.1.ne_zero⟩
@@ -312,11 +316,11 @@ private theorem castPar_TparI (S : Set ℕ) (R : Type) [CommRing R] (i : Idx M S
     rw [diamondL_comp_coeff]
 
 variable {M Hs}
-variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parR M Hs ℤ))
+variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parabolicHomSubmodule M Hs ℤ))
 
 private def Mint (S : Set ℕ) (i : Idx M S) : Matrix (Fin n) (Fin n) ℤ := LinearMap.toMatrix b b (TparI M Hs S ℤ i)
 
-variable {R : Type} [CommRing R] (bR : Module.Basis (Fin n) R ↥(parR M Hs R))
+variable {R : Type} [CommRing R] (bR : Module.Basis (Fin n) R ↥(parabolicHomSubmodule M Hs R))
   (hbR : ∀ i, (bR i : H1 M Hs R) = (Int.castAddHom R).comp (b i : H1 M Hs ℤ))
 
 include hbR in
@@ -354,7 +358,7 @@ private theorem map_adjoin_TparI (S : Set ℕ) :
     (Algebra.adjoin R (Set.range (TparI M Hs S R))).map (ΦmH bR) =
       Algebra.adjoin R (Set.range fun i => (Mint b S i).map (Int.cast : ℤ → R)) := by
   rw [AlgHom.map_adjoin, ← Set.range_comp]
-  have h : (ΦmH bR : Module.End R ↥(parR M Hs R) → Matrix (Fin n) (Fin n) R) ∘ TparI M Hs S R =
+  have h : (ΦmH bR : Module.End R ↥(parabolicHomSubmodule M Hs R) → Matrix (Fin n) (Fin n) R) ∘ TparI M Hs S R =
       fun i => (Mint b S i).map (Int.cast : ℤ → R) := by
     funext i
     show Φm bR (TparI M Hs S R i) = _
@@ -396,8 +400,8 @@ private theorem genSet_eq (R : Type) [CommRing R] :
     · exact Or.inr ⟨d, fun v => rfl⟩
 
 variable (hSfin : S.Finite)
-variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parR M Hs ℤ))
-  (bC : Module.Basis (Fin n) ℂ ↥(parR M Hs ℂ))
+variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parabolicHomSubmodule M Hs ℤ))
+  (bC : Module.Basis (Fin n) ℂ ↥(parabolicHomSubmodule M Hs ℂ))
   (hbC : ∀ i, (bC i : H1 M Hs ℂ) = (Int.castAddHom ℂ).comp (b i : H1 M Hs ℤ))
 
 include hSfin hbC in
@@ -472,7 +476,7 @@ private theorem TparI_comm (S : Set ℕ) (i j : Idx M S) :
 
 variable {M Hs}
 
-private theorem Mint_comm {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parR M Hs ℤ)) (S : Set ℕ) (i j : Idx M S) :
+private theorem Mint_comm {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parabolicHomSubmodule M Hs ℤ)) (S : Set ℕ) (i j : Idx M S) :
     Mint b S i * Mint b S j = Mint b S j * Mint b S i := by
   rw [Mint, Mint, ← LinearMap.toMatrix_mul, ← LinearMap.toMatrix_mul, TparI_comm]
 
@@ -483,8 +487,8 @@ section RowFree
 open CongruenceSubgroup CohCarrier ModularCurve.Period
 
 variable (M : ℕ) [NeZero M] (Hs : Subgroup (ZMod M)ˣ) (S : Set ℕ) (hSfin : S.Finite)
-variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parR M Hs ℤ))
-  (bC : Module.Basis (Fin n) ℂ ↥(parR M Hs ℂ))
+variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parabolicHomSubmodule M Hs ℤ))
+  (bC : Module.Basis (Fin n) ℂ ↥(parabolicHomSubmodule M Hs ℂ))
   (hbC : ∀ i, (bC i : H1 M Hs ℂ) = (Int.castAddHom ℂ).comp (b i : H1 M Hs ℤ))
 
 include hSfin hbC in
@@ -525,31 +529,31 @@ private theorem idx_surjective : Function.Surjective (idx M S) := by
       exact ⟨.T ℓ hℓ hS hM, rfl⟩
   · exact ⟨.dia d, rfl⟩
 
-private theorem opFamily_apply_eq (R : Type) [CommRing R] (g : Gen M S) (φ : ↥(parR M Hs R)) :
-    opFamily M Hs S R g (φ : H1 M Hs R) = ((TparI M Hs S R (idx M S g) φ : ↥(parR M Hs R)) : H1 M Hs R) := by
+private theorem opFamily_apply_eq (R : Type) [CommRing R] (g : Gen M S) (φ : ↥(parabolicHomSubmodule M Hs R)) :
+    opFamily M Hs S R g (φ : H1 M Hs R) = ((TparI M Hs S R (idx M S g) φ : ↥(parabolicHomSubmodule M Hs R)) : H1 M Hs R) := by
   rcases g with ⟨ℓ, hℓ, hℓS, hℓM⟩ | ⟨q, hq, hqM⟩ | d <;> rfl
 
 variable (T : Type) [AddCommGroup T] [Module ℤ_[p] T] [Module.Finite ℤ_[p] T] [Module.Free ℤ_[p] T]
 variable (G : Gen M S → Module.End ℤ_[p] T)
 variable (Φ : H1 M Hs ℤ_[p] →ₗ[ℤ_[p]] (T →ₗ[ℤ_[p]] ℤ_[p]))
-variable (hΦeq : ∀ (g : Gen M S) (v : H1 M Hs ℤ_[p]), v ∈ parR M Hs ℤ_[p] →
+variable (hΦeq : ∀ (g : Gen M S) (v : H1 M Hs ℤ_[p]), v ∈ parabolicHomSubmodule M Hs ℤ_[p] →
     Φ (opFamily M Hs S ℤ_[p] g v) = (Φ v) ∘ₗ G g)
-variable (hΦsurj : (parR M Hs ℤ_[p]).map Φ = ⊤)
-variable (hΦinj : ∀ v ∈ parR M Hs ℤ_[p], Φ v = 0 → v = 0)
-variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parR M Hs ℤ))
-  (bp : Module.Basis (Fin n) ℤ_[p] ↥(parR M Hs ℤ_[p]))
+variable (hΦsurj : (parabolicHomSubmodule M Hs ℤ_[p]).map Φ = ⊤)
+variable (hΦinj : ∀ v ∈ parabolicHomSubmodule M Hs ℤ_[p], Φ v = 0 → v = 0)
+variable {n : ℕ} (b : Module.Basis (Fin n) ℤ ↥(parabolicHomSubmodule M Hs ℤ))
+  (bp : Module.Basis (Fin n) ℤ_[p] ↥(parabolicHomSubmodule M Hs ℤ_[p]))
   (hbp : ∀ i, (bp i : H1 M Hs ℤ_[p]) = (Int.castAddHom ℤ_[p]).comp (b i : H1 M Hs ℤ))
 
-private def eΦ (hΦsurj : (parR M Hs ℤ_[p]).map Φ = ⊤) (hΦinj : ∀ v ∈ parR M Hs ℤ_[p], Φ v = 0 → v = 0) :
-    ↥(parR M Hs ℤ_[p]) ≃ₗ[ℤ_[p]] (T →ₗ[ℤ_[p]] ℤ_[p]) :=
-  LinearEquiv.ofBijective (Φ ∘ₗ (parR M Hs ℤ_[p]).subtype) ⟨by
+private def eΦ (hΦsurj : (parabolicHomSubmodule M Hs ℤ_[p]).map Φ = ⊤) (hΦinj : ∀ v ∈ parabolicHomSubmodule M Hs ℤ_[p], Φ v = 0 → v = 0) :
+    ↥(parabolicHomSubmodule M Hs ℤ_[p]) ≃ₗ[ℤ_[p]] (T →ₗ[ℤ_[p]] ℤ_[p]) :=
+  LinearEquiv.ofBijective (Φ ∘ₗ (parabolicHomSubmodule M Hs ℤ_[p]).subtype) ⟨by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro v hv
     exact Subtype.ext (hΦinj v v.2 hv), by
     rw [← LinearMap.range_eq_top, LinearMap.range_comp, Submodule.range_subtype, hΦsurj]⟩
 
 omit [NeZero M] [Module.Finite ℤ_[p] T] [Module.Free ℤ_[p] T] in
-private theorem eΦ_apply (v : ↥(parR M Hs ℤ_[p])) : eΦ M Hs p T Φ hΦsurj hΦinj v = Φ (v : H1 M Hs ℤ_[p]) := rfl
+private theorem eΦ_apply (v : ↥(parabolicHomSubmodule M Hs ℤ_[p])) : eΦ M Hs p T Φ hΦsurj hΦinj v = Φ (v : H1 M Hs ℤ_[p]) := rfl
 
 private def fB : Module.Basis (Fin n) ℤ_[p] (T →ₗ[ℤ_[p]] ℤ_[p]) := bp.map (eΦ M Hs p T Φ hΦsurj hΦinj)
 
@@ -761,10 +765,10 @@ private theorem main_abstract (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (S 
     (T : Type) [AddCommGroup T] [Module ℤ_[p] T] [Module.Finite ℤ_[p] T] [Module.Free ℤ_[p] T]
     (G : Gen M S → Module.End ℤ_[p] T)
     (Φ : H1 M H ℤ_[p] →ₗ[ℤ_[p]] (T →ₗ[ℤ_[p]] ℤ_[p]))
-    (hΦeq : ∀ (g : Gen M S) (v : H1 M H ℤ_[p]), v ∈ parR M H ℤ_[p] →
+    (hΦeq : ∀ (g : Gen M S) (v : H1 M H ℤ_[p]), v ∈ parabolicHomSubmodule M H ℤ_[p] →
       Φ (opFamily M H S ℤ_[p] g v) = (Φ v) ∘ₗ G g)
-    (hΦsurj : (parR M H ℤ_[p]).map Φ = ⊤)
-    (hΦinj : ∀ v ∈ parR M H ℤ_[p], Φ v = 0 → v = 0) :
+    (hΦsurj : (parabolicHomSubmodule M H ℤ_[p]).map Φ = ⊤)
+    (hΦinj : ∀ v ∈ parabolicHomSubmodule M H ℤ_[p], Φ v = 0 → v = 0) :
     Nonempty (Module.Basis (Fin 2)
       ↥(Algebra.adjoin ℚ_[p] (Set.range fun g : Gen M S => (G g).baseChange ℚ_[p]))
       (ℚ_[p] ⊗[ℤ_[p]] T)) := by

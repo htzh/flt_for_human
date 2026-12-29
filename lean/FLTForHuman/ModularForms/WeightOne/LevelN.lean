@@ -26,54 +26,52 @@
   The pin's local `set_option maxHeartbeats`/`synthInstance.maxHeartbeats` bumps
   are **not** transcribed (the project's global `maxHeartbeats` cap is 4,000,000).
 -/
+module
 
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.WeightOne.MonicRel
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import FLTForHuman.ModularForms.WeightOne.FrickeFunction
-import FLTForHuman.ModularForms.WeightOne.LevelFraction
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.MvPolynomial.Tower
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.RootsOfUnity.Minpoly
-import Mathlib.RingTheory.Unramified.Field
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
-import FLTForHuman.ModularForms.WeightOne.LevelField
-import FLTForHuman.ModularForms.WeightOne.Defs.RatAt
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import FLTForHuman.ModularForms.WeightOne.FrickeFunction
+public import FLTForHuman.ModularForms.WeightOne.LevelFraction
+public import Mathlib.Algebra.Algebra.Hom.Rat
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.Adjoin.PowerBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.MvPolynomial.Tower
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Minpoly
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.WeightOne.Fricke
+public import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularForms.WeightOne.LevelField
+public import FLTForHuman.ModularForms.WeightOne.Defs.RatAt
+
+@[expose] public section
 open X1DiamondRational
 open UpperHalfPlaneAux
 open WLight
@@ -264,7 +262,7 @@ private lemma jf_smul {jf : ℍ → ℂ} (hjf : ∀ τ : ℍ, jf τ = ModularFor
 
 variable (jf : ℍ → ℂ) (fricke : (Fin 2 → ZMod N) → ℍ → ℂ)
 
-private def gen : Option {v : Fin 2 → ZMod N // v ≠ 0} → ℍ → ℂ :=
+private def generatorFunction : Option {v : Fin 2 → ZMod N // v ≠ 0} → ℍ → ℂ :=
   fun o => o.elim jf fun v => fricke v.1
 
 variable {jf fricke}
@@ -290,8 +288,8 @@ private lemma aeval_gen_comp_smul {R : Type*} [CommSemiring R] [Algebra R ℂ]
         ((Matrix.SpecialLinearGroup.map (Int.castRingHom (ZMod N)) γ :
           Matrix.SpecialLinearGroup (Fin 2) (ZMod N)) : Matrix (Fin 2) (Fin 2) (ZMod N))) τ)
     (γ : SL(2, ℤ)) (P : MvPolynomial (Option {v : Fin 2 → ZMod N // v ≠ 0}) R) :
-    (MvPolynomial.aeval (gen jf fricke) P : ℍ → ℂ) ∘ (γ • ·) =
-      MvPolynomial.aeval (gen jf fricke) (MvPolynomial.rename (genPerm γ) P) := by
+    (MvPolynomial.aeval (generatorFunction jf fricke) P : ℍ → ℂ) ∘ (γ • ·) =
+      MvPolynomial.aeval (generatorFunction jf fricke) (MvPolynomial.rename (genPerm γ) P) := by
   let Cγ : (ℍ → ℂ) →ₐ[R] (ℍ → ℂ) :=
     { toFun := fun F => F ∘ (γ • ·)
       map_one' := rfl
@@ -301,9 +299,9 @@ private lemma aeval_gen_comp_smul {R : Type*} [CommSemiring R] [Algebra R ℂ]
       commutes' := fun r => by
         funext τ
         simp only [Function.comp_apply, Pi.algebraMap_apply] }
-  have h1 : (MvPolynomial.aeval (gen jf fricke) P : ℍ → ℂ) ∘ (γ • ·) =
-      Cγ (MvPolynomial.aeval (gen jf fricke) P) := rfl
-  have h2 : (fun o => Cγ (gen jf fricke o)) = gen jf fricke ∘ genPerm γ := by
+  have h1 : (MvPolynomial.aeval (generatorFunction jf fricke) P : ℍ → ℂ) ∘ (γ • ·) =
+      Cγ (MvPolynomial.aeval (generatorFunction jf fricke) P) := rfl
+  have h2 : (fun o => Cγ (generatorFunction jf fricke o)) = generatorFunction jf fricke ∘ genPerm γ := by
     funext o
     cases o with
     | none => funext τ; exact hjinv γ τ
@@ -311,9 +309,9 @@ private lemma aeval_gen_comp_smul {R : Type*} [CommSemiring R] [Algebra R ℂ]
   rw [MvPolynomial.aeval_rename, h1, ← AlgHom.comp_apply, MvPolynomial.comp_aeval, h2]
 
 private lemma mem_adjoin_gen_iff {R : Type*} [CommRing R] [Algebra R ℂ] {x : ℍ → ℂ} :
-    x ∈ Algebra.adjoin R (Set.range (gen jf fricke)) ↔
+    x ∈ Algebra.adjoin R (Set.range (generatorFunction jf fricke)) ↔
       ∃ P : MvPolynomial (Option {v : Fin 2 → ZMod N // v ≠ 0}) R,
-        MvPolynomial.aeval (gen jf fricke) P = x := by
+        MvPolynomial.aeval (generatorFunction jf fricke) P = x := by
   rw [Algebra.adjoin_range_eq_range_aeval, AlgHom.mem_range]
 
 
@@ -424,7 +422,7 @@ private structure GenData (jf : ℍ → ℂ) (fricke : (Fin 2 → ZMod N) → �
 omit [NeZero N] in
 
 private lemma adjoin_props (hg : GenData jf fricke) {x : ℍ → ℂ}
-    (hx : x ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke))) :
+    (hx : x ∈ Algebra.adjoin ℂ (Set.range (generatorFunction jf fricke))) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) x ∧
       (∃ m : ℕ, IsBoundedAtImInfty (x * ⇑CuspForm.discriminant ^ m)) ∧
       ∀ τ : ℍ, x (ModularGroup.T ^ (N : ℤ) • τ) = x τ := by
@@ -460,15 +458,15 @@ private lemma adjoin_props (hg : GenData jf fricke) {x : ℍ → ℂ}
 omit [NeZero N] in
 
 private lemma comp_smul_mem_adjoin (hg : GenData jf fricke) (γ : SL(2, ℤ)) {x : ℍ → ℂ}
-    (hx : x ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke))) :
-    x ∘ (γ • ·) ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke)) := by
+    (hx : x ∈ Algebra.adjoin ℂ (Set.range (generatorFunction jf fricke))) :
+    x ∘ (γ • ·) ∈ Algebra.adjoin ℂ (Set.range (generatorFunction jf fricke)) := by
   rw [mem_adjoin_gen_iff] at hx ⊢
   obtain ⟨P, rfl⟩ := hx
   exact ⟨_, (aeval_gen_comp_smul hg.jinv hg.fslash γ P).symm⟩
 
 private theorem exists_isBoundedAtImInfty_of_mul_eq (hg : GenData jf fricke) {h q p : ℍ → ℂ}
-    (hq : q ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke)))
-    (hp : p ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke))) (hq0 : q ≠ 0) (hhq : h * q = p) :
+    (hq : q ∈ Algebra.adjoin ℂ (Set.range (generatorFunction jf fricke)))
+    (hp : p ∈ Algebra.adjoin ℂ (Set.range (generatorFunction jf fricke))) (hq0 : q ≠ 0) (hhq : h * q = p) :
     ∃ m : ℕ, IsBoundedAtImInfty (h * ⇑CuspForm.discriminant ^ m) := by
   obtain ⟨hqm, ⟨mq, hmq⟩, hqT⟩ := adjoin_props hg hq
   obtain ⟨_, ⟨mp, hmp⟩, _⟩ := adjoin_props hg hp
@@ -594,12 +592,12 @@ private theorem isBoundedAtImInfty_smul_quotient_of_aeval
     hR4b12.1.2, fun v hv => (hR4b12.2 v hv).1, fun v hv => by
       simpa only [CuspForm.coe_discriminant] using (hR4b12.2 v hv).2, jf_smul hjf, hR4c⟩
   have hgen : (fun o : Option {v : Fin 2 → ZMod N // v ≠ 0} => o.elim jf fun v => fricke v.1) =
-      gen jf fricke := rfl
+      generatorFunction jf fricke := rfl
   rw [hgen] at hQ0 hGQ
-  set q : ℍ → ℂ := MvPolynomial.aeval (gen jf fricke) (Q₀.map (algebraMap ↥K ℂ)) with hqdef
-  set p : ℍ → ℂ := MvPolynomial.aeval (gen jf fricke) (P₀.map (algebraMap ↥K ℂ)) with hpdef
-  have hqmem : q ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke)) := mem_adjoin_gen_iff.mpr ⟨_, rfl⟩
-  have hpmem : p ∈ Algebra.adjoin ℂ (Set.range (gen jf fricke)) := mem_adjoin_gen_iff.mpr ⟨_, rfl⟩
+  set q : ℍ → ℂ := MvPolynomial.aeval (generatorFunction jf fricke) (Q₀.map (algebraMap ↥K ℂ)) with hqdef
+  set p : ℍ → ℂ := MvPolynomial.aeval (generatorFunction jf fricke) (P₀.map (algebraMap ↥K ℂ)) with hpdef
+  have hqmem : q ∈ Algebra.adjoin ℂ (Set.range (generatorFunction jf fricke)) := mem_adjoin_gen_iff.mpr ⟨_, rfl⟩
+  have hpmem : p ∈ Algebra.adjoin ℂ (Set.range (generatorFunction jf fricke)) := mem_adjoin_gen_iff.mpr ⟨_, rfl⟩
   have hq0' : q ∘ (γ • ·) ≠ 0 := by
     intro hz
     apply hQ0
@@ -799,20 +797,20 @@ theorem _root_.WLight.exists_monicRel_j_K_of_mdifferentiable_frickeQuotient
     exact ⟨(hR4a.2.2.2.2.1 v hv).1, hR4a.2.2.2.1 v hv, (hR4a.2.2.2.2.1 v hv).2⟩
   clear hR4a
   classical
-  set gen : Option {v : Fin 2 → ZMod N // v ≠ 0} → ℍ → ℂ :=
+  set generatorFunction : Option {v : Fin 2 → ZMod N // v ≠ 0} → ℍ → ℂ :=
     fun o => o.elim jf fun v => fricke v.1 with hgen
-  set Pt : ℍ → ℂ := MvPolynomial.aeval gen (P₀.map (algebraMap ↥K ℂ)) with hPt
-  set Qt : ℍ → ℂ := MvPolynomial.aeval gen (Q₀.map (algebraMap ↥K ℂ)) with hQt
+  set Pt : ℍ → ℂ := MvPolynomial.aeval generatorFunction (P₀.map (algebraMap ↥K ℂ)) with hPt
+  set Qt : ℍ → ℂ := MvPolynomial.aeval generatorFunction (Q₀.map (algebraMap ↥K ℂ)) with hQt
 
   have hkjf : KPole K N jf := kPole_jf K hjf
   have hkfr : ∀ v : {v : Fin 2 → ZMod N // v ≠ 0}, KPole K N (fricke v.1) := fun v =>
     kPole_fricke ((hR4b12.2 v.1 v.2).1) (hQrat v.1 v.2).1 (hQrat v.1 v.2).2.1
       (hQrat v.1 v.2).2.2
   have hkA : ∀ r : MvPolynomial (Option {v : Fin 2 → ZMod N // v ≠ 0}) ↥K,
-      KPole K N (MvPolynomial.aeval gen (r.map (algebraMap ↥K ℂ))) := fun r =>
+      KPole K N (MvPolynomial.aeval generatorFunction (r.map (algebraMap ↥K ℂ))) := fun r =>
     kPole_aeval hkjf hkfr r
 
-  have hrange : Set.range gen =
+  have hrange : Set.range generatorFunction =
       insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke v} := by
     ext g
     constructor
@@ -824,7 +822,7 @@ theorem _root_.WLight.exists_monicRel_j_K_of_mdifferentiable_frickeQuotient
       · exact ⟨none, rfl⟩
       · exact ⟨some ⟨v, hv⟩, rfl⟩
   have hmemA : ∀ r : MvPolynomial (Option {v : Fin 2 → ZMod N // v ≠ 0}) ℂ,
-      MvPolynomial.aeval gen r ∈ Algebra.adjoin ℂ
+      MvPolynomial.aeval generatorFunction r ∈ Algebra.adjoin ℂ
         (insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke v}) := by
     intro r
     rw [← hrange, Algebra.adjoin_range_eq_range_aeval]
@@ -876,8 +874,8 @@ theorem _root_.WLight.exists_monicRel_j_K_of_mdifferentiable_frickeQuotient
       _ = 0 := h1
 
   set u : Option (Fin d × Fin D) → ℍ → ℂ := fun o => o.elim
-    (MvPolynomial.aeval gen ((P₀ ^ d).map (algebraMap ↥K ℂ)))
-    (fun ik => MvPolynomial.aeval gen
+    (MvPolynomial.aeval generatorFunction ((P₀ ^ d).map (algebraMap ↥K ℂ)))
+    (fun ik => MvPolynomial.aeval generatorFunction
       ((MvPolynomial.X none ^ (ik.2 : ℕ) *
         (Q₀ ^ (d - (ik.1 : ℕ)) * P₀ ^ (ik.1 : ℕ))).map (algebraMap ↥K ℂ))) with hu
   have hu_top : ∀ τ : ℍ, u none τ = Pt τ ^ d := by
@@ -1179,51 +1177,51 @@ variable (L : ℍ → PeriodPair) (hL : ∀ τ : ℍ, (L τ).ω₁ = (τ : ℂ) 
     (hφ : ∀ z : ↥K, (z : ℂ) = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) →
       φ z = Complex.exp (2 * (Real.pi : ℂ) * Complex.I / (N : ℂ)) ^ s)
 
-private abbrev Idx (N : ℕ) : Type := Option {v : Fin 2 → ZMod N // v ≠ 0}
+abbrev polyVarIndex (N : ℕ) : Type := Option {v : Fin 2 → ZMod N // v ≠ 0}
 
-private def gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : Idx N → ℍ → ℂ :=
+def generatorFunction (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) : polyVarIndex N → ℍ → ℂ :=
   fun o => o.elim jf fun v => fricke (t v.1)
 
 def genSet : Set (ℍ → ℂ) := insert jf {g : ℍ → ℂ | ∃ v : Fin 2 → ZMod N, v ≠ 0 ∧ g = fricke v}
 
-private def ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : ℍ → ℂ :=
-  MvPolynomial.aeval (gen fricke jf t) (MvPolynomial.map ψ R)
+def evalMvPoly (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (polyVarIndex N) K) : ℍ → ℂ :=
+  MvPolynomial.aeval (generatorFunction fricke jf t) (MvPolynomial.map ψ R)
 
-private def ds (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
+def diagScale (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
 
-theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 → ZMod N} (hv : v ≠ 0) : ds s v ≠ 0 := by
+theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 → ZMod N} (hv : v ≠ 0) : diagScale s v ≠ 0 := by
   intro h
   apply hv
-  have h0 : v 0 = 0 := by simpa [ds] using congrFun h 0
-  have h1 : (s : ZMod N) * v 1 = 0 := by simpa [ds] using congrFun h 1
+  have h0 : v 0 = 0 := by simpa [diagScale] using congrFun h 0
+  have h1 : (s : ZMod N) * v 1 = 0 := by simpa [diagScale] using congrFun h 1
   have hu : IsUnit (s : ZMod N) := (ZMod.unitOfCoprime s hs).isUnit
   have h1' : v 1 = 0 := by simpa using hu.mul_left_cancel (h1.trans (mul_zero _).symm)
   funext i; fin_cases i <;> simp [h0, h1']
 
-private theorem ev_id_eq (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
-    ev fricke jf K id ψ R = MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke v.1)
+private theorem ev_id_eq (ψ : K →+* ℂ) (R : MvPolynomial (polyVarIndex N) K) :
+    evalMvPoly fricke jf K id ψ R = MvPolynomial.aeval (fun o : polyVarIndex N => o.elim jf fun v => fricke v.1)
       (MvPolynomial.map ψ R) := rfl
 
-private theorem ev_ds_eq (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
-    ev fricke jf K (ds s) ψ R = MvPolynomial.aeval (fun o : Idx N =>
+private theorem ev_ds_eq (ψ : K →+* ℂ) (R : MvPolynomial (polyVarIndex N) K) :
+    evalMvPoly fricke jf K (diagScale s) ψ R = MvPolynomial.aeval (fun o : polyVarIndex N =>
       o.elim jf fun v => fricke ![v.1 0, (s : ZMod N) * v.1 1]) (MvPolynomial.map ψ R) := rfl
 
-theorem ev_mul (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
-    ev fricke jf K t ψ (R * S) = ev fricke jf K t ψ R * ev fricke jf K t ψ S := by
-  simp [ev]
+theorem ev_mul (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (polyVarIndex N) K) :
+    evalMvPoly fricke jf K t ψ (R * S) = evalMvPoly fricke jf K t ψ R * evalMvPoly fricke jf K t ψ S := by
+  simp [evalMvPoly]
 
-theorem ev_pow (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) (n : ℕ) :
-    ev fricke jf K t ψ (R ^ n) = ev fricke jf K t ψ R ^ n := by
-  simp [ev]
+theorem ev_pow (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (polyVarIndex N) K) (n : ℕ) :
+    evalMvPoly fricke jf K t ψ (R ^ n) = evalMvPoly fricke jf K t ψ R ^ n := by
+  simp [evalMvPoly]
 
-private theorem ev_add (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
-    ev fricke jf K t ψ (R + S) = ev fricke jf K t ψ R + ev fricke jf K t ψ S := by
-  simp [ev]
+private theorem ev_add (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (polyVarIndex N) K) :
+    evalMvPoly fricke jf K t ψ (R + S) = evalMvPoly fricke jf K t ψ R + evalMvPoly fricke jf K t ψ S := by
+  simp [evalMvPoly]
 
 private theorem ev_sum {ι : Type*} (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ψ : K →+* ℂ) (S : Finset ι)
-    (R : ι → MvPolynomial (Idx N) K) :
-    ev fricke jf K t ψ (∑ i ∈ S, R i) = ∑ i ∈ S, ev fricke jf K t ψ (R i) := by
-  simp [ev, map_sum]
+    (R : ι → MvPolynomial (polyVarIndex N) K) :
+    evalMvPoly fricke jf K t ψ (∑ i ∈ S, R i) = ∑ i ∈ S, evalMvPoly fricke jf K t ψ (R i) := by
+  simp [evalMvPoly, map_sum]
 
 include hW hfricke in
 theorem fricke_eq : fricke = fun (a : Fin 2 → ZMod N) (τ : ℍ) =>
@@ -1256,7 +1254,7 @@ include hL hW hfricke hK hs hφ in
 
 private theorem coeff_fricke_ds {v : Fin 2 → ZMod N} (hv : v ≠ 0) (n : ℕ) (z : K)
     (hz : (z : ℂ) = (qExpansion N (fricke v * Δ)).coeff n) :
-    (qExpansion N (fricke (ds s v) * Δ)).coeff n = φ z := by
+    (qExpansion N (fricke (diagScale s v) * Δ)).coeff n = φ z := by
   have pkg := WLight.frickeFunction_modularity_package N L hL
   rw [← fricke_eq L W hW fricke hfricke] at pkg
   subst hK
@@ -1271,15 +1269,15 @@ theorem mdifferentiable_jf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) jf := by
 
 include hL hW hfricke hjf in
 theorem mdifferentiable_gen (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0)
-    (o : Idx N) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (gen fricke jf t o) := by
+    (o : polyVarIndex N) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (generatorFunction fricke jf t o) := by
   cases o with
   | none => exact mdifferentiable_jf jf hjf
   | some v => exact mdifferentiable_fricke L hL W hW fricke hfricke (ht v.1 v.2)
 
 include hL hW hfricke hjf in
 theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0)
-    (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (ev fricke jf K t ψ R) := by
-  rw [ev]
+    (ψ : K →+* ℂ) (R : MvPolynomial (polyVarIndex N) K) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (evalMvPoly fricke jf K t ψ R) := by
+  rw [evalMvPoly]
   induction (MvPolynomial.map ψ R) using MvPolynomial.induction_on with
   | C c => rw [MvPolynomial.aeval_C]; exact mdifferentiable_const
   | add p q hp hq => rw [map_add]; exact hp.add hq
@@ -1287,16 +1285,16 @@ theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht :
       rw [map_mul, MvPolynomial.aeval_X]
       exact hp.mul (mdifferentiable_gen L hL W hW fricke hfricke jf hjf t ht o)
 
-private theorem gen_mem_genSet (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0) (o : Idx N) :
-    gen fricke jf t o ∈ genSet (N := N) fricke jf := by
+private theorem gen_mem_genSet (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0) (o : polyVarIndex N) :
+    generatorFunction fricke jf t o ∈ genSet (N := N) fricke jf := by
   cases o with
   | none => exact Set.mem_insert _ _
   | some v => exact Set.mem_insert_of_mem _ ⟨t v.1, ht v.1 v.2, rfl⟩
 
 private theorem ev_mem_adjoin (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0)
-    (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
-    ev fricke jf K t ψ R ∈ Algebra.adjoin ℂ (genSet (N := N) fricke jf) := by
-  rw [ev]
+    (ψ : K →+* ℂ) (R : MvPolynomial (polyVarIndex N) K) :
+    evalMvPoly fricke jf K t ψ R ∈ Algebra.adjoin ℂ (genSet (N := N) fricke jf) := by
+  rw [evalMvPoly]
   induction (MvPolynomial.map ψ R) using MvPolynomial.induction_on with
   | C c => rw [MvPolynomial.aeval_C]; exact Subalgebra.algebraMap_mem _ c
   | add p q hp hq => rw [map_add]; exact add_mem hp hq
@@ -1343,15 +1341,15 @@ private theorem exists_phiK : ∃ φK : K →+* K, (algebraMap K ℂ).comp φK =
   ext z
   rfl
 
-private def dsIdx (hs : s.Coprime N) : Idx N → Idx N := fun o => o.map fun v => ⟨ds s v.1, ds_ne_zero hs v.2⟩
+private def dsIdx (hs : s.Coprime N) : polyVarIndex N → polyVarIndex N := fun o => o.map fun v => ⟨diagScale s v.1, ds_ne_zero hs v.2⟩
 
-private theorem gen_comp_dsIdx : gen fricke jf id ∘ dsIdx s hs = gen fricke jf (ds s) := by
+private theorem gen_comp_dsIdx : generatorFunction fricke jf id ∘ dsIdx s hs = generatorFunction fricke jf (diagScale s) := by
   funext o; cases o <;> rfl
 
-private theorem ev_ds_eq_ev_id {φK : K →+* K} (hφK : (algebraMap K ℂ).comp φK = φ) (R : MvPolynomial (Idx N) K) :
-    ev fricke jf K (ds s) φ R =
-      ev fricke jf K id (algebraMap K ℂ) (MvPolynomial.rename (dsIdx s hs) (MvPolynomial.map φK R)) := by
-  rw [ev, ev, MvPolynomial.map_rename, MvPolynomial.aeval_rename, gen_comp_dsIdx, MvPolynomial.map_map, hφK]
+private theorem ev_ds_eq_ev_id {φK : K →+* K} (hφK : (algebraMap K ℂ).comp φK = φ) (R : MvPolynomial (polyVarIndex N) K) :
+    evalMvPoly fricke jf K (diagScale s) φ R =
+      evalMvPoly fricke jf K id (algebraMap K ℂ) (MvPolynomial.rename (dsIdx s hs) (MvPolynomial.map φK R)) := by
+  rw [evalMvPoly, evalMvPoly, MvPolynomial.map_rename, MvPolynomial.aeval_rename, gen_comp_dsIdx, MvPolynomial.map_map, hφK]
 
 section Width
 
@@ -1417,8 +1415,8 @@ private theorem transportPkg :
     (fun _g _g' => Iff.rfl)
 
 include hL hW hfricke hK hs hφ in
-private theorem tRel_fricke {v : Fin 2 → ZMod N} (hv : v ≠ 0) : TRel (N := N) K φ (fricke v) (fricke (ds s v)) := by
-  have hv' : ds s v ≠ 0 := ds_ne_zero hs hv
+private theorem tRel_fricke {v : Fin 2 → ZMod N} (hv : v ≠ 0) : TRel (N := N) K φ (fricke v) (fricke (diagScale s v)) := by
+  have hv' : diagScale s v ≠ 0 := ds_ne_zero hs hv
   obtain ⟨hp, hm⟩ := periodic_fricke L hL W hW fricke hfricke K hK hv
   obtain ⟨hp', hm'⟩ := periodic_fricke L hL W hW fricke hfricke K hK hv'
   refine ⟨mdifferentiable_fricke L hL W hW fricke hfricke hv, mdifferentiable_fricke L hL W hW fricke hfricke hv',
@@ -1430,15 +1428,15 @@ private theorem tRel_fricke {v : Fin 2 → ZMod N} (hv : v ≠ 0) : TRel (N := N
     exact coeff_fricke_ds L hL W hW fricke hfricke K hK s hs φ hφ hv n z hz
 
 include hL hW hfricke hjf hK hs hφ in
-private theorem tRel_gen (o : Idx N) : TRel (N := N) K φ (gen fricke jf id o) (gen fricke jf (ds s) o) := by
+private theorem tRel_gen (o : polyVarIndex N) : TRel (N := N) K φ (generatorFunction fricke jf id o) (generatorFunction fricke jf (diagScale s) o) := by
   cases o with
   | none => exact (transportPkg K hK s φ hφ).2.2 jf hjf
   | some v => exact tRel_fricke L hL W hW fricke hfricke K hK s hs φ hφ v.2
 
 include hL hW hfricke hjf hK hs hφ in
 
-private theorem tRel_ev (R : MvPolynomial (Idx N) K) :
-    TRel (N := N) K φ (ev fricke jf K id (algebraMap K ℂ) R) (ev fricke jf K (ds s) φ R) :=
+private theorem tRel_ev (R : MvPolynomial (polyVarIndex N) K) :
+    TRel (N := N) K φ (evalMvPoly fricke jf K id (algebraMap K ℂ) R) (evalMvPoly fricke jf K (diagScale s) φ R) :=
   (transportPkg K hK s φ hφ).1 _ _ (tRel_gen L hL W hW fricke hfricke jf hjf K hK s hs φ hφ) R
 
 include hK hφ in
@@ -1483,14 +1481,14 @@ end TRel
 section Construction
 
 variable {L hL W hW fricke hfricke jf hjf K hK s hs φ hφ}
-variable (G : ℍ → ℂ) (hG : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G) (P Q : MvPolynomial (Idx N) K)
-    (hQ0 : ev fricke jf K id (algebraMap K ℂ) Q ≠ 0)
-    (hGQ : G * ev fricke jf K id (algebraMap K ℂ) Q = ev fricke jf K id (algebraMap K ℂ) P)
+variable (G : ℍ → ℂ) (hG : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G) (P Q : MvPolynomial (polyVarIndex N) K)
+    (hQ0 : evalMvPoly fricke jf K id (algebraMap K ℂ) Q ≠ 0)
+    (hGQ : G * evalMvPoly fricke jf K id (algebraMap K ℂ) Q = evalMvPoly fricke jf K id (algebraMap K ℂ) P)
 
-local notation "𝔢" => ev fricke jf K id (algebraMap K ℂ)
-local notation "𝔢'" => ev fricke jf K (ds s) φ
+local notation "𝔢" => evalMvPoly fricke jf K id (algebraMap K ℂ)
+local notation "𝔢'" => evalMvPoly fricke jf K (diagScale s) φ
 
-private def toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) : MvPolynomial (Idx N) K :=
+private def toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) : MvPolynomial (polyVarIndex N) K :=
   ∑ n ∈ p.support, MvPolynomial.C (⟨p.coeff n, hp n⟩ : K) * MvPolynomial.X none ^ n
 
 private theorem ev_toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) :
@@ -1499,7 +1497,7 @@ private theorem ev_toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) :
   rw [toIdxPoly, ev_sum, Finset.sum_apply, Polynomial.eval_eq_sum, Polynomial.sum_def]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [ev_mul, ev_pow]
-  simp only [ev, MvPolynomial.map_C, MvPolynomial.map_X, MvPolynomial.aeval_C, MvPolynomial.aeval_X,
+  simp only [evalMvPoly, MvPolynomial.map_C, MvPolynomial.map_X, MvPolynomial.aeval_C, MvPolynomial.aeval_X,
     Pi.mul_apply, Pi.pow_apply]
   rfl
 
@@ -1515,8 +1513,8 @@ private theorem exists_transport : 𝔢' Q ≠ 0 ∧ ∃ G' : ℍ → ℂ, MDiff
   obtain ⟨d, p, hpK, hrel⟩ := WLight.exists_monicRel_j_K_of_mdifferentiable_frickeQuotient N L hL W hW fricke
     hfricke jf hjf K hK G hG P Q hQ0 hGQ
 
-  let a : Fin d → MvPolynomial (Idx N) K := fun i => toIdxPoly (p i) (hpK i)
-  let Rrel : MvPolynomial (Idx N) K := P ^ d + ∑ i : Fin d, a i * Q ^ (d - (i : ℕ)) * P ^ (i : ℕ)
+  let a : Fin d → MvPolynomial (polyVarIndex N) K := fun i => toIdxPoly (p i) (hpK i)
+  let Rrel : MvPolynomial (polyVarIndex N) K := P ^ d + ∑ i : Fin d, a i * Q ^ (d - (i : ℕ)) * P ^ (i : ℕ)
   have hRrel : 𝔢 Rrel = 0 := by
     funext τ
     have h1 := hrel τ
@@ -1544,7 +1542,7 @@ private theorem exists_transport : 𝔢' Q ≠ 0 ∧ ∃ G' : ℍ → ℂ, MDiff
   have hc : ∀ n < d, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (c n) := by
     intro n hn
     simp only [c, dite_eq_left hn]
-    exact mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv => ds_ne_zero hs hv) φ _
+    exact mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (diagScale s) (fun v hv => ds_ne_zero hs hv) φ _
   have hmonic : 𝔢' P ^ d + ∑ n ∈ Finset.range d, c n * 𝔢' Q ^ (d - n) * 𝔢' P ^ n = 0 := by
     have hev : 𝔢' Rrel = 𝔢' P ^ d + ∑ i : Fin d, 𝔢' (a i) * 𝔢' Q ^ (d - (i : ℕ)) * 𝔢' P ^ (i : ℕ) := by
       simp only [Rrel, ev_add, ev_pow, ev_sum, ev_mul]
@@ -1554,17 +1552,17 @@ private theorem exists_transport : 𝔢' Q ≠ 0 ∧ ∃ G' : ℍ → ℂ, MDiff
     refine Finset.sum_congr rfl fun i _ => ?_
     simp only [c, dite_eq_left i.2]
   exact WLight.exists_mdifferentiable_div_of_monicRel
-    (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv => ds_ne_zero hs hv) φ P)
-    (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (ds s) (fun v hv => ds_ne_zero hs hv) φ Q)
+    (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (diagScale s) (fun v hv => ds_ne_zero hs hv) φ P)
+    (mdifferentiable_ev L hL W hW fricke hfricke jf hjf K (diagScale s) (fun v hv => ds_ne_zero hs hv) φ Q)
     hQ'0 hc hmonic
 
 include hL hW hfricke hjf hK in
 
-private theorem exists_ratAt_of_quotient {u : ℍ → ℂ} (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u) (P₁ Q₁ : MvPolynomial (Idx N) K)
+private theorem exists_ratAt_of_quotient {u : ℍ → ℂ} (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u) (P₁ Q₁ : MvPolynomial (polyVarIndex N) K)
     (hQ₁ : 𝔢 Q₁ ≠ 0) (huQ : u * 𝔢 Q₁ = 𝔢 P₁) : ∃ m, RatAt N K m u := by
   have hint := WLight.exists_monicRel_j_K_of_mdifferentiable_frickeQuotient N L hL W hW fricke hfricke jf hjf
     K hK u hu P₁ Q₁ hQ₁ huQ
-  have hcoef : ∀ (R : MvPolynomial (Idx N) K) (mo : Idx N →₀ ℕ),
+  have hcoef : ∀ (R : MvPolynomial (polyVarIndex N) K) (mo : polyVarIndex N →₀ ℕ),
       (MvPolynomial.map (algebraMap K ℂ) R).coeff mo ∈ K := by
     intro R mo; rw [MvPolynomial.coeff_map]; exact (R.coeff mo).2
   obtain ⟨m, hper, hbdd, hmem⟩ := WLight.exists_qExpansion_coeff_mem_of_mdifferentiable_levelFraction N L hL

@@ -24,9 +24,14 @@ against the new `Ideal.sum_ramification_inertia_eq_finrank` are
   spec-pin: Theorems/Thm_AlgebraicCurve_Place_inertiaDeg_pos.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_inertiaDeg_pos.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
-import FLTForHuman.AlgebraicCurve.Place.FiniteResidue
-import Mathlib.LinearAlgebra.Dimension.Localization
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+public import FLTForHuman.AlgebraicCurve.Place.FiniteResidue
+public import Mathlib.LinearAlgebra.Dimension.Localization
+public import Mathlib.RingTheory.RamificationInertia.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

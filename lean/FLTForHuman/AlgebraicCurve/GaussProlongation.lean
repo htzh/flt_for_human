@@ -46,13 +46,16 @@
   * port:125 — `if_pos` → `ite_eq_left` (deprecated alias).
 
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.RingTheory.Ideal.Quotient.Basic
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.RingTheory.Ideal.Quotient.Basic
+
+@[expose] public section
 
 open AlgebraicCurve IsLocalRing Polynomial
 

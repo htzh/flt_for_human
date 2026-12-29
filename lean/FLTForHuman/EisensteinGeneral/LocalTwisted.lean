@@ -36,10 +36,14 @@
   `Ideal.finiteQuotientOfFreeOfNeBot`, the pin's `haveI : Finite …` being a
   `linter.style.haveILetI` warning under the port's warning-free gate.
 -/
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylSmooth
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+module
+
+public import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylSmooth
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+
+@[expose] public section
 
 set_option autoImplicit false
 

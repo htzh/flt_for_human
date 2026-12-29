@@ -138,4 +138,6 @@
 
     spec-pin: Theorems/Thm_AlgebraicCurve_ConstantReduction_eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed.lean
     spec-pin: P2M/Sol/S_AlgebraicCurve_ConstantReduction_eq_zero_of_nsmul_eq_zero_of_pic0Map_eq_zero_of_isAlgClosed.lean
--
+-/
+module
+

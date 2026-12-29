@@ -47,14 +47,18 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_exists_monoidHom_gamma0_algEquiv_qExpFunctionFieldC_zmod.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_monoidHom_gamma0_algEquiv_qExpFunctionFieldC_zmod.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularCurve.QExpansionIntegrality
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.ModularCurve.QExpansionIntegrality
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -53,12 +53,15 @@
   spec-pin: P2M/Sol/S_ZLattice_tsum_translate_eq_inv_covolume_mul_tsum_fourierIntegral.lean
   spec-pin: P2M/Sol/S_ZLattice_summable_fourierIntegral_mul_fourierChar_dualSubmodule.lean
 -/
+module
 
-import FLTForHuman.Analysis.Fourier.PoissonSummationPi
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.LinearAlgebra.BilinearForm.DualLattice
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import FLTForHuman.Analysis.Fourier.PoissonSummationPi
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.LinearAlgebra.BilinearForm.DualLattice
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+@[expose] public section
 
 set_option autoImplicit false
 

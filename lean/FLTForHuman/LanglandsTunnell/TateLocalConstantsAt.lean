@@ -23,8 +23,12 @@
 
   spec-pin: Definitions/Def_LanglandsTunnell_TateLocalConstantsAt.lean
 -/
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+module
+
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

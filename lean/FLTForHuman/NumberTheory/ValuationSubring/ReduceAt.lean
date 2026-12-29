@@ -22,14 +22,18 @@ other declaration here is new.
 
   spec-pin: Definitions/Def_ValuationSubring_ReduceAt.lean
 -/
-import Mathlib.Algebra.Algebra.ZMod
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.Localization.Integral
-import Mathlib.RingTheory.Polynomial.Content
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.Algebra.Module.Torsion.Free
-import FLTForHuman.NumberTheory.ValuationAtPlace
+module
+
+public import Mathlib.Algebra.Algebra.ZMod
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Localization.Integral
+public import Mathlib.RingTheory.Polynomial.Content
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.Algebra.Module.Torsion.Free
+public import FLTForHuman.NumberTheory.ValuationAtPlace
+
+@[expose] public section
 
 set_option autoImplicit false
 

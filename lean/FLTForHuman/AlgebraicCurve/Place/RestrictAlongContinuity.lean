@@ -35,17 +35,20 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_Algebr
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_continuous_restrictAlong.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_continuous_restrictAlong.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.OrderArithmetic
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.OrderArithmetic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+
+@[expose] public section
 
 set_option autoImplicit false
 

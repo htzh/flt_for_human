@@ -2,9 +2,14 @@
   `q`-expansion certificate for the analytic Tate `x`-coordinate at real
   non-integer parameters, used by the Route-2 transfer to formal `SymAddHyps`.
 -/
-import FLTForHuman.ModularCurve.TateXAnalytic
-import FLTForHuman.ModularCurve.TateXVanishing
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+module
+
+public import FLTForHuman.ModularCurve.TateXAnalytic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import FLTForHuman.ModularCurve.TateXAlgebra
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

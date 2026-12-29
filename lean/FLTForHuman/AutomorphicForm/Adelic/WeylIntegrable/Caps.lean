@@ -16,8 +16,12 @@
   (2696–2792) and `S_AutomorphicForm_weylIntertwiningIntegrand_integrable_of_re_gt_half.lean`
   (2403–2420) (pinned `aa2d8b3`).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.UniformBound
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.UniformBound
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -25,11 +25,16 @@
   The pin's `set_option maxHeartbeats 6400000` is file-wide there and is not
   transcribed; the port's global cap is `4000000`.
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Lattice
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Lattice
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

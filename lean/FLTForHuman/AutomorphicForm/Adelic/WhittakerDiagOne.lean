@@ -67,19 +67,23 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_forall_whittakerCoefficient_mul_eq_sum_mul_whittakerCoefficient_mul_diagOne_norm_infinitePlace_eq_one_of_isCuspConstituent.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_forall_whittakerCoefficient_mul_eq_sum_mul_whittakerCoefficient_mul_diagOne_norm_infinitePlace_eq_one_of_isCuspConstituent.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+
+@[expose] public section
 
 set_option autoImplicit false
 

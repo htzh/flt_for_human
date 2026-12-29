@@ -11,10 +11,14 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_linearEquiv_cuspForm_sup_zpowers_neg_one_dualMap_periodOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_linearEquiv_cuspForm_sup_zpowers_neg_one_dualMap_periodOf.lean
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +91,7 @@ def res (f : CuspForm (pm Γ) 2) : CuspForm Γ 2 where
 /-- The coercion of a restricted cusp form is the coercion of the original. -/
 theorem coe_res (f : CuspForm (pm Γ) 2) : ⇑(res Γ f) = ⇑f := rfl
 
-private def _root_.ModularCurve.Ws49.PlusMinus.ext [Γ.FiniteIndex] (g : CuspForm Γ 2) :
+def _root_.ModularCurve.Ws49.PlusMinus.ext [Γ.FiniteIndex] (g : CuspForm Γ 2) :
     CuspForm (pm Γ) 2 where
   toFun := g
   slash_action_eq' γ hγ := by

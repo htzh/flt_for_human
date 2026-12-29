@@ -30,12 +30,16 @@
   The pin's file-wide `set_option maxHeartbeats 6400000` is not transcribed; the
   port's global cap is `4000000`.  Proofs are adapted to mathlib `v4.34.0`.
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.ThetaKernel
-import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.Analysis.MellinTransform
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
-import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.ThetaKernel
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.Analysis.MellinTransform
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

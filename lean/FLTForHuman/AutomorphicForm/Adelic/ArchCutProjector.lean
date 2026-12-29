@@ -61,11 +61,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_linearMap_archCutProjector_comm_rightTranslate.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_linearMap_archCutProjector_comm_rightTranslate.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchCompactOrbit
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.RepresentationTheory.SubrepresentationExtension
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCompactOrbit
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.RepresentationTheory.SubrepresentationExtension
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

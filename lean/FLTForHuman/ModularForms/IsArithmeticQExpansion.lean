@@ -68,16 +68,17 @@
     `Algebra.adjoin ℂ ({E₄³/Δ})` ascription of the subtype `⟨_, hmem r⟩` in row 2's `hterm`;
     measured against the project cap 4 000 000.
 -/
+module
 
+public import FLTForHuman.ModularForms.LevelOneSlash
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
 
-import FLTForHuman.ModularForms.LevelOneSlash
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.EisensteinSeries
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.RingTheory.Adjoin.Polynomial.Basic
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
+@[expose] public section
 
 set_option autoImplicit false
 

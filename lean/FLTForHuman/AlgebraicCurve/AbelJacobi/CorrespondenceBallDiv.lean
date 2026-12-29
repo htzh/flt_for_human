@@ -45,23 +45,27 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_Algebr
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_ball_abelJacobiDiv_correspondence_sub_sub_mem_pathPeriodLattice.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_ball_abelJacobiDiv_correspondence_sub_sub_mem_pathPeriodLattice.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReadOrder
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FibreSumConstancy
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Differential.FreeAlgebraLift
-import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
-import FLTForHuman.AlgebraicCurve.Place.EvalAtTrace
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
-import FLTForHuman.Analysis.Complex.CircleIntegralDivDeriv
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReadOrder
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FibreSumConstancy
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Differential.FreeAlgebraLift
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
+public import FLTForHuman.AlgebraicCurve.Place.EvalAtTrace
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
+public import FLTForHuman.Analysis.Complex.CircleIntegralDivDeriv
+public import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
+
+@[expose] public section
 
 open AlgebraicCurve Filter Set KaehlerDifferential
 open scoped Manifold ContDiff Topology

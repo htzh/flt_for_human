@@ -28,9 +28,12 @@
   `upperTriangularGL`/`val_upperTriangularGL` because the cusp-class layer's
   rational model needs them.
 -/
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import Mathlib.Analysis.Complex.UpperHalfPlane.Exp
-import FLTForHuman.Modular.Algebra.HeckeMatrix
+module
+
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import FLTForHuman.Modular.Algebra.HeckeMatrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

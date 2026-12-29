@@ -21,8 +21,12 @@
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_periodMapOf_mem_parabolicHoms.lean>,
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_periodMapOf_mem_parabolicHoms.lean>
 -/
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+
+@[expose] public section
 
 set_option autoImplicit false
 

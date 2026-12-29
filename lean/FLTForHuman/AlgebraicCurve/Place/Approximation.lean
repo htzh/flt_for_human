@@ -31,9 +31,13 @@ consumer is that separation lemma is a reading copy in
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_forall_ord_eq.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_forall_ord_eq.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+
+@[expose] public section
 
 set_option autoImplicit false
 

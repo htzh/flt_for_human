@@ -35,12 +35,15 @@
   spec-pin: P2M/Sol/S_NumberField_sub_mul_log_le_tsum_ncard_isArithFrobAt.lean
   spec-pin: P2M/Sol/S_GaloisRep_sub_mul_log_le_tsum_rpow_neg_of_frobenius_mem_of_surjective.lean
 -/
-import Mathlib.RingTheory.Frobenius
-import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
-import Mathlib.NumberTheory.Cyclotomic.Gal
-import Mathlib.NumberTheory.NumberField.Ideal.Basic
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.RamificationInertia.Basic
+module
+
+public import Mathlib.RingTheory.Frobenius
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Cyclotomic.Gal
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.RamificationInertia.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

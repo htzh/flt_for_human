@@ -103,15 +103,18 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_freeAlgebra_lift_correspondence_eq_zero_of_baseChange.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_freeAlgebra_lift_correspondence_eq_zero_of_baseChange.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.DivisorPlaceReduction
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
-import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.Tactic
+public import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.DivisorPlaceReduction
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
+public import FLTForHuman.AlgebraicCurve.RegularProlongationRetraction
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open AlgebraicCurve
 

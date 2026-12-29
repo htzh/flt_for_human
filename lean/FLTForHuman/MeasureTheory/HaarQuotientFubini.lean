@@ -13,10 +13,14 @@
   spec-pin: Theorems/Thm_HaarQuotient_lintegral_eq_lintegral_lintegral_mul_out.lean
   spec-pin: P2M/Sol/S_HaarQuotient_lintegral_eq_lintegral_lintegral_mul_out.lean
 -/
-import FLTForHuman.MeasureTheory.HaarQuotient
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.MeasureTheory.HaarQuotient
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

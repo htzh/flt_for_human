@@ -17,7 +17,11 @@
   stated twice — the option the SET-5 work order §2 explicitly allows for this
   four-line lemma.
 -/
-import Mathlib.RingTheory.AdicCompletion.Noetherian
+module
+
+public import Mathlib.RingTheory.AdicCompletion.Noetherian
+
+@[expose] public section
 
 set_option autoImplicit false
 

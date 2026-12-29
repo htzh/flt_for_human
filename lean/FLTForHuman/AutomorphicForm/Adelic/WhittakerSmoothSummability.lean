@@ -117,23 +117,27 @@ spec-pin: P2M/Sol/S_AutomorphicForm_summable_norm_whittakerCoefficient_of_isKfSm
 spec-pin: Theorems/Thm_AutomorphicForm_whittakerCoefficientIntegrable_and_summable_of_isKfSmooth_of_contDiff_mixedSpace.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_whittakerCoefficientIntegrable_and_summable_of_isKfSmooth_of_contDiff_mixedSpace.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
-import FLTForHuman.AutomorphicForm.Adelic.StdAddCharNormalization
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import Mathlib.Algebra.Group.ForwardDiff
-import Mathlib.Algebra.Module.ZLattice.Summable
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.RingTheory.DedekindDomain.Different
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
+public import FLTForHuman.AutomorphicForm.Adelic.StdAddCharNormalization
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Module.ZLattice.Summable
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.RingTheory.DedekindDomain.Different
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,12 +16,15 @@
   kept. All declarations are residue (mathlib `v4.34.0` has no counterpart), with no
   proof-level drift.
 -/
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Algebra.Star.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Algebra.Star.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

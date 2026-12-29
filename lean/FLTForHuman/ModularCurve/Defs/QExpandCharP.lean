@@ -63,8 +63,12 @@ with the statement authority of their `Theorems/` wrappers.
   spec-pin: Theorems/Thm_ModularCurve_qExpand_jqModC_eq_pow_unconditional.lean
   spec-pin: P2M/Sol/S_ModularCurve_qExpand_jqModC_eq_pow_unconditional.lean
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Frobenius.Defs
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -33,9 +33,13 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_exists_equiv_algHom_modularFunctionFieldFullC_of_transcendental_j.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_equiv_algHom_modularFunctionFieldFullC_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.ModularPolynomialCyclicQuotient
+module
+
+public import FLTForHuman.ModularCurve.FullLevelFunctionField
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
+public import FLTForHuman.ModularCurve.ModularPolynomialCyclicQuotient
+
+@[expose] public section
 
 set_option autoImplicit false
 

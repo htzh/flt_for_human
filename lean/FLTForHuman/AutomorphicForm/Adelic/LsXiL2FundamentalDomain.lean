@@ -75,27 +75,29 @@ at `count` (`:1179`). So the heaviest single declaration costs between 20k and 4
 the pair (silent at 40,000, fails at 20,000) is the recorded probe. The module is silent at the
 playbook's edit-loop cap 200,000, and no `set_option maxHeartbeats` is installed.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.AutomorphicForm.Adelic.LsXiCharacter
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
-import FLTForHuman.NumberTheory.AdelicHeight.Compactness
-import FLTForHuman.NumberTheory.AdelicDiscreteness
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.AutomorphicForm.Adelic.FnTwist
-import FLTForHuman.NumberTheory.AdelicVolume
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.WindowVanishing
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Set
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicLevel.LatticeCounting
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.AutomorphicForm.Adelic.FnTwist
+public import FLTForHuman.NumberTheory.AdelicVolume
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.WindowVanishing
+
+@[expose] public section
 
 set_option autoImplicit false
 

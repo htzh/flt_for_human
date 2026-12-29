@@ -98,15 +98,19 @@
   spec-pin: Theorems/Thm_Representation_exists_conj_eq_map_of_charpoly_coeff_mem_range_of_finite_of_span_range_eq_top.lean
   spec-pin: P2M/Sol/S_Representation_exists_conj_eq_map_of_charpoly_coeff_mem_range_of_finite_of_span_range_eq_top.lean
 -/
+module
 
-import FLTForHuman.GaloisRep.Deformation.Charpoly
-import Mathlib.FieldTheory.Fixed
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.Tactic.Group
+public import FLTForHuman.GaloisRep.Deformation.Charpoly
+public import Mathlib.FieldTheory.Fixed
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.Tactic.Group
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -413,7 +417,7 @@ theorem glnTwistedNorm_succ (σ : L →+* L) (d : ℕ) (Q : GeneralLinearGroup n
     glnTwistedNorm σ (d + 1) Q
       = glnTwistedNorm σ d Q * (Matrix.GeneralLinearGroup.map σ)^[d] Q := rfl
 
-private def scalarGL (μ : Lˣ) : GeneralLinearGroup n L := μ • (1 : GeneralLinearGroup n L)
+def scalarGL (μ : Lˣ) : GeneralLinearGroup n L := μ • (1 : GeneralLinearGroup n L)
 
 private theorem scalarGL_mul (μ ν : Lˣ) :
     (scalarGL (n := n) μ) * (scalarGL ν) = scalarGL (μ * ν) := by

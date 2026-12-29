@@ -26,9 +26,12 @@
   spec-pin: Theorems/Thm_ClassGroup_exists_finset_forall_exists_mk0_eq_of_dvd.lean
   spec-pin: P2M/Sol/S_ClassGroup_exists_finset_forall_exists_mk0_eq_of_dvd.lean
 -/
+module
 
-import Mathlib.RingTheory.ClassGroup.Basic
-import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.RingTheory.ClassGroup.Basic
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -54,12 +54,13 @@
     rewrite); measured pair 8000 / 4000 against the project cap 4,000,000.
   - `#print axioms` on all 19 declarations: `[propext, Classical.choice, Quot.sound]`.
 -/
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckeQExpansion
-import FLTForHuman.ModularForms.EisensteinSeries
+module
+
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+
+@[expose] public section
 
 set_option autoImplicit false
 

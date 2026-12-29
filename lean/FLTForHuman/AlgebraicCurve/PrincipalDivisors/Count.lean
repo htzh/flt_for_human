@@ -25,8 +25,12 @@ modules would clash).  The duplication is a `3`-line proof, not mathematics.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_exists_genusOnePlaceGate_isCentred_and_abelTheorem.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import Mathlib.RingTheory.DedekindDomain.Factorization
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+
+@[expose] public section
 
 set_option autoImplicit false
 

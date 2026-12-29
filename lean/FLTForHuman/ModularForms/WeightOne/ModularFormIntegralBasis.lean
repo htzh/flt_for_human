@@ -25,11 +25,14 @@
 spec-pin: Theorems/Thm_ModularForm_exists_basis_gamma1_qCoeff_mem_range_ratCast.lean
   spec-pin: P2M/Sol/S_ModularForm_exists_basis_gamma1_qCoeff_mem_range_ratCast.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.ModularForms.WeightOne.ModularFormAdjoinExp
-import FLTForHuman.ModularForms.WeightOne.ModularFormAlgEquivApply
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+public import FLTForHuman.ModularForms.WeightOne.ModularFormAdjoinExp
+public import FLTForHuman.ModularForms.WeightOne.ModularFormAlgEquivApply
+
+@[expose] public section
 
 set_option autoImplicit false
 

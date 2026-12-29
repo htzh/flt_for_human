@@ -61,11 +61,15 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isCompact_rowIsometrySubgroup_detOne.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isCompact_rowIsometrySubgroup_detOne.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+
+@[expose] public section
 
 set_option autoImplicit false
 

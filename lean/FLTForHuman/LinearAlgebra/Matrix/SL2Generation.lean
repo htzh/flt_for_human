@@ -36,12 +36,15 @@
   spec-pin: Theorems/Thm_Matrix_SpecialLinearGroup_closure_diagonal_unipotent_weyl_eq_top.lean
   spec-pin: P2M/Sol/S_Matrix_SpecialLinearGroup_closure_diagonal_unipotent_weyl_eq_top.lean
 -/
+module
 
-import Mathlib.Algebra.Group.Subgroup.Lattice
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 open scoped MatrixGroups
 

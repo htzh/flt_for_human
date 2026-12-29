@@ -73,20 +73,21 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_SmoothCuspRealizationAt_unramified_package_rightConv_sum_translate.lean
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
+public import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevel
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvCosetSum
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
+public import FLTForHuman.AutomorphicForm.Adelic.LocalOrbitalBase
 
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystem
-import FLTForHuman.AutomorphicForm.Adelic.TwistedOrbital
-import FLTForHuman.AutomorphicForm.Adelic.UnitFactorizableOfType
-import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevel
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import FLTForHuman.AutomorphicForm.Adelic.RightConvCosetSum
-import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
+@[expose] public section
 
 set_option autoImplicit false
 

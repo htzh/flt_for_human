@@ -13,8 +13,12 @@ which is not available in `Defs/PoleDivisorPackage.lean`.
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_poleDivisor_of_transcendental.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_poleDivisor_of_transcendental.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
+module
+
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 

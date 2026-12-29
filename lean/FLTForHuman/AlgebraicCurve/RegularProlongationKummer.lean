@@ -26,24 +26,23 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_RegularProlongation_exists_prolongation_of_card_roots_eq.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_RegularProlongation_exists_prolongation_of_card_roots_eq.lean
 -/
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
-import FLTForHuman.AlgebraicCurve.RegularProlongationGaussBasis
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import FLTForHuman.AlgebraicCurve.Place.Approximation
-import FLTForHuman.AlgebraicCurve.IsCurveOver.PerfectField
-import FLTForHuman.FieldTheory.ValuationSubringCompleteSplitting
-import FLTForHuman.FieldTheory.ValuationSubringComposite
-import FLTForHuman.FieldTheory.ValuationSubringResidueField
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.KummerExtension
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationFinrank
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.FieldTheory.ValuationSubringCompleteSplitting
+public import FLTForHuman.FieldTheory.ValuationSubringComposite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.KummerExtension
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Tactic
+public import Mathlib.RingTheory.Flat.TorsionFree
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -523,7 +522,7 @@ variable [Algebra L F'] [IsScalarTower L F F']
   (he1 : ∀ g : F', g ≠ 0 → ∃ h : F, V.valuation (algebraMap F F' h * g) = 1)
 include he1
 
-private def _root_.AlgebraicCurve.RegularProlongation.KummerSplitting.lift : RegularProlongation A F' Fbar where
+def _root_.AlgebraicCurve.RegularProlongation.KummerSplitting.lift : RegularProlongation A F' Fbar where
   integers := V
   residue := liftResidue R V hcomap hf1
   algebraMap_mem_iff x := by

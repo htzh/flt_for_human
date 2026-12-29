@@ -24,8 +24,12 @@
   pin's `private` becomes public (the module is listed); the proofs are transcribed
   unchanged.
 -/
-import FLTForHuman.EisensteinGeneral.Factorization.Integrability
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
+module
+
+public import FLTForHuman.EisensteinGeneral.Factorization.Integrability
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+
+@[expose] public section
 
 set_option autoImplicit false
 

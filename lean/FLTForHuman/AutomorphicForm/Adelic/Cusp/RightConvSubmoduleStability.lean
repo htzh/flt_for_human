@@ -54,34 +54,38 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_rightConv_mem_cuspKFiniteSu
 spec-pin: Theorems/Thm_AutomorphicForm_finiteDimensional_of_forall_mem_rightConv_eq_self.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_finiteDimensional_of_forall_mem_rightConv_eq_self.lean
 -/
-import FLTForHuman.Analysis.Measure.LpFinrank
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IsotypicVanishing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
-import FLTForHuman.AutomorphicForm.Adelic.LsXiL2BoundExists
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvLpContinuity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.MeasureTheory.HaarAveraging
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.Topology.Algebra.LocallyConstantCompactSupport
+module
+
+public import FLTForHuman.Analysis.Measure.LpFinrank
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IsotypicVanishing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiBound
+public import FLTForHuman.AutomorphicForm.Adelic.LsXiL2BoundExists
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvLpContinuity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvSupBound
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.MeasureTheory.HaarAveraging
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.Topology.Algebra.LocallyConstantCompactSupport
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

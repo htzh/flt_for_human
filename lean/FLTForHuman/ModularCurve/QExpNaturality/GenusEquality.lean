@@ -16,18 +16,22 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_transcendental_and_reductionInputsQExpModL_gammaH_of_not_dvd.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_transcendental_and_reductionInputsQExpModL_gammaH_of_not_dvd.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.GenusBoundHard
-import FLTForHuman.ModularCurve.X1.QExpRegularProlongation
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularCurve.XH.ResidueFieldFinrank
-import FLTForHuman.ModularCurve.Reduction.QExpModL
-import FLTForHuman.AlgebraicCurve.Genus.GenusFFKrullDim
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import FLTForHuman.FieldTheory.ValuationSubringValuedField
-import FLTForHuman.FieldTheory.ValuationSubringResidueField
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.GenusBoundHard
+public import FLTForHuman.ModularCurve.X1.QExpRegularProlongation
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
+public import FLTForHuman.ModularCurve.XH.ResidueFieldFinrank
+public import FLTForHuman.ModularCurve.Reduction.QExpModL
+public import FLTForHuman.AlgebraicCurve.Genus.GenusFFKrullDim
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import FLTForHuman.FieldTheory.ValuationSubringValuedField
+public import FLTForHuman.FieldTheory.ValuationSubringResidueField
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

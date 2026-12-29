@@ -32,11 +32,15 @@ Reference (public mirror, pinned):
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_algHom_ext_of_forall_restrictAlong_placeOfPoint_eq.lean
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_natCard_ker_pointMapOfPushforward_eq_finrankAlong.lean
 -/
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DualEndData
-import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.TranslationAlgEquiv
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DualEndData
+public import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.TranslationAlgEquiv
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

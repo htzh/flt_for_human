@@ -37,9 +37,13 @@
   `PhiGen.splits_prime_at_slot`; mathlib's `Polynomial.roots_*` and
   `Multiset.*` API.
 -/
-import Mathlib.Algebra.Polynomial.Roots
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.ModularEquation.Split
+module
+
+public import Mathlib.Algebra.Polynomial.Roots
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+
+@[expose] public section
 
 set_option autoImplicit false
 

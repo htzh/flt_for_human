@@ -14,9 +14,13 @@
   these continuous forms, so both are residue rather than substitutions. The pin's
   `import Mathlib` is replaced by the specific sources.
 -/
-import Mathlib.LinearAlgebra.Quotient.Pi
-import Mathlib.Topology.Algebra.Module.Equiv
-import Mathlib.Topology.Constructions
+module
+
+public import Mathlib.LinearAlgebra.Quotient.Pi
+public import Mathlib.Topology.Algebra.Module.Equiv
+public import Mathlib.Topology.Constructions
+
+@[expose] public section
 
 set_option autoImplicit false
 

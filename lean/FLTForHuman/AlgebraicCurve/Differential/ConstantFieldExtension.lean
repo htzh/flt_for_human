@@ -38,19 +38,22 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_exists_derivation_constantFieldExtension_map_
 # 994 file; that source is what verifies the block's public declarations here.
 spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_isPrincipal_of_constantFieldExtension.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import Mathlib.RingTheory.Kaehler.Polynomial
-import Mathlib.RingTheory.Kaehler.TensorProduct
-import Mathlib.RingTheory.Etale.Kaehler
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.Derivation.MapCoeffs
-import Mathlib.Algebra.Polynomial.Module.Basic
-import Mathlib.FieldTheory.Separable
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
+module
+
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import Mathlib.RingTheory.Kaehler.Polynomial
+public import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Etale.Field
+public import Mathlib.RingTheory.Derivation.MapCoeffs
+public import Mathlib.Algebra.Polynomial.Module.Basic
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

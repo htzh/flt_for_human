@@ -26,7 +26,11 @@
   spec-pin: Theorems/Thm_CohCarrier_heckeT_comm_of_prime.lean
   spec-pin: Theorems/Thm_CohCarrier_diamondRaw_comm.lean
 -/
-import FLTForHuman.ModularForms.CohCarrier.Engine.CommTriplet
+module
+
+public import FLTForHuman.ModularForms.CohCarrier.Engine.CommTriplet
+
+@[expose] public section
 
 set_option autoImplicit false
 

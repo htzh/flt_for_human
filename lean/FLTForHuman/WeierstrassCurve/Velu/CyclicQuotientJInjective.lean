@@ -55,25 +55,29 @@ the pin's `S_` file derives `CharZero`/`IsAlgClosed`/the two place gates and fee
   spec-pin: Theorems/Thm_WeierstrassCurve_zmultiples_eq_of_veluQuotient_j_eq_of_forall_isogenyEndDatum_exists_int.lean
   spec-pin: Theorems/Thm_WeierstrassCurve_zmultiples_eq_of_veluQuotient_j_eq_of_transcendental.lean
 -/
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
-import FLTForHuman.WeierstrassCurve.Isogeny.PointMapSurjective
-import FLTForHuman.WeierstrassCurve.Isogeny.VariableChangeAlgEquiv
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.CharPolySquare
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
-import FLTForHuman.WeierstrassCurve.PrincipalDivisors
-import FLTForHuman.WeierstrassCurve.Velu.PointMapOddOrder
-import FLTForHuman.WeierstrassCurve.Velu.MapEquation
-import FLTForHuman.RingTheory.HahnSeries.IsAlgClosed
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.TranscendentalRigidity
-import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
-import Mathlib.RingTheory.HahnSeries.Summable
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
+public import FLTForHuman.WeierstrassCurve.Isogeny.PointMapSurjective
+public import FLTForHuman.WeierstrassCurve.Isogeny.VariableChangeAlgEquiv
+public import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.CharPolySquare
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
+public import FLTForHuman.WeierstrassCurve.PrincipalDivisors
+public import FLTForHuman.WeierstrassCurve.Velu.PointMapOddOrder
+public import FLTForHuman.WeierstrassCurve.Velu.MapEquation
+public import FLTForHuman.RingTheory.HahnSeries.IsAlgClosed
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.TranscendentalRigidity
+public import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
+public import Mathlib.RingTheory.HahnSeries.Summable
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

@@ -30,8 +30,11 @@
   spec-pin: Theorems/Thm_ModularCurve_theta_mul.lean
   spec-pin: P2M/Sol/S_ModularCurve_theta_mul.lean
 -/
+module
 
-import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.RingTheory.LaurentSeries
+
+@[expose] public section
 
 set_option autoImplicit false
 

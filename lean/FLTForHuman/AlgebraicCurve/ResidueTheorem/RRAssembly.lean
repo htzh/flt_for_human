@@ -62,18 +62,23 @@ this module tripped over between 2026-10-23 and this fix.
   spec-pin: P2M/Sol/S_AlgebraicCurve_functionFieldRiemannRoch_of_residueTheoremK_of_isAlgClosed.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_functionFieldRiemannRoch_of_isAlgClosed_of_transcendental.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

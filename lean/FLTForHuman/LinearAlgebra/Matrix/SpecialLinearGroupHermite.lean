@@ -5,4 +5,9 @@
   so the Hermite-normal-form machinery lives in the pure algebraic layer.  The
   declarations keep their root `Matrix`/`Matrix.S06W2` names.
 -/
-import FLTForHuman.Modular.Algebra.SpecialLinearGroupHermite
+module
+
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Tactic.ContinuousFunctionalCalculus
+public import Mathlib.Tactic.NormNum.GCD

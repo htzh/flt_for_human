@@ -13,7 +13,11 @@
   spec-pin: Theorems/Thm_ModularCurve_sum_periodOf_mul_edgeIntegral_eq_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_sum_periodOf_mul_edgeIntegral_eq_zero.lean
 -/
-import Reserve.HeckeRefactor.PeterssonBoundaryUnfolding
+module
+
+public import Reserve.HeckeRefactor.PeterssonBoundaryUnfolding
+
+@[expose] public section
 
 set_option autoImplicit false
 

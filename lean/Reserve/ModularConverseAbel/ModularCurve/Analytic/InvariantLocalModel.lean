@@ -20,13 +20,14 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_invariant_localModel_dbarLogDeriv_eq_sum_finsum_translate_of_finiteIndex.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_invariant_localModel_dbarLogDeriv_eq_sum_finsum_translate_of_finiteIndex.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
-import Reserve.ModularConverseAbel.Analysis.Complex.LocalModelPairing
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.UnfoldingPrelude
+public import Reserve.ModularConverseAbel.Analysis.Complex.LocalModelPairing
+
+@[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
 
 noncomputable section
 
@@ -82,7 +83,7 @@ open scoped Classical
 
 variable {Γ : Subgroup SL(2, ℤ)} (hΓ : (-1 : SL(2, ℤ)) ∈ Γ)
 
-private def Pos (δ : SL(2, ℤ)) : Prop := 0 < (δ 1 0 : ℤ) ∨ ((δ 1 0 : ℤ) = 0 ∧ 0 < (δ 1 1 : ℤ))
+def Pos (δ : SL(2, ℤ)) : Prop := 0 < (δ 1 0 : ℤ) ∨ ((δ 1 0 : ℤ) = 0 ∧ 0 < (δ 1 1 : ℤ))
 
 private theorem neg_apply (δ : SL(2, ℤ)) (i j : Fin 2) : ((-δ : SL(2, ℤ)) i j : ℤ) = -(δ i j : ℤ) := by simp
 
@@ -109,7 +110,7 @@ private theorem not_pos_neg_of_pos {δ : SL(2, ℤ)} (h : Pos δ) : ¬ Pos (-δ)
   · exact ⟨by linarith, fun h' => by linarith⟩
   · refine ⟨by rw [h1, neg_zero], fun _ => by linarith⟩
 
-private def negG (δ : Γ) : Γ := ⟨-δ, by simpa using Γ.mul_mem hΓ δ.2⟩
+def negG (δ : Γ) : Γ := ⟨-δ, by simpa using Γ.mul_mem hΓ δ.2⟩
 
 @[scoped simp] theorem coe_negG (δ : Γ) : ((negG hΓ δ : Γ) : SL(2, ℤ)) = -δ := rfl
 
@@ -119,7 +120,7 @@ private theorem negG_negG (δ : Γ) : negG hΓ (negG hΓ δ) = δ := by
 private theorem negG_mul (δ γ : Γ) : negG hΓ (δ * γ) = negG hΓ δ * γ := by
   apply Subtype.ext; simp [negG]
 
-private def Rset (Γ : Subgroup SL(2, ℤ)) : Set Γ := {δ | Pos (δ : SL(2, ℤ))}
+def Rset (Γ : Subgroup SL(2, ℤ)) : Set Γ := {δ | Pos (δ : SL(2, ℤ))}
 
 private theorem mem_Rset {δ : Γ} : δ ∈ Rset Γ ↔ Pos (δ : SL(2, ℤ)) := Iff.rfl
 
@@ -449,7 +450,7 @@ private theorem finsum_eq_two_mul (u : Γ → ℂ) (hu : ∀ δ, u (negG hΓ δ)
 
 end Double
 
-private structure Data (Γ : Subgroup SL(2, ℤ)) where
+structure Data (Γ : Subgroup SL(2, ℤ)) where
   hneg : (-1 : SL(2, ℤ)) ∈ Γ
   S : Finset ℍ
   n : ℍ → ℤ
@@ -495,7 +496,7 @@ private theorem s_ne_b {s : ℍ} (hs : s ∈ D.S) : (s : ℂ) ≠ D.b := by
 private theorem dip_s {s : ℍ} (hs : s ∈ D.S) : D.dip s s = 0 := by
   obtain ⟨Ψ, -, -, h⟩ := D.hloc s hs s s.im_pos
   have := h.self_of_nhds
-  simp only [sub_self, ite_eq_left rfl, ite_eq_right (D.s_ne_b hs)] at this
+  simp only [sub_self, ite_eq_right (D.s_ne_b hs)] at this
   simpa using this
 
 private theorem dip_b {s : ℍ} (hs : s ∈ D.S) : D.dip s D.b = 0 := by
@@ -564,6 +565,7 @@ private theorem finprod_fac_eq {τ : ℂ} (hτ : 0 < τ.im) {F : ℍ → Finset 
       ∀ δ : Rset (Γ), sm ((δ : Γ) : SL(2, ℤ)) z ∈ D.Kk s → δ ∈ F s)
     {s : ℍ} (hs : s ∈ D.S) {z : ℂ} (hz : z ∈ closedBall τ (τ.im / 2)) :
     ∏ᶠ δ : Rset (Γ), D.fac s δ z = ∏ δ ∈ F s, D.fac s δ z := by
+  have _ := hτ
   apply finprod_eq_prod_of_mulSupport_subset
   intro δ hδ
   rw [Function.mem_mulSupport] at hδ

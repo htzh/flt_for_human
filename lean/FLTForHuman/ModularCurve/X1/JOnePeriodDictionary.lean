@@ -20,14 +20,18 @@ The main declarations are the linear equivalences
 There is no single pin row for this glue; it is a new construction module over
 the ported period-lattice and Tate-module assets.
 -/
-import FLTForHuman.ModularCurve.Period.TatePeriodLatticeEquiv
-import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.X1.JHOperatorMatching
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Hecke.WeightTwoPeriodComplexification
-import FLTForHuman.Hecke.WeightTwoEigenpacket
+module
+
+public import FLTForHuman.ModularCurve.Period.TatePeriodLatticeEquiv
+public import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import FLTForHuman.ModularCurve.X1.JHOperatorMatching
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+public import FLTForHuman.Hecke.WeightTwoPeriodComplexification
+public import FLTForHuman.Hecke.WeightTwoEigenpacket
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,10 +51,10 @@ private theorem gamma_bot_congruence (M : ℕ) [NeZero M] :
   CongruenceSubgroup.isCongruenceSubgroup_trans _ _
     (CohCarrier.Gamma1_le_GammaH M ⊥) (CongruenceSubgroup.Gamma1_is_congruence M)
 
-private abbrev Lat (M : ℕ) [NeZero M] :=
+abbrev periodLatticeBot (M : ℕ) [NeZero M] :=
   ModularCurve.Hecke.PeriodLatticeOfBot M
 
-private def perL (M : ℕ) [NeZero M] (δ : ↥(CohCarrier.GammaH M ⊥)) : Lat M :=
+private def perL (M : ℕ) [NeZero M] (δ : ↥(CohCarrier.GammaH M ⊥)) : periodLatticeBot M :=
   ⟨ModularCurve.periodOf (CohCarrier.GammaH M ⊥) δ,
     ModularCurve.periodOf_mem_periodLatticeOf (CohCarrier.GammaH M ⊥) δ⟩
 
@@ -73,7 +77,7 @@ private theorem periodPhi_ofMul (M : ℕ) [NeZero M] (δ : ↥(CohCarrier.GammaH
 /-- An additive homomorphism `Γ_H(M, ⊥) → Λ_per(M)` sending `δ` to the period
 vector `periodOf δ`. -/
 private noncomputable def perHom (M : ℕ) [NeZero M] :
-    CohCarrier.H1 M ⊥ (Lat M) where
+    CohCarrier.H1 M ⊥ (periodLatticeBot M) where
   toFun a :=
     ⟨periodPhi M a, by
       have ha : a = Additive.ofMul (Additive.toMul a) := rfl
@@ -87,8 +91,8 @@ private theorem perHom_apply (M : ℕ) [NeZero M] (δ : ↥(CohCarrier.GammaH M 
   apply Subtype.ext
   exact periodPhi_ofMul M δ
 
-private noncomputable def eJHPeriod (M p : ℕ) [NeZero M] [Fact p.Prime] :
-    TateModule p (JH M ⊥) ≃ₗ[ℤ_[p]] ℤ_[p] ⊗[ℤ] Lat M :=
+noncomputable def eJHPeriod (M p : ℕ) [NeZero M] [Fact p.Prime] :
+    TateModule p (JH M ⊥) ≃ₗ[ℤ_[p]] ℤ_[p] ⊗[ℤ] periodLatticeBot M :=
   Classical.choose
     (exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf
       M p ⊥ ∅ (heckeDiamondInputsHAll M ⊥))
@@ -96,7 +100,7 @@ private noncomputable def eJHPeriod (M p : ℕ) [NeZero M] [Fact p.Prime] :
 private theorem eJHPeriod_spec (M p : ℕ) [NeZero M] [Fact p.Prime] :
     ∀ (g : CohCarrier.Gen M ∅) (ψ : CohCarrier.H1 M ⊥ ℤ_[p]),
       ψ ∈ ModularCurve.Period.parabolicHoms ℤ_[p] (CohCarrier.GammaH M ⊥) ℤ_[p] →
-      ∀ (χ χ' : ↥(Lat M) →ₗ[ℤ] ℤ_[p]),
+      ∀ (χ χ' : ↥(periodLatticeBot M) →ₗ[ℤ] ℤ_[p]),
         (∀ δ : ↥(CohCarrier.GammaH M ⊥),
           χ (perL M δ) = ψ (Additive.ofMul δ)) →
         (∀ δ : ↥(CohCarrier.GammaH M ⊥),
@@ -151,7 +155,7 @@ variable (p : ℕ) [Fact p.Prime]
 
 /-- The additive hom `evalAt f : Λ →+ ℂ` evaluating a period vector at the cusp form `f`. -/
 private def evalAt (M : ℕ) [NeZero M] (f : CuspForm (CohCarrier.GammaH M ⊥) 2) :
-    Lat M →+ ℂ where
+    periodLatticeBot M →+ ℂ where
   toFun l := (l : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M ⊥) 2)) f
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -173,11 +177,11 @@ private theorem evalAt_perHom (M : ℕ) [NeZero M] (f : CuspForm (CohCarrier.Gam
 private theorem heckeTLambda_perL (M : ℕ) [NeZero M] {ℓ : ℕ} [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (δ : ↥(CohCarrier.GammaH M ⊥)) :
     ModularCurve.Hecke.heckeTLambda M hℓ hℓM (perL M δ) =
-      (CohCarrier.heckeT M ⊥ ℓ (Lat M) (perHom M) (Additive.ofMul δ) : Lat M) := by
+      (CohCarrier.heckeT M ⊥ ℓ (periodLatticeBot M) (perHom M) (Additive.ofMul δ) : periodLatticeBot M) := by
   apply Subtype.ext
   change (CuspForm.heckeTLinH (H := ⊥) 2 hℓ hℓM).dualMap
       (ModularCurve.periodOf (CohCarrier.GammaH M ⊥) δ) =
-    (CohCarrier.heckeT M ⊥ ℓ (Lat M) (perHom M) (Additive.ofMul δ) :
+    (CohCarrier.heckeT M ⊥ ℓ (periodLatticeBot M) (perHom M) (Additive.ofMul δ) :
       Module.Dual ℂ (CuspForm (CohCarrier.GammaH M ⊥) 2))
   refine LinearMap.ext fun f => ?_
   rw [LinearMap.dualMap_apply]
@@ -189,7 +193,7 @@ private theorem heckeTLambda_perL (M : ℕ) [NeZero M] {ℓ : ℕ} [NeZero ℓ]
     ((CuspForm.heckeTLinH (H := ⊥) 2 hℓ hℓM) f)
     (CuspForm.coe_heckeTLinH_apply 2 hℓ hℓM (CuspForm.stableT M ⊥ 2 hℓ hℓM) f)
   have h1 : (evalAt M f)
-      ((CohCarrier.heckeT M ⊥ ℓ (Lat M) (perHom M) (Additive.ofMul δ) : Lat M)) =
+      ((CohCarrier.heckeT M ⊥ ℓ (periodLatticeBot M) (perHom M) (Additive.ofMul δ) : periodLatticeBot M)) =
       (CohCarrier.heckeT M ⊥ ℓ ℂ
         (ModularCurve.periodMapOf (CohCarrier.GammaH M ⊥) f)) (Additive.ofMul δ) := by
     rw [← evalAt_perHom M f]
@@ -197,20 +201,20 @@ private theorem heckeTLambda_perL (M : ℕ) [NeZero M] {ℓ : ℕ} [NeZero ℓ]
       (heckeT_comp' M (ℓ := ℓ) (evalAt M f) (perHom M))).symm
   change (ModularCurve.periodMapOf (CohCarrier.GammaH M ⊥)
       ((CuspForm.heckeTLinH (H := ⊥) 2 hℓ hℓM) f)) (Additive.ofMul δ) =
-    (evalAt M f) ((CohCarrier.heckeT M ⊥ ℓ (Lat M) (perHom M)
-      (Additive.ofMul δ) : Lat M))
+    (evalAt M f) ((CohCarrier.heckeT M ⊥ ℓ (periodLatticeBot M) (perHom M)
+      (Additive.ofMul δ) : periodLatticeBot M))
   rw [h1]
   exact congrArg (fun T : CohCarrier.H1 M ⊥ ℂ => T (Additive.ofMul δ)) hper
 
 private theorem diamondLambda_perL (M : ℕ) [NeZero M] (u : (ZMod M)ˣ)
     (δ : ↥(CohCarrier.GammaH M ⊥)) :
     ModularCurve.Hecke.diamondLambda M u (perL M δ) =
-      (CohCarrier.diamondRaw M ⊥ (Lat M) (CohCarrier.gammaLift M u) (perHom M)
-        (Additive.ofMul δ) : Lat M) := by
+      (CohCarrier.diamondRaw M ⊥ (periodLatticeBot M) (CohCarrier.gammaLift M u) (perHom M)
+        (Additive.ofMul δ) : periodLatticeBot M) := by
   apply Subtype.ext
   change (CuspForm.diamondLinH (H := ⊥) 2 u).dualMap
       (ModularCurve.periodOf (CohCarrier.GammaH M ⊥) δ) =
-    (CohCarrier.diamondRaw M ⊥ (Lat M) (CohCarrier.gammaLift M u) (perHom M)
+    (CohCarrier.diamondRaw M ⊥ (periodLatticeBot M) (CohCarrier.gammaLift M u) (perHom M)
       (Additive.ofMul δ) : Module.Dual ℂ (CuspForm (CohCarrier.GammaH M ⊥) 2))
   refine LinearMap.ext fun f => ?_
   rw [LinearMap.dualMap_apply]
@@ -220,8 +224,8 @@ private theorem diamondLambda_perL (M : ℕ) [NeZero M] (u : (ZMod M)ˣ)
     (CohCarrier.gammaLift M u) f ((CuspForm.diamondLinH (H := ⊥) 2 u) f)
     (CuspForm.coe_diamondLinH_apply 2 (CuspForm.stableD M ⊥ 2) u f)
   have h1 : (evalAt M f)
-      ((CohCarrier.diamondRaw M ⊥ (Lat M) (CohCarrier.gammaLift M u) (perHom M)
-        (Additive.ofMul δ) : Lat M)) =
+      ((CohCarrier.diamondRaw M ⊥ (periodLatticeBot M) (CohCarrier.gammaLift M u) (perHom M)
+        (Additive.ofMul δ) : periodLatticeBot M)) =
       (CohCarrier.diamondRaw M ⊥ ℂ (CohCarrier.gammaLift M u)
         (ModularCurve.periodMapOf (CohCarrier.GammaH M ⊥) f)) (Additive.ofMul δ) := by
     rw [← evalAt_perHom M f]
@@ -229,15 +233,15 @@ private theorem diamondLambda_perL (M : ℕ) [NeZero M] (u : (ZMod M)ˣ)
       (diamondRaw_comp' M (CohCarrier.gammaLift M u) (evalAt M f) (perHom M))).symm
   change (ModularCurve.periodMapOf (CohCarrier.GammaH M ⊥)
       ((CuspForm.diamondLinH (H := ⊥) 2 u) f)) (Additive.ofMul δ) =
-    (evalAt M f) ((CohCarrier.diamondRaw M ⊥ (Lat M) (CohCarrier.gammaLift M u)
-      (perHom M) (Additive.ofMul δ) : Lat M))
+    (evalAt M f) ((CohCarrier.diamondRaw M ⊥ (periodLatticeBot M) (CohCarrier.gammaLift M u)
+      (perHom M) (Additive.ofMul δ) : periodLatticeBot M))
   rw [h1]
   exact congrArg (fun T : CohCarrier.H1 M ⊥ ℂ => T (Additive.ofMul δ)) hper
 
 /-- A functional matching a cohomology class on periods commutes with `heckeTLambda`. -/
 private theorem chi_heckeTLambda_perL (M : ℕ) [NeZero M] {ℓ : ℕ} [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) (ψ : CohCarrier.H1 M ⊥ ℤ_[p])
-    (χ : ↥(Lat M) →ₗ[ℤ] ℤ_[p])
+    (χ : ↥(periodLatticeBot M) →ₗ[ℤ] ℤ_[p])
     (hχ : ∀ δ : ↥(CohCarrier.GammaH M ⊥),
       χ (perL M δ) = ψ (Additive.ofMul δ))
     (δ : ↥(CohCarrier.GammaH M ⊥)) :
@@ -246,7 +250,7 @@ private theorem chi_heckeTLambda_perL (M : ℕ) [NeZero M] {ℓ : ℕ} [NeZero �
         (.T ℓ hℓ (by simp) hℓM) ψ (Additive.ofMul δ) := by
   rw [heckeTLambda_perL M hℓ hℓM δ]
   rw [CohCarrier.opFamily, CohCarrier.heckeTL_apply]
-  let χa : Lat M →+ ℤ_[p] := χ.toAddMonoidHom
+  let χa : periodLatticeBot M →+ ℤ_[p] := χ.toAddMonoidHom
   have hcomp : χa.comp (perHom M) = ψ := by
     refine AddMonoidHom.ext fun a => ?_
     induction a using Additive.rec with
@@ -254,8 +258,8 @@ private theorem chi_heckeTLambda_perL (M : ℕ) [NeZero M] {ℓ : ℕ} [NeZero �
       change χ (perHom M (Additive.ofMul γ)) = ψ (Additive.ofMul γ)
       rw [perHom_apply, hχ]
   calc
-    χ ((CohCarrier.heckeT M ⊥ ℓ (Lat M) (perHom M) (Additive.ofMul δ) : Lat M))
-        = (χa.comp (CohCarrier.heckeT M ⊥ ℓ (Lat M) (perHom M))) (Additive.ofMul δ) := rfl
+    χ ((CohCarrier.heckeT M ⊥ ℓ (periodLatticeBot M) (perHom M) (Additive.ofMul δ) : periodLatticeBot M))
+        = (χa.comp (CohCarrier.heckeT M ⊥ ℓ (periodLatticeBot M) (perHom M))) (Additive.ofMul δ) := rfl
     _ = CohCarrier.heckeT M ⊥ ℓ ℤ_[p] (χa.comp (perHom M)) (Additive.ofMul δ) :=
           congrArg (fun f : CohCarrier.H1 M ⊥ ℤ_[p] => f (Additive.ofMul δ))
             (heckeT_comp' M (ℓ := ℓ) χa (perHom M)).symm
@@ -264,7 +268,7 @@ private theorem chi_heckeTLambda_perL (M : ℕ) [NeZero M] {ℓ : ℕ} [NeZero �
 /-- A functional matching a cohomology class on periods commutes with `diamondLambda`. -/
 private theorem chi_diamondLambda_perL (M : ℕ) [NeZero M] (u : (ZMod M)ˣ)
     (ψ : CohCarrier.H1 M ⊥ ℤ_[p])
-    (χ : ↥(Lat M) →ₗ[ℤ] ℤ_[p])
+    (χ : ↥(periodLatticeBot M) →ₗ[ℤ] ℤ_[p])
     (hχ : ∀ δ : ↥(CohCarrier.GammaH M ⊥),
       χ (perL M δ) = ψ (Additive.ofMul δ))
     (δ : ↥(CohCarrier.GammaH M ⊥)) :
@@ -274,7 +278,7 @@ private theorem chi_diamondLambda_perL (M : ℕ) [NeZero M] (u : (ZMod M)ˣ)
   rw [CohCarrier.opFamily,
     CohCarrier.diamondL_eq_diamondRaw M ⊥ ℤ_[p] u (CohCarrier.gammaLift M u)
       (CohCarrier.gamma0Units_gammaLift u)]
-  let χa : Lat M →+ ℤ_[p] := χ.toAddMonoidHom
+  let χa : periodLatticeBot M →+ ℤ_[p] := χ.toAddMonoidHom
   have hcomp : χa.comp (perHom M) = ψ := by
     refine AddMonoidHom.ext fun a => ?_
     induction a using Additive.rec with
@@ -282,9 +286,9 @@ private theorem chi_diamondLambda_perL (M : ℕ) [NeZero M] (u : (ZMod M)ˣ)
       change χ (perHom M (Additive.ofMul γ)) = ψ (Additive.ofMul γ)
       rw [perHom_apply, hχ]
   calc
-    χ ((CohCarrier.diamondRaw M ⊥ (Lat M) (CohCarrier.gammaLift M u) (perHom M)
-        (Additive.ofMul δ) : Lat M))
-        = (χa.comp (CohCarrier.diamondRaw M ⊥ (Lat M) (CohCarrier.gammaLift M u)
+    χ ((CohCarrier.diamondRaw M ⊥ (periodLatticeBot M) (CohCarrier.gammaLift M u) (perHom M)
+        (Additive.ofMul δ) : periodLatticeBot M))
+        = (χa.comp (CohCarrier.diamondRaw M ⊥ (periodLatticeBot M) (CohCarrier.gammaLift M u)
             (perHom M))) (Additive.ofMul δ) := rfl
     _ = CohCarrier.diamondRaw M ⊥ ℤ_[p] (CohCarrier.gammaLift M u)
           (χa.comp (perHom M)) (Additive.ofMul δ) :=
@@ -301,7 +305,7 @@ private noncomputable def latDim (M : ℕ) [NeZero M] : ℕ :=
       (CohCarrier.GammaH M ⊥) (gamma_bot_congruence M))
 
 private noncomputable def latBasis (M : ℕ) [NeZero M] :
-    Module.Basis (Fin (latDim M)) ℤ (Lat M) :=
+    Module.Basis (Fin (latDim M)) ℤ (periodLatticeBot M) :=
   Classical.choose (Classical.choose_spec
     (ModularCurve.exists_basis_periodLatticeOf_linearIndependent_real_span_eq_top_of_isCongruenceSubgroup
       (CohCarrier.GammaH M ⊥) (gamma_bot_congruence M)))
@@ -313,16 +317,16 @@ private noncomputable def castZLin (p : ℕ) [Fact p.Prime] : ℤ →ₗ[ℤ] �
     simp [zsmul_eq_mul, Int.cast_mul]
 
 private noncomputable def coordZ (M : ℕ) [NeZero M] (i : Fin (latDim M)) :
-    Lat M →ₗ[ℤ] ℤ :=
+    periodLatticeBot M →ₗ[ℤ] ℤ :=
   (latBasis M).coord i
 
 private noncomputable def coordP (p : ℕ) [Fact p.Prime] (M : ℕ) [NeZero M]
-    (i : Fin (latDim M)) : Lat M →ₗ[ℤ] ℤ_[p] :=
+    (i : Fin (latDim M)) : periodLatticeBot M →ₗ[ℤ] ℤ_[p] :=
   (castZLin p).comp (coordZ M i)
 
 private noncomputable def EV (M : ℕ) [NeZero M] :
     ModularCurve.Period.parabolicHoms ℤ (CohCarrier.GammaH M ⊥) ℤ ≃ₗ[ℤ]
-      Module.Dual ℤ (Lat M) :=
+      Module.Dual ℤ (periodLatticeBot M) :=
   Classical.choose
     (ModularCurve.exists_linearEquiv_parabolicHoms_dual_periodLatticeOf_apply_periodOf_of_isCongruenceSubgroup
       (CohCarrier.GammaH M ⊥) (gamma_bot_congruence M))
@@ -368,8 +372,8 @@ private theorem coordP_perL (p : ℕ) [Fact p.Prime] (M : ℕ) [NeZero M]
   rw [h]
 
 private theorem liftBaseChange_comp_eq (p : ℕ) [Fact p.Prime] (M : ℕ) [NeZero M]
-    (χ : ↥(Lat M) →ₗ[ℤ] ℤ_[p]) (T : Module.End ℤ (Lat M))
-    (z : ℤ_[p] ⊗[ℤ] Lat M) :
+    (χ : ↥(periodLatticeBot M) →ₗ[ℤ] ℤ_[p]) (T : Module.End ℤ (periodLatticeBot M))
+    (z : ℤ_[p] ⊗[ℤ] periodLatticeBot M) :
     (χ.comp T).liftBaseChange ℤ_[p] z =
       χ.liftBaseChange ℤ_[p] ((LinearMap.baseChange ℤ_[p] T) z) := by
   induction z using TensorProduct.inductionOn with
@@ -378,7 +382,7 @@ private theorem liftBaseChange_comp_eq (p : ℕ) [Fact p.Prime] (M : ℕ) [NeZer
   | add z w hz hw => simp only [map_add, hz, hw]
 
 private theorem basis_repr_eq_coordP (p : ℕ) [Fact p.Prime] (M : ℕ) [NeZero M]
-    (i : Fin (latDim M)) (z : ℤ_[p] ⊗[ℤ] Lat M) :
+    (i : Fin (latDim M)) (z : ℤ_[p] ⊗[ℤ] periodLatticeBot M) :
     ((latBasis M).baseChange ℤ_[p]).repr z i =
       (coordP p M i).liftBaseChange ℤ_[p] z := by
   induction z using TensorProduct.inductionOn with
@@ -447,26 +451,26 @@ private theorem eJHPeriod_tateGenOpH_dia (M p : ℕ) [NeZero M] [Fact p.Prime]
     exact hspec.symm
   exact (latBasis M).baseChange ℤ_[p] |>.repr.injective hrepr
 
-private noncomputable def eJHPeriodQ (M p : ℕ) [NeZero M] [Fact p.Prime] :
-    RationalTateModule p (JH M ⊥) ≃ₗ[ℚ_[p]] ℚ_[p] ⊗[ℤ_[p]] (ℤ_[p] ⊗[ℤ] Lat M) :=
+noncomputable def eisensteinJHPeriodComplex (M p : ℕ) [NeZero M] [Fact p.Prime] :
+    RationalTateModule p (JH M ⊥) ≃ₗ[ℚ_[p]] ℚ_[p] ⊗[ℤ_[p]] (ℤ_[p] ⊗[ℤ] periodLatticeBot M) :=
   (eJHPeriod M p).baseChange ℤ_[p] ℚ_[p] (TateModule p (JH M ⊥))
-    (ℤ_[p] ⊗[ℤ] Lat M)
+    (ℤ_[p] ⊗[ℤ] periodLatticeBot M)
 
-private noncomputable abbrev cancelZp (M p : ℕ) [NeZero M] [Fact p.Prime] :
-    ℚ_[p] ⊗[ℤ_[p]] (ℤ_[p] ⊗[ℤ] Lat M) ≃ₗ[ℚ_[p]] ℚ_[p] ⊗[ℤ] Lat M :=
-  TensorProduct.AlgebraTensorModule.cancelBaseChange ℤ ℤ_[p] ℚ_[p] ℚ_[p] (Lat M)
+noncomputable abbrev cancelIntegralTensor (M p : ℕ) [NeZero M] [Fact p.Prime] :
+    ℚ_[p] ⊗[ℤ_[p]] (ℤ_[p] ⊗[ℤ] periodLatticeBot M) ≃ₗ[ℚ_[p]] ℚ_[p] ⊗[ℤ] periodLatticeBot M :=
+  TensorProduct.AlgebraTensorModule.cancelBaseChange ℤ ℤ_[p] ℚ_[p] ℚ_[p] (periodLatticeBot M)
 
-private noncomputable abbrev cancelQp (M p : ℕ) [NeZero M] [Fact p.Prime] :
+noncomputable abbrev cancelRationalTensor (M p : ℕ) [NeZero M] [Fact p.Prime] :
     ℚ_[p] ⊗[ℚ] ModularCurve.Hecke.QPeriodLatticeOfBot M ≃ₗ[ℚ_[p]]
-      ℚ_[p] ⊗[ℤ] Lat M :=
-  TensorProduct.AlgebraTensorModule.cancelBaseChange ℤ ℚ ℚ_[p] ℚ_[p] (Lat M)
+      ℚ_[p] ⊗[ℤ] periodLatticeBot M :=
+  TensorProduct.AlgebraTensorModule.cancelBaseChange ℤ ℚ ℚ_[p] ℚ_[p] (periodLatticeBot M)
 
 /-- The `ℚ_[p]`-rational period-lattice equivalence for `J₁(M)`. -/
 noncomputable def periodTateEquiv (M p : ℕ) [NeZero M] [Fact p.Prime] :
     RationalTateModule p (JOne M) ≃ₗ[ℚ_[p]]
       ℚ_[p] ⊗[ℚ] ModularCurve.Hecke.QPeriodLatticeOfBot M :=
   (rationalTateEquivPic0Bot M p).trans
-    ((eJHPeriodQ M p).trans ((cancelZp M p).trans (cancelQp M p).symm))
+    ((eisensteinJHPeriodComplex M p).trans ((cancelIntegralTensor M p).trans (cancelRationalTensor M p).symm))
 
 private theorem linearEquiv_baseChange_naturality {R A M N : Type*}
     [CommRing R] [CommRing A] [Algebra R A]
@@ -481,19 +485,19 @@ private theorem linearEquiv_baseChange_naturality {R A M N : Type*}
   | add x y hx hy => simp only [map_add, hx, hy]
 
 private theorem cancel_tower_end (M p : ℕ) [NeZero M] [Fact p.Prime]
-    (T : Module.End ℤ (Lat M))
-    (z : ℚ_[p] ⊗[ℤ_[p]] (ℤ_[p] ⊗[ℤ] Lat M)) :
-    (cancelQp M p).symm ((cancelZp M p)
+    (T : Module.End ℤ (periodLatticeBot M))
+    (z : ℚ_[p] ⊗[ℤ_[p]] (ℤ_[p] ⊗[ℤ] periodLatticeBot M)) :
+    (cancelRationalTensor M p).symm ((cancelIntegralTensor M p)
         (((LinearMap.baseChange ℤ_[p] T).baseChange ℚ_[p]) z)) =
       (LinearMap.baseChange ℚ_[p] (LinearMap.baseChange ℚ T))
-        ((cancelQp M p).symm ((cancelZp M p) z)) := by
+        ((cancelRationalTensor M p).symm ((cancelIntegralTensor M p) z)) := by
   have hZ : ((LinearMap.baseChange ℤ_[p] T).baseChange ℚ_[p]) =
-      (cancelZp M p).symm.toLinearMap.comp
-        ((LinearMap.baseChange ℚ_[p] T).comp (cancelZp M p).toLinearMap) :=
+      (cancelIntegralTensor M p).symm.toLinearMap.comp
+        ((LinearMap.baseChange ℚ_[p] T).comp (cancelIntegralTensor M p).toLinearMap) :=
     LinearMap.baseChange_baseChange (R := ℤ) (A := ℤ_[p]) (B := ℚ_[p]) (f := T)
   have hQ : ((LinearMap.baseChange ℚ_[p] (LinearMap.baseChange ℚ T))) =
-      (cancelQp M p).symm.toLinearMap.comp
-        ((LinearMap.baseChange ℚ_[p] T).comp (cancelQp M p).toLinearMap) :=
+      (cancelRationalTensor M p).symm.toLinearMap.comp
+        ((LinearMap.baseChange ℚ_[p] T).comp (cancelRationalTensor M p).toLinearMap) :=
     LinearMap.baseChange_baseChange (R := ℤ) (A := ℚ) (B := ℚ_[p]) (f := T)
   rw [hZ, hQ]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
@@ -526,10 +530,10 @@ theorem periodTateEquiv_rationalHeckeOne (M p : ℕ) [NeZero M] [Fact p.Prime]
       heckeTLambdaRat M p hℓ hℓM (periodTateEquiv M p x) := by
   have : NeZero ℓ := ⟨hℓ.ne_zero⟩
   have h1 := rationalTateEquivPic0Bot_heckeGenOne M p hcomm ∅ ℓ hℓ (by simp) hℓM x
-  have h2 : ∀ y, eJHPeriodQ M p
+  have h2 : ∀ y, eisensteinJHPeriodComplex M p
       ((tateGenOpH M ⊥ ∅ p (.T ℓ hℓ (by simp) hℓM)).baseChange ℚ_[p] y) =
       ((LinearMap.baseChange ℤ_[p] (ModularCurve.Hecke.heckeTLambda M hℓ hℓM)).baseChange
-        ℚ_[p]) (eJHPeriodQ M p y) := by
+        ℚ_[p]) (eisensteinJHPeriodComplex M p y) := by
     intro y
     exact linearEquiv_baseChange_naturality (R := ℤ_[p]) (A := ℚ_[p])
       (eJHPeriod M p)
@@ -550,10 +554,10 @@ theorem periodTateEquiv_diamondGen (M p : ℕ) [NeZero M] [Fact p.Prime]
         (rationalHeckeRepOne p (JOne M) (diamondGen d) x) =
       diamondLambdaRat M p (ZMod.unitOfCoprime d hd) (periodTateEquiv M p x) := by
   have h1 := rationalTateEquivPic0Bot_diamondGen M p hcomm ∅ d hd x
-  have h2 : ∀ y, eJHPeriodQ M p
+  have h2 : ∀ y, eisensteinJHPeriodComplex M p
       ((tateGenOpH M ⊥ ∅ p (.dia (ZMod.unitOfCoprime d hd))).baseChange ℚ_[p] y) =
       ((LinearMap.baseChange ℤ_[p] (ModularCurve.Hecke.diamondLambda M
-        (ZMod.unitOfCoprime d hd))).baseChange ℚ_[p]) (eJHPeriodQ M p y) := by
+        (ZMod.unitOfCoprime d hd))).baseChange ℚ_[p]) (eisensteinJHPeriodComplex M p y) := by
     intro y
     exact linearEquiv_baseChange_naturality (R := ℤ_[p]) (A := ℚ_[p])
       (eJHPeriod M p)

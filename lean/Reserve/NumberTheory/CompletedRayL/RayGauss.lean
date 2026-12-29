@@ -22,13 +22,17 @@ Reserve/NumberTheory/CompletedRayL/PinRecord.lean). See Reserve/README.md.
   ported to mathlib's Fourier API.
 
 -/
-import FLTForHuman.Analysis.Fourier.PoissonSummationPi
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.Fourier.PoissonSummation
-import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Poisson
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+module
+
+public import FLTForHuman.Analysis.Fourier.PoissonSummationPi
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.Fourier.PoissonSummation
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Poisson
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+
+@[expose] public section
 
 set_option autoImplicit false
 

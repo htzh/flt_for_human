@@ -20,11 +20,14 @@ nondegeneracy of the lattice, the latter transferred from the ported coordinate 
 coordinate map of a basis (`periodLattice_realSpan`); and `exists_frame_coordinates`, the end-to-end
 use of the frame.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Frame
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Frame
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+
+@[expose] public section
 
 set_option autoImplicit false
 

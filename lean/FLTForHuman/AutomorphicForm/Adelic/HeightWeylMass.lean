@@ -40,18 +40,21 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_pos_eventually_le_sub_one_half_mul_setIntegral_adelicHeight_weyl_unipotent_rpow.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Coset
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.BoxBounds
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.PureTensorProd
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.AdelicBox.Normalization
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.PrimeNormSums
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Coset
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.BoxBounds
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.PureTensorProd
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.NumberTheory.AdelicBox.Normalization
+public import FLTForHuman.NumberTheory.PrimeNormSums
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+
+@[expose] public section
 
 set_option autoImplicit false
 

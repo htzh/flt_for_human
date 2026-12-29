@@ -14,7 +14,11 @@
 
   spec-pin: Definitions/Def_IsDedekindDomain_FiniteUnitIdelesOutside.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+module
+
+public import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -40,10 +40,14 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_finite_torsion_of_forall_primePow.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_torsion_exists_forall_ord_eq_mul.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_torsion_exists_forall_ord_eq_mul.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.Basic.Finite.Prod
-import Mathlib.Data.Nat.Factorization.Induction
-import Mathlib.RingTheory.Coprime.Lemmas
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.Basic.Finite.Prod
+public import Mathlib.Data.Nat.Factorization.Induction
+public import Mathlib.RingTheory.Coprime.Lemmas
+
+@[expose] public section
 
 set_option autoImplicit false
 

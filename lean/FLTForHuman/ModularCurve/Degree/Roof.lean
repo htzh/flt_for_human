@@ -19,14 +19,18 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_heckeRoof_adjoin_range_union_eq_top.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_finrankAlong_towerSubstBar_comp_heckeAlphaBar.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Invariants
-import FLTForHuman.ModularCurve.Degree.Relfinrank
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.ModularCurve.Degree.PhiData
-import FLTForHuman.ModularCurve.Defs.DegeneracyTower
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Collapse
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+module
+
+public import FLTForHuman.ModularCurve.Defs.Invariants
+public import FLTForHuman.ModularCurve.Degree.Relfinrank
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.ModularCurve.Degree.PhiData
+public import FLTForHuman.ModularCurve.Defs.DegeneracyTower
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Collapse
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

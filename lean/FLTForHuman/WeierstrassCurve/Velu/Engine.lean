@@ -18,11 +18,15 @@ Reference (public mirror, pinned):
 
   spec-pin: P2M/Sol/S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Formula
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.Tactic.ComputeDegree
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Formula
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.Tactic.ComputeDegree
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+
+@[expose] public section
 
 open Polynomial Finset
 open scoped Polynomial.Bivariate

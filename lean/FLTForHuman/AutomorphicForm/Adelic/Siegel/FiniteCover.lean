@@ -62,12 +62,16 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_SiegelCovering_centreCutSiegelSet_coversModCentre_rat.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_SiegelCovering_coversModCentre_productionPinsGeneral_D_rat.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
-import FLTForHuman.AutomorphicForm.Adelic.ContentBound
-import FLTForHuman.AutomorphicForm.Adelic.FiniteIntegralConjugation
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApproxRat
-import Mathlib.RingTheory.Complex
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ContentBound
+public import FLTForHuman.AutomorphicForm.Adelic.FiniteIntegralConjugation
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApproxRat
+public import Mathlib.RingTheory.Complex
+public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -18,8 +18,12 @@
   spec-pin: Theorems/Thm_TateCurve_equation_pointX_pointY.lean
   spec-pin: P2M/Sol/S_TateCurve_equation_pointX_pointY.lean
 -/
-import FLTForHuman.TateCurve.QShift
-import FLTForHuman.TateCurve.SeriesIdentities
+module
+
+public import FLTForHuman.TateCurve.QShift
+public import FLTForHuman.TateCurve.SeriesIdentities
+
+@[expose] public section
 
 set_option autoImplicit false
 

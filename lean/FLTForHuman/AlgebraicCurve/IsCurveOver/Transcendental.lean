@@ -43,15 +43,19 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_isCurveOver_of_transcendental_of_isSeparable.
 spec-pin: Theorems/Thm_AlgebraicCurve_isCurveOver_iff_exists_transcendental_finiteDimensional.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_isCurveOver_iff_exists_transcendental_finiteDimensional.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.IsSeparable
-import FLTForHuman.AlgebraicCurve.Place.FiniteResidue
-import FLTForHuman.AlgebraicCurve.IsCurveOver.PerfectField
-import FLTForHuman.AlgebraicCurve.IsCurveOver.SeparatingTranscendental
-import FLTForHuman.AlgebraicCurve.P1.UnitFinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.IsSeparable
+public import FLTForHuman.AlgebraicCurve.Place.FiniteResidue
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.PerfectField
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.SeparatingTranscendental
+public import FLTForHuman.AlgebraicCurve.P1.UnitFinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

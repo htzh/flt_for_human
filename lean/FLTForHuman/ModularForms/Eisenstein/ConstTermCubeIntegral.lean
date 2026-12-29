@@ -35,14 +35,17 @@
   spec-pin: Theorems/Thm_EisensteinSeries_tsum_inv_cube_congr_one_ne_zero_and_exists_isIntegral.lean
   spec-pin: P2M/Sol/S_EisensteinSeries_tsum_inv_cube_congr_one_ne_zero_and_exists_isIntegral.lean
 -/
+module
 
-import FLTForHuman.NumberTheory.ZModPowerTsum
-import Mathlib.Algebra.Polynomial.Monic
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.NumberTheory.Bernoulli
-import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
+public import FLTForHuman.NumberTheory.ZModPowerTsum
+public import Mathlib.Algebra.Polynomial.Monic
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.NumberTheory.Bernoulli
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 set_option autoImplicit false
 

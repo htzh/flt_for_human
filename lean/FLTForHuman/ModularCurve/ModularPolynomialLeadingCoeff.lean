@@ -43,15 +43,19 @@
   public one is imported from `ModularPolynomialIrreducible.lean`).
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_isUnit_leadingCoeff_diag_of_not_isSquare.lean
 -/
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.ModularCurve.ModularPolynomialUniquenessIrreducible
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotProduct
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
-import Mathlib.NumberTheory.Cyclotomic.Basic
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+module
+
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.ModularPolynomialUniquenessIrreducible
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotProduct
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

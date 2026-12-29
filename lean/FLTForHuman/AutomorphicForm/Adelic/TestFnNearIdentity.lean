@@ -22,14 +22,18 @@
   `Definitions/Def_NumberField_AdelicBox.lean`, so it is imported from
   `NumberTheory/AdelicBox.lean` at its pin home (playbook §3.1, §5).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import Mathlib.Analysis.Calculus.BumpFunction.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicBox
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicBox
+
+@[expose] public section
 
 set_option autoImplicit false
 

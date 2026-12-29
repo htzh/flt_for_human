@@ -20,13 +20,19 @@
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_pureTensor_eq.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_comp_mul_left.lean
 -/
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import Mathlib.Algebra.Module.ZLattice.Covolume
-import Mathlib.NumberTheory.NumberField.Discriminant.Different
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import Mathlib.Topology.Algebra.Group.OpenMapping
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.Topology.Algebra.Group.OpenMapping
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.RingTheory.Flat.TorsionFree
+
+@[expose] public section
 
 set_option autoImplicit false
 

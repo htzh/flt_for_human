@@ -122,23 +122,27 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_orthogonal_isIrreducibleCuspSubrep_sum_eq_of_apply_eq_smul.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_iSup_inf_levelInvariantSubmodule_inf_archCutSubmodule_le.lean
 -/
-import FLTForHuman.Analysis.Normed.Operator.CompactFiniteDimensional
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalTestFn
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.MeasureTheory.HaarAveraging
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.RepresentationTheory.Irreducible
-import Mathlib.RepresentationTheory.Invariants
+module
+
+public import FLTForHuman.Analysis.Normed.Operator.CompactFiniteDimensional
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.MeasureTheory.HaarAveraging
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RepresentationTheory.Invariants
+
+@[expose] public section
 
 set_option autoImplicit false
 

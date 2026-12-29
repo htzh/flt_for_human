@@ -14,13 +14,17 @@
   spec-pin: P2M/Sol/S_ModularCurve_finrank_adjoin_jqNModC_eq_dedekindPsi_of_charZero.lean
   spec-pin: Theorems/Thm_ModularCurve_finrank_adjoin_jqNModC_eq_dedekindPsi_of_charZero.lean
 -/
-import FLTForHuman.ModularCurve.Defs.QExpandCharP
-import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.PrimePowerStep
-import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
-import Mathlib.Algebra.Polynomial.Eval.Irreducible
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+module
+
+public import FLTForHuman.ModularCurve.Defs.QExpandCharP
+public import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.PrimePowerStep
+public import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
+public import Mathlib.Algebra.Polynomial.Eval.Irreducible
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin installs the `Fact (Nat.Prime (ringChar K))` and `NeZero ((d : ℕ) : K)`

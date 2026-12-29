@@ -23,23 +23,27 @@ re-provisioned both `private` here; the refactor round landed
 block, and promoted this wrapper under the pin's public name.  See
 `lean/logs/riemann-roch-friction.md` § Set H2 and § Refactor round.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import FLTForHuman.AlgebraicCurve.IsCurveOver.SeparatingTranscendental
-import Mathlib.RingTheory.Kaehler.Polynomial
-import Mathlib.RingTheory.Etale.Kaehler
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.Etale.Basic
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.FieldTheory.SeparablyGenerated
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.LinearAlgebra.Basis.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.SeparatingTranscendental
+public import Mathlib.RingTheory.Kaehler.Polynomial
+public import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Etale.Field
+public import Mathlib.RingTheory.Etale.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.FieldTheory.SeparablyGenerated
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.LinearAlgebra.Basis.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

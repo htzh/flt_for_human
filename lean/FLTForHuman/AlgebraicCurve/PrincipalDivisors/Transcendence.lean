@@ -47,13 +47,17 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_count_normalizedFactors_span_singleton.
 spec-pin: Theorems/Thm_AlgebraicCurve_Divisor_pushforward_div.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_pushforward_div.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.RingTheory.Ideal.Norm.RelNorm
-import Mathlib.FieldTheory.Perfect
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.RingTheory.Ideal.Norm.RelNorm
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

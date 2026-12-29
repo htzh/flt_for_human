@@ -63,9 +63,13 @@ spec-pin: P2M/Sol/S_ModularCurve_toricPoint_snd_coeff_zero.lean
 spec-pin: P2M/Sol/S_ModularCurve_tsum_of_coeff_lt_eq_zero.lean
 spec-pin: P2M/Sol/S_ModularCurve_qTwist_nonToricPoint_of_pow_eq_one.lean
 -/
-import FLTForHuman.ModularCurve.TateSlots.Convergence
-import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
-import FLTForHuman.ModularCurve.Defs.Twist
+module
+
+public import FLTForHuman.ModularCurve.TateSlots.Convergence
+public import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 

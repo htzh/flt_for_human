@@ -22,19 +22,21 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_addMonoidHom_exp_eq_of_norm_eq_one_of_trace_sq_le_four_of_finiteIndex.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_addMonoidHom_exp_eq_of_norm_eq_one_of_trace_sq_le_four_of_finiteIndex.lean
 -/
-import FLTForHuman.ModularCurve.Period.ParabolicHomsDetermination
-import Mathlib.Algebra.Group.Prod
-import Mathlib.Analysis.Complex.Circle
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.FiniteAbelian.Basic
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.GroupTheory.Schreier
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+module
+
+public import FLTForHuman.ModularCurve.Period.ParabolicHomsDetermination
+public import Mathlib.Algebra.Group.Prod
+public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.Schreier
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+
+@[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped MatrixGroups
 open CongruenceSubgroup
@@ -174,27 +176,27 @@ private theorem trace_sq_le_four_of_isOfFinOrder (γ : SL(2, ℤ)) (hγ : IsOfFi
 
 variable (Γ : Subgroup SL(2, ℤ))
 
-private def Ell : Set Γ := {γ | ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).trace ^ 2 ≤ 4}
+def Ell : Set Γ := {γ | ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).trace ^ 2 ≤ 4}
 
-private def Msub : Subgroup (Abelianization Γ) :=
+def Msub : Subgroup (Abelianization Γ) :=
   Subgroup.closure (Abelianization.of '' Ell Γ)
 
-private abbrev Qm := Abelianization Γ ⧸ Msub Γ
+abbrev Qm := Abelianization Γ ⧸ Msub Γ
 
-private abbrev Q := Additive (Qm Γ)
+abbrev Q := Additive (Qm Γ)
 
-private def piM : Γ →* Qm Γ := (QuotientGroup.mk' (Msub Γ)).comp Abelianization.of
+def piM : Γ →* Qm Γ := (QuotientGroup.mk' (Msub Γ)).comp Abelianization.of
 
-private def piA : Additive Γ →+ Q Γ := MonoidHom.toAdditive (piM Γ)
+def piA : Additive Γ →+ Q Γ := MonoidHom.toAdditive (piM Γ)
 
-private theorem piM_surjective : Function.Surjective (piM Γ) := by
+theorem piM_surjective : Function.Surjective (piM Γ) := by
   intro q
   induction q using QuotientGroup.induction_on with
   | H a =>
     induction a using QuotientGroup.induction_on with
     | H g => exact ⟨g, rfl⟩
 
-private theorem piA_surjective : Function.Surjective (piA Γ) := fun q =>
+theorem piA_surjective : Function.Surjective (piA Γ) := fun q =>
   let ⟨g, hg⟩ := piM_surjective Γ (Additive.toMul q); ⟨Additive.ofMul g, hg⟩
 
 private theorem piM_eq_one {γ : Γ} (hγ : γ ∈ Ell Γ) : piM Γ γ = 1 :=
@@ -229,9 +231,9 @@ private theorem fg_SL2Z : Group.FG SL(2, ℤ) :=
     _root_.SpecialLinearGroup.SL2Z_generators, Set.toFinite _⟩
 
 private theorem fgQ [Γ.FiniteIndex] : AddGroup.FG (Q Γ) := by
-  haveI := fg_SL2Z
-  haveI : Group.FG Γ := inferInstance
-  haveI : Group.FG (Qm Γ) := Group.fg_of_surjective (piM_surjective Γ)
+  have := fg_SL2Z
+  have : Group.FG Γ := inferInstance
+  have : Group.FG (Qm Γ) := Group.fg_of_surjective (piM_surjective Γ)
   infer_instance
 
 private theorem apply_eq_zero_of_nsmul_eq_zero {A : Type*} [AddGroup A] (ψ : A →+ ℝ) {x : A} {m : ℕ}
@@ -247,7 +249,7 @@ variable {Γ} [Γ.FiniteIndex]
 variable {n : ℕ} {ι : Type} [Fintype ι] {p e : ι → ℕ}
   (eqv : Q Γ ≃+ (Fin n →₀ ℤ) × DirectSum ι (fun i => ZMod (p i ^ e i)))
 
-omit [Fintype ι] in
+omit [Fintype ι] [Γ.FiniteIndex] in
 private theorem hom_ext_of_basis {A : Type*} [AddCommGroup A] (ψ₁ ψ₂ : Q Γ →+ A)
     (hb : ∀ j, ψ₁ (eqv.symm (Finsupp.single j 1, 0)) = ψ₂ (eqv.symm (Finsupp.single j 1, 0)))
     (ht : ∀ t, ψ₁ (eqv.symm (0, t)) = ψ₂ (eqv.symm (0, t))) : ψ₁ = ψ₂ := by
@@ -263,11 +265,12 @@ private theorem hom_ext_of_basis {A : Type*} [AddCommGroup A] (ψ₁ ψ₂ : Q �
   congr 1
   exact DFunLike.congr_fun hfree v
 
+omit [Γ.FiniteIndex] in
 private theorem realChar_eq_zero (hp : ∀ i, (p i).Prime) (ψ : Q Γ →+ ℝ)
     (hψ : ∀ j, ψ (eqv.symm (Finsupp.single j 1, 0)) = 0) : ψ = 0 := by
   classical
-  haveI : ∀ i, NeZero (p i ^ e i) := fun i => ⟨pow_ne_zero _ (hp i).ne_zero⟩
-  haveI : Finite (DirectSum ι fun i => ZMod (p i ^ e i)) :=
+  have : ∀ i, NeZero (p i ^ e i) := fun i => ⟨pow_ne_zero _ (hp i).ne_zero⟩
+  have : Finite (DirectSum ι fun i => ZMod (p i ^ e i)) :=
     Finite.of_equiv _ DFinsupp.equivFunOnFintype.symm
   refine hom_ext_of_basis eqv ψ 0 (by simpa using hψ) fun t => ?_
   obtain ⟨m, hm, hmt⟩ := (isOfFinAddOrder_of_finite t).exists_nsmul_eq_zero
@@ -301,13 +304,13 @@ private theorem main [Γ.FiniteIndex] (χ : Γ → ℂ) (hmul : ∀ γ δ, χ (�
         φ (Additive.ofMul γ) = 0) ∧
       ∀ γ, χ γ = Complex.exp (2 * Real.pi * Complex.I * (φ (Additive.ofMul γ) : ℂ)) := by
   classical
-  haveI := fgQ (Γ := Γ)
+  have := fgQ (Γ := Γ)
   obtain ⟨n, ι, _, p, hp, e, ⟨eqv⟩⟩ := AddCommGroup.equiv_free_prod_directSum_zmod (Q Γ)
 
   have he : ∀ i, e i = 0 := by
     by_contra hne
     obtain ⟨i₀, hi₀⟩ := not_forall.mp hne
-    haveI : Fact (1 < p i₀ ^ e i₀) := ⟨Nat.one_lt_pow hi₀ (hp i₀).one_lt⟩
+    have : Fact (1 < p i₀ ^ e i₀) := ⟨Nat.one_lt_pow hi₀ (hp i₀).one_lt⟩
 
     let tcrd : Q Γ →+ ZMod (p i₀ ^ e i₀) :=
       (DirectSum.component ℤ ι (fun i => ZMod (p i ^ e i)) i₀).toAddMonoidHom.comp

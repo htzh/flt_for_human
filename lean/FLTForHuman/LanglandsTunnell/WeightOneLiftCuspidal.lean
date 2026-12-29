@@ -84,23 +84,25 @@
   So the natural cost lies in `(12500, 25000]` heartbeats, i.e. under 0.7 % of the project's
   4,000,000 cap. The module is silent at the playbook's 200,000 and at the project default.
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
 
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTermUnipotent
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.Bounds
+@[expose] public section
 
 set_option autoImplicit false
 

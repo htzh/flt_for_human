@@ -30,12 +30,16 @@
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_QExpansionDiff.lean>,
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_theta_coeff.lean>
 -/
-import Mathlib.NumberTheory.ModularForms.Derivative
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.RingTheory.LaurentSeries
-import FLTForHuman.ModularForms.QCoeff
+module
+
+public import Mathlib.NumberTheory.ModularForms.Derivative
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.RingTheory.LaurentSeries
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

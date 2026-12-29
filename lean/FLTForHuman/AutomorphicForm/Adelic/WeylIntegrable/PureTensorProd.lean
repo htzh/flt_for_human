@@ -4,10 +4,14 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_LocalIntertwining_integral_adeleRing_pureTensor_prod_mul_finprod_unramifiedWeylIntegrand_mul_tprod.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.NormProdSum
-import FLTForHuman.AutomorphicForm.Adelic.LocalIntertwiningFinprod
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicBox.Normalization
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.NormProdSum
+public import FLTForHuman.AutomorphicForm.Adelic.LocalIntertwiningFinprod
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicBox.Normalization
+
+@[expose] public section
 
 set_option autoImplicit false
 

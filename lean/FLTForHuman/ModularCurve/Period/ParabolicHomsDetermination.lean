@@ -40,18 +40,22 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_exp_eq_of_invariant_ne_zero_isParabolicHom.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_exp_eq_of_invariant_ne_zero_isParabolicHom.lean
 -/
-import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.PeriodHomParabolic
-import Mathlib.Analysis.Complex.CoveringMap
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.GroupTheory.Transfer
-import Mathlib.Algebra.Group.Int.TypeTags
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import FLTForHuman.GroupTheory.ModularGroup.Parabolic
-import FLTForHuman.GroupTheory.ModularGroup.FreeProduct
-import FLTForHuman.GroupTheory.BassSerre.MinimalPeriod
-import FLTForHuman.GroupTheory.FreeProductCrossed
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodHomParabolic
+public import Mathlib.Analysis.Complex.CoveringMap
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.GroupTheory.Transfer
+public import Mathlib.Algebra.Group.Int.TypeTags
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+public import FLTForHuman.GroupTheory.ModularGroup.FreeProduct
+public import FLTForHuman.GroupTheory.BassSerre.MinimalPeriod
+public import FLTForHuman.GroupTheory.FreeProductCrossed
+
+@[expose] public section
 
 set_option autoImplicit false
 

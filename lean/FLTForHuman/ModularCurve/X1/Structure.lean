@@ -71,21 +71,25 @@ spec-pin: P2M/Sol/S_ModularCurve_diffQExp_x1FunctionFieldBar_injective.lean
 spec-pin: P2M/Sol/S_ModularCurve_closure_elemSet_eq_top.lean
 spec-pin: P2M/Sol/S_ModularCurve_hasCanonicalDivisor_x1FunctionFieldBar.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularCurve.Defs.SL2Elementary
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import Mathlib.RingTheory.HahnSeries.Basic
-import Mathlib.NumberTheory.Modular
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.Defs.SL2Elementary
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import Mathlib.RingTheory.HahnSeries.Basic
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

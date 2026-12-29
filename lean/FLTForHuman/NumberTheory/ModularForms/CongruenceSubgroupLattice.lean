@@ -56,18 +56,22 @@ spec-pin: P2M/Sol/S_CongruenceSubgroup_exists_finset_transversal_adapted_T_S.lea
 spec-pin: P2M/Sol/S_CongruenceSubgroup_mem_or_neg_mem_Gamma1_iff_and_exists_T_zpow_S_inv_iff.lean
 spec-pin: P2M/Sol/S_CongruenceSubgroup_relIndex_gamma1_inf_gamma0_mul_of_dvd.lean
 -/
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import Mathlib.RingTheory.Int.Basic
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import Mathlib.RingTheory.Int.Basic
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

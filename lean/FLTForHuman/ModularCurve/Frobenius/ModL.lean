@@ -39,9 +39,13 @@ instantiation — and is imported through `QExpandCharP` for the
 
   spec-pin: Definitions/Def_ModularCurve_FrobeniusModL.lean
 -/
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularCurve.Defs.QExpandCharP
+module
+
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.ModularCurve.Defs.QExpandCharP
+
+@[expose] public section
 
 set_option autoImplicit false
 

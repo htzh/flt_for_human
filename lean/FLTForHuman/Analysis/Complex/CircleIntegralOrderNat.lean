@@ -19,11 +19,14 @@ Reused, not re-proved: `Complex.circleIntegral_eq_sum_residue_of_simplePole`
 spec-pin: Theorems/Thm_Complex_circleIntegral_mul_deriv_div_sub_eq_sum_analyticOrderNatAt.lean
 spec-pin: P2M/Sol/S_Complex_circleIntegral_mul_deriv_div_sub_eq_sum_analyticOrderNatAt.lean
 -/
+module
 
-import FLTForHuman.Analysis.Complex.CircleIntegralResidue
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.CauchyIntegral
+public import FLTForHuman.Analysis.Complex.CircleIntegralResidue
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.CauchyIntegral
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -20,13 +20,17 @@
   `FrobeniusDensity/Basic.lean`, which is why that module is imported here.
   All other helpers are transcribed `private`, exactly as in the pin.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.BadPrimes
-import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
-import Mathlib.NumberTheory.RamificationInertia.Galois
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.FieldTheory.Fixed
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Tactic.Group
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.BadPrimes
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
+public import Mathlib.NumberTheory.RamificationInertia.Galois
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.Fixed
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Tactic.Group
+
+@[expose] public section
 
 set_option autoImplicit false
 open NumberField Ideal

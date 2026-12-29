@@ -61,14 +61,17 @@
   spec-pin: Theorems/Thm_PeriodPair_exists_gamma1_two_eq_weierstrassP_and_slash_and_qExpansion_coeff.lean
   spec-pin: P2M/Sol/S_PeriodPair_exists_gamma1_two_eq_weierstrassP_and_slash_and_qExpansion_coeff.lean
 -/
+module
 
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.Analysis.Complex.IntegerCompl
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.Tactic
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.Analysis.Complex.IntegerCompl
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

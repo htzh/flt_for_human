@@ -15,9 +15,13 @@
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NumberField_CompletedRayL.lean>
 
 -/
-import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
-import Mathlib.NumberTheory.LSeries.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+module
+
+public import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
+public import Mathlib.NumberTheory.LSeries.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -26,8 +26,12 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_SigmaCentralizer.lean
 -/
-import Mathlib.GroupTheory.Subgroup.Centralizer
-import Mathlib.Tactic.Group
+module
+
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.Tactic.Group
+
+@[expose] public section
 
 set_option autoImplicit false
 

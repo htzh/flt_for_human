@@ -23,15 +23,19 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_algHom_qExpFunctionFieldC_gammaH_bot_comp_eq_iff_and_comp_diamondPullbackModL_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_algHom_qExpFunctionFieldC_gamma1_comp_eq_of_map_eq_or_eq_neg.lean
 -/
-import FLTForHuman.WeierstrassCurve.Monodromy.Prelude
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
-import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
-import FLTForHuman.ModularCurve.X1.Defs
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.Algebra.Polynomial.Splits
-import Mathlib.FieldTheory.Fixed
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import FLTForHuman.WeierstrassCurve.Monodromy.Prelude
+public import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+public import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.FieldTheory.Fixed
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

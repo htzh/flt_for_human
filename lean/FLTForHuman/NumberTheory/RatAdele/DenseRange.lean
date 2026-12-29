@@ -61,10 +61,14 @@
   spec-pin: P2M/Sol/S_RatAdele_denseRange_algebraMap_add_adeleSingleAt.lean
   spec-pin: Theorems/Thm_RatAdele_denseRange_algebraMap_add_adeleSingleAt.lean
 -/
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
-import FLTForHuman.NumberTheory.NumberField.DenseRange
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.Topology.Algebra.RestrictedProduct.TopologicalSpace
+module
+
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import FLTForHuman.NumberTheory.NumberField.DenseRange
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.Topology.Algebra.RestrictedProduct.TopologicalSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

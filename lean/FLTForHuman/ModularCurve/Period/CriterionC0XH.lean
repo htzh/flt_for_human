@@ -33,14 +33,18 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_abelJacobi_mem_periodLatticeOf_gammaH_of_isPrincipal.lean
 -/
-import FLTForHuman.ModularCurve.Period.AbelFibrePrinciple
-import FLTForHuman.ModularCurve.Period.RealizeTendsto
-import FLTForHuman.ModularCurve.RamificationGammaH
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.JqIntegralRatios
+module
+
+public import FLTForHuman.ModularCurve.Period.AbelFibrePrinciple
+public import FLTForHuman.ModularCurve.Period.RealizeTendsto
+public import FLTForHuman.ModularCurve.RamificationGammaH
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

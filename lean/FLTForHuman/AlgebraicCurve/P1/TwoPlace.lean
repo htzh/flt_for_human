@@ -8,7 +8,11 @@ Port of the unique tail of
 `P1/Core`; only the declarations absent from the port are transcribed, stated
 at the pin's `placeInfty` spelling (definitionally the port's `p1PlaceInfty`).
 -/
-import FLTForHuman.AlgebraicCurve.P1.Core
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.Core
+
+@[expose] public section
 
 noncomputable section
 open Polynomial IsDedekindDomain WithZero IsLocalRing UniqueFactorizationMonoid

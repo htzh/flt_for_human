@@ -78,17 +78,21 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_constantReduction_of_constantFieldExtension.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_constantReduction_of_constantFieldExtension.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.AlgebraicCurve.DivisorPlaceReduction
-import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtensionRamification
-import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
-import FLTForHuman.RingTheory.Valuation.ChevalleyExtension
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import FLTForHuman.AlgebraicCurve.DivisorPlaceReduction
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Place.ConstantFieldExtensionRamification
+public import FLTForHuman.AlgebraicCurve.Place.FromValuationSubring
+public import FLTForHuman.RingTheory.Valuation.ChevalleyExtension
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

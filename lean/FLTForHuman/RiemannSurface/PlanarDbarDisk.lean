@@ -15,13 +15,17 @@
   whose ∂̄ recovers `g` (Cauchy–Pompeiu).  This file isolates exactly the
   Mathlib gap on that route; see `dbar_disk_solvable` below.
 -/
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Calculus.ContDiff.Convolution
-import Mathlib.Analysis.SpecialFunctions.PolarCoord
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Topology.UniformSpace.Uniformizable
+module
+
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.ContDiff.Convolution
+public import Mathlib.Analysis.SpecialFunctions.PolarCoord
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.Topology.UniformSpace.Uniformizable
+
+@[expose] public section
 open scoped Real Topology ENNReal
 open Complex MeasureTheory
 
@@ -304,7 +308,7 @@ theorem dbar_polar_identity (g : ℂ → ℂ) (w : ℂ) (θ : ℝ) :
 
 /-- The radial map `r ↦ z + r•c : ℝ → ℂ` (real scalar multiple), as the building block of the
 radial slice.  `C^∞` and, for `c ≠ 0`, a closed embedding (proper affine). -/
-private noncomputable def radialMap (z c : ℂ) : ℝ → ℂ := fun r => z + r • c
+noncomputable def radialMap (z c : ℂ) : ℝ → ℂ := fun r => z + r • c
 
 theorem contDiff_radialMap (z c : ℂ) : ContDiff ℝ (⊤ : ℕ∞) (radialMap z c) := by
   unfold radialMap; fun_prop
@@ -358,7 +362,7 @@ theorem radial_integral {g : ℂ → ℂ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) (
   simp [radialMap]
 
 /-- The angular slice `θ ↦ z + r·(cos θ + sin θ·I)` (fixed radius `r`). -/
-private noncomputable def angularMap (z : ℂ) (r : ℝ) : ℝ → ℂ :=
+noncomputable def angularMap (z : ℂ) (r : ℝ) : ℝ → ℂ :=
   fun θ => z + (r : ℂ) * (Real.cos θ + Real.sin θ * I)
 
 theorem contDiff_angularMap (z : ℂ) (r : ℝ) : ContDiff ℝ (⊤ : ℕ∞) (angularMap z r) := by

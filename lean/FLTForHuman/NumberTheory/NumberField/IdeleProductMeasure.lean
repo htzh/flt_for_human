@@ -21,16 +21,20 @@
 
   spec-pin: Definitions/Def_NumberField_IdeleProductMeasure.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.UnitIdelesOutside
-import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittakerZetaIntegrand
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import Mathlib.MeasureTheory.Measure.Haar.Basic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.UnitIdelesOutside
+public import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittakerZetaIntegrand
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

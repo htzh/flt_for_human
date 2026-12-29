@@ -31,15 +31,18 @@
   spec-pin: Theorems/Thm_NumberField_AdelicBox_integral_cond_adelicBox_comp_mul_algebraMap.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicBox_integral_cond_adelicBox_comp_mul_algebraMap.lean
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicModulus
-import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.MeasureTheory.Group.LIntegral
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.MeasureTheory.Group.LIntegral
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

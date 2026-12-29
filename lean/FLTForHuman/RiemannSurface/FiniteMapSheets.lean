@@ -12,15 +12,19 @@ finite branch-value sets, a disk in `ℂ` carries sheets for both curves, and
 `Place.restrictAlong φ` maps each sheet of `F'` bijectively onto a sheet of
 `F`, with `finrankAlong ℂ φ` sheets over each base sheet.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
-import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
-import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
-import FLTForHuman.Topology.Covering.Sheet
-import Mathlib.Analysis.Normed.Module.Connected
+public import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
+public import FLTForHuman.Topology.Covering.Sheet
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Covering.Besicovitch
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -27,14 +27,18 @@
   `db584cd6`); port mathlib `v4.34.0`. The pin namespaces (`LSeries`) are kept; no `p2m_*`
   scaffolding is transcribed.
 -/
-import Mathlib.NumberTheory.LSeries.Positivity
-import Mathlib.NumberTheory.LSeries.Deriv
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import Mathlib.NumberTheory.LSeries.Deriv
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Tactic.ArithMult
+
+@[expose] public section
 
 set_option autoImplicit false
 

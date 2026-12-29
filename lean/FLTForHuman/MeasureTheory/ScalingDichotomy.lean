@@ -15,7 +15,11 @@
   group, so its home is `MeasureTheory/`, not `AutomorphicForm/` (playbook §3.1);
   the pin namespace `MeasureTheory.ScalingDichotomy` is kept for checker fidelity.
 -/
-import Mathlib.MeasureTheory.Group.Measure
+module
+
+public import Mathlib.MeasureTheory.Group.Measure
+
+@[expose] public section
 
 set_option autoImplicit false
 

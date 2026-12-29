@@ -26,7 +26,11 @@ consumer (`ModularCurve/FunctionFieldGeneration/Capstone.lean`).
 No `spec-pin:` directive: the module holds no statement of the pin's, so there is nothing
 to diff it against, and it is registered by `spec/unwired_register.py` as tier 3.
 -/
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+module
+
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

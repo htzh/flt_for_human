@@ -23,10 +23,14 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_inf_archCutSubmodule_ofChar_ne_bot_of_ne_bot.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_inf_archCutSubmodule_ofChar_ne_bot_of_ne_bot.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

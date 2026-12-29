@@ -23,9 +23,13 @@
   Nothing here imports `ModularCurve`, so the algebraic index-set layer can be
   iterated on without rebuilding the geometric/function-field tree.
 -/
-import Mathlib.Tactic
-import FLTForHuman.Modular.Algebra.Hermite
-import FLTForHuman.Modular.Algebra.BorelQuotient
+module
+
+public import Mathlib.Tactic
+public import FLTForHuman.Modular.Algebra.Hermite
+public import FLTForHuman.Modular.Algebra.BorelQuotient
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -215,16 +219,16 @@ theorem exists_sl2_of_mem_primCosetReps {N : ℕ} [NeZero N] {a b d : ℕ}
     exact Int.toNat_natCast d
 
 
-private noncomputable def chosenSL2 (N : ℕ) [NeZero N] (t : PrimCosetRep N) : SL(2, ℤ) :=
+noncomputable def chosenSL2 (N : ℕ) [NeZero N] (t : PrimCosetRep N) : SL(2, ℤ) :=
   Classical.choose (exists_sl2_of_mem_primCosetReps t.2)
 
-private theorem chosenSL2_spec (N : ℕ) [NeZero N] (t : PrimCosetRep N) :
+theorem chosenSL2_spec (N : ℕ) [NeZero N] (t : PrimCosetRep N) :
     nA N (chosenSL2 N t) = t.1.1 ∧
       nB N (chosenSL2 N t) = t.1.2.1 ∧
       nD N (chosenSL2 N t) = t.1.2.2 :=
   Classical.choose_spec (exists_sl2_of_mem_primCosetReps t.2)
 
-private noncomputable def quotientToPrimCoset (N : ℕ) [NeZero N] :
+noncomputable def quotientToPrimCoset (N : ℕ) [NeZero N] :
     (SL(2, ℤ) ⧸ Gamma0 N) → PrimCosetRep N :=
   Quotient.lift
     (fun x => ⟨(nA N x⁻¹, nB N x⁻¹, nD N x⁻¹), hermiteTriple_mem N x⁻¹⟩)
@@ -239,16 +243,16 @@ private noncomputable def quotientToPrimCoset (N : ℕ) [NeZero N] :
       rw [hyl]
       exact Prod.ext htri.1.symm (Prod.ext htri.2.1.symm htri.2.2.symm))
 
-private noncomputable def primCosetToQuotient (N : ℕ) [NeZero N]
+noncomputable def primCosetToQuotient (N : ℕ) [NeZero N]
     (t : PrimCosetRep N) : (SL(2, ℤ) ⧸ Gamma0 N) :=
   QuotientGroup.mk (chosenSL2 N t)⁻¹
 
 @[simp]
-private theorem quotientToPrimCoset_mk (N : ℕ) [NeZero N] (x : SL(2, ℤ)) :
+theorem quotientToPrimCoset_mk (N : ℕ) [NeZero N] (x : SL(2, ℤ)) :
     quotientToPrimCoset N (QuotientGroup.mk x) =
       ⟨(nA N x⁻¹, nB N x⁻¹, nD N x⁻¹), hermiteTriple_mem N x⁻¹⟩ := rfl
 
-private theorem primCosetToQuotient_quotientToPrimCoset (N : ℕ) [NeZero N] (q : SL(2, ℤ) ⧸ Gamma0 N) :
+theorem primCosetToQuotient_quotientToPrimCoset (N : ℕ) [NeZero N] (q : SL(2, ℤ) ⧸ Gamma0 N) :
     primCosetToQuotient N (quotientToPrimCoset N q) = q := by
   refine Quotient.inductionOn q ?_
   intro x
@@ -272,7 +276,7 @@ private theorem primCosetToQuotient_quotientToPrimCoset (N : ℕ) [NeZero N] (q 
     simpa using h
   simpa using hgamma
 
-private theorem quotientToPrimCoset_primCosetToQuotient (N : ℕ) [NeZero N] (t : PrimCosetRep N) :
+theorem quotientToPrimCoset_primCosetToQuotient (N : ℕ) [NeZero N] (t : PrimCosetRep N) :
     quotientToPrimCoset N (primCosetToQuotient N t) = t := by
   rw [primCosetToQuotient, quotientToPrimCoset_mk]
   apply Subtype.ext

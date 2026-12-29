@@ -11,12 +11,14 @@
   Assumes `FLTForHuman.ModularCurve.TateXBridge`,
   `FLTForHuman.ModularCurve.TateXComplex` and the period-pair lattice layer.
 -/
-import FLTForHuman.ModularCurve.TateXAdd
-import FLTForHuman.ModularCurve.TateXComplex
-import FLTForHuman.ModularCurve.TateXBridge
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.Elliptic.PeriodPair.Lattice
-import FLTForHuman.ModularCurve.TateCanonicalModel
+module
+
+public import FLTForHuman.ModularCurve.TateXComplex
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

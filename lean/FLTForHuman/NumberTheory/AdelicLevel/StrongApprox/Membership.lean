@@ -23,10 +23,14 @@
   and the `NumberField.AdelicLevel` copy of `algebraMap_mem_adicCompletionIntegers`;
   no statement is changed. The pin's `p2m_export` scaffolding is not transcribed.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Elementary
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicBox
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Elementary
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicBox
+
+@[expose] public section
 
 set_option autoImplicit false
 

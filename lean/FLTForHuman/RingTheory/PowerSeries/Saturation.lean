@@ -54,21 +54,25 @@
   spec-pin: Theorems/Thm_PowerSeries_exists_eq_C_mul_map_of_mem_span_of_saturated.lean
   spec-pin: P2M/Sol/S_PowerSeries_exists_eq_C_mul_map_of_mem_span_of_saturated.lean
 -/
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.Algebra.Module.Torsion.Free
-import Mathlib.RingTheory.Localization.Module
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.Algebra.CharP.Defs
-import Mathlib.Data.Finset.Max
-import Mathlib.Algebra.Order.GroupWithZero.Basic
+module
+
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Algebra.Module.Torsion.Free
+public import Mathlib.RingTheory.Localization.Module
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

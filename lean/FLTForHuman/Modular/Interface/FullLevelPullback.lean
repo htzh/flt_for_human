@@ -24,11 +24,16 @@ formulas.  The field map for `tGL q u` is not built here: its root-of-unity twis
 preserve the rational `q`-expansion model.  See
 `topics/hecke/TOPIC-rebuild-3-weight-two-switch.md` §6.7–§6.8 for the audits.
 -/
-import FLTForHuman.Modular.Interface.FullLevel
-import FLTForHuman.ModularCurve.LevelN.AlgHomQExpand
-import FLTForHuman.ModularCurve.Period.QExpansionDiff
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+module
+
+public import FLTForHuman.Modular.Interface.FullLevel
+public import FLTForHuman.ModularCurve.LevelN.AlgHomQExpand
+public import FLTForHuman.ModularCurve.Period.QExpansionDiff
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -58,7 +63,7 @@ private theorem gamma_le_gammaH_bot (M N : ℕ) [NeZero M] [NeZero N] (hMN : M �
     rw [map_one] at h
     simpa using h
 
-private theorem fullLevelIncludeHom_exists (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) :
+theorem fullLevelIncludeHom_exists (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) :
     ∃ Ψ : XH M ⊥ →ₐ[ℂ] XN N,
       ∀ u : XH M ⊥,
         qExpXN N (Ψ u) = ModularCurve.qExpand ℂ N (u : LaurentSeries ℂ) :=
@@ -139,7 +144,7 @@ private theorem isIntegral_of_finiteAlong {K F F' : Type} [Field K] [Field F] [F
   have : Algebra.IsIntegral F F' := Algebra.IsIntegral.of_finite F F'
   exact fun x => Algebra.IsIntegral.isIntegral x
 
-private theorem fullLevelIncludeHom_finite (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) :
+theorem fullLevelIncludeHom_finite (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) :
     AlgebraicCurve.FiniteAlong ℂ (fullLevelIncludeHom M N hMN) :=
   finiteAlong_of_exists
     (IsFunctionField.exists_transcendental (K := ℂ) (F := XN N))
@@ -147,7 +152,7 @@ private theorem fullLevelIncludeHom_finite (M N : ℕ) [NeZero M] [NeZero N] (hM
       fun _ hx => hx.1)
     (fullLevelIncludeHom M N hMN)
 
-private theorem fullLevelIncludeHom_integral (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) :
+theorem fullLevelIncludeHom_integral (M N : ℕ) [NeZero M] [NeZero N] (hMN : M ∣ N) :
     (fullLevelIncludeHom M N hMN).toRingHom.IsIntegral :=
   isIntegral_of_finiteAlong (fullLevelIncludeHom M N hMN) (fullLevelIncludeHom_finite M N hMN)
 
@@ -599,7 +604,7 @@ theorem qExpand_mem_qExpFunctionFieldC_Gamma1 (M q : ℕ) [NeZero M] [NeZero q]
       (hsubset ⟨y, hy, rfl⟩)
   exact hle ⟨x, hx, rfl⟩
 
-private theorem qExpand_mem_xHFunctionField (M q : ℕ) [NeZero M] [NeZero q]
+theorem qExpand_mem_xHFunctionField (M q : ℕ) [NeZero M] [NeZero q]
     {x : LaurentSeries ℚ} (hx : x ∈ xHFunctionField M ⊥) :
     ModularCurve.qExpand ℚ q x ∈ ModularCurve.qExpFunctionFieldC ℚ
       (fullLevelDiagSubgroup M q) := by
@@ -636,7 +641,7 @@ noncomputable def fullLevelDiagBase (M q : ℕ) [NeZero M] [NeZero q] :
       ModularCurve.qExpand ℂ q (x : LaurentSeries ℂ) :=
   rfl
 
-private theorem fullLevelDiagHom_exists_N (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+theorem fullLevelDiagHom_exists_N (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
     (hN : N = M * q ^ 2) :
     ∃ Ψ : XH M ⊥ →ₐ[ℂ] XN N,
       ∀ u : XH M ⊥,
@@ -668,7 +673,7 @@ theorem qExpXN_fullLevelDiagHom (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
         (ModularCurve.qExpand ℂ q (u : LaurentSeries ℂ)) :=
   Classical.choose_spec (fullLevelDiagHom_exists_N M q N hN) u
 
-private theorem fullLevelDiagHom_finite (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+theorem fullLevelDiagHom_finite (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
     (hN : N = M * q ^ 2) :
     AlgebraicCurve.FiniteAlong ℂ (fullLevelDiagHom M q N hN) :=
   finiteAlong_of_exists
@@ -677,7 +682,7 @@ private theorem fullLevelDiagHom_finite (M q N : ℕ) [NeZero M] [NeZero q] [NeZ
       fun _ hx => hx.1)
     (fullLevelDiagHom M q N hN)
 
-private theorem fullLevelDiagHom_integral (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
+theorem fullLevelDiagHom_integral (M q N : ℕ) [NeZero M] [NeZero q] [NeZero N]
     (hN : N = M * q ^ 2) :
     (fullLevelDiagHom M q N hN).toRingHom.IsIntegral :=
   isIntegral_of_finiteAlong (fullLevelDiagHom M q N hN)

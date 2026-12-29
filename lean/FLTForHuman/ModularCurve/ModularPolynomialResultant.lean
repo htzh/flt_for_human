@@ -11,7 +11,11 @@
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_dvd_resultant_of_mul.lean
   spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_dvd_resultant_of_mul.lean
 -/
-import FLTForHuman.ModularCurve.ModularPolynomialUniquenessIrreducible
+module
+
+public import FLTForHuman.ModularCurve.ModularPolynomialUniquenessIrreducible
+
+@[expose] public section
 
 set_option autoImplicit false
 

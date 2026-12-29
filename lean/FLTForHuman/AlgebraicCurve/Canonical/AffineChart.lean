@@ -24,7 +24,12 @@ Assumes `Canonical/ValSubringKaehler.lean` (the model predicates it bridges to).
 
 spec-pin: P2M/Sol/S_AlgebraicCurve_hasCanonicalDivisor_of_isCurveOver.lean
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.ValSubringKaehler
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.ValSubringKaehler
+public import Mathlib.RingTheory.Valuation.LocalSubring
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

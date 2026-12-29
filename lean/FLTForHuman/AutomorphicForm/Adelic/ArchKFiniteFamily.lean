@@ -40,17 +40,21 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_isOpen_forall_exists_apply_eq_sum_of_isArchKFinite_of_continuous.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isOpen_forall_exists_apply_eq_sum_of_isArchKFinite_of_continuous.lean
 -/
-import FLTForHuman.RepTheory.TranslateSpan
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import Mathlib.Data.Set.Disjoint
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Sets.Compacts
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.RepTheory.TranslateSpan
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import Mathlib.Data.Set.Disjoint
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Sets.Compacts
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

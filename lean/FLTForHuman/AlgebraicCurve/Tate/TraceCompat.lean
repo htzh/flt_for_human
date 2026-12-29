@@ -36,13 +36,16 @@ verbatim from the pin's `S_` file.
   spec-pin: Theorems/Thm_AlgebraicCurve_tateTraceCompat_of_isSeparable.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_tateTraceCompat_of_isSeparable.lean
 -/
-import FLTForHuman.AlgebraicCurve.Tate.CommFinite
-import FLTForHuman.AlgebraicCurve.Tate.Prelude
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
-import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.Analysis.Normed.Group.Ultra
+module
+
+public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+public import FLTForHuman.AlgebraicCurve.Tate.Prelude
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.Analysis.Normed.Group.Ultra
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

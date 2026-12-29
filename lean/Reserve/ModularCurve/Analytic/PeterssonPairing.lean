@@ -30,14 +30,18 @@
   hypotheses that are instances for finite-index subgroups). The two public
   headlines are the pin's statements verbatim.
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.WeightOne.Basic
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Measure.OpenPos
-import Mathlib.NumberTheory.ModularForms.ArithmeticSubgroups
-import Mathlib.NumberTheory.ModularForms.Bounds
+module
+
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Measure.OpenPos
+public import Mathlib.NumberTheory.ModularForms.ArithmeticSubgroups
+public import Mathlib.NumberTheory.ModularForms.Bounds
+
+@[expose] public section
 
 set_option autoImplicit false
 

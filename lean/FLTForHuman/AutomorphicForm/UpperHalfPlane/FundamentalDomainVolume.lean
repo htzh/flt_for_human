@@ -12,11 +12,15 @@
   finiteness off the geometric series. The corollaries are the ones the
   `Γ`-fundamental-set volume lemmas consume.
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.HyperbolicMeasure
-import Mathlib.NumberTheory.Modular
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.HyperbolicMeasure
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+
+@[expose] public section
 
 open MeasureTheory Set ModularGroup UpperHalfPlane
 open scoped MatrixGroups Modular Pointwise NNReal ENNReal

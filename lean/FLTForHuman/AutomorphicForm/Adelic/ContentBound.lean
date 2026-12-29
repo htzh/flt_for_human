@@ -55,8 +55,12 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_finset_forall_exists_mem_valued_eq_max_and_contentHomFin_mul_sq_eq.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.RingTheory.ClassGroup.Support
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.RingTheory.ClassGroup.Support
+
+@[expose] public section
 
 set_option autoImplicit false
 

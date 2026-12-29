@@ -16,11 +16,14 @@
   also exposes the promoted lifting lemmas `exists_coprime_lift` / `sl2_surj`).
   See `topics/modular/TOPIC-modular-algebra.md` for the public-API register.
 -/
-import FLTForHuman.Modular.Algebra.SL2Lift
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import FLTForHuman.ModularCurve.Defs.ProjectiveLine
-import FLTForHuman.ModularCurve.Defs.PrimCosetReps
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
+module
+
+public import FLTForHuman.Modular.Algebra.SL2Lift
+public import FLTForHuman.Modular.Algebra.Gamma0Index
+public import FLTForHuman.ModularCurve.Defs.ProjectiveLine -- shake: keep
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 

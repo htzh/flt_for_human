@@ -42,21 +42,25 @@
   `coeffEmb`, `coeffMap_qExpand` and `qExpand_coeff_*` from the port's `Defs/`;
   T6's `hasSum_jq_qParam`; T7's `RealL` closure and headline.
 -/
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
-import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.ModularForms.HeckeQExpansion
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.Defs.JInvariant
-import FLTForHuman.ModularForms.Hauptmodul
+module
+
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.ModularForms.HeckeQExpansion
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.Defs.JInvariant
+public import FLTForHuman.ModularForms.Hauptmodul
+
+@[expose] public section
 
 set_option autoImplicit false
 

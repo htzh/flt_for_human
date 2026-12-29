@@ -40,12 +40,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_finiteDimensional_span_rightTranslate_of_mem_archDualCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_finiteDimensional_span_rightTranslate_of_mem_archDualCutSubmodule.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutProjector
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutProjector
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

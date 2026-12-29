@@ -65,13 +65,17 @@
   `PeriodSlashComp` namespace (as in the pin) because this module already has a
   `private hasDerivAt_comp_smul` with a different binder skeleton.
 -/
-import FLTForHuman.GroupTheory.Corestriction
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularForms.HeckeCosetGammaH
+module
+
+public import FLTForHuman.GroupTheory.Corestriction
+public import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.ModularForms.HeckeCosetGammaH
+
+@[expose] public section
 
 set_option autoImplicit false
 

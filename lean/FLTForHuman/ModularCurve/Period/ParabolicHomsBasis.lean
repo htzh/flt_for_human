@@ -62,21 +62,25 @@
   spec-pin: Theorems/Thm_ModularCurve_finrank_parabolicHoms_le_two_mul_finrank_cuspForm_of_isCongruenceSubgroup.lean
   spec-pin: P2M/Sol/S_ModularCurve_finrank_parabolicHoms_le_two_mul_finrank_cuspForm_of_isCongruenceSubgroup.lean   -- comparable copy
 -/
-import FLTForHuman.GroupTheory.FreeGroup.SpecialLinearGroupGenerators
-import FLTForHuman.ModularCurve.LevelN.GenusFF
-import FLTForHuman.ModularCurve.Period.ParabolicHoms
-import FLTForHuman.ModularCurve.Period.ParabolicHomsDetermination
-import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
-import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularForms.WeightOne.Basic
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.GroupTheory.FiniteAbelian.Basic
-import Mathlib.GroupTheory.FreeGroup.Basic
-import Mathlib.GroupTheory.Schreier
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.FreeModule.PID
+module
+
+public import FLTForHuman.GroupTheory.FreeGroup.SpecialLinearGroupGenerators
+public import FLTForHuman.ModularCurve.LevelN.GenusFF
+public import FLTForHuman.ModularCurve.Period.ParabolicHoms
+public import FLTForHuman.ModularCurve.Period.ParabolicHomsDetermination
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeRank
+public import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.GroupTheory.FreeGroup.Basic
+public import Mathlib.GroupTheory.Schreier
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.FreeModule.PID
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -107,30 +111,30 @@ namespace BasisTorsionFree
 variable (Γ : Subgroup SL(2, ℤ))
 
 /-- The abelianization of `Γ`, as an additive group. -/
-private abbrev Ab : Type := Additive (Abelianization ↥Γ)
+abbrev abelianizedGroup : Type := Additive (Abelianization ↥Γ)
 
-private instance instAddGroupFG_Ab [Γ.FiniteIndex] : AddGroup.FG (Ab Γ) :=
+private instance instAddGroupFG_Ab [Γ.FiniteIndex] : AddGroup.FG (abelianizedGroup Γ) :=
   GroupFG.iff_add_fg.mp
     (Group.fg_of_surjective (f := Abelianization.of) QuotientGroup.mk_surjective)
 
-/-- The class of `γ` in `Ab Γ`. -/
-private def cls (γ : ↥Γ) : Ab Γ := Additive.ofMul (Abelianization.of γ)
+/-- The class of `γ` in `abelianizedGroup Γ`. -/
+def abelianClass (γ : ↥Γ) : abelianizedGroup Γ := Additive.ofMul (Abelianization.of γ)
 
-private theorem cls_mul (γ δ : ↥Γ) : cls Γ (γ * δ) = cls Γ γ + cls Γ δ := by
-  simp [cls, ofMul_mul]
+private theorem cls_mul (γ δ : ↥Γ) : abelianClass Γ (γ * δ) = abelianClass Γ γ + abelianClass Γ δ := by
+  simp [abelianClass, ofMul_mul]
 
-/-- The additive subgroup of `Ab Γ` spanned by the classes of the trace-`2` elements. -/
-private def P : AddSubgroup (Ab Γ) :=
+/-- The additive subgroup of `abelianizedGroup Γ` spanned by the classes of the trace-`2` elements. -/
+def parabolicRelationSubgroup : AddSubgroup (abelianizedGroup Γ) :=
   AddSubgroup.closure
-    {a | ∃ γ : ↥Γ, ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).trace ^ 2 = 4 ∧ a = cls Γ γ}
+    {a | ∃ γ : ↥Γ, ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).trace ^ 2 = 4 ∧ a = abelianClass Γ γ}
 
-/-- The parabolic quotient: `Ab Γ` modulo the trace-`2` relations. -/
-private abbrev Q : Type := Ab Γ ⧸ P Γ
+/-- The parabolic quotient: `abelianizedGroup Γ` modulo the trace-`2` relations. -/
+abbrev parabolicQuotient : Type := abelianizedGroup Γ ⧸ parabolicRelationSubgroup Γ
 
-private instance instAddGroupFG_Q [Γ.FiniteIndex] : AddGroup.FG (Q Γ) := inferInstance
+private instance instAddGroupFG_Q [Γ.FiniteIndex] : AddGroup.FG (parabolicQuotient Γ) := inferInstance
 
-/-- The class of `γ` in `Q Γ`. -/
-private def π (γ : ↥Γ) : Q Γ := (cls Γ γ : Ab Γ)
+/-- The class of `γ` in `parabolicQuotient Γ`. -/
+private def π (γ : ↥Γ) : parabolicQuotient Γ := (abelianClass Γ γ : abelianizedGroup Γ)
 
 private theorem π_mul (γ δ : ↥Γ) : π Γ (γ * δ) = π Γ γ + π Γ δ := by
   simp [π, cls_mul]
@@ -143,7 +147,7 @@ private theorem π_one : π Γ 1 = 0 := by
 
 private theorem π_eq_zero_of_trace (γ : ↥Γ)
     (hγ : ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ).trace ^ 2 = 4) : π Γ γ = 0 := by
-  show ((cls Γ γ : Ab Γ) : Q Γ) = 0
+  show ((abelianClass Γ γ : abelianizedGroup Γ) : parabolicQuotient Γ) = 0
   rw [QuotientAddGroup.eq_zero_iff]
   exact AddSubgroup.subset_closure ⟨γ, hγ, rfl⟩
 
@@ -164,27 +168,27 @@ section Factor
 variable {Γ : Subgroup SL(2, ℤ)} {R : Type*} [AddCommGroup R]
 
 /-- A hom on `Γ` descends to the abelianization. -/
-private def liftA (φ : Additive ↥Γ →+ R) : Ab Γ →+ R :=
+private def liftA (φ : Additive ↥Γ →+ R) : abelianizedGroup Γ →+ R :=
   MonoidHom.toAdditiveLeft (Abelianization.lift (AddMonoidHom.toMultiplicativeRight φ))
 
 private theorem liftA_cls (φ : Additive ↥Γ →+ R) (γ : ↥Γ) :
-    liftA φ (cls Γ γ) = φ (Additive.ofMul γ) := by
-  simp [liftA, cls, Abelianization.lift_apply_of]
+    liftA φ (abelianClass Γ γ) = φ (Additive.ofMul γ) := by
+  simp [liftA, abelianClass, Abelianization.lift_apply_of]
 
 private theorem P_le_ker (φ : Additive ↥Γ →+ R) (hφ : IsParabolicHom Γ φ) :
-    P Γ ≤ (liftA φ).ker := by
-  rw [P, AddSubgroup.closure_le]
+    parabolicRelationSubgroup Γ ≤ (liftA φ).ker := by
+  rw [parabolicRelationSubgroup, AddSubgroup.closure_le]
   rintro a ⟨γ, hγ, rfl⟩
-  show liftA φ (cls Γ γ) = 0
+  show liftA φ (abelianClass Γ γ) = 0
   rw [liftA_cls]
   exact hφ γ hγ
 
-private def liftQ (φ : Additive ↥Γ →+ R) (hφ : IsParabolicHom Γ φ) : Q Γ →+ R :=
-  QuotientAddGroup.lift (P Γ) (liftA φ) (P_le_ker φ hφ)
+private def liftQ (φ : Additive ↥Γ →+ R) (hφ : IsParabolicHom Γ φ) : parabolicQuotient Γ →+ R :=
+  QuotientAddGroup.lift (parabolicRelationSubgroup Γ) (liftA φ) (P_le_ker φ hφ)
 
 private theorem liftQ_π (φ : Additive ↥Γ →+ R) (hφ : IsParabolicHom Γ φ) (γ : ↥Γ) :
     liftQ φ hφ (π Γ γ) = φ (Additive.ofMul γ) := by
-  show QuotientAddGroup.lift (P Γ) (liftA φ) (P_le_ker φ hφ) ((cls Γ γ : Ab Γ) : Q Γ) = _
+  show QuotientAddGroup.lift (parabolicRelationSubgroup Γ) (liftA φ) (P_le_ker φ hφ) ((abelianClass Γ γ : abelianizedGroup Γ) : parabolicQuotient Γ) = _
   rw [QuotientAddGroup.lift_mk, liftA_cls]
 
 /-- A hom out of a module into a torsion-free group kills finite-order elements. -/
@@ -200,16 +204,16 @@ section Coord
 
 variable (Γ : Subgroup SL(2, ℤ))
 
-/-- A splitting of `Q Γ` into a free part `Fin n →₀ ℤ` and a finite part. -/
-private structure Decomp where
+/-- A splitting of `parabolicQuotient Γ` into a free part `Fin n →₀ ℤ` and a finite part. -/
+structure FreePartDecomposition where
   n : ℕ
   T : Type
   instT : AddCommGroup T
   finT : Finite T
-  E : Q Γ ≃+ (Fin n →₀ ℤ) × T
+  E : parabolicQuotient Γ ≃+ (Fin n →₀ ℤ) × T
 
-private theorem nonempty_decomp [Γ.FiniteIndex] : Nonempty (Decomp Γ) := by
-  obtain ⟨n, ι, hι, p, hp, e, ⟨E⟩⟩ := AddCommGroup.equiv_free_prod_directSum_zmod (Q Γ)
+private theorem nonempty_decomp [Γ.FiniteIndex] : Nonempty (FreePartDecomposition Γ) := by
+  obtain ⟨n, ι, hι, p, hp, e, ⟨E⟩⟩ := AddCommGroup.equiv_free_prod_directSum_zmod (parabolicQuotient Γ)
   have hne : ∀ i, NeZero (p i ^ e i) := fun i => ⟨pow_ne_zero _ (hp i).ne_zero⟩
   have hι' : Finite ι := Finite.of_fintype ι
   have hfin : Finite (DirectSum ι fun i => ZMod (p i ^ e i)) :=
@@ -221,17 +225,17 @@ end Coord
 
 section CoordMap
 
-variable {Γ : Subgroup SL(2, ℤ)} (D : Decomp Γ)
+variable {Γ : Subgroup SL(2, ℤ)} (D : FreePartDecomposition Γ)
 
-attribute [instance] Decomp.instT Decomp.finT
+attribute [instance] FreePartDecomposition.instT FreePartDecomposition.finT
 
-/-- The `i`-th free coordinate of `Q Γ`. -/
-private def coord (i : Fin D.n) : Q Γ →+ ℤ :=
+/-- The `i`-th free coordinate of `parabolicQuotient Γ`. -/
+private def coord (i : Fin D.n) : parabolicQuotient Γ →+ ℤ :=
   (Finsupp.applyAddHom i).comp ((AddMonoidHom.fst _ _).comp D.E.toAddMonoidHom)
 
-private theorem coord_apply (i : Fin D.n) (q : Q Γ) : coord D i q = (D.E q).1 i := rfl
+private theorem coord_apply (i : Fin D.n) (q : parabolicQuotient Γ) : coord D i q = (D.E q).1 i := rfl
 
-private def sect (v : Fin D.n →₀ ℤ) : Q Γ := D.E.symm (v, 0)
+private def sect (v : Fin D.n →₀ ℤ) : parabolicQuotient Γ := D.E.symm (v, 0)
 
 private theorem E_sect (v : Fin D.n →₀ ℤ) : D.E (sect D v) = (v, 0) := D.E.apply_symm_apply _
 
@@ -239,7 +243,7 @@ private theorem coord_sect (i : Fin D.n) (v : Fin D.n →₀ ℤ) : coord D i (s
   rw [coord_apply, E_sect]
 
 /-- The difference of `q` and its free part lies in the finite part. -/
-private theorem isOfFinAddOrder_sub_sect (q : Q Γ) :
+private theorem isOfFinAddOrder_sub_sect (q : parabolicQuotient Γ) :
     IsOfFinAddOrder (q - sect D (D.E q).1) := by
   have h : D.E (q - sect D (D.E q).1) = (0, (D.E q).2) := by
     rw [map_sub, E_sect, Prod.ext_iff]
@@ -259,7 +263,7 @@ end CoordMap
 
 section Basis
 
-variable {Γ : Subgroup SL(2, ℤ)} (D : Decomp Γ) (R : Type*) [CommRing R]
+variable {Γ : Subgroup SL(2, ℤ)} (D : FreePartDecomposition Γ) (R : Type*) [CommRing R]
 
 /-- The `i`-th coordinate function on `Γ`, as a hom into `R`. -/
 private def chi (i : Fin D.n) : Additive ↥Γ →+ R where
@@ -330,7 +334,7 @@ private theorem Θ_injective : Function.Injective (Θ D R) := by
 
 private theorem Θ_surjective [IsAddTorsionFree R] : Function.Surjective (Θ D R) := by
   intro φ
-  set ψ : Q Γ →+ R := liftQ (φ : Additive ↥Γ →+ R) φ.2 with hψ
+  set ψ : parabolicQuotient Γ →+ R := liftQ (φ : Additive ↥Γ →+ R) φ.2 with hψ
   refine ⟨fun i => ψ (sect D (Finsupp.single i 1)), Subtype.ext ?_⟩
   refine AddMonoidHom.ext fun x => ?_
   obtain ⟨γ, rfl⟩ : ∃ γ, Additive.ofMul γ = x := ⟨Additive.toMul x, rfl⟩
@@ -350,7 +354,7 @@ private theorem Θ_surjective [IsAddTorsionFree R] : Function.Surjective (Θ D R
     rw [show sect D (∑ i, Finsupp.single i ((D.E q).1 i)) =
         ∑ i, sect D (Finsupp.single i ((D.E q).1 i)) from map_sum
           (⟨⟨sect D, by unfold sect; rw [← map_zero D.E.symm]; rfl⟩, hsect⟩ :
-            (Fin D.n →₀ ℤ) →+ Q Γ) _ _]
+            (Fin D.n →₀ ℤ) →+ parabolicQuotient Γ) _ _]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [← hsmul, Finsupp.smul_single, smul_eq_mul, mul_one]
   rw [hv, map_sum]

@@ -20,11 +20,15 @@
   `Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent`; the pin's local
   `intComp_add_ne_zero` is its `Complex.integerComplement_add_ne_zero`.
 -/
-import FLTForHuman.ModularForms.Eisenstein.Cotangent
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Summable
-import Mathlib.Analysis.Complex.IntegerCompl
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+module
+
+public import FLTForHuman.ModularForms.Eisenstein.Cotangent
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Summable
+public import Mathlib.Analysis.Complex.IntegerCompl
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+
+@[expose] public section
 
 set_option autoImplicit false
 

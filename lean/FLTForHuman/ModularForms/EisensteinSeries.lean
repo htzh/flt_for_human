@@ -33,16 +33,19 @@
   coefficient formula here is new; the analytic input it does use is mathlib's
   `EisensteinSeries.qExpansion_identity_pnat`.
 -/
+module
 
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.UniformConvergence
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.MDifferentiable
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.IsBoundedAtImInfty
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import FLTForHuman.NumberTheory.TsumDivisorsAntidiagonal
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.UniformConvergence
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.MDifferentiable
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.IsBoundedAtImInfty
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import FLTForHuman.NumberTheory.TsumDivisorsAntidiagonal
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

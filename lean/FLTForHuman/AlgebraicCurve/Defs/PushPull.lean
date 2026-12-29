@@ -10,8 +10,8 @@ them through `Theorems/` wrappers: `ord_nonneg_of_mem`, `mem_of_ord_nonneg`,
 `mem_comap_iff_ord_nonneg`. Their binders are taken from those wrappers. The
 genuinely internal helpers (`algebraMap_ne_zero`, `isUnit_mk_comap_iff`,
 `exists_ord_algebraMap_pos`, `ramificationIndex_set_nonempty`,
-`isPrincipalIdealRing_comap`) stay `private`, as does the pin's
-`ramificationIndex_set_nonempty`.
+`isPrincipalIdealRing_comap`) stay `private` in the pin; the comap result is
+exposed here as `isPrincipalIdealRing_comap_of_integral` for `restrict`.
 
 `Divisor.mapRestrict`/`mapRestrict_single` are dropped: the along-layer never
 restricts a divisor, and nothing else in the pin cites them.
@@ -29,19 +29,22 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_support_pushforward_subset.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_support_pullback_subset.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_pairwiseDisjoint_fiber.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
-import Mathlib.RingTheory.Norm.Basic
-import Mathlib.LinearAlgebra.Dimension.Free
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.RingTheory.Norm.Basic
+public import Mathlib.LinearAlgebra.Dimension.Free
+
+@[expose] public section
 
 set_option autoImplicit false
 
 -- The pin's cone-algebra files disable this linter rather than rewrite the
 -- `letI`/`haveI` instance walls, which are load-bearing (SET-1 §3).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -124,9 +127,9 @@ theorem comap_algebraMap_ne_top {K F F' : Type*} [Field K] [Field F] [Field F']
     ValuationSubring.mem_comap.mp (htop ▸ ValuationSubring.mem_top f)
 
   refine SetLike.ext fun x => ⟨fun _ => ValuationSubring.mem_top x, fun _ => ?_⟩
-  letI : Algebra F w.toValuationSubring :=
+  let : Algebra F w.toValuationSubring :=
     ((algebraMap F F').codRestrict w.toValuationSubring.toSubring hF).toAlgebra
-  letI : IsScalarTower F w.toValuationSubring F' :=
+  let : IsScalarTower F w.toValuationSubring F' :=
     IsScalarTower.of_algebraMap_eq fun f => rfl
   have hx : IsIntegral w.toValuationSubring x :=
     (Algebra.IsIntegral.isIntegral (R := F) x).tower_top
@@ -281,7 +284,7 @@ theorem irreducible_mk_comap {g : F} (hg0 : g ≠ 0)
     have h2 := w.ramificationIndex_le_ord (F := F) hb0 hbpos
     omega
 
-private theorem isPrincipalIdealRing_comap :
+theorem isPrincipalIdealRing_comap_of_integral :
     IsPrincipalIdealRing (w.toValuationSubring.comap (algebraMap F F')) := by
   obtain ⟨g, hg0, hge⟩ := w.exists_ord_eq_ramificationIndex (F := F)
   have hepos : 0 < ramificationIndex (F := F) w := w.ramificationIndex_pos (F := F)
@@ -338,7 +341,7 @@ def restrict : Place K F where
     rw [ValuationSubring.mem_comap, ← IsScalarTower.algebraMap_apply]
     exact w.algebraMap_mem' a
   ne_top' := w.comap_algebraMap_ne_top
-  isPrincipalIdealRing' := w.isPrincipalIdealRing_comap
+  isPrincipalIdealRing' := w.isPrincipalIdealRing_comap_of_integral
 
 @[simp]
 theorem restrict_toValuationSubring :

@@ -28,8 +28,12 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_coeffMap_diffQExp_correspondence_diamondAutBar_eq_qExpansion_diamondLinOne.lean
 spec-pin: P2M/Sol/S_ModularCurve_coeffMap_diffQExp_correspondence_diamondAutBar_eq_qExpansion_diamondLinOne.lean
 -/
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+module
+
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+
+@[expose] public section
 
 set_option autoImplicit false
 

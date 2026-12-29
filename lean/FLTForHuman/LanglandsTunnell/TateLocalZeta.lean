@@ -18,8 +18,12 @@
 
   spec-pin: Definitions/Def_LanglandsTunnell_TateLocalZeta.lean
 -/
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import Mathlib.Topology.LocallyConstant.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.Topology.LocallyConstant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

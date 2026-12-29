@@ -7,8 +7,12 @@
   The pin statements of this layer are port-owned (`topics/TOPIC-interface-changes.md`);
   their `spec-pin:` lines are parked in `Reserve/ModularForms/PortOwnedSpecPins.lean`.
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
+
+@[expose] public section
 
 set_option autoImplicit false
 

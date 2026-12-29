@@ -41,11 +41,15 @@ spec-pin: Theorems/Thm_ModularForm_exists_basis_gamma1_qCoeff_mem_adjoin_exp_of_
   spec-pin: Theorems/Thm_ModularForm_exists_basis_gamma1_qCoeff_mem_adjoin_exp.lean
   spec-pin: P2M/Sol/S_ModularForm_exists_basis_gamma1_qCoeff_mem_adjoin_exp.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import FLTForHuman.ModularForms.WeightOne.ModularFormSpanFrickeRational
-import FLTForHuman.ModularForms.WeightOne.ModularFormMulE4E6
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import FLTForHuman.ModularForms.WeightOne.ModularFormSpanFrickeRational
+public import FLTForHuman.ModularForms.WeightOne.ModularFormMulE4E6
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+public import FLTForHuman.ModularForms.WeightOne.Gamma0Rationality
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -294,7 +298,7 @@ private theorem qExpansion_mulModularForm {a b : ℤ} (f : ModularForm (Γ₁ℝ
 
 end QExp
 
-private def StabGalois (K : IntermediateField ℚ ℂ) (N : ℕ) (k : ℤ) : Prop :=
+def StabGalois (K : IntermediateField ℚ ℂ) (N : ℕ) (k : ℤ) : Prop :=
   ∀ (σ : ℂ ≃ₐ[K] ℂ) (f : ModularForm (Γ₁ℝ N) k),
     ∃ f' : ModularForm (Γ₁ℝ N) k, qExpansion 1 (⇑f') = (qExpansion 1 (⇑f)).map (σ : ℂ →+* ℂ)
 

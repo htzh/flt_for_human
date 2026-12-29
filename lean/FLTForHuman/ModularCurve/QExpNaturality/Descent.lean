@@ -15,14 +15,18 @@
   spec-pin: P2M/Sol/S_ModularCurve_exists_equiv_algHom_qExpFunctionFieldC_gammaH_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_natural_diamond_algHom_qExpFunctionFieldC_gammaH_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.Prelude
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularCurve.XH.DiamondPullbackBotCriterion
-import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
-import Mathlib.FieldTheory.Fixed
-import Mathlib.GroupTheory.Index
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.Prelude
+public import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularCurve.XH.DiamondPullbackBotCriterion
+public import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
+public import Mathlib.FieldTheory.Fixed
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

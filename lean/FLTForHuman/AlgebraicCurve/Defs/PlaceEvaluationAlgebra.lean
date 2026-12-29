@@ -27,7 +27,11 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_evalFun_ne_zero.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_Divisor_evalFun_mul.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_Divisor_evalFun_single_sub_single.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+
+@[expose] public section
 
 set_option autoImplicit false
 

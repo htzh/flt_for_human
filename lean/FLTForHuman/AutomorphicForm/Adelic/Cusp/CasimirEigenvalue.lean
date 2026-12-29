@@ -49,15 +49,19 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoo
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_forall_isArchSmoothAt_and_archCasimirAt_eq_smul_of_isCuspConstituent.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCharCut
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCharCut
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

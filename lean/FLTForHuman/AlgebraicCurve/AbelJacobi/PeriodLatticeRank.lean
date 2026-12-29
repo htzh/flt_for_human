@@ -16,9 +16,13 @@ rank of the dual, which is twice the complex dimension.  The complex dimension i
 No discreteness of the lattice is used, and none is available at this bundle: the two bounds are
 enough because the lower one is a surjection onto the dual and the upper one counts the frame.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeFinite
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeFinite
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+
+@[expose] public section
 
 set_option autoImplicit false
 

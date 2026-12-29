@@ -40,8 +40,12 @@
   file-scoping device for its copy-per-file prelude, and the port keeps them public in this
   single home.
 -/
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Valuation.ValuationSubring
+module
+
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+
+@[expose] public section
 
 set_option autoImplicit false
 

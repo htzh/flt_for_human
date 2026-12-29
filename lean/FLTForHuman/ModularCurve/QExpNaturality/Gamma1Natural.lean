@@ -15,12 +15,16 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_natural_algHom_qExpFunctionFieldC_gamma1_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_natural_algHom_qExpFunctionFieldC_gamma1_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.NaturalityPrelude
-import FLTForHuman.ModularCurve.QExpNaturality.Gamma1
-import FLTForHuman.WeierstrassCurve.Monodromy.TorsionOrbit
-import Mathlib.FieldTheory.AlgebraicClosure
-import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.NaturalityPrelude
+public import FLTForHuman.ModularCurve.QExpNaturality.Gamma1
+public import FLTForHuman.WeierstrassCurve.Monodromy.TorsionOrbit
+public import Mathlib.FieldTheory.AlgebraicClosure
+public import Mathlib.AlgebraicGeometry.EllipticCurve.ModelsWithJ
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -31,8 +31,12 @@ References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_exists_reduceHom_eq_of_nsmul_eq_zero_of_natCast_ne_zero.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_exists_reduceHom_eq_of_nsmul_eq_zero_of_natCast_ne_zero.lean>
 -/
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.WeierstrassCurve.Reduction.ReduceHom
+module
+
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.WeierstrassCurve.Reduction.ReduceHom
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `main` opens its local instances with `haveI`/`letI`; the port's newer

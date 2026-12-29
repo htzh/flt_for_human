@@ -34,9 +34,13 @@ Reference (public mirror, pinned):
 
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_addMonoidHom_coe_eq_veluPointMap2.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+
+@[expose] public section
 
 set_option autoImplicit false
 

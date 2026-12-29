@@ -40,11 +40,15 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_ord_mul_eq_order_of_algHom_laurentSeries.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_ord_mul_eq_order_of_algHom_laurentSeries.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.HahnSeriesRamificationBound
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
-import FLTForHuman.ModularCurve.Defs.Laurent
-import Mathlib.RingTheory.PowerSeries.Trunc
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.HahnSeriesRamificationBound
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import Mathlib.RingTheory.PowerSeries.Trunc
+
+@[expose] public section
 
 set_option autoImplicit false
 

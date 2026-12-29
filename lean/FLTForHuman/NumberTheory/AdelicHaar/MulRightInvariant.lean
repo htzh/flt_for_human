@@ -10,8 +10,12 @@
   (pinned `aa2d8b3`) at its `Theorems/` wrapper name; the pin's
   `Def_NumberField_AdelicHaar` import is the port's `AdelicHaar/GeneralLinear`.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import Mathlib.MeasureTheory.Group.ModularCharacter
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.MeasureTheory.Group.ModularCharacter
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -14,7 +14,11 @@
   It assumes `GaloisFactorsThroughFiniteLevel` from
   `FLTForHuman/GaloisRep/Defs/Residual.lean`.
 -/
-import FLTForHuman.GaloisRep.Defs.Residual
+module
+
+public import FLTForHuman.GaloisRep.Defs.Residual
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -17,11 +17,15 @@ where `d_ℓ` is the prime-to-`M` unit `ℓ mod M`.  The coefficient identity is
 `HeckeLevelWitness.coeff_identity`; the diamond automorphism form follows from
 `heckeLevelWitness_diamond`.  No analysis or `QExpandNorm` is imported here.
 -/
-import FLTForHuman.Modular.Interface.CuspOrder
-import FLTForHuman.Modular.Interface.DiamondDictionary
-import FLTForHuman.Modular.Interface.HeckeWitness
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularCurve.XH.Curve
+module
+
+public import FLTForHuman.Modular.Interface.CuspOrder
+public import FLTForHuman.Modular.Interface.DiamondDictionary
+public import FLTForHuman.Modular.Interface.HeckeWitness
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.XH.Curve
+
+@[expose] public section
 
 set_option autoImplicit false
 

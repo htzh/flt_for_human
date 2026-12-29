@@ -7,8 +7,11 @@ the complex period-lattice eigenspace dimension `2` base-changes to `K` along `Ï
 This is the field-transport interface of the alternate WP2/WP3 route; no pin
 row carries these exact statements.
 -/
-import FLTForHuman.Hecke.WeightTwoMinimalLevel
-import FLTForHuman.Hecke.WeightTwoNumberField
+module
+
+public import FLTForHuman.Hecke.WeightTwoEigenpacket
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -67,14 +67,18 @@ moves back to `:520`'s `simp`). The floor is therefore the 395-line `dpure_fn` p
 cost is ≈85 000, and 90 000 is ≈1.06× — a real measurement, not a margin. The module carries **no**
 `set_option maxHeartbeats`; the gate is run at Lean's default 200 000.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import FLTForHuman.LanglandsTunnell.WhittakerODENearZero
-import FLTForHuman.LanglandsTunnell.WhittakerODETowerBound
-import FLTForHuman.LanglandsTunnell.WhittakerODELinearDependence
-import FLTForHuman.Algebra.FunctionSeparation
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+public import FLTForHuman.LanglandsTunnell.WhittakerODENearZero
+public import FLTForHuman.LanglandsTunnell.WhittakerODETowerBound
+public import FLTForHuman.LanglandsTunnell.WhittakerODELinearDependence
+public import FLTForHuman.Algebra.FunctionSeparation
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -101,24 +101,28 @@ warning line from this file.  `dedup --within`: 1 cluster, the pin's own `main` 
 pair (above).  `move_dead --dry-run`: 0 declarations, 0 lines.  `#print axioms` on every public
 declaration: see AF104D-REPORT §5.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.BorelHaarDisintegration
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentClosed
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentHaar
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.MeasureTheory.HaarQuotientDensity
-import FLTForHuman.MeasureTheory.HaarQuotientFubini
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.BorelHaarDisintegration
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentClosed
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentHaar
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.MeasureTheory.HaarQuotientDensity
+public import FLTForHuman.MeasureTheory.HaarQuotientFubini
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
 -- Four imports beyond the scaffold, each carrying one of the pin's own premises:
 -- `RationalCentreHaar` = the pin's `ratCentral`/`lintegral_rationalCentreUnipotentHaar` block
 -- (five of the pin's rows, substituted); `ShellMeasureIntegral` = the pin's
 -- `Thm_AutomorphicForm_continuous_diagOne` premise (SET-AF104's C pin shares it);
 -- `TateGlobalContinuousIdeleNorm` = the pin's `Thm_NumberField_TateGlobal_continuous_ideleNorm`;
 -- `ProductFormula` is not needed (`AdelicBox` comes with `UnipotentQuotient`).
-import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
-import FLTForHuman.AutomorphicForm.Adelic.ShellMeasureIntegral
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
+public import FLTForHuman.AutomorphicForm.Adelic.ShellMeasureIntegral
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+
+@[expose] public section
 
 noncomputable section
 

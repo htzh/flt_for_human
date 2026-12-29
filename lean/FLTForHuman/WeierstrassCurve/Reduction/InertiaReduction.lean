@@ -31,8 +31,12 @@ References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_exists_inertia_equivariant_reduction_of_variableChange_eq_map.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_exists_inertia_equivariant_reduction_of_variableChange_eq_map.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Reduction.ZeroComponent
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+module
+
+public import FLTForHuman.WeierstrassCurve.Reduction.ZeroComponent
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -38,13 +38,17 @@
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_isUnit_leadingCoeff_diag.lean
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_IsogenyEndDatum_exists_forall_pointEnd_eq_zsmul_of_transcendental_j.lean
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.ModularPolynomialLeadingCoeff
-import FLTForHuman.NumberTheory.SquarefreeValues
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.CharPolySquare
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DiagonalPhi
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
+public import FLTForHuman.ModularCurve.ModularPolynomialLeadingCoeff
+public import FLTForHuman.NumberTheory.SquarefreeValues
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.CharPolySquare
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DiagonalPhi
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

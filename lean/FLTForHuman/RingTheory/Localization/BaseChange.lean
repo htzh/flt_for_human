@@ -18,11 +18,15 @@
 
   spec-pin: Definitions/Def_Mathlib_RingTheory_Localization_BaseChange.lean
 -/
-import Mathlib.Algebra.Algebra.Equiv
-import Mathlib.LinearAlgebra.TensorProduct.Basic
-import Mathlib.RingTheory.IsTensorProduct
-import Mathlib.RingTheory.Localization.BaseChange
-import Mathlib.RingTheory.Localization.Module
+module
+
+public import Mathlib.Algebra.Algebra.Equiv
+public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.RingTheory.IsTensorProduct
+public import Mathlib.RingTheory.Localization.BaseChange
+public import Mathlib.RingTheory.Localization.Module
+
+@[expose] public section
 
 set_option autoImplicit false
 

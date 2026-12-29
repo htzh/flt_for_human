@@ -74,11 +74,15 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_CohCarrier_exists_mem_GammaH_smul_eq_of_forall_sum_weierstrassP_pow_eq.lean
 spec-pin: P2M/Sol/S_CohCarrier_exists_mem_GammaH_smul_eq_of_forall_sum_weierstrassP_pow_eq.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.ScaleUnits
-import FLTForHuman.Elliptic.PeriodPair.Separation
-import FLTForHuman.RingTheory.Polynomial.RootsPowerSum
-import FLTForHuman.Modular.Algebra.GammaH
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.ScaleUnits
+public import FLTForHuman.Elliptic.PeriodPair.Separation
+public import FLTForHuman.RingTheory.Polynomial.RootsPowerSum
+public import FLTForHuman.Modular.Algebra.GammaH
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

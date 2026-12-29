@@ -18,3 +18,5 @@
     spec-pin: Definitions/Def_CuspForm_Petersson.lean
     spec-pin: Definitions/Def_ModularCurve_PeriodOf.lean
 -/
+module
+

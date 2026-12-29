@@ -20,9 +20,13 @@ pin's node at its `Theorems/` wrapper's statement, verbatim.
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_ordDiff_pullbackDiff_of_natCast_ramificationIndexAlong_ne_zero.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ordDiff_pullbackDiff_of_natCast_ramificationIndexAlong_ne_zero.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+
+@[expose] public section
 
 set_option autoImplicit false
 

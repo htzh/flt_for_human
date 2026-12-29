@@ -11,7 +11,11 @@ refactor round promoted the pin's re-exposed copies once, in
 identity `dCoord_eq`, which needs the single public `Place.uniformizer`.  `dCoord_eq`
 is `rfl` because the port's `dCoord` and the public `uniformizer` share their body.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+
+@[expose] public section
 
 set_option autoImplicit false
 

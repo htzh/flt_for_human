@@ -44,25 +44,29 @@
   spec-pin: Theorems/Thm_CuspForm_IsPrimitiveForm_sum_slash_S_mul_T_zpow_mul_S_inv_comp_heckeDiagMatrix_apply_eq_of_not_dvd.lean
   spec-pin: P2M/Sol/S_CuspForm_IsPrimitiveForm_sum_slash_S_mul_T_zpow_mul_S_inv_comp_heckeDiagMatrix_apply_eq_of_not_dvd.lean
 -/
-import FLTForHuman.Hecke.WeightTwoNewformDecomposition
-import FLTForHuman.Hecke.WeightTwoNebentypus
-import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckeNebentypusFricke
-import FLTForHuman.ModularForms.HeckeFrickeTrace
-import FLTForHuman.ModularForms.QCoeffClass
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Hecke.WeightTwoNewformDecomposition
+public import FLTForHuman.Hecke.WeightTwoNebentypus
+public import FLTForHuman.ModularForms.HeckeULevel
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckeNebentypusFricke
+public import FLTForHuman.ModularForms.HeckeFrickeTrace
+public import FLTForHuman.ModularForms.QCoeffClass
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
 noncomputable section
 
-private abbrev weightTwoK : ℤ := 2
+abbrev weightTwoWeight : ℤ := 2
 
 
 open CongruenceSubgroup UpperHalfPlane
@@ -569,18 +573,18 @@ theorem ne_zero_of_isPrimitiveForm {ε : DirichletCharacter ℂ M} {g : CuspForm
   rw [h0, FunLike.coe_zero, qCoeff_zero_fun] at h1
   exact zero_ne_one h1
 
-theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Gamma1 M) weightTwoK)
-    (hg : CuspForm.IsPrimitiveForm ε g) (g' : CuspForm (Gamma1 M) weightTwoK)
+theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Gamma1 M) weightTwoWeight)
+    (hg : CuspForm.IsPrimitiveForm ε g) (g' : CuspForm (Gamma1 M) weightTwoWeight)
     (hg' : ∀ n : ℕ, qCoeff g' n = conj (qCoeff g n)) :
     ∃ c : ℂ, c ≠ 0 ∧
-      ∀ τ τ' : ℍ, (τ' : ℂ) * ((M : ℂ) * (τ : ℂ)) = -1 → g τ' = c * (τ : ℂ) ^ weightTwoK * g' τ := by
+      ∀ τ τ' : ℍ, (τ' : ℂ) * ((M : ℂ) * (τ : ℂ)) = -1 → g τ' = c * (τ : ℂ) ^ weightTwoWeight * g' τ := by
   have hg0 : g ≠ 0 := ne_zero_of_isPrimitiveForm hg
   have heig := hg.isEigenformWith
 
-  obtain ⟨h, hh⟩ := CuspForm.exists_gamma1_apply_eq_zpow_mul_apply_of_mul_eq_neg_one M weightTwoK g
+  obtain ⟨h, hh⟩ := CuspForm.exists_gamma1_apply_eq_zpow_mul_apply_of_mul_eq_neg_one M weightTwoWeight g
 
   obtain ⟨hneb, hhecke⟩ :=
-    CuspForm.hasNebentypus_inv_and_qCoeff_hecke_eigen_of_fricke M weightTwoK ε g h heig.hasNebentypus hh
+    CuspForm.hasNebentypus_inv_and_qCoeff_hecke_eigen_of_fricke M weightTwoWeight ε g h heig.hasNebentypus hh
 
   have hadj : ∀ p : ℕ, p.Prime → ¬ p ∣ M →
       conj (qCoeff g p) = ε⁻¹ (p : ZMod M) * qCoeff g p := fun p hp hpM =>
@@ -588,7 +592,7 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Gamma1 M) weightTwoK
       (qCoeff g p) (heig.hecke_of_not_dvd hp hpM)
 
   have hg'prim : CuspForm.IsPrimitiveForm ε⁻¹ g' :=
-    CuspForm.isPrimitiveForm_inv_of_qCoeff_eq_conj M weightTwoK ε g hg g' hg'
+    CuspForm.isPrimitiveForm_inv_of_qCoeff_eq_conj M weightTwoWeight ε g hg g' hg'
 
   have hmult : h = qCoeff h 1 • g' := by
     refine CuspForm.weightTwo_eq_smul_of_isPrimitiveForm_of_qCoeff_hecke_eigen M ε⁻¹ g' hg'prim h hneb ∅
@@ -606,7 +610,7 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Gamma1 M) weightTwoK
       linear_combination this)
     rw [key, hmult, zero_apply, mul_zero, zero_apply]
   · have hpt : h τ = qCoeff h 1 * g' τ := by
-      have := congrArg (fun F : CuspForm (Gamma1 M) weightTwoK => F τ) hmult
+      have := congrArg (fun F : CuspForm (Gamma1 M) weightTwoWeight => F τ) hmult
       simpa only [smul_apply, smul_eq_mul] using this
     rw [hh τ τ' hτ, hpt]
     ring
@@ -703,27 +707,27 @@ theorem ne_zero_of_isPrimitiveForm {ε : DirichletCharacter ℂ M} {g : CuspForm
   rw [h0, FunLike.coe_zero, qCoeff_zero_fun] at h1
   exact zero_ne_one h1
 
-theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTwoK)
+theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTwoWeight)
     (hg : CuspForm.IsPrimitiveForm ε g) {q : ℕ} (hq : q.Prime) (hqM : q ∣ M) (τ : ℍ) :
     ∑ j ∈ Finset.range q,
-        ((⇑g : ℍ → ℂ) ∣[weightTwoK]
+        ((⇑g : ℍ → ℂ) ∣[weightTwoWeight]
           (ModularGroup.S * ModularGroup.T ^ ((j : ℤ) * (M / q : ℕ)) * ModularGroup.S⁻¹ :
             SL(2, ℤ))) τ
-      = (q : ℂ) ^ (1 - weightTwoK) * conj (qCoeff g q) * g (heckeMatrix q 0 • τ) := by
+      = (q : ℂ) ^ (1 - weightTwoWeight) * conj (qCoeff g q) * g (heckeMatrix q 0 • τ) := by
   have hg0 : g ≠ 0 := ne_zero_of_isPrimitiveForm hg
   have hMC : (M : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne M
 
-  obtain ⟨g', -, hg'⟩ := CuspForm.exists_gamma1_apply_eq_conj_and_qCoeff_eq_conj M weightTwoK g
+  obtain ⟨g', -, hg'⟩ := CuspForm.exists_gamma1_apply_eq_conj_and_qCoeff_eq_conj M weightTwoWeight g
   obtain ⟨c, hc0, hc⟩ :=
     CuspForm.weightTwo_exists_apply_eq_mul_zpow_mul_apply_of_isPrimitiveForm M ε g hg g' hg'
   have hg'prim : CuspForm.IsPrimitiveForm ε⁻¹ g' :=
-    CuspForm.isPrimitiveForm_inv_of_qCoeff_eq_conj M weightTwoK ε g hg g' hg'
+    CuspForm.isPrimitiveForm_inv_of_qCoeff_eq_conj M weightTwoWeight ε g hg g' hg'
   have hgg' : ∀ n : ℕ, qCoeff g n = conj (qCoeff g' n) := fun n => by
     rw [hg' n, Complex.conj_conj]
   obtain ⟨c', -, hc'⟩ :=
     CuspForm.weightTwo_exists_apply_eq_mul_zpow_mul_apply_of_isPrimitiveForm M ε⁻¹ g' hg'prim g hgg'
 
-  have hcc' : c * c' = (-(M : ℂ)) ^ weightTwoK := by
+  have hcc' : c * c' = (-(M : ℂ)) ^ weightTwoWeight := by
     obtain ⟨τ₀, hτ₀⟩ : ∃ τ₀ : ℍ, g τ₀ ≠ 0 := by
       by_contra h
       push Not at h
@@ -731,44 +735,44 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTw
     set W : ℍ := frickeGL M • τ₀ with hW
     have hrelW : (W : ℂ) * ((M : ℂ) * (τ₀ : ℂ)) = -1 := frickeGL_smul_mul M τ₀
     have hrel0 : (τ₀ : ℂ) * ((M : ℂ) * (W : ℂ)) = -1 := by linear_combination hrelW
-    have h1 : g τ₀ = c * (W : ℂ) ^ weightTwoK * g' W := hc W τ₀ hrel0
-    have h2 : g' W = c' * (τ₀ : ℂ) ^ weightTwoK * g τ₀ := hc' τ₀ W hrelW
+    have h1 : g τ₀ = c * (W : ℂ) ^ weightTwoWeight * g' W := hc W τ₀ hrel0
+    have h2 : g' W = c' * (τ₀ : ℂ) ^ weightTwoWeight * g τ₀ := hc' τ₀ W hrelW
     have hWτ : (W : ℂ) * (τ₀ : ℂ) = -1 / (M : ℂ) := by
       have hτ₀ne : (τ₀ : ℂ) ≠ 0 := UpperHalfPlane.ne_zero τ₀
       field_simp
       linear_combination hrelW
-    have h3 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoK * g τ₀ = g τ₀ := by
+    have h3 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoWeight * g τ₀ = g τ₀ := by
       rw [mul_zpow]
-      calc c * c' * ((W : ℂ) ^ weightTwoK * (τ₀ : ℂ) ^ weightTwoK) * g τ₀
-          = c * (W : ℂ) ^ weightTwoK * (c' * (τ₀ : ℂ) ^ weightTwoK * g τ₀) := by ring
+      calc c * c' * ((W : ℂ) ^ weightTwoWeight * (τ₀ : ℂ) ^ weightTwoWeight) * g τ₀
+          = c * (W : ℂ) ^ weightTwoWeight * (c' * (τ₀ : ℂ) ^ weightTwoWeight * g τ₀) := by ring
         _ = g τ₀ := by rw [← h2, ← h1]
-    have h4 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoK = 1 := by
+    have h4 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoWeight = 1 := by
       have := mul_right_cancel₀ hτ₀ (h3.trans (one_mul (g τ₀)).symm)
       exact this
     rw [hWτ] at h4
-    have hMk : (-(M : ℂ)) ^ weightTwoK ≠ 0 := zpow_ne_zero weightTwoK (neg_ne_zero.mpr hMC)
-    have h5 : (-1 / (M : ℂ)) ^ weightTwoK * (-(M : ℂ)) ^ weightTwoK = 1 := by
+    have hMk : (-(M : ℂ)) ^ weightTwoWeight ≠ 0 := zpow_ne_zero weightTwoWeight (neg_ne_zero.mpr hMC)
+    have h5 : (-1 / (M : ℂ)) ^ weightTwoWeight * (-(M : ℂ)) ^ weightTwoWeight = 1 := by
       rw [← mul_zpow, show (-1 / (M : ℂ)) * (-(M : ℂ)) = 1 by field_simp, one_zpow]
-    calc c * c' = c * c' * ((-1 / (M : ℂ)) ^ weightTwoK * (-(M : ℂ)) ^ weightTwoK) := by rw [h5, mul_one]
-      _ = (c * c' * (-1 / (M : ℂ)) ^ weightTwoK) * (-(M : ℂ)) ^ weightTwoK := by ring
-      _ = (-(M : ℂ)) ^ weightTwoK := by rw [h4, one_mul]
+    calc c * c' = c * c' * ((-1 / (M : ℂ)) ^ weightTwoWeight * (-(M : ℂ)) ^ weightTwoWeight) := by rw [h5, mul_one]
+      _ = (c * c' * (-1 / (M : ℂ)) ^ weightTwoWeight) * (-(M : ℂ)) ^ weightTwoWeight := by ring
+      _ = (-(M : ℂ)) ^ weightTwoWeight := by rw [h4, one_mul]
 
-  set H : CuspForm (Γ₁ℝ M) weightTwoK := c • g' with hHdef
+  set H : CuspForm (Γ₁ℝ M) weightTwoWeight := c • g' with hHdef
   have hH : ∀ τ : ℍ, H τ = c * g' τ := fun τ => by
     rw [hHdef, smul_apply, smul_eq_mul]
-  obtain ⟨U, hUcoe, hUcoef, -⟩ := CuspForm.exists_gamma1_coe_eq_heckeU_of_dvd weightTwoK hqM H
+  obtain ⟨U, hUcoe, hUcoef, -⟩ := CuspForm.exists_gamma1_coe_eq_heckeU_of_dvd weightTwoWeight hqM H
   have heig := hg.isEigenformWith
   have hUeq : U = conj (qCoeff g q) • H := by
     refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods M) fun n => ?_
     rw [hUcoef n, qCoeff_smul, hHdef, qCoeff_smul, qCoeff_smul, hg', hg',
       heig.hecke_of_dvd hq hqM n, map_mul]
     ring
-  have hUfun : heckeU weightTwoK q (⇑H) = fun τ => conj (qCoeff g q) * (c * g' τ) := by
+  have hUfun : heckeU weightTwoWeight q (⇑H) = fun τ => conj (qCoeff g q) * (c * g' τ) := by
     rw [← hUcoe, hUeq]
     funext τ
     rw [smul_apply, smul_eq_mul, hH]
 
-  have key := UpperHalfPlane.sum_slash_S_mul_T_zpow_mul_S_inv_apply_eq_of_fricke_heckeU M weightTwoK
+  have key := UpperHalfPlane.sum_slash_S_mul_T_zpow_mul_S_inv_apply_eq_of_fricke_heckeU M weightTwoWeight
     hq.ne_zero hqM (⇑g) (⇑H) (fun τ => conj (qCoeff g q) * (c * c') * g τ)
     (fun τ τ' hττ' => by rw [hH, hc τ τ' hττ']; ring)
     (fun τ τ' hττ' => by
@@ -777,7 +781,7 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTw
       rw [hc' τ τ' hττ']; ring)
     τ
   rw [key, hcc']
-  have hMk : (-(M : ℂ)) ^ weightTwoK ≠ 0 := zpow_ne_zero weightTwoK (neg_ne_zero.mpr hMC)
+  have hMk : (-(M : ℂ)) ^ weightTwoWeight ≠ 0 := zpow_ne_zero weightTwoWeight (neg_ne_zero.mpr hMC)
   rw [zpow_neg]
   field_simp
 
@@ -901,30 +905,30 @@ theorem heckeDiagMatrix_one_smul (τ : ℍ) : heckeDiagMatrix 1 • τ = τ := b
   rw [ModularForm.coe_heckeDiagMatrix_smul one_ne_zero]
   push_cast; ring
 
-theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTwoK)
+theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTwoWeight)
     (hg : CuspForm.IsPrimitiveForm ε g) {q : ℕ} (hq : q.Prime) (hqM : ¬ q ∣ M) (τ : ℍ) :
     ∑ j ∈ Finset.range q,
-        ((fun σ : ℍ => g (heckeDiagMatrix q • σ)) ∣[weightTwoK]
+        ((fun σ : ℍ => g (heckeDiagMatrix q • σ)) ∣[weightTwoWeight]
           (ModularGroup.S * ModularGroup.T ^ ((j : ℤ) * M) * ModularGroup.S⁻¹ : SL(2, ℤ))) τ
-      = (q : ℂ) ^ (1 - weightTwoK) * conj (qCoeff g q) * g τ
-          - conj (ε (q : ZMod M)) * (q : ℂ) ^ (-weightTwoK) * g (heckeMatrix q 0 • τ) := by
+      = (q : ℂ) ^ (1 - weightTwoWeight) * conj (qCoeff g q) * g τ
+          - conj (ε (q : ZMod M)) * (q : ℂ) ^ (-weightTwoWeight) * g (heckeMatrix q 0 • τ) := by
   have hg0 : g ≠ 0 := ne_zero_of_isPrimitiveForm hg
   have hMC : (M : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne M
   have hq0 : q ≠ 0 := hq.ne_zero
   have hqC : (q : ℂ) ≠ 0 := by exact_mod_cast hq0
   have hNe : NeZero (q * M) := ⟨mul_ne_zero hq0 (NeZero.ne M)⟩
 
-  obtain ⟨g', -, hg'⟩ := CuspForm.exists_gamma1_apply_eq_conj_and_qCoeff_eq_conj M weightTwoK g
+  obtain ⟨g', -, hg'⟩ := CuspForm.exists_gamma1_apply_eq_conj_and_qCoeff_eq_conj M weightTwoWeight g
   obtain ⟨c, hc0, hc⟩ :=
     CuspForm.weightTwo_exists_apply_eq_mul_zpow_mul_apply_of_isPrimitiveForm M ε g hg g' hg'
   have hg'prim : CuspForm.IsPrimitiveForm ε⁻¹ g' :=
-    CuspForm.isPrimitiveForm_inv_of_qCoeff_eq_conj M weightTwoK ε g hg g' hg'
+    CuspForm.isPrimitiveForm_inv_of_qCoeff_eq_conj M weightTwoWeight ε g hg g' hg'
   have hgg' : ∀ n : ℕ, qCoeff g n = conj (qCoeff g' n) := fun n => by
     rw [hg' n, Complex.conj_conj]
   obtain ⟨c', -, hc'⟩ :=
     CuspForm.weightTwo_exists_apply_eq_mul_zpow_mul_apply_of_isPrimitiveForm M ε⁻¹ g' hg'prim g hgg'
 
-  have hcc' : c * c' = (-(M : ℂ)) ^ weightTwoK := by
+  have hcc' : c * c' = (-(M : ℂ)) ^ weightTwoWeight := by
     obtain ⟨τ₀, hτ₀⟩ : ∃ τ₀ : ℍ, g τ₀ ≠ 0 := by
       by_contra h
       push Not at h
@@ -932,31 +936,31 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTw
     set W : ℍ := frickeGL M • τ₀ with hW
     have hrelW : (W : ℂ) * ((M : ℂ) * (τ₀ : ℂ)) = -1 := frickeGL_smul_mul M τ₀
     have hrel0 : (τ₀ : ℂ) * ((M : ℂ) * (W : ℂ)) = -1 := by linear_combination hrelW
-    have h1 : g τ₀ = c * (W : ℂ) ^ weightTwoK * g' W := hc W τ₀ hrel0
-    have h2 : g' W = c' * (τ₀ : ℂ) ^ weightTwoK * g τ₀ := hc' τ₀ W hrelW
+    have h1 : g τ₀ = c * (W : ℂ) ^ weightTwoWeight * g' W := hc W τ₀ hrel0
+    have h2 : g' W = c' * (τ₀ : ℂ) ^ weightTwoWeight * g τ₀ := hc' τ₀ W hrelW
     have hWτ : (W : ℂ) * (τ₀ : ℂ) = -1 / (M : ℂ) := by
       have hτ₀ne : (τ₀ : ℂ) ≠ 0 := UpperHalfPlane.ne_zero τ₀
       field_simp
       linear_combination hrelW
-    have h3 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoK * g τ₀ = g τ₀ := by
+    have h3 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoWeight * g τ₀ = g τ₀ := by
       rw [mul_zpow]
-      calc c * c' * ((W : ℂ) ^ weightTwoK * (τ₀ : ℂ) ^ weightTwoK) * g τ₀
-          = c * (W : ℂ) ^ weightTwoK * (c' * (τ₀ : ℂ) ^ weightTwoK * g τ₀) := by ring
+      calc c * c' * ((W : ℂ) ^ weightTwoWeight * (τ₀ : ℂ) ^ weightTwoWeight) * g τ₀
+          = c * (W : ℂ) ^ weightTwoWeight * (c' * (τ₀ : ℂ) ^ weightTwoWeight * g τ₀) := by ring
         _ = g τ₀ := by rw [← h2, ← h1]
-    have h4 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoK = 1 := by
+    have h4 : c * c' * ((W : ℂ) * (τ₀ : ℂ)) ^ weightTwoWeight = 1 := by
       have := mul_right_cancel₀ hτ₀ (h3.trans (one_mul (g τ₀)).symm)
       exact this
     rw [hWτ] at h4
-    have h5 : (-1 / (M : ℂ)) ^ weightTwoK * (-(M : ℂ)) ^ weightTwoK = 1 := by
+    have h5 : (-1 / (M : ℂ)) ^ weightTwoWeight * (-(M : ℂ)) ^ weightTwoWeight = 1 := by
       rw [← mul_zpow, show (-1 / (M : ℂ)) * (-(M : ℂ)) = 1 by field_simp, one_zpow]
-    calc c * c' = c * c' * ((-1 / (M : ℂ)) ^ weightTwoK * (-(M : ℂ)) ^ weightTwoK) := by rw [h5, mul_one]
-      _ = (c * c' * (-1 / (M : ℂ)) ^ weightTwoK) * (-(M : ℂ)) ^ weightTwoK := by ring
-      _ = (-(M : ℂ)) ^ weightTwoK := by rw [h4, one_mul]
+    calc c * c' = c * c' * ((-1 / (M : ℂ)) ^ weightTwoWeight * (-(M : ℂ)) ^ weightTwoWeight) := by rw [h5, mul_one]
+      _ = (c * c' * (-1 / (M : ℂ)) ^ weightTwoWeight) * (-(M : ℂ)) ^ weightTwoWeight := by ring
+      _ = (-(M : ℂ)) ^ weightTwoWeight := by rw [h4, one_mul]
 
   obtain ⟨G', hG'fun, hG'coef, -⟩ := CuspForm.exists_degeneracy_gamma1_hasNebentypus
-    (k := weightTwoK) (M := M) (N := q * M) (d := 1) ⟨q, by ring⟩ g'
+    (k := weightTwoWeight) (M := M) (N := q * M) (d := 1) ⟨q, by ring⟩ g'
   obtain ⟨Gq', hGq'fun, hGq'coef, -⟩ := CuspForm.exists_degeneracy_gamma1_hasNebentypus
-    (k := weightTwoK) (M := M) (N := q * M) (d := q) ⟨1, by ring⟩ g'
+    (k := weightTwoWeight) (M := M) (N := q * M) (d := q) ⟨1, by ring⟩ g'
   have hG'val : ∀ σ : ℍ, G' σ = g' σ := fun σ => by rw [hG'fun σ, heckeDiagMatrix_one_smul]
   have hG'c : ∀ n : ℕ, qCoeff G' n = conj (qCoeff g n) := fun n => by
     rw [hG'coef n, ite_eq_left (one_dvd n), Nat.div_one, hg']
@@ -965,24 +969,24 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTw
     split_ifs <;> simp [hg']
 
   obtain ⟨U, hUcoe, hUcoef, -⟩ :=
-    CuspForm.exists_gamma1_coe_eq_heckeU_of_dvd weightTwoK (dvd_mul_right q M) (c • G')
+    CuspForm.exists_gamma1_coe_eq_heckeU_of_dvd weightTwoWeight (dvd_mul_right q M) (c • G')
   have heig := hg.isEigenformWith
-  have hqk : conj ((q : ℂ) ^ (weightTwoK - 1)) = (q : ℂ) ^ (weightTwoK - 1) := by
+  have hqk : conj ((q : ℂ) ^ (weightTwoWeight - 1)) = (q : ℂ) ^ (weightTwoWeight - 1) := by
     rw [map_zpow₀, Complex.conj_natCast]
-  have hUeq : U = (c * conj (qCoeff g q)) • G' - (c * conj (ε (q : ZMod M)) * (q : ℂ) ^ (weightTwoK - 1)) • Gq' := by
+  have hUeq : U = (c * conj (qCoeff g q)) • G' - (c * conj (ε (q : ZMod M)) * (q : ℂ) ^ (weightTwoWeight - 1)) • Gq' := by
     refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods (q * M)) fun n => ?_
     rw [hUcoef n, qCoeff_smul, qCoeff_sub, qCoeff_smul, qCoeff_smul, hG'c, hG'c, hGq'c]
     have hrel := heig.hecke_of_not_dvd hq hqM n
     have hrel' : qCoeff g (q * n) = qCoeff g q * qCoeff g n
-        - ε (q : ZMod M) * (q : ℂ) ^ (weightTwoK - 1) * (if q ∣ n then qCoeff g (n / q) else 0) := by
+        - ε (q : ZMod M) * (q : ℂ) ^ (weightTwoWeight - 1) * (if q ∣ n then qCoeff g (n / q) else 0) := by
       linear_combination hrel
     rw [hrel', map_sub, map_mul, map_mul, map_mul, hqk]
     split_ifs with hqn
     · ring
     · simp only [map_zero, mul_zero]; ring
-  have hUval : ∀ σ : ℍ, heckeU weightTwoK q (fun σ => c * g' σ) σ
+  have hUval : ∀ σ : ℍ, heckeU weightTwoWeight q (fun σ => c * g' σ) σ
       = c * conj (qCoeff g q) * g' σ
-        - c * conj (ε (q : ZMod M)) * (q : ℂ) ^ (weightTwoK - 1) * g' (heckeDiagMatrix q • σ) := by
+        - c * conj (ε (q : ZMod M)) * (q : ℂ) ^ (weightTwoWeight - 1) * g' (heckeDiagMatrix q • σ) := by
     intro σ
     have hcG' : (fun σ => c * g' σ) = ⇑(c • G') := by
       funext σ; rw [smul_apply, smul_eq_mul, hG'val]
@@ -990,10 +994,10 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTw
       hG'val, hGq'fun]
 
   have hcast : ((q * M : ℕ) : ℂ) = (q : ℂ) * (M : ℂ) := by push_cast; ring
-  have key := UpperHalfPlane.sum_slash_S_mul_T_zpow_mul_S_inv_apply_eq_of_fricke_heckeU (q * M) weightTwoK
+  have key := UpperHalfPlane.sum_slash_S_mul_T_zpow_mul_S_inv_apply_eq_of_fricke_heckeU (q * M) weightTwoWeight
     hq0 (dvd_mul_right q M) (fun σ : ℍ => g (heckeDiagMatrix q • σ)) (fun σ => c * g' σ)
-    (fun σ => c * c' * (conj (qCoeff g q) * (q : ℂ) ^ weightTwoK * g (heckeDiagMatrix q • σ)
-        - conj (ε (q : ZMod M)) * (q : ℂ) ^ (weightTwoK - 1) * g σ))
+    (fun σ => c * c' * (conj (qCoeff g q) * (q : ℂ) ^ weightTwoWeight * g (heckeDiagMatrix q • σ)
+        - conj (ε (q : ZMod M)) * (q : ℂ) ^ (weightTwoWeight - 1) * g σ))
     (fun σ τ' hστ' => by
 
       have hrel : ((heckeDiagMatrix q • τ' : ℍ) : ℂ) * ((M : ℂ) * (σ : ℂ)) = -1 := by
@@ -1011,8 +1015,8 @@ theorem main (ε : DirichletCharacter ℂ M) (g : CuspForm (Γ₁ℝ M) weightTw
     τ
   rw [Nat.mul_div_cancel_left M hq.pos] at key
   rw [key, heckeDiagMatrix_smul_heckeMatrix_smul hq0, hcc', hcast]
-  have hMk : (-(M : ℂ)) ^ weightTwoK ≠ 0 := zpow_ne_zero weightTwoK (neg_ne_zero.mpr hMC)
-  have hqk' : (q : ℂ) ^ weightTwoK ≠ 0 := zpow_ne_zero weightTwoK hqC
+  have hMk : (-(M : ℂ)) ^ weightTwoWeight ≠ 0 := zpow_ne_zero weightTwoWeight (neg_ne_zero.mpr hMC)
+  have hqk' : (q : ℂ) ^ weightTwoWeight ≠ 0 := zpow_ne_zero weightTwoWeight hqC
   rw [show -((q : ℂ) * (M : ℂ)) = (q : ℂ) * (-(M : ℂ)) by ring, mul_zpow, zpow_neg, zpow_neg,
     zpow_sub₀ hqC, zpow_sub₀ hqC, zpow_one]
   field_simp

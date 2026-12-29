@@ -3,11 +3,13 @@ Copyright (c) 2026 FLT-for-human contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FLT-for-human contributors
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
 
 /-!
 # The level-one `j`-invariant
@@ -24,6 +26,8 @@ action of `SL(2, ℤ)` on `ℍ` and generates the field of level-one modular fun
 * `ModularForm.j_smul`: `j` is invariant under `SL(2, ℤ)`.
 * `ModularForm.j_mul_discriminant`: the division-free form `j τ * Δ τ = E₄ τ ^ 3`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

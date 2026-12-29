@@ -60,14 +60,17 @@
   spec-pin: P2M/Sol/S_ModularCurve_relIndex_gamma0_le_relrank_adjoin_insert_jqNModC.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_relIndex_gamma0_le_relrank_adjoin_insert_jqNModC.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.AnalyticAtCusp
-import FLTForHuman.ModularCurve.RelIndex.Hermite
-import FLTForHuman.ModularCurve.RelIndex.LevelRaise
-import FLTForHuman.ModularCurve.RelIndex.RatioField
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularCurve.Defs.Twist
-import Mathlib.FieldTheory.Relrank
+module
+
+public import FLTForHuman.ModularCurve.Analytic.AnalyticAtCusp
+public import FLTForHuman.ModularCurve.RelIndex.LevelRaise
+public import FLTForHuman.ModularCurve.RelIndex.RatioField
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import Mathlib.FieldTheory.Relrank
+
+@[expose] public section
 
 set_option autoImplicit false
 

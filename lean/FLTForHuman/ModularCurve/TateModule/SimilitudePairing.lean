@@ -24,19 +24,23 @@ and
 spec-pin: Theorems/Thm_ModularCurve_exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH.lean
 -/
-import FLTForHuman.AlgebraicCurve.Pic0.WeilPairingAxioms
-import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.GaloisRep.SemisimpleCriterion
-import FLTForHuman.ModularCurve.XH.FrickeAlgEquiv
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
+module
+
+public import FLTForHuman.AlgebraicCurve.Pic0.WeilPairingAxioms
+public import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.GaloisRep.SemisimpleCriterion
+public import FLTForHuman.ModularCurve.XH.FrickeAlgEquiv
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import Mathlib.LinearAlgebra.BilinearForm.TensorProduct
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -17,8 +17,12 @@
   The two proofs are the `ℚ` ones of `Defs/Invariants.lean` with `degreeAt` supplying the finrank
   identity they were stated from.
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.NumberTheory.DedekindPsi
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.NumberTheory.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -17,7 +17,11 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_JOneES_exists_transcendental_finiteDimensional_laurentBaseChange.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_JOneES_exists_transcendental_finiteDimensional_laurentBaseChange.lean
 -/
-import FLTForHuman.ModularCurve.X1.FunctionField
+module
+
+public import FLTForHuman.ModularCurve.X1.FunctionField
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

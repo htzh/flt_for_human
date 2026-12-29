@@ -48,9 +48,13 @@
   spec-pin: Theorems/Thm_CuspFormClass_isZeroAt_slash_slash_heckeDiagMatrix_of_mem_Gamma0.lean
   spec-pin: P2M/Sol/S_CuspFormClass_isZeroAt_slash_slash_heckeDiagMatrix_of_mem_Gamma0.lean
 -/
-import Mathlib.NumberTheory.ModularForms.Basic
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.HeckeOperator
+module
+
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.Modular.Algebra.HeckeMatrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

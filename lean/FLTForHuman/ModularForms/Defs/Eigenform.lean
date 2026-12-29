@@ -15,7 +15,11 @@
   The dictionary between the structure and the Hecke operators is
   `HeckeEigenform.lean` (T8).
 -/
-import FLTForHuman.ModularForms.QCoeff
+module
+
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

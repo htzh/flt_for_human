@@ -78,12 +78,15 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AlgebraicCurve_RegularProlongation_exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_krullDimLE_one.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_RegularProlongation_exists_pow_eq_of_residue_eq_pow_of_finrank_eq_of_krullDimLE_one.lean
 -/
-import FLTForHuman.AlgebraicCurve.Genus.GenusFFKrullDim
-import FLTForHuman.AlgebraicCurve.Genus.SplittingFieldGenus
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.RegularProlongationKummer
-import FLTForHuman.WeierstrassCurve.Place.RRSpace
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Genus.GenusFFKrullDim
+public import FLTForHuman.AlgebraicCurve.Genus.SplittingFieldGenus
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationKummer
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

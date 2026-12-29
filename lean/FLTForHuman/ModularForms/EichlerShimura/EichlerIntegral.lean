@@ -3,16 +3,17 @@ Copyright (c) 2026 FLT-for-human contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FLT-for-human contributors
 -/
+module
 
-import FLTForHuman.ModularForms.Analytic.CuspBoundedness
-import FLTForHuman.Modular.Algebra.BinaryForm
-import FLTForHuman.Modular.Algebra.CoeffCohomology
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.NumberTheory.ModularForms.SlashActions
+public import FLTForHuman.ModularForms.Analytic.CuspBoundedness
+public import FLTForHuman.Modular.Algebra.BinaryForm
+public import FLTForHuman.Modular.Algebra.CoeffCohomology
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.NumberTheory.ModularForms.SlashActions
 
 /-!
 # The line cocycle, `j`-factors and Eichler integrals
@@ -71,6 +72,8 @@ lemmas) and `CoeffCohomology.lean` (`coeffCocycles`); then mathlib:
 `MvPolynomial.coeff d p` is written `p.coeff d` in `IsEichlerIntegral`. Every
 other statement is the pin's verbatim.
 -/
+
+@[expose] public section
 
 noncomputable section
 

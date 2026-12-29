@@ -42,10 +42,14 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ordDiff_smul_D_nonneg_of_ord_pow_six_mu
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_sub_one_add_pow_sub_one_le_ordDiff_D_of_isGalois.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_sub_one_add_pow_sub_one_le_ordDiff_D_of_isGalois.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+
+@[expose] public section
 
 set_option autoImplicit false
 

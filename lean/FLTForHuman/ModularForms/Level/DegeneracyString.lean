@@ -26,10 +26,14 @@
   spec-pin: Theorems/Thm_CuspForm_IsEigenformWith_heckeU_degeneracy_of_dvd_level.lean
   spec-pin: P2M/Sol/S_CuspForm_IsEigenformWith_heckeU_degeneracy_of_dvd_level.lean
 -/
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.HeckePrelude
+module
+
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.HeckePrelude
+
+@[expose] public section
 
 set_option autoImplicit false
 

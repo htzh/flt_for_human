@@ -17,7 +17,11 @@ The singleton block is `private` in the pin's solution module
 Reference (public mirror):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_WeierstrassCurve_VeluPointMap.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Defs
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Defs
+
+@[expose] public section
 
 open Polynomial
 

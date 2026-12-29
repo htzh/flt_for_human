@@ -44,14 +44,17 @@
   spec-pin: Theorems/Thm_integralClosure_finite_and_isDiscreteValuationRing_and_isAdicComplete_maximalIdeal.lean
   spec-pin: P2M/Sol/S_integralClosure_finite_and_isDiscreteValuationRing_and_isAdicComplete_maximalIdeal.lean
 -/
-import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-import Mathlib.RingTheory.AdicCompletion.Completeness
-import Mathlib.RingTheory.AdicCompletion.LocalRing
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.DedekindDomain.Dvr
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.LocalRing.Quotient
-import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+module
+
+public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.LocalRing.Quotient
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.RingTheory.DiscreteValuationRing.TFAE
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -28,23 +28,27 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_freeAlgebra_lift_correspondence_eq_zero_
 spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_freeAlgebra_lift_correspondence_eq_zero_of_lift_differential_eq_zero.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegularCFE
-import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Pic0.BaseChange
-import FLTForHuman.AlgebraicCurve.Pic0.BaseChangeDescent
-import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceVec
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegularCFE
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Pic0.BaseChange
+public import FLTForHuman.AlgebraicCurve.Pic0.BaseChangeDescent
+public import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

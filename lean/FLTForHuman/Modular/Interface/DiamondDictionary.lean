@@ -5,14 +5,17 @@ The concrete diamond automorphism `diamondAutXH` and its compatibility with the
 period dictionary and `q`-expansion.  The analytic/`ℍ`-side construction lives in
 `FLTForHuman/Modular/Analysis/DiamondHelpers.lean` and is re-exported here.
 -/
-import FLTForHuman.Modular.Analysis.DiamondHelpers
-import FLTForHuman.Modular.Interface.CuspOrder
-import FLTForHuman.Modular.Interface.PeriodDictionary
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
-import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Modular.Forms.CuspFormHecke
+module
+
+public import FLTForHuman.Modular.Analysis.DiamondHelpers
+public import FLTForHuman.Modular.Interface.CuspOrder
+public import FLTForHuman.Modular.Interface.PeriodDictionary
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
+public import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+
+@[expose] public section
 
 set_option autoImplicit false
 

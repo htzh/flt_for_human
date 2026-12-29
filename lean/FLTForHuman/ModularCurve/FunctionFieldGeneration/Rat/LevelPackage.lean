@@ -24,8 +24,12 @@
   so that a consumer of the prime step converts its conclusion with a single rewrite instead of
   re-deriving the pair `{jq, jqN N}` at the call site.
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
-import FLTForHuman.ModularCurve.Defs.Fields
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
+public import FLTForHuman.ModularCurve.Defs.Fields
+
+@[expose] public section
 
 set_option autoImplicit false
 

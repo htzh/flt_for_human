@@ -15,11 +15,15 @@
 
 spec-pin: Definitions/Def_ModularCurve_ArithmeticGalois.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

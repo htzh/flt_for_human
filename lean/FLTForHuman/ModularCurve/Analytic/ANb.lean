@@ -30,16 +30,16 @@ This module is the vocabulary the two share.
 spec-pin: P2M/Sol/S_omegaRow_T2.lean   -- comparable copy: shared prelude
 spec-pin: P2M/Sol/S_ModularCurve_analyticOrderAt_le_of_isIntegral_adjoin_jqModC_pow.lean   -- comparable copy
 -/
+module
 
+public import FLTForHuman.ModularForms.QCoeffLevelOne
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 
-import FLTForHuman.ModularForms.QCoeffLevelOne
-import FLTForHuman.ModularCurve.Defs.OmegaOf
-import FLTForHuman.ModularCurve.Period.ThetaMul
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularForms.JqAnalyticModel
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+@[expose] public section
 
 set_option autoImplicit false
 

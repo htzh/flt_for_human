@@ -17,8 +17,12 @@ Main results:
 The sup norm here (`PlanarDbarBounded.supNorm g = ⨆ z, ‖g z‖`) is definitionally the same as
 `PlanarWeyl.supNorm`.
 -/
-import FLTForHuman.RiemannSurface.PlanarDbarDisk
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+module
+
+public import FLTForHuman.RiemannSurface.PlanarDbarDisk
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+
+@[expose] public section
 
 open Complex MeasureTheory
 open scoped Topology ENNReal

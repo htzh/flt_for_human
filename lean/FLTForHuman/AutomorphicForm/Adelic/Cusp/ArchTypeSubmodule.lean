@@ -36,13 +36,17 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_typeSubmodule_inf_typeSubmodule_eq_bot.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_forall_le_archTypeSubmoduleAt_of_isSimple_of_le_iSup.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import Mathlib.RepresentationTheory.Irreducible
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.RingTheory.SimpleModule.Isotypic
-import Mathlib.RingTheory.FiniteLength
-import Mathlib.LinearAlgebra.Isomorphisms
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.SimpleModule.Isotypic
+public import Mathlib.RingTheory.FiniteLength
+public import Mathlib.LinearAlgebra.Isomorphisms
+
+@[expose] public section
 
 set_option autoImplicit false
 

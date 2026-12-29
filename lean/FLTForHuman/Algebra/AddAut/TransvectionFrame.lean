@@ -45,12 +45,15 @@
   spec-pin: Theorems/Thm_AddAut_exists_mem_apply_eq_of_addOrderOf_eq_of_transvection_mem.lean
   spec-pin: P2M/Sol/S_AddAut_exists_mem_apply_eq_of_addOrderOf_eq_of_transvection_mem.lean
 -/
+module
 
-import FLTForHuman.Algebra.AddAut.Compat
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Ring.AddAut
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Tactic
+public import FLTForHuman.Algebra.AddAut.Compat
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Ring.AddAut
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

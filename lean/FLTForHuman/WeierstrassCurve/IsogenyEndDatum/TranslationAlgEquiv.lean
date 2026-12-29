@@ -42,7 +42,12 @@ support). See `lean/topics/velu/TOPIC-V3-translation-place-action.md` §2.4 (ame
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_exists_algEquiv_forall_restrictAlong_placeOfPoint_eq_add.lean
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_exists_algEquiv_restrictAlong_placeOfPoint_eq_add.lean
 -/
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DualEndData
+module
+
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.DualEndData
+public import FLTForHuman.WeierstrassCurve.Velu.Engine
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

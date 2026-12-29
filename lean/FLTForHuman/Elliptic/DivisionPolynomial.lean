@@ -14,8 +14,12 @@ names map onto it one-for-one (`compl₂EDS` is *definitionally* `complEDS₂`, 
 division polynomial and its `redInvar`/`complEDSAux` scaffolding, and that is
 what this module rebuilds.
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
-import Mathlib.NumberTheory.EllipticDivisibilitySequence
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
+public import Mathlib.NumberTheory.EllipticDivisibilitySequence
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open Polynomial

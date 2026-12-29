@@ -45,14 +45,18 @@
   spec-pin: Theorems/Thm_ModularCurve_LevelN_exists_linearMap_regularDifferentials_cuspForm_injective.lean
   spec-pin: P2M/Sol/S_ModularCurve_LevelN_exists_linearMap_regularDifferentials_cuspForm_injective.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.LevelN.Places
-import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.Kaehler.Basic
+module
+
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.ModularCurve.LevelN.Places
+public import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.Kaehler.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1022,10 +1026,10 @@ local notation "𝕢" => Function.Periodic.qParam
 
 abbrev cf (P : ℍ → ℂ) : ℂ → ℂ := UpperHalfPlane.cuspFunction (N : ℝ) P
 
-private def T (q : ℂ) : ℍ := ofComplex (Periodic.invQParam (N : ℝ) q)
+def ofQParam (q : ℂ) : ℍ := ofComplex (Periodic.invQParam (N : ℝ) q)
 
 omit [NeZero N] in
-theorem cf_eq_T (P : ℍ → ℂ) {q : ℂ} (hq : q ≠ 0) : cf N P q = P (T N q) := by
+theorem cf_eq_T (P : ℍ → ℂ) {q : ℂ} (hq : q ≠ 0) : cf N P q = P (ofQParam N q) := by
   rw [cf, UpperHalfPlane.cuspFunction, Periodic.cuspFunction_eq_of_nonzero _ _ hq]
   rfl
 
@@ -1160,7 +1164,7 @@ theorem realq_eventuallyEq {k : K} {a b : ring N} (hb : (b : ℍ → ℂ) ≠ 0)
     ((HolDiff.num_div_den N K k).trans h.symm)
   filter_upwards [eventually_cfδ_ne_zero N δ (HolDiff.den N K k).2 (HolDiff.den_ne_zero N K k),
     eventually_cfδ_ne_zero N δ b.2 hb, self_mem_nhdsWithin] with q h1 h2 hq
-  have := congrFun hx (δ • T N q)
+  have := congrFun hx (δ • ofQParam N q)
   simp only [Pi.mul_apply] at this
   simp only [realq, cf_eq_T N _ hq, precomp_apply] at h1 h2 ⊢
   field_simp

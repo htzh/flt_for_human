@@ -1,8 +1,12 @@
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Geometry.Manifold.Complex
-import Mathlib.Geometry.Manifold.IsManifold.Basic
-import Mathlib.Topology.Compactification.OnePoint.Basic
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Complex-manifold atlas on `OnePoint ℂ`
@@ -10,6 +14,8 @@ import Mathlib.Topology.Compactification.OnePoint.Basic
 Endows `OnePoint ℂ` (the Riemann sphere `ℂ ∪ {∞}`) with its standard two-chart
 `ChartedSpace ℂ (OnePoint ℂ)` and `IsManifold 𝓘(ℂ) ω (OnePoint ℂ)` instances.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -217,7 +223,7 @@ theorem mem_inftyChart_source_iff (x : OnePoint ℂ) :
   simp
 
 /-- The chosen chart at a point of `OnePoint ℂ`. -/
-private def onePointChartAt (x : OnePoint ℂ) : OpenPartialHomeomorph (OnePoint ℂ) ℂ :=
+def onePointChartAt (x : OnePoint ℂ) : OpenPartialHomeomorph (OnePoint ℂ) ℂ :=
   OnePoint.elim x inftyChart (fun _ => finiteChart)
 
 instance instChartedSpaceOnePointComplex : ChartedSpace ℂ (OnePoint ℂ) where

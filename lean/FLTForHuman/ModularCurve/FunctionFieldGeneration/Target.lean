@@ -16,7 +16,11 @@
   target is statable already.
   spec-pin: Definitions/Def_ModularCurve_X0.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Jq
+module
+
+public import FLTForHuman.ModularCurve.Defs.Jq
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -40,12 +40,16 @@
   spec-pin: Theorems/Thm_CuspForm_exists_qCoeff_eq_sum_primeFactors_of_forall_coprime_qCoeff_eq_zero.lean
   spec-pin: P2M/Sol/S_CuspForm_exists_qCoeff_eq_sum_primeFactors_of_forall_coprime_qCoeff_eq_zero.lean
 -/
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.NebentypusSeparation
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.Modular
-import Mathlib.Analysis.Complex.UpperHalfPlane.Measure
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.NebentypusSeparation
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Measure -- shake: keep
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -54,7 +58,7 @@ noncomputable section
 
 namespace Depletion
 
-open CongruenceSubgroup ModularForm SlashInvariantForm Matrix MatrixGroups Function OnePoint Complex Function.Complex Matrix.SpecialLinearGroup Matrix.GeneralLinearGroup
+open CongruenceSubgroup ModularForm SlashInvariantForm Matrix MatrixGroups Function OnePoint Complex Matrix.SpecialLinearGroup Matrix.GeneralLinearGroup
 open UpperHalfPlane hiding I
 open scoped Real
 

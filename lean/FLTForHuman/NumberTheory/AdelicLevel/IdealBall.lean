@@ -13,8 +13,12 @@
   (playbook §3.1). The pin's `Projections` section between them is the port's
   `Projections.lean`, which this module imports.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicHaar.Local
+
+@[expose] public section
 
 set_option autoImplicit false
 

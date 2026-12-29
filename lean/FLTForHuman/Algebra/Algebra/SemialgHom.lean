@@ -13,9 +13,12 @@
 
   spec-pin: Definitions/Def_Mathlib_Algebra_Algebra_Hom.lean
 -/
-import Mathlib.Algebra.Algebra.Prod
-import Mathlib.Algebra.Algebra.Tower
-import Mathlib.Algebra.Module.LinearMap.Defs
+module
+
+public import Mathlib.Algebra.Algebra.Prod
+public import Mathlib.Algebra.Module.LinearMap.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

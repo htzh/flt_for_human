@@ -12,10 +12,14 @@
   mathlib/AC's; the declarations keep FLT's names verbatim so a `#check` against
   the pin is mechanical.
 -/
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

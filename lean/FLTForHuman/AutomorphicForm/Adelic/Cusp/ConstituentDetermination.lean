@@ -32,26 +32,29 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_isCuspConstituent_fo
   spec-pin: Theorems/Thm_AutomorphicForm_exists_finset_isCuspConstituent_le_iSup_of_cuspConstituentMeets.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_finset_isCuspConstituent_le_iSup_of_cuspConstituentMeets.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutVanishing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalEigenvector
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubmoduleStability
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumEigenspaceDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlab
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothReduction
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowComparison
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSpan
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutVanishing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactOperatorAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentCutFiniteness
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalEigenvector
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubmoduleStability
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumEigenspaceDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlab
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothReduction
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowComparison
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.WindowCriterion
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures
@@ -160,7 +163,7 @@ namespace ArchTypeFamily
 
 /-- Concatenation of archimedean type families: the archimedean types of the two families, gathered
 over the same place. -/
-private noncomputable def append (t₁ t₂ : ArchTypeFamily F) : ArchTypeFamily F where
+noncomputable def append (t₁ t₂ : ArchTypeFamily F) : ArchTypeFamily F where
   card w := t₁.card w + t₂.card w
   rep w := Fin.append (t₁.rep w) (t₂.rep w)
 
@@ -435,7 +438,7 @@ variable (F : Type) [Field F] [NumberField F]
 
 /-- Concatenation of archimedean type families: the types of the two families, gathered over the
 same place. -/
-private noncomputable def concatFamily (t₁ t₂ : ArchTypeFamily F) : ArchTypeFamily F :=
+noncomputable def concatFamily (t₁ t₂ : ArchTypeFamily F) : ArchTypeFamily F :=
   ⟨fun w => t₁.card w + t₂.card w, fun w => Fin.append (t₁.rep w) (t₂.rep w)⟩
 
 /-- The archimedean cut of `t₁` sits inside the cut of the concatenation. -/

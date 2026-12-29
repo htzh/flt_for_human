@@ -61,17 +61,20 @@
   spec-pin: Theorems/Thm_AutomorphicForm_apply_weylInv_unipotent_mul_localWeyl_eq_modulus_cpow_mul_apply.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_apply_weylInv_unipotent_mul_localWeyl_eq_modulus_cpow_mul_apply.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.IwasawaWeylUnipotent
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.IwasawaWeylUnipotent
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,8 +111,8 @@ private theorem toCompletion_ne_zero (x : w.Completion) (hx : x ≠ 0) : x.toCom
   rw [← InfinitePlace.Completion.toCompletion_zero] at h
   exact hx (InfinitePlace.Completion.ext h)
 
-private def βloc : Matrix (Fin 2) (Fin 2) w.Completion := !![t₁, c; 0, t₂]
-private def βlocInv : Matrix (Fin 2) (Fin 2) w.Completion := !![t₁⁻¹, -c * (t₁⁻¹ * t₂⁻¹); 0, t₂⁻¹]
+def βloc : Matrix (Fin 2) (Fin 2) w.Completion := !![t₁, c; 0, t₂]
+def βlocInv : Matrix (Fin 2) (Fin 2) w.Completion := !![t₁⁻¹, -c * (t₁⁻¹ * t₂⁻¹); 0, t₂⁻¹]
 
 include h₁ h₂ in
 omit [NumberField F] in
@@ -138,16 +141,16 @@ private theorem βlocInv_mul : βlocInv F w t₁ c t₂ * βloc F w t₁ c t₂ 
 /-- The value of `βloc` at the place `w`, and the identity elsewhere: the pin writes this
 dependent function inline inside `Matrix.of`; the port names it, because the port's
 `Matrix.of` is an `Equiv` and no longer reduces the inline form. -/
-private def atPlaceMat (i j : Fin 2) : ∀ w' : InfinitePlace F, w'.Completion :=
+def atPlaceMat (i j : Fin 2) : ∀ w' : InfinitePlace F, w'.Completion :=
   fun w' => if h : w' = w then h ▸ βloc F w t₁ c t₂ i j else (1 : Matrix (Fin 2) (Fin 2) w'.Completion) i j
 
-private def atPlaceMatInv (i j : Fin 2) : ∀ w' : InfinitePlace F, w'.Completion :=
+def atPlaceMatInv (i j : Fin 2) : ∀ w' : InfinitePlace F, w'.Completion :=
   fun w' => if h : w' = w then h ▸ βlocInv F w t₁ c t₂ i j else (1 : Matrix (Fin 2) (Fin 2) w'.Completion) i j
 
-private def BM : Matrix (Fin 2) (Fin 2) (AdeleRing (𝓞 F) F) :=
+def BM : Matrix (Fin 2) (Fin 2) (AdeleRing (𝓞 F) F) :=
   fun i j => (atPlaceMat F w t₁ c t₂ i j, (1 : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing (𝓞 F) F)) i j)
 
-private def BMinv : Matrix (Fin 2) (Fin 2) (AdeleRing (𝓞 F) F) :=
+def BMinv : Matrix (Fin 2) (Fin 2) (AdeleRing (𝓞 F) F) :=
   fun i j => (atPlaceMatInv F w t₁ c t₂ i j, (1 : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing (𝓞 F) F)) i j)
 
 private theorem BM_fst_self (i j : Fin 2) : (BM F w t₁ c t₂ i j).1 w = βloc F w t₁ c t₂ i j := by
@@ -177,7 +180,7 @@ private theorem one_snd (i j : Fin 2) (u : HeightOneSpectrum (𝓞 F)) :
   rw [Matrix.one_apply, Matrix.one_apply]; split_ifs <;> rfl
 
 include h₁ h₂ in
-private theorem BM_mul_BMinv : BM F w t₁ c t₂ * BMinv F w t₁ c t₂ = 1 := by
+theorem BM_mul_BMinv : BM F w t₁ c t₂ * BMinv F w t₁ c t₂ = 1 := by
   ext i j
   refine IwasawaWeyl.adele_ext F (fun w' => ?_) (fun u => ?_)
   · rw [IwasawaWeyl.mul_apply_fst, one_fst]
@@ -195,7 +198,7 @@ private theorem BM_mul_BMinv : BM F w t₁ c t₂ * BMinv F w t₁ c t₂ = 1 :=
     rw [Fin.sum_univ_two]; rwa [Matrix.mul_apply, Fin.sum_univ_two] at h
 
 include h₁ h₂ in
-private theorem BMinv_mul_BM : BMinv F w t₁ c t₂ * BM F w t₁ c t₂ = 1 := by
+theorem BMinv_mul_BM : BMinv F w t₁ c t₂ * BM F w t₁ c t₂ = 1 := by
   ext i j
   refine IwasawaWeyl.adele_ext F (fun w' => ?_) (fun u => ?_)
   · rw [IwasawaWeyl.mul_apply_fst, one_fst]
@@ -212,7 +215,7 @@ private theorem BMinv_mul_BM : BMinv F w t₁ c t₂ * BM F w t₁ c t₂ = 1 :=
     have h := congrFun (congrFun (one_mul (1 : Matrix (Fin 2) (Fin 2) (u.adicCompletion F))) i) j
     rw [Fin.sum_univ_two]; rwa [Matrix.mul_apply, Fin.sum_univ_two] at h
 
-private def Bel : AdelicGL2 (𝓞 F) F :=
+def Bel : AdelicGL2 (𝓞 F) F :=
   ⟨BM F w t₁ c t₂, BMinv F w t₁ c t₂, BM_mul_BMinv F w t₁ c t₂ h₁ h₂, BMinv_mul_BM F w t₁ c t₂ h₁ h₂⟩
 
 private theorem Bel_mem : Bel F w t₁ c t₂ h₁ h₂ ∈ adelicBorel (𝓞 F) F := by

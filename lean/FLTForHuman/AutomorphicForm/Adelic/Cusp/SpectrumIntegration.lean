@@ -80,23 +80,26 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_integral_smul_apply_toCuspSubcarrier_eq_toCuspSubcarrier_integral_mul_rightTranslate.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_integral_rightTranslate_eq_inv_card_mul_sum.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
 -- The `Theorems/` wrapper the pin's `S_` file imports
 -- (`Thm_MeasureTheory_exists_integral_eq_inv_card_mul_sum_of_isOpen_subgroup`); the port's home of
 -- the row is `MeasureTheory/HaarAveraging.lean`, which no other module of this file's closure
 -- reaches.
-import FLTForHuman.MeasureTheory.HaarAveraging
+public import FLTForHuman.MeasureTheory.HaarAveraging
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -22,14 +22,17 @@ the pin's private copy of it.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_exists_genusOnePlaceGate_isCentred_and_abelTheorem.lean#L239-L436>
 -/
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
-import Mathlib.RingTheory.Polynomial.DegreeLT
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Basis.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+public import Mathlib.RingTheory.Polynomial.DegreeLT
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Basis.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -64,7 +67,7 @@ private lemma two_nsmul_add_three_le_coe_iff {d : WithBot ℕ} {n : ℕ} :
       ← Nat.cast_add]
     exact_mod_cast (by omega : k + k + 3 ≤ n ↔ k < (n - 1) / 2)
 
-private lemma xCount_add_yCount (n : ℕ) (hn : 1 ≤ n) : n / 2 + 1 + (n - 1) / 2 = n := by
+lemma xCount_add_yCount (n : ℕ) (hn : 1 ≤ n) : n / 2 + 1 + (n - 1) / 2 = n := by
   omega
 
 variable (W) in

@@ -12,10 +12,14 @@
   pure algebraic layer.  See
   `topics/modular/TOPIC-modular-algebra.md` for the public-API register.
 -/
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import FLTForHuman.Modular.Algebra.PrimCosetReps
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.PhiGen
+module
+
+public import FLTForHuman.Modular.Algebra.Gamma0Index
+public import FLTForHuman.Modular.Algebra.PrimCosetReps
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

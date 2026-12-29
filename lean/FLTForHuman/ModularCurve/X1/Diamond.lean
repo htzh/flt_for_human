@@ -10,9 +10,13 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_
 
 spec-pin: Definitions/Def_ModularCurve_X1Diamond.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+
+@[expose] public section
 
 set_option autoImplicit false
 

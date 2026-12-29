@@ -30,8 +30,12 @@ are the pin's, with the pin's `Nice`↔`An1` name folded away; the proofs are th
 port's already-verified ones (`X1/FunctionField.lean:516-575`), which are the
 pin's.
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

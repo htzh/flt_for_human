@@ -1,11 +1,19 @@
-import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Geometry.Manifold.ChartedSpace
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.Order.Interval.Set.Infinite
-import Mathlib.Topology.Connected.LocallyPathConnected
-import Mathlib.Topology.Connected.PathConnected
-import Mathlib.Topology.MetricSpace.Basic
+module
+
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Geometry.Manifold.ChartedSpace
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Order.Interval.Set.Infinite
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.Connected.PathConnected
+public import Mathlib.Topology.MetricSpace.Basic
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

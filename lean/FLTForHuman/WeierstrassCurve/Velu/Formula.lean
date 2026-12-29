@@ -25,10 +25,14 @@ Deferred (not in this module, because their proofs consume the function-field /
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Shift
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.Tactic.ComputeDegree
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Shift
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Tactic.ComputeDegree
+
+@[expose] public section
 
 set_option autoImplicit false
 

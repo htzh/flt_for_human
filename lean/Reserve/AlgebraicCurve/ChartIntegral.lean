@@ -41,8 +41,12 @@ pin at all. These are port-side statements, so the wire is the wave's plan
 This is the curve-side seam of `topics/aj/PLAN-W3-honest-integral.md` §5: it is the only module of the
 wave that mentions the pin's vocabulary (`Place`, `Ω[F⁄ℂ]`, `IsPrimitiveAlong`, `pathIntegral`).
 -/
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import Reserve.Analysis.Complex.ChartedCurveIntegral
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import Reserve.Analysis.Complex.ChartedCurveIntegral
+
+@[expose] public section
 
 open scoped unitInterval Interval Topology Manifold
 open MeasureTheory Set Filter Complex

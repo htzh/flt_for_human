@@ -31,10 +31,13 @@
   condition supplying what `coeffEmb_jq` supplies there; `slotValue_top` is the one statement whose
   `ℚ` form is a level-specific spelling, so its proof is a direct computation instead.
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotValues
-import FLTForHuman.ModularCurve.Defs.TS
-import FLTForHuman.ModularCurve.Defs.JqCoeff
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.SlotValues
+public import FLTForHuman.ModularCurve.Defs.TS
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -47,12 +47,15 @@ spec-pin: Definitions/Def_ModularCurve_XHOperators.lean
 spec-pin: Theorems/Thm_ModularCurve_galois_smul_genOpH_comm.lean
 spec-pin: P2M/Sol/S_ModularCurve_galois_smul_genOpH_comm.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.ModularForms.CohCarrier.Inst
-import FLTForHuman.ModularForms.WeightOne.Gamma0Integral
-import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
+module
+
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.ModularForms.CohCarrier.Inst
+public import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -161,21 +161,25 @@
   `lake build FLTForHuman.LanglandsTunnell.WeightOneLiftFactorizationBound` under the build
   lock: `Build completed successfully (4832 jobs)`, the module itself in 10 s.
 -/
+module
 
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.ZMod.Units
-import Mathlib.NumberTheory.DirichletCharacter.Basic
-import Mathlib.RingTheory.Coprime.Basic
-import Mathlib.RingTheory.Ideal.Span
-import Mathlib.RingTheory.Int.Basic
-import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
-import FLTForHuman.LanglandsTunnell.WeightOneLiftNebentypusExists
-import FLTForHuman.LanglandsTunnell.WeightOneLiftQCoeffConverse
-import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpan
-import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpanConductor
-import FLTForHuman.NumberTheory.LocalNewvector.ConductorDatum
-import FLTForHuman.LanglandsTunnell.WeightOneLiftCuspidalRealization
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.RingTheory.Coprime.Basic
+public import Mathlib.RingTheory.Ideal.Span
+public import Mathlib.RingTheory.Int.Basic
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftNebentypusExists
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftQCoeffConverse
+public import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpan
+public import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpanConductor
+public import FLTForHuman.NumberTheory.LocalNewvector.ConductorDatum
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftCuspidalRealization
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftNebentypus
+
+@[expose] public section
 
 set_option autoImplicit false
 

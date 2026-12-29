@@ -6,9 +6,12 @@ holomorphic period map attached to the cotree cycles of a `CellDissection`, its 
 from the conjugate Riemann bilinear identity of `CellRiemannBilinear.lean` and the
 positivity of `cellPair`, and its bijectivity by dimension count.
 -/
+module
 
-import FLTForHuman.RiemannSurface.CellRiemannBilinear
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.RiemannSurface.CellRiemannBilinear
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

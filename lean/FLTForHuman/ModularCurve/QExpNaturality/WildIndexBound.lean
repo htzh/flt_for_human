@@ -17,25 +17,24 @@
   spec-pin: Theorems/Thm_ModularCurve_two_mul_index_le_sum_ordDiff_D_add_natCard_doubleCoset_of_lt_five.lean
   spec-pin: P2M/Sol/S_ModularCurve_two_mul_index_le_sum_ordDiff_D_add_natCard_doubleCoset_of_lt_five.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.CensusCharTwo
-import FLTForHuman.ModularCurve.QExpNaturality.CensusCharThree
-import FLTForHuman.ModularCurve.QExpNaturality.IsGaloisOrdCharTwo
-import FLTForHuman.ModularCurve.QExpNaturality.IsGaloisOrdCharThree
-import FLTForHuman.AlgebraicCurve.Genus.HurwitzBound
-import FLTForHuman.AlgebraicCurve.Differential.Different
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
-import FLTForHuman.ModularCurve.X1.GenusBound
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
-import FLTForHuman.ModularCurve.XH.TranscendentalFinrank
-import FLTForHuman.ModularCurve.XH.PrincipalClosure
-import FLTForHuman.ModularCurve.Defs.QExpandCharP
-import FLTForHuman.ModularCurve.Defs.QAdicPlaceMod
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Frobenius.QExpModL
-import FLTForHuman.ModularCurve.Reduction.JHGalois
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.CensusCharTwo
+public import FLTForHuman.ModularCurve.QExpNaturality.CensusCharThree
+public import FLTForHuman.ModularCurve.QExpNaturality.IsGaloisOrdCharTwo
+public import FLTForHuman.ModularCurve.QExpNaturality.IsGaloisOrdCharThree
+public import FLTForHuman.AlgebraicCurve.Differential.Different
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Differential.PullbackOrd -- shake: keep
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import FLTForHuman.ModularCurve.Defs.QExpandCharP
+public import FLTForHuman.ModularCurve.Defs.QAdicPlaceMod
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+public import Mathlib.Tactic
+public import Mathlib.FieldTheory.PurelyInseparable.Exponent
+
+@[expose] public section
 
 set_option autoImplicit false
 

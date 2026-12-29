@@ -38,8 +38,13 @@
   spec-pin: Theorems/Thm_ModularCurve_c4_tateLaurent.lean
   spec-pin: P2M/Sol/S_ModularCurve_c4_tateLaurent.lean
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

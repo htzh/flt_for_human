@@ -48,32 +48,41 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_convOp_mem_isotypicCuspSubmodule_inf_archCutSubmodule_of_isUnitFactorizableAboveOfType.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_convOp_mem_isotypicCuspSubmodule_inf_archCutSubmodule_of_isUnitFactorizableAboveOfType.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinWhittakerSummability
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZero
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvStructurePreservation
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.RightConvWindowBound
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentKernelDecay
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
-import FLTForHuman.LanglandsTunnell.WeightOneLiftCuspidal
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatEisensteinWhittakerSummability -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentRightConv -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvDerivatives -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvNeZero -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvStructurePreservation -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem -- shake: keep
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftCuspidal -- shake: keep
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.KfSmoothTensor
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.RightConvWindowBound
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentKernelDecay
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity
+public import FLTForHuman.AutomorphicForm.Adelic.TwistedOrbital
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

@@ -50,20 +50,22 @@
   spec-pin: P2M/Sol/S_PeriodPair_exists_mem_primCosetReps_and_jLattice_eq_of_isAddCyclic.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_isAddCyclic_ker_pointMapOfPushforward_of_algEquiv_conj.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Basic
-import FLTForHuman.Elliptic.PeriodPair.Lattice
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.Elliptic.PeriodPair.Uniformization
-import FLTForHuman.Elliptic.PeriodPair.JLine
-import FLTForHuman.Elliptic.PeriodPair.LatticeIndex
-import FLTForHuman.Algebra.IntPairSubgroup
-import FLTForHuman.ModularCurve.Defs.PrimCosetReps
-import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
-import Mathlib.Algebra.Group.Subgroup.Lattice
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.LinearAlgebra.FreeModule.Int
-import Mathlib.GroupTheory.Archimedean
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+public import FLTForHuman.Elliptic.PeriodPair.Lattice
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.Elliptic.PeriodPair.Uniformization
+public import FLTForHuman.Elliptic.PeriodPair.LatticeIndex
+public import FLTForHuman.Algebra.IntPairSubgroup
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.GroupTheory.Archimedean
+public import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.Defs.PrimCosetReps -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

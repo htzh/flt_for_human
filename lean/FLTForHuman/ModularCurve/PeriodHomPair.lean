@@ -46,8 +46,12 @@
 
   spec-pin: Definitions/Def_ModularCurve_PeriodHomPair.lean
 -/
-import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
-import Mathlib.LinearAlgebra.Prod
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodPrimitive
+public import Mathlib.LinearAlgebra.Prod
+
+@[expose] public section
 
 set_option autoImplicit false
 

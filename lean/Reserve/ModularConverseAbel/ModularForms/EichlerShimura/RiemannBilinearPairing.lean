@@ -12,10 +12,14 @@
   spec-pin: Theorems/Thm_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int.lean
   spec-pin: P2M/Sol/S_ModularCurve_petersson_mem_periodLatticeOf_iff_re_periodOf_int.lean
 -/
-import Reserve.HeckeRefactor.PeterssonPeriodPairing
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinear
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearIntegrality
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearPeriodOf
+module
+
+public import Reserve.HeckeRefactor.PeterssonPeriodPairing
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinear
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearIntegrality
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinearPeriodOf
+
+@[expose] public section
 
 set_option autoImplicit false
 

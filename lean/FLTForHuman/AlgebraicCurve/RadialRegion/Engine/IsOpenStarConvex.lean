@@ -28,17 +28,22 @@ elided).
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_RadialRegion_exists_isOpen_starConvex_subset.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Convex.Star
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.RingTheory.EssentialFiniteness
-import Mathlib.Tactic
-import Mathlib.Topology.MetricSpace.Thickening
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Convex.Star
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.RingTheory.EssentialFiniteness
+public import Mathlib.Tactic
+public import Mathlib.Topology.MetricSpace.Thickening
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +55,6 @@ open AlgebraicCurve.Cell AlgebraicCurve
 variable {F : Type*} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
   [ChartedSpace ℂ (Place ℂ F)]
 
-private def _root_.AlgebraicCurve.Cell.U (C : Cell F) : Set ℂ := C.ζ.target
 -- pin: hU (S_AlgebraicCurve_RadialRegion_exists_isOpen_starConvex_subset.lean:16)
 theorem hU (C : Cell F) : IsOpen C.U := C.ζ.open_target
 -- pin: hKU (S_AlgebraicCurve_RadialRegion_exists_isOpen_starConvex_subset.lean:17)

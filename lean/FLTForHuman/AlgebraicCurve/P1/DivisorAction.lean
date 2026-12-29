@@ -9,8 +9,12 @@ core under (`spec/check_port.py` hashes the statement, then matches).
   spec-pin: Theorems/Thm_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.DXCoeff
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.P1.UnitNormalForm
+
+@[expose] public section
 
 noncomputable section
 

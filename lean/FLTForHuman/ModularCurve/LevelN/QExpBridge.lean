@@ -32,8 +32,12 @@
   * https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_exists_ringHom_laurentBaseChange_qExpFunctionFieldC_levelN_qExpansion.lean
   * https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_ringHom_laurentBaseChange_qExpFunctionFieldC_levelN_qExpansion.lean
 -/
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.LevelN.Prelude
+module
+
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.ModularCurve.LevelN.Prelude
+
+@[expose] public section
 
 set_option autoImplicit false
 

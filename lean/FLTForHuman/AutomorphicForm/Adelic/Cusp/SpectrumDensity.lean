@@ -109,23 +109,27 @@ Second drift (the other name-only row): the 274 headline's dead binder `hO` is `
 preamble's cure for an unreferenced binder (the pin never uses it either), which moves the row from
 the hash tier to `check_port`'s `alpha_stmt` tier — it still reads `ok`.
 -/
-import FLTForHuman.Analysis.Group.AverageOperator
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubrep
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumIntegration
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergSection
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.MeasureTheory.HaarAveraging
-import FLTForHuman.MeasureTheory.MatrixCoefficientSeparation
+module
+
+public import FLTForHuman.Analysis.Group.AverageOperator
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RightConvSubrep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumIntegration
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergSection
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.MeasureTheory.HaarAveraging
+public import FLTForHuman.MeasureTheory.MatrixCoefficientSeparation
+
+@[expose] public section
 
 noncomputable section
 

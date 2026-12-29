@@ -12,8 +12,12 @@
 
   spec-pin: Definitions/Def_WeierstrassCurve_HasseInvariant.lean
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
-import Mathlib.Algebra.Polynomial.Basic
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
+public import Mathlib.Algebra.Polynomial.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

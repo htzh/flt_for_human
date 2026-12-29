@@ -28,12 +28,16 @@
   one step needing the positive-rank basis argument and has no other consumer.
   This module assumes nothing from earlier port modules (Mathlib only).
 -/
-import Mathlib.LinearAlgebra.Charpoly.BaseChange
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Nontriviality
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.LinearAlgebra.Charpoly.BaseChange
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Nontriviality
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 open Polynomial
 

@@ -30,12 +30,16 @@
   The pin's `S_` file is a `P2MW` wrapper: its outer namespace and every `p2m_*` line are
   dropped here.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicHeight
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+
+@[expose] public section
 
 set_option autoImplicit false
 

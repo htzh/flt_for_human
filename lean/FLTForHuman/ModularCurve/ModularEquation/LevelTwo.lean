@@ -7,14 +7,17 @@
   the first four `q`-coefficients (computed from `j`'s coefficients) pins those coefficients to
   the classical `Φ₂`, and the coefficient-degree bound upgrades the agreement to all coefficients.
 -/
+module
 
-import Mathlib.Tactic.ComputeDegree
+public import Mathlib.Tactic.ComputeDegree
 
-import FLTForHuman.ModularCurve.Defs.ClassicalModularPolynomials
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.JqCoefficients
-import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.Defs.ClassicalModularPolynomials
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.JqCoefficients
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+
+@[expose] public section
 
 set_option autoImplicit false
 

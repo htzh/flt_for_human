@@ -3,7 +3,11 @@ DXCoeff — part of the ℙ¹ residue core, split from
 `Defs/P1ResidueCore.lean` (R1 of `topics/riemannRoch/PLAN-RECTIFY-DEFS.md`).
 The original declaration order is preserved; import the preceding slice.
 -/
-import FLTForHuman.AlgebraicCurve.P1.UnitNormalForm
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.Differential
+
+@[expose] public section
 
 noncomputable section
 

@@ -51,11 +51,16 @@ specific imports below, plus the `linear_combination` tactic module for the
   spec-pin: P2M/Sol/S_ModularCurve_modularFunctionFieldFullC_le_qExpFunctionFieldC_gamma0.lean
 
 -/
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import Mathlib.Tactic.LinearCombination
+module
+
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import Mathlib.Tactic.LinearCombination
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+
+@[expose] public section
 
 set_option autoImplicit false
 

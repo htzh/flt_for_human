@@ -35,11 +35,15 @@
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_isSeparable_adjoin_of_ord_eq_one.lean   -- comparable copy
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_isSeparable_adjoin_of_ord_ne_zero_of_cast_natAbs_ne_zero.lean   -- comparable copy
 -/
-import FLTForHuman.Algebra.IsSeparableFrobenius
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FrobeniusSubfield
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
-import FLTForHuman.AlgebraicCurve.Place.TranscendentalOfOrdNeZero
-import Mathlib.FieldTheory.Perfect
+module
+
+public import FLTForHuman.Algebra.IsSeparableFrobenius
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FrobeniusSubfield
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+public import FLTForHuman.AlgebraicCurve.Place.TranscendentalOfOrdNeZero
+public import Mathlib.FieldTheory.Perfect
+
+@[expose] public section
 
 set_option autoImplicit false
 

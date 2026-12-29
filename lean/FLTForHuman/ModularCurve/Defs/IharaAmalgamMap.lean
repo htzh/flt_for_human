@@ -8,8 +8,12 @@
   Transcribed verbatim from `Definitions/Def_IharaAmalgamMap.lean`
   (pinned `aa2d8b3`, 153 lines). The mathematics is math/018 §4.
 -/
-import FLTForHuman.ModularCurve.Defs.IharaAmalgam
-import FLTForHuman.ModularCurve.Defs.Gamma0Away
+module
+
+public import FLTForHuman.ModularCurve.Defs.IharaAmalgam
+public import FLTForHuman.ModularCurve.Defs.Gamma0Away
+
+@[expose] public section
 
 namespace Ihara
 

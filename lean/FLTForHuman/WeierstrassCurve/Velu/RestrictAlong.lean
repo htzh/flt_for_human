@@ -78,15 +78,19 @@ Reference (public mirror, pinned):
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_veluFunctionFieldHom_restrictAlong_placeOfPoint_eq_of_isAlgClosed.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_veluFunctionFieldHom_restrictAlong_placeOfPoint_eq_of_isAlgClosed.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.OddOrder
-import FLTForHuman.WeierstrassCurve.Velu.MapEquation
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import Mathlib.FieldTheory.SeparableClosure
-import Mathlib.RingTheory.Ideal.Norm.RelNorm
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.OddOrder
+public import FLTForHuman.WeierstrassCurve.Velu.MapEquation
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import Mathlib.FieldTheory.SeparableClosure
+public import Mathlib.RingTheory.Ideal.Norm.RelNorm
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -131,12 +135,12 @@ private theorem placeOfPoint_some' [IsDedekindDomain W.toAffine.CoordinateRing]
     placeOfPoint (Point.some x y h) = placeOfEquation h.left :=
   placeOfPoint_some_eq_ofHeightOneSpectrum h (heightOneSpectrumOfEquation h.left) rfl
 
-private theorem not_isFinitePlace_placeOfPoint_zero [IsAlgClosed F] [W.toAffine.IsElliptic]
+theorem not_isFinitePlace_placeOfPoint_zero [IsAlgClosed F] [W.toAffine.IsElliptic]
     [GenusOnePlaceGate W.toAffine] [GenusOnePlaceGate.IsCentred W.toAffine] :
     ¬ IsFinitePlace (placeOfPoint (0 : W.toAffine.Point)) := fun h =>
   algebraMap_mk_C_X_notMem_toValuationSubring_placeOfPoint_zero (W := W.toAffine) (h _)
 
-private theorem eq_placeOfPoint_zero_of_not_isFinitePlace [IsAlgClosed F]
+theorem eq_placeOfPoint_zero_of_not_isFinitePlace [IsAlgClosed F]
     [IsDedekindDomain W.toAffine.CoordinateRing] [GenusOnePlaceGate W.toAffine]
     [GenusOnePlaceGate.IsCentred W.toAffine]
     (v : Place F W.toAffine.FunctionField) (hv : ¬ IsFinitePlace v) :
@@ -293,19 +297,19 @@ section PointMap
 variable {F : Type*} [Field F] {W : WeierstrassCurve F}
 
 variable (W) in
-private abbrev VeluMapEquationAt (S : Finset (F × F)) : Prop :=
+abbrev veluMapEquationAt (S : Finset (F × F)) : Prop :=
   ∀ ⦃r s : F⦄, W.toAffine.Equation r s → (∀ Q ∈ S, r ≠ Q.1) →
     (W.veluQuotient S).toAffine.Equation (W.veluX S r) (W.veluY S r s)
 
 variable {S : Finset (F × F)}
 
-theorem velu_map_nonsingular (hmapeq : W.VeluMapEquationAt S)
+theorem velu_map_nonsingular (hmapeq : W.veluMapEquationAt S)
     (hΔ : (W.veluQuotient S).Δ ≠ 0) {x y : F} (hP : W.toAffine.Equation x y)
     (hx : ∀ Q ∈ S, x ≠ Q.1) :
     (W.veluQuotient S).toAffine.Nonsingular (W.veluX S x) (W.veluY S x y) :=
   ((W.veluQuotient S).toAffine.equation_iff_nonsingular_of_Δ_ne_zero hΔ).mp (hmapeq hP hx)
 
-noncomputable def VeluPointMap (hmapeq : W.VeluMapEquationAt S)
+noncomputable def VeluPointMap (hmapeq : W.veluMapEquationAt S)
     (hΔ : (W.veluQuotient S).Δ ≠ 0) :
     W.toAffine.Point → (W.veluQuotient S).toAffine.Point
   | .zero => .zero
@@ -314,7 +318,7 @@ noncomputable def VeluPointMap (hmapeq : W.VeluMapEquationAt S)
       .some _ _ (velu_map_nonsingular hmapeq hΔ h.1 hx)
     else .zero
 
-variable (hmapeq : W.VeluMapEquationAt S) (hΔ : (W.veluQuotient S).Δ ≠ 0)
+variable (hmapeq : W.veluMapEquationAt S) (hΔ : (W.veluQuotient S).Δ ≠ 0)
 
 @[simp] lemma VeluPointMap_zero : VeluPointMap hmapeq hΔ .zero = .zero := rfl
 
@@ -423,13 +427,13 @@ namespace Affine
 
 variable {F : Type*} [Field F] (W : Affine F)
 
-private def veluXNumPoly (x₀ y₀ : F) : F[X] :=
+def veluXNumPoly (x₀ y₀ : F) : F[X] :=
   X * (X - C x₀) ^ 2 + C (W.veluT x₀ y₀) * (X - C x₀) + C (W.veluU x₀ y₀)
 
-private def veluYNumQ (x₀ y₀ : F) : F[X] :=
+def veluYNumQ (x₀ y₀ : F) : F[X] :=
   (X - C x₀) ^ 3 - C (2 * W.veluU x₀ y₀) - C (W.veluT x₀ y₀) * (X - C x₀)
 
-private def veluYNumP (x₀ y₀ : F) : F[X] :=
+def veluYNumP (x₀ y₀ : F) : F[X] :=
   -(C (W.veluU x₀ y₀) * (C W.a₁ * X + C W.a₃)
     + C (W.veluT x₀ y₀) * (C W.a₁ * (X - C x₀) - C y₀) * (X - C x₀)
     + C (W.a₁ * W.veluU x₀ y₀ - W.veluGx x₀ y₀ * W.veluGy x₀ y₀) * (X - C x₀))
@@ -684,7 +688,7 @@ theorem VeluMapEquationAt_oddOrderSummingSet_odd
     {F : Type*} [Field F] [DecidableEq F] [IsAlgClosed F]
     {W : WeierstrassCurve F} {Q : W.toAffine.Point} {p : ℕ}
     (hp3 : 3 ≤ p) (hpodd : Odd p) (hord : addOrderOf Q = p) (hΔW : W.Δ ≠ 0) :
-    W.VeluMapEquationAt (W.oddOrderSummingSet Q ((p - 1) / 2)) := by
+    W.veluMapEquationAt (W.oddOrderSummingSet Q ((p - 1) / 2)) := by
   haveI : W.IsElliptic := ⟨(Ne.isUnit hΔW)⟩
   intro r s hrs hav
   have hQ : addOrderOf Q = 2 * ((p - 1) / 2) + 1 := by
@@ -1973,7 +1977,7 @@ theorem s2c_key (hp3 : 3 ≤ p) (hpodd : Odd p) (hord : addOrderOf Q = p)
   classical
   have hn : addOrderOf Q = 2 * ((p - 1) / 2) + 1 := by
     obtain ⟨k, hk⟩ := hpodd; rw [hord, hk]; omega
-  have hmapeq : W.VeluMapEquationAt (W.oddOrderSummingSet Q ((p - 1) / 2)) :=
+  have hmapeq : W.veluMapEquationAt (W.oddOrderSummingSet Q ((p - 1) / 2)) :=
     VeluMapEquationAt_oddOrderSummingSet_odd (W := W) hp3 hpodd hord
       W.toAffine.isUnit_Δ.ne_zero
   refine ⟨oddOrderSummingSetFunctionFieldHom_odd (W := W) hp3 hpodd hord,

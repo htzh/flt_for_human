@@ -17,9 +17,12 @@ for isolating refinements of that cover the refinement upper bound supplies the
 below are stated **unconditionally** (apart from the standard compact, T2, connected,
 charted, analytic-manifold assumptions on `X`) and no `sorry` or new axiom is used.
 -/
+module
 
-import FLTForHuman.RiemannSurface.CechMontel
-import FLTForHuman.RiemannSurface.CechBound
+public import FLTForHuman.RiemannSurface.CechMontel
+public import FLTForHuman.RiemannSurface.CechBound
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

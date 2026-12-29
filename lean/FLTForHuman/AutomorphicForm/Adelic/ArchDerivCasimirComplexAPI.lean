@@ -14,7 +14,11 @@
   the port's `ArchDerivCasimirComplex.lean`; the namespace is the pin's
   `AutomorphicForm.ArchCxGL`/`AutomorphicForm`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+
+@[expose] public section
 
 set_option autoImplicit false
 

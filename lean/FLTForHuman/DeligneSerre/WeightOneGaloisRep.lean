@@ -19,16 +19,20 @@ Attribute preludes are dropped, `dif_pos` is spelled `dite_eq_left`, and
 spec-pin: Theorems/Thm_DeligneSerre_exists_galoisRep_of_weightOne_qCoeff_hecke_eigen.lean
 spec-pin: P2M/Sol/S_DeligneSerre_exists_galoisRep_of_weightOne_qCoeff_hecke_eigen.lean
 -/
-import FLTForHuman.DeligneSerre.QCoeffDensity
-import FLTForHuman.DeligneSerre.QCoeffGrowth
-import FLTForHuman.DeligneSerre.CoefficientRing
-import FLTForHuman.DeligneSerre.NatCardRange
-import FLTForHuman.DeligneSerre.Assembly
-import FLTForHuman.DeligneSerre.Irreducibility
-import FLTForHuman.DeligneSerre.ResidualWeightOne
-import FLTForHuman.ModularForms.HeckeEigenNebentypus
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.GaloisRep.Prelude
+module
+
+public import FLTForHuman.DeligneSerre.QCoeffDensity
+public import FLTForHuman.DeligneSerre.QCoeffGrowth
+public import FLTForHuman.DeligneSerre.CoefficientRing
+public import FLTForHuman.DeligneSerre.NatCardRange
+public import FLTForHuman.DeligneSerre.Assembly
+public import FLTForHuman.DeligneSerre.Irreducibility
+public import FLTForHuman.DeligneSerre.ResidualWeightOne
+public import FLTForHuman.ModularForms.HeckeEigenNebentypus
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+public import FLTForHuman.GaloisRep.Prelude
+
+@[expose] public section
 
 set_option autoImplicit false
 

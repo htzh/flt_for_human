@@ -7,8 +7,12 @@
   The ambient-group form is mathlib's `Subgroup.relIndex_pointwise_smul`; the
   isomorphism form is mathlib's `Subgroup.index_map_equiv`.
 -/
-import Mathlib.GroupTheory.Index
-import Mathlib.Algebra.Group.Subgroup.Pointwise
+module
+
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -22,10 +22,14 @@
   The pin's `S_` file is a `P2MW` wrapper: its outer namespace and every `p2m_*` line are
   dropped here, and its bare `import Mathlib` is replaced by specific mathlib modules.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
-import Mathlib.Topology.Algebra.Valued.LocallyCompact
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
+public import Mathlib.Topology.Algebra.Valued.LocallyCompact
+
+@[expose] public section
 
 set_option autoImplicit false
 

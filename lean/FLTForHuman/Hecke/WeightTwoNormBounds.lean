@@ -12,14 +12,18 @@ identifies `⟨tr_β(α^*ω), ω⟩ = a ‖ω‖²`.  Equality in Cauchy--Schwar
 `α^*ω` and `β^*ω` to be proportional, and comparison of `q`-expansion
 coefficients then forces all coefficients of `f` to vanish, contradicting `f ≠ 0`.
 -/
-import FLTForHuman.Modular.Interface.CellPairing
-import FLTForHuman.Modular.Interface.PeriodDictionary
-import FLTForHuman.Modular.Forms.CuspFormHecke
-import FLTForHuman.Modular.Forms.LevelLowering
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularCurve.XH.HeckeDegree
-import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Hecke.WeightTwoNormSqPow
+module
+
+public import FLTForHuman.Modular.Interface.CellPairing
+public import FLTForHuman.Modular.Interface.PeriodDictionary
+public import FLTForHuman.Modular.Forms.CuspFormHecke
+public import FLTForHuman.Modular.Forms.LevelLowering
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.XH.HeckeDegree
+public import FLTForHuman.Hecke.PeriodLatticeStability
+public import FLTForHuman.Hecke.WeightTwoNormSqPow
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -60,15 +64,15 @@ private theorem xhHermitianPair_eq_cellPair (M : ℕ) [NeZero M] (H : Subgroup (
 
 /-! ## A cell pairing on the top curve `X_Top(Mp)` -/
 
-private noncomputable instance xtopIsFunctionField (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+noncomputable instance xtopIsFunctionField (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (p : ℕ) [NeZero p] : IsFunctionField ℂ (XHTop M H (M * p)) :=
   ⟨ModularCurve.exists_transcendental_XHTop M H p⟩
 
-private noncomputable def xtopBasePlace (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+noncomputable def xtopBasePlace (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (p : ℕ) [NeZero p] : Place ℂ (XHTop M H (M * p)) :=
   Classical.choice (inferInstance : Nonempty (Place ℂ (XHTop M H (M * p))))
 
-private noncomputable def xtopCellDissection (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+noncomputable def xtopCellDissection (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (p : ℕ) [NeZero p] : CellDissection (XHTop M H (M * p)) := by
   classical
   haveI : IsFunctionField ℂ (XHTop M H (M * p)) :=

@@ -11,8 +11,12 @@ assembly, while this row imports `Period.HeckeAbelJacobi`.
 
 The tracking note is `lean/topics/hecke/TOPIC-period-comparison-decoupling.md`.
 -/
-import FLTForHuman.ModularCurve.Period.AbelJacobiMap
-import Reserve.HeckeRefactor.HeckeAbelJacobi
+module
+
+public import FLTForHuman.ModularCurve.Period.AbelJacobiMap
+public import Reserve.HeckeRefactor.HeckeAbelJacobi
+
+@[expose] public section
 
 set_option autoImplicit false
 

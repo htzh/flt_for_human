@@ -14,20 +14,24 @@
   190 lines). Its helpers are public in the pin and transcribed at the same names
   here. The mathematics is math/019 §4.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Polynomial.Div
-import Mathlib.RingTheory.Finiteness.Defs
-import Mathlib.Data.Nat.PrimeFin
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneSumAsymptotic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.RingTheory.Finiteness.Defs
+public import Mathlib.Data.Nat.PrimeFin
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+public section
 
 set_option autoImplicit false
 
@@ -64,6 +68,7 @@ section fracfield
 
 variable (R : Type*) [CommRing R] [IsDomain R] [CharZero R] [Module.Finite ℤ R]
 
+omit [IsDomain R] [Module.Finite ℤ R] in
 theorem charZero_fractionRing : CharZero (FractionRing R) :=
   charZero_of_injective_algebraMap (IsFractionRing.injective R (FractionRing R))
 

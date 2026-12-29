@@ -27,12 +27,16 @@
   `… in` overrides (`3200000`, `6400000`, `12800000`) are not transcribed; the port's
   global cap is `4000000`.  Proofs are adapted to mathlib `v4.34.0`.
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.NumberTheory.NumberField.Units.Regulator
-import Mathlib.NumberTheory.LSeries.AbstractFuncEq
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.NumberTheory.NumberField.Units.Regulator
+public import Mathlib.NumberTheory.LSeries.AbstractFuncEq
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

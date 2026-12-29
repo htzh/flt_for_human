@@ -20,8 +20,11 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_modularForm_mul_qExpansion_eq_coeffEmb_qExpand_jq.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_modularForm_mul_qExpansion_eq_coeffEmb_qExpand_jq.lean
 -/
-import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
-import FLTForHuman.ModularCurve.X1.GenusBound
+module
+
+public import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
+
+@[expose] public section
 
 noncomputable section
 

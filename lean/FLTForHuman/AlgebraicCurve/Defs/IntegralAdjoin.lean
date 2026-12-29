@@ -7,10 +7,14 @@ The generic `Algebra.adjoin` integrality transport lemmas, after FLT's
 These are pure `Algebra.adjoin`/`IsIntegral` algebra with no `Place` in sight;
 they are consumed by T5 and T9 as well as T1 (`TOPIC-t1-ord-interface.md` §1).
 -/
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.Algebra.Subalgebra.Tower
-import Mathlib.FieldTheory.IntermediateField.Basic
+module
+
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Algebra.Algebra.Subalgebra.Tower
+public import Mathlib.FieldTheory.IntermediateField.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

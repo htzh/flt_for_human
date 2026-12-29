@@ -52,13 +52,17 @@ The same wrapper shape is already used for the abstract `Bar` family in
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_X1HeckeModule.lean
 -/
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.ModularCurve.X1.JZeroTateModule
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
-import Mathlib.Algebra.MvPolynomial.CommRing
+module
+
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.ModularCurve.X1.JZeroTateModule
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
+public import Mathlib.Algebra.MvPolynomial.CommRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

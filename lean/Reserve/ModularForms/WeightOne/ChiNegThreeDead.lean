@@ -15,7 +15,11 @@
   `File_FLT_AnalyticCore_*` (the pin's own module boundaries).  Nothing imports this module;
   it is a reading shelf, not part of the port's cone.
 -/
-import FLTForHuman.ModularForms.WeightOne.EisensteinChiNegThree
+module
+
+public import FLTForHuman.ModularForms.WeightOne.EisensteinChiNegThree
+
+public section
 
 set_option autoImplicit false
 
@@ -734,7 +738,7 @@ namespace FLT.AnalyticCore
 variable {p : ℕ}
 private theorem exists_dvd_hexForm_of_split {p : ℕ} (hp : p.Prime) (h1 : p % 3 = 1) :
     ∃ a : ℤ, (p : ℤ) ∣ hexForm a 1 := by
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   have hp3 : p ≠ 3 := by rintro rfl; omega
   obtain ⟨t, ht⟩ := ModularCurve.exists_orderOf_eq_three hp h1
   have hroot : t ^ 2 + t + 1 = 0 :=

@@ -7,10 +7,13 @@
   Transcribed verbatim from `Definitions/Def_EllipticCurve_FrobeniusTrace.lean`
   (pinned `aa2d8b3`, 66 lines). The mathematics is math/018 §1.4.
 -/
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RingTheory.Valuation.RamificationGroup
-import FLTForHuman.GaloisRep.Defs.GaloisAction
-import FLTForHuman.GaloisRep.Defs.Ramification
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RingTheory.Valuation.RamificationGroup
+public import FLTForHuman.GaloisRep.Defs.GaloisAction
+
+@[expose] public section
 
 set_option autoImplicit false
 

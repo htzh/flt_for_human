@@ -22,9 +22,13 @@
   modules and the four gate theorems are registered as deferred in
   `CARRY-FORWARD.md`; every declaration of the ported module itself remains public.
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.FundamentalDomainVolume
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.HyperbolicMeasure
+module
+
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.FundamentalDomainVolume
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.Gamma0FundamentalSet
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.HyperbolicMeasure
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -40,7 +44,7 @@ open FLT.HyperbolicMeasure FLT.FundamentalDomainVolume
 /-! ### The three exact-volume facts and the two instances (cut from the deferred modules) -/
 
 -- From `Def_AutomorphicForm_L2ProductionInstance.lean:27–31` (deferred).
-private instance countable_sl2z : Countable SL(2, ℤ) :=
+instance countable_sl2z : Countable SL(2, ℤ) :=
   haveI : Countable (Matrix (Fin 2) (Fin 2) ℤ) := inferInstanceAs (Countable (Fin 2 → Fin 2 → ℤ))
   inferInstanceAs (Countable { A : Matrix (Fin 2) (Fin 2) ℤ // A.det = 1 })
 

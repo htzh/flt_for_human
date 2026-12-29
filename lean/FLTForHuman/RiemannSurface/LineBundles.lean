@@ -50,12 +50,15 @@ similarly written for `X : Type`.
 The module lives in the namespace `RiemannSurface.LineBundle`; the sheaf layer is
 opened from `RiemannSurface.Sheaf`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.Sheaves
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Place.MeroAlgebraic
+public import FLTForHuman.RiemannSurface.Sheaves
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Place.MeroAlgebraic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -1094,19 +1097,19 @@ theorem finrank_riemannRochSpace_eq_sectionSpace_of_bijective
 
 /-- The set of places where the local parameter `(surface F).t p` has nonzero order:
 a finite set containing `p`. -/
-private lemma finite_ord_localParam_ne_zero (p : Place ℂ F) :
+lemma finite_ord_localParam_ne_zero (p : Place ℂ F) :
     ({q : Place ℂ F | q.ord ((surface F).t p) ≠ 0} : Set (Place ℂ F)).Finite :=
   Place.ConnectedOfCharted.finite_setOf_ord_ne_zero (K := ℂ) ((surface F).t_ne_zero p)
 
 /-- The order of the chosen local parameter at its own place is `1`. -/
-private lemma ord_localParam_self (p : Place ℂ F) :
+lemma ord_localParam_self (p : Place ℂ F) :
     p.ord ((surface F).t p) = 1 := by
   have h := (surface F).ord_t p 0 (Metric.mem_ball_self ((surface F).ρ_pos p))
   simpa [(surface F).γ_zero p] using h
 
 /-- An open neighborhood of `p` which meets the support of `D` only possibly at `p`
 and on which `(surface F).t p` has no zero or pole except possibly at `p`. -/
-private noncomputable def localOpen (D : Divisor ℂ F) (p : Place ℂ F) :
+noncomputable def localOpen (D : Divisor ℂ F) (p : Place ℂ F) :
     Opens (Place ℂ F) := by
   classical
   let bad : Set (Place ℂ F) := {q : Place ℂ F | q.ord ((surface F).t p) ≠ 0}
@@ -1116,14 +1119,14 @@ private noncomputable def localOpen (D : Divisor ℂ F) (p : Place ℂ F) :
     (D.support.erase p).finite_toSet.union (finite_ord_localParam_ne_zero p).sdiff
   exact { carrier := Aᶜ, is_open' := hfin.isClosed.isOpen_compl }
 
-private lemma mem_localOpen (D : Divisor ℂ F) (p : Place ℂ F) :
+lemma mem_localOpen (D : Divisor ℂ F) (p : Place ℂ F) :
     p ∈ localOpen D p := by
   classical
   change p ∉ (((D.support.erase p : Finset (Place ℂ F)) : Set (Place ℂ F)) ∪
       ({q : Place ℂ F | q.ord ((surface F).t p) ≠ 0} \ {p}))
   simp
 
-private lemma localOpen_no_support_of_ne (D : Divisor ℂ F) {p q : Place ℂ F}
+lemma localOpen_no_support_of_ne (D : Divisor ℂ F) {p q : Place ℂ F}
     (hq : q ∈ localOpen D p) (hne : q ≠ p) : q ∉ D.support := by
   classical
   have hq' : q ∉ (((D.support.erase p : Finset (Place ℂ F)) : Set (Place ℂ F)) ∪
@@ -1134,14 +1137,14 @@ private lemma localOpen_no_support_of_ne (D : Divisor ℂ F) {p q : Place ℂ F}
   left
   simp [hqs, hne]
 
-private lemma localOpen_no_support_of_not_mem (D : Divisor ℂ F) {p : Place ℂ F}
+lemma localOpen_no_support_of_not_mem (D : Divisor ℂ F) {p : Place ℂ F}
     (hp : p ∉ D.support) {q : Place ℂ F} (hq : q ∈ localOpen D p) : q ∉ D.support := by
   by_cases hqp : q = p
   · subst hqp
     exact hp
   · exact localOpen_no_support_of_ne D hq hqp
 
-private lemma localOpen_ord_localParam_eq_zero (D : Divisor ℂ F) {p q : Place ℂ F}
+lemma localOpen_ord_localParam_eq_zero (D : Divisor ℂ F) {p q : Place ℂ F}
     (hq : q ∈ localOpen D p) (hne : q ≠ p) :
     q.ord ((surface F).t p) = 0 := by
   classical
@@ -1259,7 +1262,7 @@ end DivisorBundleData
 /-! ## From sections to meromorphic functions and the comparison equivalence -/
 
 /-- A choice of cover member containing a given place. -/
-private noncomputable def coverIndex (𝒰 : FiniteCover (Place ℂ F))
+noncomputable def coverIndex (𝒰 : FiniteCover (Place ℂ F))
     (q : Place ℂ F) : Fin 𝒰.n :=
   Classical.choose (show ∃ i : Fin 𝒰.n, q ∈ 𝒰.U i from by
     have hq : q ∈ (⨆ i : Fin 𝒰.n, 𝒰.U i) := by
@@ -1267,7 +1270,7 @@ private noncomputable def coverIndex (𝒰 : FiniteCover (Place ℂ F))
       trivial
     exact Opens.mem_iSup.mp hq)
 
-private lemma coverIndex_mem (𝒰 : FiniteCover (Place ℂ F)) (q : Place ℂ F) :
+lemma coverIndex_mem (𝒰 : FiniteCover (Place ℂ F)) (q : Place ℂ F) :
     q ∈ 𝒰.U (coverIndex 𝒰 q) :=
   Classical.choose_spec (show ∃ i : Fin 𝒰.n, q ∈ 𝒰.U i from by
     have hq : q ∈ (⨆ i : Fin 𝒰.n, 𝒰.U i) := by

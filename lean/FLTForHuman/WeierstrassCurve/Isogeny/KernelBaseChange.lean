@@ -45,13 +45,16 @@ Reference (public mirror, pinned):
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_isAddCyclic_ker_pointMapOfPushforward_of_baseChange_algHom.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_isAddCyclic_ker_pointMapOfPushforward_of_algEquiv_conj.lean
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelCyclicTransfer
-import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
-import FLTForHuman.Elliptic.PeriodPair.Uniformization
-import FLTForHuman.Elliptic.TorsionCardLight
+module
+
+public import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
+public import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
+public import FLTForHuman.Elliptic.PeriodPair.Uniformization
+public import FLTForHuman.Elliptic.TorsionCardLight
+
+@[expose] public section
 
 set_option autoImplicit false
 -- Linter options below are the pin-transcription reasons, not a blanket silence:

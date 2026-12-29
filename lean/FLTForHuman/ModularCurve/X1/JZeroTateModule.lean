@@ -19,14 +19,18 @@
 
   spec-pin: Definitions/Def_ModularCurve_JZeroTateModule.lean
 -/
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.ModularCurve.Defs.HeckeModule
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.GaloisRep.Defs.Ramification
-import Mathlib.LinearAlgebra.TensorProduct.Tower
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.ModularCurve.Defs.HeckeModule
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+@[expose] public section
 
 
 set_option autoImplicit false

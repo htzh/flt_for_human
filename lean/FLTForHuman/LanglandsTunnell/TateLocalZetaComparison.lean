@@ -117,11 +117,14 @@
     single failing probe above a silent one is not a contradiction, and the quoted pair here is
     the tight one.
 -/
+module
 
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import FLTForHuman.LanglandsTunnell.TateLocal.ArchPlace
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import FLTForHuman.LanglandsTunnell.TateLocal.ArchPlace
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -18,7 +18,11 @@ Reference (public mirror, pinned):
 
   spec-pin: P2M/Sol/S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Discharge
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Discharge
+
+@[expose] public section
 
 open Polynomial Finset
 open scoped Polynomial.Bivariate

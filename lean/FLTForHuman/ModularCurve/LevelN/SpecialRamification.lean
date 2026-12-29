@@ -46,12 +46,16 @@
   spec-pin: Theorems/Thm_ModularCurve_LevelN_exists_place_ord_jGen_le_two_three_level.lean
   spec-pin: P2M/Sol/S_ModularCurve_LevelN_exists_place_ord_jGen_le_two_three_level.lean
 -/
-import FLTForHuman.ModularCurve.LevelN.Places
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.TateSlots.Invariants
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesRingHom
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
+module
+
+public import FLTForHuman.ModularCurve.LevelN.Places
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.ModularCurve.TateSlots.Invariants
+public import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
+public import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesRingHom
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+
+@[expose] public section
 
 set_option autoImplicit false
 

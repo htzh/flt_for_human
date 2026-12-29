@@ -36,10 +36,14 @@
 
   spec-pin: Definitions/Def_CohCarrier_HeckeData.lean
 -/
-import Mathlib.Algebra.Module.LocalizedModule.Basic
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+module
+
+public import Mathlib.Algebra.Module.LocalizedModule.Basic
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Algebra.MvPolynomial.Eval
+
+@[expose] public section
 
 set_option autoImplicit false
 

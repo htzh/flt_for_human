@@ -7,17 +7,21 @@ This module assembles the algebraic/cell-pair proof of the weight-two norm ident
 It uses only the normalizer/period-dictionary package and the cell pairing
 `xhHermitianPair`; no `Petersson` integral is involved.
 -/
-import FLTForHuman.Modular.Interface.GammaHDiagKernel
-import FLTForHuman.Modular.Interface.GammaHNormalizer
-import FLTForHuman.Modular.Interface.GammaHTGLDictionary
-import FLTForHuman.Modular.Interface.GammaHDiagDictionary
-import FLTForHuman.Modular.Interface.GammaHLowerUnipotent
-import FLTForHuman.Modular.Interface.LowerUnipotentCocycle
-import FLTForHuman.ModularForms.HeckeTGL
-import FLTForHuman.ModularCurve.XH.HeckeDegree
-import FLTForHuman.Modular.Series.QExpCalculus
-import Mathlib.NumberTheory.DirichletCharacter.Basic
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
+module
+
+public import FLTForHuman.Modular.Interface.GammaHDiagKernel
+public import FLTForHuman.Modular.Interface.GammaHNormalizer
+public import FLTForHuman.Modular.Interface.GammaHTGLDictionary
+public import FLTForHuman.Modular.Interface.GammaHDiagDictionary
+public import FLTForHuman.Modular.Interface.GammaHLowerUnipotent
+public import FLTForHuman.Modular.Interface.LowerUnipotentCocycle
+public import FLTForHuman.ModularForms.HeckeTGL
+public import FLTForHuman.ModularCurve.XH.HeckeDegree
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

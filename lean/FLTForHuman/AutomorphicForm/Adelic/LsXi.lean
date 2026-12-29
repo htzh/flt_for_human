@@ -11,9 +11,13 @@
   vocabulary; the port splits it (playbook §3.1) and this module is the second
   half, transcribed verbatim from the pin (pinned `aa2d8b3`).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

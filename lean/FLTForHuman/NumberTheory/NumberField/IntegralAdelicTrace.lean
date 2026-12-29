@@ -22,15 +22,19 @@
   single `Definitions/` import is the already-ported `FLTForHuman.NumberTheory.AdelicBox`; the
   mathlib modules the pin names are kept as they are.
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.Trace.Basic
-import Mathlib.Topology.Algebra.RestrictedProduct.Basic
-import Mathlib.Topology.Algebra.IsUniformGroup.Basic
-import Mathlib.Topology.UniformSpace.UniformEmbedding
-import Mathlib.Topology.DenseEmbedding
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.Trace.Basic
+public import Mathlib.Topology.Algebra.RestrictedProduct.Basic
+public import Mathlib.Topology.Algebra.IsUniformGroup.Basic
+public import Mathlib.Topology.UniformSpace.UniformEmbedding
+public import Mathlib.Topology.DenseEmbedding
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -318,10 +322,10 @@ theorem traceDiag_sub_mem_valBox {N : ℕ} (hN : N ≠ 0) {a b : 𝓞 F}
   rw [LinearMap.map_sub, ht, map_mul]
   congr 1
 
-private def S : AddSubgroup (Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F) :=
+def S : AddSubgroup (Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F) :=
   (diag F).toAddMonoidHom.range
 
-private theorem dense_S :
+theorem dense_S :
     Dense ((S F : AddSubgroup (Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F)) :
       Set (Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F)) := by
   have : ((S F : AddSubgroup _) : Set (Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F))
@@ -330,18 +334,18 @@ private theorem dense_S :
   rw [this]
   exact denseRange_diag F
 
-private def eS : 𝓞 F ≃+ S F := AddMonoidHom.ofInjective (f := (diag F).toAddMonoidHom) (diag_injective F)
+def eS : 𝓞 F ≃+ S F := AddMonoidHom.ofInjective (f := (diag F).toAddMonoidHom) (diag_injective F)
 
-private theorem eS_apply_coe (a : 𝓞 F) :
+theorem eS_apply_coe (a : 𝓞 F) :
     ((eS F a : S F) : Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F) = diag F a := rfl
 
-private def f₀ : S F →+ (Π w : HeightOneSpectrum (𝓞 ℚ), w.adicCompletionIntegers ℚ) :=
+def f₀ : S F →+ (Π w : HeightOneSpectrum (𝓞 ℚ), w.adicCompletionIntegers ℚ) :=
   (traceDiag F).comp (eS F).symm.toAddMonoidHom
 
-private theorem f₀_eS (a : 𝓞 F) : f₀ F (eS F a) = traceDiag F a := by
+theorem f₀_eS (a : 𝓞 F) : f₀ F (eS F a) = traceDiag F a := by
   simp [f₀]
 
-private theorem continuous_f₀ : Continuous (f₀ F) := by
+theorem continuous_f₀ : Continuous (f₀ F) := by
   apply continuous_of_continuousAt_zero
   rw [ContinuousAt, map_zero]
   intro U hU
@@ -355,14 +359,14 @@ private theorem continuous_f₀ : Continuous (f₀ F) := by
   have : diag F (a - 0) ∈ valBox F N := by simpa [eS_apply_coe] using hs
   simpa using traceDiag_sub_mem_valBox F hN this
 
-private theorem uniformContinuous_f₀ : UniformContinuous (f₀ F) :=
+theorem uniformContinuous_f₀ : UniformContinuous (f₀ F) :=
   uniformContinuous_addMonoidHom_of_continuous (continuous_f₀ F)
 
-private theorem di : IsDenseInducing
+theorem di : IsDenseInducing
     (Subtype.val : S F → Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F) :=
   (dense_S F).isDenseInducing_val
 
-private theorem tendsto_f₀ (b : Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F) :
+theorem tendsto_f₀ (b : Π v : HeightOneSpectrum (𝓞 F), v.adicCompletionIntegers F) :
     ∃ c, Tendsto (f₀ F) (comap Subtype.val (𝓝 b)) (𝓝 c) :=
   uniformly_extend_exists isUniformEmbedding_subtype_val.isUniformInducing (dense_S F).denseRange_val
     (uniformContinuous_f₀ F) b

@@ -37,11 +37,15 @@
   * `Prime.not_unit` → `Prime.not_isUnit` (pin `:901`, here `:933`): the former
     is deprecated in `v4.34.0` and the port wants zero warnings.
 -/
-import FLTForHuman.ModularForms.Defs.CohCarrierLower
-import Mathlib.RingTheory.Coprime.Lemmas
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Group
-import Mathlib.Data.Nat.Prime.Int
+module
+
+public import FLTForHuman.ModularForms.Defs.CohCarrierLower
+public import Mathlib.RingTheory.Coprime.Lemmas
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Group
+public import Mathlib.Data.Nat.Prime.Int
+
+@[expose] public section
 
 set_option autoImplicit false
 attribute [local instance] Subgroup.fintypeQuotientOfFiniteIndex

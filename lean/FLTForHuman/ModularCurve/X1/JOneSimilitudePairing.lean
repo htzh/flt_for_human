@@ -16,10 +16,14 @@ with the genus-equality cluster (see the topic note); no statement here assumes 
 asserts them.
 
 -/
-import FLTForHuman.ModularCurve.TateModule.SimilitudePairing
-import FLTForHuman.ModularCurve.X1.JHOperatorMatching
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Hecke.WeightTwoEigenpacket
+module
+
+public import FLTForHuman.ModularCurve.TateModule.SimilitudePairing
+public import FLTForHuman.ModularCurve.X1.JHOperatorMatching
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.SimpleGraph.Init
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -36,15 +40,15 @@ attribute [local instance] ModularCurve.heckeModuleOneBar
 variable (M : ℕ) [NeZero M] (p : ℕ) [Fact p.Prime]
 
 /-- The row-926 pairing on the rational Tate module of `J_H(M, ⊥)`. -/
-private noncomputable def pairingJH :
+noncomputable def rationalTatePairingJH :
     TensorProduct ℤ_[p] ℚ_[p] (TateModule p (JH M ⊥)) →ₗ[ℚ_[p]]
       TensorProduct ℤ_[p] ℚ_[p] (TateModule p (JH M ⊥)) →ₗ[ℚ_[p]] ℚ_[p] :=
   Classical.choose
     (exists_diamondFrobeniusSimilitudePairing_rationalTateModule_jH M p ⊥
       (heckeDiamondInputsHAll M ⊥))
 
-private theorem pairingJH_spec :
-    let B := pairingJH M p
+theorem rationalTatePairingJH_spec :
+    let B := rationalTatePairingJH M p
     (∀ (ℓ : ℕ) (hℓ : ℓ.Prime)
         (x y : TensorProduct ℤ_[p] ℚ_[p] (TateModule p (JH M ⊥))),
       B ((JH.tateEnd M ⊥ p
@@ -77,7 +81,7 @@ def pairingJOne :
     RationalTateModule p (JOne M) →ₗ[ℚ_[p]]
       RationalTateModule p (JOne M) →ₗ[ℚ_[p]] ℚ_[p] :=
   LinearMap.mk₂ ℚ_[p]
-    (fun x y => pairingJH M p (rationalTateEquivPic0Bot M p x)
+    (fun x y => rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x)
       (rationalTateEquivPic0Bot M p y))
     (fun x₁ x₂ y => by simp only [map_add, LinearMap.add_apply])
     (fun c x y => by simp only [map_smul, LinearMap.smul_apply])
@@ -86,22 +90,22 @@ def pairingJOne :
 
 @[simp] theorem pairingJOne_apply (x y : RationalTateModule p (JOne M)) :
     pairingJOne M p x y =
-      pairingJH M p (rationalTateEquivPic0Bot M p x) (rationalTateEquivPic0Bot M p y) :=
+      rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x) (rationalTateEquivPic0Bot M p y) :=
   rfl
 
 theorem pairingJOne_self (x : RationalTateModule p (JOne M)) :
     pairingJOne M p x x = 0 := by
   simp only [pairingJOne_apply]
-  exact (pairingJH_spec M p).2.2.1 _
+  exact (rationalTatePairingJH_spec M p).2.2.1 _
 
 theorem pairingJOne_nondegenerate (x : RationalTateModule p (JOne M))
     (h : ∀ y, pairingJOne M p x y = 0) : x = 0 := by
   have hx : ∀ w : RationalTateModule p (JH M ⊥),
-      pairingJH M p (rationalTateEquivPic0Bot M p x) w = 0 := by
+      rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x) w = 0 := by
     intro w
     obtain ⟨y, rfl⟩ := (rationalTateEquivPic0Bot M p).surjective w
     simpa only [pairingJOne_apply] using h y
-  have hzero := (pairingJH_spec M p).2.2.2.1 _ hx
+  have hzero := (rationalTatePairingJH_spec M p).2.2.2.1 _ hx
   exact (rationalTateEquivPic0Bot M p).injective (by rw [hzero, map_zero])
 
 /-- `rationalTateEquivPic0Bot` intertwines the Galois action on `J₁(M)` with that on
@@ -163,25 +167,25 @@ theorem pairingJOne_heckeGenOne_selfAdjoint
     Eq.trans hy (LinearMap.congr_fun hTb (rationalTateEquivPic0Bot M p y))
   calc
     pairingJOne M p (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) x) y
-        = pairingJH M p
+        = rationalTatePairingJH M p
             (rationalTateEquivPic0Bot M p
               (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) x))
             (rationalTateEquivPic0Bot M p y) := rfl
-    _ = pairingJH M p
+    _ = rationalTatePairingJH M p
           ((JH.tateEnd M ⊥ p (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
             heckeOperatorHAlong (AlgebraicClosure ℚ) M ⊥ ℓ)).baseChange ℚ_[p]
               (rationalTateEquivPic0Bot M p x))
           (rationalTateEquivPic0Bot M p y) :=
-          congrArg (fun z => pairingJH M p z (rationalTateEquivPic0Bot M p y)) hxT
-    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          congrArg (fun z => rationalTatePairingJH M p z (rationalTateEquivPic0Bot M p y)) hxT
+    _ = rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x)
           ((JH.tateEnd M ⊥ p (haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩;
             heckeOperatorHAlong (AlgebraicClosure ℚ) M ⊥ ℓ)).baseChange ℚ_[p]
               (rationalTateEquivPic0Bot M p y)) :=
-          (pairingJH_spec M p).1 ℓ hℓ _ _
-    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          (rationalTatePairingJH_spec M p).1 ℓ hℓ _ _
+    _ = rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x)
           (rationalTateEquivPic0Bot M p
             (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) y)) :=
-          congrArg (fun z => pairingJH M p (rationalTateEquivPic0Bot M p x) z) hyT.symm
+          congrArg (fun z => rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x) z) hyT.symm
     _ = pairingJOne M p x (rationalHeckeRepOne p (JOne M) (heckeGenOne ⟨ℓ, hℓ⟩) y) := rfl
 
 /-- The row-926 pairing on `J₁(M)` is self-adjoint for every rational diamond generator
@@ -213,23 +217,23 @@ theorem pairingJOne_diamondGen_selfAdjoint
     Eq.trans hy (LinearMap.congr_fun hTb (rationalTateEquivPic0Bot M p y))
   calc
     pairingJOne M p (rationalHeckeRepOne p (JOne M) (diamondGen d) x) y
-        = pairingJH M p
+        = rationalTatePairingJH M p
             (rationalTateEquivPic0Bot M p
               (rationalHeckeRepOne p (JOne M) (diamondGen d) x))
             (rationalTateEquivPic0Bot M p y) := rfl
-    _ = pairingJH M p
+    _ = rationalTatePairingJH M p
           ((JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd))).baseChange
               ℚ_[p] (rationalTateEquivPic0Bot M p x))
           (rationalTateEquivPic0Bot M p y) :=
-          congrArg (fun z => pairingJH M p z (rationalTateEquivPic0Bot M p y)) hxT
-    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          congrArg (fun z => rationalTatePairingJH M p z (rationalTateEquivPic0Bot M p y)) hxT
+    _ = rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x)
           ((JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime d hd))).baseChange
               ℚ_[p] (rationalTateEquivPic0Bot M p y)) :=
-          (pairingJH_spec M p).2.1 _ _ _
-    _ = pairingJH M p (rationalTateEquivPic0Bot M p x)
+          (rationalTatePairingJH_spec M p).2.1 _ _ _
+    _ = rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x)
           (rationalTateEquivPic0Bot M p
             (rationalHeckeRepOne p (JOne M) (diamondGen d) y)) :=
-          congrArg (fun z => pairingJH M p (rationalTateEquivPic0Bot M p x) z) hyT.symm
+          congrArg (fun z => rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x) z) hyT.symm
     _ = pairingJOne M p x (rationalHeckeRepOne p (JOne M) (diamondGen d) y) := rfl
 
 /-- **Frobenius similitude of the row-926 pairing on `J₁(M)`.** For a prime
@@ -281,7 +285,7 @@ theorem pairingJOne_frobenius_similitude
             (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ x))
         (rationalGaloisRep p (JOne M)
             (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ y)
-        = pairingJH M p
+        = rationalTatePairingJH M p
             (rationalTateEquivPic0Bot M p
               (rationalHeckeRepOne p (JOne M) (diamondGen ℓ)
                 (rationalGaloisRep p (JOne M)
@@ -289,17 +293,17 @@ theorem pairingJOne_frobenius_similitude
             (rationalTateEquivPic0Bot M p
               (rationalGaloisRep p (JOne M)
                 (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) σ y)) := rfl
-    _ = pairingJH M p
+    _ = rationalTatePairingJH M p
           ((JH.tateEnd M ⊥ p (diamondHBar M ⊥ (ZMod.unitOfCoprime ℓ hcop))).baseChange
               ℚ_[p] ((JH.tateGaloisRep M ⊥ p σ).baseChange ℚ_[p]
                 (rationalTateEquivPic0Bot M p x)))
           ((JH.tateGaloisRep M ⊥ p σ).baseChange ℚ_[p]
             (rationalTateEquivPic0Bot M p y)) :=
-          congrArg₂ (fun a b => pairingJH M p a b) hxT hyT
+          congrArg₂ (fun a b => rationalTatePairingJH M p a b) hxT hyT
     _ = (ℓ : ℚ_[p]) *
-          pairingJH M p (rationalTateEquivPic0Bot M p x)
+          rationalTatePairingJH M p (rationalTateEquivPic0Bot M p x)
             (rationalTateEquivPic0Bot M p y) :=
-          (pairingJH_spec M p).2.2.2.2 ℓ hℓ hℓM hℓp A hA σ hσ _ _
+          (rationalTatePairingJH_spec M p).2.2.2.2 ℓ hℓ hℓM hℓp A hA σ hσ _ _
     _ = (ℓ : ℚ_[p]) * pairingJOne M p x y := rfl
 
 end PairingJOne

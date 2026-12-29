@@ -20,9 +20,12 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_UpperHalfPlane_qExpansion_coeff_nat_mul.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_UpperHalfPlane_qExpansion_prod.lean
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.PowerSeries.Order
-import FLTForHuman.ModularForms.QCoeff
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

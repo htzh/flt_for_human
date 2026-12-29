@@ -1,5 +1,8 @@
-import FLTForHuman.ModularCurve.TateXAlgebra
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+module
+
+public import FLTForHuman.ModularCurve.TateXAlgebra
+
+@[expose] public section
 set_option autoImplicit false
 noncomputable section
 open LaurentPolynomial AddMonoidAlgebra

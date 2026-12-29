@@ -40,16 +40,20 @@
   spec-pin: Theorems/Thm_Matrix_GeneralLinearGroup_exists_natCard_le_of_isSemisimpleRepresentation_of_card_image_charpoly_le.lean
   spec-pin: P2M/Sol/S_Matrix_GeneralLinearGroup_exists_natCard_le_of_isSemisimpleRepresentation_of_card_image_charpoly_le.lean
 -/
-import FLTForHuman.ModularCurve.SerreImage.ContainsSL2
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
-import Mathlib.RepresentationTheory.Semisimple
-import Mathlib.LinearAlgebra.Projectivization.Action
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.LinearAlgebra.Matrix.CharP
+module
+
+public import FLTForHuman.ModularCurve.SerreImage.ContainsSL2
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+public import Mathlib.RepresentationTheory.Semisimple
+public import Mathlib.LinearAlgebra.Projectivization.Action
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.LinearAlgebra.Matrix.CharP
+
+@[expose] public section
 
 set_option autoImplicit false
 

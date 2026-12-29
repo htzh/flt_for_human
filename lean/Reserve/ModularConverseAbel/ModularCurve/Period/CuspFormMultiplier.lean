@@ -38,12 +38,16 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_cuspForm_multiplier_eq_exp_periodOf_of_norm_eq_one.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_cuspForm_multiplier_eq_exp_periodOf_of_norm_eq_one.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.ParabolicCharExpansion
-import FLTForHuman.ModularCurve.Period.ParabolicHoms
-import Reserve.ModularConverseAbel.ModularCurve.Period.RealParabolicRank
-import FLTForHuman.ModularForms.Analytic.PointStabilizer
-import Reserve.HeckeRefactor.PeterssonPeriodPairing
-import Mathlib.Analysis.Meromorphic.Order
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.ParabolicCharExpansion
+public import FLTForHuman.ModularCurve.Period.ParabolicHoms
+public import Reserve.ModularConverseAbel.ModularCurve.Period.RealParabolicRank
+public import FLTForHuman.ModularForms.Analytic.PointStabilizer
+public import Reserve.HeckeRefactor.PeterssonPeriodPairing
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

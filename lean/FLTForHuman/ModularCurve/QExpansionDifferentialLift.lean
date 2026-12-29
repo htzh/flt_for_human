@@ -39,20 +39,23 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_coeffMap_diffQExp_x1FunctionFieldBar_eq_qExpansion.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Period.QExpansionDiff
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.QExpansionDiv
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.QCoeffLevelOne
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
-import FLTForHuman.ModularCurve.StarBank.Hasse
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.HahnSeries.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Period.QExpansionDiff
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.QExpansionDiv
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.QCoeffLevelOne
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.HahnSeries.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -29,12 +29,16 @@
   `S_CuspForm_exists_coe_eq_heckeT.lean` (7), `S_CuspForm_exists_coe_eq_heckeU.lean`
   (7). Commutation and the algebra are T7.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.HeckeInvariance
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.HeckeCusps
-import FLTForHuman.ModularForms.HeckeQCoeff
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.HeckeInvariance
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.HeckeCusps
+public import FLTForHuman.ModularForms.HeckeQCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

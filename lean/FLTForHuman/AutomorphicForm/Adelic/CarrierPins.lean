@@ -13,8 +13,12 @@
   `Def_NumberField_AdelicHaar` and its base group from `Def_AutomorphicForm_AdelicLsXi`;
   the port's split homes are `AdelicHaar/GeneralLinear` and `Adelic/Basic`.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.AutomorphicForm.Adelic.Basic
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -23,10 +23,12 @@
   spec-pin: Theorems/Thm_ModularCurve_LevelN_exists_monic_eval_eq_zero_coeff_eq_aeval_inv_div_of_forall_valuation_le_one.lean
   spec-pin: P2M/Sol/S_ModularCurve_LevelN_exists_monic_eval_eq_zero_coeff_eq_aeval_inv_div_of_forall_valuation_le_one.lean
 -/
-import FLTForHuman.ModularCurve.LevelN.AlgHomQExpand
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.LevelN.FunctionField
-import FLTForHuman.ModularCurve.Defs.JqCoeff
+module
+
+public import FLTForHuman.ModularCurve.LevelN.FunctionField
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

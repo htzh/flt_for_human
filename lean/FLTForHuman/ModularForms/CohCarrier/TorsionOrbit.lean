@@ -66,20 +66,23 @@
   spec-pin: P2M/Sol/S_CohCarrier_exists_bottomRow_eq_and_torsionOrbit_bottomRow_eq_iff.lean
   spec-pin: P2M/Sol/S_AddCommGroup_natCard_torsionOrbit_gammaH_eq_index.lean
 -/
+module
 
-import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
-import FLTForHuman.ModularForms.Defs.CohCarrierLower
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import Mathlib.Data.ZMod.Units
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.Index
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic.Group
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
+public import FLTForHuman.LinearAlgebra.Matrix.SpecialLinearGroupSign
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+public import FLTForHuman.Modular.Algebra.GammaH
+
+@[expose] public section
 
 set_option autoImplicit false
 

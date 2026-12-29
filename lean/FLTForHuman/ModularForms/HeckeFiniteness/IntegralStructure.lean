@@ -46,14 +46,17 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_CuspForm_hasIntegralStructure_of_two_le.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_CuspForm_hasIntegralStructure_two.lean
 -/
+module
 
-import FLTForHuman.ModularForms.HeckeFiniteness.LowWeight
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.Defs.IntegralStructure
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import Mathlib.NumberTheory.ModularForms.Cusps
-import Mathlib.NumberTheory.ModularForms.Identities
+public import FLTForHuman.ModularForms.HeckeFiniteness.LowWeight
+public import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.Defs.IntegralStructure
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import Mathlib.NumberTheory.ModularForms.Cusps
+public import Mathlib.NumberTheory.ModularForms.Identities
+
+@[expose] public section
 
 set_option autoImplicit false
 

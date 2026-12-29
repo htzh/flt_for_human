@@ -27,15 +27,18 @@ the headline and that file's `read_sub_eventuallyEq` are its two consumers.
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_analyticAt_evalAt_extChartAt_symm_of_mem.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_analyticAt_evalAt_extChartAt_symm_of_mem.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 

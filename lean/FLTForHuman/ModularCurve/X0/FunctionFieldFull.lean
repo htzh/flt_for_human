@@ -52,9 +52,17 @@ nested `variable [NeZero N]` section so that its printed statement keeps the pin
   spec-pin: Definitions/Def_ModularCurve_X0ModL.lean
 
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 

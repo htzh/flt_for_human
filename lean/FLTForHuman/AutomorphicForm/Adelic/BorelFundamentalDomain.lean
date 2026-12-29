@@ -70,19 +70,20 @@ on `globalPoints_mul_mem_slab_iff` / `preimage_slab`. No `set_option maxHeartbea
 * `dedup.py --within --module BorelFundamentalDomain`: **0 clusters**.
 * `move_dead.py --source … --target /dev/null --dry-run`: **0 declarations, 0 lines**.
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.BruhatRepresentative
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+public import FLTForHuman.MeasureTheory.IsFundamentalDomainCosets
+public import FLTForHuman.AutomorphicForm.Adelic.GlobalPointsDomain
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
 
-import FLTForHuman.AutomorphicForm.Adelic.BruhatRepresentative
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
-import FLTForHuman.MeasureTheory.IsFundamentalDomainCosets
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.BruhatEisenstein
-import FLTForHuman.AutomorphicForm.Adelic.GlobalPointsDomain
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -24,9 +24,14 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_eq_const_of_norm_multiplier_eq_one_of_finiteIndex.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_eq_const_of_norm_multiplier_eq_one_of_finiteIndex.lean
 -/
-import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
-import FLTForHuman.ModularCurve.Period.ParabolicHoms
-import Mathlib.Analysis.Complex.AbsMax
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
+public import FLTForHuman.ModularCurve.Period.ParabolicHoms
+public import Mathlib.Analysis.Complex.AbsMax
+public import Mathlib.NumberTheory.Modular -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

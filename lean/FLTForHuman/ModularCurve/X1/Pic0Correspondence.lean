@@ -24,16 +24,20 @@
 spec-pin: Theorems/Thm_ModularCurve_pic0Congr_jOne_jH_bot_compat.lean
 spec-pin: P2M/Sol/S_ModularCurve_pic0Congr_jOne_jH_bot_compat.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.HeckeOperator
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.X1.Diamond
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.AlgebraicCurve.Pic0Congr
-import FLTForHuman.Modular.Algebra.GammaH
+module
+
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.X1.Diamond
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.AlgebraicCurve.Pic0Congr
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.Modular.Forms.Diamond
+
+@[expose] public section
 
 set_option autoImplicit false
 

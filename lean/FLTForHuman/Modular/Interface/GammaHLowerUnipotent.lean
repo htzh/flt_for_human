@@ -8,7 +8,11 @@ constructs the induced `ℂ`-algebra automorphism `lowerUnipotentAutXH` of
 (`diffEquiv_lowerUnipotentSlashCusp`) and records unitarity of its first-kind
 pullback for `xhHermitianPair`.
 -/
-import FLTForHuman.Modular.Interface.GammaHNormalizer
+module
+
+public import FLTForHuman.Modular.Interface.GammaHNormalizer
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

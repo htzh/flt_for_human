@@ -112,17 +112,19 @@
   `unipotentGL2_algebraMap_eq_globalPoints` rewrite inside
   `Sl2Zero.W_eq_zero_of_sl2_invariant`. The measured pair for the probe is 75000 / 60000.
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
+public import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWhittaker
+public import FLTForHuman.LanglandsTunnell.TorusSystemGrowth
+public import FLTForHuman.LanglandsTunnell.ODENearZeroBounds
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
 
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
-import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.ArchWhittaker
-import FLTForHuman.LanglandsTunnell.TorusSystemGrowth
-import FLTForHuman.LanglandsTunnell.ODENearZeroBounds
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+@[expose] public section
 
 set_option autoImplicit false
 

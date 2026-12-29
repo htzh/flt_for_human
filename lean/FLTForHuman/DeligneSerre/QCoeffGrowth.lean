@@ -17,16 +17,20 @@
   spec-pin: Theorems/Thm_DeligneSerre_exists_tsum_norm_qCoeff_sq_mul_rpow_le_log_of_weightOne_hecke_eigen.lean
   spec-pin: P2M/Sol/S_DeligneSerre_exists_tsum_norm_qCoeff_sq_mul_rpow_le_log_of_weightOne_hecke_eigen.lean
 -/
-import FLTForHuman.ModularForms.QCoeffClass
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
-import Mathlib.NumberTheory.EulerProduct.Basic
-import Mathlib.NumberTheory.ZetaValues
+module
+
+public import Mathlib.NumberTheory.ModularForms.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+public import Mathlib.NumberTheory.EulerProduct.Basic
+public import Mathlib.NumberTheory.ZetaValues
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 set_option autoImplicit false
 noncomputable section
 open Complex Function Filter MeasureTheory Topology

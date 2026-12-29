@@ -26,18 +26,19 @@
   spec-pin: Theorems/Thm_ModularCurve_modularFunctionFieldBar_eq_restrictScalars.lean
   spec-pin: P2M/Sol/S_ModularCurve_modularFunctionFieldBar_eq_restrictScalars.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
-import FLTForHuman.ModularCurve.Analytic.FrickeAut
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
+module
+
+public import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
+public import FLTForHuman.ModularCurve.Analytic.FrickeAut
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
+public import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -127,7 +128,7 @@ theorem mem_bar_iff (x : LaurentSeries 𝕂) :
 built so that its coercion never forces the kernel to normalise the concrete
 carriers.  Generic (`S`, `T`, `h` are variables), so `ifRE_coe` is proved by
 `rfl` at the abstract types and instantiating it stays cheap. -/
-private def ifRE (S T : IntermediateField 𝕂 (LaurentSeries 𝕂)) (h : S = T) : ↥S ≃+* ↥T where
+def intermediateFieldEquiv (S T : IntermediateField 𝕂 (LaurentSeries 𝕂)) (h : S = T) : ↥S ≃+* ↥T where
   toFun x := ⟨↑x, h ▸ x.2⟩
   invFun y := ⟨↑y, h.symm ▸ y.2⟩
   left_inv _ := rfl
@@ -136,13 +137,13 @@ private def ifRE (S T : IntermediateField 𝕂 (LaurentSeries 𝕂)) (h : S = T)
   map_add' _ _ := rfl
 
 private theorem ifRE_coe (S T : IntermediateField 𝕂 (LaurentSeries 𝕂)) (h : S = T) (x : ↥S) :
-    ((ifRE S T h x : ↥T) : LaurentSeries 𝕂) = ↑x := rfl
+    ((intermediateFieldEquiv S T h x : ↥T) : LaurentSeries 𝕂) = ↑x := rfl
 
 /-- `bar ≃+* 𝕂⟮jqModC⟯⟮jqNModC⟯` through the carrier equality
 `bar_eq_restrictScalars`.  The heavy equality proof is only *used*, never
 unfolded: the coercion lemma is the generic `ifRE_coe`. -/
 def jTr : (𝕂⟮jqModC 𝕂⟯⟮jqNModC 𝕂 ℓ⟯) ≃+* modularFunctionFieldBar ℓ :=
-  ifRE ((𝕂⟮jqModC 𝕂⟯⟮jqNModC 𝕂 ℓ⟯).restrictScalars 𝕂) (modularFunctionFieldBar ℓ)
+  intermediateFieldEquiv ((𝕂⟮jqModC 𝕂⟯⟮jqNModC 𝕂 ℓ⟯).restrictScalars 𝕂) (modularFunctionFieldBar ℓ)
     (bar_eq_restrictScalars ℓ).symm
 
 theorem coe_jTr (x : 𝕂⟮jqModC 𝕂⟯⟮jqNModC 𝕂 ℓ⟯) :

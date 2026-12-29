@@ -44,12 +44,16 @@ Reference (public mirror, pinned):
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_veluFunctionFieldHom_pointMapOfPushforward_ker_eq_zmultiples.lean
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_veluPointHom_oddOrderSummingSet_of_isAlgClosed.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.RestrictAlong
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
-import FLTForHuman.WeierstrassCurve.PrincipalDivisorsSeparable
-import FLTForHuman.FieldTheory.SeparableOfCoprime
-import FLTForHuman.WeierstrassCurve.Place.CoordinateRingDedekind
-import FLTForHuman.WeierstrassCurve.Velu.Discriminant
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.RestrictAlong
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
+public import FLTForHuman.WeierstrassCurve.PrincipalDivisorsSeparable
+public import FLTForHuman.FieldTheory.SeparableOfCoprime
+public import FLTForHuman.WeierstrassCurve.Place.CoordinateRingDedekind
+public import FLTForHuman.WeierstrassCurve.Velu.Discriminant
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `haveI` instance walls are transcribed literally.

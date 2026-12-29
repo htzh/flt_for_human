@@ -18,12 +18,16 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_heckeOperatorBar_comm_of_heckeExchangeAt.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_heckeOperatorsCommuteBar_of_heckeExchangeAt.lean
 -/
-import FLTForHuman.ModularCurve.Defs.HeckeOperator
-import FLTForHuman.ModularCurve.Defs.DegeneracyTower
-import FLTForHuman.ModularCurve.Defs.HeckeTotal
-import FLTForHuman.ModularCurve.Defs.HeckeModule
-import FLTForHuman.ModularCurve.HeckeInputs.Integrality
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+module
+
+public import FLTForHuman.ModularCurve.Defs.HeckeOperator
+public import FLTForHuman.ModularCurve.Defs.DegeneracyTower
+public import FLTForHuman.ModularCurve.Defs.HeckeTotal
+public import FLTForHuman.ModularCurve.Defs.HeckeModule
+public import FLTForHuman.ModularCurve.HeckeInputs.Integrality
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+
+@[expose] public section
 
 set_option autoImplicit false
 

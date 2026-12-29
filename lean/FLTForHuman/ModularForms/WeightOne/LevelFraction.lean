@@ -25,51 +25,49 @@
   The pin's local `set_option maxHeartbeats`/`synthInstance.maxHeartbeats` bumps
   are **not** transcribed (the project's global `maxHeartbeats` cap is 4,000,000).
 -/
+module
 
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import FLTForHuman.ModularForms.WeightOne.FrickeFunction
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.MvPolynomial.Tower
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.RootsOfUnity.Minpoly
-import Mathlib.RingTheory.Unramified.Field
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import FLTForHuman.ModularForms.WeightOne.FrickeFunction
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.Adjoin.PowerBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.MvPolynomial.Tower
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Minpoly
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.WeightOne.Fricke
+public import FLTForHuman.ModularForms.DiscPow
+public import Mathlib.RingTheory.MvPolynomial
 
-set_option linter.unusedSectionVars false
+@[expose] public section
+
 open WLight.WLightFriIntBC.R8b
 open WLight.WLightFriMod
 open WLight.WLightFriOrbit
@@ -78,7 +76,6 @@ open WLight
 open UpperHalfPlaneAux
 set_option autoImplicit false
 -- The pin's `haveI` walls are load-bearing; keep them literal (cf. `Basic.lean`).
-set_option linter.style.haveILetI false
 
 namespace WLightS9.S_WLight_qExpansion_sigmaTransport_package
 
@@ -1079,7 +1076,7 @@ open _root_.PeriodPair _root_.ModularForm _root_.CuspForm _root_.ModularForm.Cus
 open scoped _root_.PeriodPair _root_.ModularForm _root_.CuspForm _root_.ModularForm.CuspForm
 open UpperHalfPlane hiding I
 
-private def j : ℍ → ℂ := fun z => E₄ z ^ 3 / ModularForm.discriminant z
+def j : ℍ → ℂ := fun z => E₄ z ^ 3 / ModularForm.discriminant z
 
 private theorem j_surjective : Function.Surjective j :=
   levelOne_hauptmodul_package.2.2.1
@@ -1231,15 +1228,15 @@ private theorem HolFn.eq_zero_or_eq_zero_of_mul_eq_zero {f g : ℍ → ℂ} (hf 
   · left; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
   · right; funext τ; simpa [ofComplex_apply] using k (τ : ℂ) τ.im_pos
 
-scoped instance : NoZeroDivisors ↥HolFn where
+private scoped instance : NoZeroDivisors ↥HolFn where
   eq_zero_or_eq_zero_of_mul_eq_zero {f g} h := by
     rcases HolFn.eq_zero_or_eq_zero_of_mul_eq_zero f.2 g.2 (congrArg Subtype.val h) with e | e
     · exact Or.inl (Subtype.ext e)
     · exact Or.inr (Subtype.ext e)
 
-scoped instance : Nontrivial ↥HolFn := ⟨⟨0, 1, fun h ↦ zero_ne_one (congrFun (congrArg Subtype.val h) UpperHalfPlane.I)⟩⟩
+private scoped instance : Nontrivial ↥HolFn := ⟨⟨0, 1, fun h ↦ zero_ne_one (congrFun (congrArg Subtype.val h) UpperHalfPlane.I)⟩⟩
 
-scoped instance : IsDomain ↥HolFn := NoZeroDivisors.to_isDomain _
+private scoped instance : IsDomain ↥HolFn := NoZeroDivisors.to_isDomain _
 
 private lemma j_smul_eq (γ : SL(2, ℤ)) (τ : ℍ) : j (γ • τ) = j τ := by
   have hγ : (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨γ, rfl⟩
@@ -1256,7 +1253,7 @@ private lemma j_smul_eq (γ : SL(2, ℤ)) (τ : ℍ) : j (γ • τ) = j τ := b
 
 
 
-private def levelGen (N : ℕ) : Set (ℍ → ℂ) := insert j (Set.range fun i : FrickeIdx N ↦ frickeF N i.1)
+def levelGen (N : ℕ) : Set (ℍ → ℂ) := insert j (Set.range fun i : FrickeIdx N ↦ frickeF N i.1)
 
 private def levelRing (N : ℕ) : Subalgebra ℂ (ℍ → ℂ) := Algebra.adjoin ℂ (levelGen N)
 
@@ -1276,7 +1273,7 @@ private lemma levelGen_subset_HolFn (N : ℕ) [NeZero N] : levelGen N ⊆ HolFn 
 private lemma levelRing_le_HolFn (N : ℕ) [NeZero N] : levelRing N ≤ HolFn :=
   Algebra.adjoin_le (levelGen_subset_HolFn N)
 
-scoped instance (N : ℕ) [NeZero N] : IsDomain ↥(levelRing N) := by
+private scoped instance (N : ℕ) [NeZero N] : IsDomain ↥(levelRing N) := by
   have : NoZeroDivisors ↥(levelRing N) := ⟨fun {f g} h ↦ by
     rcases HolFn.eq_zero_or_eq_zero_of_mul_eq_zero (levelRing_le_HolFn N f.2)
       (levelRing_le_HolFn N g.2) (congrArg Subtype.val h) with e | e
@@ -1316,7 +1313,7 @@ private theorem smul_mem_levelRing {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) {f : �
   | add x y _ _ hx hy => rw [smul_add]; exact Subalgebra.add_mem _ hx hy
   | mul x y _ _ hx hy => rw [smul_mul']; exact Subalgebra.mul_mem _ hx hy
 
-scoped instance levelRingAction (N : ℕ) [NeZero N] : MulSemiringAction SL(2, ℤ) ↥(levelRing N) where
+private scoped instance levelRingAction (N : ℕ) [NeZero N] : MulSemiringAction SL(2, ℤ) ↥(levelRing N) where
   smul γ f := ⟨γ • f.1, smul_mem_levelRing γ f.2⟩
   one_smul f := Subtype.ext (one_smul _ f.1)
   mul_smul γ δ f := Subtype.ext (mul_smul γ δ f.1)
@@ -1328,14 +1325,14 @@ scoped instance levelRingAction (N : ℕ) [NeZero N] : MulSemiringAction SL(2, �
 @[scoped simp] private lemma levelRing_coe_smul {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) (f : ↥(levelRing N)) :
     ((γ • f : ↥(levelRing N)) : ℍ → ℂ) = γ • (f : ℍ → ℂ) := rfl
 
-scoped instance levelRing_smulCommClass (N : ℕ) [NeZero N] :
+private scoped instance levelRing_smulCommClass (N : ℕ) [NeZero N] :
     SMulCommClass SL(2, ℤ) ℂ ↥(levelRing N) where
   smul_comm _ _ _ := rfl
 
 private def levelFixer (N : ℕ) [NeZero N] : Subgroup SL(2, ℤ) :=
   (MulSemiringAction.toAlgAut SL(2, ℤ) ℂ ↥(levelRing N)).ker
 
-scoped instance (N : ℕ) [NeZero N] : (levelFixer N).Normal := MonoidHom.normal_ker _
+private scoped instance (N : ℕ) [NeZero N] : (levelFixer N).Normal := MonoidHom.normal_ker _
 
 private lemma mem_levelFixer_iff {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) :
     γ ∈ levelFixer N ↔ ∀ f : ↥(levelRing N), γ • f = f := by
@@ -1384,17 +1381,17 @@ private theorem mem_levelFixer_iff_pm {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) :
       rw [ModularGroup.SL_neg_smul]
       exact frickeF_invariant_Gamma i.1 h τ
 
-scoped instance (N : ℕ) [NeZero N] : (levelFixer N).FiniteIndex :=
+private scoped instance (N : ℕ) [NeZero N] : (levelFixer N).FiniteIndex :=
   Subgroup.finiteIndex_of_le (Gamma_le_levelFixer N)
 
 private abbrev LevelGrp (N : ℕ) [NeZero N] : Type := SL(2, ℤ) ⧸ levelFixer N
 
-noncomputable scoped instance (N : ℕ) [NeZero N] : Fintype (LevelGrp N) := Fintype.ofFinite _
+private noncomputable scoped instance (N : ℕ) [NeZero N] : Fintype (LevelGrp N) := Fintype.ofFinite _
 
 private lemma card_LevelGrp (N : ℕ) [NeZero N] : Fintype.card (LevelGrp N) = (levelFixer N).index := by
   rw [Fintype.card_eq_nat_card]; rfl
 
-noncomputable scoped instance levelGrpRingAction (N : ℕ) [NeZero N] :
+private noncomputable scoped instance levelGrpRingAction (N : ℕ) [NeZero N] :
     MulSemiringAction (LevelGrp N) ↥(levelRing N) :=
   MulSemiringAction.compHom _
     (QuotientGroup.kerLift (MulSemiringAction.toAlgAut SL(2, ℤ) ℂ ↥(levelRing N)))
@@ -1402,24 +1399,24 @@ noncomputable scoped instance levelGrpRingAction (N : ℕ) [NeZero N] :
 @[scoped simp] private lemma levelGrp_mk_smul {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) (f : ↥(levelRing N)) :
     (QuotientGroup.mk γ : LevelGrp N) • f = γ • f := rfl
 
-scoped instance levelGrp_smulCommClass (N : ℕ) [NeZero N] :
+private scoped instance levelGrp_smulCommClass (N : ℕ) [NeZero N] :
     SMulCommClass (LevelGrp N) ℂ ↥(levelRing N) where
   smul_comm q c f := by
     induction q using QuotientGroup.induction_on with
     | H γ => simp only [levelGrp_mk_smul]; exact smul_comm γ c f
 
-scoped instance levelGrp_faithful (N : ℕ) [NeZero N] : FaithfulSMul (LevelGrp N) ↥(levelRing N) where
+private scoped instance levelGrp_faithful (N : ℕ) [NeZero N] : FaithfulSMul (LevelGrp N) ↥(levelRing N) where
   eq_of_smul_eq_smul {q₁ q₂} h := by
     apply QuotientGroup.kerLift_injective (MulSemiringAction.toAlgAut SL(2, ℤ) ℂ ↥(levelRing N))
     exact AlgEquiv.ext fun f ↦ h f
 
 private abbrev levelField (N : ℕ) [NeZero N] : Type := FractionRing ↥(levelRing N)
 
-noncomputable scoped instance levelGrpFieldAction (N : ℕ) [NeZero N] :
+private noncomputable scoped instance levelGrpFieldAction (N : ℕ) [NeZero N] :
     MulSemiringAction (LevelGrp N) (levelField N) :=
   IsFractionRing.mulSemiringAction (LevelGrp N) ↥(levelRing N) (levelField N)
 
-scoped instance levelGrp_smulDistribClass (N : ℕ) [NeZero N] :
+private scoped instance levelGrp_smulDistribClass (N : ℕ) [NeZero N] :
     SMulDistribClass (LevelGrp N) ↥(levelRing N) (levelField N) :=
   IsFractionRing.smulDistribClass (LevelGrp N) ↥(levelRing N) (levelField N)
 
@@ -1427,10 +1424,10 @@ private lemma levelGrp_smul_algebraMap {N : ℕ} [NeZero N] (g : LevelGrp N) (a 
     g • algebraMap ↥(levelRing N) (levelField N) a = algebraMap ↥(levelRing N) (levelField N) (g • a) :=
   (algebraMap.coe_smul' g a (levelField N)).symm
 
-scoped instance levelGrpField_faithful (N : ℕ) [NeZero N] : FaithfulSMul (LevelGrp N) (levelField N) :=
+private scoped instance levelGrpField_faithful (N : ℕ) [NeZero N] : FaithfulSMul (LevelGrp N) (levelField N) :=
   IsFractionRing.faithfulSMul (LevelGrp N) ↥(levelRing N) (levelField N)
 
-scoped instance levelGrpField_smulCommClass (N : ℕ) [NeZero N] :
+private scoped instance levelGrpField_smulCommClass (N : ℕ) [NeZero N] :
     SMulCommClass (LevelGrp N) ℂ (levelField N) :=
   IsFractionRing.smulCommClass (LevelGrp N) ℂ ↥(levelRing N) ℂ (levelField N)
 
@@ -1545,10 +1542,10 @@ private abbrev pmGamma (N : ℕ) : Subgroup SL(2, ℤ) := adjoinNegOneSL Γ(N)
 
 private lemma Gamma_le_pmGamma (N : ℕ) : Γ(N) ≤ pmGamma N := le_adjoinNegOneSL _
 
-scoped instance instNormal_pmGamma (N : ℕ) : (pmGamma N).Normal :=
+private scoped instance instNormal_pmGamma (N : ℕ) : (pmGamma N).Normal :=
   normal_adjoinNegOneSL (CongruenceSubgroup.Gamma_normal N)
 
-scoped instance instFiniteIndex_pmGamma (N : ℕ) [NeZero N] : (pmGamma N).FiniteIndex :=
+private scoped instance instFiniteIndex_pmGamma (N : ℕ) [NeZero N] : (pmGamma N).FiniteIndex :=
   Subgroup.finiteIndex_of_le (Gamma_le_pmGamma N)
 
 private def frickeKernel (N : ℕ) [NeZero N] : Subgroup SL(2, ℤ) where
@@ -1582,16 +1579,16 @@ private theorem frickeKernel_eq_pmGamma (N : ℕ) [NeZero N] : frickeKernel N = 
       rw [hrw]
       exact (frickeKernel N).mul_mem (neg_one_mem_frickeKernel N) (Gamma_le_frickeKernel N h)
 
-scoped instance instFiniteIndex_frickeKernel (N : ℕ) [NeZero N] : (frickeKernel N).FiniteIndex :=
+private scoped instance instFiniteIndex_frickeKernel (N : ℕ) [NeZero N] : (frickeKernel N).FiniteIndex :=
   frickeKernel_eq_pmGamma N ▸ instFiniteIndex_pmGamma N
 
-scoped instance instNormal_frickeKernel (N : ℕ) [NeZero N] : (frickeKernel N).Normal :=
+private scoped instance instNormal_frickeKernel (N : ℕ) [NeZero N] : (frickeKernel N).Normal :=
   frickeKernel_eq_pmGamma N ▸ instNormal_pmGamma N
 
-scoped instance instFinite_quotient_pmGamma (N : ℕ) [NeZero N] : Finite (SL(2, ℤ) ⧸ pmGamma N) :=
+private scoped instance instFinite_quotient_pmGamma (N : ℕ) [NeZero N] : Finite (SL(2, ℤ) ⧸ pmGamma N) :=
   Subgroup.finite_quotient_of_finiteIndex
 
-scoped instance instFinite_quotient_frickeKernel (N : ℕ) [NeZero N] :
+private scoped instance instFinite_quotient_frickeKernel (N : ℕ) [NeZero N] :
     Finite (SL(2, ℤ) ⧸ frickeKernel N) :=
   Subgroup.finite_quotient_of_finiteIndex
 
@@ -1675,7 +1672,7 @@ section C0_membership
 open scoped UpperHalfPlane Manifold MatrixGroups ModularForm IntermediateField
 open UpperHalfPlane hiding I
 
-private structure LevelGens (N : ℕ) [NeZero N] where
+structure LevelGens (N : ℕ) [NeZero N] where
   S : Set (ℍ → ℂ)
   levelGen_subset : levelGen N ⊆ S
   poleBounded : ∀ f ∈ S, PoleBounded f
@@ -1703,7 +1700,7 @@ private lemma ring_le_HolFn : D.ring ≤ HolFn :=
 
 private lemma levelRing_le_ring : levelRing N ≤ D.ring := Algebra.adjoin_mono D.levelGen_subset
 
-scoped instance : IsDomain ↥D.ring := by
+private scoped instance : IsDomain ↥D.ring := by
   have : NoZeroDivisors ↥D.ring := ⟨fun {f g} h ↦ by
     rcases HolFn.eq_zero_or_eq_zero_of_mul_eq_zero (D.ring_le_HolFn f.2)
       (D.ring_le_HolFn g.2) (congrArg Subtype.val h) with e | e
@@ -1721,7 +1718,7 @@ private theorem smul_mem_ring (γ : SL(2, ℤ)) {f : ℍ → ℂ} (hf : f ∈ D.
   | add x y _ _ hx hy => rw [smul_add]; exact Subalgebra.add_mem _ hx hy
   | mul x y _ _ hx hy => rw [smul_mul']; exact Subalgebra.mul_mem _ hx hy
 
-scoped instance ringAction : MulSemiringAction SL(2, ℤ) ↥D.ring where
+private scoped instance ringAction : MulSemiringAction SL(2, ℤ) ↥D.ring where
   smul γ f := ⟨γ • f.1, D.smul_mem_ring γ f.2⟩
   one_smul f := Subtype.ext (one_smul _ f.1)
   mul_smul γ δ f := Subtype.ext (mul_smul γ δ f.1)
@@ -1733,7 +1730,7 @@ scoped instance ringAction : MulSemiringAction SL(2, ℤ) ↥D.ring where
 @[scoped simp] private lemma ring_coe_smul (γ : SL(2, ℤ)) (f : ↥D.ring) :
     ((γ • f : ↥D.ring) : ℍ → ℂ) = γ • (f : ℍ → ℂ) := rfl
 
-scoped instance ring_smulCommClass : SMulCommClass SL(2, ℤ) ℂ ↥D.ring where
+private scoped instance ring_smulCommClass : SMulCommClass SL(2, ℤ) ℂ ↥D.ring where
   smul_comm _ _ _ := rfl
 
 private lemma smul_eq_self_of_pm {γ : SL(2, ℤ)}
@@ -1774,7 +1771,7 @@ private lemma ker_le_levelFixer :
   rw [sl_smul_apply, inv_inv] at this
   exact this.symm
 
-noncomputable scoped instance grpRingAction : MulSemiringAction (LevelGrp N) ↥D.ring :=
+private noncomputable scoped instance grpRingAction : MulSemiringAction (LevelGrp N) ↥D.ring :=
   MulSemiringAction.compHom _
     (QuotientGroup.lift (levelFixer N) (MulSemiringAction.toAlgAut SL(2, ℤ) ℂ ↥D.ring)
       D.levelFixer_le_ker)
@@ -1782,12 +1779,12 @@ noncomputable scoped instance grpRingAction : MulSemiringAction (LevelGrp N) ↥
 @[scoped simp] private lemma grp_mk_smul (γ : SL(2, ℤ)) (f : ↥D.ring) :
     (QuotientGroup.mk γ : LevelGrp N) • f = γ • f := rfl
 
-scoped instance grp_smulCommClass : SMulCommClass (LevelGrp N) ℂ ↥D.ring where
+private scoped instance grp_smulCommClass : SMulCommClass (LevelGrp N) ℂ ↥D.ring where
   smul_comm q c f := by
     induction q using QuotientGroup.induction_on with
     | H γ => simp only [grp_mk_smul]; exact smul_comm γ c f
 
-scoped instance grp_faithful : FaithfulSMul (LevelGrp N) ↥D.ring where
+private scoped instance grp_faithful : FaithfulSMul (LevelGrp N) ↥D.ring where
   eq_of_smul_eq_smul {q₁ q₂} h := by
     induction q₁ using QuotientGroup.induction_on with
     | H γ₁ =>
@@ -1800,20 +1797,20 @@ scoped instance grp_faithful : FaithfulSMul (LevelGrp N) ↥D.ring where
 
 private abbrev field : Type := FractionRing ↥D.ring
 
-noncomputable scoped instance grpFieldAction : MulSemiringAction (LevelGrp N) D.field :=
+private noncomputable scoped instance grpFieldAction : MulSemiringAction (LevelGrp N) D.field :=
   IsFractionRing.mulSemiringAction (LevelGrp N) ↥D.ring D.field
 
-scoped instance grp_smulDistribClass : SMulDistribClass (LevelGrp N) ↥D.ring D.field :=
+private scoped instance grp_smulDistribClass : SMulDistribClass (LevelGrp N) ↥D.ring D.field :=
   IsFractionRing.smulDistribClass (LevelGrp N) ↥D.ring D.field
 
 private lemma grp_smul_algebraMap (g : LevelGrp N) (a : ↥D.ring) :
     g • algebraMap ↥D.ring D.field a = algebraMap ↥D.ring D.field (g • a) :=
   (algebraMap.coe_smul' g a D.field).symm
 
-scoped instance grpField_faithful : FaithfulSMul (LevelGrp N) D.field :=
+private scoped instance grpField_faithful : FaithfulSMul (LevelGrp N) D.field :=
   IsFractionRing.faithfulSMul (LevelGrp N) ↥D.ring D.field
 
-scoped instance grpField_smulCommClass : SMulCommClass (LevelGrp N) ℂ D.field :=
+private scoped instance grpField_smulCommClass : SMulCommClass (LevelGrp N) ℂ D.field :=
   IsFractionRing.smulCommClass (LevelGrp N) ℂ ↥D.ring ℂ D.field
 
 private theorem finrank_field_fixed :
@@ -1896,28 +1893,28 @@ private lemma toField_algebraMap (a : ↥(levelRing N)) :
 
 private lemma toField_jK : D.toField (WLight.jK N) = D.jK := D.toField_algebraMap (WLight.jA N)
 
-noncomputable scoped instance (priority := 3000) algebraField : Algebra (levelField N) D.field :=
+private noncomputable scoped instance (priority := 3000) algebraField : Algebra (levelField N) D.field :=
   D.toField.toRingHom.toAlgebra
 
-noncomputable scoped instance (priority := 3000) moduleField : Module (levelField N) D.field :=
+private noncomputable scoped instance (priority := 3000) moduleField : Module (levelField N) D.field :=
   Algebra.toModule
 
-noncomputable scoped instance (priority := 3000) smulField : SMul (levelField N) D.field :=
+private noncomputable scoped instance (priority := 3000) smulField : SMul (levelField N) D.field :=
   Algebra.toSMul
 
-scoped instance : IsScalarTower ℂ (levelField N) D.field :=
+private scoped instance : IsScalarTower ℂ (levelField N) D.field :=
   IsScalarTower.of_algebraMap_eq fun c ↦ (D.toField.commutes c).symm
 
-noncomputable scoped instance (priority := 3000) algebraRatJ : Algebra ↥(WLight.ratJ N) D.field :=
+private noncomputable scoped instance (priority := 3000) algebraRatJ : Algebra ↥(WLight.ratJ N) D.field :=
   ((algebraMap (levelField N) D.field).comp (algebraMap ↥(WLight.ratJ N) (levelField N))).toAlgebra
 
-noncomputable scoped instance (priority := 3000) moduleRatJ : Module ↥(WLight.ratJ N) D.field :=
+private noncomputable scoped instance (priority := 3000) moduleRatJ : Module ↥(WLight.ratJ N) D.field :=
   Algebra.toModule
 
-noncomputable scoped instance (priority := 3000) smulRatJ : SMul ↥(WLight.ratJ N) D.field :=
+private noncomputable scoped instance (priority := 3000) smulRatJ : SMul ↥(WLight.ratJ N) D.field :=
   Algebra.toSMul
 
-scoped instance : IsScalarTower ↥(WLight.ratJ N) (levelField N) D.field :=
+private scoped instance : IsScalarTower ↥(WLight.ratJ N) (levelField N) D.field :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 private lemma ratJ_map_toField : (WLight.ratJ N).map D.toField = D.ratJ := by
@@ -1933,8 +1930,8 @@ private theorem finrank_ratJN_field : Module.finrank ↥(WLight.ratJ N) D.field 
   rfl
 
 private theorem finrank_levelField_field : Module.finrank (levelField N) D.field = 1 := by
-  haveI : Module.Free (levelField N) D.field := Module.Free.of_divisionRing _ _
-  haveI : Module.Free ↥(WLight.ratJ N) (levelField N) := Module.Free.of_divisionRing _ _
+  have : Module.Free (levelField N) D.field := Module.Free.of_divisionRing _ _
+  have : Module.Free ↥(WLight.ratJ N) (levelField N) := Module.Free.of_divisionRing _ _
   have h := Module.finrank_mul_finrank ↥(WLight.ratJ N) (levelField N) D.field
   rw [finrank_ratJN_field, finrank_adjoin_j_levelField, ← levelFixer_eq_pmGamma] at h
   have hpos : 0 < (levelFixer N).index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero
@@ -1944,8 +1941,8 @@ private theorem finrank_levelField_field : Module.finrank (levelField N) D.field
 
 private theorem toField_surjective : Function.Surjective D.toField := by
   intro x
-  haveI : Module.Free (levelField N) D.field := Module.Free.of_divisionRing _ _
-  haveI : FiniteDimensional (levelField N) D.field :=
+  have : Module.Free (levelField N) D.field := Module.Free.of_divisionRing _ _
+  have : FiniteDimensional (levelField N) D.field :=
     Module.finite_of_finrank_pos (by rw [finrank_levelField_field]; exact one_pos)
   obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (1 : D.field) one_ne_zero).mp
     D.finrank_levelField_field x
@@ -2287,6 +2284,7 @@ variable {I : Type*} [Fintype I] (h : I → ℍ → ℂ) (m : ℕ)
 
 private def orbitCoeff (k : ℕ) : ℍ → ℂ := fun τ => (∏ i, (X - C (h i τ))).coeff k
 
+omit [Fintype I] in
 private lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (h i)) (s : Finset I)
     (k : ℕ) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ((fun τ : ℍ => (∏ i ∈ s, (X - C (h i τ))).coeff k) : ℍ → ℂ) := by
@@ -2452,7 +2450,7 @@ private theorem exists_monicRel_j_of_mdifferentiable_levelFraction_of_deps
       simpa [sub_eq_zero] using this
     · exact absurd h hb0
 
-  haveI : Fintype (Matrix.SpecialLinearGroup (Fin 2) ℤ ⧸ CongruenceSubgroup.Gamma N) := Fintype.ofFinite _
+  have : Fintype (Matrix.SpecialLinearGroup (Fin 2) ℤ ⧸ CongruenceSubgroup.Gamma N) := Fintype.ofFinite _
   set orb := gammaOrbit N F (fun γ hγ => hFinv γ hγ) with horb
   have hperm : ∀ γ : Matrix.SpecialLinearGroup (Fin 2) ℤ,
       ∃ σ : Equiv.Perm (Matrix.SpecialLinearGroup (Fin 2) ℤ ⧸ CongruenceSubgroup.Gamma N),

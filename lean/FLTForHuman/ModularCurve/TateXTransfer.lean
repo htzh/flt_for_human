@@ -2,8 +2,12 @@
   Route-2 transfer from the universal formal identities to the Tate-curve
   point coordinates over an arbitrary complete ultrametric field.
 -/
-import FLTForHuman.ModularCurve.TateXUniversal
-import FLTForHuman.TateCurve.AdditionAlgebra
+module
+
+public import FLTForHuman.ModularCurve.TateXUniversal
+public import FLTForHuman.TateCurve.AdditionAlgebra
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

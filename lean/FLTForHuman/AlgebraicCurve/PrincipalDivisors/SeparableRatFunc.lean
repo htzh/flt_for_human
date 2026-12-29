@@ -23,8 +23,12 @@ separability transfer and its split-field/Galois proof.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_hasPrincipalDivisors_of_finiteDimensional_ratFunc_of_isSeparable.lean>
 -/
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.IsSeparable
-import Mathlib.FieldTheory.RatFunc.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.IsSeparable
+public import Mathlib.FieldTheory.RatFunc.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

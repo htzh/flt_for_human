@@ -21,12 +21,16 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_point_tateBase_qTwist_eq_add_of_isPrimitiveRoot.lean
 -/
-import FLTForHuman.ModularCurve.TateCurve.PrimitiveRootPrelude
-import FLTForHuman.ModularCurve.TateCurve.NonToricPointAdd
-import FLTForHuman.ModularCurve.TateSlots.CoefficientFormulas
-import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.Twist
+module
+
+public import FLTForHuman.ModularCurve.TateCurve.PrimitiveRootPrelude
+public import FLTForHuman.ModularCurve.TateCurve.NonToricPointAdd
+public import FLTForHuman.ModularCurve.TateSlots.CoefficientFormulas
+public import FLTForHuman.ModularCurve.TateSlots.SlotCoeff
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 

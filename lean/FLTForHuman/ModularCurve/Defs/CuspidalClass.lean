@@ -10,8 +10,12 @@
   `SemilinearAut.deg_smul` (the action is `AtkinLehner.lean`'s
   `SMul (F ≃ₐ[K] F) (Place K F)`).
 -/
-import FLTForHuman.ModularCurve.Defs.AtkinLehner
-import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
+module
+
+public import FLTForHuman.ModularCurve.Defs.AtkinLehner
+public import FLTForHuman.ModularCurve.Defs.GeometricBaseChange
+
+@[expose] public section
 
 set_option autoImplicit false
 

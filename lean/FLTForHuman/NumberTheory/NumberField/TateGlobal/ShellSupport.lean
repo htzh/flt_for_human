@@ -15,7 +15,11 @@
   `Set.mem_ofPred_eq` (proof-only).  No file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.UnifPowBridge
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.UnifPowBridge
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -50,12 +50,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_exists_hasModulus_of_isAutomorphicFnAt_of_continuous.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_hasModulus_of_isAutomorphicFnAt_of_continuous.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlab
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormExponent
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlab
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormExponent
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
+
+@[expose] public section
 
 set_option autoImplicit false
 

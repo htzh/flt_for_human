@@ -25,55 +25,55 @@
   (`MvPowerSeries.instIsNoetherianRing`) and is *not* ported; its four uses become
   `inferInstance`.
 -/
-import Mathlib.Topology.Constructions
-import Mathlib.CategoryTheory.CofilteredSystem
-import Mathlib.Data.Finset.Order
-import Mathlib.Topology.Algebra.Module.ModuleTopology
-import Mathlib.Topology.Algebra.Ring.Ideal
-import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
-import Mathlib.RingTheory.Jacobson.Ideal
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Defs
-import Mathlib.RingTheory.Noetherian.Defs
-import Mathlib.Data.Set.Card
-import Mathlib.Data.SetLike.Fintype
-import Mathlib.RingTheory.Filtration
-import Mathlib.RingTheory.Localization.AtPrime.Basic
-import Mathlib.RingTheory.Nilpotent.Lemmas
-import Mathlib.Topology.Algebra.Module.Compact
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Separation.Profinite
-import Mathlib.RingTheory.AdicCompletion.Basic
-import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
-import Mathlib.RingTheory.Artinian.Ring
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
-import Mathlib.Topology.Algebra.LinearTopology
-import Mathlib.Topology.Algebra.Algebra
-import Mathlib.Topology.Algebra.Ring.Compact
-import Mathlib.Topology.Connected.Separation
-import Mathlib.RingTheory.FiniteType
-import Mathlib.Topology.Algebra.Ring.Basic
-import Mathlib.Topology.Algebra.Module.Equiv
-import Mathlib.Algebra.Algebra.TransferInstance
-import Mathlib.Algebra.Ring.Ext
-import Mathlib.Tactic.ContinuousFunctionalCalculus
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.Topology.Algebra.Algebra.Equiv
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.RingTheory.FractionalIdeal.Basic
-import Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected
-import Mathlib.Topology.Compactness.Paracompact
-import Mathlib.RingTheory.Length
-import FLTForHuman.Patching.Defs.PatchingDatum
-import FLTForHuman.Algebra.MvPowerSeriesRegular
-import Mathlib.RingTheory.MvPowerSeries.Inverse
-import Mathlib.Order.Filter.Ultrafilter.Basic
-import Mathlib.RingTheory.Nakayama
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import FLTForHuman.Algebra.AdicCompleteMap
+module
+
+public import Mathlib.Topology.Constructions
+public import Mathlib.CategoryTheory.CofilteredSystem
+public import Mathlib.Data.Finset.Order
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import Mathlib.Topology.Algebra.Ring.Ideal
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
+public import Mathlib.RingTheory.Jacobson.Ideal
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Defs
+public import Mathlib.RingTheory.Noetherian.Defs
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.SetLike.Fintype
+public import Mathlib.RingTheory.Filtration
+public import Mathlib.RingTheory.Localization.AtPrime.Basic
+public import Mathlib.RingTheory.Nilpotent.Lemmas
+public import Mathlib.Topology.Algebra.Module.Compact
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Separation.Profinite
+public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
+public import Mathlib.RingTheory.Artinian.Ring
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.Topology.Algebra.LinearTopology
+public import Mathlib.Topology.Algebra.Algebra
+public import Mathlib.Topology.Algebra.Ring.Compact
+public import Mathlib.Topology.Connected.Separation
+public import Mathlib.RingTheory.FiniteType
+public import Mathlib.Topology.Algebra.Ring.Basic
+public import Mathlib.Topology.Algebra.Module.Equiv
+public import Mathlib.Algebra.Algebra.TransferInstance
+public import Mathlib.Algebra.Ring.Ext
+public import Mathlib.Tactic.ContinuousFunctionalCalculus
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.RingTheory.FractionalIdeal.Basic
+public import Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected
+public import Mathlib.RingTheory.Length
+public import FLTForHuman.Patching.Defs.PatchingDatum
+public import FLTForHuman.Algebra.MvPowerSeriesRegular
+public import Mathlib.RingTheory.MvPowerSeries.Inverse
+public import Mathlib.Order.Filter.Ultrafilter.Basic
+public import Mathlib.RingTheory.Nakayama
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import FLTForHuman.Algebra.AdicCompleteMap
+public import Mathlib.RingTheory.MvPowerSeries.Equiv
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -88,8 +88,6 @@ set_option backward.isDefEq.respectTransparency.types false
 -- §4), and its statements carry both `[IsTopologicalRing R]` and
 -- `[NonarchimedeanRing R]`; the latter is redundant but is part of the pinned
 -- statement, so the linter is off here as in the other ported proof files.
-set_option linter.style.haveILetI false
-set_option linter.overlappingInstances false
 
 
 namespace PatchingConstruction
@@ -786,9 +784,9 @@ private noncomputable def TopologicalModuleTypeCardLT.ofModule (N : ℕ) (M : Ty
     ⟨⟨by rw [(Finite.equivFin M).induced_symm.symm]⟩, (Finite.equivFin M).symm.injective⟩,
     @AddEquiv.module R (Fin (Nat.card M)) M _ hAC.toAddCommMonoid _ _
       (Equiv.addEquiv (Finite.equivFin M).symm), by
-  letI := @AddEquiv.module R (Fin (Nat.card M)) M _ hAC.toAddCommMonoid _ _
+  let := @AddEquiv.module R (Fin (Nat.card M)) M _ hAC.toAddCommMonoid _ _
     (Equiv.addEquiv (Finite.equivFin M).symm)
-  letI := TopologicalSpace.coinduced (Finite.equivFin M) inferInstance
+  let := TopologicalSpace.coinduced (Finite.equivFin M) inferInstance
   constructor
   let e := Homeomorph.prodCongr (.refl R) ((Finite.equivFin M).toHomeomorph (fun _ ↦ Iff.rfl))
   refine continuous_coinduced_rng.comp (e.comp_continuous_iff'.mp ?_)
@@ -1164,7 +1162,7 @@ open _root_.IsLocalRing PatchingConstruction.IsLocalRing
 namespace Algebra
 open _root_.Algebra in
 
-private class UniformlyBoundedRank : Prop where
+class UniformlyBoundedRank : Prop where
   cond : ∀ k, ∃ n : ℕ, ∀ i, Nat.card (R i ⧸ maximalIdeal (R i) ^ k) < n
 
 end Algebra
@@ -1452,7 +1450,7 @@ variable [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)] (F : Ultrafilter ι
 namespace Module
 open _root_.Module in
 
-private class UniformlyBoundedRank : Prop where
+class UniformlyBoundedRank : Prop where
   cond : ∃ n : ℕ, ∀ i, Module.rank (R ⧸ Ann R (M i)) (M i) < n
 
 end Module
@@ -1628,12 +1626,12 @@ private def PatchingModule.liftComponent (α : Ideal R) (f : ∀ i, M₀ →ₗ[
     rw [← Submodule.map_le_iff_le_comap, map_smul'']
     exact Submodule.smul_mono le_rfl le_top)
 
-private def OpenIdeals : Type _ := { α : Ideal R // IsOpen (X := R) α }
+def OpenIdeals : Type _ := { α : Ideal R // IsOpen (X := R) α }
 
-private instance : SemilatticeInf (OpenIdeals R) :=
+instance : SemilatticeInf (OpenIdeals R) :=
   Subtype.semilatticeInf fun _ _ ↦ IsOpen.inter
 
-private instance : OrderTop (OpenIdeals R) :=
+instance : OrderTop (OpenIdeals R) :=
   Subtype.orderTop isOpen_univ
 
 private abbrev PatchingModule.componentMap {α β : Ideal R} (h : α ≤ β) :
@@ -1877,7 +1875,7 @@ private def PatchingModule.toConst (M) [AddCommGroup M] [Module R M] :
 
 private lemma PatchingModule.toConst_surjective (M) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     Function.Surjective (toConst R F M) := by
-  letI := moduleTopology R M
+  let := moduleTopology R M
   have : IsModuleTopology R M := ⟨rfl⟩
   have : CompactSpace M := IsModuleTopology.compactSpace R M
   have H : Continuous (toConst R F M) := by
@@ -2304,7 +2302,7 @@ variable [Module.UniformlyBoundedRank Λ M] [IsPatchingSystem Λ M F]
 open _root_.IsLocalRing PatchingConstruction.IsLocalRing PatchingConstruction.Module.UniformlyBoundedRank
 
 open Pointwise in
-private instance {R S M : Type*} [CommRing R] [CommRing S] [AddCommGroup M]
+instance {R S M : Type*} [CommRing R] [CommRing S] [AddCommGroup M]
     [Module R M] [Module S M] [SMulCommClass S R M] : SMul (Ideal R) (Submodule S M) where
   smul I N := ⟨I.toAddSubmonoid • N.toAddSubmonoid, by
     intro r
@@ -2569,7 +2567,7 @@ private theorem finite_residueField_mvPowerSeries [Finite (ResidueField 𝒪)] :
     rw [RingHom.comp_apply, residue_eq_zero_iff, mem_maximalIdeal, mem_nonunits_iff,
       MvPowerSeries.isUnit_iff_constantCoeff, MvPowerSeries.constantCoeff_C]
     exact ha
-  haveI : Finite (𝒪 ⧸ maximalIdeal 𝒪) := ‹Finite (ResidueField 𝒪)›
+  have : Finite (𝒪 ⧸ maximalIdeal 𝒪) := ‹Finite (ResidueField 𝒪)›
   refine Finite.of_surjective (Ideal.Quotient.lift (maximalIdeal 𝒪) _ hC) ?_
   intro x
   obtain ⟨a, ha⟩ := MvPowerSeries.residue_comp_C_surjective (σ := Fin r) (R := 𝒪) x
@@ -2801,7 +2799,7 @@ variable {𝒪 : Type} [CommRing 𝒪] {ℓ r : ℕ} {R : Type} [CommRing R] [Al
   {M : Type} [AddCommGroup M] [Module R M]
 
 @[nolint unusedArguments]
-private def Bφ (_P : Algebra.PatchingDatum 𝒪 ℓ r R M) (_n : ℕ) : Type := MvPowerSeries (Fin r) 𝒪
+def Bφ (_P : Algebra.PatchingDatum 𝒪 ℓ r R M) (_n : ℕ) : Type := MvPowerSeries (Fin r) 𝒪
 
 private def viaφ (P : Algebra.PatchingDatum 𝒪 ℓ r R M) (n : ℕ) : Type := (P.level n).N
 
@@ -2812,11 +2810,11 @@ variable (P : Algebra.PatchingDatum 𝒪 ℓ r R M) (n : ℕ)
 
 namespace Bφ
 
-private instance : CommRing (Bφ P n) := inferInstanceAs (CommRing (MvPowerSeries (Fin r) 𝒪))
+instance : CommRing (Bφ P n) := inferInstanceAs (CommRing (MvPowerSeries (Fin r) 𝒪))
 
 private instance : Algebra 𝒪 (Bφ P n) := inferInstanceAs (Algebra 𝒪 (MvPowerSeries (Fin r) 𝒪))
 
-private def of : MvPowerSeries (Fin r) 𝒪 ≃+* Bφ P n := RingEquiv.refl _
+def of : MvPowerSeries (Fin r) 𝒪 ≃+* Bφ P n := RingEquiv.refl _
 
 private instance : Algebra (Coeff 𝒪 r) (Bφ P n) :=
   ((Bφ.of P n).toRingHom.comp (((P.level n).φ : MvPowerSeries (Fin r) 𝒪 →+* MvPowerSeries (Fin r) 𝒪).comp
@@ -3513,15 +3511,15 @@ private theorem isLocalRing_R [Nontrivial R] : IsLocalRing R :=
 omit [IsLocalRing 𝒪] in
 include P in
 private theorem isNoetherianRing_R [IsNoetherianRing 𝒪] : IsNoetherianRing R := by
-  haveI : IsNoetherianRing (MvPowerSeries (Fin r) 𝒪) := inferInstance
+  have : IsNoetherianRing (MvPowerSeries (Fin r) 𝒪) := inferInstance
   exact isNoetherianRing_of_surjective (MvPowerSeries (Fin r) 𝒪) R
     ((P.level 0).ψ : MvPowerSeries (Fin r) 𝒪 →+* R) (P.level 0).ψ_surjective
 
 include P in
 private theorem finite_residueField_R [IsLocalRing R] [Finite (ResidueField 𝒪)] : Finite (ResidueField R) := by
-  haveI := IsLocalHom.of_surjective ((P.level 0).ψ : MvPowerSeries (Fin r) 𝒪 →+* R)
+  have := IsLocalHom.of_surjective ((P.level 0).ψ : MvPowerSeries (Fin r) 𝒪 →+* R)
     (P.level 0).ψ_surjective
-  haveI : Finite (ResidueField (MvPowerSeries (Fin r) 𝒪)) :=
+  have : Finite (ResidueField (MvPowerSeries (Fin r) 𝒪)) :=
     Coeff.finite_residueField_mvPowerSeries 𝒪 r
   exact Finite.of_surjective _ (IsLocalRing.ResidueField.map_surjective
     ((P.level 0).ψ : MvPowerSeries (Fin r) 𝒪 →+* R) (P.level 0).ψ_surjective)
@@ -3529,8 +3527,8 @@ private theorem finite_residueField_R [IsLocalRing R] [Finite (ResidueField 𝒪
 include P in
 private theorem isAdicComplete_R [IsLocalRing R] [IsNoetherianRing 𝒪] [IsAdicComplete (maximalIdeal 𝒪) 𝒪] :
     IsAdicComplete (maximalIdeal R) R := by
-  haveI : IsNoetherianRing (MvPowerSeries (Fin r) 𝒪) := inferInstance
-  haveI : IsAdicComplete (maximalIdeal (MvPowerSeries (Fin r) 𝒪)) (MvPowerSeries (Fin r) 𝒪) :=
+  have : IsNoetherianRing (MvPowerSeries (Fin r) 𝒪) := inferInstance
+  have : IsAdicComplete (maximalIdeal (MvPowerSeries (Fin r) 𝒪)) (MvPowerSeries (Fin r) 𝒪) :=
     MvPowerSeries.isAdicComplete_maximalIdeal
   suffices h : ∀ ψ₀ : MvPowerSeries (Fin r) 𝒪 →+* R, Function.Surjective ψ₀ →
       IsAdicComplete (maximalIdeal R) R from
@@ -3539,7 +3537,7 @@ private theorem isAdicComplete_R [IsLocalRing R] [IsNoetherianRing 𝒪] [IsAdic
   have h := IsAdicComplete.map_of_surjective (maximalIdeal (MvPowerSeries (Fin r) 𝒪)) ψ₀ hψ₀
   rwa [map_maximalIdeal_of_surjective ψ₀ hψ₀] at h
 
-private noncomputable def ψlev (n : ℕ) : Bφ P n →+* R :=
+noncomputable def ψlev (n : ℕ) : Bφ P n →+* R :=
   ((P.level n).ψ : MvPowerSeries (Fin r) 𝒪 →+* R).comp (Bφ.of P n).symm.toRingHom
 
 omit [IsLocalRing 𝒪] in
@@ -3654,7 +3652,7 @@ private theorem ψInf_surjective : Function.Surjective (ψInf P) :=
 
 private theorem ψInf_φInf (f : MvPowerSeries (Fin r) 𝒪) :
     ψInf P (φInf P f) = θ₀ 𝒪 r R (Coeff.equiv 𝒪 r f) := by
-  letI : Algebra (Coeff 𝒪 r) R := (θ₀ 𝒪 r R).toAlgebra
+  let : Algebra (Coeff 𝒪 r) R := (θ₀ 𝒪 r R).toAlgebra
   rw [ψInf_apply, toPA_φInf]
   exact limHom_algebraMap (Bφ P) F (ψlev P) (Coeff 𝒪 r) (ψlev_algebraMap P) _
 
@@ -3663,8 +3661,8 @@ private theorem ψInf_φInf_X (j : Fin r) : ψInf P (φInf P (MvPowerSeries.X j)
 
 private theorem πInf_smul (m : PA P) (x : NInf P) :
     πInf P (m • x) = limHom (Bφ P) F (ψlev P) m • πInf P x := by
-  letI : Algebra (Coeff 𝒪 r) R := (θ₀ 𝒪 r R).toAlgebra
-  haveI : IsScalarTower (Coeff 𝒪 r) R (Base P) := .of_algebraMap_smul fun _ _ ↦ rfl
+  let : Algebra (Coeff 𝒪 r) R := (θ₀ 𝒪 r R).toAlgebra
+  have : IsScalarTower (Coeff 𝒪 r) R (Base P) := .of_algebraMap_smul fun _ _ ↦ rfl
   exact limMap_smul (Coeff 𝒪 r) (Bφ P) (viaφ P) F (ψlev P) (πₗ P) (πₗ_smul' P) m x
 
 private theorem πInf_B_smul (f : MvPowerSeries (Fin r) 𝒪) (x : NInf P) :
@@ -3742,7 +3740,7 @@ private theorem solution
     Nonempty (Algebra.PatchingLevel 𝒪 r R M ⊥) := by
   rcases subsingleton_or_nontrivial M with hM | hM
   · exact ⟨FrobDictPC.Limit.trivialLevel P⟩
-  · haveI : Fact ((ℓ : 𝒪) ∈ IsLocalRing.maximalIdeal 𝒪) := ⟨hℓ⟩
+  · have : Fact ((ℓ : 𝒪) ∈ IsLocalRing.maximalIdeal 𝒪) := ⟨hℓ⟩
     exact ⟨FrobDictPC.Limit.patchedLevel P⟩
 end PatchingConstruction
 

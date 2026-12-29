@@ -82,14 +82,18 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_archCasimirAt_rightTranslate_rowIsometryInclAt_of_ne.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_apply_mul_archRealGLAt_eq_of_archDerivAt_E_eq_zero_of_archDerivAt_Fm_eq_zero.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
 -- `D2_symm` (mixed partials commute through the chart) is `ContDiffAt.isSymmSndFDerivAt`,
 -- which the pin reached through its whole-library import; it is not in the closure of the two
 -- port modules above, and it is load-bearing for `archDerivAt_comm`, hence for all three
 -- headlines, so the one mathlib module that proves it is imported here explicitly.
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+
+@[expose] public section
 
 set_option autoImplicit false
 

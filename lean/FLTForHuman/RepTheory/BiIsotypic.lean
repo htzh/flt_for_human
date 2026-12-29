@@ -18,18 +18,22 @@
   and every declaration lands as a promotion. The engine stays stated over
   `Representation k K W`, exactly as the pin writes it — no adèlic spelling.
 -/
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.RepresentationTheory.Irreducible
-import Mathlib.RingTheory.SimpleModule.Isotypic
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.Tactic
+module
+
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RingTheory.SimpleModule.Isotypic
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Tactic
+
+@[expose] public section
 
 -- The pin's `haveI` walls feed instance search (the isotypic-component algebra).
 set_option linter.style.haveILetI false

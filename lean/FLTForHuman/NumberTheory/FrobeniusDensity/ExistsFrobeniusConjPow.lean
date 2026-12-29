@@ -18,14 +18,18 @@
   `exists_pow_pow_eq`) is transcribed at the same public names in a private
   namespace. The mathematics is math/019 §4.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.FrobeniusLift
-import FLTForHuman.NumberTheory.FrobeniusDensity.ValuationSubringLocalization
-import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import Mathlib.FieldTheory.Normal.Closure
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.Data.Int.GCD
-import Mathlib.Algebra.Algebra.Rat
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.FrobeniusLift
+public import FLTForHuman.NumberTheory.FrobeniusDensity.ValuationSubringLocalization
+public import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import Mathlib.FieldTheory.Normal.Closure
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Algebra.Algebra.Rat
+
+@[expose] public section
 
 set_option autoImplicit false
 

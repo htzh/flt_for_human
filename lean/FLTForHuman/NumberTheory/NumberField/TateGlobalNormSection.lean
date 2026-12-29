@@ -22,7 +22,11 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_NumberField_TateGlobal_exists_continuous_monoidHom_ideleNorm_apply_eq.lean#L893-L901
   The node's story is `topics/numberTheory/tateGlobal/TOPIC-norm-section.md`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormSection
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormSection
+
+@[expose] public section
 
 set_option autoImplicit false
 

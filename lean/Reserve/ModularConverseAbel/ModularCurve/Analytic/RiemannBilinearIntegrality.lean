@@ -6,13 +6,17 @@
   period-lattice element `Λ` representing `φ` on every test form: for every cusp form `g` and
   every function `G` on the fundamental-domain edges given by the weight-two slash of `g`, the
   bilinear edge sum with integer weights `φ (γT q)`, `φ (γS q)` equals `Λ g`.  The proof uses the
-  coboundary equation for the permutation actions of `T`, `S` and `W = T⁻¹ S` on the cosets, and
+  coboundary equation for the permutation actions of `T`, `S` and `orderThreeElement = T⁻¹ S` on the cosets, and
   the primitive-transport integration identities along the two rays and the arc.
 
   spec-pin: Theorems/Thm_ModularCurve_exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParabolicHom.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParabolicHom.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinear
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.RiemannBilinear
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -185,16 +189,16 @@ private theorem phi_gam_T_pow_eq_zero (φ : Additive Γ →+ ℤ) (hφ : Period.
   norm_num
 
 omit hn in
-/-- The order-three element `W = T⁻¹ * S`. -/
-private def W : SL(2, ℤ) := ModularGroup.T⁻¹ * ModularGroup.S
+/-- The order-three element `orderThreeElement = T⁻¹ * S`. -/
+def orderThreeElement : SL(2, ℤ) := ModularGroup.T⁻¹ * ModularGroup.S
 
 omit hn in
-private theorem coe_W : (W : Matrix (Fin 2) (Fin 2) ℤ) = !![-1, -1; 1, 0] := by
-  rw [W, Matrix.SpecialLinearGroup.coe_mul, ModularGroup.coe_T_inv, ModularGroup.coe_S]
+private theorem coe_W : (orderThreeElement : Matrix (Fin 2) (Fin 2) ℤ) = !![-1, -1; 1, 0] := by
+  rw [orderThreeElement, Matrix.SpecialLinearGroup.coe_mul, ModularGroup.coe_T_inv, ModularGroup.coe_S]
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 omit hn in
-private theorem W_pow_three : W ^ 3 = 1 := by
+private theorem W_pow_three : orderThreeElement ^ 3 = 1 := by
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_pow, coe_W]
   fin_cases i <;> fin_cases j <;>
@@ -404,8 +408,8 @@ theorem S_smul_rho : ModularGroup.S • rho = rho' := by
   push_cast
   linear_combination (-Complex.I ^ 2 / 4) * this + (-3 / 4 : ℂ) * Complex.I_sq
 
-theorem W_smul_rho : W • rho = rho := by
-  rw [W, mul_smul, S_smul_rho, ← T_smul_rho, inv_smul_smul]
+theorem W_smul_rho : orderThreeElement • rho = rho := by
+  rw [orderThreeElement, mul_smul, S_smul_rho, ← T_smul_rho, inv_smul_smul]
 
 end Corners
 
@@ -466,8 +470,8 @@ theorem out_inv_smul (M : SL(2, ℤ)) (q : Q) (τ : ℍ) :
 omit hn in
 private theorem phi_gam_S_eq (φ : Additive Γ →+ ℤ) (q : Q) :
     φ (Additive.ofMul (gam ModularGroup.S q)) =
-      φ (Additive.ofMul (gam W q)) + φ (Additive.ofMul (gam ModularGroup.T (W • q))) := by
-  have h : ModularGroup.S = ModularGroup.T * W := by rw [W, mul_inv_cancel_left]
+      φ (Additive.ofMul (gam orderThreeElement q)) + φ (Additive.ofMul (gam ModularGroup.T (orderThreeElement • q))) := by
+  have h : ModularGroup.S = ModularGroup.T * orderThreeElement := by rw [orderThreeElement, mul_inv_cancel_left]
   conv_lhs => rw [h, gam_mul]
   rw [ofMul_mul, map_add, add_comm]
 
@@ -566,15 +570,15 @@ theorem exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParaboli
 
   obtain ⟨mT, hmT⟩ := exists_phi_gam_eq_coboundary φ ModularGroup.T
     (fun q n _ hq => phi_gam_T_pow_eq_zero φ hφ q n hq)
-  obtain ⟨mW, hmW⟩ := exists_phi_gam_eq_coboundary φ W
-    (fun q n _ hq => phi_gam_pow_eq_zero_of_torsion φ W (by norm_num) W_pow_three q n hq)
+  obtain ⟨mW, hmW⟩ := exists_phi_gam_eq_coboundary φ orderThreeElement
+    (fun q n _ hq => phi_gam_pow_eq_zero_of_torsion φ orderThreeElement (by norm_num) W_pow_three q n hq)
   obtain ⟨mS, hmS⟩ := exists_phi_gam_eq_coboundary φ ModularGroup.S
     (fun q n _ hq => phi_gam_pow_eq_zero_of_torsion φ ModularGroup.S (by norm_num) S_pow_four q n hq)
   refine ⟨-(∑ q : SL(2, ℤ) ⧸ Γ,
         mT (ModularGroup.T • q) • ModularCurve.periodOf Γ (gam ModularGroup.T q)) -
       (∑ q : SL(2, ℤ) ⧸ Γ,
-        (mW (W • q) + φ (Additive.ofMul (gam ModularGroup.T (W • q)))) •
-          ModularCurve.periodOf Γ (gam W q)) -
+        (mW (orderThreeElement • q) + φ (Additive.ofMul (gam ModularGroup.T (orderThreeElement • q)))) •
+          ModularCurve.periodOf Γ (gam orderThreeElement q)) -
       ∑ q : SL(2, ℤ) ⧸ Γ,
         mS q • ModularCurve.periodOf Γ (gam ModularGroup.S q), ?_, ?_⟩
   · refine sub_mem (sub_mem (neg_mem ?_) ?_) ?_ <;>
@@ -595,7 +599,7 @@ theorem exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParaboli
   obtain ⟨aS, haS⟩ : ∃ aS : SL(2, ℤ) ⧸ Γ → ℂ, ∀ q,
       aS q = ((φ (Additive.ofMul (gam ModularGroup.S q)) : ℤ) : ℂ) := ⟨_, fun _ => rfl⟩
   obtain ⟨aW, haW⟩ : ∃ aW : SL(2, ℤ) ⧸ Γ → ℂ, ∀ q,
-      aW q = ((φ (Additive.ofMul (gam W q)) : ℤ) : ℂ) := ⟨_, fun _ => rfl⟩
+      aW q = ((φ (Additive.ofMul (gam orderThreeElement q)) : ℤ) : ℂ) := ⟨_, fun _ => rfl⟩
   obtain ⟨x, hx⟩ : ∃ x : SL(2, ℤ) ⧸ Γ → ℂ, ∀ q,
       x q = U ((Quotient.out q)⁻¹ • rho) := ⟨_, fun _ => rfl⟩
   obtain ⟨y, hy⟩ : ∃ y : SL(2, ℤ) ⧸ Γ → ℂ, ∀ q,
@@ -605,7 +609,7 @@ theorem exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParaboli
   obtain ⟨PT, hPT⟩ : ∃ PT : SL(2, ℤ) ⧸ Γ → ℂ, ∀ q,
       PT q = ModularCurve.periodOf Γ (gam ModularGroup.T q) g := ⟨_, fun _ => rfl⟩
   obtain ⟨PW, hPW⟩ : ∃ PW : SL(2, ℤ) ⧸ Γ → ℂ, ∀ q,
-      PW q = ModularCurve.periodOf Γ (gam W q) g := ⟨_, fun _ => rfl⟩
+      PW q = ModularCurve.periodOf Γ (gam orderThreeElement q) g := ⟨_, fun _ => rfl⟩
   obtain ⟨PS, hPS⟩ : ∃ PS : SL(2, ℤ) ⧸ Γ → ℂ, ∀ q,
       PS q = ModularCurve.periodOf Γ (gam ModularGroup.S q) g := ⟨_, fun _ => rfl⟩
   simp only [hγT, hγS, ← hray, ← harc, ← haT, ← haS, LinearMap.sub_apply, LinearMap.neg_apply,
@@ -615,8 +619,8 @@ theorem exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParaboli
     rw [hray, hGf q, hLq, hx]; exact I_mul_integral_ray' g _ hU.1 (hL _)
   have harcv : ∀ q, arc q = x q - y q := fun q => by
     rw [harc, hGf q, hx, hy]; exact integral_arc' g _ hU.1
-  have hxW : ∀ q, x (W • q) = x q + PW q := fun q => by
-    rw [hx, hx, hPW, U_out_inv_smul g hU W q rho, inv_smul_eq_iff.mpr W_smul_rho.symm]
+  have hxW : ∀ q, x (orderThreeElement • q) = x q + PW q := fun q => by
+    rw [hx, hx, hPW, U_out_inv_smul g hU orderThreeElement q rho, inv_smul_eq_iff.mpr W_smul_rho.symm]
   have hxS : ∀ q, x (ModularGroup.S • q) = y q + PS q := fun q => by
     rw [hx, hy, hPS, U_out_inv_smul g hU ModularGroup.S q rho,
       inv_smul_eq_iff.mpr S_smul_rho'.symm]
@@ -626,11 +630,11 @@ theorem exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParaboli
     rw [hPS, hPS]; exact period_gam_S_S g hU q
   have haSS : ∀ q, aS (ModularGroup.S • q) = -aS q := fun q => by
     rw [haS, haS, phi_gam_S_S φ hφ q, Int.cast_neg]
-  have haSW : ∀ q, aS q = aW q + aT (W • q) := fun q => by
+  have haSW : ∀ q, aS q = aW q + aT (orderThreeElement • q) := fun q => by
     rw [haS, haW, haT, phi_gam_S_eq φ q, Int.cast_add]
   have hcT : ∀ q, aT q = (mT (ModularGroup.T • q) : ℂ) - mT q := fun q => by
     rw [haT, hmT, Int.cast_sub]
-  have hcW : ∀ q, aW q = (mW (W • q) : ℂ) - mW q := fun q => by
+  have hcW : ∀ q, aW q = (mW (orderThreeElement • q) : ℂ) - mW q := fun q => by
     rw [haW, hmW, Int.cast_sub]
   have hcS : ∀ q, aS q = (mS (ModularGroup.S • q) : ℂ) - mS q := fun q => by
     rw [haS, hmS, Int.cast_sub]
@@ -649,17 +653,17 @@ theorem exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParaboli
       sum_coboundary_mul (MulAction.toPerm ModularGroup.T) aT mT
         (fun q => by rw [MulAction.toPerm_apply]; exact hcT q) Lq PT
         (fun q => by rw [MulAction.toPerm_apply]; exact hLT q)
-  have fD1 : ∑ q, aW q * x q = -∑ q, (mW (W • q) : ℂ) * PW q := by
+  have fD1 : ∑ q, aW q * x q = -∑ q, (mW (orderThreeElement • q) : ℂ) * PW q := by
     simpa only [MulAction.toPerm_apply] using
-      sum_coboundary_mul (MulAction.toPerm W) aW mW
+      sum_coboundary_mul (MulAction.toPerm orderThreeElement) aW mW
         (fun q => by rw [MulAction.toPerm_apply]; exact hcW q) x PW
         (fun q => by rw [MulAction.toPerm_apply]; exact hxW q)
-  have fD2 : ∑ q, aT q * x q = ∑ q, aT (W • q) * x q + ∑ q, aT (W • q) * PW q := by
-    rw [← Equiv.sum_comp (MulAction.toPerm W) (fun q => aT q * x q), ← Finset.sum_add_distrib]
+  have fD2 : ∑ q, aT q * x q = ∑ q, aT (orderThreeElement • q) * x q + ∑ q, aT (orderThreeElement • q) * PW q := by
+    rw [← Equiv.sum_comp (MulAction.toPerm orderThreeElement) (fun q => aT q * x q), ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun q _ => ?_
     simp only [MulAction.toPerm_apply]
     rw [hxW]; ring
-  have fE : ∑ q, aS q * x q = ∑ q, aW q * x q + ∑ q, aT (W • q) * x q := by
+  have fE : ∑ q, aS q * x q = ∑ q, aW q * x q + ∑ q, aT (orderThreeElement • q) * x q := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun q _ => by rw [haSW, add_mul]
   have fB1 : ∑ q, aS q * x (ModularGroup.S • q) = -∑ q, aS q * x q := by
@@ -680,8 +684,8 @@ theorem exists_mem_periodLatticeOf_eq_sum_intCast_mul_edgeIntegral_of_isParaboli
       rw [← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun q _ => by rw [hcS, sub_mul]
     rw [h2, h1]; ring
-  have fsplit : ∑ q, ((mW (W • q) + φ (Additive.ofMul (gam ModularGroup.T (W • q))) : ℤ) : ℂ) * PW q =
-      ∑ q, (mW (W • q) : ℂ) * PW q + ∑ q, aT (W • q) * PW q := by
+  have fsplit : ∑ q, ((mW (orderThreeElement • q) + φ (Additive.ofMul (gam ModularGroup.T (orderThreeElement • q))) : ℤ) : ℂ) * PW q =
+      ∑ q, (mW (orderThreeElement • q) : ℂ) * PW q + ∑ q, aT (orderThreeElement • q) * PW q := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun q _ => by rw [Int.cast_add, ← haT, add_mul]
   linear_combination f1 + (1 / 2 : ℂ) * f2 + fA - fD2 + fE - (1 / 2 : ℂ) * fB1 +

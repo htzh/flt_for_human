@@ -20,18 +20,21 @@
   the engine needs (`archNu`, `isCompact_level_image`, `isOpen_level_slab`,
   `archNu_is*`, `levelSpherical_*`) keep the general-`U` body per work order §1.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Frame
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.RepTheory.AntiInvolutionHaar
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Frame
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.RepTheory.AntiInvolutionHaar
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
 -- The pin's `letI`/`haveI` walls feed instance search.
-set_option linter.style.haveILetI false
 
 open NumberField NumberField.AdelicHaar NumberField.AdelicLevel NumberField.AdelicBox
 open IsDedekindDomain MeasureTheory AutomorphicForm
@@ -65,14 +68,14 @@ attribute [local instance] NumberField.AdelicHaar.glBorel archBorel
 
 variable (F : Type) [Field F] [NumberField F]
 
-private scoped instance borelSpace_adelic : BorelSpace (AdelicGL2 (𝓞 F) F) := borelSpace_glBorel (Fin 2) (𝓞 F) F
+scoped instance borelSpace_adelic : BorelSpace (AdelicGL2 (𝓞 F) F) := borelSpace_glBorel (Fin 2) (𝓞 F) F
 
-private scoped instance borelSpace_arch : BorelSpace (Matrix.GeneralLinearGroup (Fin 2) (InfiniteAdeleRing F)) := ⟨rfl⟩
+scoped instance borelSpace_arch : BorelSpace (Matrix.GeneralLinearGroup (Fin 2) (InfiniteAdeleRing F)) := ⟨rfl⟩
 
-private scoped instance isHaarMeasure_adelic : (adelicGLHaar (Fin 2) (𝓞 F) F).IsHaarMeasure :=
+scoped instance isHaarMeasure_adelic : (adelicGLHaar (Fin 2) (𝓞 F) F).IsHaarMeasure :=
   isHaarMeasure_adelicGLHaar (Fin 2) (𝓞 F) F
 
-private scoped instance isMulRightInvariant_adelic : (adelicGLHaar (Fin 2) (𝓞 F) F).IsMulRightInvariant :=
+scoped instance isMulRightInvariant_adelic : (adelicGLHaar (Fin 2) (𝓞 F) F).IsMulRightInvariant :=
   isMulRightInvariant_adelicGLHaar F
 
 def archNu (U : Subgroup (AdelicGL2 (𝓞 F) F)) : Measure (Matrix.GeneralLinearGroup (Fin 2) (InfiniteAdeleRing F)) :=

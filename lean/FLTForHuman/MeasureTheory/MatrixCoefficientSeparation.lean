@@ -30,7 +30,12 @@
 
   spec-pin: P2M/Sol/S_MeasureTheory_exists_integral_conj_apply_smul_ne_zero_of_forall_norm_apply_eq_of_continuous.lean
 -/
-import FLTForHuman.Topology.ContinuousMap.StarSubalgebraIntegral
+module
+
+public import FLTForHuman.Topology.ContinuousMap.StarSubalgebraIntegral
+public import Mathlib.MeasureTheory.Function.L2Space
+
+@[expose] public section
 
 set_option autoImplicit false
 

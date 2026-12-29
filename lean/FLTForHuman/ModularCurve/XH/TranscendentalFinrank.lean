@@ -12,10 +12,13 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_transcendental_finrank_adjoin_eq_xHFunctionFieldC_of_not_dvd.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_transcendental_finrank_adjoin_eq_xHFunctionFieldC_of_not_dvd.lean
 -/
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.XH.ZModDictionary
-import FLTForHuman.ModularCurve.XH.ResidueFieldFinrank
+module
+
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.XH.ZModDictionary
+public import FLTForHuman.ModularCurve.XH.ResidueFieldFinrank
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,6 +108,12 @@ theorem ModularCurve.exists_transcendental_finrank_adjoin_eq_xHFunctionFieldC_of
           ({(⟨_, hyk⟩ : xHFunctionFieldC (IsLocalRing.ResidueField A) M H)} :
             Set (xHFunctionFieldC (IsLocalRing.ResidueField A) M H)))
         ↥(xHFunctionFieldC (IsLocalRing.ResidueField A) M H) := hfin
+    have hTF : Module.IsTorsionFree
+        ↥(IntermediateField.adjoin (IsLocalRing.ResidueField A)
+          ({(⟨_, hyk⟩ : xHFunctionFieldC (IsLocalRing.ResidueField A) M H)} :
+            Set (xHFunctionFieldC (IsLocalRing.ResidueField A) M H)))
+        ↥(xHFunctionFieldC (IsLocalRing.ResidueField A) M H) :=
+      DivisionSemiring.to_moduleIsTorsionFree
     exact Module.finrank_pos
   · exact le_antisymm
       (ModularCurve.finrank_gammaH_le_finrank_gammaH_residueField_of_not_dvd M H hℓM A hA _ _ hx hyj)

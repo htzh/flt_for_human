@@ -17,10 +17,14 @@
   spec-pin: P2M/Sol/S_ModularCurve_toricPoint_add_toricPoint_of_charZero.lean
   spec-pin: P2M/Sol/S_ModularCurve_toricPoint_add_nonToricPoint_of_charZero.lean
 -/
-import FLTForHuman.Algebra.LaurentSeriesXAdic
-import FLTForHuman.TateCurve.QSeries
-import FLTForHuman.TateCurve.PointSeries
-import FLTForHuman.RingTheory.HahnSeries.IsAlgClosed
+module
+
+public import FLTForHuman.Algebra.LaurentSeriesXAdic
+public import FLTForHuman.TateCurve.QSeries
+public import FLTForHuman.TateCurve.PointSeries
+public import FLTForHuman.RingTheory.HahnSeries.IsAlgClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 

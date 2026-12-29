@@ -17,15 +17,18 @@ see the shrinking lemmas below.
 The analytic lifting and uniformizer layers (Stages 2 and 3) live in
 `GreenFunction.lean`.
 -/
+module
 
-import Reserve.RiemannSurface.DiskPoisson
-import Reserve.RiemannSurface.Subharmonic
-import Reserve.RiemannSurface.Perron
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Geometry.Manifold.Complex
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.SpecificLimits.Basic
+public import Reserve.RiemannSurface.DiskPoisson
+public import Reserve.RiemannSurface.Subharmonic
+public import Reserve.RiemannSurface.Perron
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Geometry.Manifold.Complex
+public import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

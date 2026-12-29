@@ -16,8 +16,12 @@ row is needed.
 spec-pin: Theorems/Thm_ModularCurve_exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_bijective_heckeEquivariant_addMonoidHom_pic0_complex_xH_quotient_periodLatticeOf.lean
 -/
-import FLTForHuman.ModularCurve.Period.ModularUniformizationBase
-import FLTForHuman.ModularCurve.Period.Pic0Equivariance
+module
+
+public import FLTForHuman.ModularCurve.Period.ModularUniformizationBase
+public import FLTForHuman.ModularCurve.Period.Pic0Equivariance
+
+@[expose] public section
 
 set_option autoImplicit false
 

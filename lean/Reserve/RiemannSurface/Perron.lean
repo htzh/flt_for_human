@@ -15,14 +15,17 @@ Main contents:
 * `PerronFamily` and `perronFunction`;
 * Perron's theorem: the supremum of a Perron family is harmonic in every canonical chart.
 -/
+module
 
-import Reserve.RiemannSurface.Subharmonic
-import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-import Mathlib.Geometry.Manifold.MFDeriv.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
-import Mathlib.Geometry.Manifold.MFDeriv.Atlas
-import Mathlib.Analysis.Complex.Harmonic.Analytic
-import Mathlib.Topology.Order.OrderClosed
+public import Reserve.RiemannSurface.Subharmonic
+public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
+public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+public import Mathlib.Analysis.Complex.Harmonic.Analytic
+public import Mathlib.Topology.Order.OrderClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

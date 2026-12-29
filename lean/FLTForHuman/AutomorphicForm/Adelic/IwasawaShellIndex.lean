@@ -112,15 +112,17 @@
     less. The project cap is 4,000,000, so there is no build risk. **No `set_option maxHeartbeats`
     is carried in the file**: a probe is a measurement, a floor is a defect marker (FR-0225).
 -/
+module
 
-import Mathlib.Algebra.GroupWithZero.WithZero
-import Mathlib.Topology.Algebra.Valued.ValuationTopology
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.Algebra.GroupWithZero.WithZero
+public import Mathlib.Topology.Algebra.Valued.ValuationTopology
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

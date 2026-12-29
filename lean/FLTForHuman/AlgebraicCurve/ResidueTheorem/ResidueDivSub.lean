@@ -17,10 +17,14 @@ The analytic input is the residue theorem at a function field over `ℂ`,
 rows are that theorem plus the integrality of the coefficient of a regular differential.  Nothing
 here mentions `ℍ`, a chart or a place dictionary.
 -/
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
-import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+module
+
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+public import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+
+@[expose] public section
 
 set_option autoImplicit false
 

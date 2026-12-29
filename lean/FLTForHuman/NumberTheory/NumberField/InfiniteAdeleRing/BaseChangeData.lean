@@ -29,11 +29,15 @@
 
   spec-pin: Definitions/Def_NumberField_InfiniteAdeleRing_BaseChangeData.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.Extension
-import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
-import Mathlib.RingTheory.TensorProduct.Pi
-import Mathlib.Algebra.Ring.Equiv
-import Mathlib.Tactic.NormNum
+module
+
+public import FLTForHuman.NumberTheory.NumberField.Extension
+public import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
+public import Mathlib.RingTheory.TensorProduct.Pi
+public import Mathlib.Algebra.Ring.Equiv
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 set_option autoImplicit false
 

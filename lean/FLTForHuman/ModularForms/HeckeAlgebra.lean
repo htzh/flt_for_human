@@ -19,9 +19,13 @@
 
   FLT provenance, pinned `aa2d8b3`: `Definitions/Def_CuspForm_HeckeAlgebra.lean`.
 -/
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import FLTForHuman.ModularForms.HeckeOperatorForms
-import FLTForHuman.ModularForms.HeckeCommute
+module
+
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import FLTForHuman.ModularForms.HeckeOperatorForms
+public import FLTForHuman.ModularForms.HeckeCommute
+
+@[expose] public section
 
 set_option autoImplicit false
 

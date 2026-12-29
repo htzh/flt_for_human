@@ -22,13 +22,17 @@
   spec-pin: Theorems/Thm_CuspForm_finiteDimensional_Gamma1.lean
   spec-pin: P2M/Sol/S_CuspForm_finiteDimensional_Gamma1.lean
 -/
-import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.QCoeffClass
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import Mathlib.NumberTheory.ModularForms.QExpansion
+module
+
+public import FLTForHuman.ModularForms.HeckeULevel
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.QCoeffClass
+public import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+
+@[expose] public section
 
 set_option autoImplicit false
 

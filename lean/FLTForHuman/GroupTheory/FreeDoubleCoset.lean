@@ -33,9 +33,13 @@
   spec-pin: P2M/Sol/S_Subgroup_card_orbitRelQuotient_mul_card_eq_index.lean
   spec-pin: Theorems/Thm_Subgroup_card_orbitRelQuotient_mul_card_eq_index.lean
 -/
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.Tactic
-import Mathlib.GroupTheory.Index
+module
+
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.Tactic
+public import Mathlib.GroupTheory.Index
+
+@[expose] public section
 
 set_option autoImplicit false
 

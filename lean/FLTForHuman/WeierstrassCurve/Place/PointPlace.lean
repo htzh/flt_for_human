@@ -24,8 +24,12 @@ the pin's declaration names, namespaces and kinds are kept.
 References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_EllipticCurve_FunctionFieldPullback.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Engine
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Engine
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -47,12 +47,16 @@
   spec-pin: P2M/Sol/S_ModularCurve_one_le_coeff_jq.lean
   spec-pin: Theorems/Thm_ModularCurve_one_le_coeff_jq.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Jq
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.PowerSeries.Expand
-import Mathlib.RingTheory.PowerSeries.WellKnown
+module
+
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.PowerSeries.Expand
+public import Mathlib.RingTheory.PowerSeries.WellKnown
+
+@[expose] public section
 
 set_option autoImplicit false
 

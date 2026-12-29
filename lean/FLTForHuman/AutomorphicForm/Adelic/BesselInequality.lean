@@ -18,13 +18,15 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_sum_norm_whittakerCoefficient_sq_le_integral_norm_sq.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.MeasureTheory.Function.L2Space
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.MeasureTheory.Function.L2Space
+
+@[expose] public section
 
 set_option autoImplicit false
 

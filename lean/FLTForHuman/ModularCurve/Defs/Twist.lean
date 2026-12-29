@@ -14,7 +14,11 @@
   mathlib's. Assumes `qExpand` and its coefficient lemmas from
   `FLTForHuman.ModularCurve.Defs.Laurent`.
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+
+@[expose] public section
 
 set_option autoImplicit false
 

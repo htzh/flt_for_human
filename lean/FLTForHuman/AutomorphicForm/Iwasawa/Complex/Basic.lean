@@ -30,9 +30,13 @@
 -/
 -- The pin's `Mathlib.Data.Complex.Basic` / `Mathlib.Data.Real.Sqrt` are deprecated module paths
 -- in v4.34.0; the declarations are unchanged.
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.Matrix.Notation
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -104,32 +104,34 @@ factor of 50; nothing is installed.
 * `move_dead.py --dry-run`: **0 declarations, 0 lines**.
 * the pin declares **no `private` rows** (55/55 public), so the surface gate has nothing to promote.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.FiniteIntegralConjugation
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigenfunction
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellIndex
-import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellInvariance
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergTorusIntegral
-import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentBoxSheet
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentClosed
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentHaar
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
-import FLTForHuman.LanglandsTunnell.RankinSelberg.EulerPolyProduct
-import FLTForHuman.MeasureTheory.HaarQuotientNormalizer
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
-import FLTForHuman.RepTheory.LocalLanglands.WhittakerRecursion
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.FiniteIntegralConjugation
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellIndex
+public import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellInvariance
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergTorusIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentClosed
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentHaar
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
+public import FLTForHuman.LanglandsTunnell.RankinSelberg.EulerPolyProduct
+public import FLTForHuman.MeasureTheory.HaarQuotientNormalizer
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
+public import FLTForHuman.RepTheory.LocalLanglands.WhittakerRecursion
+
+@[expose] public section
 
 noncomputable section
 

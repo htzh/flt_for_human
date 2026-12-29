@@ -72,20 +72,21 @@ in this module; the silence gate costs ~18 s wall for 681 lines.
 * `move_dead.py --source … --target /dev/null --dry-run`: 0 declarations, 0 lines.
 
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.BorelFundamentalDomain
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentQuotientIntegral
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.WeylTranslateValues
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.AdelicBoxPeriodicIntegral
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerUnipotent
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.AutomorphicForm.Adelic.BorelFundamentalDomain
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentQuotientIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerUnipotent
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
+import FLTForHuman.AutomorphicForm.Adelic.RationalCentreHaar
+
+@[expose] public section
 
 set_option autoImplicit false
 

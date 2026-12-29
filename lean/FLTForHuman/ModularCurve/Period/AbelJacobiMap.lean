@@ -22,15 +22,18 @@ sum in the exponent, without `AlgebraicCurve.Path`, `pathIntegral` or the curve'
 The two analytic inputs are kept as hypotheses, not as `sorry`: `hC0` and `hC1` are Abel's theorem at
 `X_H(M)` in the two directions, the output of the `ℍ` engine.
 -/
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularCurve.Period.PeriodSumDivisor
-import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.AlgebraicCurve.Place.Approximation
-import FLTForHuman.AlgebraicCurve.Pic0.Torsion
+module
+
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularCurve.Period.PeriodSumDivisor
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.AlgebraicCurve.Place.Approximation
+
+@[expose] public section
 
 set_option autoImplicit false
 

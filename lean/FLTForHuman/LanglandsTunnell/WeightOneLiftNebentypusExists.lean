@@ -53,11 +53,12 @@
   `-DmaxHeartbeats=6000`, failing at `-DmaxHeartbeats=3000`** (`deterministic timeout at whnf`);
   no `set_option maxHeartbeats` is carried in the file.
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
+public import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpan
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
-import FLTForHuman.LanglandsTunnell.WeightOneLiftNebentypus
-import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpan
+@[expose] public section
 
 set_option autoImplicit false
 

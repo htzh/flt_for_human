@@ -62,11 +62,14 @@
     `sum_apply_eq_slash`, so nothing consumes `IsLift1`. `IsLift1` itself (pin 2 `:715`) is **kept**:
     `move_dead` treats a structure as API, and the statement is the pin's.
 -/
+module
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.LanglandsTunnell.WeightOneLiftGlobalPoints
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftGlobalPoints
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+
+@[expose] public section
 
 set_option autoImplicit false
 

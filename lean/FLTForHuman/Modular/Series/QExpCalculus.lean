@@ -24,11 +24,15 @@ that the pin row `diffQExp_smul` was previously verified as a declaration of the
 wired module `X1.HeckeCorrespondence`; it now lives here, in a tier-3 module.  The
 tracking note is `lean/topics/hecke/TOPIC-period-comparison-decoupling.md`.
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import Mathlib.Algebra.Field.GeomSum
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import Mathlib.Algebra.Field.GeomSum
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -41,10 +41,14 @@
   spec-pin: Theorems/Thm_ModularCurve_transcendental_and_finiteDimensional_adjoin_laurentBaseChange_qExpFunctionFieldC_of_coe_eq_jqModC.lean
   spec-pin: P2M/Sol/S_ModularCurve_transcendental_and_finiteDimensional_adjoin_laurentBaseChange_qExpFunctionFieldC_of_coe_eq_jqModC.lean
 -/
-import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.RingTheory.LaurentSeriesAlgebraic
+module
+
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.RingTheory.LaurentSeriesAlgebraic
+
+@[expose] public section
 
 set_option autoImplicit false
 

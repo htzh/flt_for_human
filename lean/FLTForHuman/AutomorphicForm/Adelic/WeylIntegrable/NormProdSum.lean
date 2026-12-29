@@ -21,7 +21,11 @@
   spec-pin: Theorems/Thm_NumberField_tsum_prod_absNorm_heightOneSpectrum_pow_rpow_neg_lt_top.lean
   spec-pin: P2M/Sol/S_NumberField_tsum_prod_absNorm_heightOneSpectrum_pow_rpow_neg_lt_top.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.LatticeEstimates
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.LatticeEstimates
+
+@[expose] public section
 
 set_option autoImplicit false
 

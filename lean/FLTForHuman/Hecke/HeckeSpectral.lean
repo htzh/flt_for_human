@@ -12,16 +12,20 @@ so it is simultaneously diagonalizable in an orthonormal eigenbasis and is reduc
 There is no `B` or `HasBridge` parameter: the pairing, dictionary, and diamond
 automorphism are the concrete public objects from `Modular/Interface/`.
 -/
-import FLTForHuman.Hecke.AlgHeckeCorrespondence
-import FLTForHuman.Hecke.HeckeCommute
-import FLTForHuman.Hecke.QExpCorrespondence
-import FLTForHuman.Modular.Interface.PeriodDictionary
-import FLTForHuman.Modular.Interface.CuspOrder
-import FLTForHuman.Modular.Interface.DiamondDictionary
-import FLTForHuman.Modular.Interface.HeckeWitness
-import FLTForHuman.Modular.Interface.CellPairing
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+module
+
+public import FLTForHuman.Hecke.AlgHeckeCorrespondence
+public import FLTForHuman.Hecke.HeckeCommute
+public import FLTForHuman.Hecke.QExpCorrespondence
+public import FLTForHuman.Modular.Interface.PeriodDictionary
+public import FLTForHuman.Modular.Interface.CuspOrder
+public import FLTForHuman.Modular.Interface.DiamondDictionary
+public import FLTForHuman.Modular.Interface.HeckeWitness
+public import FLTForHuman.Modular.Interface.CellPairing
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

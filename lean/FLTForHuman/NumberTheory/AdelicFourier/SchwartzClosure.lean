@@ -76,16 +76,20 @@ spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat
 spec-pin: Theorems/Thm_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat.lean
 spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_mem_schwartzBruhat.lean
 -/
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicFourier.Transform
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.AdelicFourier.FourierInversion
-import FLTForHuman.Analysis.Fourier.VectorIntegralFlip
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicFourier.Transform
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.AdelicFourier.FourierInversion
+public import FLTForHuman.Analysis.Fourier.VectorIntegralFlip
+
+@[expose] public section
 
 set_option autoImplicit false
 

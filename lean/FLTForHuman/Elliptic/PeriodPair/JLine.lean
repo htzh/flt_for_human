@@ -34,8 +34,12 @@
   and the level-one modular-forms theory; it is a leaf, so importing upward is a
   diamond, not a cycle.
 -/
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import FLTForHuman.ModularForms.JInvariant
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import FLTForHuman.ModularForms.JInvariant
+
+@[expose] public section
 
 open scoped UpperHalfPlane
 open ModularForm

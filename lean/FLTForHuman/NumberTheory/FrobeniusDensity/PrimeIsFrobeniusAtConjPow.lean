@@ -14,10 +14,14 @@
   `P2M/Sol/S_Subgroup_exists_prime_isFrobeniusAt_conj_pow_mem_of_isOpen.lean`,
   28 lines). The mathematics is math/020 §4.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.KerRestrictNormalHom
-import FLTForHuman.NumberTheory.FrobeniusDensity.FrobeniusPowerDense
-import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
-import Mathlib.Data.Nat.PrimeFin
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.KerRestrictNormalHom
+public import FLTForHuman.NumberTheory.FrobeniusDensity.FrobeniusPowerDense
+public import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
+public import Mathlib.Data.Nat.PrimeFin
+
+@[expose] public section
 
 set_option autoImplicit false
 

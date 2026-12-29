@@ -30,11 +30,14 @@
   * The row stays the last declaration of the module (FR-0239: a row cannot precede the engine it
     applies).
 -/
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
-import FLTForHuman.NumberTheory.RatIdele.UnitResidue
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+module
+
+public import FLTForHuman.NumberTheory.RatIdele.UnitResidue
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

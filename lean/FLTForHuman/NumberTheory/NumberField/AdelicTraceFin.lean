@@ -23,10 +23,14 @@
   `FLTForHuman.NumberTheory.NumberField.IntegralAdelicTrace` and
   `FLTForHuman.NumberTheory.AdelicBox`; the one mathlib module the pin names is kept as it is.
 -/
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceProducer
-import FLTForHuman.NumberTheory.NumberField.IntegralAdelicTrace
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
+module
+
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceProducer
+public import FLTForHuman.NumberTheory.NumberField.IntegralAdelicTrace
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Topology.Algebra.RestrictedProduct.TopologicalSpace
+
+@[expose] public section
 
 namespace NumberField.StandardAddChar
 
@@ -39,14 +43,14 @@ section FiniteTrace
 
 variable (K : Type) [Field K] [NumberField K]
 
-private def sm (z : Π v : HeightOneSpectrum (𝓞 K), v.adicCompletionIntegers K) : FiniteAdeleRing (𝓞 K) K :=
+def sm (z : Π v : HeightOneSpectrum (𝓞 K), v.adicCompletionIntegers K) : FiniteAdeleRing (𝓞 K) K :=
   RestrictedProduct.structureMap (fun v : HeightOneSpectrum (𝓞 K) => v.adicCompletion K)
     (fun v => (v.adicCompletionIntegers K : Set (v.adicCompletion K))) Filter.cofinite z
 
 private theorem sm_apply (z : Π v : HeightOneSpectrum (𝓞 K), v.adicCompletionIntegers K)
     (v : HeightOneSpectrum (𝓞 K)) : sm K z v = (z v : v.adicCompletion K) := rfl
 
-private theorem sm_add (x y : Π v : HeightOneSpectrum (𝓞 K), v.adicCompletionIntegers K) :
+theorem sm_add (x y : Π v : HeightOneSpectrum (𝓞 K), v.adicCompletionIntegers K) :
     sm K (x + y) = sm K x + sm K y :=
   RestrictedProduct.ext _ _ fun _ => rfl
 
@@ -70,7 +74,7 @@ private theorem sm_diag (a : 𝓞 K) :
     rw [coe_algebraMap_adicCompletionIntegers]
     rfl
 
-private def pre (z : FiniteAdeleRing (𝓞 K) K) (hz : z ∈ integralFiniteAdeles (𝓞 K) K) :
+def pre (z : FiniteAdeleRing (𝓞 K) K) (hz : z ∈ integralFiniteAdeles (𝓞 K) K) :
     Π v : HeightOneSpectrum (𝓞 K), v.adicCompletionIntegers K := fun v => ⟨z v, hz v⟩
 
 private theorem sm_pre (z : FiniteAdeleRing (𝓞 K) K) (hz : z ∈ integralFiniteAdeles (𝓞 K) K) :
@@ -96,7 +100,7 @@ private theorem exists_eq_of_algebraMap_mem {ξ : K}
 
 variable (F : Type) [Field F] [NumberField F]
 
-private def traceFinAux (x : FiniteAdeleRing (𝓞 F) F) (k : F)
+def traceFinAux (x : FiniteAdeleRing (𝓞 F) F) (k : F)
     (hk : algebraMap F (FiniteAdeleRing (𝓞 F) F) k + x ∈ integralFiniteAdeles (𝓞 F) F) :
     FiniteAdeleRing (𝓞 ℚ) ℚ :=
   sm ℚ (traceInt F (pre F _ hk)) - algebraMap ℚ (FiniteAdeleRing (𝓞 ℚ) ℚ) (Algebra.trace ℚ F k)
@@ -106,7 +110,7 @@ private theorem sm_traceInt_diag (a : 𝓞 F) :
   rw [traceInt_diag, ← diag_eq, sm_diag, ← Algebra.coe_trace_int]
   congr 1
 
-private theorem traceFinAux_eq (x : FiniteAdeleRing (𝓞 F) F) (k k' : F)
+theorem traceFinAux_eq (x : FiniteAdeleRing (𝓞 F) F) (k k' : F)
     (hk : algebraMap F (FiniteAdeleRing (𝓞 F) F) k + x ∈ integralFiniteAdeles (𝓞 F) F)
     (hk' : algebraMap F (FiniteAdeleRing (𝓞 F) F) k' + x ∈ integralFiniteAdeles (𝓞 F) F) :
     traceFinAux F x k hk = traceFinAux F x k' hk' := by

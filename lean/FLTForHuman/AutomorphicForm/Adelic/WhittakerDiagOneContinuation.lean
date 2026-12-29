@@ -99,34 +99,38 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_whittakerCoefficient_diagOne_continuation_of_flat_family.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_whittakerCoefficient_diagOne_continuation_of_flat_family.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneEulerProduct
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Continuation
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Estimates
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Continuation
-import FLTForHuman.AutomorphicForm.Iwasawa.Real.Estimates
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOneEulerProduct
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Continuation
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Estimates
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Continuation
+public import FLTForHuman.AutomorphicForm.Iwasawa.Real.Estimates
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `letI` declarations are load-bearing in the statement.

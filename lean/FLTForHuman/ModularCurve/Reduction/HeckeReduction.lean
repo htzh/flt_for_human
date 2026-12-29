@@ -13,10 +13,15 @@
   spec-pin: Theorems/Thm_ModularCurve_reductionQExpModL_gamma1_heckeOperatorOneBar.lean
   spec-pin: P2M/Sol/S_ModularCurve_reductionQExpModL_gamma1_heckeOperatorOneBar.lean
 -/
-import FLTForHuman.ModularCurve.Reduction.HeckeReductionPrelude
-import FLTForHuman.ModularCurve.Reduction.Gamma1ReductionPrelude
-import FLTForHuman.ModularCurve.QExpNaturality.GenusEquality
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.Reduction.HeckeReductionPrelude
+public import FLTForHuman.ModularCurve.Reduction.Gamma1ReductionPrelude
+public import FLTForHuman.ModularCurve.QExpNaturality.GenusEquality
+public import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.XH.PrincipalClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

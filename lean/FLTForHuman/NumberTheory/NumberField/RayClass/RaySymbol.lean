@@ -29,8 +29,12 @@
 
   spec-pin: Definitions/Def_NarrowRayClassGroup.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
-import Mathlib.RingTheory.DedekindDomain.Factorization
+module
+
+public import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin declares `(K) [Field K] [NumberField K]` as section variables over the whole module, so the

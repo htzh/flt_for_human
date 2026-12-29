@@ -3,26 +3,27 @@ Copyright (c) 2026 FLT-for-human contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: FLT-for-human contributors
 -/
+module
 
-import FLTForHuman.Algebra.MvPolynomialHomogeneous
-import FLTForHuman.ModularForms.Analytic.CuspBoundedness
-import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
-import FLTForHuman.Modular.Algebra.BinaryForm
-import FLTForHuman.Modular.Algebra.CoeffCohomology
-import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
-import FLTForHuman.GroupTheory.ModularGroup.Parabolic
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import Mathlib.NumberTheory.ModularForms.Cusps
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo
-import Mathlib.NumberTheory.Modular
-import Mathlib.Tactic
+public import FLTForHuman.Algebra.MvPolynomialHomogeneous
+public import FLTForHuman.ModularForms.Analytic.CuspBoundedness
+public import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
+public import FLTForHuman.Modular.Algebra.BinaryForm
+public import FLTForHuman.Modular.Algebra.CoeffCohomology
+public import FLTForHuman.ModularForms.EichlerShimura.EichlerIntegral
+public import FLTForHuman.GroupTheory.ModularGroup.Parabolic
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import Mathlib.NumberTheory.ModularForms.Cusps
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.FinTwo
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.Tactic
 
 /-!
 # The general-weight Eichler–Shimura period map and its injectivity
@@ -120,6 +121,8 @@ the injectivity proof). Nothing else from `FLTForHuman`.
   public `MvPolynomial.IsHomogeneous.iterate_pderiv_eq_zero_of_lt` from
   `FLTForHuman/Algebra/MvPolynomialHomogeneous.lean` is used (playbook §9).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -924,7 +927,7 @@ private theorem IsEquivariantPrimitiveWith.cocycle_smul {K : Type*} [CommRing K]
   change (c • F) ((γ : SL(2, ℤ)) • I) - ρ γ ((c • F) I) = c • (F _ - ρ γ (F I))
   rw [Pi.smul_apply, Pi.smul_apply, map_smul, smul_sub]
 
-private noncomputable abbrev pm_chosenF (n N : ℕ) [NeZero N]
+noncomputable abbrev pm_chosenF (n N : ℕ) [NeZero N]
     (f : CuspForm (CongruenceSubgroup.Gamma0 N) ((n : ℤ) + 2)) : ℍ → ↥(BinaryForm ℂ n) :=
   Classical.choose (exists_isEichlerIntegral_isParabolicCocycle N n f)
 
@@ -933,25 +936,25 @@ private theorem pm_chosenEI (n N : ℕ) [NeZero N]
     IsEichlerIntegral n f (pm_chosenF n N f) :=
   (Classical.choose_spec (exists_isEichlerIntegral_isParabolicCocycle N n f)).1
 
-private noncomputable abbrev pm_chosenHF (n N : ℕ) [NeZero N]
+noncomputable abbrev pm_chosenHF (n N : ℕ) [NeZero N]
     (f : CuspForm (CongruenceSubgroup.Gamma0 N) ((n : ℤ) + 2)) :
     IsEquivariantPrimitiveWith ((binaryFormRepSL ℂ n).comp (CongruenceSubgroup.Gamma0 N).subtype)
       (pm_chosenF n N f) :=
   Classical.choose (Classical.choose_spec (exists_isEichlerIntegral_isParabolicCocycle N n f)).2
 
-private theorem pm_chosenHpar (n N : ℕ) [NeZero N]
+theorem pm_chosenHpar (n N : ℕ) [NeZero N]
     (f : CuspForm (CongruenceSubgroup.Gamma0 N) ((n : ℤ) + 2)) :
     IsParabolicCocycle ((binaryFormRepSL ℂ n).comp (CongruenceSubgroup.Gamma0 N).subtype)
       (pm_chosenHF n N f).cocycle :=
   Classical.choose_spec (Classical.choose_spec (exists_isEichlerIntegral_isParabolicCocycle N n f)).2
 
-private noncomputable def periodClass (n N : ℕ) [NeZero N]
+noncomputable def periodClass (n N : ℕ) [NeZero N]
     (f : CuspForm (CongruenceSubgroup.Gamma0 N) ((n : ℤ) + 2)) :
     coeffH1par ((binaryFormRepSL ℂ n).comp (CongruenceSubgroup.Gamma0 N).subtype) :=
   coeffH1parMk _ ⟨(pm_chosenHF n N f).cocycle,
     ⟨(pm_chosenHF n N f).cocycle_mem_coeffCocycles, pm_chosenHpar n N f⟩⟩
 
-private theorem periodClass_eq_coeffH1parMk (n N : ℕ) [NeZero N]
+theorem periodClass_eq_coeffH1parMk (n N : ℕ) [NeZero N]
     (f : CuspForm (CongruenceSubgroup.Gamma0 N) ((n : ℤ) + 2))
     {F : ℍ → ↥(BinaryForm ℂ n)} (hEI : IsEichlerIntegral n f F)
     (hF : IsEquivariantPrimitiveWith ((binaryFormRepSL ℂ n).comp (CongruenceSubgroup.Gamma0 N).subtype) F)

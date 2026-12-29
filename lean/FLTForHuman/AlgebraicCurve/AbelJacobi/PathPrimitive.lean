@@ -11,12 +11,15 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_exists_path_forall_pathIntegral_eq_sum_mul.le
 spec-pin: Theorems/Thm_AlgebraicCurve_span_real_pathPeriodLattice_eq_top.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_span_real_pathPeriodLattice_eq_top.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.Path
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Normed.Module.Convex
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Path
+
+@[expose] public section
 
 set_option autoImplicit false
 

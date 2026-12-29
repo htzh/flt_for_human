@@ -26,10 +26,14 @@
 
   spec-pin: Definitions/Def_ModularForm_AtkinLehnerDatum.lean
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.SlashActions
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+
+@[expose] public section
 
 open Matrix UpperHalfPlane CongruenceSubgroup
 open scoped MatrixGroups ModularForm

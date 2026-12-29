@@ -55,13 +55,16 @@
   spec-pin: P2M/Sol/S_WeierstrassCurve_natCard_stabilizer_variableChange_eq_two_of_j_ne_zero_of_j_ne_1728.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_natCard_stabilizer_variableChange_eq_two_of_j_ne_zero_of_char_two_or_three.lean
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
-import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-import Mathlib.GroupTheory.GroupAction.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Tactic
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
+public import Mathlib.GroupTheory.GroupAction.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

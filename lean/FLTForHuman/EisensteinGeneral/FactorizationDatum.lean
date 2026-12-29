@@ -19,9 +19,13 @@
 
   spec-pin: Definitions/Def_EisensteinGeneral_FactorizationDatum.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+
+@[expose] public section
 
 set_option autoImplicit false
 

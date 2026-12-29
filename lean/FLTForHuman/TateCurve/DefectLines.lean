@@ -46,9 +46,13 @@
 
   spec-pin: Definitions/Def_TateCurve_DefectLines.lean
 -/
-import FLTForHuman.NumberTheory.DivisorConvolution
-import FLTForHuman.TateCurve.Defect
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.DivisorConvolution
+public import FLTForHuman.TateCurve.Defect
+public import Mathlib.Tactic
+
+@[expose] public section
 
 
 set_option autoImplicit false

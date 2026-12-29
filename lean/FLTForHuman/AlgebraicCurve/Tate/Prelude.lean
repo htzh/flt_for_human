@@ -18,8 +18,12 @@ statement-identical; the checker verifies each against the pin's prelude in
 
   spec-pin: P2M/Sol/S_AlgebraicCurve_tateChainRule.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
-import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

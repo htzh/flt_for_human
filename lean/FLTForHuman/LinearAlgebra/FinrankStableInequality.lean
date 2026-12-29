@@ -72,17 +72,19 @@
   spec-pin: Theorems/Thm_LinearEquiv_exists_forall_finrank_inf_map_pow_add_finrank_inf_le.lean
   spec-pin: P2M/Sol/S_LinearEquiv_exists_forall_finrank_inf_map_pow_add_finrank_inf_le.lean
 -/
+module
 
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.RingTheory.Noetherian.Defs
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.Algebra.Module.Lattice
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Prod
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Push
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.RingTheory.Noetherian.Defs
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Prod
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Push
+public import Mathlib.RingTheory.SimpleModule.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

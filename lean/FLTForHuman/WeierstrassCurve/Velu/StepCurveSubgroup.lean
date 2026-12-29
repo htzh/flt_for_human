@@ -130,9 +130,14 @@ References (public mirror, pinned):
   spec-pin: Theorems/Thm_WeierstrassCurve_stepCurve_stepSubgroup_two_eq.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_stepCurve_stepSubgroup_two_eq.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.CyclicQuotientJ
-import FLTForHuman.WeierstrassCurve.Velu.Discriminant
-import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.CyclicQuotientJ
+public import FLTForHuman.WeierstrassCurve.Velu.Discriminant
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
+
+@[expose] public section
 
 set_option autoImplicit false
 

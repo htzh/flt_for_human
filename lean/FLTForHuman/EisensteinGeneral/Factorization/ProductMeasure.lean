@@ -15,7 +15,11 @@
   transcribed unchanged; `T2Space G` is a local hypothesis of the theorem, not a
   section variable.
 -/
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+@[expose] public section
 
 set_option autoImplicit false
 

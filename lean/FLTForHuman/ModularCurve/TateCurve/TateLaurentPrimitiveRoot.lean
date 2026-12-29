@@ -19,8 +19,12 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_point_tateLaurent_nsmul_eq_toricPoint_of_isPrimitiveRoot.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_point_tateLaurent_nsmul_eq_toricPoint_of_isPrimitiveRoot.lean
 -/
-import FLTForHuman.ModularCurve.TateCurve.PrimitiveRootPrelude
-import FLTForHuman.ModularCurve.TateCurve.ToricPointAdd
+module
+
+public import FLTForHuman.ModularCurve.TateCurve.PrimitiveRootPrelude
+public import FLTForHuman.ModularCurve.TateCurve.ToricPointAdd
+
+@[expose] public section
 
 set_option autoImplicit false
 

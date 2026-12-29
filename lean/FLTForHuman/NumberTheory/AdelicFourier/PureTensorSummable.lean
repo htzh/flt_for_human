@@ -38,11 +38,14 @@ spec-pin: P2M/Sol/S_NumberField_AdelicFourier_summable_comp_algebraMap_of_mem_pu
 * **Heartbeat probe** (recorded, **never installed**): **silent at 10000, timeout at 5000**
   (`isDefEq`, at the `show (↑dF)⁻¹ * (a : F) = κ` of the vanishing branch).
 -/
+module
 
-import FLTForHuman.NumberTheory.AdelicBox.Measure
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.AdelicFourier
-import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.AdelicBox.Measure
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open NumberField NumberField.AdelicFourier MeasureTheory IsDedekindDomain NumberField.mixedEmbedding
 open scoped SchwartzMap Classical

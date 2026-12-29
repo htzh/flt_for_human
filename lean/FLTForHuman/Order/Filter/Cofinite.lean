@@ -15,8 +15,12 @@
   `import Mathlib` is replaced by the specific sources; the pin's `Filter.cofinite.sets`
   namespace is kept for checker fidelity.
 -/
-import Mathlib.Order.Filter.Cofinite
-import Mathlib.Data.Set.Countable
+module
+
+public import Mathlib.Order.Filter.Cofinite
+public import Mathlib.Data.Set.Countable
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -43,40 +43,43 @@ inert `import Definitions.Def_AlgebraicCurve_DivisorClassGroup` and `import P2M.
 are dropped, `import Mathlib` is replaced by the narrow modules below, and the
 `P2MW.S_…` wrapper namespace and `p2m_reactivate` staging are dropped.
 -/
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.Data.Matrix.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
-import Mathlib.FieldTheory.IntermediateField.Algebraic
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.FieldTheory.RatFunc.Defs
-import Mathlib.FieldTheory.RatFunc.IntermediateField
-import Mathlib.LinearAlgebra.Basis.Defs
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Module
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.RingTheory.Algebraic.Basic
-import Mathlib.RingTheory.Finiteness.Defs
-import Mathlib.RingTheory.Ideal.Nonunits
-import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-import Mathlib.RingTheory.Localization.Module
-import Mathlib.RingTheory.Norm.Defs
-import Mathlib.RingTheory.Polynomial.Basic
-import Mathlib.RingTheory.Polynomial.Tower
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
+module
+
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtension
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import Mathlib.FieldTheory.IntermediateField.Algebraic
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.FieldTheory.RatFunc.Defs
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.RingTheory.Algebraic.Basic
+public import Mathlib.RingTheory.Finiteness.Defs
+public import Mathlib.RingTheory.Ideal.Nonunits
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.RingTheory.Localization.Module
+public import Mathlib.RingTheory.Norm.Defs
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.RingTheory.Polynomial.Tower
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

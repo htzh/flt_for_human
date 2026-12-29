@@ -13,13 +13,17 @@
   `ModularCurve` namespace is kept alive by the compatibility wrappers in
   `ModularCurve/Defs/ProjectiveLine.lean` and `ModularCurve/Gamma0Index.lean`.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.Data.ZMod.Units
-import Mathlib.Tactic
-import FLTForHuman.Modular.Algebra.ProjectiveLine
-import FLTForHuman.Modular.Algebra.SL2Lift
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.Tactic
+public import FLTForHuman.Modular.Algebra.ProjectiveLine
+public import FLTForHuman.Modular.Algebra.SL2Lift
+
+@[expose] public section
 
 set_option autoImplicit false
 

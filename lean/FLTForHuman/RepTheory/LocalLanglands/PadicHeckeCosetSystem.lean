@@ -19,10 +19,14 @@
 
   spec-pin: Definitions/Def_LocalLanglands_PadicHeckeCosetSystem.lean
 -/
-import Mathlib.NumberTheory.Padics.RingHoms
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+module
+
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+
+@[expose] public section
 
 set_option autoImplicit false
 

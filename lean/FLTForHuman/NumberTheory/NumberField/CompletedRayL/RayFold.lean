@@ -14,8 +14,12 @@
   needs in order to descend to the kernels. The inversion itself is `RayKernel`.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernelDefs
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayAtom
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernelDefs
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayAtom
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

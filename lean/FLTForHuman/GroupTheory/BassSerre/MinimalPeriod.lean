@@ -38,15 +38,19 @@
   spec-pin: P2M/Sol/S_Monoid_CoprodI_exists_addMonoidHom_conj_pow_minimalPeriod_eq_of_finsum_eq_zero.lean
   spec-pin: Theorems/Thm_Monoid_CoprodI_exists_addMonoidHom_conj_pow_minimalPeriod_eq_of_finsum_eq_zero.lean
 -/
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Dynamics.PeriodicPts.Defs
-import Mathlib.GroupTheory.CoprodI
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Dynamics.PeriodicPts.Defs
+public import Mathlib.GroupTheory.CoprodI
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

@@ -97,14 +97,18 @@ spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_ofAlgAut_smul_pt_eq_pt
 spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_arithmeticGalois_complexConjAlgEquiv_smul_pt.lean
 spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_arithmeticGalois_complexConjAlgEquiv_smul_pt.lean
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.JqRamification
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
-import FLTForHuman.GaloisRep.Defs.ComplexConjugation
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.JqRamification
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
+public import FLTForHuman.GaloisRep.Defs.ComplexConjugation
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -459,7 +463,7 @@ private instance factT : Fact (ModularGroup.T ∈ CohCarrier.GammaH M H) :=
 variable (σ : (laurentBaseChange ℂ (xHFunctionField M H)) ≃ₐ[ℂ]
     (laurentBaseChange ℂ (xHFunctionField M H))) (γ : SL(2, ℤ))
 
-private def Key (y : (laurentBaseChange ℂ (xHFunctionField M H))) : Prop :=
+def Key (y : (laurentBaseChange ℂ (xHFunctionField M H))) : Prop :=
   ∀ τ : ℍ, (fun z : ℂ => realizeOf (CohCarrier.GammaH M H)
       ((σ y : (laurentBaseChange ℂ (xHFunctionField M H))) : LaurentSeries ℂ) (ofComplex z)) =ᶠ[𝓝[≠] (τ : ℂ)]
     fun z : ℂ => realizeOf (CohCarrier.GammaH M H)
@@ -830,7 +834,7 @@ theorem kappa_smul_algebraMap (c : ℂ) :
   rw [AlgebraicCurve.SemilinearAut.smul_algebraMap, baseAut_arithmeticGalois]
   rfl
 
-private def Key (y : CF Γ) : Prop :=
+def Key (y : CF Γ) : Prop :=
   ∀ τ : ℍ, (fun z : ℂ => realizeOf Γ ((kappa Γ • y : CF Γ) : LaurentSeries ℂ) (ofComplex z)) =ᶠ[𝓝[≠] (τ : ℂ)]
     fun z : ℂ => conj (realizeOf Γ ((y : CF Γ) : LaurentSeries ℂ) (J • ofComplex z))
 

@@ -11,8 +11,12 @@
   * `Definitions/Def_ModularCurve_HeckeOperatorTotal.lean`
   * `Definitions/Def_ModularCurve_HeckeInputsAll.lean`
 -/
-import FLTForHuman.ModularCurve.Defs.DegeneracyTower
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import FLTForHuman.ModularCurve.Defs.HeckeOperator
+
+@[expose] public section
 
 set_option autoImplicit false
 

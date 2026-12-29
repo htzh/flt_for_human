@@ -20,8 +20,12 @@ This module assumes nothing from the port: it imports only mathlib.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Algebra_IsSeparable_of_coprime_finrank_expChar.lean>
 -/
-import Mathlib.FieldTheory.PurelyInseparable.Basic
-import Mathlib.FieldTheory.SeparableClosure
+module
+
+public import Mathlib.FieldTheory.PurelyInseparable.Basic
+public import Mathlib.FieldTheory.SeparableClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

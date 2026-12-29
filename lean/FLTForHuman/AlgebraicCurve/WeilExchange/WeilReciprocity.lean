@@ -26,9 +26,13 @@ pin's `WeilReciprocityAnchor` block; they are private here, at the pin's stateme
 spec-pin: Theorems/Thm_AlgebraicCurve_weilReciprocity.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_weilReciprocity.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
-import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
-import FLTForHuman.AlgebraicCurve.FunctionField
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+public import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+public import FLTForHuman.AlgebraicCurve.FunctionField
+
+@[expose] public section
 
 set_option autoImplicit false
 

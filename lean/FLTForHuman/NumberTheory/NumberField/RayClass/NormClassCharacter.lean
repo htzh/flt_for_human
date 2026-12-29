@@ -25,9 +25,13 @@
 
   spec-pin: Definitions/Def_LanglandsTunnell_NormClass.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.RayClass.RaySymbol
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
-import Mathlib.RingTheory.Norm.Basic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.RayClass.RaySymbol
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+public import Mathlib.RingTheory.Norm.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

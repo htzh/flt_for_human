@@ -22,9 +22,13 @@
   It lives in `Reserve` because nothing in `FLTForHuman` uses it: it is a
   verification of the note's reasoning, not part of the critical-path port.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.LinearAlgebra.Span.Basic
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.LinearAlgebra.Span.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -21,9 +21,13 @@ different declaration).  The public statements are the pin's verbatim.
 
   spec-pin: Definitions/Def_ModularCurve_QAdicPlaceMod.lean
 -/
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.Laurent
+
+@[expose] public section
 
 set_option autoImplicit false
 

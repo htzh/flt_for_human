@@ -73,19 +73,18 @@
   spec-pin: Theorems/Thm_RatIdele_exists_norm_apply_eq_ideleNorm_rpow.lean
 spec-pin: P2M/Sol/S_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.RatIdele.Normalizer
-import Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.RatIdele.Normalizer
+public import Mathlib.Topology.Algebra.Nonarchimedean.TotallyDisconnected
+
+public section
 
 set_option autoImplicit false
-
--- The pin's `letI : MeasurableSpace 𝔸ℚ` / `haveI : BorelSpace 𝔸ℚ` in `ideleNorm_principal` are
--- load-bearing for the `distribHaarChar_algebraMap` premise; `v4.34.0`'s style linter flags them
--- only because the surrounding goal is a proposition (proof irrelevance).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -204,7 +203,7 @@ private theorem ideleNorm_archUnit (r : ℝˣ) : NumberField.TateGlobal.ideleNor
   rw [hm, pow_one, coe_archUnit_fst]
   exact norm_eR_symm r
 
-private def expUnit (s : ℝ) : ℝˣ := Units.mk0 (Real.exp s) (Real.exp_ne_zero s)
+def expUnit (s : ℝ) : ℝˣ := Units.mk0 (Real.exp s) (Real.exp_ne_zero s)
 
 private theorem coe_expUnit (s : ℝ) : ((expUnit s : ℝˣ) : ℝ) = Real.exp s := rfl
 
@@ -223,8 +222,8 @@ private theorem eq_expUnit_log (r : ℝˣ) (hr : 0 < (r : ℝ)) : r = expUnit (R
 
 private theorem ideleNorm_principal (q : ℚˣ) :
     NumberField.TateGlobal.ideleNorm ℚ (Units.map (algebraMap ℚ 𝔸ℚ : ℚ →* 𝔸ℚ) q) = 1 := by
-  letI : MeasurableSpace 𝔸ℚ := borel 𝔸ℚ
-  haveI : BorelSpace 𝔸ℚ := ⟨rfl⟩
+  let _ : MeasurableSpace 𝔸ℚ := borel 𝔸ℚ
+  have _ : BorelSpace 𝔸ℚ := ⟨rfl⟩
   have h := NumberField.AdeleRing.distribHaarChar_algebraMap ℚ q
   show ((MeasureTheory.distribHaarChar 𝔸ℚ (Units.map (algebraMap ℚ 𝔸ℚ).toMonoidHom q) : NNReal) : ℝ) = 1
   rw [h, NNReal.coe_one]

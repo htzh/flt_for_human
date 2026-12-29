@@ -27,18 +27,21 @@ same lattice.
 hypotheses are regularity along the path; the ported laws additionally need the chart reading and a
 primitive, both supplied here by the surface.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Periods
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
-import FLTForHuman.AlgebraicCurve.Place.PathConnected
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
+public import FLTForHuman.AlgebraicCurve.Place.PathConnected
+
+@[expose] public section
 
 set_option autoImplicit false
 

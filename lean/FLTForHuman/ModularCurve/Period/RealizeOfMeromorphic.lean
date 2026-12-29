@@ -33,10 +33,14 @@ FLT provenance, pinned `aa2d8b3`:
 
 spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_realizeOf_mul_deriv_realizeOf_eq_div_add_gammaH.lean
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularCurve.X1.JqRamification
-import FLTForHuman.ModularCurve.LevelN.Differentials
-import FLTForHuman.ModularCurve.RamificationEqCardStabilizer
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularCurve.X1.JqRamification
+public import FLTForHuman.ModularCurve.LevelN.Differentials
+public import FLTForHuman.ModularCurve.RamificationEqCardStabilizer
+
+@[expose] public section
 
 set_option autoImplicit false
 

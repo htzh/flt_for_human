@@ -18,15 +18,19 @@ headline. The pin's attribute prelude and `haveI`/`letI` spellings are dropped.
 spec-pin: Theorems/Thm_DeligneSerre_exists_residual_galoisRep_charpoly_frobenius_eq_of_weightTwo_hecke_eigen.lean
 spec-pin: P2M/Sol/S_DeligneSerre_exists_residual_galoisRep_charpoly_frobenius_eq_of_weightTwo_hecke_eigen.lean
 -/
-import FLTForHuman.ModularForms.AdicGaloisRep
-import FLTForHuman.Hecke.WeightTwoNewformDecomposition
-import FLTForHuman.ModularForms.CoefficientRing
-import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
-import FLTForHuman.NumberTheory.NumberField.Completion.Finite
-import FLTForHuman.GaloisRep.Defs.Residual
-import FLTForHuman.GaloisRep.Defs.Adic
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import FLTForHuman.GaloisRep.SemisimpleCriterion
+module
+
+public import FLTForHuman.ModularForms.AdicGaloisRep
+public import FLTForHuman.Hecke.WeightTwoNewformDecomposition
+public import FLTForHuman.ModularForms.CoefficientRing
+public import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+public import FLTForHuman.NumberTheory.NumberField.Completion.Finite
+public import FLTForHuman.GaloisRep.Defs.Residual
+public import FLTForHuman.GaloisRep.Defs.Adic
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import FLTForHuman.GaloisRep.SemisimpleCriterion
+
+@[expose] public section
 
 set_option autoImplicit false
 

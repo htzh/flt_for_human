@@ -23,9 +23,13 @@
   spec-pin: Theorems/Thm_CohCarrier_exists_eichlerShimura_H1_gammaH.lean
   spec-pin: P2M/Sol/S_CohCarrier_exists_eichlerShimura_H1_gammaH.lean
 -/
-import FLTForHuman.ModularForms.CohCarrier.CharInvolution
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import Mathlib.NumberTheory.ModularForms.QExpansion
+module
+
+public import FLTForHuman.ModularForms.CohCarrier.CharInvolution
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -18,7 +18,12 @@ it is linear algebra and bookkeeping. Its derived facts are separate theorems, n
 Real nondegeneracy of the period lattice is deliberately not here: it is an input of the supplier
 (the maximum-modulus argument), not a consequence of the frame's fields.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Periods
+
+@[expose] public section
 
 set_option autoImplicit false
 

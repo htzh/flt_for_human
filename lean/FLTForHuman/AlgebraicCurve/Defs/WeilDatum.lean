@@ -27,9 +27,13 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_WeilDatum_pairing_ne_zero.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_WeilDatum_symm_pairing.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_WeilDatum_symm_pairing.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.Place
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+
+@[expose] public section
 
 set_option autoImplicit false
 

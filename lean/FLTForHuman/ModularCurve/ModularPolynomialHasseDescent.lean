@@ -87,13 +87,16 @@ spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_eq_all.lean
 spec-pin: P2M/Sol/S_ModularCurve_StarBank_hassePolyDescent.lean
 spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_eq_all.lean
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.ModularEquation.Construction
-import FLTForHuman.ModularCurve.ModularPolynomialUniquenessIrreducible
-import FLTForHuman.ModularForms.IsArithmeticQExpansion
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.LevelOneSlash
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Capstone
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.ModularEquation.Construction
+public import FLTForHuman.ModularCurve.ModularPolynomialUniquenessIrreducible
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.LevelOneSlash
+
+@[expose] public section
 
 set_option autoImplicit false
 

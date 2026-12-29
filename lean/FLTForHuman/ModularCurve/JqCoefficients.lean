@@ -59,10 +59,14 @@
   spec-pin: Theorems/Thm_ModularCurve_eq_zero_of_natDegree_le_of_coeff_evalAtJ_eq_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_eq_zero_of_natDegree_le_of_coeff_evalAtJ_eq_zero.lean
 -/
-import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
-import Mathlib.NumberTheory.ModularForms.DedekindEta
-import Mathlib.Analysis.Normed.Group.Tannery
-import FLTForHuman.ModularCurve.Defs.Jq
+module
+
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
+public import Mathlib.NumberTheory.ModularForms.DedekindEta
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import FLTForHuman.ModularCurve.Defs.Jq
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,13 +91,13 @@ private theorem etaProd_eq_pentagonalSeries : etaProd = PowerSeries.pentagonalSe
 private theorem coeff_etaProd_one : etaProd.coeff 1 = -1 := by
   rw [etaProd_eq_pentagonalSeries]
   have h := PowerSeries.coeff_pentagonalSeries_pentagonal (R := ℤ) 1
-  norm_num [pentagonal] at h
+  norm_num [pentagonal_def] at h
   exact h
 
 private theorem coeff_etaProd_two : etaProd.coeff 2 = -1 := by
   rw [etaProd_eq_pentagonalSeries]
   have h := PowerSeries.coeff_pentagonalSeries_pentagonal (R := ℤ) (-1)
-  norm_num [pentagonal] at h
+  norm_num [pentagonal_def] at h
   exact h
 
 /-! ## Low-order coefficient algebra

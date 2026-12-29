@@ -14,7 +14,11 @@
   `Definitions/Def_ModularCurve_DegeneracyTower.lean` (138 lines).
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_DegeneracyTower.lean
 -/
-import FLTForHuman.ModularCurve.Defs.HeckeOperator
+module
+
+public import FLTForHuman.ModularCurve.Defs.HeckeOperator
+
+@[expose] public section
 
 set_option autoImplicit false
 

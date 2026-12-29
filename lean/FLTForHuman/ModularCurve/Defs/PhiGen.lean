@@ -27,9 +27,13 @@
   `jq`/`jqN`/`evalAtJ` (`Defs/Jq`), and `ModularPolynomialData.toAdjoin`
   (`Defs/Fields`).
 -/
-import Mathlib.Algebra.Polynomial.BigOperators
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.Defs.Twist
+module
+
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 

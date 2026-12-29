@@ -13,9 +13,11 @@
   `RayFold`, and the archimedean Mellin transform that consumes them is `RayAtom`.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

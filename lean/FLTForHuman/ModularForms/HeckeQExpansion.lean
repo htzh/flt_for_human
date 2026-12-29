@@ -16,9 +16,14 @@
   Assumes the Hecke matrices from `FLTForHuman.ModularForms.Defs.HeckeOperator`
   and `qExpand`/`qExpand_coeff_*` from `FLTForHuman.ModularCurve.Defs.Laurent`.
 -/
-import Mathlib.RingTheory.LaurentSeries
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import Mathlib.RingTheory.LaurentSeries
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.Modular.Algebra.HeckeMatrix
+public import Mathlib.Analysis.Complex.Periodic
+
+@[expose] public section
 
 set_option autoImplicit false
 

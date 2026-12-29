@@ -25,7 +25,11 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Mod
   spec-pin: Theorems/Thm_ModularCurve_heckeOperatorOneBar_comm.lean
   spec-pin: P2M/Sol/S_ModularCurve_heckeOperatorOneBar_comm.lean
 -/
-import FLTForHuman.ModularCurve.XH.HeckeCommute
+module
+
+public import FLTForHuman.ModularCurve.XH.HeckeCommute
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

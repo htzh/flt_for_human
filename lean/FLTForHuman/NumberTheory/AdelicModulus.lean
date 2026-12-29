@@ -44,9 +44,13 @@
   AdelicHaar_measurePreserving_mul_algebraMap_adelicAddHaar,
   AdeleRing_distribHaarChar_algebraMap}.lean` files of the same pin.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicHaar.ArchModulus
-import FLTForHuman.NumberTheory.AdelicHaar.ProductFormula
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicHaar.ArchModulus
+public import FLTForHuman.NumberTheory.AdelicHaar.ProductFormula
+
+@[expose] public section
 
 set_option autoImplicit false
 

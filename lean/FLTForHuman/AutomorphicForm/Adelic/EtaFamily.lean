@@ -10,7 +10,11 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_EtaFamily.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+
+@[expose] public section
 
 set_option autoImplicit false
 

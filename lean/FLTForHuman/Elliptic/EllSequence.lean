@@ -12,11 +12,15 @@ are mathlib's. What mathlib lacks — and what this module supplies — is FLT's
 "transfer" machinery: the reduction of a relator to sorted non-negative indices
 via `HaveSameParity₄` / `StrictAnti₄` / `avg₄`.
 -/
-import FLTForHuman.Elliptic.EDS
-import Mathlib.Algebra.Ring.NegOnePow
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Type
+module
+
+public import FLTForHuman.Elliptic.EDS
+public import Mathlib.Algebra.Ring.NegOnePow
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open scoped nonZeroDivisors

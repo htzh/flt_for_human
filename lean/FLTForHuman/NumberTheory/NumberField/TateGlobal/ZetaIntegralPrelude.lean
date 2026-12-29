@@ -40,25 +40,25 @@ renamed `NumberField.TateGlobal.FujisakiC3` block resolves through `open` rather
 spec-pin: Theorems/Thm_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 spec-pin: P2M/Sol/S_NumberField_TateGlobal_zetaIntegral_meromorphic_continuation_fe.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FundamentalDomain
-import FLTForHuman.NumberTheory.RatIdele.ClassCharNorm
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
-import FLTForHuman.AutomorphicForm.Adelic.PolyDecay
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.AdelicFourier.Transform
-import FLTForHuman.NumberTheory.AdelicFourier.PoissonNormalized
-import Mathlib.Algebra.GroupWithZero.Units.Equiv
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Group.FundamentalDomain
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiCompact
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FundamentalDomain
+public import FLTForHuman.AutomorphicForm.Adelic.PolyDecay
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import FLTForHuman.NumberTheory.AdelicFourier.Transform
+public import FLTForHuman.NumberTheory.AdelicFourier.PoissonNormalized
+public import Mathlib.Algebra.GroupWithZero.Units.Equiv
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `letI`/instance binders for the adelic measures are load-bearing in these statements.
@@ -539,10 +539,10 @@ end Transport
 /-- The pin's two Borel-furniture instances for `ℝ≥0ˣ` (`section Fold_NNRealUnitsBorel`); the corpus
 carries no row for a `scoped instance`, and these are needed only inside `exists_map_idelesSplit_eq_prod`
 for the `Additive ℝ≥0ˣ` instance arguments, so they are kept `private` to this module. -/
-private instance instSecondCountableTopologyNNRealUnits : SecondCountableTopology ℝ≥0ˣ :=
+instance instSecondCountableTopologyNNRealUnits : SecondCountableTopology ℝ≥0ˣ :=
   Units.isEmbedding_val₀.toIsInducing.secondCountableTopology
 
-private instance instBorelSpaceNNRealUnits : BorelSpace ℝ≥0ˣ where
+instance instBorelSpaceNNRealUnits : BorelSpace ℝ≥0ˣ where
   measurable_eq := by
     have h2 := (Units.isEmbedding_val₀ (G₀ := ℝ≥0)).toIsInducing.eq_induced
     have hb : (borel ℝ≥0ˣ : MeasurableSpace ℝ≥0ˣ) =

@@ -19,7 +19,11 @@
   and the proof's silo is
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/P2M/Sol/S_NumberField_exists_completedDedekindZeta_package.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Bounds
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Bounds
+
+@[expose] public section
 
 namespace NumberField
 

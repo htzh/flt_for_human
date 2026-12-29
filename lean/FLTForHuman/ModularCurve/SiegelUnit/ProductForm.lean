@@ -50,11 +50,16 @@
   spec-pin: Theorems/Thm_ModularCurve_SiegelUnit_qExpansion_one_coeff_of_coe_eq_prod_siegelFun_pow_mul_discriminant_pow.lean
   spec-pin: P2M/Sol/S_ModularCurve_SiegelUnit_qExpansion_one_coeff_of_coe_eq_prod_siegelFun_pow_mul_discriminant_pow.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.SiegelUnit.Integrality
-import FLTForHuman.ModularCurve.JqCoefficients
-import FLTForHuman.NumberTheory.ModularForms.QExpansionCoeff
-import FLTForHuman.ModularForms.Level.Gamma1Slash
-import FLTForHuman.ModularForms.WeightOne.Defs.RatAt
+module
+
+public import FLTForHuman.ModularCurve.SiegelUnit.Integrality
+public import FLTForHuman.ModularCurve.JqCoefficients
+public import FLTForHuman.NumberTheory.ModularForms.QExpansionCoeff
+public import FLTForHuman.ModularForms.Level.Gamma1Slash
+public import FLTForHuman.ModularForms.WeightOne.Defs.RatAt
+public import FLTForHuman.ModularCurve.SiegelUnit.Basic
+
+@[expose] public section
 
 noncomputable section
 

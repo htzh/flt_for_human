@@ -22,10 +22,14 @@
   `ite_eq_right` for the pin's `if_pos` / `if_neg`), carried over unchanged from the
   module this block moves out of.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchSlab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchSlab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
+
+@[expose] public section
 
 set_option autoImplicit false
 

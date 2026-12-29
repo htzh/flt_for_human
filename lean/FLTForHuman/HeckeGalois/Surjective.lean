@@ -17,10 +17,14 @@
   the place-existence lemma in `NumberTheory/FrobeniusAtPlace.lean`. The
   mathematics is math/018 §§3.1, 4.
 -/
-import FLTForHuman.GaloisRep.AdicCharpoly
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import FLTForHuman.GaloisRep.Defs.DeformationRingData
-import FLTForHuman.HeckeGalois.Defs.HeckeGaloisRepDatum
+module
+
+public import FLTForHuman.GaloisRep.AdicCharpoly
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import FLTForHuman.GaloisRep.Defs.DeformationRingData
+public import FLTForHuman.HeckeGalois.Defs.HeckeGaloisRepDatum
+
+@[expose] public section
 
 set_option autoImplicit false
 

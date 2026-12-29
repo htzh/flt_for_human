@@ -25,11 +25,15 @@
   spec-pin: Theorems/Thm_ModularCurve_ord_census_qExpFunctionFieldC_gammaH_of_char_two.lean
   spec-pin: P2M/Sol/S_ModularCurve_ord_census_qExpFunctionFieldC_gammaH_of_char_two.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.OrbitMap
-import FLTForHuman.ModularCurve.LevelN.TorsionOrbit
-import FLTForHuman.WeierstrassCurve.Automorphism.TorsionBasis
-import FLTForHuman.GroupTheory.GroupAction.OrbitCounts
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.OrbitMap
+public import FLTForHuman.ModularCurve.LevelN.TorsionOrbit
+public import FLTForHuman.WeierstrassCurve.Automorphism.TorsionBasis
+public import FLTForHuman.GroupTheory.GroupAction.OrbitCounts
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

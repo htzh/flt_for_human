@@ -24,13 +24,17 @@ wrapper.
   spec-pin: Theorems/Thm_AlgebraicCurve_RationalFunctionField_deg_ne_zero.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_deg_ne_zero.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
-import FLTForHuman.AlgebraicCurve.P1.Dictionary
-import FLTForHuman.AlgebraicCurve.P1.UnitNormalForm
-import FLTForHuman.AlgebraicCurve.P1.PerfectField
-import FLTForHuman.AlgebraicCurve.P1.UnitFinite
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+public import FLTForHuman.AlgebraicCurve.P1.Dictionary
+public import FLTForHuman.AlgebraicCurve.P1.UnitNormalForm
+public import FLTForHuman.AlgebraicCurve.P1.PerfectField
+public import FLTForHuman.AlgebraicCurve.P1.UnitFinite
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

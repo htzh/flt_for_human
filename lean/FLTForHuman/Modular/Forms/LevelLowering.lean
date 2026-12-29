@@ -20,12 +20,18 @@
   lowering module imported below (`ModularForms.AtkinLehnerLowering`) has no
   `Petersson*` in its import cone.
 -/
-import FLTForHuman.Modular.Algebra.Gamma1Group
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.Modular.Forms.CuspFormHecke
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.AtkinLehnerLowering
+module
+
+public import FLTForHuman.Modular.Algebra.Gamma1Group
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.AtkinLehnerLowering
+public import FLTForHuman.ModularForms.CuspFormSlashHecke
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,7 +110,7 @@ def UnitCompatible {L M : ℕ} (H : Subgroup (ZMod M)ˣ) (H' : Subgroup (ZMod L)
   ∀ u : (ZMod M)ˣ, u ∈ H → ZMod.unitsMap hL u ∈ H'
 
 /-- The unnormalised raising slash `g ∣[k] diag(d, 1)` for `Γ_H`. -/
-private def raiseLevelHSlash {M d : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
+def raiseLevelHSlash {M d : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
     {H' : Subgroup (ZMod (M / d))ˣ} (hd : d ∣ M)
     (hcomp : UnitCompatible H H' (Nat.div_dvd_of_dvd hd))
     (k : ℤ) (g : CuspForm (CohCarrier.GammaH (M / d) H') k) :
@@ -157,14 +163,14 @@ private def raiseLevelHSlash {M d : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
     rw [Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z]
     exact ModularCurve.isCusp_heckeDiagMatrix_smul hd0 hcSL
 
-private lemma raiseLevelHSlash_apply {M d : ℕ} [NeZero M]
+lemma raiseLevelHSlash_apply {M d : ℕ} [NeZero M]
     {H : Subgroup (ZMod M)ˣ} {H' : Subgroup (ZMod (M / d))ˣ} (hd : d ∣ M)
     (hcomp : UnitCompatible H H' (Nat.div_dvd_of_dvd hd)) (k : ℤ)
     (g : CuspForm (CohCarrier.GammaH (M / d) H') k) (τ : UpperHalfPlane) :
     raiseLevelHSlash hd hcomp k g τ =
       ((⇑g : UpperHalfPlane → ℂ) ∣[k] ModularForm.heckeDiagMatrix d) τ := rfl
 
-private lemma raiseLevelHSlash_add {M d : ℕ} [NeZero M]
+lemma raiseLevelHSlash_add {M d : ℕ} [NeZero M]
     {H : Subgroup (ZMod M)ˣ} {H' : Subgroup (ZMod (M / d))ˣ} (hd : d ∣ M)
     (hcomp : UnitCompatible H H' (Nat.div_dvd_of_dvd hd)) (k : ℤ)
     (g₁ g₂ : CuspForm (CohCarrier.GammaH (M / d) H') k) :
@@ -175,7 +181,7 @@ private lemma raiseLevelHSlash_add {M d : ℕ} [NeZero M]
   simp only [raiseLevelHSlash_apply, FunLike.coe_add, Pi.add_apply,
     SlashAction.add_slash]
 
-private lemma raiseLevelHSlash_smul {M d : ℕ} [NeZero M]
+lemma raiseLevelHSlash_smul {M d : ℕ} [NeZero M]
     {H : Subgroup (ZMod M)ˣ} {H' : Subgroup (ZMod (M / d))ˣ} (hd : d ∣ M)
     (hcomp : UnitCompatible H H' (Nat.div_dvd_of_dvd hd)) (k : ℤ)
     (c : ℂ) (g : CuspForm (CohCarrier.GammaH (M / d) H') k) :

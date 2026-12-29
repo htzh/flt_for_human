@@ -33,7 +33,11 @@
   A good candidate to upstream: with these in mathlib, the port's four `private` copies of
   `Gamma1_le_of_dvd` and its seven copies of `Gamma_le_Gamma1` disappear for good.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+
+@[expose] public section
 
 set_option autoImplicit false
 

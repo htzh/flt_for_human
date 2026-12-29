@@ -9,9 +9,12 @@ uniformizer module, Set D's canonical-divisor module, and Set D's adelic-index
 module).  The private helper `mem_of_ord_nonneg_localResidueAux` is transcribed as
 `private`, exactly as the pin keeps it.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisorUniformizer
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+
+@[expose] public section
 
 set_option autoImplicit false
 

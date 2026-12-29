@@ -14,11 +14,15 @@
   and `sl2_surj` are promoted here and re-exported under the old `ModularCurve`
   namespace by the compatibility module.
 -/
-import Mathlib.Data.Int.GCD
-import Mathlib.Data.ZMod.Units
-import Mathlib.Data.Nat.Factorization.PrimePow
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.Data.Nat.Factorization.PrimePow
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

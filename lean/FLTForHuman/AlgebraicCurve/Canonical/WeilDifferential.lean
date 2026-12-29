@@ -58,16 +58,19 @@ listed in `spec/old_check_stmts.py`'s `PORT_FILES`.
   `p2m_*` staging, `attribute` walls and the `_root_.` escapes are dropped, and the two
   membership lemmas are proved as the `h = 1` case of the pole-bound dictionary.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisorUniformizer
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.PolarDifferentials
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-import Mathlib.RingTheory.Trace.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.PolarDifferentials
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import Mathlib.RingTheory.Trace.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `Generic` section carries four instances at once and each lemma uses a subset; the

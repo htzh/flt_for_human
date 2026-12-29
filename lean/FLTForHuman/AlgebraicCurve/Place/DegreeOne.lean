@@ -46,18 +46,22 @@ spec-pin: P2M/Sol/S_ModularCurve_deg_eq_one_modularFunctionFieldBar.lean   -- th
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_isRational_of_isAlgClosed.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_isRational_of_isAlgClosed.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import Mathlib.FieldTheory.RatFunc.IntermediateField
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.Polynomial.GaussLemma
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.Data.Set.Subsingleton
-import Mathlib.SetTheory.Cardinal.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import Mathlib.FieldTheory.RatFunc.IntermediateField
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.Polynomial.GaussLemma
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.Data.Set.Subsingleton
+public import Mathlib.SetTheory.Cardinal.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

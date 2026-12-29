@@ -12,17 +12,23 @@ complex change-of-variables formula along chart transitions) is imported from
 `RiemannSurface/ChartDiskCover.lean`, `RiemannSurface/CechDolbeaultLocal.lean`,
 and `RiemannSurface/AnalyticSerreDuality.lean`.
 -/
-import FLTForHuman.RiemannSurface.CellHermitianPairing
-import FLTForHuman.RiemannSurface.ChartDiskCover
-import FLTForHuman.RiemannSurface.CechDolbeaultLocal
-import FLTForHuman.RiemannSurface.AnalyticSerreDuality
-import FLTForHuman.RiemannSurface.BddHolo
-import FLTForHuman.RiemannSurface.FiniteMapSheets
-import FLTForHuman.AlgebraicCurve.Place.EvalAtTrace
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-import Mathlib.Topology.MetricSpace.HausdorffDimension
-import Mathlib.Geometry.Euclidean.Volume.Measure
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+module
+
+public import FLTForHuman.RiemannSurface.CellHermitianPairing
+public import FLTForHuman.RiemannSurface.ChartDiskCover
+public import FLTForHuman.RiemannSurface.CechDolbeaultLocal
+public import FLTForHuman.RiemannSurface.AnalyticSerreDuality -- shake: keep
+public import FLTForHuman.RiemannSurface.BddHolo
+public import FLTForHuman.RiemannSurface.FiniteMapSheets
+public import FLTForHuman.AlgebraicCurve.Place.EvalAtTrace
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
+public import Mathlib.Geometry.Euclidean.Volume.Measure
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import FLTForHuman.RiemannSurface.HoloOneForm
+public import Mathlib.RingTheory.Complex
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -58,7 +64,7 @@ variable
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
 /-- The canonical chart as an open partial homeomorphism. -/
-private noncomputable def chart (p : Place ℂ F) :
+noncomputable def chart (p : Place ℂ F) :
     OpenPartialHomeomorph (Place ℂ F) ℂ :=
   chartAt ℂ p
 
@@ -310,12 +316,12 @@ private lemma coeffIn_product_transition
 /-! ## The intrinsic chart pairing -/
 
 /-- A function on the surface read in the canonical chart at `p`. -/
-private noncomputable def partitionChart (f : Place ℂ F → ℝ)
+noncomputable def partitionChart (f : Place ℂ F → ℝ)
     (p : Place ℂ F) (z : ℂ) : ℂ :=
   ((f ((extChartAt 𝓘(ℂ, ℂ) p).symm z) : ℝ) : ℂ)
 
 /-- A partition function read in the canonical chart at `p`. -/
-private noncomputable def partitionRead {ι : Type*} (ρ : ι → Place ℂ F → ℝ)
+noncomputable def partitionRead {ι : Type*} (ρ : ι → Place ℂ F → ℝ)
     (p : Place ℂ F) (i : ι) (z : ℂ) : ℂ :=
   partitionChart (ρ i) p z
 

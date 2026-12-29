@@ -39,8 +39,12 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isFundamentalDomain_boxSheet_rationalTorusUnipotent.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isFundamentalDomain_boxSheet_rationalTorusUnipotent.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentHaar
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.RationalUnipotentHaar
+
+@[expose] public section
 
 set_option autoImplicit false
 

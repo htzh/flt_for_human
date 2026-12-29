@@ -27,9 +27,13 @@ the pin's body is transcribed verbatim.
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_XHHeckeOperator.lean
 -/
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+module
+
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+
+@[expose] public section
 
 set_option autoImplicit false
 

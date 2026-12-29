@@ -33,17 +33,20 @@
   spec-pin: Theorems/Thm_ValuationSubring_exists_valuation_mul_eq_one_of_finrank_le_card.lean
   spec-pin: P2M/Sol/S_ValuationSubring_exists_valuation_mul_eq_one_of_finrank_le_card.lean
 -/
-import FLTForHuman.FieldTheory.ValuationSubringIndependent
-import FLTForHuman.FieldTheory.ValuationSubringFinrank
-import FLTForHuman.FieldTheory.ValuationSubringApproximation
-import FLTForHuman.FieldTheory.ValuationSubringComposite
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Valuation.Extension
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
-import Mathlib.RingTheory.Ideal.Quotient.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.FieldTheory.ValuationSubringIndependent
+public import FLTForHuman.FieldTheory.ValuationSubringFinrank
+public import FLTForHuman.FieldTheory.ValuationSubringApproximation
+public import FLTForHuman.FieldTheory.ValuationSubringComposite
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.RingTheory.Ideal.Quotient.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

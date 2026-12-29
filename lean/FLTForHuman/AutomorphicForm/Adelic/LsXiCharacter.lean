@@ -23,8 +23,12 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isIdeleClassChar_and_continuous_of_isLsXiFunction_of_continuous.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isIdeleClassChar_and_continuous_of_isLsXiFunction_of_continuous.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+public import Mathlib.Topology.Algebra.Group.Units
+
+@[expose] public section
 
 set_option autoImplicit false
 

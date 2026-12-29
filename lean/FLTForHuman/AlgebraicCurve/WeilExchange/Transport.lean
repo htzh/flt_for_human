@@ -9,11 +9,15 @@ The prelude is public and written **once**; T5, T6 and T7 import it rather than
 restating it (`TOPIC-t4-transport.md` §1). `algebraAlong` stays an `abbrev`:
 `restrictAlong_restrictAlong` is `rfl`-level, and it is the topic's canary.
 -/
-import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.GroupTheory.OrderOfElement
+module
+
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.GroupTheory.OrderOfElement
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+
+@[expose] public section
 
 set_option autoImplicit false
 

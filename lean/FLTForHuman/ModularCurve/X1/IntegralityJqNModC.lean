@@ -81,17 +81,21 @@
   spec-pin: P2M/Sol/S_ModularCurve_qExpansion_E6_eq_map_mk.lean
 
 -/
-import FLTForHuman.ModularCurve.Defs.BivariateEval
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.Analytic.QParamUnique
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.Level.Degeneracy
-import Mathlib.Algebra.Polynomial.Bivariate
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+module
+
+public import FLTForHuman.ModularCurve.Defs.BivariateEval
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.Analytic.QParamUnique
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.Level.Degeneracy
+public import Mathlib.Algebra.Polynomial.Bivariate
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

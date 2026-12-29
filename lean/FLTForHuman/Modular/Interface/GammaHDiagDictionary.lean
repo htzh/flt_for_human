@@ -5,11 +5,15 @@ This module identifies the period dictionary on `XH (M * q) (diagKernel M q)` wi
 the pullback along the diagonal map `q ↦ q ^ q` from `X₁(M) = XH M ⊥`.  The map is
 `heckeBetaHBar ℂ M ⊥ q` transported across `xHTopEquivXH`.
 -/
-import FLTForHuman.Modular.Interface.GammaHDiagKernel
-import FLTForHuman.Modular.Interface.CellPairing
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.Modular.Series.QExpCalculus
+module
+
+public import FLTForHuman.Modular.Interface.GammaHDiagKernel
+public import FLTForHuman.Modular.Interface.CellPairing
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.Modular.Series.QExpCalculus
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -60,7 +64,7 @@ theorem coe_diagPullback (M q : ℕ) [NeZero M] [NeZero q] (x : XH M ⊥) :
       XH (M * q) (diagKernel M q)) : LaurentSeries ℂ) = _
   rw [coe_xHTopEquivXH, ModularCurve.coe_heckeBetaHBar (L := ℂ) M ⊥ q hβ x]
 
-private noncomputable def cuspGamma1OfBot (M : ℕ) [NeZero M] (F : SH M ⊥) :
+noncomputable def cuspGamma1OfBotForm (M : ℕ) [NeZero M] (F : SH M ⊥) :
     CuspForm (CongruenceSubgroup.Gamma1 M) 2 :=
   ModularCurve.OmegaGammaHCharZeroProof.restrictCusp
     (by
@@ -72,7 +76,7 @@ private noncomputable def cuspGamma1OfBot (M : ℕ) [NeZero M] (F : SH M ⊥) :
       exact hle) F
 
 private theorem coe_cuspGamma1OfBot (M : ℕ) [NeZero M] (F : SH M ⊥) :
-    (⇑(cuspGamma1OfBot M F) : ℍ → ℂ) = ⇑F := rfl
+    (⇑(cuspGamma1OfBotForm M F) : ℍ → ℂ) = ⇑F := rfl
 
 private theorem qL_cuspToForm_congr {M : ℕ} [NeZero M]
     {F G : CuspForm (CohCarrier.GammaH M ⊥) 2}
@@ -124,21 +128,21 @@ diagonal slash `F ∣[2] diag(q)` corresponds to pull-back along `diagPullback`.
 theorem diffEquiv_diagSlashCusp (M q : ℕ) [NeZero M] [NeZero q]
     (F : SH M ⊥) :
     (ModularCurve.periodNormalizedEquiv (M * q) (diagKernel M q)
-        (diagSlashCusp M q (cuspGamma1OfBot M F)) :
+        (diagSlashCusp M q (cuspGamma1OfBotForm M F)) :
         Ω[XH (M * q) (diagKernel M q)⁄ℂ]) =
       Differential.pullbackAlong (diagPullback M q)
         (ModularCurve.periodNormalizedEquiv M ⊥ F : Ω[XH M ⊥⁄ℂ]) := by
-  have hFcoe : (⇑(cuspGamma1OfBot M F) : ℍ → ℂ) = ⇑F :=
+  have hFcoe : (⇑(cuspGamma1OfBotForm M F) : ℍ → ℂ) = ⇑F :=
     coe_cuspGamma1OfBot M F
   have hFqL : RatioFieldOfGroup.qL (Γ := CongruenceSubgroup.Gamma1 M)
-      (cuspToForm (cuspGamma1OfBot M F)) =
+      (cuspToForm (cuspGamma1OfBotForm M F)) =
       RatioFieldOfGroup.qL (Γ := CohCarrier.GammaH M ⊥) (cuspToForm F) := by
     simp only [RatioFieldOfGroup.qL, coe_cuspToForm, hFcoe]
   have hqL : RatioFieldOfGroup.qL (Γ := CohCarrier.GammaH (M * q) (diagKernel M q))
-      (cuspToForm (diagSlashCusp M q (cuspGamma1OfBot M F))) =
+      (cuspToForm (diagSlashCusp M q (cuspGamma1OfBotForm M F))) =
       HahnSeries.C (q : ℂ) * ModularCurve.qExpand ℂ q
         (RatioFieldOfGroup.qL (Γ := CohCarrier.GammaH M ⊥) (cuspToForm F)) := by
-    rw [qL_diagSlashCusp M q (cuspGamma1OfBot M F), hFqL]
+    rw [qL_diagSlashCusp M q (cuspGamma1OfBotForm M F), hFqL]
   let E₁ := ModularCurve.laurentBaseChange ℂ (ModularCurve.xHFunctionField M ⊥)
   let E₂ := ModularCurve.laurentBaseChange ℂ
     (ModularCurve.xHFunctionField (M * q) (diagKernel M q))
@@ -160,12 +164,12 @@ theorem diffEquiv_diagSlashCusp (M q : ℕ) [NeZero M] [NeZero q]
     rfl
   have hLHS : ModularCurve.diffQExp E₂
       ((ModularCurve.periodNormalizedEquiv (M * q) (diagKernel M q)
-        (diagSlashCusp M q (cuspGamma1OfBot M F)) :
+        (diagSlashCusp M q (cuspGamma1OfBotForm M F)) :
           FirstKind (XH (M * q) (diagKernel M q))) :
             Ω[XH (M * q) (diagKernel M q)⁄ℂ]) =
       HahnSeries.C PeriodDictionary.periodNormalization *
         RatioFieldOfGroup.qL (Γ := CohCarrier.GammaH (M * q) (diagKernel M q))
-          (cuspToForm (diagSlashCusp M q (cuspGamma1OfBot M F))) := by
+          (cuspToForm (diagSlashCusp M q (cuspGamma1OfBotForm M F))) := by
     rw [ModularCurve.diffQExp_periodNormalizedEquiv]
     rw [← HahnSeries.C_mul_eq_smul]
     rfl
@@ -173,7 +177,7 @@ theorem diffEquiv_diagSlashCusp (M q : ℕ) [NeZero M] [NeZero q]
       (Differential.pullbackAlong (diagPullback M q) θ) =
       HahnSeries.C PeriodDictionary.periodNormalization *
         RatioFieldOfGroup.qL (Γ := CohCarrier.GammaH (M * q) (diagKernel M q))
-          (cuspToForm (diagSlashCusp M q (cuspGamma1OfBot M F))) := by
+          (cuspToForm (diagSlashCusp M q (cuspGamma1OfBotForm M F))) := by
     rw [hdiff]
     change HahnSeries.C (q : ℂ) * ModularCurve.qExpand ℂ q
         (ModularCurve.diffQExp E₁ θ) = _
@@ -191,9 +195,9 @@ theorem xhHermitianPair_diagSlashCusp (M q : ℕ) [NeZero M] [NeZero q]
     [Fact q.Prime] (hqM : q ∣ M) (F G : SH M ⊥) :
     xhHermitianPair (M * q) (diagKernel M q)
       (ModularCurve.periodNormalizedEquiv (M * q) (diagKernel M q)
-        (diagSlashCusp M q (cuspGamma1OfBot M F)))
+        (diagSlashCusp M q (cuspGamma1OfBotForm M F)))
       (ModularCurve.periodNormalizedEquiv (M * q) (diagKernel M q)
-        (diagSlashCusp M q (cuspGamma1OfBot M G))) =
+        (diagSlashCusp M q (cuspGamma1OfBotForm M G))) =
     (q : ℂ) * xhHermitianPair M ⊥
       (ModularCurve.periodNormalizedEquiv M ⊥ F)
       (ModularCurve.periodNormalizedEquiv M ⊥ G) := by
@@ -230,12 +234,12 @@ theorem xhHermitianPair_diagSlashCusp (M q : ℕ) [NeZero M] [NeZero q]
         hint_diag hfin_diag
         (IsFunctionField.exists_transcendental (K := ℂ) (F := XH M ⊥)) θ.2⟩
   have hF : ModularCurve.periodNormalizedEquiv (M * q) (diagKernel M q)
-      (diagSlashCusp M q (cuspGamma1OfBot M F)) =
+      (diagSlashCusp M q (cuspGamma1OfBotForm M F)) =
       pb (ModularCurve.periodNormalizedEquiv M ⊥ F) := by
     apply Subtype.ext
     exact diffEquiv_diagSlashCusp M q F
   have hG : ModularCurve.periodNormalizedEquiv (M * q) (diagKernel M q)
-      (diagSlashCusp M q (cuspGamma1OfBot M G)) =
+      (diagSlashCusp M q (cuspGamma1OfBotForm M G)) =
       pb (ModularCurve.periodNormalizedEquiv M ⊥ G) := by
     apply Subtype.ext
     exact diffEquiv_diagSlashCusp M q G

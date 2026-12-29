@@ -15,7 +15,13 @@
   (A 4841/4843); the declarations elaborate at the low edit cap.  No file-wide
   option beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.PlaceSum
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.PlaceSum
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerBookkeeping
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FiniteSlab
+
+@[expose] public section
 
 set_option autoImplicit false
 

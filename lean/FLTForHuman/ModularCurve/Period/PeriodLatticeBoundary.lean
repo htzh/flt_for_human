@@ -32,7 +32,11 @@
   spec-pin: Theorems/Thm_ModularCurve_sum_periodAlongOf_mem_periodLatticeOf_of_boundary_eq_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_sum_periodAlongOf_mem_periodLatticeOf_of_boundary_eq_zero.lean
 -/
-import FLTForHuman.ModularCurve.Period.PeriodLatticeSpan
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+
+@[expose] public section
 
 set_option autoImplicit false
 

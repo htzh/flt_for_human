@@ -14,9 +14,13 @@
   `P2M/Sol/S_AutomorphicForm_exists_isFactorizableTestFn_rightConv_ne_zero_of_principalLevel_invariant.lean`
   (pinned `aa2d8b3`), at its `Theorems/` wrapper name.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicLevel.PrincipalLevel
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.NumberTheory.AdelicLevel.PrincipalLevel
+
+@[expose] public section
 
 set_option autoImplicit false
 

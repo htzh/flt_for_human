@@ -15,15 +15,19 @@
   `U`), pinned `aa2d8b3`. The declarations are `private` at the pin and land here public
   as the shared engine; the statements are verbatim.
 -/
-import FLTForHuman.RepTheory.BiIsotypic
-import FLTForHuman.RepTheory.TypeSpan
-import FLTForHuman.RepTheory.ProjectedHaar
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.MeasureAssembly
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.PlaceClassData
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.RepTheory.BiIsotypic
+public import FLTForHuman.RepTheory.TypeSpan
+public import FLTForHuman.RepTheory.ProjectedHaar
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.MeasureAssembly
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.PlaceClassData
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

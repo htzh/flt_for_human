@@ -101,19 +101,23 @@ spec-pin: P2M/Sol/S_ModularCurve_isIntegral_adjoin_coeffEmb_jq_inv_of_mul_thetaL
 spec-pin: P2M/Sol/S_ModularCurve_isIntegral_adjoin_coeffEmb_jq_of_mul_thetaL_eq_qExpansion_of_finiteIndex.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_cuspForm_qExpansion_eq_mul_thetaL_pow_of_isIntegral_qExpFunctionFieldC.lean
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Analytic.CuspDecay
-import FLTForHuman.ModularCurve.Analytic.IntegralOrderBound
-import FLTForHuman.ModularCurve.OmegaRowT2
-import FLTForHuman.ModularCurve.Period.QExpansionDiff
-import FLTForHuman.ModularCurve.RelIndex.LevelRaise
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularForms.CuspFormMul
-import FLTForHuman.ModularForms.IsArithmeticQExpansion
-import FLTForHuman.ModularForms.QCoeffLevelOne
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Analytic.CuspDecay
+public import FLTForHuman.ModularCurve.Analytic.IntegralOrderBound
+public import FLTForHuman.ModularCurve.OmegaRowT2
+public import FLTForHuman.ModularCurve.Period.QExpansionDiff
+public import FLTForHuman.ModularCurve.RelIndex.LevelRaise
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularForms.CuspFormMul
+public import FLTForHuman.ModularForms.IsArithmeticQExpansion
+public import FLTForHuman.ModularForms.QCoeffLevelOne
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

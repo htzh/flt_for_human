@@ -22,19 +22,22 @@ Adapted to mathlib `v4.34.0` (the pin's names, gone or renamed): `AnalyticAt.fun
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_localCoordinate_evalAt_eq_pow.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_localCoordinate_evalAt_eq_pow.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+
+@[expose] public section
 
 set_option autoImplicit false
 

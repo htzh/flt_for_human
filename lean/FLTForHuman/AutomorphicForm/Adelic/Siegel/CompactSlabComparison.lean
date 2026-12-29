@@ -18,30 +18,32 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_setLIntegral_sub_sum_translate_sq_lt_of_agreesAwayFromFinite_of_coversModCentre_ample.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
-import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.RepTheory.LocalLanglands.PadicHeckeCosetSystem
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowData
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
-import FLTForHuman.NumberTheory.SiegelVolume
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.HeckeCharacter.Equality
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCovering
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.AmpleWindowData
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicIwasawa
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
+public import FLTForHuman.NumberTheory.SiegelVolume
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.HeckeCharacter.Equality
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the row's statements bind `letI`/instances for the adelic measures
@@ -922,10 +924,10 @@ abbrev rationalPoints : Subgroup (AdelicGL2 (𝓞 K) K) :=
 abbrev pairingIntegrand (s : ℝ) (x y : AdelicGL2 (𝓞 K) K → ℂ) : AdelicGL2 (𝓞 K) K → ℂ :=
   fun w => x w * (starRingEnd ℂ) (y w) * ((detNorm w ^ (-s) : ℝ) : ℂ)
 
-private scoped instance instCountableField : Countable K :=
+scoped instance instCountableField : Countable K :=
   (Module.finBasis ℚ K).equivFun.toEquiv.injective.countable
 
-private scoped instance instCountableRationalPoints : Countable ↥(rationalPoints K) := by
+scoped instance instCountableRationalPoints : Countable ↥(rationalPoints K) := by
   haveI : Countable (Matrix (Fin 2) (Fin 2) K) := inferInstanceAs (Countable (Fin 2 → Fin 2 → K))
   haveI : Countable (GL (Fin 2) K) := Units.val_injective.countable
   exact (MonoidHom.rangeRestrict_surjective (globalPoints (𝓞 K) K)).countable

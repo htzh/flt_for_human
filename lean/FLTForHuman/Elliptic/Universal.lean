@@ -18,11 +18,14 @@ Adaptations:
   is kept (as `algebraMap_injective'`).
 * the redundant `instance : CommRing Poly` re-declaration is dropped.
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Jacobian.Point
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.Algebra.Polynomial.Bivariate
-import Mathlib.RingTheory.Localization.FractionRing
-import FLTForHuman.Elliptic.Basic
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Jacobian.Point
+public import Mathlib.Algebra.Polynomial.Bivariate
+public import Mathlib.RingTheory.Localization.FractionRing
+public import FLTForHuman.Elliptic.Basic
+
+@[expose] public section
 
 noncomputable section
 

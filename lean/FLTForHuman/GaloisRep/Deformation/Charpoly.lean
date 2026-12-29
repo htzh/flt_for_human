@@ -76,10 +76,13 @@
   spec-pin: Theorems/Thm_Representation_exists_conj_eq_map_of_charpoly_coeff_mem_range_of_finite_of_span_range_eq_top.lean
   spec-pin: P2M/Sol/S_Representation_exists_conj_eq_map_of_charpoly_coeff_mem_range_of_finite_of_span_range_eq_top.lean
 -/
+module
 
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.Tactic.Group
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.Tactic.Group
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -234,7 +237,7 @@ theorem map_subringDescentMatMap (g : G) :
 
 omit [DecidableEq n] [Fintype n] in
 
-private theorem map_subtype_injective :
+theorem map_subtype_injective :
     Function.Injective (fun M : Matrix n n k => M.map (k.subtype)) :=
   Matrix.map_injective k.subtype_injective
 

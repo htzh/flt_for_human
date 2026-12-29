@@ -26,7 +26,13 @@
   per-declaration `linter.unusedSectionVars` suppression.  No file-wide option
   beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ReferenceMeasure
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ReferenceMeasure
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -76,7 +82,6 @@ variable [∀ w : InfinitePlace F, MeasurableSpace (w.Completion)] [∀ w : Infi
 
 -- The pin's binder shape keeps the (unused) `[NumberField F]` section variable, which
 -- `linter.unusedSectionVars` flags; suppress it here rather than change the statement.
-set_option linter.unusedSectionVars false in
 -- pin: integrable_mulHaarCompletion_comp_val_iff (S_NumberField_TateGlobal_integrable_zetaIntegrand.lean:2999)
 theorem integrable_mulHaarCompletion_comp_val_iff (w : InfinitePlace F) (μ : Measure w.Completion)
     (φ : w.Completion → ℂ) :
@@ -219,8 +224,6 @@ variable (w : InfinitePlace F)
 -- measure with `haveI`; the goal is a proposition, which `linter.style.haveILetI` flags.
 -- The pin keeps both `[μ.IsAddHaarMeasure]` and `[μ.Regular]`, which
 -- `linter.overlappingInstances` sees as overlapping.
-set_option linter.style.haveILetI false in
-set_option linter.overlappingInstances false in
 omit [NumberField F] in
 -- pin: integrable_one_add_norm_mul_distribHaarChar_rpow (S_NumberField_TateGlobal_integrable_zetaIntegrand.lean:3241)
 theorem integrable_one_add_norm_mul_distribHaarChar_rpow

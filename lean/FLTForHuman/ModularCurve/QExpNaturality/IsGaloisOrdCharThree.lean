@@ -23,14 +23,18 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_isGalois_ord_dvd_six_qExpFunctionFieldC_gammaH_of_char_three.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_isGalois_ord_dvd_six_qExpFunctionFieldC_gammaH_of_char_three.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.Gamma1Natural
-import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
-import FLTForHuman.ModularCurve.QExpNaturality.Descent
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
-import FLTForHuman.WeierstrassCurve.Torsion.NatCardStructure
-import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.Gamma1Natural
+public import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
+public import FLTForHuman.ModularCurve.QExpNaturality.Descent
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
+public import FLTForHuman.WeierstrassCurve.Torsion.NatCardStructure
+public import FLTForHuman.ModularForms.CohCarrier.TorsionOrbit
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -91,7 +95,7 @@ theorem E₀_Δ : (E₀ K).Δ = 1 := by
     WeierstrassCurve.b₈]
   linear_combination (21 : K) * h3
 
-private instance E₀_isElliptic : (E₀ K).IsElliptic := ⟨by rw [E₀_Δ]; exact isUnit_one⟩
+instance e0IsElliptic : (E₀ K).IsElliptic := ⟨by rw [E₀_Δ]; exact isUnit_one⟩
 
 theorem E₀_j : (E₀ K).j = 0 := WeierstrassCurve.j_eq_zero_of_char_three (E₀ K) (E₀_b₂ K)
 

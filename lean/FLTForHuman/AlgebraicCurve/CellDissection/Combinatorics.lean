@@ -27,28 +27,30 @@ The pin's `import Mathlib` is replaced by specific mathlib imports (plus the
 tactic modules the proofs use); the pin's names, statements and proofs are
 otherwise kept.
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.Chain
-import Mathlib.Data.List.ChainOfFn
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.Rotate
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.InvariantBasisNumber
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Logic.Relation
-import Mathlib.Order.Preorder.Finite
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.SplitIfs
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.List.Rotate
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.InvariantBasisNumber
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.Preorder.Finite
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.SplitIfs
+
+@[expose] public section
 
 set_option autoImplicit false
 

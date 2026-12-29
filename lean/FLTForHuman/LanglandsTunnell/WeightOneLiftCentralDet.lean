@@ -91,9 +91,12 @@
     and the row costs less than its own lemma. The project cap is 4,000,000, so there is no build
     risk. No `set_option maxHeartbeats` is carried.
 -/
+module
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftCentralScalar
-import FLTForHuman.NumberTheory.RatIdele.UnitResidue
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftCentralScalar
+public import FLTForHuman.NumberTheory.RatIdele.UnitResidue
+
+@[expose] public section
 
 set_option autoImplicit false
 

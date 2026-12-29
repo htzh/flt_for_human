@@ -27,13 +27,17 @@
 
   spec-pin: P2M/Sol/S_NumberField_AdelicBox_inv_measure_adelicBox_mul_integral_pureTensor_eq.lean
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicHaar.Uniqueness
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
-import Mathlib.NumberTheory.NumberField.Discriminant.Different
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.AdelicHaar.Uniqueness
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

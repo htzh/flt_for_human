@@ -35,11 +35,16 @@
   unused-section-variable linter on the four declarations whose statement never
   mentions the `K`-instance.
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Poisson
-import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.NormLeOne
-import Mathlib.NumberTheory.NumberField.FractionalIdeal
-import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Poisson
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.NormLeOne
+public import Mathlib.NumberTheory.NumberField.FractionalIdeal
+public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

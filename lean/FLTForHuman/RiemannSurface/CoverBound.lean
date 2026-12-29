@@ -17,9 +17,12 @@ The proof deliberately avoids any comparison between ordinary and bounded Čech
 cohomology or any Dolbeault/Kirov import; the only analytic input is the planar
 Cousin splitting `PlanarCousin.planar_cousin_split`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.BddHolo
-import FLTForHuman.RiemannSurface.PlanarCousin
+public import FLTForHuman.RiemannSurface.BddHolo
+public import FLTForHuman.RiemannSurface.PlanarCousin
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

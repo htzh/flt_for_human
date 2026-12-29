@@ -61,12 +61,16 @@
     the engine) and its `solution` (pin `:538`, the row) are statement-identical, and the row is
     stated at the row's name on purpose (FR-0221). `move_dead.py` — `0 declarations, 0 lines`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
-import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
+public import FLTForHuman.AutomorphicForm.Adelic.ArchComponentDictionary
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+
+@[expose] public section
 
 set_option autoImplicit false
 

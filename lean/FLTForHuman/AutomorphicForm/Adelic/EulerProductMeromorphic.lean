@@ -28,45 +28,48 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_meromorphicOn_partialEulerProduct_mul_weylIntertwiningIntegral_eq_mul.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_meromorphicOn_partialEulerProduct_mul_weylIntertwiningIntegral_eq_mul.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.EisensteinGeneral.PieceFactorizationDatum
-import FLTForHuman.EisensteinGeneral.PiecePartialEulerProduct
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.PureTensorProd
-import FLTForHuman.AutomorphicForm.Adelic.ArchAtomGeneral
-import FLTForHuman.AutomorphicForm.Adelic.LocalAtomIntegrable
-import FLTForHuman.AutomorphicForm.Adelic.HeightWeylMass
-import FLTForHuman.AutomorphicForm.Adelic.BigCellExpansion
-import FLTForHuman.EisensteinGeneral.ArchIntegralBound
-import FLTForHuman.EisensteinGeneral.Factorization
-import FLTForHuman.EisensteinGeneral.LocalRam
-import FLTForHuman.EisensteinGeneral.LocalUnr
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylSmooth
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
-import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
-import Mathlib.Analysis.Meromorphic.Basic
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.EisensteinGeneral.PieceFactorizationDatum
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionSpan
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.PureTensorProd
+public import FLTForHuman.AutomorphicForm.Adelic.ArchAtomGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.LocalAtomIntegrable
+public import FLTForHuman.AutomorphicForm.Adelic.HeightWeylMass
+public import FLTForHuman.AutomorphicForm.Adelic.BigCellExpansion
+public import FLTForHuman.EisensteinGeneral.ArchIntegralBound
+public import FLTForHuman.EisensteinGeneral.Factorization
+public import FLTForHuman.EisensteinGeneral.LocalRam
+public import FLTForHuman.EisensteinGeneral.LocalUnr
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FujisakiC3
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylSmooth
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
+public import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+public import Mathlib.Analysis.Meromorphic.Basic
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import FLTForHuman.NumberTheory.AdelicFourier.IntegrableTensor
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's `letI`/`haveI` declarations are load-bearing: they feed instance search (the same

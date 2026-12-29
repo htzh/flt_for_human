@@ -28,7 +28,11 @@
   `(v) (r)` explicit (`NumberTheory/AdelicLevel/IdealBall.lean:87`). The statement is
   unchanged; no alias was added to `AdelicBox.lean`.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Membership
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Membership
+
+@[expose] public section
 
 set_option autoImplicit false
 

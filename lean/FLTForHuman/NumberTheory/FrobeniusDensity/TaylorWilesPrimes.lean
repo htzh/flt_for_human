@@ -9,12 +9,15 @@
   Transcribed verbatim from `Definitions/Def_TaylorWiles_Primes.lean`
   (pinned `aa2d8b3`, 106 lines). The mathematics is math/018 §6.
 -/
-import Mathlib.RingTheory.Frobenius
-import Mathlib.NumberTheory.RamificationInertia.Galois
-import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
-import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Norm
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+module
+
+public import Mathlib.RingTheory.Frobenius
+public import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.FieldTheory.Galois.IsGaloisGroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

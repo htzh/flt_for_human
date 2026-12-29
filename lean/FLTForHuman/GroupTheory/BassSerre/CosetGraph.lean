@@ -36,12 +36,16 @@
   spec-pin: P2M/Sol/S_Monoid_CoprodI_isTree_cosetGraph.lean
   spec-pin: Theorems/Thm_Monoid_CoprodI_isTree_cosetGraph.lean
 -/
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
-import Mathlib.GroupTheory.CoprodI
-import Mathlib.GroupTheory.Index
-import Mathlib.Tactic
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+public import Mathlib.GroupTheory.CoprodI
+public import Mathlib.GroupTheory.Index
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

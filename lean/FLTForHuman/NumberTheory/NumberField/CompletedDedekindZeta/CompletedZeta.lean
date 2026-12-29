@@ -33,15 +33,19 @@
   `… in` overrides are not transcribed; the port's global cap is `4000000`.  Proofs
   are adapted to mathlib `v4.34.0`.
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Unfolding
-import Mathlib.Algebra.BigOperators.Ring.Nat
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.NumberTheory.LSeries.SumCoeff
-import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
-import Mathlib.RingTheory.ClassGroup.Basic
-import Mathlib.RingTheory.DedekindDomain.Different
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Unfolding
+public import Mathlib.Algebra.BigOperators.Ring.Nat
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.NumberTheory.LSeries.SumCoeff
+public import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
+public import Mathlib.RingTheory.ClassGroup.Basic
+public import Mathlib.RingTheory.DedekindDomain.Different
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

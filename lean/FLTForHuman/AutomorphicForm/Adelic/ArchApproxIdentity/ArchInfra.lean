@@ -27,19 +27,21 @@
   probability/left-invariance/Haar facts) stay local to this module, as at the pin.
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isArchTestFactor_isArchFactorBiFinite_tendsto_integral_of_mem_archCutSubmodule.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchHaar
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Frame
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.Sets.Compacts
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchHaar
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnNearIdentity
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.Topology.Sets.Compacts
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
 -- The pin's `letI`/`haveI` walls feed instance search (Haar measure and inclusions).
-set_option linter.style.haveILetI false
 
 open NumberField NumberField.AdelicLevel AutomorphicForm AutomorphicForm.WindowedSiegel
   IsDedekindDomain Matrix MeasureTheory Topology TopologicalSpace
@@ -53,13 +55,13 @@ variable (F : Type) [Field F] [NumberField F]
 theorem isHaarMeasure_archHaarK :
     @Measure.IsHaarMeasure (GL (Fin 2) (InfiniteAdeleRing F)) _ _ (glBorelOf (InfiniteAdeleRing F))
       (archHaarK F) := by
-  letI := glBorelOf (InfiniteAdeleRing F)
-  haveI := borelSpace_glBorelOf (InfiniteAdeleRing F)
-  haveI : T2Space (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
+  let := glBorelOf (InfiniteAdeleRing F)
+  have := borelSpace_glBorelOf (InfiniteAdeleRing F)
+  have : T2Space (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
     inferInstanceAs (T2Space (Fin 2 → Fin 2 → InfiniteAdeleRing F))
-  haveI : LocallyCompactSpace (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
+  have : LocallyCompactSpace (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
     inferInstanceAs (LocallyCompactSpace (Fin 2 → Fin 2 → InfiniteAdeleRing F))
-  haveI : LocallyCompactSpace (GL (Fin 2) (InfiniteAdeleRing F)) :=
+  have : LocallyCompactSpace (GL (Fin 2) (InfiniteAdeleRing F)) :=
     Units.isClosedEmbedding_embedProduct.locallyCompactSpace
   exact Measure.isHaarMeasure_haarMeasure _
 
@@ -70,13 +72,13 @@ namespace ArchInfraTopology
 variable (F : Type) [Field F] [NumberField F]
 
 theorem secondCountableTopology_infiniteAdeleRing : SecondCountableTopology (InfiniteAdeleRing F) := by
-  haveI : ∀ w : InfinitePlace F, ProperSpace w.Completion :=
+  have : ∀ w : InfinitePlace F, ProperSpace w.Completion :=
     fun w => NumberField.AdelicBox.properSpace_completion (K := F) w
   exact inferInstanceAs (SecondCountableTopology ((w : InfinitePlace F) → w.Completion))
 
 theorem secondCountableTopology_archMatrix :
     SecondCountableTopology (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) := by
-  haveI := secondCountableTopology_infiniteAdeleRing F
+  have := secondCountableTopology_infiniteAdeleRing F
   exact inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → InfiniteAdeleRing F))
 
 omit [NumberField F] in
@@ -84,8 +86,8 @@ theorem t2Space_archMatrix' : T2Space (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing
   inferInstanceAs (T2Space (Fin 2 → Fin 2 → InfiniteAdeleRing F))
 
 theorem secondCountableTopology_archGL : SecondCountableTopology (GL (Fin 2) (InfiniteAdeleRing F)) := by
-  haveI := secondCountableTopology_archMatrix F
-  haveI : SecondCountableTopology (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F))ᵐᵒᵖ :=
+  have := secondCountableTopology_archMatrix F
+  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F))ᵐᵒᵖ :=
     MulOpposite.opHomeomorph.symm.secondCountableTopology
   exact Units.isEmbedding_embedProduct.secondCountableTopology
 
@@ -95,29 +97,29 @@ theorem locallyCompactSpace_archMatrix :
 
 theorem _root_.ArchInfraTopology.locallyCompactSpace_archGL :
     LocallyCompactSpace (GL (Fin 2) (InfiniteAdeleRing F)) := by
-  haveI := t2Space_archMatrix' F
-  haveI := locallyCompactSpace_archMatrix F
+  have := t2Space_archMatrix' F
+  have := locallyCompactSpace_archMatrix F
   exact Units.isClosedEmbedding_embedProduct.locallyCompactSpace
 
 omit [NumberField F] in
 theorem secondCountableTopology_placeGL (w : InfinitePlace F) :
     SecondCountableTopology (GL (Fin 2) w.Completion) := by
-  haveI : ProperSpace w.Completion := NumberField.AdelicBox.properSpace_completion (K := F) w
-  haveI : SecondCountableTopology (Matrix (Fin 2) (Fin 2) w.Completion) :=
+  have : ProperSpace w.Completion := NumberField.AdelicBox.properSpace_completion (K := F) w
+  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) w.Completion) :=
     inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → w.Completion))
-  haveI : SecondCountableTopology (Matrix (Fin 2) (Fin 2) w.Completion)ᵐᵒᵖ :=
+  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) w.Completion)ᵐᵒᵖ :=
     MulOpposite.opHomeomorph.symm.secondCountableTopology
   exact Units.isEmbedding_embedProduct.secondCountableTopology
 
 omit [NumberField F] in
 theorem secondCountableTopology_rowIsometrySubgroup₀ (w : InfinitePlace F) :
     SecondCountableTopology (rowIsometrySubgroup₀ w.Completion) := by
-  haveI := secondCountableTopology_placeGL F w
+  have := secondCountableTopology_placeGL F w
   exact Topology.IsEmbedding.subtypeVal.secondCountableTopology
 
 theorem secondCountableTopology_piRowIsometrySubgroup₀ :
     SecondCountableTopology (Π w : InfinitePlace F, rowIsometrySubgroup₀ w.Completion) := by
-  haveI : ∀ w : InfinitePlace F, SecondCountableTopology (rowIsometrySubgroup₀ w.Completion) :=
+  have : ∀ w : InfinitePlace F, SecondCountableTopology (rowIsometrySubgroup₀ w.Completion) :=
     secondCountableTopology_rowIsometrySubgroup₀ F
   infer_instance
 
@@ -136,9 +138,9 @@ omit [NumberField F] in
 theorem isTopologicalGroup_archGL : IsTopologicalGroup (GL (Fin 2) (InfiniteAdeleRing F)) := inferInstance
 
 theorem sigmaFinite_archHaarK [(archHaarK F).IsHaarMeasure] : SigmaFinite (archHaarK F) := by
-  haveI := secondCountableTopology_archGL F
-  haveI := locallyCompactSpace_archGL F
-  haveI : IsLocallyFiniteMeasure (archHaarK F) := isLocallyFiniteMeasure_of_isFiniteMeasureOnCompacts
+  have := secondCountableTopology_archGL F
+  have := locallyCompactSpace_archGL F
+  have : IsLocallyFiniteMeasure (archHaarK F) := isLocallyFiniteMeasure_of_isFiniteMeasureOnCompacts
   exact sigmaFinite_of_locallyFinite
 
 end ArchInfraTopology
@@ -235,7 +237,7 @@ theorem range_toUnit :
 theorem isCompact_rowIsometrySubgroup₀ [ProperSpace K] :
     IsCompact (rowIsometrySubgroup₀ K : Set (GL (Fin 2) K)) := by
   rw [← range_toUnit]
-  haveI : CompactSpace (rowIsoSet K) := isCompact_iff_compactSpace.mp (isCompact_rowIsoSet K)
+  have : CompactSpace (rowIsoSet K) := isCompact_iff_compactSpace.mp (isCompact_rowIsoSet K)
   exact isCompact_range (continuous_toUnit K)
 
 end Compact
@@ -248,7 +250,7 @@ abbrev Kw (w : InfinitePlace F) : Type := rowIsometrySubgroup₀ w.Completion
 
 abbrev Kprod : Type := Π w : InfinitePlace F, Kw F w
 
-private scoped instance compactSpace_Kw (w : InfinitePlace F) : CompactSpace (Kw F w) :=
+scoped instance compactSpace_Kw (w : InfinitePlace F) : CompactSpace (Kw F w) :=
   haveI : ProperSpace w.Completion := NumberField.AdelicBox.properSpace_completion (K := F) w
   isCompact_iff_compactSpace.mp (isCompact_rowIsometrySubgroup₀ w.Completion)
 
@@ -359,20 +361,20 @@ def muK : Measure (Kprod F) := Measure.haarMeasure (KprodTop F)
 theorem muK_univ : muK F Set.univ = 1 :=
   Measure.haarMeasure_self (K₀ := KprodTop F)
 
-private scoped instance isProbabilityMeasure_muK : IsProbabilityMeasure (muK F) := ⟨muK_univ F⟩
+scoped instance isProbabilityMeasure_muK : IsProbabilityMeasure (muK F) := ⟨muK_univ F⟩
 
-private scoped instance isMulLeftInvariant_muK : (muK F).IsMulLeftInvariant := by
+scoped instance isMulLeftInvariant_muK : (muK F).IsMulLeftInvariant := by
   unfold muK
   infer_instance
 
-private scoped instance isHaarMeasure_muK : (muK F).IsHaarMeasure := by
+scoped instance isHaarMeasure_muK : (muK F).IsHaarMeasure := by
   unfold muK
   infer_instance
 
 theorem isMulRightInvariant_muK : (muK F).IsMulRightInvariant := by
   refine ⟨fun g => ?_⟩
   have hg : Measurable fun κ : Kprod F => κ * g := (continuous_mul_const g).measurable
-  haveI : IsFiniteMeasureOnCompacts (Measure.map (· * g) (muK F)) := ⟨fun _ _ => measure_lt_top _ _⟩
+  have : IsFiniteMeasureOnCompacts (Measure.map (· * g) (muK F)) := ⟨fun _ _ => measure_lt_top _ _⟩
   have hfac : (Measure.map (· * g) (muK F)).haarScalarFactor (muK F) = 1 := by
     have h := Measure.measure_isMulInvariant_eq_smul_of_isCompact_closure (Measure.map (· * g) (muK F))
       (muK F) (s := Set.univ) isClosed_closure.isCompact
@@ -399,14 +401,14 @@ section Alpha4
 variable (F : Type) [Field F] [NumberField F]
 
 -- private re-derivation: the public copy is `ArchInfraTopology.archGLMeasurableSpace`
-private abbrev archGLMeasurableSpace : MeasurableSpace (GL (Fin 2) (InfiniteAdeleRing F)) :=
+abbrev archGLMeasurableSpace : MeasurableSpace (GL (Fin 2) (InfiniteAdeleRing F)) :=
   glBorelOf (InfiniteAdeleRing F)
 
 attribute [local instance] archGLMeasurableSpace
 
 -- private re-derivation: the public copy is `ArchInfraTopology.archGLBorelSpace`
 omit [NumberField F] in
-private theorem archGLBorelSpace : BorelSpace (GL (Fin 2) (InfiniteAdeleRing F)) :=
+theorem archGLBorelSpace : BorelSpace (GL (Fin 2) (InfiniteAdeleRing F)) :=
   borelSpace_glBorelOf (InfiniteAdeleRing F)
 
 attribute [local instance] archGLBorelSpace
@@ -418,7 +420,7 @@ theorem t2Space_archMatrix : T2Space (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing 
 attribute [local instance] t2Space_archMatrix
 
 -- private re-derivation: the public copy is `ArchInfraTopology.locallyCompactSpace_archGL`
-private theorem _root_.ArchInfra.locallyCompactSpace_archGL :
+theorem _root_.ArchInfra.locallyCompactSpace_archGL :
     LocallyCompactSpace (GL (Fin 2) (InfiniteAdeleRing F)) :=
   haveI : LocallyCompactSpace (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
     inferInstanceAs (LocallyCompactSpace (Fin 2 → Fin 2 → InfiniteAdeleRing F))
@@ -452,7 +454,7 @@ theorem haarScalarFactor_map_mul_inclArch [(archHaarK F).IsHaarMeasure] (κ : Kp
     (Measure.map (· * inclArch F κ) (archHaarK F)).haarScalarFactor (archHaarK F) = 1 := by
   have hg : Measurable fun x : GL (Fin 2) (InfiniteAdeleRing F) => x * inclArch F κ :=
     (continuous_mul_const _).measurable
-  haveI : IsFiniteMeasureOnCompacts (Measure.map (· * inclArch F κ) (archHaarK F)) := by
+  have : IsFiniteMeasureOnCompacts (Measure.map (· * inclArch F κ) (archHaarK F)) := by
     refine ⟨fun C hC => ?_⟩
     rw [Measure.map_apply hg hC.isClosed.measurableSet]
     exact ((Homeomorph.mulRight (inclArch F κ)).isCompact_preimage.mpr hC).measure_lt_top
@@ -473,7 +475,7 @@ theorem integral_archHaarK_mul_inclArch [(archHaarK F).IsHaarMeasure] (κ : Kpro
     ∫ x, h (x * inclArch F κ) ∂archHaarK F = ∫ x, h x ∂archHaarK F := by
   have hg : Measurable fun x : GL (Fin 2) (InfiniteAdeleRing F) => x * inclArch F κ :=
     (continuous_mul_const _).measurable
-  haveI : IsFiniteMeasureOnCompacts (Measure.map (· * inclArch F κ) (archHaarK F)) := by
+  have : IsFiniteMeasureOnCompacts (Measure.map (· * inclArch F κ) (archHaarK F)) := by
     refine ⟨fun C hC => ?_⟩
     rw [Measure.map_apply hg hC.isClosed.measurableSet]
     exact ((Homeomorph.mulRight (inclArch F κ)).isCompact_preimage.mpr hC).measure_lt_top

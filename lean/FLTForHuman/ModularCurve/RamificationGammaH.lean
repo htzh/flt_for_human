@@ -20,9 +20,13 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_two_mul_ramification_eq_card_stabilizer_gammaH.lean
 -/
-import FLTForHuman.ModularCurve.RamificationEqCardStabilizer
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.XH.FunctionField
+module
+
+public import FLTForHuman.ModularCurve.RamificationEqCardStabilizer
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
+public import FLTForHuman.ModularCurve.XH.FunctionField
+
+@[expose] public section
 
 set_option autoImplicit false
 

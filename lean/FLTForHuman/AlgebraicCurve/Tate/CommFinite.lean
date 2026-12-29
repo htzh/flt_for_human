@@ -32,9 +32,13 @@ The pin's local `maxHeartbeats` raises are not transcribed (the project cap is
   spec-pin: Theorems/Thm_AlgebraicCurve_tateCommFinite.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_tateCommFinite.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
-import Mathlib.Algebra.Group.Int.TypeTags
-import FLTForHuman.AlgebraicCurve.Place.Completion
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import Mathlib.Algebra.Group.Int.TypeTags
+public import FLTForHuman.AlgebraicCurve.Place.Completion
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

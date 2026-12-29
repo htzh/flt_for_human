@@ -51,14 +51,18 @@
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/P2M/Sol/S_AutomorphicForm_exists_sesqForm_eq_peterssonIntegral_of_isGenuineCuspRealizationAt_of_isFundamentalDomain.lean
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_AutomorphicForm_exists_sesqForm_eq_peterssonIntegral_of_isGenuineCuspRealizationAt_of_isFundamentalDomain.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -566,7 +570,7 @@ private abbrev pairFn (s : ℝ) (x y : AdelicGL2 (𝓞 F) F → ℂ) : AdelicGL2
 scoped instance instCountableF : Countable F :=
   (Module.finBasis ℚ F).equivFun.toEquiv.injective.countable
 
-private scoped instance instCountableΓ : Countable ↥(Γp F) := by
+scoped instance instCountableΓ : Countable ↥(Γp F) := by
   have : Countable (Matrix (Fin 2) (Fin 2) F) := inferInstanceAs (Countable (Fin 2 → Fin 2 → F))
   have : Countable (GL (Fin 2) F) := Units.val_injective.countable
   exact (MonoidHom.rangeRestrict_surjective (globalPoints (𝓞 F) F)).countable
@@ -719,7 +723,6 @@ theorem smulInvariantMeasure_slab (a b : ℝ) :
     SMulInvariantMeasure ↥(Γp F) (AdelicGL2 (𝓞 F) F) ((μH F).restrict (slab F a b)) :=
   smulInvariantMeasure_restrict (Γp F) (μH F) (measurableSet_slab a b) (fun γ => preimage_subtype_mul_slab γ a b)
 
-set_option linter.style.haveILetI false in
 -- pin: P2MW.S_AutomorphicForm_CuspidalSpectrum_exists_forall_setLIntegral_le_mul_setLIntegral_of_isSlabFundamentalDomain_of_coversModCentre_ample.setLIntegral_fd_le_sum_mul (P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_forall_setLIntegral_le_mul_setLIntegral_of_isSlabFundamentalDomain_of_coversModCentre_ample.lean:151)
 theorem setLIntegral_fd_le_sum_mul {D S : Set (AdelicGL2 (𝓞 F) F)} {a b : ℝ} {N : Finset (AdeleRing (𝓞 F) F)ˣ}
     {f : AdelicGL2 (𝓞 F) F → ℂ} {χ : (AdeleRing (𝓞 F) F)ˣ → ℂ}

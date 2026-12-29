@@ -24,8 +24,14 @@
   spec-pin: Theorems/Thm_AlgebraicCurve_Place_ord_eq_zero_of_not_mem_of_eval_monic_eq_zero_of_coeff_eq_aeval_inv_div.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ord_eq_zero_of_not_mem_of_eval_monic_eq_zero_of_coeff_eq_aeval_inv_div.lean
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.RingTheory.Henselian
+
+@[expose] public section
 
 set_option autoImplicit false
 

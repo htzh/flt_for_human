@@ -12,10 +12,14 @@
 
   spec-pin: Definitions/Def_LanglandsTunnell_DeltaLift.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArithRealization
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArithRealization
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+
+@[expose] public section
 
 set_option autoImplicit false
 

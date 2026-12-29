@@ -10,10 +10,13 @@ subordinate to a slight enlargement of the cover is used to split the cocycle sm
 glued `∂̄`-datum is solved on the ball by `PlanarDbarOpenDisk.dbar_solvable_open_disk`; the
 holomorphic correction gives the desired holomorphic `0`-cochains.
 -/
+module
 
-import FLTForHuman.RiemannSurface.PlanarDbarOpenDisk
-import Mathlib.Geometry.Manifold.PartitionOfUnity
-import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
+public import FLTForHuman.RiemannSurface.PlanarDbarOpenDisk
+public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

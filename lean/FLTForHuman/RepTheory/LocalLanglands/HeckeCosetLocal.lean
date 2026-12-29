@@ -27,13 +27,17 @@
 
   spec-pin: Definitions/Def_LocalLanglands_HeckeCosetLocal.lean
 -/
-import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
-import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroupOpen
-import FLTForHuman.RepTheory.AbstractHeckeOperator
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-import Mathlib.Topology.Algebra.Group.Pointwise
+module
+
+public import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroup
+public import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroupOpen
+public import FLTForHuman.RepTheory.AbstractHeckeOperator
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.Topology.Algebra.Group.Pointwise
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 set_option autoImplicit false
 

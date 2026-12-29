@@ -6,7 +6,11 @@
   is Route-2, via the annulus-local addition theorem and the norm-one
   perturbation avoiding collisions.
 -/
-import FLTForHuman.TateCurve.PointAddAnnulus
+module
+
+public import FLTForHuman.TateCurve.PointAddAnnulus
+
+@[expose] public section
 
 set_option autoImplicit false
 

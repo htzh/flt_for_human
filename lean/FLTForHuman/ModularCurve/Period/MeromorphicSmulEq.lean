@@ -27,18 +27,22 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_meromorphic_smul_eq_mul_of_slashInvariant_residue.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_meromorphic_smul_eq_mul_of_slashInvariant_residue.lean
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import FLTForHuman.ModularForms.Analytic.MeromorphicLogDeriv
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Complex.UpperHalfPlane.FunctionsBoundedAtInfty
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import FLTForHuman.ModularForms.Analytic.MeromorphicLogDeriv
+
+@[expose] public section
 
 open scoped MatrixGroups Topology ModularForm
 open UpperHalfPlane Filter Set Metric
@@ -81,7 +85,7 @@ private theorem res_lift {m : ℍ → ℤ} {ω : ℍ → ℂ}
     simp only [Function.comp_apply, ofComplex_apply_of_im_pos ha]
     exact hval h0
 
-private def GSpec (m : ℍ → ℤ) (ω : ℍ → ℂ) (G : ℂ → ℂ) : Prop :=
+def GSpec (m : ℍ → ℤ) (ω : ℍ → ℂ) (G : ℂ → ℂ) : Prop :=
   ∀ τ : ℍ, MeromorphicAt G τ ∧ meromorphicOrderAt G τ = (m τ : WithTop ℤ) ∧
     (m τ ≠ 0 → G τ = 0) ∧
     (m τ = 0 → AnalyticAt ℂ G τ ∧ G τ ≠ 0 ∧ HasDerivAt G (ω τ * G τ) τ)
@@ -140,7 +144,7 @@ private theorem GSpec.meromorphicOrderAt_ofComplex (τ : ℍ) :
 
 end Spec
 
-private def μ (g : SL(2, ℤ)) (z : ℂ) : ℂ := ((g • ofComplex z : ℍ) : ℂ)
+def μ (g : SL(2, ℤ)) (z : ℂ) : ℂ := ((g • ofComplex z : ℍ) : ℂ)
 
 private theorem μ_coe (g : SL(2, ℤ)) (τ : ℍ) : μ g τ = ((g • τ : ℍ) : ℂ) := by
   simp [μ, ofComplex_apply]

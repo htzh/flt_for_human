@@ -48,23 +48,26 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isArchSmoothAtComplex_rightConv_and_exists_archCasimirAtComplex_rightConv_eq_of_isArchBiFinite.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isArchSmoothAtComplex_rightConv_and_exists_archCasimirAtComplex_rightConv_eq_of_isArchBiFinite.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmooth
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutReproducer
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConv
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmooth
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutReproducer
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
+
+@[expose] public section
 
 set_option autoImplicit false
 

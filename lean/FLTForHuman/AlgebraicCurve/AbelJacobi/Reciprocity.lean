@@ -29,10 +29,13 @@ the `I` spelling on a `Prop`), and `Nontrivial Ω[F⁄ℂ]` is itself an instanc
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_loops_pathIntegral_reciprocity.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_loops_pathIntegral_reciprocity.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
-import FLTForHuman.LinearAlgebra.Symplectic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
+public import FLTForHuman.LinearAlgebra.Symplectic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

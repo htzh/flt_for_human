@@ -45,8 +45,12 @@
   spec-pin: P2M/Sol/S_ModularCurve_package_of_socket.lean
 
 -/
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.Fields
+module
+
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.Fields
+
+@[expose] public section
 
 set_option autoImplicit false
 

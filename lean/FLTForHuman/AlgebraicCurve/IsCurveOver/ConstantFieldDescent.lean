@@ -19,25 +19,29 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_exists_constantFieldDescent_finset.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_constantFieldDescent_correspondence.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_constantFieldDescent_correspondence.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import FLTForHuman.FieldTheory.NonemptyRingHomComplex
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.Analysis.Complex.Cardinality
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Classification
-import Mathlib.FieldTheory.Perfect
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.RingTheory.Algebraic.Cardinality
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.EssentialFiniteness
-import Mathlib.RingTheory.Flat.Basic
-import Mathlib.SetTheory.Cardinal.Continuum
-import Mathlib.SetTheory.Cardinal.Subfield
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionExists
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.FieldTheory.NonemptyRingHomComplex
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.Analysis.Complex.Cardinality
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Classification
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.RingTheory.Algebraic.Cardinality
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.EssentialFiniteness
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.SetTheory.Cardinal.Continuum
+public import Mathlib.SetTheory.Cardinal.Subfield
+
+@[expose] public section
 
 set_option autoImplicit false
 

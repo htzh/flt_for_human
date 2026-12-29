@@ -40,14 +40,18 @@
   spec-pin: Theorems/Thm_Representation_exists_extend_forall_apply_mul_of_injective.lean
   spec-pin: P2M/Sol/S_Representation_exists_extend_forall_apply_mul_of_injective.lean
 -/
+module
 
-import Mathlib.Algebra.Module.LinearMap.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.GroupTheory.Coset.Defs
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.RepresentationTheory.Basic
+public import Mathlib.Algebra.Module.LinearMap.Basic
+public import Mathlib.GroupTheory.Coset.Defs
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Analysis.Complex.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

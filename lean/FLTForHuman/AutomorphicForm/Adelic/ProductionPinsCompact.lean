@@ -14,8 +14,12 @@
   the port modules below; the pin namespaces are kept. mathlib `v4.34.0` has no
   counterpart, and there is no proof-level drift.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+
+@[expose] public section
 
 set_option autoImplicit false
 

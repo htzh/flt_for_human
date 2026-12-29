@@ -25,16 +25,19 @@ restriction/gluing axioms, `O_X(0)`, the generic single-point skyscraper sheaf, 
 short exact sequence on an isolating cover.  The multi-point product sheaf and sequence are
 built on top of the same pointwise constructions.
 -/
+module
 
-import FLTForHuman.RiemannSurface.Sheaves
-import FLTForHuman.RiemannSurface.ChartDiskCover
-import FLTForHuman.RiemannSurface.SixTerm
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.Calculus.DSlope
-import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+public import FLTForHuman.RiemannSurface.Sheaves
+public import FLTForHuman.RiemannSurface.ChartDiskCover
+public import FLTForHuman.RiemannSurface.SixTerm
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.Calculus.DSlope
+public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -1206,7 +1209,7 @@ noncomputable def skyscraperRes (P : X) {U V : Opens X} (h : V ≤ U) :
     unfold skyscraperResFun
     by_cases hV : P ∈ V <;> simp [hV]
 
-private lemma skyscraperSections_locality (P : X) {U : Opens X}
+lemma skyscraperSections_locality (P : X) {U : Opens X}
     {ι : Type} (V : ι → Opens X) (hU : (⨆ i, V i) = U)
     (s t : SkyscraperSection P U)
     (h : ∀ i, skyscraperRes P (hU ▸ le_iSup V i) s =
@@ -1221,7 +1224,7 @@ private lemma skyscraperSections_locality (P : X) {U : Opens X}
     have ht0 : t.1 = 0 := t.2 hP
     rw [hs0, ht0]
 
-private lemma skyscraperSections_gluing (P : X) {U : Opens X}
+lemma skyscraperSections_gluing (P : X) {U : Opens X}
     {ι : Type} (V : ι → Opens X) (hU : (⨆ i, V i) = U)
     (s : ∀ i, SkyscraperSection P (V i))
     (hcompat : ∀ i j,

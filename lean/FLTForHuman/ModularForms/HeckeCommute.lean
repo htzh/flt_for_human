@@ -23,10 +23,14 @@
   `S_CuspForm_heckeTLin_heckeULin_comm` (10), `S_ModularForm_heckeTLin_comm` (12)
   and the five `S_LaurentSeries_commute_*` (20 each).
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckeOperatorForms
-import FLTForHuman.ModularCurve.Defs.LaurentSeriesHecke
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.HeckeOperatorForms
+public import FLTForHuman.ModularCurve.Defs.LaurentSeriesHecke
+
+@[expose] public section
 
 set_option autoImplicit false
 

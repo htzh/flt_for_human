@@ -46,11 +46,20 @@ The public statements are the pin's verbatim.
   spec-pin: Definitions/Def_ModularCurve_FrobeniusModL.lean
   spec-pin: Definitions/Def_ModularCurve_X0ModL.lean
 -/
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.RingTheory.PowerSeries.Expand
-import Mathlib.RingTheory.MvPowerSeries.Expand
+module
+
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.RingTheory.PowerSeries.Expand
+public import Mathlib.RingTheory.MvPowerSeries.Expand
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.X1.Defs
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

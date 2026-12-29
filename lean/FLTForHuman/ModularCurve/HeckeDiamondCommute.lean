@@ -74,13 +74,17 @@ spec-pin: P2M/Sol/S_ModularCurve_diamondHBar_mul.lean
 spec-pin: Theorems/Thm_ModularCurve_heckeDiamondCommuteBar.lean
 spec-pin: P2M/Sol/S_ModularCurve_heckeDiamondCommuteBar.lean
 -/
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
-import FLTForHuman.ModularCurve.X1.DiamondLift
-import FLTForHuman.ModularCurve.X1.HeckeCommute
-import FLTForHuman.ModularCurve.X1.HeckeModule
+module
+
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
+public import FLTForHuman.ModularCurve.X1.DiamondLift
+public import FLTForHuman.ModularCurve.X1.HeckeCommute
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+
+@[expose] public section
 
 set_option autoImplicit false
 

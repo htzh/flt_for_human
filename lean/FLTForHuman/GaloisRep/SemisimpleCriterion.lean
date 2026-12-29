@@ -83,25 +83,29 @@ spec-pin: P2M/Sol/S_GaloisRep_exists_isSemisimpleRepresentation_charpoly_map_eq_
 spec-pin: P2M/Sol/S_ValuationSubring_IsFrobeniusAt_apply_eq_pow_of_pow_eq_one.lean
 spec-pin: P2M/Sol/S_ValuationSubring_charP_residueField_of_liesOverPrime.lean
 -/
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.GaloisRep.Defs.Ramification
-import FLTForHuman.GaloisRep.Defs.Residual
-import FLTForHuman.GaloisRep.Deformation.Charpoly
-import FLTForHuman.GaloisRep.Deformation.FiniteDescent
-import FLTForHuman.GaloisRep.SemisimpleDescent
-import FLTForHuman.ModularCurve.ResidualDescent
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeIsFrobeniusAtConjPow
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import FLTForHuman.GaloisRep.Prelude
-import Mathlib.FieldTheory.KrullTopology
-import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.Charpoly.Basic
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.RingTheory.Trace.Defs
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import FLTForHuman.GaloisRep.Defs.Residual
+public import FLTForHuman.GaloisRep.Deformation.Charpoly
+public import FLTForHuman.GaloisRep.Deformation.FiniteDescent
+public import FLTForHuman.GaloisRep.SemisimpleDescent
+public import FLTForHuman.ModularCurve.ResidualDescent
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeIsFrobeniusAtConjPow
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import FLTForHuman.GaloisRep.Prelude
+public import Mathlib.FieldTheory.KrullTopology
+public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.RingTheory.Trace.Defs
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 

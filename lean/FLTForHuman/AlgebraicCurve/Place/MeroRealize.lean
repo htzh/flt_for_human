@@ -30,15 +30,19 @@ declarations (all but the `private le_radius_of_bound`), consumed by
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_localParam_meromorphicOrderAt_evalAt_eq_ord_complex.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_localParam_meromorphicOrderAt_evalAt_eq_ord_complex.lean
 -/
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
-import FLTForHuman.AlgebraicCurve.Place.TranscendentalOfOrdNeZero
-import FLTForHuman.Analysis.PowerSeries.EisensteinAlgSeries
-import Mathlib.Analysis.Analytic.OfScalars
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesModel
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+public import FLTForHuman.AlgebraicCurve.Place.TranscendentalOfOrdNeZero
+public import FLTForHuman.Analysis.PowerSeries.EisensteinAlgSeries
+public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.Algebraic.Basic
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

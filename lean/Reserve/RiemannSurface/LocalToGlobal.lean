@@ -8,13 +8,16 @@ root-gluing theorems L2, and two-set gluing along a connected overlap (Building
 Block A).  The full exhaustion splitting theorem L3 (Building Block B) is still to
 be proved; see `UniformizationPart2.md` §1.6 and §2.0.
 -/
+module
 
-import Reserve.RiemannSurface.LocallyConstantCech
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.RingTheory.RootsOfUnity.Basic
-import Mathlib.Topology.Algebra.Group.Units
-import Reserve.RiemannSurface.GreenFunction
-import Reserve.RiemannSurface.KoebeGrowth
+public import Reserve.RiemannSurface.LocallyConstantCech
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Basic
+public import Mathlib.Topology.Algebra.Group.Units
+public import Reserve.RiemannSurface.GreenFunction
+public import Reserve.RiemannSurface.KoebeGrowth
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

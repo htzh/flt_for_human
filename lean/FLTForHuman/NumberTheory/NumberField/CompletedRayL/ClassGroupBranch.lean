@@ -14,11 +14,15 @@
   Euler-factor identity D, with the row assembled from them — and the three lemmas D still needs.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupLSeries
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayCoefficients
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernel
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
-import Mathlib.Analysis.Complex.RemovableSingularity
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.ClassGroupLSeries
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayCoefficients
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernel
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
+public import Mathlib.Analysis.Complex.RemovableSingularity
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

@@ -76,18 +76,22 @@ spec-pin: Theorems/Thm_ModularCurve_relfinrank_xHHeckeCompositum_eq_mul.lean
 spec-pin: P2M/Sol/S_ModularCurve_relfinrank_xHHeckeCompositum_eq_mul.lean
 spec-pin: Theorems/Thm_ModularCurve_relfinrank_x1HeckeCompositum_eq_mul.lean
 -/
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.ModularCurve.Degree.Relfinrank
-import FLTForHuman.ModularCurve.RelIndex.LeRelIndex
-import FLTForHuman.ModularCurve.RelIndex.LeRelrank
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import FLTForHuman.ModularCurve.X1.QExpansionDiv
-import FLTForHuman.ModularCurve.XH.DiamondLift
-import FLTForHuman.Modular.Algebra.CongruenceFactorization
-import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+module
+
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.ModularCurve.Degree.Relfinrank
+public import FLTForHuman.ModularCurve.RelIndex.LeRelIndex
+public import FLTForHuman.ModularCurve.RelIndex.LeRelrank
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularCurve.X1.QExpansionDiv
+public import FLTForHuman.ModularCurve.XH.DiamondLift
+public import FLTForHuman.Modular.Algebra.CongruenceFactorization
+public import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+
+@[expose] public section
 
 set_option autoImplicit false
 

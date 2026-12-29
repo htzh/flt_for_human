@@ -106,22 +106,25 @@
   So the natural cost lies in `(5000, 10000]` heartbeats, i.e. under 0.25 % of the project's
   4,000,000 cap. The module is silent at the project default, which is what the gates read.
 -/
+module
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.BoundedGenuineRealization
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.ModularForms.Level.DegeneracyString
-import FLTForHuman.AutomorphicForm.Adelic.LsXiL2BoundExists
-import FLTForHuman.LanglandsTunnell.WeightOneLiftCuspidal
-import FLTForHuman.LanglandsTunnell.WeightOneLiftKfSmooth
-import FLTForHuman.LanglandsTunnell.WeightOneBound
-import FLTForHuman.LanglandsTunnell.WeightOneLiftHeckeEigen
-import FLTForHuman.LanglandsTunnell.WeightOneLiftCentralScalar
-import FLTForHuman.LanglandsTunnell.WeightOneLiftCentralDet
-import FLTForHuman.LanglandsTunnell.TateLocal.DirichletIdele
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.BoundedGenuineRealization
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.ModularForms.Level.DegeneracyString
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftCuspidal
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftKfSmooth
+public import FLTForHuman.LanglandsTunnell.WeightOneBound
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftHeckeEigen
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftCentralScalar
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftCentralDet
+public import FLTForHuman.LanglandsTunnell.TateLocal.DirichletIdele
+public import Mathlib.NumberTheory.ModularForms.Bounds
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

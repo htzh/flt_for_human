@@ -16,12 +16,16 @@
   `private`, so this module lands exactly one public declaration.  The pin's
   `P2M.Util`/`p2m_*`/`P2MW.*` scaffolding is not ported.
 -/
-import FLTForHuman.ModularCurve.Defs.IharaAmalgamMap
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
+module
+
+public import FLTForHuman.ModularCurve.Defs.IharaAmalgamMap
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 open Ihara Matrix CongruenceSubgroup
 

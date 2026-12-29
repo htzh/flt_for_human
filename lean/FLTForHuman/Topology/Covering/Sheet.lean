@@ -10,13 +10,15 @@ spec-pin: P2M/Sol/S_Homeomorph_exists_sheet_decomposition.lean
 spec-pin: Theorems/Thm_Complex_exists_trivialization_add_pow.lean
 spec-pin: P2M/Sol/S_Complex_exists_trivialization_add_pow.lean
 -/
+module
 
-import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-import Mathlib.Topology.FiberBundle.Trivialization
-import Mathlib.Topology.OpenPartialHomeomorph.Defs
-import Mathlib.Topology.OpenPartialHomeomorph.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Topology.OpenPartialHomeomorph.Defs
+public import Mathlib.Topology.OpenPartialHomeomorph.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Topology.OpenPartialHomeomorph.Composition
+
+@[expose] public section
 
 set_option autoImplicit false
 

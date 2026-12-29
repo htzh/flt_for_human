@@ -26,14 +26,18 @@
   spec-pin: Theorems/Thm_NumberField_exists_differentiableOn_eq_tprod_inv_one_sub_absNorm_cpow_neg_and_tendsto_sub_one_mul.lean
   spec-pin: P2M/Sol/S_NumberField_exists_differentiableOn_eq_tprod_inv_one_sub_absNorm_cpow_neg_and_tendsto_sub_one_mul.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.NumberTheory.LSeries.Dirichlet
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Asymptotics.Defs
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+public import Mathlib.Tactic
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+
+@[expose] public section
 
 set_option autoImplicit false
 

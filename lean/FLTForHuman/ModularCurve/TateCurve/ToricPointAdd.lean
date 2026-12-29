@@ -18,11 +18,15 @@
   spec-pin: Theorems/Thm_ModularCurve_toricPoint_add_toricPoint_of_charZero.lean
   spec-pin: P2M/Sol/S_ModularCurve_toricPoint_add_toricPoint_of_charZero.lean
 -/
-import FLTForHuman.ModularCurve.TateCurve.HahnRationalValuation
-import FLTForHuman.TateCurve.PointMulEqAddNormEqOne
-import FLTForHuman.ModularCurve.TateCurve.QPow
-import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import FLTForHuman.ModularCurve.TateCurve.HahnRationalValuation
+public import FLTForHuman.TateCurve.PointMulEqAddNormEqOne
+public import FLTForHuman.ModularCurve.TateCurve.QPow
+public import FLTForHuman.ModularCurve.Defs.KatzLevelPCusps
+public import FLTForHuman.ModularCurve.Defs.Laurent
+
+@[expose] public section
 
 set_option autoImplicit false
 

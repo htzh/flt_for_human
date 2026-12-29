@@ -30,20 +30,23 @@ chart hypothesis `PrimitiveAlongProof.ChartCompatible`, and the two Riemann–Ro
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_eventuallyEq_evalAt_of_meromorphicAt.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_eventuallyEq_evalAt_of_meromorphicAt.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.Analysis.Complex.MeromorphicConstancy
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionConsequences
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.Analysis.Complex.MeromorphicConstancy
+
+@[expose] public section
 
 set_option autoImplicit false
 

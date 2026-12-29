@@ -39,13 +39,16 @@
 spec-pin: Theorems/Thm_ModularCurve_eventually_norm_slash_le_of_isIntegral_adjoin_jqModC_inv_pow.lean
 spec-pin: P2M/Sol/S_ModularCurve_eventually_norm_slash_le_of_isIntegral_adjoin_jqModC_inv_pow.lean
 -/
+module
 
-import FLTForHuman.ModularCurve.Analytic.ANb
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularForms.QCoeffLevelOne
-import FLTForHuman.ModularCurve.Analytic.QParamUnique
-import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularCurve.Analytic.ANb
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularForms.QCoeffLevelOne
+public import FLTForHuman.ModularCurve.Analytic.QParamUnique
+public import FLTForHuman.ModularForms.QCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 

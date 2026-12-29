@@ -21,15 +21,20 @@ Reference (public mirror, pinned):
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_hasPrincipalDivisors_functionField.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed.lean
 -/
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.RestrictAlongAdd
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
-import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.Elliptic.TorsionCard
-import FLTForHuman.Elliptic.TorsionZMod
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.RestrictAlongAdd
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+public import FLTForHuman.WeierstrassCurve.Isogeny.ConditionalCurrency
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import FLTForHuman.Elliptic.TorsionCard
+public import FLTForHuman.Elliptic.TorsionZMod
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.Tactic
+public import FLTForHuman.WeierstrassCurve.Isogeny.DualAPI
+
+@[expose] public section
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

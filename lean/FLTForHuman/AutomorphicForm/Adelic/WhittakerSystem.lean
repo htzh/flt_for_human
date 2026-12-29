@@ -63,16 +63,16 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_whittakerCoefficient_detOneTorus_eq_zero_of_iterate_lower_eq_zero.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_whittakerCoefficient_su2String_gl2Complex_whittaker_system_hypotheses.lean
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWhittaker
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
+public import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
+public import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
+public import FLTForHuman.LanglandsTunnell.RankinSelberg.EulerPolyRecursion
 
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.ArchWhittaker
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.Su2Strings
-import FLTForHuman.NumberTheory.StandardAddChar.GlobalAndInfinite
-import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
-import FLTForHuman.LanglandsTunnell.RankinSelberg.EulerPolyRecursion
+@[expose] public section
 
 set_option autoImplicit false
 

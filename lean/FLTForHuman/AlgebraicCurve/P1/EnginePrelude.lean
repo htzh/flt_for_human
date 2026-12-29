@@ -9,21 +9,23 @@ core under (`spec/check_port.py` hashes the statement, then matches).
   spec-pin: Theorems/Thm_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.Dictionary
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
-import FLTForHuman.AlgebraicCurve.LocalResidue.Calculus
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import Mathlib.RingTheory.PowerBasis
-import Mathlib.FieldTheory.Minpoly.MinpolyDiv
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.Kaehler.Basic
-import Mathlib.Algebra.Polynomial.PartialFractions
-import Mathlib.RingTheory.Kaehler.Polynomial
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.RingTheory.RamificationInertia.Basic
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.Dictionary
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import Mathlib.RingTheory.PowerBasis
+public import Mathlib.FieldTheory.Minpoly.MinpolyDiv
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.Algebra.Polynomial.PartialFractions
+public import Mathlib.RingTheory.Kaehler.Polynomial
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.RingTheory.RamificationInertia.Basic
+public import FLTForHuman.AlgebraicCurve.Genus.Stichtenoth
+
+@[expose] public section
 
 noncomputable section
 
@@ -755,6 +757,3 @@ end AlgebraicCurve
 
 end
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
-set_option linter.overlappingInstances false

@@ -28,10 +28,13 @@
   consumers (`IsogenyEndDatum`, `velu*`, `genusOnePlaceGate`, …) will pull in what
   they need when they are taken. This module is the capstone's whole prerequisite.
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.RingTheory.Localization.FractionRing
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.RingTheory.Localization.FractionRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

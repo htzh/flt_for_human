@@ -16,17 +16,20 @@
   `ModularForm.qExpansion_heckeDiagMatrix_smul_eq_qExpand_of_levelOne`
   is proved here coefficientwise through `qCoeff_eq_of_hasSum`.
 -/
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Algebra.Algebra.Rat
-import FLTForHuman.ModularForms.Defs.FormalHeckeOperators
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.ModularForms.QCoeffClass
+module
+
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Algebra.Algebra.Rat
+public import FLTForHuman.ModularForms.Defs.FormalHeckeOperators
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.ModularForms.QCoeffClass
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -32,8 +32,12 @@
   spec-pin: Theorems/Thm_LaurentSeries_eq_C_coeff_zero_of_isAlgebraic.lean
   spec-pin: P2M/Sol/S_LaurentSeries_eq_C_coeff_zero_of_isAlgebraic.lean
 -/
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.RingTheory.Algebraic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

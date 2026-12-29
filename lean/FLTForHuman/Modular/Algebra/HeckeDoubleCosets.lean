@@ -21,12 +21,16 @@
   their public names are consumed.  This module imports no `ModularCurve` or
   `ModularForms` geometry; only the base `heckeDiagMatrix` definition is used.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Tactic
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import FLTForHuman.Modular.Algebra.CongruenceFactorization
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Modular.Algebra.HeckeMatrix
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import FLTForHuman.Modular.Algebra.CongruenceFactorization
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.Modular.Algebra.HeckeMatrix
+
+@[expose] public section
 
 set_option autoImplicit false
 

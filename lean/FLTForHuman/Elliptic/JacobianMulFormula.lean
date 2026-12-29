@@ -10,7 +10,11 @@ coordinates: `n • P` has homogeneous coordinates `[φ n, ω n, ψ n]`. This is
 form the counting argument uses, because `ψ n` is exactly the polynomial whose
 vanishing cuts out the `n`-torsion.
 -/
-import FLTForHuman.Elliptic.MulFormula
+module
+
+public import FLTForHuman.Elliptic.MulFormula
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open scoped FLTForHuman.Elliptic

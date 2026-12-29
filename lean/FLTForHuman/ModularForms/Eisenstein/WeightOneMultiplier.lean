@@ -17,16 +17,20 @@
   `MDifferentiable` layer. The pin's `denom_eq` is not repeated here: module 3's
   single copy (`EisensteinG1Transform.lean`) has the same statement.
 -/
-import FLTForHuman.ModularForms.Eisenstein.EisensteinG1QExpansion
-import FLTForHuman.ModularForms.QCoeff
-import Mathlib.NumberTheory.DirichletCharacter.GaussSum
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+module
+
+public import FLTForHuman.ModularForms.Eisenstein.EisensteinG1QExpansion
+public import FLTForHuman.ModularForms.QCoeff
+public import Mathlib.NumberTheory.DirichletCharacter.GaussSum
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

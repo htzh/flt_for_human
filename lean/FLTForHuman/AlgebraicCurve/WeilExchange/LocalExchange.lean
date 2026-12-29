@@ -21,8 +21,12 @@ The shared prelude the pin copies here as `BifibreW2.*` is imported from
 reproduced (SET-2 §0). The only `BifibreW2` declaration written here is the
 Galois-case exchange.
 -/
-import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
-import Mathlib.FieldTheory.SeparableClosure
+module
+
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+public import Mathlib.FieldTheory.SeparableClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

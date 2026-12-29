@@ -49,21 +49,23 @@ the root-multiplicity count of `ChartExhaustion.le_card_of_chart`) and `dif_pos`
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_dissectionScaleData.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_dissectionScaleData.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.CoveringMap
-import FLTForHuman.AlgebraicCurve.Place.FiberDegree
-import FLTForHuman.AlgebraicCurve.Place.LocalCoordinate
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.Topology.Covering.Sheet
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
-import Mathlib.Topology.Separation.Hausdorff
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.CoveringMap
+public import FLTForHuman.AlgebraicCurve.Place.FiberDegree
+public import FLTForHuman.AlgebraicCurve.Place.LocalCoordinate
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.Topology.Covering.Sheet
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Topology.Separation.Hausdorff
+
+@[expose] public section
 
 set_option autoImplicit false
 

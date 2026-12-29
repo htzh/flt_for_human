@@ -7,11 +7,15 @@ normalization `2πi` in its pullback law along `D.pt`.  Scaling it by `(2πi)⁻
 This module records the scaling, the resulting projected-segment identity for the actual
 dictionary, and the minimal converse-Abel criterion obtained from the projected-segment package.
 -/
-import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
-import FLTForHuman.ModularCurve.Period.ValueCompatibility
-import FLTForHuman.ModularCurve.Period.ChartHolomorphy
-import FLTForHuman.ModularCurve.Period.ProjectedSegment
-import FLTForHuman.ModularCurve.Period.PullbackCompatibility
+module
+
+public import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
+public import FLTForHuman.ModularCurve.Period.ValueCompatibility
+public import FLTForHuman.ModularCurve.Period.ChartHolomorphy
+public import FLTForHuman.ModularCurve.Period.ProjectedSegment
+public import FLTForHuman.ModularCurve.Period.PullbackCompatibility
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

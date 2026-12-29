@@ -18,9 +18,14 @@
   spec-pin: P2M/Sol/S_Matrix_UnitaryGroup_exists_polynomial_eq_of_continuous_of_rightFinite.lean
   spec-pin: P2M/Sol/S_Matrix_OrthogonalGroup_exists_polynomial_eq_of_continuous_of_rightFinite.lean
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Analysis.Complex.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -28,9 +28,13 @@
   spec-pin: Theorems/Thm_ModularCurve_gammaFundamentalSet_boundary_sidePairing_of_slash_eq_add.lean
   spec-pin: P2M/Sol/S_ModularCurve_gammaFundamentalSet_boundary_sidePairing_of_slash_eq_add.lean
 -/
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.NumberTheory.Modular
-import Mathlib.NumberTheory.ModularForms.SlashActions
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Topology
+
+@[expose] public section
 
 set_option autoImplicit false
 

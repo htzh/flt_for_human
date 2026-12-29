@@ -23,14 +23,18 @@
 
   spec-pin: Definitions/Def_RatIdele_Normalizer.lean
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import Mathlib.NumberTheory.Padics.HeightOneSpectrum
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
-import Mathlib.NumberTheory.NumberField.Units.Basic
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.Algebra.BigOperators.Finprod
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.NumberTheory.NumberField.Completion.InfinitePlace
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+public import Mathlib.NumberTheory.NumberField.Units.Basic
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.Algebra.BigOperators.Finprod
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -21,7 +21,11 @@
   `FLTForHuman.NumberTheory.NumberField.StandardGlobalAddChar`, which carries the mathlib
   modules the pin reaches through it.
 -/
-import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddChar
+module
+
+public import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddChar
+
+@[expose] public section
 
 open Function IsDedekindDomain NumberField NumberField.InfinitePlace NumberField.InfinitePlace.Completion
 

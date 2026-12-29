@@ -19,9 +19,14 @@ cut the thread between `ΨSq`-coprimality and the count: separability
 (`exists_double_fiber_card`), the odd-`n` and 2-torsion cases, and the assembly
 `card_nTorsion` ending in `card_torsion_of_isAlgClosed`.
 -/
-import FLTForHuman.Elliptic.Bridge
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+module
+
+public import FLTForHuman.Elliptic.Bridge
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+public import Mathlib.Algebra.Module.Torsion.Basic
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open Polynomial

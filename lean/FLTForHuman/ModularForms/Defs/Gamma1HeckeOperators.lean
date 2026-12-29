@@ -17,15 +17,19 @@
   reconciliation is phase H2 (see `topics/deligneSerre/TOPIC-definitions-and-homes.md`
   §3) and the local proofs below use the port's existing versions instead.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
-import Mathlib.NumberTheory.DirichletCharacter.Basic
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.HeckeCusps
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.HeckeCusps
+
+@[expose] public section
 
 set_option autoImplicit false
 

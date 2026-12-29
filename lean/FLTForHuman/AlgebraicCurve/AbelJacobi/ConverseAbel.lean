@@ -34,22 +34,25 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_isPrincipal_of_forall_pathIntegral_eq
 spec-pin: Theorems/Thm_AlgebraicCurve_Divisor_isPrincipal_of_abelJacobiDiv_mem_pathPeriodLattice.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_isPrincipal_of_abelJacobiDiv_mem_pathPeriodLattice.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Exponentiation
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Normalization
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.Place.MeroAlgebraic
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Exponentiation
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Normalization
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeReal
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ThirdKindExistence
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Place.MeroAlgebraic
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+
+@[expose] public section
 
 set_option autoImplicit false
 

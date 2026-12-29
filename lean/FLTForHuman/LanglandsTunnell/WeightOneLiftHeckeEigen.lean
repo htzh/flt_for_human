@@ -46,24 +46,26 @@
   playbook's `200000`. The project cap is 4,000,000, so the module is nowhere near it and no
   `set_option maxHeartbeats` is installed.
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.LanglandsTunnell.HeckeCosetSystem
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.LanglandsTunnell.DihedralWeightOneLift
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.LanglandsTunnell.HeckeCosetSystem
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsTail
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SmoothRealization
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
+@[expose] public section
 
 set_option autoImplicit false
 

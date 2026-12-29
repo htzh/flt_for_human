@@ -21,18 +21,19 @@
   spec-pin: P2M/Sol/S_CuspForm_norm_qCoeff_sq_eq_pow_of_isPrimitiveForm_of_not_sq_dvd.lean
 
 -/
-import FLTForHuman.ModularForms.Gamma1Vanishing
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.HeckeEigenNebentypus
-import FLTForHuman.ModularForms.HeckeFricke
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
-import FLTForHuman.DeligneSerre.Relevement
-import Mathlib.NumberTheory.DirichletCharacter.Basic
+module
+
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.HeckeEigenNebentypus -- shake: keep
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.WeightOne.Defs.GammaRational
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

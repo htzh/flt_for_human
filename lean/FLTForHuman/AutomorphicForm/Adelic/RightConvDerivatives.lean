@@ -34,27 +34,28 @@
   spec-pin: Theorems/Thm_AutomorphicForm_archCasimirAtComplex_rightConv_of_isFactorizableTestFn_of_continuous_archDerivAtComplex.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_archCasimirAtComplex_rightConv_of_isFactorizableTestFn_of_continuous_archDerivAtComplex.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmooth
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplex
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothLeft
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
 -- The pin's row-3 file imports
 -- `Theorems/Thm_AutomorphicForm_archDerivAtComplex_rightConv_eq_rightConv_deriv_of_isFactorizableTestFn`
 -- (line 7): the differentiation identity for `rightConv` is what row 3 transports the Casimir through,
 -- and the port's home for it is `AutomorphicForm/Adelic/ArchDerivRightConvComplex.lean`.
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivRightConvComplex
 -- The pin's row-3 file imports `Theorems/Thm_AutomorphicForm_archDerivAtComplex_commutator_…` and
 -- `Theorems/Thm_AutomorphicForm_leftCasimirComplex_eq_archCasimirAtComplex_…` (lines 11–12): the
 -- `𝔰𝔩₂(ℂ)` bracket table and the Casimir/L operator dictionary are what the recombination step
 -- consumes, and the port's home for both is `AutomorphicForm/Adelic/ArchCasimirComplex.lean`.
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.MeasureTheory.Function.L2Space
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

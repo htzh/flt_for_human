@@ -10,9 +10,15 @@ generators the new character agrees with `m`.
 This is part of the alternate WP2/WP3 route; no single pin row carries these
 statements.
 -/
-import FLTForHuman.Hecke.WeightTwoFieldCharacter
-import FLTForHuman.Modular.Algebra.GammaH
-import Mathlib.Data.ZMod.Units
+module
+
+public import FLTForHuman.Hecke.WeightTwoFieldCharacter
+public import FLTForHuman.Modular.Algebra.GammaH
+public import Mathlib.Data.ZMod.Units
+public import FLTForHuman.Hecke.WeightTwoMinimalLevel
+public import FLTForHuman.Hecke.WeightTwoNumberField
+
+@[expose] public section
 
 set_option autoImplicit false
 

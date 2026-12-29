@@ -19,9 +19,13 @@
   The pin's `section ModularInstance` carries two `example`s (typecheck-only, no
   declaration); they are dropped (not API).
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+
+@[expose] public section
 
 set_option autoImplicit false
 

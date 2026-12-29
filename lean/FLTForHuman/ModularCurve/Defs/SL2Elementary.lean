@@ -11,10 +11,12 @@ pin's standalone definition layer.
 
 Statements are transcribed verbatim; the pin's specific imports are kept as-is.
 -/
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.GroupTheory.Index
-import Mathlib.Tactic.NoncommRing
+module
+
+public import Mathlib.GroupTheory.Index
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

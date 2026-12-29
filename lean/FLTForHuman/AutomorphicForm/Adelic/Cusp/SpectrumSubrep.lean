@@ -22,8 +22,11 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_CuspidalSpectrumSubrep.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+
+@[expose] public section
 
 set_option autoImplicit false
 

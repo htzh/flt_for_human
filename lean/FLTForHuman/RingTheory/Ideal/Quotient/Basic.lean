@@ -9,7 +9,13 @@
 
   spec-pin: Definitions/Def_Mathlib_RingTheory_Ideal_Quotient_Basic.lean
 -/
-import Mathlib.RingTheory.Ideal.Quotient.Basic
+module
+
+public import Mathlib.Data.Finset.Attr
+public import Mathlib.RingTheory.Ideal.Quotient.Defs
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 set_option autoImplicit false
 

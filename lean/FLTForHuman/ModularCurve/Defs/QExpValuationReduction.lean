@@ -34,10 +34,14 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_finrank_adjoin_qExpFunctionFieldC_le_of_valuationSubring.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_AlgebraicCurve_finiteDimensional_adjoin_of_transcendental.lean
 -/
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+module
+
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

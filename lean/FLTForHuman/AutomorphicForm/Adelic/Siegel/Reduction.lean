@@ -44,7 +44,11 @@
     `Finset.prod_le_prod₀` with the same arguments (statement untouched).
   Every other proof closed against mathlib v4.34.0 exactly as transcribed.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Coordinates
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Coordinates
+
+@[expose] public section
 
 set_option autoImplicit false
 

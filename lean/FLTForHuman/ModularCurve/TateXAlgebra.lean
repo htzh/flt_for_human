@@ -9,11 +9,14 @@
   and the (purely algebraic) vanishing test on infinite sets of units are provided
   for the transfer from complex analytic identities.
 -/
-import Mathlib.Algebra.Polynomial.Laurent
-import Mathlib.RingTheory.Localization.Away.Basic
-import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.RingTheory.PowerSeries.Basic
-import FLTForHuman.ModularCurve.Defs.TateFormal
+module
+
+public import Mathlib.Algebra.Polynomial.Laurent
+public import Mathlib.RingTheory.Localization.Away.Basic
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

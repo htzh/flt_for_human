@@ -31,11 +31,15 @@
   spec-pin: Theorems/Thm_ModularCurve_finrank_adjoin_jqModC_laurentBaseChange_qExpFunctionFieldC_le_index.lean
   spec-pin: P2M/Sol/S_ModularCurve_finrank_adjoin_jqModC_laurentBaseChange_qExpFunctionFieldC_le_index.lean
 -/
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.Degree.Relfinrank
+module
+
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.Degree.Relfinrank
+
+@[expose] public section
 
 set_option autoImplicit false
 

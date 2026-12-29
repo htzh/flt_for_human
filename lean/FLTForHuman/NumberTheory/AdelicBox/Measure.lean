@@ -47,11 +47,18 @@ local-constancy/support and membership criteria.
   spec-pin: P2M/Sol/S_NumberField_AdelicBox_isLocallyConstant_and_hasCompactSupport_indicator_image_integralFiniteAdeles.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicBox_algebraMap_mem_image_integralFiniteAdeles_iff.lean
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.AutomorphicForm.Adelic.FiniteIntegralConjugation
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
-import Mathlib.Topology.LocallyConstant.Algebra
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import Mathlib.Topology.LocallyConstant.Algebra
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 set_option autoImplicit false
 

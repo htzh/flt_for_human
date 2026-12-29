@@ -14,20 +14,24 @@ headline lives in `FLTForHuman/AlgebraicCurve/RadialRegion/WindowPerimeter.lean`
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_RadialRegion_exists_window_perimeter.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.RadialRegion.RectSixArcs
-import FLTForHuman.AlgebraicCurve.RadialRegion.RefineExact
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Convex.Segment
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Data.Int.Interval
-import Mathlib.Data.Set.Card
-import Mathlib.Order.Fin.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.RadialRegion.RectSixArcs
+public import FLTForHuman.AlgebraicCurve.RadialRegion.RefineExact
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

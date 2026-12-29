@@ -22,14 +22,16 @@
   spec-pin: Theorems/Thm_LanglandsTunnell_exists_rpow_bound_near_zero_of_whittaker_ode_of_discrete_tower_of_moderateGrowth.lean
   spec-pin: P2M/Sol/S_LanglandsTunnell_exists_rpow_bound_near_zero_of_whittaker_ode_of_discrete_tower_of_moderateGrowth.lean
 -/
-import FLTForHuman.LanglandsTunnell.WhittakerODELinearDependence
-import FLTForHuman.LanglandsTunnell.ODENearZeroBounds
-import FLTForHuman.LanglandsTunnell.WhittakerODEGrowth
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.ODE.Gronwall
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.LanglandsTunnell.WhittakerODELinearDependence
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

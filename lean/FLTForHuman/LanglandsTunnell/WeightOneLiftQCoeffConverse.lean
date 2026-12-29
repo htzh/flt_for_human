@@ -59,11 +59,15 @@
 
   spec-pin: P2M/Sol/S_DihedralWeightOne_sum_weightOneLift_mul_padicToAdelic_inv_eq_mul_of_hasNebentypus_of_qCoeff_hecke_eq.lean
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftQCoeff
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.HeckeNebentypus
+public import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftLevel
-import FLTForHuman.LanglandsTunnell.WeightOneLiftQCoeff
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -59,14 +59,18 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_rightTranslate_mem_cuspMemberSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_nhds_forall_norm_toCarrier_rightTranslate_sub_lt.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.RightTranslateAdjoint
-import FLTForHuman.MeasureTheory.ParametricIntegral
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumSubrep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.RightTranslateAdjoint
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import FLTForHuman.MeasureTheory.ParametricIntegral
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -7,13 +7,17 @@ similitude pairing.
 spec-pin: Theorems/Thm_ModularCurve_exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_galoisRepAdic_charpoly_frobenius_of_heckeDiamondChar.lean
 -/
-import FLTForHuman.ModularCurve.X1.RankTwoEigenspaceAssembly
-import FLTForHuman.ModularCurve.X1.TateEigenspaceNondegenerate
-import FLTForHuman.Hecke.WeightTwoMinimalLevelPadic
-import FLTForHuman.ModularCurve.Reduction.EichlerShimuraCongruence
-import FLTForHuman.ModularCurve.X1.TorsionDefinedOver
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import FLTForHuman.GaloisRep.Defs.Adic
+module
+
+public import FLTForHuman.ModularCurve.X1.RankTwoEigenspaceAssembly
+public import FLTForHuman.ModularCurve.X1.TateEigenspaceNondegenerate
+public import FLTForHuman.Hecke.WeightTwoMinimalLevelPadic
+public import FLTForHuman.ModularCurve.Reduction.EichlerShimuraCongruence
+public import FLTForHuman.ModularCurve.X1.TorsionDefinedOver
+public import FLTForHuman.ModularCurve.TateModuleFiniteness
+public import FLTForHuman.GaloisRep.Defs.Adic
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

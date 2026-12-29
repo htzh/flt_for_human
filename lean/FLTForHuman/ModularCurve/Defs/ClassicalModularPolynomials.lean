@@ -14,7 +14,11 @@
   statements and bodies verbatim.
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_ModularCurve_ClassicalModularPolynomials.lean
 -/
-import Mathlib.Algebra.Polynomial.Eval.Defs
+module
+
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

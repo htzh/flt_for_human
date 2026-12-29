@@ -17,7 +17,12 @@ Sources:
 `Theorems/Thm_AlgebraicCurve_residueTheorem_of_residueTheoremK.lean` and
 `Theorems/Thm_AlgebraicCurve_residueTheorem_of_isAlgClosed.lean`.
 -/
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+module
+
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+public import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -40,21 +40,25 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_mem_periodLatticeOf_sum_periodAlongOf_add_petersson_eq_of_multiplier_eq_exp.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_mem_periodLatticeOf_sum_periodAlongOf_add_petersson_eq_of_multiplier_eq_exp.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.WindingPairing
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamental
-import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamentalIntegral
-import Reserve.ModularConverseAbel.ModularCurve.Period.UntwistInvariant
-import Reserve.ModularConverseAbel.ModularCurve.Period.MeromorphicOrder
-import Reserve.ModularConverseAbel.ModularCurve.Period.EllipticOrder
-import Reserve.ModularConverseAbel.ModularCurve.Period.DegreeZero
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.Analysis.Complex.Dbar
-import FLTForHuman.Analysis.Complex.Pompeiu
-import FLTForHuman.Analysis.Complex.MeromorphicResidue
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.NumberTheory.ModularForms.Petersson
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.WindingPairing
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamental
+public import Reserve.ModularConverseAbel.ModularCurve.Analytic.SmoothedFundamentalIntegral
+public import Reserve.ModularConverseAbel.ModularCurve.Period.UntwistInvariant
+public import Reserve.ModularConverseAbel.ModularCurve.Period.MeromorphicOrder
+public import Reserve.ModularConverseAbel.ModularCurve.Period.EllipticOrder
+public import Reserve.ModularConverseAbel.ModularCurve.Period.DegreeZero
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.Analysis.Complex.Dbar
+public import FLTForHuman.Analysis.Complex.Pompeiu
+public import FLTForHuman.Analysis.Complex.MeromorphicResidue
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.NumberTheory.ModularForms.Bounds
+public import Mathlib.NumberTheory.ModularForms.Petersson
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

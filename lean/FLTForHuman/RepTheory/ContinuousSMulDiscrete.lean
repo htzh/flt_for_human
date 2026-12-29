@@ -11,10 +11,14 @@
   pin's `import Mathlib` is replaced by the specific modules the file uses; the pin's
   declarations are top-level (no namespace) and stay so.
 -/
-import Mathlib.Topology.Algebra.MulAction
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Topology.Constructions.SumProd
-import Mathlib.Topology.Order
+module
+
+public import Mathlib.Topology.Algebra.MulAction
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Constructions.SumProd
+public import Mathlib.Topology.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

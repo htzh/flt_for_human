@@ -10,7 +10,11 @@
   spec-pin: Theorems/Thm_TateCurve_point_mul_eq_add_of_norm_eq_one.lean
   spec-pin: P2M/Sol/S_TateCurve_point_mul_eq_add_of_norm_eq_one.lean
 -/
-import FLTForHuman.TateCurve.PointAddAnnulus
+module
+
+public import FLTForHuman.TateCurve.PointAddAnnulus
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -24,8 +24,12 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_finiteDimensional_span_rightTranslate_of_mem_archCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_continuous_conj_invariant_integral_mul_apply_mul_eq_of_finiteDimensional_of_le_archCutSubmodule.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

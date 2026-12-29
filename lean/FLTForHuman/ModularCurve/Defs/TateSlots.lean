@@ -20,8 +20,12 @@
   `WeierstrassCurve`, `LaurentSeries`, `Finset` are mathlib's. No pin
   declaration in this module is `private`, so no promotion is owed here.
 -/
-import FLTForHuman.ModularCurve.Defs.TateFormal
-import Mathlib.RingTheory.MvPowerSeries.Substitution
+module
+
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+public import Mathlib.RingTheory.MvPowerSeries.Substitution
+
+@[expose] public section
 
 set_option autoImplicit false
 

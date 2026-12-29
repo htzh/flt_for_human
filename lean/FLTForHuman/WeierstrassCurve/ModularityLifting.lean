@@ -41,18 +41,22 @@
   charpoly coefficient read-off. The mathematics is math/018 §4; the driver plan
   and the conditional split are studies/t-side-driver.md §2, §4 and playbook §7.3.
 -/
-import FLTForHuman.GaloisRep.AdicCharpoly
-import FLTForHuman.NumberTheory.FrobeniusAtPlace
-import FLTForHuman.HeckeGalois.Surjective
-import FLTForHuman.GaloisRep.Defs.DeformationRingData
-import FLTForHuman.HeckeGalois.Defs.HeckeGaloisRepDatum
-import FLTForHuman.Patching.Defs.PatchingDatum
-import FLTForHuman.Algebra.IntegralExtensionCharacters
-import FLTForHuman.ModularForms.HeckeFiniteAlgebra
-import FLTForHuman.ModularForms.EigenformLevel
-import FLTForHuman.WeierstrassCurve.Defs.Modularity
-import FLTForHuman.Patching.PatchingConstruction
-import FLTForHuman.Patching.LevelDescent
+module
+
+public import FLTForHuman.GaloisRep.AdicCharpoly
+public import FLTForHuman.NumberTheory.FrobeniusAtPlace
+public import FLTForHuman.HeckeGalois.Surjective
+public import FLTForHuman.GaloisRep.Defs.DeformationRingData
+public import FLTForHuman.HeckeGalois.Defs.HeckeGaloisRepDatum
+public import FLTForHuman.Patching.Defs.PatchingDatum
+public import FLTForHuman.Algebra.IntegralExtensionCharacters
+public import FLTForHuman.ModularForms.HeckeFiniteAlgebra
+public import FLTForHuman.ModularForms.EigenformLevel
+public import FLTForHuman.WeierstrassCurve.Defs.Modularity
+public import FLTForHuman.Patching.PatchingConstruction
+public import FLTForHuman.Patching.LevelDescent
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin's proof is transcribed verbatim: it introduces instances with `haveI`

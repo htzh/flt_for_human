@@ -36,8 +36,12 @@
   spec-pin: Theorems/Thm_HeckeIntegralSeam_exists_isHeckeCosetSystem_localRep_heckeGen_principalLevel.lean
   spec-pin: P2M/Sol/S_HeckeIntegralSeam_exists_isHeckeCosetSystem_localRep_heckeGen_principalLevel.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
-import FLTForHuman.NumberTheory.AdelicLevel.PrincipalLevel
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeCosetSeam
+public import FLTForHuman.NumberTheory.AdelicLevel.PrincipalLevel
+
+@[expose] public section
 
 set_option autoImplicit false
 

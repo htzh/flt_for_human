@@ -31,14 +31,18 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_norm_multiplier_eq_one_and_abelJacobi_add_petersson_mem_periodLatticeOf_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_norm_multiplier_eq_one_and_abelJacobi_add_petersson_mem_periodLatticeOf_gammaH.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.ResidueAssembly
-import FLTForHuman.ModularCurve.Period.MeromorphicSmulEq
-import Reserve.ModularConverseAbel.ModularCurve.Period.MultiplierGammaH
-import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormMultiplier
-import Reserve.HeckeRefactor.PeterssonPeriodPairing
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import Reserve.ModularCurve.Analytic.PeterssonPairing
-import Mathlib.Analysis.Meromorphic.Order
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.ResidueAssembly
+public import FLTForHuman.ModularCurve.Period.MeromorphicSmulEq
+public import Reserve.ModularConverseAbel.ModularCurve.Period.MultiplierGammaH
+public import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormMultiplier
+public import Reserve.HeckeRefactor.PeterssonPeriodPairing
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import Reserve.ModularCurve.Analytic.PeterssonPairing
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

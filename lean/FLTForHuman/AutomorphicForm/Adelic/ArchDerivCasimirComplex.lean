@@ -14,7 +14,11 @@
   196 lines / 30 declarations). The pin's stub import is replaced by the port's
   `ArchDerivCasimir.lean`; the namespace is the pin's `AutomorphicForm`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimir
+
+@[expose] public section
 
 set_option autoImplicit false
 

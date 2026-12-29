@@ -64,13 +64,20 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_forall_apply_mul_archRealGLAt_eq_of_isCuspConstituent_of_exists.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_isCuspConstituent_productionPinsOf_mono.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalLimit
-import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
-import FLTForHuman.Analysis.Normed.Operator.CompactFiniteDimensional
-import FLTForHuman.AutomorphicForm.Adelic.TestFactorIntegral
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.NumberTheory.AdelicHaar.ArchFiniteFactorization
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Geometry.Manifold.Notation -- shake: keep
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalLimit
+public import FLTForHuman.AutomorphicForm.Adelic.RightTranslateSpan
+public import FLTForHuman.Analysis.Normed.Operator.CompactFiniteDimensional
+public import FLTForHuman.AutomorphicForm.Adelic.TestFactorIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.NumberTheory.AdelicHaar.ArchFiniteFactorization
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
+
+@[expose] public section
 
 set_option autoImplicit false
 

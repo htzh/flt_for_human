@@ -21,11 +21,14 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_realizeOf_mul_deriv_realizeOf_eq_div_add_gammaH.lean
 -/
-import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
-import FLTForHuman.ModularCurve.LevelN.Differentials
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Analysis.Complex.MeromorphicResidue
+module
+
+public import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
+public import FLTForHuman.ModularCurve.LevelN.Differentials
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.Modular.Algebra.GammaH
+
+@[expose] public section
 
 set_option autoImplicit false
 

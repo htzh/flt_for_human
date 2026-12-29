@@ -56,12 +56,16 @@ spec-pin: Theorems/Thm_AlgebraicCurve_Pic0_torsion_exists_addMonoidHom_eval_eq_p
 spec-pin: P2M/Sol/S_AlgebraicCurve_Pic0_torsion_exists_addMonoidHom_eval_eq_pairing.lean
 spec-pin: Definitions/Def_AlgebraicCurve_FunctionFieldWeilPairingDivisorial.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.WeilDatum
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Pic0.Torsion
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.WeilDatum
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Pic0.Torsion
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -33,10 +33,14 @@ Reference (public mirror, pinned):
   spec-pin: Definitions/Def_AlgebraicCurve_DivisorClassGroup.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.OddOrder
-import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
-import FLTForHuman.AlgebraicCurve.P1.DXCoeff
-import FLTForHuman.AlgebraicCurve.P1.UnitFinite
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.OddOrder
+public import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
+public import FLTForHuman.AlgebraicCurve.P1.DXCoeff
+public import FLTForHuman.AlgebraicCurve.P1.UnitFinite
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

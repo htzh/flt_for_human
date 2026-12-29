@@ -16,29 +16,33 @@
   every other declaration keeps the pin's `private`.  See
   `lean/topics/numberTheory/tateGlobal/WORKORDER-T3-fujisaki-compactness.md`.
 -/
-import Mathlib.RingTheory.ClassGroup.Basic
-import Mathlib.NumberTheory.NumberField.ClassNumber
-import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
-import Mathlib.Algebra.Module.ZLattice.Basic
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Ideles
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FiniteSlab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchSlab
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegrand
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.DistribHaarChar
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ReferenceMeasure
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.MulHaar
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.HMajorant
-import FLTForHuman.NumberTheory.NumberField.Completion.Finite
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import FLTForHuman.NumberTheory.AdelicModulus
+module
+
+public import Mathlib.RingTheory.ClassGroup.Basic
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Ideles
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FiniteSlab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchSlab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchMulHaar
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ArchNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ValuedOrdBridge
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ZetaIntegrand
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.DistribHaarChar
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ReferenceMeasure
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.MulHaar
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntLocalIntegrability
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.HMajorant
+public import FLTForHuman.NumberTheory.NumberField.Completion.Finite
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import FLTForHuman.NumberTheory.AdelicModulus
+
+@[expose] public section
 
 set_option autoImplicit false
 

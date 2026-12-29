@@ -51,9 +51,13 @@
     `Module.finrank_pos` in the cancellation, and with `[κ' : κ] = 0` the two tower equations carry
     no information.
 -/
-import Mathlib.FieldTheory.Relrank
-import Mathlib.FieldTheory.LinearDisjoint
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
+module
+
+public import Mathlib.FieldTheory.Relrank
+public import Mathlib.FieldTheory.LinearDisjoint
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

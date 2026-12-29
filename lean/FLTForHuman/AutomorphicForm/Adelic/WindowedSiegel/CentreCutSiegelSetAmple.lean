@@ -26,8 +26,12 @@
   * `centreCutSiegelSetAmple_eq_inter`: `mem_setOf_eq` → `mem_ofPred_eq`
     (deprecated, the same adaptation the sibling `CentreCutSet` module carries).
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.NumberTheory.SiegelVolume
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.NumberTheory.SiegelVolume
+
+@[expose] public section
 
 set_option autoImplicit false
 

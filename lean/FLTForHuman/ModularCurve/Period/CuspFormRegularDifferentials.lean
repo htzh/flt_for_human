@@ -16,16 +16,20 @@ Everything below is glue: the two field data, the `genus`/`genusFF` dictionaries
 and the comparison of the two. The mathematics is the pin's; this module states where the
 spellings meet. Its proof blocks mirror the pin's, so the `haveI` style switch is kept.
 -/
-import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
-import FLTForHuman.ModularCurve.Period.QExpansionDerivative
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularCurve.QExpansionDifferentialLift
-import FLTForHuman.ModularCurve.X1.GenusBound
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+module
+
+public import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
+public import FLTForHuman.ModularCurve.Period.QExpansionDerivative
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+public import FLTForHuman.ModularCurve.X1.GenusBound
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

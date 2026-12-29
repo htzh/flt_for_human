@@ -19,19 +19,22 @@ The design is intentionally concrete:
   gluing, proved locally using `MDifferentiableOn` and the charted-space structure on
   open subsets.
 -/
+module
 
-import Mathlib.Topology.Sets.Opens
-import Mathlib.Algebra.Group.Subgroup.Ker
-import Mathlib.Algebra.Group.Subgroup.Map
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Algebra.Group.TypeTags.Hom
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
-import Mathlib.Geometry.Manifold.ContMDiff.Basic
-import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Mathlib.Topology.Sets.Opens
+public import Mathlib.Algebra.Group.Subgroup.Ker
+public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mathlib.Algebra.Group.TypeTags.Hom
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+public import Mathlib.Geometry.Manifold.ContMDiff.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

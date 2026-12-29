@@ -146,18 +146,22 @@ References (public mirror, pinned):
   mathematics in the port's own spelling — the surface probe's two `missing` rows are that spelling
   difference, not an omission.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalEigenvector
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeSubmodule
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.IrreducibleSpine
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalEigenvector
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConstituentClosure
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+
+@[expose] public section
 
 noncomputable section
 

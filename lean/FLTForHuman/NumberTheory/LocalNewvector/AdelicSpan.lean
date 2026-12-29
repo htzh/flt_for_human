@@ -71,16 +71,15 @@
   `:130:2: error: (deterministic) timeout at 'whnf', maximum number of heartbeats (1000) has been
   reached` at `inferInstanceAs (AddCommGroup (AdelicGL2 (𝓞 F) F → ℂ))`. Project default `4000000`.
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.LocalNewvector.ConductorDatum
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Algebra.Module.Basic
 
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.LocalNewvector.ConductorDatum
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.RepresentationTheory.Basic
+@[expose] public section
 
 set_option autoImplicit false
 

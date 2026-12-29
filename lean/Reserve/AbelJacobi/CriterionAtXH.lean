@@ -17,7 +17,11 @@ proved without either (`ModularCurve/Period/AbelJacobiMap.lean`), and the plan f
 consume the modular interface is `topics/deligneSerre/PLAN-consumers-clearance.md`. The rows above are
 kept as the record of the route; a docstring that presents them as live is stale.
 -/
-import Reserve.AbelJacobi.Bridge
+module
+
+public import Reserve.AbelJacobi.Bridge
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

@@ -26,7 +26,11 @@
   pin's `p2m_open` of those namespaces.  No file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.MulHaar
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.MulHaar -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

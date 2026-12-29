@@ -7,11 +7,15 @@
   Transcribed verbatim from `Definitions/Def_FrobeniusDensity_DegOneAsymptotic.lean`
   (pinned `aa2d8b3`, 44 lines). The mathematics is math/018 §6.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
-import Mathlib.Analysis.Asymptotics.Defs
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.FieldTheory.Fixed
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
+public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.FieldTheory.Fixed
+
+@[expose] public section
 
 set_option autoImplicit false
 

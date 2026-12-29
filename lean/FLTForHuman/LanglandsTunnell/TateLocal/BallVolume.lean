@@ -4,10 +4,13 @@
 
   spec-pin: P2M/Sol/S_LanglandsTunnell_TateLocal_measureReal_setOf_valued_le_exp.lean
 -/
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+module
+
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+
+@[expose] public section
 
 set_option autoImplicit false
 

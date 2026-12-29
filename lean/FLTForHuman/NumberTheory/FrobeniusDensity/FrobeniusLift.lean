@@ -10,16 +10,20 @@
   scoped instances and `restrictNormal_restrictScalars`) is transcribed `private`
   here; only the target is public. The mathematics is math/020 §2.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.FieldTheory.Normal.Closure
-import Mathlib.RingTheory.Invariant.Profinite
-import Mathlib.FieldTheory.Galois.Profinite
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.KrullTopology
-import Mathlib.Topology.Algebra.MulAction
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Algebra.Algebra.Rat
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.TaylorWilesPrimes
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.FieldTheory.Normal.Closure
+public import Mathlib.RingTheory.Invariant.Profinite
+public import Mathlib.FieldTheory.Galois.Profinite
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.KrullTopology
+public import Mathlib.Topology.Algebra.MulAction
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Algebra.Algebra.Rat
+
+@[expose] public section
 
 set_option autoImplicit false
 

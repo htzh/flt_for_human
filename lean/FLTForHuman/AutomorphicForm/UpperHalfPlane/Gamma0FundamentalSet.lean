@@ -12,8 +12,12 @@
   `y`. The volume lemmas (finite, positive, not `⊤`) and the compactness of the
   truncation are what the Petersson pairing consumes.
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.FundamentalDomainVolume
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.SiegelSetCover
+module
+
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.FundamentalDomainVolume
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.SiegelSetCover
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -12,13 +12,15 @@ provides the `ℚ`-algebra instance `goodS2AlgAlgebraQ`.
 This is a new construction module over the landed good-algebra and
 period-complexification assets; no single pin row carries these statements.
 -/
-import FLTForHuman.Hecke.WeightTwoEigenpacketDimension
-import FLTForHuman.Hecke.WeightTwoPeriodComplexification
-import FLTForHuman.Hecke.WeightTwoEigenpacket
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
-import FLTForHuman.ModularCurve.Period.TatePeriodLatticeEquiv
-import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+module
+
+public import FLTForHuman.Hecke.WeightTwoEigenpacketDimension
+public import FLTForHuman.Hecke.WeightTwoPeriodComplexification
+public import FLTForHuman.Hecke.WeightTwoEigenpacket
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -139,8 +141,10 @@ private theorem diagDualEnd_algebraMap' (N : ℕ) [NeZero N] (c : ℂ) :
 private theorem baseChange_end_algebraMap' (N : ℕ) [NeZero N] (r : ℚ) :
     LinearMap.baseChange ℂ
         (algebraMap ℚ (Module.End ℚ (QPeriodLatticeOfBot N)) r) =
-      algebraMap ℂ (Module.End ℂ (ℂ ⊗[ℚ] QPeriodLatticeOfBot N)) (algebraMap ℚ ℂ r) :=
-  (Module.End.baseChangeHom ℚ ℂ (QPeriodLatticeOfBot N)).commutes r
+      algebraMap ℂ (Module.End ℂ (ℂ ⊗[ℚ] QPeriodLatticeOfBot N)) (algebraMap ℚ ℂ r) := by
+  rw [← IsScalarTower.algebraMap_apply ℚ ℂ
+    (Module.End ℂ (ℂ ⊗[ℚ] QPeriodLatticeOfBot N))]
+  exact (Module.End.baseChangeHom ℚ ℂ (QPeriodLatticeOfBot N)).commutes r
 
 private theorem baseChange_end_add' (N : ℕ) [NeZero N]
     (x y : Module.End ℚ (QPeriodLatticeOfBot N)) :
@@ -166,7 +170,7 @@ private theorem s2ImageA_eq_of_diag (M N : ℕ) [NeZero M] [NeZero N] (hMN : N �
   obtain ⟨x, rfl⟩ := (G N).surjective y
   rw [← h x, G_s2ImageA M N hMN a x]
 
-private theorem s2ImageA_zero' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
+theorem s2ImageA_zero' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
     (s2ImageA M N hMN 0 : Module.End ℂ (S2 N)) = 0 := by
   symm
   refine s2ImageA_eq_of_diag M N hMN 0 (T := 0) ?_
@@ -177,7 +181,7 @@ private theorem s2ImageA_zero' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     map_zero (Module.End.baseChangeHom ℚ ℂ (QPeriodLatticeOfBot N))]
   simp [diagDualEnd_zero']
 
-private theorem s2ImageA_one' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
+theorem s2ImageA_one' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
     (s2ImageA M N hMN 1 : Module.End ℂ (S2 N)) = 1 := by
   symm
   refine s2ImageA_eq_of_diag M N hMN 1 (T := 1) ?_
@@ -188,7 +192,7 @@ private theorem s2ImageA_one' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) 
     map_one (Module.End.baseChangeHom ℚ ℂ (QPeriodLatticeOfBot N))]
   simp [diagDualEnd_one']
 
-private theorem s2ImageA_add' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+theorem s2ImageA_add' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (a b : goodHeckeSubalgebra M N hMN) :
     (s2ImageA M N hMN (a + b) : Module.End ℂ (S2 N)) =
       s2ImageA M N hMN a + s2ImageA M N hMN b := by
@@ -207,7 +211,7 @@ private theorem s2ImageA_add' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     G_s2ImageA M N hMN a z, G_s2ImageA M N hMN b z, diagDualEnd_add']
   simp only [LinearMap.add_apply]
 
-private theorem s2ImageA_mul' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+theorem s2ImageA_mul' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (a b : goodHeckeSubalgebra M N hMN) :
     (s2ImageA M N hMN (a * b) : Module.End ℂ (S2 N)) =
       s2ImageA M N hMN a * s2ImageA M N hMN b := by
@@ -232,7 +236,7 @@ private theorem s2ImageA_mul' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
       (s2ImageA M N hMN a).2 (s2ImageA M N hMN b).2)]
   simp only [Module.End.mul_apply]
 
-private theorem s2ImageA_algebraMap' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+theorem s2ImageA_algebraMap' (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (r : ℚ) :
     (s2ImageA M N hMN (algebraMap ℚ (goodHeckeSubalgebra M N hMN) r) :
         Module.End ℂ (S2 N)) =
@@ -316,7 +320,7 @@ theorem s2ImageAlg_diamondGen (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
 
 section ComplexMap
 
-private noncomputable def complexMap (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
+noncomputable def complexMap (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
     (ℂ ⊗[ℚ] goodHeckeSubalgebra M N hMN) →ₐ[ℂ] goodS2Alg M N hMN :=
   Algebra.TensorProduct.lift (Algebra.ofId ℂ (goodS2Alg M N hMN))
     (s2ImageAlg M N hMN) (fun _ _ => Commute.all _ _)
@@ -329,7 +333,7 @@ private theorem complexMap_tmul (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M
   exact (Algebra.smul_def (R := ℂ) (A := goodS2Alg M N hMN) c
     (s2ImageA M N hMN a)).symm
 
-private theorem complexMap_surjective (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
+theorem complexMap_surjective (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
     Function.Surjective (complexMap M N hMN) := by
   classical
   intro T
@@ -507,7 +511,7 @@ private theorem s2ImageAlg_tmul_comm (M N : ℕ) [NeZero M] [NeZero N] (hMN : N 
           (complexMap M N hMN w : Module.End ℂ (S2 N)) (G N x)
       exact e1.trans (e2.trans (e3.trans (e4.trans (e6.symm.trans e5.symm))))
 
-private theorem complexMap_injective (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
+theorem complexMap_injective (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
     Function.Injective (complexMap M N hMN) := by
   have hflat : Module.Flat ℚ ℂ := Module.Flat.of_free
   let A := goodHeckeSubalgebra M N hMN
@@ -541,12 +545,12 @@ private theorem complexMap_injective (M N : ℕ) [NeZero M] [NeZero N] (hMN : N 
     (map_sub (complexMap M N hMN) zA zB).trans (sub_eq_zero.mpr hAB)
   exact sub_eq_zero.mp (hzero (zA - zB) hsub)
 
-private noncomputable def complexEquiv (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
+noncomputable def complexEquiv (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) :
     (ℂ ⊗[ℚ] goodHeckeSubalgebra M N hMN) ≃ₐ[ℂ] goodS2Alg M N hMN :=
   AlgEquiv.ofBijective (complexMap M N hMN)
     ⟨complexMap_injective M N hMN, complexMap_surjective M N hMN⟩
 
-private theorem complexEquiv_heckeGenA (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+theorem complexEquiv_heckeGenA (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     complexEquiv M N hMN ((1 : ℂ) ⊗ₜ[ℚ] heckeGenA M N hMN hℓ hℓM) =
       heckeGenS2 M N hMN hℓ hℓM := by
@@ -556,7 +560,7 @@ private theorem complexEquiv_heckeGenA (M N : ℕ) [NeZero M] [NeZero N] (hMN : 
   rw [complexMap_tmul, one_smul]
   exact s2ImageAlg_heckeGen M N hMN hℓ hℓM
 
-private theorem complexEquiv_diamondGenA (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+theorem complexEquiv_diamondGenA (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (d : (ZMod N)ˣ) :
     complexEquiv M N hMN ((1 : ℂ) ⊗ₜ[ℚ] diamondGenA M N hMN d) =
       diamondGenS2 M N hMN d := by
@@ -568,7 +572,7 @@ private theorem complexEquiv_diamondGenA (M N : ℕ) [NeZero M] [NeZero N] (hMN 
 
 /-- The `ℂ`-algebra homomorphism `ℂ ⊗[ℚ] A →ₐ[ℂ] ℂ` associated with a `ℚ`-algebra
 character `m : A →ₐ[ℚ] ℂ`, sending `c ⊗ a` to `c * m a`. -/
-private noncomputable def charTensorMap (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+noncomputable def charTensorMap (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (m : goodHeckeSubalgebra M N hMN →ₐ[ℚ] ℂ) :
     (ℂ ⊗[ℚ] goodHeckeSubalgebra M N hMN) →ₐ[ℂ] ℂ :=
   Algebra.TensorProduct.lift (AlgHom.id ℂ ℂ) m (fun _ _ => Commute.all _ _)

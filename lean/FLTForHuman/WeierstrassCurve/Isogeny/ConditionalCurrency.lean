@@ -18,8 +18,12 @@ from `WeierstrassCurve/GenusOnePlaceGate.lean`.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_Isogeny_ConditionalCurrency.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGate
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

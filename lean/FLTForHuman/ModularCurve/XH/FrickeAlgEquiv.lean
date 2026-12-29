@@ -114,13 +114,17 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_exists_frickeAlgEquiv_xHFunctionFieldBar.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_frickeAlgEquiv_xHFunctionFieldBar.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.GaloisRep.SemisimpleCriterion
-import FLTForHuman.ModularCurve.XH.FrickeGalois
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularForms.HeckeQCoeff
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.GaloisRep.SemisimpleCriterion
+public import FLTForHuman.ModularCurve.XH.FrickeGalois
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularForms.HeckeQCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

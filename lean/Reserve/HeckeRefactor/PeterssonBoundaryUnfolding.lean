@@ -41,13 +41,17 @@
   spec-pin: Theorems/Thm_FLT_Gamma0FundamentalSet_integral_gammaFundamentalSet_eq_finsum_integral_fd.lean
   spec-pin: P2M/Sol/S_FLT_Gamma0FundamentalSet_integral_gammaFundamentalSet_eq_finsum_integral_fd.lean
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
-import FLTForHuman.ModularForms.Analytic.GammaFundamentalSetBoundary
-import FLTForHuman.ModularForms.Analytic.LevelOneResidue
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import Reserve.HeckeRefactor.PeterssonPeriodPairing
-import FLTForHuman.ModularForms.FundamentalDomainStokes
-import Mathlib.NumberTheory.ModularForms.Bounds
+module
+
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
+public import FLTForHuman.ModularForms.Analytic.GammaFundamentalSetBoundary
+public import FLTForHuman.ModularForms.Analytic.LevelOneResidue
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import Reserve.HeckeRefactor.PeterssonPeriodPairing
+public import FLTForHuman.ModularForms.FundamentalDomainStokes
+public import Mathlib.NumberTheory.ModularForms.Bounds
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

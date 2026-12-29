@@ -25,15 +25,19 @@ is a *different* statement — it assumes `[IsCurveOver K F]` and
 `[Algebra.EssFiniteType K F]`, not `Transcendental K x` plus `FiniteDimensional
 K⟮x⟯ F`, so it does not supply this node.  Mathlib has no
 `exists_separating_transcendental_of_perfectField` analogue. -/
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
-import FLTForHuman.AlgebraicCurve.IsCurveOver.FrobeniusSubfield
-import FLTForHuman.Algebra.IsSeparableFrobenius
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.FieldTheory.Perfect
-import Mathlib.FieldTheory.PurelyInseparable.Basic
-import Mathlib.SetTheory.Cardinal.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FrobeniusSubfield
+public import FLTForHuman.Algebra.IsSeparableFrobenius
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.FieldTheory.PurelyInseparable.Basic
+public import Mathlib.SetTheory.Cardinal.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

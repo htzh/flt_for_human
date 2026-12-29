@@ -36,25 +36,25 @@
   `Representation.IsSemisimpleRepresentation` API and the finite-field/Frobenius
   and matrix-charpoly APIs it needs; it needs no H home.
 -/
-import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
-import Mathlib.RepresentationTheory.Semisimple
-import Mathlib.LinearAlgebra.Charpoly.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.Matrix.Diagonal
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.Algebra.CharP.Lemmas
-import Mathlib.Algebra.CharP.Algebra
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.GaloisRep.Defs.MatrixRepresentation
+public import Mathlib.RepresentationTheory.Semisimple
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.Matrix.Diagonal
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.Algebra.CharP.Lemmas
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
 -- `map_pullbackChar` and the target's `haveI` walls are the pin's; keep them literal.
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -179,10 +179,10 @@ private theorem map_pow_card (a : κ) : ι a ^ q = ι a := by rw [← map_pow, F
 
 private theorem add_pow_card (x y : Ω) : (x + y) ^ q = x ^ q + y ^ q := by
   obtain ⟨p, hp⟩ := CharP.exists κ
-  haveI := hp
+  have := hp
   obtain ⟨n, hpprime, hcard⟩ := FiniteField.card κ p
-  haveI : Fact p.Prime := ⟨hpprime⟩
-  haveI : CharP Ω p := charP_of_injective_ringHom ι.injective p
+  have : Fact p.Prime := ⟨hpprime⟩
+  have : CharP Ω p := charP_of_injective_ringHom ι.injective p
   rw [hcard]
   exact add_pow_char_pow x y p n
 
@@ -310,6 +310,8 @@ private theorem pow_card_eq_or' (g : G) : (χ₂ g : Ω) ^ q = χ₂ g ∨ (χ�
 
 private theorem chi2_mem_range_of_chi1_mem_range {g : G} (h : (χ₁ g : Ω) ∈ ι.range) :
     (χ₂ g : Ω) ∈ ι.range := by
+  have _ : Fintype κ := inferInstance
+  have _ := hmul
   obtain ⟨t, ht⟩ := hadd g
   obtain ⟨a, ha⟩ := h
   exact ⟨t - a, by rw [map_sub, ht, ha]; ring⟩
@@ -484,7 +486,7 @@ private theorem det_elt {κ : Type} [Field κ] (t d a b : κ) : (elt t d a b).de
 
 private theorem elt_one_zero {κ : Type} [Field κ] (t d : κ) : elt t d 1 0 = 1 := by simp [elt]
 
-private structure BData (G : Type) [Group G] (κ : Type) [Field κ] [Fintype κ] (Ω : Type) [Field Ω] where
+structure BData (G : Type) [Group G] (κ : Type) [Field κ] [Fintype κ] (Ω : Type) [Field Ω] where
   ι : κ →+* Ω
   χ₁ : G →* Ωˣ
   χ₂ : G →* Ωˣ
@@ -702,7 +704,7 @@ theorem exists_isSemisimpleRepresentation_charpoly_map_eq_of_add_mem_range_of_mu
       (∀ g : G, χ₁ g = 1 → χ₂ g = 1 → ρ g = 1) ∧
       ∀ g : G, (((ρ g : GL (Fin 2) κ) : Matrix (Fin 2) (Fin 2) κ).map ι).charpoly =
         (X - C (χ₁ g : Ω)) * (X - C (χ₂ g : Ω)) := by
-  haveI : Fintype κ := Fintype.ofFinite κ
+  have : Fintype κ := Fintype.ofFinite κ
   by_cases hA : ∀ g, (χ₁ g : Ω) ∈ ι.range
   ·
     have hA2 : ∀ g, (χ₂ g : Ω) ∈ ι.range := fun g =>

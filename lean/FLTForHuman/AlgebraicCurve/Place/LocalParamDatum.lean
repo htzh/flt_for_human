@@ -25,11 +25,14 @@ needs literal. Role: tier 1, the `Datum` layer over `Place/MeroRealize.lean`.
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_localParam_meromorphicOrderAt_evalAt_eq_ord_complex.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_localParam_meromorphicOrderAt_evalAt_eq_ord_complex.lean
 -/
-import FLTForHuman.AlgebraicCurve.Place.MeroRealize
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.RingTheory.Algebraic.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.MeroRealize
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.Algebraic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

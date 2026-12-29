@@ -15,9 +15,13 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_periodLatticeOf_gammaH_heckeDiamondStable.lean
 -/
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.Hecke.PeriodLatticeStability
+module
+
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.Hecke.PeriodLatticeStability
+
+@[expose] public section
 
 set_option autoImplicit false
 

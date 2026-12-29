@@ -33,23 +33,27 @@
   spec-pin: Theorems/Thm_CuspForm_heckeTLinH_heckeULinH_diamondLinH_comm.lean
   spec-pin: P2M/Sol/S_CuspForm_heckeTLinH_heckeULinH_diamondLinH_comm.lean
 -/
-import FLTForHuman.ModularForms.Level.DegeneracyString
-import FLTForHuman.ModularForms.GammaHDictionary
-import Reserve.ModularForms.NebentypusEigenbasis
-import FLTForHuman.ModularForms.NebentypusSeparation
-import Reserve.ModularForms.NewformDecomposition
-import Reserve.ModularForms.PrimitiveFormLevelReduction
-import FLTForHuman.ModularForms.HeckeDiagDegeneracy
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.HeckeULevel
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.QCoeffClass
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.Level.DegeneracyString
+public import FLTForHuman.ModularForms.GammaHDictionary
+public import Reserve.ModularForms.NebentypusEigenbasis
+public import FLTForHuman.ModularForms.NebentypusSeparation
+public import Reserve.ModularForms.NewformDecomposition
+public import Reserve.ModularForms.PrimitiveFormLevelReduction
+public import FLTForHuman.ModularForms.HeckeDiagDegeneracy
+public import FLTForHuman.ModularForms.Gamma1CuspStructure
+public import FLTForHuman.ModularForms.HeckeULevel
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.QCoeffClass
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.Tactic
+
+public section
 
 set_option autoImplicit false
 
@@ -190,7 +194,7 @@ variable {M : ℕ} [NeZero M] {k : ℤ} {ε : DirichletCharacter ℂ M}
 theorem qCoeff_def (f : UpperHalfPlane → ℂ) (n : ℕ) :
     qCoeff f n = (UpperHalfPlane.qExpansion 1 f).coeff n := rfl
 
-def qCoeffLin (N : ℕ) (k : ℤ) (m : ℕ) : CuspForm (Gamma1 N) k →ₗ[ℂ] ℂ where
+@[expose] def qCoeffLin (N : ℕ) (k : ℤ) (m : ℕ) : CuspForm (Gamma1 N) k →ₗ[ℂ] ℂ where
   toFun F := qCoeff F m
   map_add' F G := by
     rw [qCoeff_def, qCoeff_def, qCoeff_def, FunLike.coe_add,
@@ -331,12 +335,14 @@ theorem denom_eq (A : SL(2, ℤ)) (τ : UpperHalfPlane) :
 
 variable {M k}
 
+omit [NeZero M] in
 theorem slash_eq_smul_of_hasNebentypus {ε : DirichletCharacter ℂ M}
     {g : CuspForm (Gamma1 M) k} (hg : CuspForm.HasNebentypus ε g)
     (A : SL(2, ℤ)) (hA0 : A ∈ Gamma0 M) :
     (⇑g) ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ A : GL (Fin 2) ℝ)) = ε ((A 1 1 : ℤ) : ZMod M) • ⇑g :=
   (CuspForm.hasNebentypus_iff ε g).mp hg A hA0
 
+omit [NeZero M] in
 theorem hasNebentypus_of_slash_eq_smul {ε : DirichletCharacter ℂ M}
     {g : CuspForm (Gamma1 M) k} {F : UpperHalfPlane → ℂ} (hF : F = ⇑g)
     (h : ∀ σ : Gamma0 M, F ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (σ : SL(2, ℤ)) : GL (Fin 2) ℝ)) =

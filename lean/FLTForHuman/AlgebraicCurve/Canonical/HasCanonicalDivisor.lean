@@ -27,7 +27,14 @@ Assumes `Canonical/DCoordGenerates.lean`.
 spec-pin: Theorems/Thm_AlgebraicCurve_hasCanonicalDivisor_of_isCurveOver.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_hasCanonicalDivisor_of_isCurveOver.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Canonical.WeilDifferential
+public import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+public import Mathlib.RingTheory.DedekindDomain.Different
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

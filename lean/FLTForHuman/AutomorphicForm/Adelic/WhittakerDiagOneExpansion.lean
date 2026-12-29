@@ -59,29 +59,30 @@ spec-pin: P2M/Sol/S_AutomorphicForm_exists_whittakerCoefficient_one_diagOne_eq_z
 spec-pin: Theorems/Thm_AutomorphicForm_hasSum_whittakerCoefficient_one_diagOne_principalIdeles_mul.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_hasSum_whittakerCoefficient_one_diagOne_principalIdeles_mul.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.EisensteinGeneral.PieceFactorizationDatum
-import FLTForHuman.EisensteinGeneral.PiecePartialEulerProduct
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSum
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSmoothSummability
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergShellIndicator
-import FLTForHuman.AutomorphicForm.Adelic.BorelFundamentalDomain
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.FiniteSlab
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.AddCharLocalComponents
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSum
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSmoothSummability
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergShellIndicator
+public import FLTForHuman.AutomorphicForm.Adelic.BorelFundamentalDomain
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.FiniteSlab
+public import Mathlib.Analysis.CStarAlgebra.Classes
+
+@[expose] public section
 
 set_option autoImplicit false
 

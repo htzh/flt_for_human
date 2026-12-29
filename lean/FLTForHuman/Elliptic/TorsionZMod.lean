@@ -20,8 +20,12 @@ References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_Point_exists_zsmul_eq_of_isAlgClosed.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_nonempty_torsionBy_addEquiv_zmod_prod_of_isAlgClosed.lean>
 -/
-import FLTForHuman.Algebra.ZModTorsion
-import FLTForHuman.Elliptic.TorsionCard
+module
+
+public import FLTForHuman.Algebra.ZModTorsion
+public import FLTForHuman.Elliptic.TorsionCard
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

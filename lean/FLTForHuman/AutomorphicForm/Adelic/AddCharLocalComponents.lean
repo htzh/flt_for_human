@@ -95,15 +95,18 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_exists_localComponents_of_isGlobalAddChar.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_exists_localComponents_of_isGlobalAddChar.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.StdAddCharNormalization
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevel
-import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevelDifferent
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
-import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
-import FLTForHuman.NumberTheory.AdelicFourier
-import Mathlib.RingTheory.Complex
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.StdAddCharNormalization
+public import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevel
+public import FLTForHuman.LanglandsTunnell.TateLocal.AddCharLevelDifferent
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import Mathlib.RingTheory.Complex
+
+@[expose] public section
 
 set_option autoImplicit false
 

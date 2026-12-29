@@ -13,8 +13,13 @@
   lines 1127–1320 (pinned `aa2d8b3`), sections `EntryBox`, `NormBounds`, `AdelicBoxSec`
   of the pin namespace `AutomorphicForm.WeylIntegrable`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Transfer
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Transfer
+public import Mathlib.Topology.Algebra.Group.Units
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Coset
+
+@[expose] public section
 
 set_option autoImplicit false
 

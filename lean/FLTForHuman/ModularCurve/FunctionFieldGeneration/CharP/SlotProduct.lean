@@ -24,8 +24,12 @@
   spec-pin: Theorems/Thm_ModularCurve_minpoly_jqNModC_map_eq_prod_slots.lean
   spec-pin: P2M/Sol/S_ModularCurve_minpoly_jqNModC_map_eq_prod_slots.lean
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.LevelPackage
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.CharP.LevelPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 

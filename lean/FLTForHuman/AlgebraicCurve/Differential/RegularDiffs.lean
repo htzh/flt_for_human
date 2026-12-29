@@ -33,8 +33,12 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ordDifferential_D_eq_zero_of_constantFi
 spec-pin: Theorems/Thm_AlgebraicCurve_regularDiffs_eq_regularDifferentials.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_regularDiffs_eq_regularDifferentials.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -7,7 +7,11 @@ Statements are transcribed textually; the pin's `import Mathlib` /
 `Def_ModularCurve_CanonicalDivisor` are replaced by the port's
 `Defs.CanonicalDivisor`.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+
+@[expose] public section
 
 set_option autoImplicit false
 

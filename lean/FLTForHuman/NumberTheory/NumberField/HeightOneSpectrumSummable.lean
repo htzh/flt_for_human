@@ -42,17 +42,20 @@ spec-pin: P2M/Sol/S_NumberField_summable_heightOneSpectrum_absNorm_rpow_neg_of_o
 * **Heartbeat probe (recorded, never installed)**: passes the whole downward ladder —
   40000 / 20000 / 10000 / 5000 / **1000** all pass; module floor passes at 1000 as well.
 -/
+module
 
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.PlaceSum
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.NumberTheory.RamificationInertia.Inertia
-import Mathlib.NumberTheory.RamificationInertia.Ramification
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.PlaceSum
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.NumberTheory.RamificationInertia.Ramification
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 open NumberField IsDedekindDomain
 

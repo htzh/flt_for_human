@@ -37,21 +37,24 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_injective_ringHom_adjoin_heckeDiamondGenBar_cuspForm.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_injective_ringHom_adjoin_heckeDiamondGenBar_cuspForm.lean
 -/
-import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.HeckeCorrespondence
-import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
-import FLTForHuman.ModularCurve.X1.HeckeCommute
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.ModularCurve.QExpansionDifferentialLift
-import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.AlgebraicCurve.Pic0.CorrespondenceFaithful
-import FLTForHuman.AlgebraicCurve.Differential.FreeAlgebraLift
-import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
-import FLTForHuman.LanglandsTunnell.WeightOneLiftQCoeffConverse
+module
+
+public import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.HeckeCorrespondence
+public import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
+public import FLTForHuman.ModularCurve.X1.HeckeCommute
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+public import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.AlgebraicCurve.Pic0.CorrespondenceFaithful
+public import FLTForHuman.AlgebraicCurve.Differential.FreeAlgebraLift
+public import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftQCoeffConverse
+
+@[expose] public section
 
 set_option autoImplicit false
 

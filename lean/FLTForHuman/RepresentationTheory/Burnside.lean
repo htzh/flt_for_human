@@ -79,19 +79,21 @@
   spec-pin: Theorems/Thm_Representation_span_range_eq_top_of_isIrreducible.lean
   spec-pin: P2M/Sol/S_Representation_span_range_eq_top_of_isIrreducible.lean
 -/
+module
 
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Algebra.Module.Projective
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RepresentationTheory.Irreducible
-import Mathlib.RingTheory.SimpleModule.Basic
-import FLTForHuman.RepresentationTheory.BrauerNesbitt
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import FLTForHuman.RepresentationTheory.BrauerNesbitt
+
+@[expose] public section
 
 set_option autoImplicit false
 

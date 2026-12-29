@@ -11,8 +11,12 @@
   Also carries the pure `tGL ℓ n = !![1, n/ℓ; 0, 1]` matrix/slash layer
   (`CuspForm.HeckeTGL.tGL` and its determinant, group/inverse and slash laws).
 -/
-import Mathlib.NumberTheory.ModularForms.SlashActions
-import Mathlib.Analysis.Complex.UpperHalfPlane.Exp
+module
+
+public import Mathlib.NumberTheory.ModularForms.SlashActions
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -37,11 +37,15 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_qExpand_norm_heckeBetaHBar.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_qExpand_norm_heckeBetaHBar.lean
 -/
-import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
-import FLTForHuman.ModularCurve.XH.HeckeDegree
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.JqCoefficients
+module
+
+public import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
+public import FLTForHuman.ModularCurve.XH.HeckeDegree
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.JqCoefficients
+
+@[expose] public section
 
 set_option autoImplicit false
 

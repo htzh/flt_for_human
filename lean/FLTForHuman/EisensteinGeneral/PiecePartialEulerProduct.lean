@@ -153,24 +153,28 @@ not own.
 spec-pin: Theorems/Thm_EisensteinGeneral_Piece_exists_entire_partialEulerProduct_mul_eq_whittakerCoefficient_and_summable_majorant.lean
 spec-pin: P2M/Sol/S_EisensteinGeneral_Piece_exists_entire_partialEulerProduct_mul_eq_whittakerCoefficient_and_summable_majorant.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.EisensteinGeneral.ArchIntegralBound
-import FLTForHuman.EisensteinGeneral.ArchKType
-import FLTForHuman.EisensteinGeneral.Factorization
-import FLTForHuman.EisensteinGeneral.Factorization.BoxFourier
-import FLTForHuman.EisensteinGeneral.FactorizationDatum
-import FLTForHuman.EisensteinGeneral.LocalRam
-import FLTForHuman.EisensteinGeneral.LocalUnr
-import FLTForHuman.EisensteinGeneral.PieceLatticeMajorant
-import FLTForHuman.EisensteinGeneral.PieceWeylIntegrability
-import FLTForHuman.EisensteinGeneral.Unfolding
-import FLTForHuman.NumberTheory.AdelicFourier.IntegrableTensor
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.EisensteinGeneral.ArchIntegralBound
+public import FLTForHuman.EisensteinGeneral.ArchKType
+public import FLTForHuman.EisensteinGeneral.Factorization
+public import FLTForHuman.EisensteinGeneral.Factorization.BoxFourier
+public import FLTForHuman.EisensteinGeneral.FactorizationDatum
+public import FLTForHuman.EisensteinGeneral.LocalRam
+public import FLTForHuman.EisensteinGeneral.LocalUnr
+public import FLTForHuman.EisensteinGeneral.PieceLatticeMajorant
+public import FLTForHuman.EisensteinGeneral.PieceWeylIntegrability
+public import FLTForHuman.EisensteinGeneral.Unfolding
+public import FLTForHuman.NumberTheory.AdelicFourier.IntegrableTensor
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.HeightOneSpectrumSummable
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

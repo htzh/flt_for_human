@@ -21,7 +21,11 @@
   `letI`/`haveI` instance wall.  No file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.PureTensor
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.PureTensor
+
+@[expose] public section
 
 set_option autoImplicit false
 

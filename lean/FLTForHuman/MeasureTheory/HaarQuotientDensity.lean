@@ -56,8 +56,11 @@
 
   spec-pin: P2M/Sol/S_HaarQuotient_lintegral_density_mul_eq_one.lean
 -/
+module
 
-import FLTForHuman.MeasureTheory.HaarQuotient
+public import FLTForHuman.MeasureTheory.HaarQuotient
+
+@[expose] public section
 
 set_option autoImplicit false
 

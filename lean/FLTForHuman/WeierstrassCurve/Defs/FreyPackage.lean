@@ -10,12 +10,14 @@
   (pinned `aa2d8b3`, 97 lines); mathlib-only, exactly as the pin. The
   mathematics is math/018 §1.6.
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Algebra.EuclideanDomain.Int
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.RingTheory.Int.Basic
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.GCDMonoid.Nat
+public import Mathlib.Data.Nat.Prime.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -8,10 +8,14 @@
   Transcribed verbatim from `Definitions/Def_GaloisRep_DeformationRingData.lean`
   (pinned `aa2d8b3`, 46 lines). The mathematics is math/018 §2.
 -/
-import Mathlib.RingTheory.AdicCompletion.Basic
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Noetherian.Basic
-import FLTForHuman.GaloisRep.Defs.Adic
+module
+
+public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.Noetherian.Basic
+public import FLTForHuman.GaloisRep.Defs.Adic
+
+@[expose] public section
 
 set_option autoImplicit false
 

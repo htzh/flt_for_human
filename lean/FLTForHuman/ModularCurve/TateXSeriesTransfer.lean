@@ -3,7 +3,11 @@
   and the annulus-local point-addition identities over a complete ultrametric
   characteristic-zero field.
 -/
-import FLTForHuman.ModularCurve.TateXTransfer
+module
+
+public import FLTForHuman.ModularCurve.TateXTransfer
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -4,12 +4,16 @@ spec-pin: P2M/Sol/S_ModularCurve_inertiaDegAlong_eq_one_laurentBaseChange_qExpFu
 spec-pin: Theorems/Thm_ModularCurve_place_deg_eq_one_laurentBaseChange_qExpFunctionFieldC.lean
 spec-pin: P2M/Sol/S_ModularCurve_place_deg_eq_one_laurentBaseChange_qExpFunctionFieldC.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+module
+
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.X1.FunctionFieldConstExt
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 

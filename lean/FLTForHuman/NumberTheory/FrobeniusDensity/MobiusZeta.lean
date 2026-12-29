@@ -21,8 +21,12 @@
   `P2M/Sol/S_FrobeniusDensity_sum_moebius_mul_pos.lean`,
   `P2M/Sol/S_FrobeniusDensity_weight_eq.lean`).
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
-import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+
+@[expose] public section
 
 set_option autoImplicit false
 

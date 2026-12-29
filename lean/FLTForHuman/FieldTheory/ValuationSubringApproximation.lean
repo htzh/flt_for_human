@@ -13,9 +13,13 @@
   spec-pin: Theorems/Thm_ValuationSubring_exists_forall_mem_and_sub_mem_nonunits.lean
   spec-pin: P2M/Sol/S_ValuationSubring_exists_forall_mem_and_sub_mem_nonunits.lean
 -/
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

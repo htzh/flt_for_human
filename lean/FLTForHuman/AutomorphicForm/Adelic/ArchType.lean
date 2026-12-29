@@ -12,7 +12,11 @@
   (pinned `aa2d8b3`), the last of the 14-module definition closure; the pin's
   `RowIsometryInvariance` import is the port's `WindowedSiegel/RowIsometry`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.RowIsometry
+
+@[expose] public section
 
 set_option autoImplicit false
 

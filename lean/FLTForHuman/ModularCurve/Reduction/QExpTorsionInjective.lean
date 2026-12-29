@@ -18,18 +18,18 @@
   spec-pin: Theorems/Thm_ModularCurve_eq_zero_of_reductionQExpModL_gammaH_eq_zero_of_nsmul_eq_zero.lean
   spec-pin: P2M/Sol/S_ModularCurve_eq_zero_of_reductionQExpModL_gammaH_eq_zero_of_nsmul_eq_zero.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.GenusEquality
-import FLTForHuman.ModularCurve.ConstantReductionQExp
-import FLTForHuman.ModularCurve.XH.TranscendentalFinrank
-import FLTForHuman.ModularCurve.Reduction.JHGalois
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.AlgebraicCurve.Genus.ConstantReductionTorsion
-import FLTForHuman.AlgebraicCurve.Genus.ResiduePowerKrullDim
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionDivisor
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.FieldTheory.ValuationSubringValuedField
-import FLTForHuman.GaloisRep.SemisimpleCriterion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.GenusEquality
+public import FLTForHuman.ModularCurve.ConstantReductionQExp
+public import FLTForHuman.ModularCurve.XH.TranscendentalFinrank
+public import FLTForHuman.AlgebraicCurve.Genus.ResiduePowerKrullDim
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.FieldTheory.ValuationSubringValuedField
+public import FLTForHuman.GaloisRep.SemisimpleCriterion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

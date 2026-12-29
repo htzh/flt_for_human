@@ -18,21 +18,24 @@ The proof follows the Gap 4 route:
 * the inverse is holomorphic away from critical values by the inverse function theorem
   and extends across isolated critical values by the removable-singularity theorem.
 -/
+module
 
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.Complex.OpenMapping
-import Mathlib.Geometry.Manifold.Complex
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
-import Mathlib.Topology.Covering.Basic
-import Mathlib.Topology.Connected.LocallyPathConnected
-import Mathlib.Topology.Connected.TotallyDisconnected
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Complex.OpenMapping
+public import Mathlib.Geometry.Manifold.Complex
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.Connected.TotallyDisconnected
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

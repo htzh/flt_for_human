@@ -27,17 +27,21 @@ headline theorem is public.
 spec-pin: Theorems/Thm_ModularCurve_exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_heckeEquivariant_linearEquiv_tateModule_jH_padicInt_tensor_periodLatticeOf.lean
 -/
-import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
-import FLTForHuman.ModularCurve.Period.PeriodMapHecke
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.HeckeInputs
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.ModularForms.CohCarrier.Inst
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+module
+
+public import FLTForHuman.ModularCurve.Period.JHPeriodLatticeQuotient
+public import FLTForHuman.ModularCurve.Period.PeriodMapHecke
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.ModularForms.CohCarrier.Inst
+public import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+
+@[expose] public section
 
 set_option autoImplicit false
 

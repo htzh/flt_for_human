@@ -166,12 +166,15 @@ spec-pin: P2M/Sol/S_NumberField_AdelicFourier_isCompact_and_isOpen_setOf_forall_
   `:132`, the AF109G headline's *statement* — the same site AF110E recorded), so at the 1000 cap the
   cost is still in the types.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.NumberTheory.AdelicBox.Measure
-import FLTForHuman.NumberTheory.AdelicFourier.Space
-import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox.Measure
+public import FLTForHuman.NumberTheory.AdelicFourier.Space
+public import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

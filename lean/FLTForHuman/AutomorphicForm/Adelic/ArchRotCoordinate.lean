@@ -20,8 +20,12 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_coordMatrix_rightTranslate_rot_of_linearIndependent_of_span_stable.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_coordMatrix_rightTranslate_rot_of_linearIndependent_of_span_stable.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -27,37 +27,39 @@
   the pin's target theorem; the pin's helpers are all `private` (the pin's
   `p2m_export` promotions are internal to its own file).
 -/
-import Mathlib.Tactic
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.LinearAlgebra.SModEq.Basic
-import Mathlib.RingTheory.AdicCompletion.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.Jacobson.Ideal
-import Mathlib.RingTheory.WittVector.Teichmuller
-import Mathlib.RingTheory.WittVector.Complete
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.AlgebraicIndependent.RankAndCardinality
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.Algebraic.Cardinality
-import Mathlib.RingTheory.Localization.Cardinality
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Classification
-import Mathlib.FieldTheory.Perfect
-import Mathlib.SetTheory.Cardinal.Continuum
-import Mathlib.SetTheory.Cardinal.Rat
-import Mathlib.Analysis.Complex.Cardinality
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Algebra.Algebra.Spectrum.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.Algebra.CharP.Basic
-import Mathlib.Algebra.CharP.Algebra
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.SModEq.Basic
+public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Jacobson.Ideal
+public import Mathlib.RingTheory.WittVector.Teichmuller
+public import Mathlib.RingTheory.WittVector.Complete
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.Algebraic.Cardinality
+public import Mathlib.RingTheory.Localization.Cardinality
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Classification
+public import Mathlib.FieldTheory.Perfect
+public import Mathlib.SetTheory.Cardinal.Continuum
+public import Mathlib.SetTheory.Cardinal.Rat
+public import Mathlib.Analysis.Complex.Cardinality
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.Algebra.CharP.Basic
+public import Mathlib.Algebra.CharP.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

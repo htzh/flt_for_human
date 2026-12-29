@@ -7,13 +7,16 @@
   at exactly `q ^ (-(ℓ * ℓ + ℓ))` with residue one, and every other coefficient strictly below it,
   while every non-constant coefficient vanishes at and below that exponent.
 -/
+module
 
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Basic.Complex.Basic
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.Tactic.Linarith
 
-import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

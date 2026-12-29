@@ -20,13 +20,17 @@
   transversal before the group element, i.e. `transfer_def ϕ T [FiniteIndex] g`
   (the pin could write `transfer_def _ default`).
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.GroupTheory.Transfer
-import Mathlib.Algebra.Module.Hom
-import Mathlib.Data.ZMod.Units
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Level.Upper
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.GroupTheory.Transfer
+public import Mathlib.Algebra.Module.Hom
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Level.Upper
+
+@[expose] public section
 
 set_option autoImplicit false
 

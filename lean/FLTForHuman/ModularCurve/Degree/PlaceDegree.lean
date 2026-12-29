@@ -26,10 +26,14 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_deg_eq_one_modularFunctionFieldBar.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_deg_eq_one_modularFunctionFieldBar.lean
 -/
-import FLTForHuman.ModularCurve.Degree.Relfinrank
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
+module
+
+public import FLTForHuman.ModularCurve.Degree.Relfinrank
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,7 +16,11 @@
   `Mathlib.Analysis.SpecialFunctions.Gamma.Deligne`, so the port's no-`import Mathlib`
   rule costs nothing here.
 -/
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+
+@[expose] public section
 
 noncomputable section
 

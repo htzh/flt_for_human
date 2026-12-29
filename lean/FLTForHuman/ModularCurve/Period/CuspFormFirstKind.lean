@@ -11,21 +11,24 @@ the `Γ₁(M)` integral basis), the `Γ_H(M)` regularity step over `ℚ̄`, the 
 theorem for regular differentials, and the `q`-expansion inverse direction.  No modular
 Riemann-bilinear, multiplier, or Petersson chain is used.
 -/
-import FLTForHuman.ModularCurve.Period.CuspFormRegularDifferentials
-import FLTForHuman.ModularCurve.X1.RegularDifferentialsCuspForm
-import FLTForHuman.ModularCurve.X1.IntegralityDifferential
-import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularCurve.QExpansionDifferentialLift
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegularCFE
-import FLTForHuman.ModularCurve.X1.Structure
-import FLTForHuman.ModularForms.QCoeffClass
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.LinearAlgebra.Basis.VectorSpace
+module
+
+public import FLTForHuman.ModularCurve.Period.CuspFormRegularDifferentials
+public import FLTForHuman.ModularCurve.X1.IntegralityDifferential
+public import FLTForHuman.ModularCurve.Period.CuspFormDifferentialGammaH
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.QExpansionDifferentialLift
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.FunctionFieldFinrankIsAlgClosed
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularForms.Gamma1CuspStructure
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegularCFE
+public import FLTForHuman.ModularCurve.X1.Structure
+public import FLTForHuman.ModularForms.QCoeffClass
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

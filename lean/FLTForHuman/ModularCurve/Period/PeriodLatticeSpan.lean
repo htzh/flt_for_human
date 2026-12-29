@@ -39,14 +39,18 @@
   spec-pin: Theorems/Thm_ModularCurve_addSubgroupClosure_range_periodAlongOf_eq_top.lean
   spec-pin: P2M/Sol/S_ModularCurve_addSubgroupClosure_range_periodAlongOf_eq_top.lean   -- comparable copy
 -/
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import FLTForHuman.ModularForms.WeightOne.Basic
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Dual.Basis
-import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Connected.Clopen
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Dual.Basis
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Connected.Clopen
+
+@[expose] public section
 
 set_option autoImplicit false
 

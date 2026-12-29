@@ -43,12 +43,15 @@ silent at `N = 10 000`, fails at `N = 5 000` with `(deterministic) timeout at wh
 `unipotentGL2_mul_globalPoints_diagGL2` `simp`); the module's own cap is the playbook's 200 000, so
 ≈20× the natural cost.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSum
-import FLTForHuman.AutomorphicForm.Adelic.BesselInequality
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSum
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+
+@[expose] public section
 
 set_option autoImplicit false
 

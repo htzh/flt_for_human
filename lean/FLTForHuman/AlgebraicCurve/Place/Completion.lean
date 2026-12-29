@@ -15,8 +15,12 @@ copies are deleted. The pin's `DVR`/`Ring.DimensionLEOne`/`IsPrincipalIdealRing`
 instances in the same slice are not needed and are not transcribed, and the v4.34
 `Valued` adapter `isUnit_adicCompletionIntegers_of_valued_eq_one` stays `private`.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCompletion
-import Mathlib.Algebra.Group.Int.TypeTags
+module
+
+public import Mathlib.Algebra.Group.Int.TypeTags
+public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+
+@[expose] public section
 
 set_option autoImplicit false
 

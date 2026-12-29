@@ -33,7 +33,11 @@
   `NumberField.TateGlobal.`.  No file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -24,10 +24,15 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_isIntegral_adjoin_jq_modularUnitSeries.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_isIntegral_adjoin_jq_modularUnitSeries_inv.lean
 -/
-import FLTForHuman.ModularCurve.Analytic.Gamma0InvariantCore
-import FLTForHuman.ModularCurve.Analytic.ModularUnitQExpansion
-import FLTForHuman.ModularCurve.Defs.AtkinLehner
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+module
+
+public import FLTForHuman.ModularCurve.Analytic.Gamma0InvariantCore
+public import FLTForHuman.ModularCurve.Analytic.ModularUnitQExpansion
+public import FLTForHuman.ModularCurve.Defs.AtkinLehner
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import FLTForHuman.ModularCurve.Analytic.Gamma0Cosets
+
+@[expose] public section
 
 set_option autoImplicit false
 

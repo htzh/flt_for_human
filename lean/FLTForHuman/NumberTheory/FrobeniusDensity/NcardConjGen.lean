@@ -11,8 +11,12 @@
   `P2M/Sol/S_FrobeniusDensity_ncard_conj_gen_ne_zero_iff.lean`). The mathematics
   is math/018 §6.
 -/
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.Data.Set.Card
+module
+
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Data.Set.Card
+
+@[expose] public section
 
 set_option autoImplicit false
 

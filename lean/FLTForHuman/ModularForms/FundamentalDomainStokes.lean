@@ -22,12 +22,16 @@
   spec-pin: Theorems/Thm_Complex_integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt.lean
   spec-pin: P2M/Sol/S_Complex_integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt.lean
 -/
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.MeasureTheory.Integral.ExpDecay
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.MeasureTheory.Integral.ExpDecay
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,7 +43,7 @@ namespace Complex
 
 /-- The modular fundamental domain, as the region of `ℂ` cut out by the three inequalities
 `|z.re| ≤ 1/2`, `1 ≤ ‖z‖` and `0 < z.im`. -/
-private def modularDomain : Set ℂ := {z : ℂ | |z.re| ≤ 1 / 2 ∧ 1 ≤ ‖z‖ ∧ 0 < z.im}
+def modularDomain : Set ℂ := {z : ℂ | |z.re| ≤ 1 / 2 ∧ 1 ≤ ‖z‖ ∧ 0 < z.im}
 
 /-- The height of the unit circle above the abscissa `x`, `√(1 - x²)`: the upper boundary of
 the fundamental domain at `x`. -/
@@ -669,7 +673,6 @@ end Hyp
 -- bounds already make the boundary term at infinity vanish. The binder is kept because the
 -- statement is transcribed verbatim, so the unused-variable linter is silenced for this one
 -- declaration rather than the binder renamed.
-set_option linter.unusedVariables false in
 /-- **Green's theorem over the modular fundamental domain.** For `Φ` real-differentiable on an
 open `U` containing the region `{z | |z.re| ≤ 1/2 ∧ 1 ≤ ‖z‖ ∧ 0 < z.im}` with real derivative
 `Φ'`, both exponentially decaying in `z.im`, the area integral of the Jacobian combination
@@ -687,6 +690,7 @@ theorem integral_modularFundamentalDomain_eq_boundary_of_hasFDerivAt (Φ : ℂ �
         Complex.I • (∫ y in Set.Ioi (Real.sqrt 3 / 2), Φ (-(1 / 2) + y * Complex.I)) -
         ∫ θ in (Real.pi / 3)..(2 * Real.pi / 3),
           Φ (Complex.exp (θ * Complex.I)) * (Complex.I * Complex.exp (θ * Complex.I)) := by
+  have _ : IsOpen U := hU
   change (∫ z in modularDomain, (I • Φ' z 1 - Φ' z I)) =
       I • (∫ y in Ioi (Real.sqrt 3 / 2), Φ (1 / 2 + y * I))
         - I • (∫ y in Ioi (Real.sqrt 3 / 2), Φ (-(1 / 2) + y * I))

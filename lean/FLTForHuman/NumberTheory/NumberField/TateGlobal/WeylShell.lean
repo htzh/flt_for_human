@@ -24,10 +24,14 @@
   (prefix-stripped) except the recorded `ValuationOrd.ord` →
   `IsDiscreteValuationRing.ord` rename.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylPrelude
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylPrelude
 -- `ValuationSubring.decompositionSubgroup`, used by the `ord`-refinement block below; also
 -- reached transitively through `WeylPrelude`, imported explicitly to keep the dependency visible.
-import Mathlib.RingTheory.Valuation.RamificationGroup
+public import Mathlib.RingTheory.Valuation.RamificationGroup
+
+@[expose] public section
 
 set_option autoImplicit false
 

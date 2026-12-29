@@ -34,17 +34,20 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_Algebr
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_ball_abelJacobiVec_restrictAlong_sub_sub_mem_pathPeriodLattice.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_ball_abelJacobiVec_restrictAlong_sub_sub_mem_pathPeriodLattice.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FibreSumConstancy
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
-import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FibreSumConstancy
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
+public import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

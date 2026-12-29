@@ -17,8 +17,12 @@ the sum of the local residues of `ω · f` over the places vanishes,
 Note that `ResidueTheorem` is not a closed `Prop` of the field: it carries the instance arguments of
 its value, so a statement mentioning it must have them in scope, which the instance below arranges.
 -/
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.TraceSum
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+module
+
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.TraceSum
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+
+@[expose] public section
 
 set_option autoImplicit false
 

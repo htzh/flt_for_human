@@ -27,7 +27,13 @@
   Build notes: the pin's `p2m_*` scaffolding is dropped; no file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.LocalZetaUnramified
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.DistribHaarChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

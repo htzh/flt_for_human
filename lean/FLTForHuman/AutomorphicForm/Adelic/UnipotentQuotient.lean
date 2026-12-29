@@ -36,12 +36,16 @@
   spec-pin: Definitions/Def_AutomorphicForm_RationalCentreUnipotentQuotient.lean
   spec-pin: Definitions/Def_AutomorphicForm_RationalTorusUnipotentQuotient.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.MeasureTheory.HaarQuotient
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.MeasureTheory.HaarQuotient
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+
+@[expose] public section
 
 set_option autoImplicit false
 

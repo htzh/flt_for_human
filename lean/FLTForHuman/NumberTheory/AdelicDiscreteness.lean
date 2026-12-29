@@ -28,8 +28,12 @@
   spec-pin: Theorems/Thm_NumberField_AdeleRing_finite_setOf_algebraMap_mem_of_isCompact.lean
   spec-pin: P2M/Sol/S_NumberField_AdeleRing_finite_setOf_algebraMap_mem_of_isCompact.lean
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.Algebra.Module.ZLattice.Basic
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Algebra.Module.ZLattice.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

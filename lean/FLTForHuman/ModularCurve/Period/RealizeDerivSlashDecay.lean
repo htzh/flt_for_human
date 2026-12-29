@@ -39,10 +39,14 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_isBigO_slash_realizeOf_mul_deriv_realizeOf_of_forall_ordDifferential_nonneg.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_isBigO_slash_realizeOf_mul_deriv_realizeOf_of_forall_ordDifferential_nonneg.lean
 -/
-import FLTForHuman.ModularCurve.Period.RealizeTendsto
-import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
-import FLTForHuman.ModularCurve.LevelN.Differentials
+module
+
+public import FLTForHuman.ModularCurve.Period.RealizeTendsto
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryPoint
+public import FLTForHuman.ModularCurve.LevelN.Differentials
+public import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

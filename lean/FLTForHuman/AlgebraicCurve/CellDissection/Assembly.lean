@@ -66,12 +66,15 @@ a body would re-parent a public structure (a statement change).  Recorded, not m
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_cellDissection.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_cellDissection.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.CellDissection.CellFamily
-import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
-import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
+public import FLTForHuman.AlgebraicCurve.CellDissection.CellFamily
+public import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+public import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.RadialRegion.Engine.IsOpenStarConvex
+
+@[expose] public section
 
 set_option autoImplicit false
 

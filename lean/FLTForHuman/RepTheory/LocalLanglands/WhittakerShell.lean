@@ -69,11 +69,15 @@
   spec-pin: P2M/Sol/S_UnramifiedWhittaker_mul_conj_apply_heckeGen_pow_mul_eq_of_shell_zero.lean
   spec-pin: P2M/Sol/S_UnramifiedWhittaker_exists_apply_diagOne_mul_ne_zero_of_apply_ne_zero.lean
 -/
-import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
-import FLTForHuman.RepTheory.LocalLanglands.WhittakerRecursion
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+module
+
+public import FLTForHuman.RepTheory.LocalLanglands.UnramifiedWhittaker
+public import FLTForHuman.RepTheory.LocalLanglands.WhittakerRecursion
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -526,7 +530,7 @@ end Shell
 namespace Shell
 
 theorem torusFactor_zero (N lam om : ℂ) : torusFactor N lam om 0 = 1 := by
-  simp [torusFactor]
+  simp [torusFactor, UnramifiedWhittaker.heckeRecursionSeq]
 
 
 theorem diagZ_mul_unipotent' {F : Type*} [Field F] (π : F) (hπ : π ≠ 0) (m : ℤ) (x : F) :

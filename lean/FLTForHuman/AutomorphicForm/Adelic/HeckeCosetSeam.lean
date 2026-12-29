@@ -33,11 +33,15 @@
   spec-pin: Theorems/Thm_HeckeIntegralSeam_exists_isHeckeCosetSystem_localRep_heckeGen.lean
   spec-pin: P2M/Sol/S_HeckeIntegralSeam_exists_isHeckeCosetSystem_localRep_heckeGen.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetLocal
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+
+@[expose] public section
 
 -- The pin's `haveI` instance walls are transcribed literally (as in the pin's S_ files).
 set_option linter.style.haveILetI false

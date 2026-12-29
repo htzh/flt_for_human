@@ -30,20 +30,24 @@
   `NumberTheory/AdelicHaar/PlaceMeasure.lean` (`M4aS4.*`) verbatim, so FR-0101's import-and-delete
   applies instead of a shelf.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFiniteFamilyTheorems
-import FLTForHuman.AutomorphicForm.Adelic.ArchCompactOrbit
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import FLTForHuman.NumberTheory.AdelicHeight
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.Analysis.MatrixGroup.UnitaryRightFinite
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import Mathlib.Analysis.Fourier.AddCircle
-import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSectionFlat
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFiniteFamilyTheorems
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCompactOrbit
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import FLTForHuman.NumberTheory.AdelicHeight
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.Analysis.MatrixGroup.UnitaryRightFinite
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+public import Mathlib.Analysis.Fourier.AddCircle
+public import FLTForHuman.LanglandsTunnell.TateLocalConstantsAt
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.NormIntegrable
+
+@[expose] public section
 
 attribute [-ext] IsDedekindDomain.HeightOneSpectrum.adicCompletion.ext
 attribute [-ext] NumberField.InfinitePlace.Completion.ext

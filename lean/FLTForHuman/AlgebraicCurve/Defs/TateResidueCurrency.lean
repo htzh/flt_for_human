@@ -22,11 +22,15 @@ the port's own `instAlgebraKAdicCompletionIntegers` rather than a re-declaration
 
   spec-pin: Definitions/Def_AlgebraicCurve_TateResidueCurrency.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCompletion
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import Mathlib.RingTheory.Kaehler.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCompletion
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import Mathlib.RingTheory.Kaehler.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

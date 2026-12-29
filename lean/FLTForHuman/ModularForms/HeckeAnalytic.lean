@@ -36,10 +36,14 @@
   spec-pin: P2M/Sol/S_ModularForm_mdifferentiable_slash_heckeDiagMatrix.lean
 
 -/
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import FLTForHuman.ModularForms.Defs.HeckeOperator
+module
+
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.BoundedAtCusp
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+
+@[expose] public section
 
 set_option autoImplicit false
 

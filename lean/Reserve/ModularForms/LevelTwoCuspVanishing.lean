@@ -36,10 +36,14 @@
   reproduced `private`, except `cuspForm_eq_zero_of_subgroup_eq`, which both files
   carry (the level-one copy is `private` in the pin) and the port writes once.
 -/
-import Reserve.ModularForms.CuspFormNorm
-import FLTForHuman.Modular.Algebra.Gamma0Index
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
-import Mathlib.NumberTheory.ModularForms.ArithmeticSubgroups
+module
+
+public import Reserve.ModularForms.CuspFormNorm
+public import FLTForHuman.Modular.Algebra.Gamma0Index
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+public import Mathlib.NumberTheory.ModularForms.ArithmeticSubgroups
+
+@[expose] public section
 
 set_option autoImplicit false
 

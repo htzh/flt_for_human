@@ -2,15 +2,16 @@
 spec-pin: Theorems/Thm_Polynomial_eq_of_forall_sum_roots_pow_eq.lean
 spec-pin: P2M/Sol/S_Polynomial_eq_of_forall_sum_roots_pow_eq.lean
 -/
+module
 
-import Mathlib.LinearAlgebra.Vandermonde
-import Mathlib.RingTheory.Polynomial.Vieta
-import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Algebra.Polynomial.Splits
-import Mathlib.Algebra.CharZero.Defs
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.Algebra.CharZero.Defs
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

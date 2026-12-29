@@ -56,11 +56,14 @@ spec-pin: P2M/Sol/S_NumberField_exists_isCompact_forall_tsum_le_mul_rpow_neg_of_
   downward ladder — **silent at 20000, deterministic timeout at 10000** (`isDefEq`, in
   `rpow_exp_le`'s `Real.rpow_le_one` instantiation).
 -/
+module
 
-import FLTForHuman.NumberTheory.AdelicModulus
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.BalancedCompact
-import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.AdelicModulus
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.BalancedCompact
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open MeasureTheory NumberField NumberField.InfinitePlace
 open scoped NNReal Classical

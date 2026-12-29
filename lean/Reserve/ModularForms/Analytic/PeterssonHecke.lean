@@ -47,20 +47,24 @@
   integral invariance `integral_cosum_pair` plus `Complex.inv_eq_conj` for the
   nebentypus character.
 -/
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
-import Reserve.ModularForms.Analytic.Petersson
-import Reserve.ModularForms.Analytic.PeterssonCoset
-import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.Level.Upper
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.NumberTheory.LegendreSymbol.Basic
-import Mathlib.Tactic.LinearCombination
+module
+
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
+public import Reserve.ModularForms.Analytic.Petersson
+public import Reserve.ModularForms.Analytic.PeterssonCoset
+public import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.Level.Upper
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+public import Mathlib.NumberTheory.ModularForms.Bounds
+public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -169,7 +173,7 @@ scoped instance fintypeQuot (M : ℕ) [NeZero M] : Fintype (SL(2, ℤ) ⧸ Gamma
 
 /-- The Bézout datum of `(p, N)`, in the port's normalization `u * p + v * N = 1`: the Hecke
 representatives `gInf`/`sigP` are its `matDiag`/`mat`, whose upper-right entry is `-v`. -/
-private def bezPair (hpN : Nat.Coprime p N) : ModularForm.Level.BezoutPair (p : ℤ) (N : ℤ) :=
+def bezPair (hpN : Nat.Coprime p N) : ModularForm.Level.BezoutPair (p : ℤ) (N : ℤ) :=
   (ModularForm.Level.BezoutPair.exists_of_coprime hpN).some
 
 def gInf (hpN : Nat.Coprime p N) : SL(2, ℤ) := (bezPair hpN).matDiag

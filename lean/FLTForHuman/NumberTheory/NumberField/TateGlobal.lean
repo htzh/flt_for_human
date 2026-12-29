@@ -30,9 +30,13 @@
   https://raw.githubusercontent.com/anthropics/fermats-last-theorem/aa2d8b3/Theorems/Thm_NumberField_TateGlobal_exists_forall_zetaIntegral_mul_eulerFactors_eq_of_eq_indicator.lean
   and the proof silos are `P2M/Sol/S_NumberField_TateGlobal_*.lean` of the same pin.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntegrableZetaIntegrand
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IndicatorEulerFactors
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IntegrableZetaIntegrand
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IndicatorEulerFactors
+
+@[expose] public section
 
 open MeasureTheory NumberField NumberField.AdelicFourier AutomorphicForm IsDedekindDomain
 

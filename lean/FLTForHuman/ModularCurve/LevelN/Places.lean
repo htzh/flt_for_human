@@ -42,16 +42,20 @@
   error under that scope.  The one place the pin's `π` term is needed (`zetaInv`'s
   body, a `def` whose body the checker ignores) spells `Real.pi`.
 -/
-import FLTForHuman.ModularCurve.LevelN.Prelude
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.RingTheory.HahnSeries.PowerSeries
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+module
+
+public import FLTForHuman.ModularCurve.LevelN.Prelude
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.HahnSeries.PowerSeries
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+
+@[expose] public section
 
 set_option autoImplicit false
 

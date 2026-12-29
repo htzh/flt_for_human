@@ -14,13 +14,15 @@
   spec-pin: Theorems/Thm_MeasureTheory_exists_continuous_convolution_self_eq_forall_integral_smul_isotypic.lean
   spec-pin: P2M/Sol/S_MeasureTheory_exists_continuous_convolution_self_eq_forall_integral_smul_isotypic.lean
 -/
-import FLTForHuman.Analysis.Group.AverageOperator
-import FLTForHuman.MeasureTheory.HaarQuotient
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Tactic
+module
+
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+@[expose] public section
 
 set_option autoImplicit false
 

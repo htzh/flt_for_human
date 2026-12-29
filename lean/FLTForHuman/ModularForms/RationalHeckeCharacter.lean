@@ -23,19 +23,23 @@ blocks are kept `private`; only the headline is public.
 spec-pin: Theorems/Thm_CuspForm_IsEigenformWith_exists_ringHom_rationalHeckeAlgebraOne_mul_eq.lean
 spec-pin: P2M/Sol/S_CuspForm_IsEigenformWith_exists_ringHom_rationalHeckeAlgebraOne_mul_eq.lean
 -/
-import FLTForHuman.ModularCurve.X1.RationalHeckeFaithfulness
-import FLTForHuman.ModularCurve.X1.HeckeDiamondCuspForm
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
-import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
-import FLTForHuman.ModularForms.HeckeNebentypus
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.QCoeff
-import FLTForHuman.Hecke.WeightTwoNebentypus
-import FLTForHuman.Algebra.IntegralExtensionCharacters
+module
+
+public import FLTForHuman.ModularCurve.X1.RationalHeckeFaithfulness
+public import FLTForHuman.ModularCurve.X1.HeckeDiamondCuspForm
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.ModularCurve.X1.Inputs
+public import FLTForHuman.ModularCurve.TateModuleFiniteness
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
+public import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
+public import FLTForHuman.ModularForms.HeckeNebentypus
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.QCoeff
+public import FLTForHuman.Hecke.WeightTwoNebentypus
+public import FLTForHuman.Algebra.IntegralExtensionCharacters
+
+@[expose] public section
 
 set_option autoImplicit false
 

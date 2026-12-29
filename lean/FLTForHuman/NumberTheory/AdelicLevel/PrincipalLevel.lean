@@ -10,8 +10,12 @@
   (pinned `aa2d8b3`); the pin's `Def_NumberField_AdelicLevel` import is the port's
   `AdelicLevel/Level`.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import Mathlib.LinearAlgebra.Matrix.Notation
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import Mathlib.LinearAlgebra.Matrix.Notation
+
+@[expose] public section
 
 set_option autoImplicit false
 

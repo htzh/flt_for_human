@@ -43,13 +43,17 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_constantTerm_adelicBox_globalPoints_mul_of_mem_borelSubgroup.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isotypicCuspSubmodule_bot_eq_bot_of_productionPinsOf.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelBotObstruction
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.AdelicBoxPeriodicIntegral
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.AutomorphicForm.Adelic.BorelSubgroup
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelBotObstruction
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.AdelicBoxPeriodicIntegral
+
+@[expose] public section
 
 set_option autoImplicit false
 

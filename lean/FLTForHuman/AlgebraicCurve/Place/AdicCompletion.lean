@@ -23,11 +23,14 @@
 
   spec-pin: Definitions/Def_DedekindDomain_AdicValuation_InlineSpecific.lean
 -/
-import FLTForHuman.AlgebraicCurve.Place.Completion
-import FLTForHuman.Topology.Algebra.Valued.WithZeroMulInt
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.Valuation.Discrete.RankOne
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.Completion
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Valuation.Discrete.RankOne
+
+@[expose] public section
 
 set_option autoImplicit false
 

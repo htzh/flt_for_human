@@ -117,19 +117,21 @@ module.
 * `dedup.py --within --module ShellMeasureIntegral`: **0 clusters** (21 declarations).
 * `move_dead.py --dry-run`: **0 declarations, 0 lines**.
 -/
+module
 
+public import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
+public import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellIndex
+public import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellInvariance
+public import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.Local
 
-import FLTForHuman.AutomorphicForm.Adelic.RankinSelbergQuotientIntegral
-import FLTForHuman.AutomorphicForm.Adelic.AdelicMaximalCompact
-import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellIndex
-import FLTForHuman.AutomorphicForm.Adelic.IwasawaShellInvariance
-import FLTForHuman.NumberTheory.NumberField.IdeleProductMeasure
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.Local
+@[expose] public section
 
 set_option autoImplicit false
 

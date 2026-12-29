@@ -30,11 +30,15 @@ spec-pin: Definitions/Def_AlgebraicCurve_RatFuncPlaceInfty.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_isEquiv_adicValuation_ofHeightOneSpectrum.lean   -- comparable copy
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ord_ofHeightOneSpectrum_ne_zero_iff.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import Mathlib.FieldTheory.RatFunc.Valuation
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.Ideal.Quotient.Defs
-import Mathlib.Algebra.Polynomial.RingDivision
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import Mathlib.FieldTheory.RatFunc.Valuation
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.RingTheory.Ideal.Quotient.Defs
+public import Mathlib.Algebra.Polynomial.RingDivision
+
+@[expose] public section
 
 set_option autoImplicit false
 

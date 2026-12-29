@@ -14,10 +14,14 @@ directly for the classical cusp-form operators (`CuspForm.diamondLinH`,
 
 No bridge parameter `B` appears here.
 -/
-import FLTForHuman.Modular.Forms.CuspFormHecke
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularForms.GammaHDictionary
-import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
+module
+
+public import FLTForHuman.Modular.Forms.CuspFormHecke
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularForms.GammaHDictionary
+public import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

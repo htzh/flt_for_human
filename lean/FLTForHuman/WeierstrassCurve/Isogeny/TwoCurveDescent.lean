@@ -70,8 +70,12 @@ for the headline and the `S_` file is the source for the promoted `kw_iotaDescen
 spec-pin: Theorems/Thm_WeierstrassCurve_Affine_exists_intermediateField_countable_map_eq_of_isAddCyclic_ker_pointMapOfPushforward.lean
 spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_exists_intermediateField_countable_map_eq_of_isAddCyclic_ker_pointMapOfPushforward.lean
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.IntermediateField
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
+module
+
+public import FLTForHuman.WeierstrassCurve.Isogeny.IntermediateField
+public import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -99,21 +103,21 @@ every command that uses it, and the pin's spelling of these types is a full
 .toAffine.FunctionField →ₐ[K] …` variable alone is re-elaborated for ~20 commands). -/
 
 /-- The function field of `W` base-changed to the algebra `A`: `(W⁄A).FunctionField`. -/
-private abbrev ffBC {R : Type uK} [CommRing R] (A : Type uK) [CommRing A] [Algebra R A]
+abbrev baseChangedFunctionField {R : Type uK} [CommRing R] (A : Type uK) [CommRing A] [Algebra R A]
     (W : WeierstrassCurve R) : Type uK :=
   (W⁄A).toAffine.FunctionField
 
 
 
 /-- `(W⁄A).FunctionField ⊗[A] B`. -/
-private abbrev tensorBC {R : Type uK} [CommRing R] (A : Type uK) [Field A] [Algebra R A]
+abbrev functionFieldTensor {R : Type uK} [CommRing R] (A : Type uK) [Field A] [Algebra R A]
     (W : WeierstrassCurve R) (B : Type uK) [Field B] [Algebra A B] : Type uK :=
-  ffBC A W ⊗[A] B
+  baseChangedFunctionField A W ⊗[A] B
 
 /-- `FractionRing ((W⁄A).FunctionField ⊗[A] B)`. -/
-private abbrev fracTensorBC {R : Type uK} [CommRing R] (A : Type uK) [Field A] [Algebra R A]
+abbrev fractionRingFunctionFieldTensor {R : Type uK} [CommRing R] (A : Type uK) [Field A] [Algebra R A]
     (W : WeierstrassCurve R) (B : Type uK) [Field B] [Algebra A B] : Type uK :=
-  FractionRing (tensorBC A W B)
+  FractionRing (functionFieldTensor A W B)
 
 
 /-! ## The descent family of the pin's `kw_iotaDescent*`
@@ -191,12 +195,12 @@ variable (F' : Type uK) [Field F'] [Algebra R₀ F'] [DecidableEq F'] [CharZero 
 variable [Algebra F F'] [IsScalarTower R₀ F F']
 variable [(E₀⁄F).IsElliptic] [(E₀'⁄F).IsElliptic]
 variable [(E₀⁄F').IsElliptic] [(E₀'⁄F').IsElliptic]
-variable [IsDomain (tensorBC F E₀ F')]
-variable [IsDomain (tensorBC F E₀' F')]
+variable [IsDomain (functionFieldTensor F E₀ F')]
+variable [IsDomain (functionFieldTensor F E₀' F')]
 variable (ι' : (E₀'⁄F).toAffine.FunctionField →ₐ[F] (E₀⁄F).toAffine.FunctionField)
 
 private def descentBCTensorIota :
-    tensorBC F E₀' F' →ₐ[F] tensorBC F E₀ F' :=
+    functionFieldTensor F E₀' F' →ₐ[F] functionFieldTensor F E₀ F' :=
   Algebra.TensorProduct.map ι' (AlgHom.id F F')
 
 private theorem descentBCTensorIota_tmul (a : (E₀'⁄F).toAffine.FunctionField) (c : F') :
@@ -208,21 +212,21 @@ private theorem descentBCTensorIota_injective :
   Module.Flat.rTensor_preserves_injective_linearMap (M := F') ι'.toLinearMap ι'.injective
 
 private def descentBCTensorFracIota :
-    fracTensorBC F E₀' F'
-      →+* fracTensorBC F E₀ F' :=
-  IsFractionRing.map (K := fracTensorBC F E₀' F')
-    (L := fracTensorBC F E₀ F')
+    fractionRingFunctionFieldTensor F E₀' F'
+      →+* fractionRingFunctionFieldTensor F E₀ F' :=
+  IsFractionRing.map (K := fractionRingFunctionFieldTensor F E₀' F')
+    (L := fractionRingFunctionFieldTensor F E₀ F')
     (descentBCTensorIota_injective E₀ E₀' F F' ι')
 
 private theorem descentBCTensorFracIota_algebraMap
-    (t : tensorBC F E₀' F') :
+    (t : functionFieldTensor F E₀' F') :
     descentBCTensorFracIota E₀ E₀' F F' ι'
-        (algebraMap (tensorBC F E₀' F') _ t)
-      = algebraMap (tensorBC F E₀ F') _
+        (algebraMap (functionFieldTensor F E₀' F') _ t)
+      = algebraMap (functionFieldTensor F E₀ F') _
           (descentBCTensorIota E₀ E₀' F F' ι' t) := by
   unfold descentBCTensorFracIota IsFractionRing.map
   exact IsLocalization.map_eq
-    (T := nonZeroDivisors (tensorBC F E₀ F')) _ t
+    (T := nonZeroDivisors (functionFieldTensor F E₀ F')) _ t
 
 private theorem descentBCTensorIota_finite (hfin' : FiniteAlong F ι') :
     (descentBCTensorIota E₀ E₀' F F' ι').toRingHom.Finite :=
@@ -230,19 +234,19 @@ private theorem descentBCTensorIota_finite (hfin' : FiniteAlong F ι') :
     (RingHom.Finite.id F')
 
 private def descentBCTensorFracIotaAlg :
-    fracTensorBC F E₀' F'
-      →ₐ[F'] fracTensorBC F E₀ F' :=
+    fractionRingFunctionFieldTensor F E₀' F'
+      →ₐ[F'] fractionRingFunctionFieldTensor F E₀ F' :=
   { descentBCTensorFracIota E₀ E₀' F F' ι' with
     commutes' := fun c => by
       show descentBCTensorFracIota E₀ E₀' F F' ι' (algebraMap F' _ c)
           = algebraMap F' _ c
-      rw [IsScalarTower.algebraMap_apply F' (tensorBC F E₀' F')
-          (fracTensorBC F E₀' F'),
+      rw [IsScalarTower.algebraMap_apply F' (functionFieldTensor F E₀' F')
+          (fractionRingFunctionFieldTensor F E₀' F'),
         Algebra.TensorProduct.right_algebraMap_apply,
         descentBCTensorFracIota_algebraMap E₀ E₀' F F' ι',
         descentBCTensorIota_tmul, map_one,
-        IsScalarTower.algebraMap_apply F' (tensorBC F E₀ F')
-          (fracTensorBC F E₀ F'),
+        IsScalarTower.algebraMap_apply F' (functionFieldTensor F E₀ F')
+          (fractionRingFunctionFieldTensor F E₀ F'),
         Algebra.TensorProduct.right_algebraMap_apply] }
 
 /-- The `F'`-base change of an isogeny of function fields, `NoAC` spelling: the pin's
@@ -257,16 +261,16 @@ private def descentBCIota :
 private theorem descentBCTensorFracIotaSeam (hfin' : FiniteAlong F ι') :
     (descentBCTensorFracIota E₀ E₀' F F' ι').Finite ∧
     (letI := (descentBCTensorFracIota E₀ E₀' F F' ι').toAlgebra
-     @Module.finrank (fracTensorBC F E₀' F')
-       (fracTensorBC F E₀ F') _ _ Algebra.toModule)
+     @Module.finrank (fractionRingFunctionFieldTensor F E₀' F')
+       (fractionRingFunctionFieldTensor F E₀ F') _ _ Algebra.toModule)
       = finrankAlong F ι' := by
   classical
   let FF := (E₀⁄F).toAffine.FunctionField
   let FF' := (E₀'⁄F).toAffine.FunctionField
-  let T := tensorBC F E₀ F'
-  let T' := tensorBC F E₀' F'
-  let FrT := fracTensorBC F E₀ F'
-  let FrT' := fracTensorBC F E₀' F'
+  let T := functionFieldTensor F E₀ F'
+  let T' := functionFieldTensor F E₀' F'
+  let FrT := fractionRingFunctionFieldTensor F E₀ F'
+  let FrT' := fractionRingFunctionFieldTensor F E₀' F'
   let ιT : T' →+* T := (descentBCTensorIota E₀ E₀' F F' ι').toRingHom
   let ιFr : FrT' →+* FrT := descentBCTensorFracIota E₀ E₀' F F' ι'
   have hιT_inj : Function.Injective ιT :=
@@ -445,8 +449,8 @@ private theorem descentBCIota_finrankAlong (hfin' : FiniteAlong F ι') :
     exact (ψE.apply_symm_apply _).symm
   calc finrankAlong F' (descentBCIota E₀ E₀' F F' ι')
       = (letI := ιFr.toAlgebra
-         @Module.finrank (fracTensorBC F E₀' F')
-           (fracTensorBC F E₀ F') _ _ Algebra.toModule) :=
+         @Module.finrank (fractionRingFunctionFieldTensor F E₀' F')
+           (fractionRingFunctionFieldTensor F E₀ F') _ _ Algebra.toModule) :=
         @Algebra.finrank_eq_of_equiv_equiv
           (E₀'⁄F').toAffine.FunctionField (E₀⁄F').toAffine.FunctionField _ _
           (algebraAlong (descentBCIota E₀ E₀' F F' ι'))
@@ -464,12 +468,12 @@ private theorem descentBCIota_compat (a : (E₀'⁄F).toAffine.FunctionField) :
   -- spelled out, the same steps are `rfl`-lemmas applied by `rw`, i.e. syntactic matches.
   have hκE' : (functionFieldTensorFracEquivGeneralNoAC E₀' F F')
       (functionFieldMapAlongGeneralNoAC E₀' F F' a)
-      = algebraMap (tensorBC F E₀' F')
-          (fracTensorBC F E₀' F') (a ⊗ₜ[F] (1 : F')) := by
+      = algebraMap (functionFieldTensor F E₀' F')
+          (fractionRingFunctionFieldTensor F E₀' F') (a ⊗ₜ[F] (1 : F')) := by
     have hκ : ((functionFieldTensorFracHomGeneralNoAC E₀' F F').restrictScalars F).comp
           (functionFieldMapAlongGeneralNoAC E₀' F F')
-        = (IsScalarTower.toAlgHom F (tensorBC F E₀' F')
-            (fracTensorBC F E₀' F')).comp
+        = (IsScalarTower.toAlgHom F (functionFieldTensor F E₀' F')
+            (fractionRingFunctionFieldTensor F E₀' F')).comp
             (Algebra.TensorProduct.includeLeft (R := F)) := by
       refine functionField_algHom_ext ?_ ?_
       · rw [AlgHom.comp_apply, AlgHom.restrictScalars_apply, AlgHom.comp_apply,
@@ -483,16 +487,16 @@ private theorem descentBCIota_compat (a : (E₀'⁄F).toAffine.FunctionField) :
       AlgHom.comp_apply, AlgHom.restrictScalars_apply, IsScalarTower.toAlgHom_apply,
       Algebra.TensorProduct.includeLeft_apply] using DFunLike.congr_fun hκ a
   have hκE : ∀ b, (functionFieldTensorFracEquivGeneralNoAC E₀ F F').symm
-      (algebraMap (tensorBC F E₀ F')
-        (fracTensorBC F E₀ F') (b ⊗ₜ[F] (1 : F')))
+      (algebraMap (functionFieldTensor F E₀ F')
+        (fractionRingFunctionFieldTensor F E₀ F') (b ⊗ₜ[F] (1 : F')))
       = functionFieldMapAlongGeneralNoAC E₀ F F' b := by
     intro b
     refine (functionFieldTensorFracEquivGeneralNoAC E₀ F F').injective ?_
     rw [AlgEquiv.apply_symm_apply]
     have hκ : ((functionFieldTensorFracHomGeneralNoAC E₀ F F').restrictScalars F).comp
           (functionFieldMapAlongGeneralNoAC E₀ F F')
-        = (IsScalarTower.toAlgHom F (tensorBC F E₀ F')
-            (fracTensorBC F E₀ F')).comp
+        = (IsScalarTower.toAlgHom F (functionFieldTensor F E₀ F')
+            (fractionRingFunctionFieldTensor F E₀ F')).comp
             (Algebra.TensorProduct.includeLeft (R := F)) := by
       refine functionField_algHom_ext ?_ ?_
       · rw [AlgHom.comp_apply, AlgHom.restrictScalars_apply, AlgHom.comp_apply,
@@ -512,10 +516,10 @@ private theorem descentBCIota_compat (a : (E₀'⁄F).toAffine.FunctionField) :
     = functionFieldMapAlongGeneralNoAC E₀ F F' (ι' a)
   rw [hκE',
     show descentBCTensorFracIotaAlg E₀ E₀' F F' ι'
-        (algebraMap (tensorBC F E₀' F')
-          (fracTensorBC F E₀' F') (a ⊗ₜ[F] (1 : F')))
-      = algebraMap (tensorBC F E₀ F')
-          (fracTensorBC F E₀ F') ((ι' a) ⊗ₜ[F] (1 : F')) from by
+        (algebraMap (functionFieldTensor F E₀' F')
+          (fractionRingFunctionFieldTensor F E₀' F') (a ⊗ₜ[F] (1 : F')))
+      = algebraMap (functionFieldTensor F E₀ F')
+          (fractionRingFunctionFieldTensor F E₀ F') ((ι' a) ⊗ₜ[F] (1 : F')) from by
         show descentBCTensorFracIota E₀ E₀' F F' ι' _ = _
         rw [descentBCTensorFracIota_algebraMap, descentBCTensorIota_tmul],
     hκE (ι' a)]
@@ -667,7 +671,7 @@ variable (ι : (E₀'.map (algebraMap K₀ K)).toAffine.FunctionField
 
 /-- The coefficient hypothesis of the two-curve descent: the coordinates of `ι X` and
 `ι yGen` lie in `K₀` (the pin's `kw_surgehgf4_hSD_CoeffsHyp`). -/
-private def twoCurveCoeffsHyp : Prop :=
+def twoCurveCoefficientHypothesis : Prop :=
   (iA_crCoeffsIn E₀ (IsLocalization.sec
       (nonZeroDivisors (E₀.map (algebraMap K₀ K)).toAffine.CoordinateRing)
       (ι (polyToFunctionField (E₀'.map (algebraMap K₀ K)).toAffine X))).1
@@ -683,7 +687,7 @@ private def twoCurveCoeffsHyp : Prop :=
         (ι (yGen (E₀'.map (algebraMap K₀ K)).toAffine))).2 :
       (E₀.map (algebraMap K₀ K)).toAffine.CoordinateRing))
 
-variable (hcoeffs : twoCurveCoeffsHyp E₀ E₀' ι)
+variable (hcoeffs : twoCurveCoefficientHypothesis E₀ E₀' ι)
 
 private def twoCurve_xP : E₀.toAffine.FunctionField :=
   Classical.choose (iA_ffDescend_exists E₀
@@ -892,7 +896,7 @@ variable {K₀ : IntermediateField ℚ K}
 variable (E₀ E₀' : WeierstrassCurve K₀) [E₀.IsElliptic] [E₀'.IsElliptic]
 variable (ι : (E₀'.map (algebraMap K₀ K)).toAffine.FunctionField
   →ₐ[K] (E₀.map (algebraMap K₀ K)).toAffine.FunctionField)
-variable (hcoeffs : twoCurveCoeffsHyp E₀ E₀' ι)
+variable (hcoeffs : twoCurveCoefficientHypothesis E₀ E₀' ι)
 variable [DecidableEq (↥K₀)]
 variable [CharZero (↥K₀)]
 -- `[IsDomain ((E₀⁄↥K₀).toAffine.FunctionField ⊗[↥K₀] K)]` and its `E₀'` twin are **not** section
@@ -925,9 +929,9 @@ private instance twoCurveBcE₀'K_isElliptic : (E₀'⁄K).IsElliptic :=
 `kw_surgehgf4_cfe_bcIota₁NoAC_eq_ι`. -/
 private theorem twoCurve_bcIota_eq_ι :
     descentBCIota E₀ E₀' (↥K₀) K (twoCurve_ι' E₀ E₀' ι hcoeffs) = ι := by
-  haveI hdom : IsDomain (tensorBC (↥K₀) E₀ K) :=
+  haveI hdom : IsDomain (functionFieldTensor (↥K₀) E₀ K) :=
     functionFieldTensorIsDomain_dischargeGeneralNoAC E₀ (↥K₀) K
-  haveI hdom' : IsDomain (tensorBC (↥K₀) E₀' K) :=
+  haveI hdom' : IsDomain (functionFieldTensor (↥K₀) E₀' K) :=
     functionFieldTensorIsDomain_dischargeGeneralNoAC E₀' (↥K₀) K
   set ι' := twoCurve_ι' E₀ E₀' ι hcoeffs with hι'_def
   -- Restatements at `F = ↥K₀` in the plain spelling: the `⁄`-collapse then happens once, at
@@ -962,9 +966,9 @@ private theorem twoCurve_bcIota_eq_ι :
 
 private theorem twoCurve_finrankEq :
     finrankAlong K₀ (twoCurve_ι' E₀ E₀' ι hcoeffs) = finrankAlong K ι := by
-  haveI hdom : IsDomain (tensorBC (↥K₀) E₀ K) :=
+  haveI hdom : IsDomain (functionFieldTensor (↥K₀) E₀ K) :=
     functionFieldTensorIsDomain_dischargeGeneralNoAC E₀ (↥K₀) K
-  haveI hdom' : IsDomain (tensorBC (↥K₀) E₀' K) :=
+  haveI hdom' : IsDomain (functionFieldTensor (↥K₀) E₀' K) :=
     functionFieldTensorIsDomain_dischargeGeneralNoAC E₀' (↥K₀) K
   have hfin' : FiniteAlong (↥K₀) (twoCurve_ι' E₀ E₀' ι hcoeffs) :=
     twoCurve_finiteAlong E₀ E₀' ι hcoeffs
@@ -1015,7 +1019,7 @@ private theorem twoCurve_coeffsHyp_cast {K₀ : IntermediateField ℚ K}
     (hX : (↑(iCa_ffCoeffSet W (ι (polyToFunctionField W'.toAffine X))) : Set K)
       ⊆ (K₀ : Set K))
     (hY : (↑(iCa_ffCoeffSet W (ι (yGen W'.toAffine))) : Set K) ⊆ (K₀ : Set K)) :
-    twoCurveCoeffsHyp E₀ E₀' (twoCurve_ιMpr E₀ E₀' heq heq' ι) := by
+    twoCurveCoefficientHypothesis E₀ E₀' (twoCurve_ιMpr E₀ E₀' heq heq' ι) := by
   subst heq; subst heq'
   refine ⟨⟨fun i j => ?_, fun i j => ?_⟩, fun i j => ?_, fun i j => ?_⟩
   · exact (iCa_crCoeffsIn_of_ffCoeffSet_subset _ _ hX i j).1
@@ -1030,12 +1034,12 @@ development below is stated in the models' `map` spelling. -/
 private theorem twoCurveDescentInstance {K₀ : IntermediateField ℚ K}
     (E₀ E₀' : WeierstrassCurve K₀) [E₀.IsElliptic] [E₀'.IsElliptic]
     [DecidableEq (↥K₀)] [CharZero (↥K₀)]
-    [IsDomain (tensorBC (↥K₀) E₀ K)] [IsDomain (tensorBC (↥K₀) E₀' K)]
+    [IsDomain (functionFieldTensor (↥K₀) E₀ K)] [IsDomain (functionFieldTensor (↥K₀) E₀' K)]
     {W W' : WeierstrassCurve K} [W.IsElliptic] [W'.IsElliptic]
     (heq : E₀.map (algebraMap K₀ K) = W) (heq' : E₀'.map (algebraMap K₀ K) = W')
     (ι : W'.toAffine.FunctionField →ₐ[K] W.toAffine.FunctionField)
     (hfg : K₀.FG)
-    (hcoeffs : twoCurveCoeffsHyp E₀ E₀' (twoCurve_ιMpr E₀ E₀' heq heq' ι)) :
+    (hcoeffs : twoCurveCoefficientHypothesis E₀ E₀' (twoCurve_ιMpr E₀ E₀' heq heq' ι)) :
     letI : Algebra ℚ K := DivisionRing.toRatAlgebra
     ∃ (K₁ : IntermediateField ℚ K) (_ : K₁.FG)
       (E₁ E₁' : WeierstrassCurve K₁) (_ : E₁.IsElliptic) (_ : E₁'.IsElliptic)
@@ -1088,11 +1092,11 @@ theorem exists_twoCurveDescent
   haveI : E₀'.IsElliptic := twoCurveE₀'_isElliptic E E' ι
   have hmap : E₀.map (algebraMap K₀ K) = E := twoCurveE₀_map E E' ι
   have hmap' : E₀'.map (algebraMap K₀ K) = E' := twoCurveE₀'_map E E' ι
-  haveI hdom : IsDomain (tensorBC (↥K₀) E₀ K) :=
+  haveI hdom : IsDomain (functionFieldTensor (↥K₀) E₀ K) :=
     functionFieldTensorIsDomain_dischargeGeneralNoAC E₀ (↥K₀) K
-  haveI hdom' : IsDomain (tensorBC (↥K₀) E₀' K) :=
+  haveI hdom' : IsDomain (functionFieldTensor (↥K₀) E₀' K) :=
     functionFieldTensorIsDomain_dischargeGeneralNoAC E₀' (↥K₀) K
-  have hcoeffs : twoCurveCoeffsHyp E₀ E₀' (twoCurve_ιMpr E₀ E₀' hmap hmap' ι) :=
+  have hcoeffs : twoCurveCoefficientHypothesis E₀ E₀' (twoCurve_ιMpr E₀ E₀' hmap hmap' ι) :=
     twoCurve_coeffsHyp_cast E₀ E₀' hmap hmap' ι
       (twoCurve_ffCoeffSet_subset_X E E' ι) (twoCurve_ffCoeffSet_subset_Y E E' ι)
   exact twoCurveDescentInstance E₀ E₀' hmap hmap' ι (twoCurveK₀_fg E E' ι) hcoeffs

@@ -6,9 +6,13 @@
   Transcribed verbatim from `Definitions/Def_GaloisRep_FrobeniusPowerDense.lean`
   (pinned `aa2d8b3`, 13 lines). The mathematics is math/018 §6.
 -/
-import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-import FLTForHuman.GaloisRep.Defs.Ramification
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

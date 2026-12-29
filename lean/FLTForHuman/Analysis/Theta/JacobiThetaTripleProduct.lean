@@ -37,13 +37,16 @@
   spec-pin: Theorems/Thm_jacobiTheta_two_eq_tprod.lean
   spec-pin: P2M/Sol/S_jacobiTheta_two_eq_tprod.lean
 -/
+module
 
-import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
-import Mathlib.Analysis.Normed.Group.Tannery
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Tactic
+public import Mathlib.NumberTheory.ModularForms.JacobiTheta.TwoVariable
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

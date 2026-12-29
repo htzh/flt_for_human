@@ -24,11 +24,15 @@ Its own pin imports resolve to the ported `Defs/Laurent.lean` (via
 Statements are transcribed verbatim; the pin's `import Mathlib` is replaced by the
 specific imports below.
 -/
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.ModularCurve.Defs.HeckeOperator
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+module
+
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.ModularCurve.Defs.HeckeOperator
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+
+@[expose] public section
 
 set_option autoImplicit false
 

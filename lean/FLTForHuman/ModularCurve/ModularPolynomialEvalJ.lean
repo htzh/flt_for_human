@@ -63,20 +63,25 @@
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_eval_modularPolynomial_map_j_eq_zero_of_isAddCyclic_ker_pointMapOfPushforward.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_eval_modularPolynomial_map_j_eq_zero_of_isAddCyclic_ker_pointMapOfPushforward.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.LatticeIndex
-import FLTForHuman.Elliptic.PeriodPair.PrimCosetReps
-import FLTForHuman.Elliptic.PeriodPair.HoloLift
-import FLTForHuman.Elliptic.PeriodPair.VariableChange
-import FLTForHuman.FieldTheory.NonemptyRingHomComplex
-import FLTForHuman.ModularCurve.ModularPolynomialE4Cube
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
-import FLTForHuman.WeierstrassCurve.Isogeny.TwoCurveDescent
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
-import FLTForHuman.WeierstrassCurve.Isogeny.KernelCyclicTransfer
-import FLTForHuman.WeierstrassCurve.Isogeny.VariableChangeAlgEquiv
-import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.Place.Dictionary
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.LatticeIndex
+public import FLTForHuman.Elliptic.PeriodPair.PrimCosetReps
+public import FLTForHuman.Elliptic.PeriodPair.HoloLift
+public import FLTForHuman.Elliptic.PeriodPair.VariableChange
+public import FLTForHuman.FieldTheory.NonemptyRingHomComplex
+public import FLTForHuman.ModularCurve.ModularPolynomialE4Cube
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
+public import FLTForHuman.WeierstrassCurve.Isogeny.TwoCurveDescent
+public import FLTForHuman.WeierstrassCurve.Isogeny.KernelBaseChange
+public import FLTForHuman.WeierstrassCurve.Isogeny.KernelCyclicTransfer
+public import FLTForHuman.WeierstrassCurve.Isogeny.VariableChangeAlgEquiv
+public import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.Place.Dictionary
+public import FLTForHuman.WeierstrassCurve.Place.CoordinateRingDedekind -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

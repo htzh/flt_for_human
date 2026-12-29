@@ -26,10 +26,15 @@
   spec-pin: Theorems/Thm_NumberField_AdelicHeight_continuous_adelicHeight.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicHeight_continuous_adelicHeight.lean   -- comparable copy
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
-import Mathlib.NumberTheory.NumberField.ProductFormula
-import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.Topology
+public import Mathlib.NumberTheory.NumberField.ProductFormula
+public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+public import Mathlib.Algebra.FiniteSupport.Basic
+
+@[expose] public section
 
 open NumberField IsDedekindDomain Matrix
 

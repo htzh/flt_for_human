@@ -30,12 +30,16 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_sub_one_add_pow_sub_one_le_ordDiff_D_of
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_deg_eq_one_of_isAlgClosed.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_deg_eq_one_of_isAlgClosed.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import Mathlib.Data.Nat.Choose.Multinomial
+
+@[expose] public section
 
 set_option autoImplicit false
 

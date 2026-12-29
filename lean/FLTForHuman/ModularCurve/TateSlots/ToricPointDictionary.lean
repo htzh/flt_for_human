@@ -18,7 +18,7 @@
 
   The two headlines share one engine, written once below at the pin's names:
 
-    `FB` (the five-object structure of the pin's `W769.FB`: the two families of
+    `FrickeBasisData` (the five-object structure of the pin's `W769.FrickeBasisData`: the two families of
     `Γ₁(M)`-forms `B`/`D`, their integral `q`-expansions `b`/`d`, and the four
     properties), `E4Γ`/`E6Γ` (`E₄`/`E₆` restricted to `Γ_H(M, ⊥)`), `BΓ`/`DΓ`/
     `f6` (the `Γ_H(M, ⊥)`-level forms, `f6 = B · E₄`), the membership lemmas
@@ -47,7 +47,7 @@
   Public: exactly the two headlines.  Everything else (the whole engine) is
   `private`: the pin's `W769` namespace is an implementation detail of these two
   statements, and neither the port nor the pin has a second consumer of the
-  `FB`-indexed dictionary, so no promotion is owed.  (The pin's own `S_` file
+  `FrickeBasisData`-indexed dictionary, so no promotion is owed.  (The pin's own `S_` file
   declares `main` and `solution`; the port declares no wrapper — the headline
   carries the engine's proof term directly, as in `TateSlots/Invariants.lean`.)
 
@@ -64,7 +64,7 @@
     (`one_mem_strictPeriods`, the `E₄`/`E₆` restricted integrality) are part of
     the shared engine above.
   * The pin's `omit X in` / `variable (M) in` dance is replaced by explicit
-    section order and named arguments, and `FB` carries no `[NeZero M]`
+    section order and named arguments, and `FrickeBasisData` carries no `[NeZero M]`
     parameter (nothing in its fields needs one).  The seven declarations of the
     field section whose signatures do not use the section's `[NeZero M]`
     instance (`coe_β`, `coe_δ`, `coe_algebraMap`, `unit_ne_zero`,
@@ -84,13 +84,17 @@
   spec-pin: Theorems/Thm_ModularCurve_c4_mul_toricPoint_fst_div_c6_mem_qExpFunctionFieldC_gamma1.lean
   spec-pin: P2M/Sol/S_ModularCurve_c4_mul_toricPoint_fst_div_c6_mem_qExpFunctionFieldC_gamma1.lean
 -/
-import FLTForHuman.ModularCurve.TateSlots.Invariants
-import FLTForHuman.ModularCurve.Degree.TateInvariants
-import FLTForHuman.ModularCurve.Defs.TateFormal
-import FLTForHuman.ModularForms.JqAnalyticModel
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+module
+
+public import FLTForHuman.ModularCurve.TateSlots.Invariants
+public import FLTForHuman.ModularCurve.Degree.TateInvariants
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+public import FLTForHuman.ModularForms.JqAnalyticModel
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,8 +145,8 @@ private theorem isIntegralQExp_E6Γ : IsIntegralQExp (E6Γ M) eisenstein6 := by
   rw [IsIntegralQExp, coe_E6Γ, eisenstein6]
   exact ModularCurve.qExpansion_E6_eq_map_mk.symm
 
-/-- The pin's `W769.FB`: the five objects the Γ₁ engine produces. -/
-private structure FB where
+/-- The pin's `W769.FrickeBasisData`: the five objects the Γ₁ engine produces. -/
+structure FrickeBasisData where
   B : ZMod M → ModularForm Γ₁ᴳ 2
   D : ZMod M → ModularForm Γ₁ᴳ 4
   b : ZMod M → PowerSeries ℤ
@@ -163,7 +167,7 @@ variable {M : ℕ}
 local notation "Γᴳ" =>
   ((CohCarrier.GammaH M ⊥ : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))
 
-variable (X : FB M)
+variable (X : FrickeBasisData M)
 
 private def BΓ (c : ZMod M) : ModularForm Γᴳ 2 := restrictForm (le_Gamma1 M) (X.B c)
 
@@ -218,7 +222,7 @@ section Field
 
 variable {M : ℕ} [NeZero M]
 
-variable (X : FB M)
+variable (X : FrickeBasisData M)
 
 variable (K : Type*) [Field K]
 
@@ -478,7 +482,7 @@ theorem exists_qExpFunctionFieldC_gammaH_bot_coe_eq_toricPoint_pow_and_diamondPu
   have : NeZero M := ⟨by omega⟩
   obtain ⟨B, D, b, d, hb, hd, hslash, hK⟩ :=
     ModularCurve.exists_gamma1_isIntegralQExp_fourier_and_toricPoint_eq_sum (M := M)
-  let X : ToricPointDict.FB M :=
+  let X : ToricPointDict.FrickeBasisData M :=
     ⟨B, D, b, d, hb, hd, fun c γ hγ => (hslash c γ hγ).1, fun c γ hγ => (hslash c γ hγ).2⟩
   have hK₁ := fun s hs => (hK K ζ hζ s hs).1
   have hK₂ := fun s hs => (hK K ζ hζ s hs).2
@@ -500,7 +504,7 @@ theorem c4_mul_toricPoint_fst_div_c6_mem_qExpFunctionFieldC_gamma1
   have : NeZero M := ⟨by omega⟩
   obtain ⟨B, D, b, d, hb, hd, hslash, hK⟩ :=
     ModularCurve.exists_gamma1_isIntegralQExp_fourier_and_toricPoint_eq_sum (M := M)
-  let X : ToricPointDict.FB M :=
+  let X : ToricPointDict.FrickeBasisData M :=
     ⟨B, D, b, d, hb, hd, fun c γ hγ => (hslash c γ hγ).1, fun c γ hγ => (hslash c γ hγ).2⟩
   have hcoe₁ := ToricPointDict.coe_w₁ (X := X) (K := K) hζ hM
     (fun s hs => (hK K ζ hζ s hs).1) (1 : (ZMod M)ˣ)

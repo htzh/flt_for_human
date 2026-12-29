@@ -18,13 +18,16 @@
   declarations are `private` at the pin and land here public as the shared engine; the
   statements are verbatim.
 -/
-import FLTForHuman.RepTheory.AntiInvolutionHaar
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.RepTheory.AntiInvolutionHaar
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

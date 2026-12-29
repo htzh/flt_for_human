@@ -12,15 +12,19 @@
   lines 1330–2089 (pinned `aa2d8b3`), sections `PositiveChar`, `Pointwise`, `Lattices`,
   `R2`, `Fin`, `Place`, `Arch` of the pin namespace `AutomorphicForm.WeylIntegrable`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.BoxBounds
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import Mathlib.Algebra.BigOperators.Ring.Nat
-import Mathlib.NumberTheory.LSeries.SumCoeff
-import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.Algebra.Order.GroupWithZero.Canonical
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.BoxBounds
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import Mathlib.Algebra.BigOperators.Ring.Nat
+public import Mathlib.NumberTheory.LSeries.SumCoeff
+public import Mathlib.NumberTheory.NumberField.Ideal.Asymptotics
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.Algebra.Order.GroupWithZero.Canonical
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 set_option autoImplicit false
 

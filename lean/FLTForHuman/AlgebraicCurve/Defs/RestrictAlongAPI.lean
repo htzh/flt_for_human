@@ -11,8 +11,12 @@ Declaration names, namespaces and kinds are unchanged.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_IsogenyEndDatum_exists_restrictAlong_placeOfPoint_eq_add.lean#L3269-L3301>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

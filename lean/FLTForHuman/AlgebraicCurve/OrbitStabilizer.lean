@@ -17,11 +17,16 @@
   spec-pin: Theorems/Thm_ModularCurve_card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer.lean
   spec-pin: P2M/Sol/S_ModularCurve_card_stabilizer_sup_zpowers_negOne_mul_card_inf_eq_two_mul_card_stabilizer.lean
 -/
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.QuotientGroup.Defs
-import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
-import FLTForHuman.GroupTheory.FreeProductCrossed
+module
+
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.QuotientGroup.Defs
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import FLTForHuman.GroupTheory.FreeProductCrossed
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -70,14 +70,18 @@
 
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_mem_range_algebraMap_of_forall_apply_mul_eq_one.lean
 -/
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import FLTForHuman.NumberTheory.NumberField.IdeleSPartIntegral
-import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
-import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.RingTheory.ClassGroup.Basic
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import FLTForHuman.NumberTheory.NumberField.IdeleSPartIntegral
+public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
+public import Mathlib.NumberTheory.NumberField.InfiniteAdeleRing
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.ClassGroup.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

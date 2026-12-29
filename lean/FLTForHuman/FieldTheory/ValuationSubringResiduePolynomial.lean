@@ -52,13 +52,15 @@ pin's 32-line `S_` proof verbatim.  The scaffold's three imports sufficed:
     valuation-valued statement, whose first explicit argument is the ring), so the port spells the
     closing step `V.mul_mem _ _ (hL c⁻¹) (hq₀T V hL hfV)` — FR-0310's class, read on the pin side.
 -/
+module
 
+public import FLTForHuman.FieldTheory.ValuationSubringValuedField
+public import FLTForHuman.RingTheory.IntegralClosure.FunctionField
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.Tactic
 
-import FLTForHuman.FieldTheory.ValuationSubringValuedField
-import FLTForHuman.RingTheory.IntegralClosure.FunctionField
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Polynomial.Basic
-import Mathlib.Tactic
+@[expose] public section
 
 set_option autoImplicit false
 

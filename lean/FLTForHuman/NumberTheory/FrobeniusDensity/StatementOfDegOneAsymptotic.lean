@@ -16,13 +16,17 @@
   is the same fact the S7-I tail restates privately in its own module. The
   mathematics is math/019 §4.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.NcardConjGen
-import FLTForHuman.NumberTheory.FrobeniusDensity.MobiusZeta
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegreeOneCount
-import FLTForHuman.NumberTheory.FrobeniusDensity.BadPrimes
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
-import Mathlib.Analysis.Asymptotics.Lemmas
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.NcardConjGen
+public import FLTForHuman.NumberTheory.FrobeniusDensity.MobiusZeta
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegreeOneCount
+public import FLTForHuman.NumberTheory.FrobeniusDensity.BadPrimes
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptotic
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

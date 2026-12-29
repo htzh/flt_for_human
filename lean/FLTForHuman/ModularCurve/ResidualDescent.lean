@@ -113,30 +113,33 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_semisimple_descent_of_trace_det_mem_range_finite.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_semisimple_descent_of_trace_det_mem_range_finite.lean
 -/
-import FLTForHuman.ModularCurve.Defs.ResidualRealization
-import FLTForHuman.RepresentationTheory.SubfieldBasis
-import FLTForHuman.RepresentationTheory.Burnside
-import FLTForHuman.GaloisRep.Deformation.FiniteDescent
-import Mathlib.Algebra.Polynomial.Degree.Operations
-import Mathlib.Algebra.Polynomial.Monic
-import Mathlib.Algebra.Ring.Subring.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.LinearAlgebra.Charpoly.Basic
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RingTheory.MatrixAlgebra
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Order
-import Mathlib.Tactic.Ring
+module
+
+public import FLTForHuman.ModularCurve.Defs.ResidualRealization
+public import FLTForHuman.RepresentationTheory.SubfieldBasis
+public import FLTForHuman.RepresentationTheory.Burnside
+public import FLTForHuman.GaloisRep.Deformation.FiniteDescent
+public import Mathlib.Algebra.Polynomial.Degree.Operations
+public import Mathlib.Algebra.Polynomial.Monic
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RingTheory.MatrixAlgebra
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Order
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -55,20 +55,24 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AutomorphicForm_summable_whittakerCoefficient_bruhatEisenstein_of_one_lt_re_of_unitary.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_summable_whittakerCoefficient_bruhatEisenstein_of_one_lt_re_of_unitary.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.InducedSection
-import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.PolyDecay
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Assembly
-import FLTForHuman.EisensteinGeneral.Unfolding
-import FLTForHuman.NumberTheory.AdelicFourier.Faithful
-import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
-import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.InducedSection
+public import FLTForHuman.AutomorphicForm.Adelic.EtaFamily
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFinite
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.PolyDecay
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.Assembly
+public import FLTForHuman.EisensteinGeneral.Unfolding
+public import FLTForHuman.NumberTheory.AdelicFourier.Faithful
+public import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
+public import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+
+@[expose] public section
 
 set_option autoImplicit false
 

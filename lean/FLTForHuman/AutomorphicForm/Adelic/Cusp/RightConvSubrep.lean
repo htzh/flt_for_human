@@ -26,12 +26,16 @@
   spec-pin: Theorems/Thm_AutomorphicForm_rightConv_rightTranslate_mem_of_isCuspSubrep.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_rightConv_rightTranslate_mem_of_isCuspSubrep.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.RepTheory.ConvolutionLimit
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutWeightDecomposition
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.RepTheory.ConvolutionLimit
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

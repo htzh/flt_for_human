@@ -29,11 +29,15 @@ nondegeneracy of the lattice are proved with the port, on the constructed surfac
 keeps is the base-point-change adapter: moving the base point moves the Abel-Jacobi functional by a
 period, which is what a supplier whose frame sits at a different base point needs.
 -/
-import Reserve.AbelJacobi.Uniformization
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Frame
-import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Periods
-import FLTForHuman.AlgebraicCurve.Place.PathConnected
+module
+
+public import Reserve.AbelJacobi.Uniformization
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Frame
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.FrameExistence
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Periods
+public import FLTForHuman.AlgebraicCurve.Place.PathConnected
+
+@[expose] public section
 
 set_option autoImplicit false
 

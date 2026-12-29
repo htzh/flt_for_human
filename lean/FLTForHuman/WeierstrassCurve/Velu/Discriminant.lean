@@ -29,12 +29,16 @@ helper is `private`, so the checker diffs only the public surface above.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_veluQuotient_oddOrderSummingSet_discriminant_prod_veluU_pow.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Equivariance
-import FLTForHuman.WeierstrassCurve.Velu.OddOrder
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Equivariance
+public import FLTForHuman.WeierstrassCurve.Velu.OddOrder
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+@[expose] public section
 
 set_option autoImplicit false
 

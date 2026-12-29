@@ -54,9 +54,13 @@
   | `ℚ` | `ℚ` | `K = CyclotomicField (M * p) ℚ` | `coeffEmb K` | `jq` | `cycUnit (M * p)` | `rfl` |
   | any field | `K` | `K` | `RingHom.id` | `jqModC K` | the caller's root | `rfl` |
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
-import FLTForHuman.ModularCurve.ModularEquation.Existence
-import FLTForHuman.FieldTheory.CommonRoot
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotProduct
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.FieldTheory.CommonRoot
+
+@[expose] public section
 
 set_option autoImplicit false
 

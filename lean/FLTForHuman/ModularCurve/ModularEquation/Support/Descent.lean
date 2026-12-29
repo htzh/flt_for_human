@@ -10,13 +10,16 @@
   These statements are about `qExpand`, `qTwist`, `coeffEmb` and the Galois action alone; they
   mention neither `jq` nor `conj`.
 -/
+module
 
-import Mathlib.Algebra.Algebra.Basic
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -49,10 +49,14 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_adelicGLHaar_inter_setOf_ideleNorm_det_mem_Icc_lt_top_of_isFundamentalDomain.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabCoveringTheorems
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+
+@[expose] public section
 
 set_option autoImplicit false
 

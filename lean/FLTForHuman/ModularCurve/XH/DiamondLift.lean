@@ -26,11 +26,15 @@ spec-pin: P2M/Sol/S_ModularCurve_exists_algEquiv_intertwinesAlong_diamondAutHBar
 spec-pin: Theorems/Thm_ModularCurve_heckeOperatorHAlong_diamondHBar_comm.lean
 spec-pin: P2M/Sol/S_ModularCurve_heckeOperatorHAlong_diamondHBar_comm.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.X1.BaseChangeCover
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+module
+
+public import FLTForHuman.ModularCurve.XH.DiamondLiftPrelude
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.X1.BaseChangeCover
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -104,18 +104,21 @@
 
   spec-pin: Definitions/Def_DedekindDomain_Completion_BaseChange.lean
 -/
-import FLTForHuman.AlgebraicCurve.Place.AdicCompletion
-import FLTForHuman.RingTheory.DedekindDomain.IntegralClosure
-import FLTForHuman.Topology.Algebra.ModuleTopology
-import FLTForHuman.Topology.Algebra.UniformRing
-import FLTForHuman.Algebra.RightActionInstances
-import FLTForHuman.Topology.Algebra.Valued.WithZeroMulInt
-import Mathlib.RingTheory.RamificationInertia.Basic
-import Mathlib.RingTheory.Valuation.Discrete.RankOne
-import Mathlib.Topology.Algebra.Valued.WithVal
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.RingTheory.TensorProduct.Pi
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.AdicCompletion
+public import FLTForHuman.RingTheory.DedekindDomain.IntegralClosure
+public import FLTForHuman.Topology.Algebra.ModuleTopology
+public import FLTForHuman.Topology.Algebra.UniformRing
+public import FLTForHuman.Algebra.RightActionInstances
+public import Mathlib.RingTheory.RamificationInertia.Basic
+public import Mathlib.RingTheory.Valuation.Discrete.RankOne
+public import Mathlib.Topology.Algebra.Valued.WithVal
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.RingTheory.TensorProduct.Pi
+
+@[expose] public section
 
 
 section

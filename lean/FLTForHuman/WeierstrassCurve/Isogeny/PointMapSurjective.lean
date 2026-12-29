@@ -23,7 +23,11 @@ lemma and the `pointMapOfPushforward` API.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_Affine_pointMapOfPushforward_surjective.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
+module
+
+public import FLTForHuman.WeierstrassCurve.Isogeny.NatCard
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

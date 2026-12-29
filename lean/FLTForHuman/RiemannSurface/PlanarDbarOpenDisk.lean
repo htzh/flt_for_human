@@ -25,11 +25,15 @@
   subdisks), `TendstoLocallyUniformlyOn.differentiableOn` (locally-uniform limit of holomorphic is
   holomorphic), `ContDiffBump`.
 -/
-import FLTForHuman.RiemannSurface.PlanarDbarDiskCohomology
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
+module
+
+public import FLTForHuman.RiemannSurface.PlanarDbarDiskCohomology
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
+
+@[expose] public section
 
 open Complex Metric Filter Topology
 open scoped NNReal ENNReal

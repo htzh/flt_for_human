@@ -19,10 +19,14 @@
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_indicator_principalCoset_finiteAdeleRing.lean
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_fourierIntegral_indicator_principalCoset_finiteAdeleRing_apply.lean
 -/
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicHaar.PlaceMeasure
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

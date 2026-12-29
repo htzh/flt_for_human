@@ -14,15 +14,19 @@ lives in `FLTForHuman/AlgebraicCurve/RadialRegion/PowPullbackLaps.lean`.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_RadialRegion_exists_pow_pullback_laps.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Order.Fin.Basic
-import Mathlib.Tactic
-import Mathlib.Topology.MetricSpace.Thickening
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Tactic
+public import Mathlib.Topology.MetricSpace.Thickening
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -90,19 +94,19 @@ private theorem lap_div {N j k : ℕ} (hk : k < N) : (j * N + k) / N = j := by
 private theorem lap_mod {N j k : ℕ} (hk : k < N) : (j * N + k) % N = k := by
   rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hk]
 
-private def rootRadius (r : ℝ → ℝ) (e : ℕ) : ℝ → ℝ :=
+def rootRadius (r : ℝ → ℝ) (e : ℕ) : ℝ → ℝ :=
   fun ψ => (r (e * ψ)) ^ ((e : ℝ)⁻¹)
 
 private theorem rootRadius_apply (r : ℝ → ℝ) (e : ℕ) (ψ : ℝ) :
     rootRadius r e ψ = (r (e * ψ)) ^ ((e : ℝ)⁻¹) := rfl
 
-private theorem rootRadius_continuous (r : ℝ → ℝ) (hcont : Continuous r) (hpos : ∀ φ, 0 < r φ)
+theorem rootRadius_continuous (r : ℝ → ℝ) (hcont : Continuous r) (hpos : ∀ φ, 0 < r φ)
     (e : ℕ) : Continuous (rootRadius r e) := by
   show Continuous (fun ψ : ℝ => (r (e * ψ)) ^ ((e : ℝ)⁻¹))
   exact (hcont.comp (continuous_const.mul continuous_id)).rpow_const
     (fun ψ => Or.inl (hpos _).ne')
 
-private theorem rootRadius_periodic (r : ℝ → ℝ) (hper : Function.Periodic r (2 * π)) (e : ℕ) :
+theorem rootRadius_periodic (r : ℝ → ℝ) (hper : Function.Periodic r (2 * π)) (e : ℕ) :
     Function.Periodic (rootRadius r e) (2 * π) := by
   intro ψ
   show (r (e * (ψ + 2 * π))) ^ ((e : ℝ)⁻¹) = (r (e * ψ)) ^ ((e : ℝ)⁻¹)
@@ -110,7 +114,7 @@ private theorem rootRadius_periodic (r : ℝ → ℝ) (hper : Function.Periodic 
   rw [show (e : ℝ) * (ψ + 2 * π) = e * ψ + e * (2 * π) by ring]
   exact (hper.nat_mul e) (e * ψ)
 
-private theorem rootRadius_pos (r : ℝ → ℝ) (hpos : ∀ φ, 0 < r φ) (e : ℕ) (ψ : ℝ) :
+theorem rootRadius_pos (r : ℝ → ℝ) (hpos : ∀ φ, 0 < r φ) (e : ℕ) (ψ : ℝ) :
     0 < rootRadius r e ψ := by
   show 0 < (r (e * ψ)) ^ ((e : ℝ)⁻¹)
   exact Real.rpow_pos_of_pos (hpos _) _
@@ -167,7 +171,7 @@ private theorem norm_lt_rootRadius_iff {r : ℝ → ℝ} (hper : Function.Period
     _ < (r (e * Complex.arg ζ)) ^ ((e : ℝ)⁻¹) :=
           Real.rpow_lt_rpow (by positivity) h (by positivity)
 
-private def rootBreaks (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ) (e : ℕ)
+def rootBreaks (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ) (e : ℕ)
     (j : Fin (e * N + 1)) : ℝ :=
   (2 * π * (j.val / N : ℕ) + φs ⟨j.val % N, Nat.lt_succ_of_lt (Nat.mod_lt _ hN)⟩) / e
 
@@ -181,14 +185,14 @@ private theorem rootBreaks_eq (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ)
     = (2 * π * a + φs m) / e
   rw [hdiv, hfin]
 
-private theorem rootBreaks_zero (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ) (hφ0 : φs 0 = 0)
+theorem rootBreaks_zero (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ) (hφ0 : φs 0 = 0)
     (e : ℕ) : rootBreaks N hN φs e 0 = 0 := by
   have h00 : ∀ h : 0 < N + 1, φs ⟨0, h⟩ = 0 := fun _ => hφ0
   show (2 * π * ((0 : Fin (e * N + 1)).val / N : ℕ) + φs _) / e = 0
   simp only [Fin.val_zero, Nat.zero_div, Nat.zero_mod, Nat.cast_zero, mul_zero, h00, add_zero,
     zero_div]
 
-private theorem rootBreaks_last (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ) (hφ0 : φs 0 = 0)
+theorem rootBreaks_last (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ) (hφ0 : φs 0 = 0)
     (e : ℕ) (he : e ≠ 0) : rootBreaks N hN φs e (Fin.last (e * N)) = 2 * π := by
   have heR := natCast_pos_of_ne_zero he
   have h00 : ∀ h : 0 < N + 1, φs ⟨0, h⟩ = 0 := fun _ => hφ0
@@ -203,7 +207,7 @@ private theorem rootBreaks_last (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → �
     Fin.ext hm
   rw [hfin, h00, add_zero, div_eq_iff heR.ne']
 
-private theorem rootBreaks_strictMono (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ)
+theorem rootBreaks_strictMono (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ)
     (hφ0 : φs 0 = 0) (hφN : φs (Fin.last N) = 2 * π) (hmono : StrictMono φs)
     (e : ℕ) (he : e ≠ 0) : StrictMono (rootBreaks N hN φs e) := by
   have heR := natCast_pos_of_ne_zero he
@@ -259,7 +263,7 @@ private theorem rootBreaks_strictMono (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) 
     push_cast
     linarith
 
-private theorem rootRadius_contDiffOn (r : ℝ → ℝ) (hper : Function.Periodic r (2 * π))
+theorem rootRadius_contDiffOn (r : ℝ → ℝ) (hper : Function.Periodic r (2 * π))
     (hpos : ∀ φ, 0 < r φ) (N : ℕ) (hN : 0 < N) (φs : Fin (N + 1) → ℝ) (hφ0 : φs 0 = 0)
     (hφN : φs (Fin.last N) = 2 * π)
     (hC2 : ∀ i : Fin N, ContDiffOn ℝ 2 r (Set.Icc (φs i.castSucc) (φs i.succ)))
@@ -343,7 +347,7 @@ private theorem rootRadius_contDiffOn (r : ℝ → ℝ) (hper : Function.Periodi
       Fin.ext (by rw [Fin.val_succ]; exact hiN)] at hp
     exact hp
 
-private theorem radialRegion_N_pos (R : RadialRegion) : 0 < R.N := by
+theorem radialRegion_N_pos (R : RadialRegion) : 0 < R.N := by
   rcases Nat.eq_zero_or_pos R.N with h | h
   · exfalso
     have hlast : Fin.last R.N = (0 : Fin (R.N + 1)) :=

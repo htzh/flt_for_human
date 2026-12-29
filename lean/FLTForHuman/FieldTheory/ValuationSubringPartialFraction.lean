@@ -18,14 +18,17 @@
   spec-pin: Theorems/Thm_ValuationSubring_exists_aeval_div_eq_aeval_div_add_aeval_inv_div.lean
   spec-pin: P2M/Sol/S_ValuationSubring_exists_aeval_div_eq_aeval_div_add_aeval_inv_div.lean
 -/
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.Valuation.Extension
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Algebra.Polynomial.Div
-import Mathlib.Tactic
+module
+
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

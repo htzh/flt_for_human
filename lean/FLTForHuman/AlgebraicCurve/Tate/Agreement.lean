@@ -43,15 +43,19 @@ together with no shared public FQN.  See `AUDIT-mathlib-p3-4.md` §2 Correction 
   spec-pin: Theorems/Thm_AlgebraicCurve_tateAgreement.lean
   spec-pin: P2M/Sol/S_AlgebraicCurve_tateAgreement.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
-import FLTForHuman.AlgebraicCurve.Tate.CommFinite
-import FLTForHuman.AlgebraicCurve.Tate.Prelude
-import FLTForHuman.AlgebraicCurve.Tate.TraceCompat
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
-import FLTForHuman.AlgebraicCurve.P1.DivPow
-import FLTForHuman.AlgebraicCurve.Place.Completion
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.RingTheory.AdicCompletion.RingHom
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+public import FLTForHuman.AlgebraicCurve.Tate.Prelude
+public import FLTForHuman.AlgebraicCurve.Tate.TraceCompat
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import FLTForHuman.AlgebraicCurve.P1.DivPow
+public import FLTForHuman.AlgebraicCurve.Place.Completion
+public import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mathlib.RingTheory.AdicCompletion.RingHom
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

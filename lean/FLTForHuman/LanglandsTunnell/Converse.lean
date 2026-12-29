@@ -67,15 +67,19 @@
 
   spec-pin: P2M/Sol/S_LanglandsTunnell_Converse_exists_finset_sq_eq_real_mul_b_and_norm_sq_lt_of_isArithGenuineCuspRealizable.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
-import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelOneObstruction
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
-import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
-import FLTForHuman.NumberTheory.RatIdele.ClassCharNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+public import FLTForHuman.AutomorphicForm.Adelic.DetNormSlabFundamentalDomain
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.FiniteCover
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelOneObstruction
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDet
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.NumberTheory.RatIdele.ClassCharNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -237,36 +241,36 @@ private theorem centralScalar_det_gen_mul_inv_mem_doubleCoset {N : Ideal (𝓞 �
 
 /-! ### Layer 2: the Petersson pairing on the translate span (pin `:188`–`:364`) -/
 
-private def tr (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g : AdelicGL2 (𝓞 ℚ) ℚ) : AdelicGL2 (𝓞 ℚ) ℚ → ℂ := fun z => x (z * g)
+def rightTranslate (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g : AdelicGL2 (𝓞 ℚ) ℚ) : AdelicGL2 (𝓞 ℚ) ℚ → ℂ := fun z => x (z * g)
 
-private theorem tr_apply (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g z : AdelicGL2 (𝓞 ℚ) ℚ) : tr x g z = x (z * g) := rfl
+private theorem tr_apply (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g z : AdelicGL2 (𝓞 ℚ) ℚ) : rightTranslate x g z = x (z * g) := rfl
 
-private theorem tr_tr (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g h : AdelicGL2 (𝓞 ℚ) ℚ) : tr (tr x g) h = tr x (h * g) := by
+private theorem tr_tr (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g h : AdelicGL2 (𝓞 ℚ) ℚ) : rightTranslate (rightTranslate x g) h = rightTranslate x (h * g) := by
   funext z
   simp only [tr_apply, mul_assoc]
 
-private theorem tr_mul_inv (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g : AdelicGL2 (𝓞 ℚ) ℚ) : tr (tr x g⁻¹) g = x := by
+private theorem tr_mul_inv (x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g : AdelicGL2 (𝓞 ℚ) ℚ) : rightTranslate (rightTranslate x g⁻¹) g = x := by
   funext z
   simp only [tr_apply, mul_inv_cancel_right]
 
-private def transSpan (φ : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) : Submodule ℂ (AdelicGL2 (𝓞 ℚ) ℚ → ℂ) :=
+def translateSpan (φ : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) : Submodule ℂ (AdelicGL2 (𝓞 ℚ) ℚ → ℂ) :=
   Submodule.span ℂ (Set.range fun h : AdelicGL2 (𝓞 ℚ) ℚ => fun z => φ (z * h))
 
-private theorem tr_mem_transSpan (φ : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g : AdelicGL2 (𝓞 ℚ) ℚ) : tr φ g ∈ transSpan φ :=
+private theorem tr_mem_transSpan (φ : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g : AdelicGL2 (𝓞 ℚ) ℚ) : rightTranslate φ g ∈ translateSpan φ :=
   Submodule.subset_span ⟨g, rfl⟩
 
-private theorem self_mem_transSpan (φ : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) : φ ∈ transSpan φ := by
+private theorem self_mem_transSpan (φ : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) : φ ∈ translateSpan φ := by
   have h := tr_mem_transSpan φ 1
-  have h1 : tr φ 1 = φ := by
+  have h1 : rightTranslate φ 1 = φ := by
     funext z
     simp only [tr_apply, mul_one]
   rwa [h1] at h
 
 private theorem sub_tr_mem_transSpan (φ : AdelicGL2 (𝓞 ℚ) ℚ → ℂ) (g h : AdelicGL2 (𝓞 ℚ) ℚ) :
-    tr φ g - tr φ h ∈ transSpan φ :=
+    rightTranslate φ g - rightTranslate φ h ∈ translateSpan φ :=
   Submodule.sub_mem _ (tr_mem_transSpan φ g) (tr_mem_transSpan φ h)
 
-private structure PairingData (Φ : HeckeEigensystem ℚ ℂ) where
+structure PairingData (Φ : HeckeEigensystem ℚ ℂ) where
   R : SmoothCuspRealizationAt ℚ (productionPinsGeneral ℚ) Φ.toRawCentral
   hR : IsGenuineCuspRealizationAt ℚ (productionPinsGeneral ℚ) Φ.toRawCentral R
   s : ℝ
@@ -285,10 +289,10 @@ private structure PairingData (Φ : HeckeEigensystem ℚ ℂ) where
       ((NumberField.TateGlobal.ideleNorm ℚ (Matrix.GeneralLinearGroup.det g) ^ s : ℝ) : ℂ) *
         peterssonIntegral ℚ s S x y
   intNe : peterssonIntegral ℚ s S R.toFun R.toFun ≠ 0
-  cov : ∀ g : AdelicGL2 (𝓞 ℚ) ℚ, ∀ x y : AdelicGL2 (𝓞 ℚ) ℚ → ℂ, x ∈ transSpan R.toFun → y ∈ transSpan R.toFun →
-    P (tr x g) (tr y g) =
+  cov : ∀ g : AdelicGL2 (𝓞 ℚ) ℚ, ∀ x y : AdelicGL2 (𝓞 ℚ) ℚ → ℂ, x ∈ translateSpan R.toFun → y ∈ translateSpan R.toFun →
+    P (rightTranslate x g) (rightTranslate y g) =
       ((NumberField.TateGlobal.ideleNorm ℚ (Matrix.GeneralLinearGroup.det g) ^ s : ℝ) : ℂ) * P x y
-  eqInt : ∀ x y : AdelicGL2 (𝓞 ℚ) ℚ → ℂ, x ∈ transSpan R.toFun → y ∈ transSpan R.toFun →
+  eqInt : ∀ x y : AdelicGL2 (𝓞 ℚ) ℚ → ℂ, x ∈ translateSpan R.toFun → y ∈ translateSpan R.toFun →
     P x y = peterssonIntegral ℚ s S x y
 
 private theorem nonempty_pairingData (Φ : HeckeEigensystem ℚ ℂ)
@@ -340,7 +344,7 @@ section Algebra
 
 variable {Φ : HeckeEigensystem ℚ ℂ} (D : PairingData Φ)
 
-private theorem P_self_eq_ofReal {x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ} (hx : x ∈ transSpan D.R.toFun) :
+private theorem P_self_eq_ofReal {x : AdelicGL2 (𝓞 ℚ) ℚ → ℂ} (hx : x ∈ translateSpan D.R.toFun) :
     ∃ r : ℝ, 0 ≤ r ∧ D.P x x = (r : ℂ) := by
   rw [D.eqInt x x hx hx]
   exact petersson_self_eq_ofReal D.s D.S x
@@ -350,7 +354,7 @@ private theorem P_self_ne_zero : D.P D.R.toFun D.R.toFun ≠ 0 := by
   exact D.intNe
 
 private theorem tr_eq_self_of_mem {u : AdelicGL2 (𝓞 ℚ) ℚ} (hu : u ∈ (productionPinsGeneral ℚ).U Φ.toRawCentral.level) :
-    tr D.R.toFun u = D.R.toFun := by
+    rightTranslate D.R.toFun u = D.R.toFun := by
   funext z
   exact D.R.level_invariant z u hu
 
@@ -367,7 +371,7 @@ private theorem cov_factor_eq_one {u : AdelicGL2 (𝓞 ℚ) ℚ} (hu : u ∈ (pr
 
 private theorem exists_tr_eq_of_mem_doubleCoset {gv x : AdelicGL2 (𝓞 ℚ) ℚ}
     (hx : x ∈ HeckePair.doubleCoset ((productionPinsGeneral ℚ).U Φ.toRawCentral.level) gv) :
-    ∃ u ∈ (productionPinsGeneral ℚ).U Φ.toRawCentral.level, tr D.R.toFun x = tr (tr D.R.toFun gv) u := by
+    ∃ u ∈ (productionPinsGeneral ℚ).U Φ.toRawCentral.level, rightTranslate D.R.toFun x = rightTranslate (rightTranslate D.R.toFun gv) u := by
   obtain ⟨u, hu, u', hu', rfl⟩ := HeckePair.mem_doubleCoset_iff.mp hx
   refine ⟨u, hu, ?_⟩
   funext z
@@ -376,30 +380,30 @@ private theorem exists_tr_eq_of_mem_doubleCoset {gv x : AdelicGL2 (𝓞 ℚ) ℚ
 
 private theorem P_tr_tr_of_mem {gv x : AdelicGL2 (𝓞 ℚ) ℚ}
     (hx : x ∈ HeckePair.doubleCoset ((productionPinsGeneral ℚ).U Φ.toRawCentral.level) gv) :
-    D.P (tr D.R.toFun x) (tr D.R.toFun x) = D.P (tr D.R.toFun gv) (tr D.R.toFun gv) := by
+    D.P (rightTranslate D.R.toFun x) (rightTranslate D.R.toFun x) = D.P (rightTranslate D.R.toFun gv) (rightTranslate D.R.toFun gv) := by
   obtain ⟨u, hu, hxu⟩ := exists_tr_eq_of_mem_doubleCoset D hx
-  rw [hxu, D.cov u (tr D.R.toFun gv) (tr D.R.toFun gv) (tr_mem_transSpan _ _) (tr_mem_transSpan _ _),
+  rw [hxu, D.cov u (rightTranslate D.R.toFun gv) (rightTranslate D.R.toFun gv) (tr_mem_transSpan _ _) (tr_mem_transSpan _ _),
     cov_factor_eq_one D hu, one_mul]
 
 private theorem P_self_tr_of_mem {gv x : AdelicGL2 (𝓞 ℚ) ℚ}
     (hx : x ∈ HeckePair.doubleCoset ((productionPinsGeneral ℚ).U Φ.toRawCentral.level) gv) :
-    D.P D.R.toFun (tr D.R.toFun x) = D.P D.R.toFun (tr D.R.toFun gv) := by
+    D.P D.R.toFun (rightTranslate D.R.toFun x) = D.P D.R.toFun (rightTranslate D.R.toFun gv) := by
   obtain ⟨u, hu, hxu⟩ := exists_tr_eq_of_mem_doubleCoset D hx
-  have h := D.cov u D.R.toFun (tr D.R.toFun gv) (self_mem_transSpan _) (tr_mem_transSpan _ _)
+  have h := D.cov u D.R.toFun (rightTranslate D.R.toFun gv) (self_mem_transSpan _) (tr_mem_transSpan _ _)
   rw [tr_eq_self_of_mem D hu, cov_factor_eq_one D hu, one_mul] at h
   rw [hxu, h]
 
 private theorem P_tr_self_of_mem {gv x : AdelicGL2 (𝓞 ℚ) ℚ}
     (hx : x ∈ HeckePair.doubleCoset ((productionPinsGeneral ℚ).U Φ.toRawCentral.level) gv) :
-    D.P (tr D.R.toFun x) D.R.toFun = D.P (tr D.R.toFun gv) D.R.toFun := by
+    D.P (rightTranslate D.R.toFun x) D.R.toFun = D.P (rightTranslate D.R.toFun gv) D.R.toFun := by
   obtain ⟨u, hu, hxu⟩ := exists_tr_eq_of_mem_doubleCoset D hx
-  have h := D.cov u (tr D.R.toFun gv) D.R.toFun (tr_mem_transSpan _ _) (self_mem_transSpan _)
+  have h := D.cov u (rightTranslate D.R.toFun gv) D.R.toFun (tr_mem_transSpan _ _) (self_mem_transSpan _)
   rw [tr_eq_self_of_mem D hu, cov_factor_eq_one D hu, one_mul] at h
   rw [hxu, h]
 
 private theorem sum_tr_eq_smul {n : ℕ} {a : ℂ} {reps : Fin n → AdelicGL2 (𝓞 ℚ) ℚ}
     (heig : ∀ g : AdelicGL2 (𝓞 ℚ) ℚ, ∑ i, D.R.toFun (g * reps i) = a * D.R.toFun g) :
-    (∑ i, tr D.R.toFun (reps i)) = a • D.R.toFun := by
+    (∑ i, rightTranslate D.R.toFun (reps i)) = a • D.R.toFun := by
   funext g
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, tr_apply]
   exact heig g
@@ -423,31 +427,31 @@ private theorem conj_b_mul_a_eq {v : HeightOneSpectrum (𝓞 ℚ)} (hv : v ∉ D
     (starRingEnd ℂ) (Φ.toRawCentral.b v) * Φ.a v = (‖Φ.toRawCentral.b v‖ : ℂ) * (starRingEnd ℂ) (Φ.a v) := by
   obtain ⟨reps, hsys, heig⟩ := D.R.hecke_eigen v hv
   have heig' : ∀ g : AdelicGL2 (𝓞 ℚ) ℚ, ∑ i, D.R.toFun (g * reps i) = Φ.a v * D.R.toFun g := fun g => heig g
-  have hT : (∑ i, tr D.R.toFun (reps i)) = Φ.a v • D.R.toFun := sum_tr_eq_smul D heig'
+  have hT : (∑ i, rightTranslate D.R.toFun (reps i)) = Φ.a v • D.R.toFun := sum_tr_eq_smul D heig'
 
   have h1 : Φ.a v * D.P D.R.toFun D.R.toFun =
-      ((Ideal.absNorm v.asIdeal + 1 : ℕ) : ℂ) * D.P (tr D.R.toFun ((productionPinsGeneral ℚ).gen v)) D.R.toFun := by
-    have e1 : D.P (∑ i, tr D.R.toFun (reps i)) D.R.toFun = ∑ i, D.P (tr D.R.toFun (reps i)) D.R.toFun := by
-      rw [map_sum D.P (fun i => tr D.R.toFun (reps i)) Finset.univ, LinearMap.coe_sum, Finset.sum_apply]
+      ((Ideal.absNorm v.asIdeal + 1 : ℕ) : ℂ) * D.P (rightTranslate D.R.toFun ((productionPinsGeneral ℚ).gen v)) D.R.toFun := by
+    have e1 : D.P (∑ i, rightTranslate D.R.toFun (reps i)) D.R.toFun = ∑ i, D.P (rightTranslate D.R.toFun (reps i)) D.R.toFun := by
+      rw [map_sum D.P (fun i => rightTranslate D.R.toFun (reps i)) Finset.univ, LinearMap.coe_sum, Finset.sum_apply]
     rw [hT, map_smul D.P (Φ.a v) D.R.toFun, LinearMap.smul_apply, smul_eq_mul] at e1
     rw [e1, Finset.sum_congr rfl fun i _ => P_tr_self_of_mem D (hsys.mem_doubleCoset i)]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
   have h2 : (starRingEnd ℂ) (Φ.a v) * D.P D.R.toFun D.R.toFun =
-      ((Ideal.absNorm v.asIdeal + 1 : ℕ) : ℂ) * D.P D.R.toFun (tr D.R.toFun ((productionPinsGeneral ℚ).gen v)) := by
-    have e1 : D.P D.R.toFun (∑ i, tr D.R.toFun (reps i)) = ∑ i, D.P D.R.toFun (tr D.R.toFun (reps i)) :=
-      map_sum (D.P D.R.toFun) (fun i => tr D.R.toFun (reps i)) Finset.univ
+      ((Ideal.absNorm v.asIdeal + 1 : ℕ) : ℂ) * D.P D.R.toFun (rightTranslate D.R.toFun ((productionPinsGeneral ℚ).gen v)) := by
+    have e1 : D.P D.R.toFun (∑ i, rightTranslate D.R.toFun (reps i)) = ∑ i, D.P D.R.toFun (rightTranslate D.R.toFun (reps i)) :=
+      map_sum (D.P D.R.toFun) (fun i => rightTranslate D.R.toFun (reps i)) Finset.univ
     rw [hT, map_smulₛₗ (D.P D.R.toFun) (Φ.a v) D.R.toFun, smul_eq_mul] at e1
     rw [e1, Finset.sum_congr rfl fun i _ => P_self_tr_of_mem D (hsys.mem_doubleCoset i)]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-  have h3 : (starRingEnd ℂ) (Φ.toRawCentral.b v) * D.P (tr D.R.toFun ((productionPinsGeneral ℚ).gen v)) D.R.toFun =
-      (‖Φ.toRawCentral.b v‖ : ℂ) * D.P D.R.toFun (tr D.R.toFun ((productionPinsGeneral ℚ).gen v)) := by
-    have hc := D.cov ((productionPinsGeneral ℚ).gen v) D.R.toFun (tr D.R.toFun ((productionPinsGeneral ℚ).gen v)⁻¹)
+  have h3 : (starRingEnd ℂ) (Φ.toRawCentral.b v) * D.P (rightTranslate D.R.toFun ((productionPinsGeneral ℚ).gen v)) D.R.toFun =
+      (‖Φ.toRawCentral.b v‖ : ℂ) * D.P D.R.toFun (rightTranslate D.R.toFun ((productionPinsGeneral ℚ).gen v)) := by
+    have hc := D.cov ((productionPinsGeneral ℚ).gen v) D.R.toFun (rightTranslate D.R.toFun ((productionPinsGeneral ℚ).gen v)⁻¹)
       (self_mem_transSpan _) (tr_mem_transSpan _ _)
     rw [tr_mul_inv, cov_factor_gen_eq_norm_b D hv] at hc
-    have hz : tr D.R.toFun (centralScalar (𝓞 ℚ) ℚ (Matrix.GeneralLinearGroup.det ((productionPinsGeneral ℚ).gen v)) *
-        ((productionPinsGeneral ℚ).gen v)⁻¹) = Φ.toRawCentral.b v • tr D.R.toFun ((productionPinsGeneral ℚ).gen v)⁻¹ := by
+    have hz : rightTranslate D.R.toFun (centralScalar (𝓞 ℚ) ℚ (Matrix.GeneralLinearGroup.det ((productionPinsGeneral ℚ).gen v)) *
+        ((productionPinsGeneral ℚ).gen v)⁻¹) = Φ.toRawCentral.b v • rightTranslate D.R.toFun ((productionPinsGeneral ℚ).gen v)⁻¹ := by
       funext g
       rw [tr_apply, Pi.smul_apply, tr_apply, smul_eq_mul, ← mul_assoc, mul_centralScalar_comm, mul_assoc]
       exact D.R.central_eigen v hv _
@@ -490,12 +494,12 @@ private theorem normSq_a_le_and_eq_case {v : HeightOneSpectrum (𝓞 ℚ)} (hv :
       (∀ g : AdelicGL2 (𝓞 ℚ) ℚ, ∑ i, D.R.toFun (g * reps i) = Φ.a v * D.R.toFun g) ∧
       Complex.normSq (Φ.a v) ≤ ((Ideal.absNorm v.asIdeal + 1 : ℕ) : ℝ) ^ 2 * ‖Φ.toRawCentral.b v‖ ∧
       (Complex.normSq (Φ.a v) = ((Ideal.absNorm v.asIdeal + 1 : ℕ) : ℝ) ^ 2 * ‖Φ.toRawCentral.b v‖ →
-        ∀ i j, peterssonIntegral ℚ D.s D.S (tr D.R.toFun (reps i) - tr D.R.toFun (reps j))
-          (tr D.R.toFun (reps i) - tr D.R.toFun (reps j)) = 0) := by
+        ∀ i j, peterssonIntegral ℚ D.s D.S (rightTranslate D.R.toFun (reps i) - rightTranslate D.R.toFun (reps j))
+          (rightTranslate D.R.toFun (reps i) - rightTranslate D.R.toFun (reps j)) = 0) := by
   obtain ⟨reps, hsys, heig⟩ := D.R.hecke_eigen v hv
   have heig' : ∀ g : AdelicGL2 (𝓞 ℚ) ℚ, ∑ i, D.R.toFun (g * reps i) = Φ.a v * D.R.toFun g := fun g => heig g
   refine ⟨reps, hsys, heig', ?_⟩
-  have hT : (∑ i, tr D.R.toFun (reps i)) = Φ.a v • D.R.toFun := sum_tr_eq_smul D heig'
+  have hT : (∑ i, rightTranslate D.R.toFun (reps i)) = Φ.a v • D.R.toFun := sum_tr_eq_smul D heig'
   have hcfac := cov_factor_gen_eq_norm_b D hv
 
   obtain ⟨ρ, hρ0, hρ⟩ := P_self_eq_ofReal D (self_mem_transSpan D.R.toFun)
@@ -506,30 +510,30 @@ private theorem normSq_a_le_and_eq_case {v : HeightOneSpectrum (𝓞 ℚ)} (hv :
       apply P_self_ne_zero D
       rw [hρ, ← h, Complex.ofReal_zero]
 
-  have hψψ : ∀ i, D.P (tr D.R.toFun (reps i)) (tr D.R.toFun (reps i)) = (‖Φ.toRawCentral.b v‖ : ℂ) * ρ := by
+  have hψψ : ∀ i, D.P (rightTranslate D.R.toFun (reps i)) (rightTranslate D.R.toFun (reps i)) = (‖Φ.toRawCentral.b v‖ : ℂ) * ρ := by
     intro i
     rw [P_tr_tr_of_mem D (hsys.mem_doubleCoset i),
       D.cov ((productionPinsGeneral ℚ).gen v) D.R.toFun D.R.toFun (self_mem_transSpan _) (self_mem_transSpan _),
       hcfac, hρ]
 
   have hdiff : ∀ i j, ∃ r : ℝ, 0 ≤ r ∧
-      D.P (tr D.R.toFun (reps i) - tr D.R.toFun (reps j)) (tr D.R.toFun (reps i) - tr D.R.toFun (reps j)) = (r : ℂ) :=
+      D.P (rightTranslate D.R.toFun (reps i) - rightTranslate D.R.toFun (reps j)) (rightTranslate D.R.toFun (reps i) - rightTranslate D.R.toFun (reps j)) = (r : ℂ) :=
     fun i j => P_self_eq_ofReal D (sub_tr_mem_transSpan _ _ _)
   choose r hr0 hr using hdiff
 
-  have hdouble : ∑ i, ∑ j, D.P (tr D.R.toFun (reps i)) (tr D.R.toFun (reps j)) = (Complex.normSq (Φ.a v) : ℂ) * ρ := by
-    have e1 : D.P (∑ i, tr D.R.toFun (reps i)) (∑ j, tr D.R.toFun (reps j)) =
-        ∑ i, ∑ j, D.P (tr D.R.toFun (reps i)) (tr D.R.toFun (reps j)) := by
-      rw [map_sum D.P (fun i => tr D.R.toFun (reps i)) Finset.univ, LinearMap.coe_sum, Finset.sum_apply]
-      exact Finset.sum_congr rfl fun i _ => map_sum (D.P (tr D.R.toFun (reps i))) (fun j => tr D.R.toFun (reps j)) _
+  have hdouble : ∑ i, ∑ j, D.P (rightTranslate D.R.toFun (reps i)) (rightTranslate D.R.toFun (reps j)) = (Complex.normSq (Φ.a v) : ℂ) * ρ := by
+    have e1 : D.P (∑ i, rightTranslate D.R.toFun (reps i)) (∑ j, rightTranslate D.R.toFun (reps j)) =
+        ∑ i, ∑ j, D.P (rightTranslate D.R.toFun (reps i)) (rightTranslate D.R.toFun (reps j)) := by
+      rw [map_sum D.P (fun i => rightTranslate D.R.toFun (reps i)) Finset.univ, LinearMap.coe_sum, Finset.sum_apply]
+      exact Finset.sum_congr rfl fun i _ => map_sum (D.P (rightTranslate D.R.toFun (reps i))) (fun j => rightTranslate D.R.toFun (reps j)) _
     rw [← e1, hT, map_smul D.P (Φ.a v) D.R.toFun, LinearMap.smul_apply, map_smulₛₗ (D.P D.R.toFun) (Φ.a v) D.R.toFun,
       smul_eq_mul, smul_eq_mul, hρ, ← mul_assoc, mul_conj_eq_normSq]
 
   have hexpand : ∀ i j, (r i j : ℂ) = (‖Φ.toRawCentral.b v‖ : ℂ) * ρ + (‖Φ.toRawCentral.b v‖ : ℂ) * ρ -
-      (D.P (tr D.R.toFun (reps i)) (tr D.R.toFun (reps j)) + D.P (tr D.R.toFun (reps j)) (tr D.R.toFun (reps i))) := by
+      (D.P (rightTranslate D.R.toFun (reps i)) (rightTranslate D.R.toFun (reps j)) + D.P (rightTranslate D.R.toFun (reps j)) (rightTranslate D.R.toFun (reps i))) := by
     intro i j
-    rw [← hr i j, map_sub D.P, LinearMap.sub_apply, map_sub (D.P (tr D.R.toFun (reps i))),
-      map_sub (D.P (tr D.R.toFun (reps j))), hψψ i, hψψ j]
+    rw [← hr i j, map_sub D.P, LinearMap.sub_apply, map_sub (D.P (rightTranslate D.R.toFun (reps i))),
+      map_sub (D.P (rightTranslate D.R.toFun (reps j))), hψψ i, hψψ j]
     ring
 
   have hsumr : ((∑ i, ∑ j, r i j : ℝ) : ℂ) =
@@ -538,7 +542,7 @@ private theorem normSq_a_le_and_eq_case {v : HeightOneSpectrum (𝓞 ℚ)} (hv :
     push_cast
     simp only [hexpand, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]
-    rw [Finset.sum_comm (f := fun i j => D.P (tr D.R.toFun (reps j)) (tr D.R.toFun (reps i))), hdouble]
+    rw [Finset.sum_comm (f := fun i j => D.P (rightTranslate D.R.toFun (reps j)) (rightTranslate D.R.toFun (reps i))), hdouble]
     push_cast
     ring
   have hreal : ∑ i, ∑ j, r i j =

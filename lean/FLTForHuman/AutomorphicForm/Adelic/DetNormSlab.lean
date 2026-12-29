@@ -16,7 +16,11 @@
   promoted public in `PeterssonSlabPairing.lean` (tier 3); this module holds only
   the headline. The statement is the pin's `Theorems/` wrapper verbatim.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSlabPairing
+
+@[expose] public section
 
 set_option autoImplicit false
 

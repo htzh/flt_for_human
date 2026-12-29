@@ -28,11 +28,15 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Divisor_evalFun_zpow_left.lean   -- comparabl
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_evalAt_algebraMap_eq_evalAt_restrict.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_evalAt_algebraMap_eq_evalAt_restrict.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

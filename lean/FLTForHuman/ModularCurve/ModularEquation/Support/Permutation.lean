@@ -10,13 +10,16 @@
   The permutation is an object in its own right: `b ↦ b + n` on the labels, order `ℓ`, the cusp at
   infinity as its only fixed point, and transitivity on the finite cusps.
 -/
+module
 
-import Mathlib.Data.Fin.Basic
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Twist
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -167,7 +170,7 @@ variable {ℓ : ℕ} [NeZero ℓ] [hℓ : Fact (Nat.Prime ℓ)]
   {K : Type*} [Field K] [Algebra ℚ K]
 
 omit [NeZero ℓ] hℓ in
-private theorem galPow_one (σ : K ≃ₐ[ℚ] K) {ζ : Kˣ} (hζ : IsPrimitiveRoot (ζ : K) ℓ) :
+theorem galPow_one (σ : K ≃ₐ[ℚ] K) {ζ : Kˣ} (hζ : IsPrimitiveRoot (ζ : K) ℓ) :
     (σ (ζ : K)) ^ ℓ = 1 := by
   rw [← map_pow, hζ.pow_eq_one, map_one]
 

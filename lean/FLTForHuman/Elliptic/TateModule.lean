@@ -23,17 +23,21 @@
 
   (filled in below once the file compiles)
 -/
-import FLTForHuman.GaloisRep.Defs.Adic
-import Mathlib.NumberTheory.Padics.RingHoms
-import Mathlib.RingTheory.AdicCompletion.RingHom
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.FieldTheory.Finiteness
-import Mathlib.Algebra.Module.ZMod
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.Algebra.Group.Subgroup.Finite
+module
+
+public import FLTForHuman.GaloisRep.Defs.Adic
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.RingTheory.AdicCompletion.RingHom
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.Algebra.Group.Subgroup.Finite
+
+@[expose] public section
 
 
 open IsLocalRing

@@ -47,16 +47,20 @@
   `card_quotient_eq_of_conj`, `pair_slash`, `pair_eq_relIndex_mul`, …) is imported from
   `ModularForms/Analytic/PeterssonCoset.lean` (definition layer set P1), not re-derived.
 -/
-import Reserve.ModularForms.Analytic.NormSqPow
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.Tactic.LinearCombination
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import FLTForHuman.Modular.Forms.Diamond
+module
+
+public import Reserve.ModularForms.Analytic.NormSqPow
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+public import Mathlib.NumberTheory.ModularForms.Bounds
+public import Mathlib.Tactic.LinearCombination
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import FLTForHuman.Modular.Forms.Diamond
+
+@[expose] public section
 
 set_option autoImplicit false
 

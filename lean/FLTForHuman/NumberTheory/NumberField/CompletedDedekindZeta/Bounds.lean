@@ -34,11 +34,15 @@
   here; the façade `FLTForHuman/NumberTheory/NumberField/CompletedDedekindZeta.lean`
   states it at the pin wrapper's name.
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Hadamard
-import Mathlib.Analysis.SpecialFunctions.Stirling
-import Mathlib.NumberTheory.LSeries.Basic
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.Hadamard
+public import Mathlib.Analysis.SpecialFunctions.Stirling
+public import Mathlib.NumberTheory.LSeries.Basic
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+
+@[expose] public section
 
 namespace NumberField.CompletedDedekindZeta
 

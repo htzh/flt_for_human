@@ -79,13 +79,17 @@
   spec-pin: Theorems/Thm_ModularCurve_StarBank_onePoint.lean
   spec-pin: P2M/Sol/S_ModularCurve_StarBank_onePoint.lean
 -/
-import FLTForHuman.ModularCurve.Defs.JqCoeff
-import FLTForHuman.ModularCurve.Defs.Twist
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
-import Mathlib.RingTheory.PowerSeries.Expand
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Data.Nat.Choose.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.JqCoeff
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+public import Mathlib.RingTheory.PowerSeries.Expand
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Data.Nat.Choose.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

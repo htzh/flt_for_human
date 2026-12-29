@@ -30,19 +30,24 @@
   spec-pin: Theorems/Thm_AutomorphicForm_not_coversModCentre_iUnion_centreCutSiegelSet_of_eq_zero.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_not_coversModCentre_iUnion_centreCutSiegelSet_of_eq_zero.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothLeft
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutEngine
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import Mathlib.Analysis.Calculus.Deriv.Abs
-import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Covering
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSiegelSetAmple
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CentreCutEngine
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import Mathlib.Analysis.Calculus.Deriv.Abs
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+
+@[expose] public section
 
 set_option autoImplicit false
 

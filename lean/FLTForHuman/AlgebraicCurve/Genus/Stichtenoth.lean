@@ -14,23 +14,26 @@ duplicates are collapsed, and the adelic-index/`ell` prelude already landed in
 and `Definitions/` imports are replaced by the port's `Defs` modules plus specific
 mathlib modules.
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
-import Mathlib.FieldTheory.RatFunc.Degree
-import Mathlib.Algebra.Polynomial.Basis
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.FieldTheory.IsAlgClosed.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PoleDivisorPackage
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.RatFuncPlaces
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.RatFuncDegree
+public import Mathlib.FieldTheory.RatFunc.Degree
+public import Mathlib.Algebra.Polynomial.Basis
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -251,7 +254,7 @@ namespace AlgebraicCurve
 (`S_..._stichtenothGenusExists.lean:1784`): the port's fundamental-identity sum is
 `Place.sum_ramificationIndex_mul_inertiaDeg_fiberOver`, over `fiberOver`; the class
 field sums over `fiber`.  `private`, so it stays outside the checked surface. -/
-private instance instSumRamificationInertiaOfFiniteDimensional {K E F : Type*} [Field K]
+instance instSumRamificationInertiaOfFiniteDimensional {K E F : Type*} [Field K]
     [Field E] [Field F] [Algebra K E] [Algebra K F] [Algebra E F] [IsScalarTower K E F]
     [FiniteDimensional E F] [Algebra.IsSeparable E F] [HasPrincipalDivisors K F] :
     SumRamificationInertia K E F :=
@@ -286,7 +289,7 @@ private theorem poleDivisor_apply (w : Place K F) :
 
 omit [FiniteDimensional E F] in
 
-private theorem poleDivisor_nonneg : 0 ≤ T.poleDivisor := by
+theorem poleDivisor_nonneg : 0 ≤ T.poleDivisor := by
   classical
   intro w
   rw [Finsupp.coe_zero, Pi.zero_apply, T.poleDivisor_apply, Finsupp.single_apply]
@@ -295,7 +298,7 @@ private theorem poleDivisor_nonneg : 0 ≤ T.poleDivisor := by
 
 omit [FiniteDimensional E F] in
 
-private theorem xF_mem_lSpace_poleDivisor : T.xF ∈ LSpace T.poleDivisor := by
+theorem xF_mem_lSpace_poleDivisor : T.xF ∈ LSpace T.poleDivisor := by
   classical
   rw [mem_lSpace_iff_ord]
   refine Or.inr fun w => ?_
@@ -305,7 +308,7 @@ private theorem xF_mem_lSpace_poleDivisor : T.xF ∈ LSpace T.poleDivisor := by
   · simp only [ite_eq_right (Ne.symm hw), mul_zero, neg_zero]
     exact mul_nonneg (Int.natCast_nonneg _) (T.hxreg _ hw)
 
-private theorem degree_poleDivisor_eq_finrank :
+theorem degree_poleDivisor_eq_finrank :
     Divisor.degree T.poleDivisor = (Module.finrank E F : ℤ) := by
   rw [poleDivisor, Divisor.degree_pullback, Divisor.degree_single, T.hvdeg]
   push_cast; ring
@@ -335,7 +338,7 @@ private theorem mem_lSpace_nsmul_poleDivisor_of_regular_outside {f : F}
 
 omit [FiniteDimensional E F] in
 
-private theorem exists_forall_mem_lSpace_nsmul_poleDivisor {n : ℕ} (u : Fin n → F)
+theorem exists_forall_mem_lSpace_nsmul_poleDivisor {n : ℕ} (u : Fin n → F)
     (hreg : ∀ i, ∀ w : Place K F, w.restrict E ≠ T.v → 0 ≤ w.ord (u i)) :
     ∃ c : ℕ, ∀ i, u i ∈ LSpace (c • T.poleDivisor) := by
   classical

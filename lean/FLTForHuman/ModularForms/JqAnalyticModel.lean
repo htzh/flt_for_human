@@ -74,14 +74,18 @@
   `dedekindEtaUnitInv` and `coeff_jq_of_lt` are the port's (`Defs/Jq.lean`).
   Names are FLT's verbatim; the module is mathlib-only plus `Defs/`.
 -/
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.RingTheory.PowerSeries.PiTopology
-import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularForms.Defs.JInvariant
+module
+
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.RingTheory.PowerSeries.PiTopology
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularForms.Defs.JInvariant
+
+@[expose] public section
 
 set_option autoImplicit false
 

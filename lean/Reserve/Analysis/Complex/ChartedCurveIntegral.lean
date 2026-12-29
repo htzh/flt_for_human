@@ -45,12 +45,16 @@ module needs no manifold differentiability API. It is the one item this module o
 with the wave's other open items in `topics/aj/PLAN-W3-honest-integral.md` §3 and §10 — not in the
 project's deferred-API register, since nothing outside the wave consumes it yet.
 -/
-import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-import Mathlib.Topology.Path
+module
+
+public import Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Topology.Path
+
+@[expose] public section
 
 open scoped unitInterval Interval Topology Manifold
 open MeasureTheory Set Filter

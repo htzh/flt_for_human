@@ -14,28 +14,31 @@ This module builds the analytic layers on top of the Stage 1 potential theory in
 
 The remaining degree-one/injectivity gap is documented in `Uniformization.md`.
 -/
+module
 
-import Reserve.RiemannSurface.GreenPotential
-import Reserve.RiemannSurface.LocallyConstantCech
-import Reserve.RiemannSurface.DegreeOneHolo
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.Complex.OpenMapping
-import Mathlib.Geometry.Manifold.Complex
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.Topology.FiberBundle.Basic
-import Mathlib.Topology.Covering.Basic
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
-import Mathlib.Topology.Connected.LocallyPathConnected
-import Mathlib.Topology.Connected.TotallyDisconnected
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Reserve.RiemannSurface.GreenPotential
+public import Reserve.RiemannSurface.LocallyConstantCech
+public import Reserve.RiemannSurface.DegreeOneHolo
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Complex.OpenMapping
+public import Mathlib.Geometry.Manifold.Complex
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.FiberBundle.Basic
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.Connected.TotallyDisconnected
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+public import Mathlib.Analysis.Convex.Contractible
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedVariables false

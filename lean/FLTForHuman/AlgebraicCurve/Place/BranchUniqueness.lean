@@ -42,10 +42,15 @@ wrapper's name and text, over the internal engine `Setup`.
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_localParam_eventually_eq_comp_evalAt_complex.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_localParam_eventually_eq_comp_evalAt_complex.lean
 -/
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
+module
+
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 

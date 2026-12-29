@@ -25,17 +25,21 @@
   (`ProjectiveLine`, `BorelQuotient`, `Hermite`, `PrimCosetReps`), never on
   `ModularCurve`.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.Coset.Card
-import Mathlib.Data.Int.GCD
-import Mathlib.Data.Nat.Factorization.PrimePow
-import Mathlib.Data.Nat.Totient
-import Mathlib.Data.ZMod.Units
-import Mathlib.Tactic
-import FLTForHuman.Modular.Algebra.BorelQuotient
-import FLTForHuman.Modular.Algebra.PrimCosetReps
-import FLTForHuman.NumberTheory.DedekindPsi
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Data.Nat.Factorization.PrimePow
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.ZMod.Units
+public import Mathlib.Tactic
+public import FLTForHuman.Modular.Algebra.BorelQuotient
+public import FLTForHuman.Modular.Algebra.PrimCosetReps
+public import FLTForHuman.NumberTheory.DedekindPsi
+
+@[expose] public section
 
 set_option autoImplicit false
 

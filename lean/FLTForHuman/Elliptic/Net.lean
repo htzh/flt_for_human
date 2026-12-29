@@ -6,7 +6,11 @@ The full net property for `normEDS` and the invariant identities that follow.
 `invar₂_normEDS` are FLT's `invar_normEDS` / `invar₂_normEDS`, the latter proved
 by specialising to the universal EDS where `b` is a non-zero-divisor.
 -/
-import FLTForHuman.Elliptic.RedInvar
+module
+
+public import FLTForHuman.Elliptic.RedInvar
+
+@[expose] public section
 
 open scoped Polynomial Polynomial.Bivariate
 open scoped nonZeroDivisors

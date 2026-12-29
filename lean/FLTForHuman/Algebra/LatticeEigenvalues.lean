@@ -23,22 +23,26 @@
   `LatticeEigenInt` helpers are `private` here, so the module's public surface is
   exactly the two target statements.
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.LinearAlgebra.Basis.Basic
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.LinearAlgebra.FreeModule.PID
-import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
-import Mathlib.Algebra.Algebra.Tower
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.RingTheory.Noetherian.Basic
-import FLTForHuman.Algebra.IntegralExtensionCharacters
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+public import Mathlib.Algebra.Algebra.Tower
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.RingTheory.Noetherian.Basic
+public import FLTForHuman.Algebra.IntegralExtensionCharacters
+
+@[expose] public section
 
 set_option autoImplicit false
 

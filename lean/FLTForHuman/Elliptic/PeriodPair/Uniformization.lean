@@ -74,19 +74,23 @@
   spec-pin: P2M/Sol/S_PeriodPair_isUniformization_toPoint.lean
   spec-pin: P2M/Sol/S_PeriodPair_exists_differentiable_toPoint_comp_eq_pointMapOfPushforward_toPoint.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.Basic
-import FLTForHuman.Elliptic.PeriodPair.Discriminant
-import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Cardinality
-import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Topology.Compactness.Lindelof
-import Mathlib.Topology.DiscreteSubset
-import Mathlib.Topology.MetricSpace.Bounded
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+public import FLTForHuman.Elliptic.PeriodPair.Discriminant
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Cardinality
+public import Mathlib.Analysis.Complex.RemovableSingularity
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Analysis.Normed.Module.Connected
+public import Mathlib.Topology.Compactness.Lindelof
+public import Mathlib.Topology.DiscreteSubset
+public import Mathlib.Topology.MetricSpace.Bounded
+
+@[expose] public section
 
 noncomputable section
 

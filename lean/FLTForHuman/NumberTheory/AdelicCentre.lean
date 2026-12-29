@@ -21,9 +21,13 @@
   measure); `Matrix.GeneralLinearGroup.{scalar,center_eq_range_scalar}` are
   mathlib `v4.34.0`, so no promotion is needed.
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.Topology.Algebra.Group.Quotient
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+public import Mathlib.Topology.Algebra.Group.Quotient
+
+@[expose] public section
 
 set_option autoImplicit false
 

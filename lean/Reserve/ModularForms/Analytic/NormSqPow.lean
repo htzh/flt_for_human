@@ -21,18 +21,22 @@
   `ModularForms/Analytic/PeterssonCoset.lean` — the definition layer set P1 — not
   re-derived here.
 -/
-import Reserve.ModularForms.Analytic.PeterssonCoset
-import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.Level.Upper
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.NumberTheory.DirichletCharacter.Bounds
-import Mathlib.NumberTheory.ModularForms.Bounds
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Reserve.ModularForms.Analytic.PeterssonCoset
+public import FLTForHuman.AutomorphicForm.UpperHalfPlane.ModularFundamentalDomain
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.Level.Upper
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.NumberTheory.DirichletCharacter.Bounds
+public import Mathlib.NumberTheory.ModularForms.Bounds
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 set_option autoImplicit false
 

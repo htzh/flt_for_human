@@ -20,8 +20,12 @@
   spec-pin: Theorems/Thm_Submodule_finite_torsionBy_pow_of_finite_torsionBy.lean
   spec-pin: P2M/Sol/S_Submodule_finite_torsionBy_pow_of_finite_torsionBy.lean
 -/
-import Mathlib.Algebra.Module.Torsion.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -22,11 +22,15 @@
   `Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean`). The pin's `E₄`, `E₆`,
   `discriminant` are mathlib's `ModularForm.*`.
 -/
-import FLTForHuman.Elliptic.PeriodPair.Basic
-import FLTForHuman.ModularForms.Defs.JInvariant
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+public import FLTForHuman.ModularForms.Defs.JInvariant
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

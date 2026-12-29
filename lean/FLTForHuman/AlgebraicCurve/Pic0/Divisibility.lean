@@ -15,8 +15,12 @@ Abel–Jacobi value is minus `n` times a lattice element, hence a period, so it 
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_natCast_dvd_ord_sub_single_sub_single_complex.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_natCast_dvd_ord_sub_single_sub_single_complex.lean
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.JacobiInversion
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.JacobiInversion
+
+@[expose] public section
 
 set_option autoImplicit false
 

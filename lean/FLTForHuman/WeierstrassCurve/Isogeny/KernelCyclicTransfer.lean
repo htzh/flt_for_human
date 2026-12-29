@@ -48,11 +48,14 @@ Reference (public mirror, pinned):
   spec-pin: Theorems/Thm_WeierstrassCurve_Affine_isAddCyclic_ker_pointMapOfPushforward_of_algEquiv_conj.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_Affine_isAddCyclic_ker_pointMapOfPushforward_of_algEquiv_conj.lean
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
-import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.PointEndSubring
-import FLTForHuman.Elliptic.PeriodPair.Basic
+module
+
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Engine
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.Vocabulary
+public import FLTForHuman.WeierstrassCurve.IsogenyEndDatum.PointEndSubring
+public import FLTForHuman.Elliptic.PeriodPair.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 -- Linter options below are the pin-transcription reasons, not a blanket silence:

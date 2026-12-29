@@ -7,14 +7,18 @@
 
   spec-pin: Definitions/Def_LanglandsTunnell_HonestLDatum.lean
 -/
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.NumberTheory.NumberField.Basic -- shake: keep
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas -- shake: keep
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm -- shake: keep
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 

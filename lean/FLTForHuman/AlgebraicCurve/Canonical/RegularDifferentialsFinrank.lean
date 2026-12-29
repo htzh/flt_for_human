@@ -30,11 +30,15 @@ with both arguments non-zero, in `Differential/Hurwitz.lean`).
   spec-pin: P2M/Sol/S_AlgebraicCurve_finite_and_finrank_regularDifferentials_eq_genus.lean
   Drift against `v4.34.0`: none — the pin's duplicated prelude is not restated (its helpers are the port's `Place.ord_nonneg_of_mem` / `Place.mem_of_ord_nonneg` / `Place.differentialCoeff_ne_zero`, its `riemannRoch_and_constantsAreBase` is `ResidueTheorem/RRAssembly.lean`, and its local ℤ-form `ell_canonical_eq_genus` is that module's `ell_canonicalDivisor_eq_genus_of_riemannRoch`), and `smul_mem_regularDifferentials_iff` is *proved* as the `S = ∅` instance of the polar dictionary rather than re-derived per place — its statement is the pin's verbatim.
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

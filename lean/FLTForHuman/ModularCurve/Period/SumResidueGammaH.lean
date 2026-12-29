@@ -25,9 +25,13 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_sum_residue_eq_zero_of_slashInvariant_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_sum_residue_eq_zero_of_slashInvariant_gammaH.lean
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
-import FLTForHuman.ModularCurve.RamificationGammaH
-import FLTForHuman.ModularForms.Analytic.SlashInvariantResidueSum
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOrbit
+public import FLTForHuman.ModularCurve.RamificationGammaH
+public import FLTForHuman.ModularForms.Analytic.SlashInvariantResidueSum
+
+@[expose] public section
 
 set_option autoImplicit false
 

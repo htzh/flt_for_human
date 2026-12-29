@@ -23,11 +23,15 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_exists_meromorphic_meromorphicOrderAt_eq_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_exists_meromorphic_meromorphicOrderAt_eq_of_abelJacobi_mem_periodLatticeOf_gammaH.lean
 -/
-import Reserve.ModularConverseAbel.ModularCurve.Period.ResidueAssembly
-import FLTForHuman.ModularCurve.Period.MeromorphicSmulEq
-import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormKillsMultiplier
-import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
-import Mathlib.Analysis.Meromorphic.Order
+module
+
+public import Reserve.ModularConverseAbel.ModularCurve.Period.ResidueAssembly
+public import FLTForHuman.ModularCurve.Period.MeromorphicSmulEq
+public import Reserve.ModularConverseAbel.ModularCurve.Period.CuspFormKillsMultiplier
+public import FLTForHuman.ModularForms.EichlerShimura.ExistsEquivariantPrimitive
+public import Mathlib.Analysis.Meromorphic.Order
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

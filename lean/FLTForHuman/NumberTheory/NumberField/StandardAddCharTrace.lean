@@ -81,15 +81,17 @@ A third declaration joins the two: `stdAddChar_apply_mk_zero_eq_fourierChar_trac
   fails at 5000 and at 1000** (`whnf`, reported at the declaration *header* line 77, i.e. the first
   row's statement), the same pair AF108H recorded. No `set_option` is installed.
 -/
+module
 
-import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddChar
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import FLTForHuman.NumberTheory.AdelicFourier.Transform
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.Analysis.Complex.Circle
-import Mathlib.Tactic
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+public import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddChar
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Tactic
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+
+@[expose] public section
 
 open NumberField NumberField.StandardAddChar IsDedekindDomain MeasureTheory AutomorphicForm
 open scoped Classical FourierTransform nonZeroDivisors

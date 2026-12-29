@@ -28,7 +28,11 @@ pin's statement moves.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_Point_vcInvFun_add.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Equivariance
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Equivariance
+
+@[expose] public section
 
 set_option autoImplicit false
 

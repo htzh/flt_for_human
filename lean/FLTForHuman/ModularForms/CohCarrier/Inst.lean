@@ -36,8 +36,12 @@
 
   spec-pin: Definitions/Def_CohCarrier_Inst.lean
 -/
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
-import FLTForHuman.ModularForms.CohCarrier.HeckeData
+module
+
+public import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+public import FLTForHuman.ModularForms.CohCarrier.HeckeData
+
+@[expose] public section
 
 set_option autoImplicit false
 

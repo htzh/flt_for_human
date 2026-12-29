@@ -27,7 +27,11 @@
   spec-pin: Theorems/Thm_WeierstrassCurve_j_mem_of_a_mem.lean
   spec-pin: Theorems/Thm_WeierstrassCurve_veluQuotient_j_mem_of_mem.lean
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Defs
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

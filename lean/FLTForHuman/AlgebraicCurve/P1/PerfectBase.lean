@@ -28,20 +28,25 @@ p1-place twins (`pow_X_mul_mem_of_ne_placeInfty`, `p1PrincipalPartAtom_mem_of_ne
 and adapted with `RationalFunctionField.placeInfty_eq_p1PlaceInfty` where a
 rewrite needs the pin's spelling.
 -/
-import FLTForHuman.AlgebraicCurve.P1.TwoPlace
-import FLTForHuman.AlgebraicCurve.P1.DivPowEnding
-import FLTForHuman.AlgebraicCurve.P1.PerfectField
+module
+
+public import FLTForHuman.AlgebraicCurve.P1.TwoPlace
+public import FLTForHuman.AlgebraicCurve.P1.DivPowEnding
+public import FLTForHuman.AlgebraicCurve.P1.PerfectField
+public import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler -- shake: keep
+
+public section
 
 noncomputable section
 open Polynomial IsDedekindDomain WithZero IsLocalRing UniqueFactorizationMonoid
 open Module
 open KaehlerDifferential
-open scoped IntermediateField
+open scoped IntermediateField ModularCurve
 open AlgebraicCurve
 
 namespace AlgebraicCurve
 
-open RationalFunctionField
+open _root_.AlgebraicCurve.RationalFunctionField
 
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
@@ -52,6 +57,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 variable [HasCanonicalLocalResidueKStar K F] [HasCanonicalDivisor (K := K) (F := F)]
 variable [∀ v : Place K F, v.DCoordGenerates] [Nontrivial Ω[F⁄K]]
 
+omit [HasCanonicalDivisor (K := K) (F := F)] in
 /-- Residue term of a scalar multiple: `g • ω` against the adele `α` equals `ω`
 against the `g`-multiple of `α`. -/
 theorem kaehlerResidueTerm_smul_left (g : F) (ω : Ω[F⁄K]) (α : Place K F → F)
@@ -131,8 +137,8 @@ theorem residueTheorem_of_union_span_le_kernel (v : Place K F)
     (hspan : Submodule.span K (S₁ ∪ S₂) = ⊤)
     (hS₁ : S₁ ⊆ kaehlerResidueKernel K F hω₀)
     (hS₂ : S₂ ⊆ kaehlerResidueKernel K F hω₀) :
-    ResidueTheorem K F :=
-  residueTheorem_of_span_le_kernel v hω₀ hspan (Set.union_subset hS₁ hS₂)
+    ResidueTheorem K F := by
+  exact residueTheorem_of_span_le_kernel v hω₀ hspan (Set.union_subset hS₁ hS₂)
 
 end ResidueFunctional
 
@@ -141,7 +147,6 @@ section P1NamedRows
 variable (K : Type*) [Field K]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
 /-- The partial-fraction span of the ℙ¹ generators is everything. -/
 def P1PartialFractionSpan : Prop :=
@@ -161,8 +166,8 @@ theorem residueTheorem_ratFunc_of_partialFractions (v : Place K (RatFunc K))
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0)
     (hspan : P1PartialFractionSpan K)
     (hpoly : P1ResiduePolynomialPart K hω₀) (hprin : P1ResiduePrincipalPart K hω₀) :
-    ResidueTheorem K (RatFunc K) :=
-  residueTheorem_of_union_span_le_kernel v hω₀ hspan hpoly hprin
+    ResidueTheorem K (RatFunc K) := by
+  exact residueTheorem_of_union_span_le_kernel v hω₀ hspan hpoly hprin
 
 end P1NamedRows
 
@@ -173,11 +178,10 @@ variable {K : Type*} [Field K]
 theorem residueTheorem_ratFunc_of_generators_residue
     [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
     [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-    [HasPrincipalDivisors K (RatFunc K)]
     (v : Place K (RatFunc K)) {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0)
     (hpoly : P1ResiduePolynomialPart K hω₀) (hprin : P1ResiduePrincipalPart K hω₀) :
-    ResidueTheorem K (RatFunc K) :=
-  residueTheorem_ratFunc_of_partialFractions v hω₀ p1PartialFractionSpan_eq_top hpoly hprin
+    ResidueTheorem K (RatFunc K) := by
+  exact residueTheorem_ratFunc_of_partialFractions v hω₀ p1PartialFractionSpan_eq_top hpoly hprin
 
 end GeneratorsResidue
 
@@ -233,7 +237,6 @@ section P1PolynomialSubrows
 variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
 /-- Vanishing of the residue at `∞` on the polynomial generators. -/
 def P1PolynomialResidueAtInfinity {ω₀ : Ω[(RatFunc K)⁄K]} (_hω₀ : ω₀ ≠ 0) : Prop :=
@@ -260,7 +263,6 @@ section P1PrincipalPartSubrows
 variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
 /-- Off-support vanishing of the principal-part atom's residue. -/
 def P1PrincipalPartTermZeroOffSupport {ω₀ : Ω[(RatFunc K)⁄K]} (_hω₀ : ω₀ ≠ 0) : Prop :=
@@ -295,7 +297,6 @@ section P1Composed
 variable {K : Type*} [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
 theorem residueTheorem_ratFunc_of_four_subrows
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0)
@@ -303,8 +304,8 @@ theorem residueTheorem_ratFunc_of_four_subrows
     (hinf : P1PolynomialResidueAtInfinity K hω₀)
     (hoff : P1PrincipalPartTermZeroOffSupport K hω₀)
     (hcancel : P1PrincipalPartTwoPlaceCancel K hω₀) :
-    ResidueTheorem K (RatFunc K) :=
-  residueTheorem_ratFunc_of_generators_residue (placeInfty K) hω₀
+    ResidueTheorem K (RatFunc K) := by
+  exact residueTheorem_ratFunc_of_generators_residue (placeInfty K) hω₀
     (p1ResiduePolynomialPart_of_subrows hω₀ hreg hinf)
     (p1ResiduePrincipalPart_of_subrows hω₀ hoff hcancel)
 
@@ -315,8 +316,9 @@ section P1Reduction
 variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
+omit [HasCanonicalDivisor (K := K) (F := RatFunc K)]
+  [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem p1PrincipalPartTermZeroOffSupport_of_differentialCoeffRegularFinite
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0)
     (hreg : P1DifferentialCoeffRegularFinite K hω₀) :
@@ -332,8 +334,8 @@ theorem residueTheorem_ratFunc_of_three_subrows
     (hreg : P1DifferentialCoeffRegularFinite K hω₀)
     (hinf : P1PolynomialResidueAtInfinity K hω₀)
     (hcancel : P1PrincipalPartTwoPlaceCancel K hω₀) :
-    ResidueTheorem K (RatFunc K) :=
-  residueTheorem_ratFunc_of_four_subrows hω₀ hreg hinf
+    ResidueTheorem K (RatFunc K) := by
+  exact residueTheorem_ratFunc_of_four_subrows hω₀ hreg hinf
     (p1PrincipalPartTermZeroOffSupport_of_differentialCoeffRegularFinite K hω₀ hreg) hcancel
 
 end P1Reduction
@@ -343,7 +345,6 @@ section NamedSubrows
 variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
 /-- The order of `dX` at `∞` is `-2`. -/
 def P1OrdDifferentialPlaceInftyEqNegTwo {ω₀ : Ω[(RatFunc K)⁄K]} (_hω₀ : ω₀ ≠ 0) : Prop :=
@@ -356,8 +357,8 @@ section InftyVanish
 variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
+omit [HasCanonicalDivisor (K := K) (F := RatFunc K)] [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem kaehlerResidueTerm_placeInfty_eq_zero_of_two_le_m
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0)
     (hInfty : P1OrdDifferentialPlaceInftyEqNegTwo K hω₀)
@@ -393,7 +394,6 @@ section NamedSubrow
 variable (K : Type*) [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
 /-- Finite-place vanishing of the principal-part atom for `2 ≤ m`. -/
 def P1FinitePlaceTermZeroMGeTwo {ω₀ : Ω[(RatFunc K)⁄K]} (_hω₀ : ω₀ ≠ 0) : Prop :=
@@ -408,8 +408,8 @@ section MOneReduction
 variable {K : Type*} [Field K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
+omit [HasCanonicalDivisor (K := K) (F := RatFunc K)] [Nontrivial Ω[(RatFunc K)⁄K]] in
 theorem p1PrincipalPartTwoPlaceCancel_of_mOne
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0)
     (hMOne : P1PrincipalPartTwoPlaceCancelMOne K hω₀)
@@ -449,7 +449,6 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 theorem p1OrdDifferentialPlaceInftyEqNegTwo_D_X
     [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
-    [HasPrincipalDivisors K (RatFunc K)]
     (hwd : OrdDifferentialWellDefined K (RatFunc K)) :
     P1OrdDifferentialPlaceInftyEqNegTwo K (D_ratFuncX_ne_zero K hwd) :=
   ordDifferential_placeInfty_D_ratFuncX K hwd
@@ -461,7 +460,6 @@ section MOneSplit
 variable (K : Type*) [Field K] [CharZero K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
-variable [HasPrincipalDivisors K (RatFunc K)]
 
 omit [CharZero K] in
 
@@ -478,13 +476,13 @@ end MOneSplit
 section PerfectSubrows
 
 variable (K : Type*) [Field K] [PerfectField K] [DecidableEq (RatFunc K)]
-variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)] [HasPrincipalDivisors K (RatFunc K)]
+variable [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)]
 
 theorem residueTheorem_ratFunc_of_two_subrows_of_perfectField
     (hinf : P1PolynomialResidueAtInfinity K (dX_ne_zero K))
     (hcancel : P1PrincipalPartTwoPlaceCancel K (dX_ne_zero K)) :
-    ResidueTheorem K (RatFunc K) :=
-  residueTheorem_ratFunc_of_three_subrows K (dX_ne_zero K)
+    ResidueTheorem K (RatFunc K) := by
+  exact residueTheorem_ratFunc_of_three_subrows K (dX_ne_zero K)
     (p1DifferentialCoeffRegularFinite_dX_of_perfectField K) hinf hcancel
 
 theorem p1PrincipalPartTwoPlaceCancel_dX_of_mOne_mGeTwo_of_perfectField

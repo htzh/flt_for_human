@@ -44,12 +44,17 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_exists_isDiamondPullbackModL_bot_of_natCast_ne_zero.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_isDiamondPullbackModL_bot_of_natCast_ne_zero.lean
 -/
-import FLTForHuman.ModularCurve.XH.ZModDictionary
-import FLTForHuman.ModularCurve.Defs.XHDiamondModL
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularCurve.X1.DiamondCorrespondence
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.XH.ZModDictionary
+public import FLTForHuman.ModularCurve.Defs.XHDiamondModL
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.DiamondAut
+public import Mathlib.Tactic
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import Mathlib.RingTheory.Henselian
+
+@[expose] public section
 
 set_option autoImplicit false
 

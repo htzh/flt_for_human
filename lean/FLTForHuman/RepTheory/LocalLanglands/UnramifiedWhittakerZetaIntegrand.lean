@@ -17,11 +17,15 @@
 
   spec-pin: Definitions/Def_UnramifiedWhittaker_ZetaIntegrand.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.UnitIdelesOutside
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import Mathlib.MeasureTheory.Measure.Haar.Basic
+module
+
+public import FLTForHuman.NumberTheory.NumberField.UnitIdelesOutside
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import FLTForHuman.NumberTheory.NumberField.FiniteIdeles
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

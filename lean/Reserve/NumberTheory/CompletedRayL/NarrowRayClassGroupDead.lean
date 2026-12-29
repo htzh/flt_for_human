@@ -33,15 +33,18 @@
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_NarrowRayClassGroup.lean>
 
 -/
+module
 
-import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
-import Mathlib.NumberTheory.NumberField.ClassNumber
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.ClassGroup.Basic
-import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
-import Mathlib.GroupTheory.QuotientGroup.Finite
+public import FLTForHuman.NumberTheory.NumberField.RayClass.NarrowRayClassGroup
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Embeddings
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.ClassGroup.Basic
+public import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
+public import Mathlib.GroupTheory.QuotientGroup.Finite
+
+public section
 
 open NumberField nonZeroDivisors IsDedekindDomain
 
@@ -59,6 +62,7 @@ noncomputable section
 namespace NumberField.RayClass
 
 variable (K : Type*) [Field K] [NumberField K]
+omit [NumberField K] in
 theorem mem_narrowRaySet_iff {𝔣 : Ideal (𝓞 K)} {I : (FractionalIdeal ((𝓞 K)⁰) K)ˣ} :
     I ∈ narrowRaySet K 𝔣 ↔ ∃ α : 𝓞 K, α ≠ 0 ∧ α - 1 ∈ 𝔣 ∧
       (∀ τ : K →+* ℝ, 0 < τ (algebraMap (𝓞 K) K α)) ∧
@@ -98,7 +102,7 @@ end NumberField.RayClass
 namespace NumberField.RayClass
 
 variable (K : Type*) [Field K] [NumberField K] {M : Type*} [CommGroup M]
-def raySymbol (f : HeightOneSpectrum (𝓞 K) → M) (I : FractionalIdeal ((𝓞 K)⁰) K) : M :=
+@[expose] def raySymbol (f : HeightOneSpectrum (𝓞 K) → M) (I : FractionalIdeal ((𝓞 K)⁰) K) : M :=
   ∏ᶠ v : HeightOneSpectrum (𝓞 K), f v ^ FractionalIdeal.count K v I
 
 end NumberField.RayClass
@@ -137,7 +141,7 @@ end NumberField.RayClass
 namespace NumberField.RayClass
 
 variable (K : Type*) [Field K] [NumberField K] {M : Type*} [CommGroup M]
-def raySymbolUnitsHom (f : HeightOneSpectrum (𝓞 K) → M) : (FractionalIdeal ((𝓞 K)⁰) K)ˣ →* M where
+@[expose] def raySymbolUnitsHom (f : HeightOneSpectrum (𝓞 K) → M) : (FractionalIdeal ((𝓞 K)⁰) K)ˣ →* M where
   toFun I := raySymbol K f (I : FractionalIdeal ((𝓞 K)⁰) K)
   map_one' := by simp [raySymbol, FractionalIdeal.count_one]
   map_mul' I J := by
@@ -149,7 +153,7 @@ end NumberField.RayClass
 namespace NumberField.RayClass
 
 variable (K : Type*) [Field K] [NumberField K] {M : Type*} [CommGroup M]
-def raySymbolHom (𝔣 : Ideal (𝓞 K)) (f : HeightOneSpectrum (𝓞 K) → M) :
+@[expose] def raySymbolHom (𝔣 : Ideal (𝓞 K)) (f : HeightOneSpectrum (𝓞 K) → M) :
     ↥(coprimeToModulus K 𝔣) →* M :=
   (raySymbolUnitsHom K f).comp (coprimeToModulus K 𝔣).subtype
 
@@ -169,6 +173,7 @@ end NumberField.RayClass
 namespace NumberField.RayClass
 
 variable (K : Type*) [Field K] [NumberField K]
+omit [NumberField K] in
 theorem narrowRaySet_subset_raySet (𝔣 : Ideal (𝓞 K)) : narrowRaySet K 𝔣 ⊆ raySet K 𝔣 := by
   rintro I ⟨α, hα0, hα1, -, hI⟩
   exact ⟨α, hα0, hα1, hI⟩

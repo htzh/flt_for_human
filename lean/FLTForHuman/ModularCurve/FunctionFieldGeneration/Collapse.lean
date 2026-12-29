@@ -19,8 +19,12 @@
   (`Defs/Fields`). Not under `Defs/` because it is a result, not a definition.
   spec-pin: Theorems/Thm_ModularCurve_functionFieldGeneration_iff_full_eq.lean
 -/
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Target
+module
+
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Target
+
+@[expose] public section
 
 set_option autoImplicit false
 

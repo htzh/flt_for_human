@@ -19,12 +19,16 @@
   spec-pin: P2M/Sol/S_AutomorphicForm_ComplexIwasawa_exists_forall_norm_fourierIntegral_cpow_radC_mul_le_polyDecay_of_isCompact.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_ComplexIwasawa_continuousOn_differentiableOn_norm_le_polyDecay_weightFourierIntegral.lean
 -/
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Core
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Decay
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.UniformDecay
-import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Continuation
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Core
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Decay
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.UniformDecay
+public import FLTForHuman.AutomorphicForm.Iwasawa.Complex.Continuation
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

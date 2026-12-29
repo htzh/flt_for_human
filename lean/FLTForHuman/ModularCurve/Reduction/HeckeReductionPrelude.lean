@@ -15,26 +15,24 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_reductionQExpModL_gammaH_heckeOperatorHAlong.lean
 -/
-import FLTForHuman.ModularCurve.Defs.QExpReductionModL
-import FLTForHuman.ModularCurve.Frobenius.Defs
-import FLTForHuman.ModularCurve.Frobenius.ModL
-import FLTForHuman.ModularCurve.Frobenius.QExpModL
-import FLTForHuman.ModularCurve.Reduction.JHGalois
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.XH.QExpandNorm
-import FLTForHuman.ModularCurve.XH.PrincipalClosure
-import FLTForHuman.ModularCurve.XH.Operators
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.X1.Inputs
-import FLTForHuman.ModularCurve.X1.HeckeCorrespondence
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.Analytic.Gamma0InvariantCore
-import FLTForHuman.AlgebraicCurve.Pic0.WeilPairingAxioms
-import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.Defs.QExpReductionModL
+public import FLTForHuman.ModularCurve.Frobenius.Defs
+public import FLTForHuman.ModularCurve.Frobenius.QExpModL
+public import FLTForHuman.ModularCurve.Reduction.JHGalois
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.XH.QExpandNorm
+public import FLTForHuman.ModularCurve.XH.Operators
+public import FLTForHuman.ModularCurve.X1.HeckeCorrespondence
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.ModularCurve.Analytic.Gamma0InvariantCore
+public import FLTForHuman.AlgebraicCurve.Pic0.WeilPairingAxioms
+public import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
+public import Mathlib.Tactic
+public import Mathlib.RingTheory.SimpleRing.Principal
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -36,13 +36,19 @@
   spec-pin: Theorems/Thm_CuspForm_exists_finset_dirichlet_sum_eq_and_independent_of_gammaH.lean
   spec-pin: P2M/Sol/S_CuspForm_exists_finset_dirichlet_sum_eq_and_independent_of_gammaH.lean
 -/
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.Defs.GammaHHecke
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+public import FLTForHuman.ModularForms.HeckeULevel
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 

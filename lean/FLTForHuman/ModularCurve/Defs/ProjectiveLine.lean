@@ -17,8 +17,12 @@
   pin `aa2d8b3`); see `topics/modular/TOPIC-modular-algebra.md` for the public
   API register and the split rationale.
 -/
-import FLTForHuman.Modular.Algebra.ProjectiveLine
-import FLTForHuman.Modular.Algebra.BorelQuotient
+module
+
+public import FLTForHuman.Modular.Algebra.ProjectiveLine -- shake: keep
+public import FLTForHuman.Modular.Algebra.BorelQuotient -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

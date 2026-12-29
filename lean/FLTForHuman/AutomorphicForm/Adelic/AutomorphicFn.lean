@@ -11,9 +11,13 @@
   (pinned `aa2d8b3`). The pin's `CarrierPins`/`ConstantTerm` imports are the port's
   `Adelic/CarrierPins` and `Adelic/ConstantTerm`; `LsXiMember` comes from `Adelic/LsXi`.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.LsXi
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.LsXi
+
+@[expose] public section
 
 set_option autoImplicit false
 

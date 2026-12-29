@@ -18,14 +18,18 @@
 
   spec-pin: Definitions/Def_Mathlib_Topology_Algebra_Valued_WithZeroMulInt.lean
 -/
-import Mathlib.Topology.Algebra.Valued.LocallyCompact
-import Mathlib.Topology.Algebra.Valued.WithZeroMulInt
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.Ideal.IsPrincipalPowQuotient
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.Valuation.Discrete.RankOne
-import FLTForHuman.RingTheory.Ideal.Quotient.Basic
+module
+
+public import Mathlib.Topology.Algebra.Valued.WithZeroMulInt
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.Ideal.IsPrincipalPowQuotient
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Valuation.Discrete.RankOne
+public import FLTForHuman.RingTheory.Ideal.Quotient.Basic
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Topology.Algebra.Valued.ValuedField
+
+@[expose] public section
 
 set_option autoImplicit false
 

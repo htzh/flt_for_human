@@ -47,11 +47,14 @@ spec-pin: P2M/Sol/S_AutomorphicForm_exists_ne_zero_forall_eq_stdAddChar_mul_of_i
   proof `sorry`, statements verbatim): **passes at 1000**, so at the 1000 cap the cost is in the
   proof, not in the types.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerCoefficient
-import FLTForHuman.NumberTheory.AdelicBox.Measure
-import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
-import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox.Measure
+public import FLTForHuman.NumberTheory.AdelicFourier.NonzeroTrace
+public import FLTForHuman.NumberTheory.NumberField.StandardAddCharTrace
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

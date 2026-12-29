@@ -21,9 +21,13 @@
   `include μa μf in` prefixes are kept.  No file-wide option beyond
   `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.HMajorant
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
-import FLTForHuman.NumberTheory.AdelicBox
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.HMajorant
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.EulerFactors
+public import FLTForHuman.NumberTheory.AdelicBox
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,14 +19,17 @@ spec-pin: Theorems/Thm_AlgebraicCurve_CellDissection_exists_int_pathIntegral_eq_
 spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_exists_int_pathIntegral_eq_sum_periods_add_sum_residues.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_CellDissection_kirchhoff_and_jump_formula_of_arc_values.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Span.Defs
-import Mathlib.Logic.Equiv.Defs
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.Logic.Equiv.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

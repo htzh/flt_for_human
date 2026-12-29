@@ -18,8 +18,12 @@ declaration names, namespaces and kinds are kept.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_exists_genusOnePlaceGate_isCentred_and_abelTheorem.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Place.GeometricPlace
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Count
+module
+
+public import FLTForHuman.WeierstrassCurve.Place.GeometricPlace
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Count
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

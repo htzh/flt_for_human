@@ -13,12 +13,15 @@
   is the port's `ModularForms/KatzLevelOne.lean`. Names and namespaces are the
   pin's.
 -/
-import FLTForHuman.ModularForms.KatzLevelOne
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Polynomial.Eval.Defs
+module
+
+public import FLTForHuman.ModularForms.KatzLevelOne
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

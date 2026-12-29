@@ -22,7 +22,11 @@ Assumes from lower modules: `FLTForHuman/Elliptic/TorsionCard.lean` (the count
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_card_torsion_of_isAlgClosed_light.lean>
 -/
-import FLTForHuman.Elliptic.TorsionCard
+module
+
+public import FLTForHuman.Elliptic.TorsionCard
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

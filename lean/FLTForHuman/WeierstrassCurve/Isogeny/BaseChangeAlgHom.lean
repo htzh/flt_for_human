@@ -28,7 +28,11 @@ Only the proof body is adapted to mathlib `v4.34.0`.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_Affine_exists_algHom_functionField_baseChange_finrankAlong_eq.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
+module
+
+public import FLTForHuman.WeierstrassCurve.Isogeny.BaseChange
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

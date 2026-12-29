@@ -15,7 +15,11 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_isArchTestFactor_isArchFactorBiFinite_tendsto_integral_of_mem_archCutSubmodule.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_isArchTestFactor_isArchFactorBiFinite_tendsto_integral_of_mem_archCutSubmodule.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.Instantiate
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.Instantiate
+
+@[expose] public section
 
 set_option autoImplicit false
 

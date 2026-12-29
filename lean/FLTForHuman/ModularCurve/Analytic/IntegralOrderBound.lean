@@ -33,8 +33,12 @@ Assumes `ModularCurve/Analytic/ANb.lean` (the dictionary: `𝒩`, `ψ`, `toC`, `
 spec-pin: Theorems/Thm_ModularCurve_analyticOrderAt_le_of_isIntegral_adjoin_jqModC_pow.lean
 spec-pin: P2M/Sol/S_ModularCurve_analyticOrderAt_le_of_isIntegral_adjoin_jqModC_pow.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.Analytic.ANb
-import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+module
+
+public import FLTForHuman.ModularCurve.Analytic.ANb
+public import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
-import FLTForHuman.ModularCurve.Period.QExpansionDerivative
-import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
-import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
-import FLTForHuman.ModularCurve.Period.ValueCompatibility
-import FLTForHuman.ModularCurve.Period.ChartHolomorphy
-import FLTForHuman.ModularCurve.Period.ProjectedSegment
+module
+
+public import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
+public import FLTForHuman.ModularCurve.Period.QExpansionDerivative
+public import FLTForHuman.ModularCurve.Period.RealizeOfDerivResidue
+public import FLTForHuman.ModularCurve.Period.RealizeOfMeromorphic
+public import FLTForHuman.ModularCurve.Period.ValueCompatibility
+public import FLTForHuman.ModularCurve.Period.ChartHolomorphy
+public import FLTForHuman.ModularCurve.Period.ProjectedSegment
 
 /-!
 # Intrinsic pullback law for the modular period dictionary of `X_H(M)`
@@ -23,6 +25,8 @@ value compatibility and chart holomorphy, and the `q`-expansion/derivative relat
 normalized law together with the vanishing of all weight-two cusp forms; scaling the dictionary
 by `(2πi)⁻¹` turns the normalized law into the unnormalized one.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

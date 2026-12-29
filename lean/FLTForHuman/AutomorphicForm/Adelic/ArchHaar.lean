@@ -23,8 +23,12 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_TwistedOrbital.lean
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import Mathlib.Topology.Algebra.Group.Units
+
+@[expose] public section
 
 set_option autoImplicit false
 

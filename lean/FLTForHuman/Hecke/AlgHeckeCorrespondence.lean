@@ -8,10 +8,14 @@ The stability theorem is the basis-free period-lattice theorem
 `AlgebraicCurve.periodLattice_correspondence_stable` instantiated at the modular
 correspondence.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondencePeriodLattice
-import FLTForHuman.AlgebraicCurve.Differential.AutTrace
-import FLTForHuman.ModularCurve.XH.Curve
-import FLTForHuman.ModularCurve.XH.HeckeInputs
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondencePeriodLattice
+public import FLTForHuman.AlgebraicCurve.Differential.AutTrace
+public import FLTForHuman.ModularCurve.XH.Curve
+public import FLTForHuman.ModularCurve.XH.HeckeInputs
+
+@[expose] public section
 
 set_option autoImplicit false
 

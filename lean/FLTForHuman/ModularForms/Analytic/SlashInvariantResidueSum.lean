@@ -57,11 +57,15 @@
   spec-pin: Theorems/Thm_UpperHalfPlane_exists_residue_cuspForm_div_sub.lean
   spec-pin: P2M/Sol/S_UpperHalfPlane_sum_residue_div_card_stabilizer_eq_zero_of_slashInvariant.lean
 -/
-import FLTForHuman.ModularForms.Analytic.CuspFormResidue
-import FLTForHuman.ModularForms.Analytic.LevelOneResidue
-import FLTForHuman.ModularForms.Analytic.PointStabilizer
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.Index
+module
+
+public import FLTForHuman.ModularForms.Analytic.CuspFormResidue
+public import FLTForHuman.ModularForms.Analytic.LevelOneResidue
+public import FLTForHuman.ModularForms.Analytic.PointStabilizer
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+
+@[expose] public section
 
 open UpperHalfPlane Filter Complex MulAction
 open scoped MatrixGroups Topology ModularForm

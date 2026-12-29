@@ -14,13 +14,17 @@
   `Defs/TateSlots.lean`, `Defs/Twist.lean` (the pin's `PhiGen`, which holds
   `qTwist`) and `Defs/KatzLevelP.lean`. Names and namespaces are the pin's.
 -/
-import FLTForHuman.ModularCurve.Defs.TateSlots
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.Defs.KatzLevelP
-import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
-import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
-import Mathlib.Data.ZMod.Basic
+module
+
+public import FLTForHuman.ModularCurve.Defs.TateSlots
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.Defs.KatzLevelP
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

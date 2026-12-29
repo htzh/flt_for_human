@@ -46,16 +46,18 @@ model — which does not — is the row it replaces.
 spec-pin: Theorems/Thm_AlgebraicCurve_isPrimitiveAlong_comp_extChartAt_of_hasDerivAt_readDifferential.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_isPrimitiveAlong_comp_extChartAt_of_hasDerivAt_readDifferential.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.Path
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.Path
+
+@[expose] public section
 
 set_option autoImplicit false
 

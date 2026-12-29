@@ -10,8 +10,12 @@
   `P2M/Sol/S_FrobeniusDensity_statement.lean`, 12 lines). The mathematics is
   math/019 §4.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.StatementOfDegOneAsymptotic
-import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptoticProof
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.StatementOfDegOneAsymptotic
+public import FLTForHuman.NumberTheory.FrobeniusDensity.DegOneAsymptoticProof
+
+@[expose] public section
 
 set_option autoImplicit false
 

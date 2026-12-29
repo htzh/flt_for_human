@@ -80,12 +80,17 @@
   `_root_.dedekindPsi`; the one place the two meet is the closing squeeze, where the alias is
   `rfl`-equal to the root name.
 -/
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotValue
-import FLTForHuman.ModularCurve.ModularEquation.Split
-import FLTForHuman.ModularCurve.Defs.PhiAtSlot
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
-import FLTForHuman.ModularCurve.ModularEquation.Existence
+module
+
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.SlotValue
+public import FLTForHuman.ModularCurve.ModularEquation.Split
+public import FLTForHuman.ModularCurve.Defs.PhiAtSlot
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
+public import FLTForHuman.ModularCurve.ModularEquation.Existence
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.Generic.LevelPackage
+
+@[expose] public section
 
 set_option autoImplicit false
 

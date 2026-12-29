@@ -24,7 +24,11 @@
   spec-pin: Theorems/Thm_ModularCurve_contDiff_and_finsum_smoothedFundamental_eq_one.lean
   spec-pin: P2M/Sol/S_ModularCurve_contDiff_and_finsum_smoothedFundamental_eq_one.lean
 -/
-import FLTForHuman.ModularForms.Analytic.LevelOneResidue
+module
+
+public import FLTForHuman.ModularForms.Analytic.LevelOneResidue
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

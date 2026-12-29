@@ -29,8 +29,12 @@ Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_WeierstrassCurve_VeluVariableChange.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Definitions/Def_WeierstrassCurve_VeluEquivariance.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.Defs
-import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.Defs
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+
+@[expose] public section
 
 set_option autoImplicit false
 

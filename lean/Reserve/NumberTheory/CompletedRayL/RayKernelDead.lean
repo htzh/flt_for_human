@@ -23,18 +23,21 @@
   Dedekind zeta, and `mellin` from mathlib. Nothing here is written in a second coordinate system.
 
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayAtom
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernelDefs
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayFold
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayCoefficients
-import Mathlib.NumberTheory.LSeries.AbstractFuncEq
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedDedekindZeta.CompletedZeta
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.Defs
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayTheta
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayAtom
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayKernelDefs
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayFold
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayCoefficients
+public import Mathlib.NumberTheory.LSeries.AbstractFuncEq
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+
+@[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 set_option maxHeartbeats 4000000
 
 open NumberField NumberField.InfinitePlace NumberField.mixedEmbedding NumberField.Units
@@ -376,7 +379,7 @@ private def ThetaInversion (h𝔣 : 𝔣 ≠ ⊥) (x₀ : K) (ε₀ : ℂ) : Pro
 /-- The pointwise coset–Poisson inversion **with its polar term**: the same identity as
 `ThetaInversion`, plus the `z = 0` summand of the dual series, which is exactly
 `rayPolyWeight K S 0 * gaussSummand K 𝔣 χ S h𝔣 0` (the product `hpol` assumes to vanish). -/
-private def ThetaInversionGen (h𝔣 : 𝔣 ≠ ⊥) (x₀ : K) (ε₀ : ℂ) : Prop :=
+def thetaInversionWithPole (h𝔣 : 𝔣 ≠ ⊥) (x₀ : K) (ε₀ : ℂ) : Prop :=
   ∀ t ∈ Set.Ioi (0:ℝ), ∀ u : logSpace K,
     rayParityWeight K S (1 / t, -u) * rayTheta K 𝔣 χ S 𝔞 (1 / t) (-u)
       = ε₀ * ((t : ℂ) ^ ((nK K : ℂ) / 2))
@@ -596,9 +599,9 @@ end InversionCoset
 
 /-- **The `hpol`-conditional inversion from the unconditional one.** Rewriting the polar product
 `rayPolyWeight K S 0 * gaussSummand K 𝔣 χ S h𝔣 0` to `0` drops the extra `+`-conjunct of
-`ThetaInversionGen` and leaves `ThetaInversion`. -/
+`thetaInversionWithPole` and leaves `ThetaInversion`. -/
 private theorem thetaInversion_of_gen (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K} {ε₀ : ℂ}
-    (h : ThetaInversionGen K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀)
+    (h : thetaInversionWithPole K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀)
     (hpol : rayPolyWeight K S (0 : K) * gaussSummand K 𝔣 χ S h𝔣 (0 : K) = 0) :
     ThetaInversion K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀ := by
   intro t ht u
@@ -607,25 +610,25 @@ private theorem thetaInversion_of_gen (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K} {ε₀ :
 /-- The same, at the level of the existential constant. -/
 private theorem exists_thetaInversion_of_gen (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K}
     (hpol : rayPolyWeight K S (0 : K) * gaussSummand K 𝔣 χ S h𝔣 (0 : K) = 0)
-    (h : ∃ ε₀ : ℂ, ε₀ ≠ 0 ∧ ThetaInversionGen K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀) :
+    (h : ∃ ε₀ : ℂ, ε₀ ≠ 0 ∧ thetaInversionWithPole K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀) :
     ∃ ε₀ : ℂ, ε₀ ≠ 0 ∧ ThetaInversion K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀ := by
   obtain ⟨ε₀, hε₀, hG⟩ := h
   exact ⟨ε₀, hε₀, thetaInversion_of_gen K 𝔣 χ S 𝔞 h𝔣 hG hpol⟩
 
 /-- **The constant of the pointwise inversion**: `uWeight x₀ · (-i)^{|S|} · c^{-(nK/2+|S|)} ·
-covol(𝔣𝔞)^{-1}`. This is the pin's `rayInvConst` (whose `gaussFT c 0` is `c^{-nK/2}`) written in
+covol(𝔣𝔞)^{-1}`. This is the pin's `rayInversionConstant` (whose `gaussFT c 0` is `c^{-nK/2}`) written in
 the `(t, u)` coordinates of the port, where the polynomial Gaussian transform contributes
 `∏_{v∈S} (1 / λ_v) = ∏_{v∈S} (t · unitPart u v / c)` and the parity weight supplies the remaining
 `∏_{v∈S} √(t · unitPart u v)`. -/
-private noncomputable def rayInvConst (h𝔣 : 𝔣 ≠ ⊥) (x₀ : K) : ℂ :=
+noncomputable def rayInversionConstant (h𝔣 : 𝔣 ≠ ⊥) (x₀ : K) : ℂ :=
   uWeight K 𝔣 χ S 𝔞 x₀ * (-Complex.I) ^ S.card
     * (↑((1 / (rayScale K 𝔣 𝔞)) ^ ((nK K : ℝ) / 2) * (1 / (rayScale K 𝔣 𝔞)) ^ S.card
         * (ZLattice.covolume (mixedEmbedding.idealLattice K (rayModIdeal K 𝔣 𝔞 h𝔣)) : ℝ)⁻¹) : ℂ)
 
-/-- `rayInvConst` is the product of four nonzero factors, so the root number of a coprime
+/-- `rayInversionConstant` is the product of four nonzero factors, so the root number of a coprime
 generator is nonzero. -/
 private theorem rayInvConst_ne_zero (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K}
-    (hx₀ : IsCoprimeGenerator K 𝔣 χ 𝔞 x₀) : rayInvConst K 𝔣 χ S 𝔞 h𝔣 x₀ ≠ 0 := by
+    (hx₀ : IsCoprimeGenerator K 𝔣 χ 𝔞 x₀) : rayInversionConstant K 𝔣 χ S 𝔞 h𝔣 x₀ ≠ 0 := by
   have hc : (0 : ℝ) < 1 / (rayScale K 𝔣 𝔞) := by
     have := rayScale_pos K 𝔣 𝔞 h𝔣
     positivity
@@ -639,7 +642,7 @@ private theorem rayInvConst_ne_zero (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K}
       ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (ne_of_gt
       (mul_pos (mul_pos (Real.rpow_pos_of_pos hc _) (pow_pos hc _)) (inv_pos.mpr hcov)))
-  unfold rayInvConst
+  unfold rayInversionConstant
   exact mul_ne_zero
     (mul_ne_zero (uWeight_ne_zero K 𝔣 χ S 𝔞 hx₀)
       (pow_ne_zero _ (neg_ne_zero.mpr Complex.I_ne_zero))) hfac
@@ -791,14 +794,14 @@ private theorem rayPoissonPhase_eq (h𝔣 : 𝔣 ≠ ⊥) {t : ℝ} (ht : 0 < t)
     div_eq_mul_inv, ← Complex.ofReal_inv, rayPhaseScale_eq (K := K) (𝔣 := 𝔣) (S := S) (𝔞 := 𝔞) h𝔣 ht u]
 
 /-- **The Poisson constant is the ray constant times the archimedean factor**: at the reciprocal
-parameter, `(∏_w y_w^{mult w} · covol²)^{-1/2} ∏_{v∈S}(-i)/y_v` is `rayInvConst` times the norm power
+parameter, `(∏_w y_w^{mult w} · covol²)^{-1/2} ∏_{v∈S}(-i)/y_v` is `rayInversionConstant` times the norm power
 `t^{nK/2}` and the parity weight `∏_{v∈S} placeParam (t,u)_v`. -/
 private theorem rayInvConst_mul_eq (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K} {t : ℝ} (ht : 0 < t) (u : logSpace K) :
     uWeight K 𝔣 χ S 𝔞 x₀ * rayPoissonConst K 𝔣 𝔞 h𝔣 t u * rayPoissonPhase K 𝔣 S 𝔞 t u
-      = rayInvConst K 𝔣 χ S 𝔞 h𝔣 x₀ * ((t : ℂ) ^ ((nK K : ℂ) / 2))
+      = rayInversionConstant K 𝔣 χ S 𝔞 h𝔣 x₀ * ((t : ℂ) ^ ((nK K : ℂ) / 2))
         * (∏ v ∈ S, ((placeParam K (t, u) v.1 : ℝ) : ℂ)) := by
   rw [rayPoissonConst_eq (K := K) (𝔣 := 𝔣) (𝔞 := 𝔞) h𝔣 ht u,
-    rayPoissonPhase_eq (K := K) (𝔣 := 𝔣) (S := S) (𝔞 := 𝔞) h𝔣 ht u, rayInvConst]
+    rayPoissonPhase_eq (K := K) (𝔣 := 𝔣) (S := S) (𝔞 := 𝔞) h𝔣 ht u, rayInversionConstant]
   push_cast
   rw [show (((t : ℝ) ^ ((nK K : ℝ) / 2) : ℝ) : ℂ) = (t : ℂ) ^ ((nK K : ℂ) / 2) from by
     rw [Complex.ofReal_cpow (le_of_lt ht)]
@@ -914,7 +917,7 @@ private theorem rayTheta_coset_eq (h𝔣 : 𝔣 ≠ ⊥) {x₀ : K}
   · exact congrArg (fun r : ℝ => Complex.exp ((r : ℂ))) (congrArg Neg.neg hpiexp)
 
 /-- **Shifted Poisson summation with the polynomial weight, evaluated.** At the reciprocal parameter
-`(1/t, -u)` the θ-series of `𝔞` is `rayInvConst · t^{nK/2} · ∏_{v∈S} placeParam (t,u)_v` times the
+`(1/t, -u)` the θ-series of `𝔞` is `rayInversionConstant · t^{nK/2} · ∏_{v∈S} placeParam (t,u)_v` times the
 dual θ-series: the coset partition of `𝔞` turns the series into a finite sum of shifted lattice
 Gaussians, each inverted by `rayTheta_coset_eq`, and the finite Gauss layer
 `∑_a chiFin a · addChar (out a · x₀ z)` *is* `gaussSummand (x₀ z)` by its definition. -/
@@ -922,7 +925,7 @@ private theorem rayTheta_poisson [Fintype (𝓞 K ⧸ 𝔣)] (h𝔣 : 𝔣 ≠ �
     (hS : IsParity K 𝔣 χ S) {x₀ : K} (hx₀ : IsCoprimeGenerator K 𝔣 χ 𝔞 x₀)
     {t : ℝ} (ht : 0 < t) (u : logSpace K) :
     rayTheta K 𝔣 χ S 𝔞 (1 / t) (-u)
-      = rayInvConst K 𝔣 χ S 𝔞 h𝔣 x₀ * ((t : ℂ) ^ ((nK K : ℂ) / 2))
+      = rayInversionConstant K 𝔣 χ S 𝔞 h𝔣 x₀ * ((t : ℂ) ^ ((nK K : ℂ) / 2))
         * (∏ v ∈ S, ((placeParam K (t, u) v.1 : ℝ) : ℂ))
         * ∑' z : rayLat K (rayDualIdeal K 𝔣 𝔞 h𝔣), rayDualSummand K 𝔣 χ S 𝔞 h𝔣 x₀ t u z := by
   classical
@@ -1071,7 +1074,7 @@ private theorem rayTheta_poisson [Fintype (𝓞 K ⧸ 𝔣)] (h𝔣 : 𝔣 ≠ �
         refine tsum_congr fun z => ?_
         rw [rayDualSummand, hgauss z]
         ring
-    _ = rayInvConst K 𝔣 χ S 𝔞 h𝔣 x₀ * ((t : ℂ) ^ ((nK K : ℂ) / 2))
+    _ = rayInversionConstant K 𝔣 χ S 𝔞 h𝔣 x₀ * ((t : ℂ) ^ ((nK K : ℂ) / 2))
           * (∏ v ∈ S, ((placeParam K (t, u) v.1 : ℝ) : ℂ))
           * ∑' z : rayLat K (rayDualIdeal K 𝔣 𝔞 h𝔣), rayDualSummand K 𝔣 χ S 𝔞 h𝔣 x₀ t u z := by
         rw [tsum_mul_left,
@@ -1134,8 +1137,8 @@ version it carries no `hχ : χ ≠ 1`: the identity is a reindexing, and the no
 enters only through the nonvanishing of the Gauss sum at `z = 0`, which is not needed here. -/
 theorem thetaInversionGen_holds [Fintype (𝓞 K ⧸ 𝔣)] (h𝔣 : 𝔣 ≠ ⊥) (h𝔣' : 𝔣 ≠ ⊤)
     (hS : IsParity K 𝔣 χ S) {x₀ : K} (hx₀ : IsCoprimeGenerator K 𝔣 χ 𝔞 x₀) :
-    ∃ ε₀ : ℂ, ε₀ ≠ 0 ∧ ThetaInversionGen K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀ := by
-  refine ⟨rayInvConst K 𝔣 χ S 𝔞 h𝔣 x₀,
+    ∃ ε₀ : ℂ, ε₀ ≠ 0 ∧ thetaInversionWithPole K 𝔣 χ S 𝔞 h𝔣 x₀ ε₀ := by
+  refine ⟨rayInversionConstant K 𝔣 χ S 𝔞 h𝔣 x₀,
     rayInvConst_ne_zero K 𝔣 χ S 𝔞 h𝔣 hx₀, fun t ht u => ?_⟩
   have hpar := rayParityWeight_one_div_neg_mul (K := K) (S := S) ht u
   rw [rayTheta_poisson K 𝔣 χ S 𝔞 h𝔣 h𝔣' hS hx₀ ht u,

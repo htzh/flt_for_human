@@ -42,13 +42,16 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_exists_isDiamondPullbackModL_bot_forall_coe_mem_gammaH_iff.lean
 spec-pin: P2M/Sol/S_ModularCurve_exists_isDiamondPullbackModL_bot_forall_coe_mem_gammaH_iff.lean
 -/
-import FLTForHuman.ModularCurve.XH.DiamondPullbackBot
-import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
-import FLTForHuman.ModularCurve.Gamma0Index
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.XH.DiamondPullbackBot
+public import FLTForHuman.ModularCurve.Degree.FinrankDedekindPsi
+public import FLTForHuman.ModularCurve.Gamma0Index
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIndex
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

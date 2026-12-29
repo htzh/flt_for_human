@@ -24,17 +24,21 @@
   need are not written, and the level-`N`-only names (`pins_U`, `glFin_image_level`,
   `isCompact_glFin_image_level`) keep their plain-silo bodies (work order §1).
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
-import FLTForHuman.AutomorphicForm.Adelic.ArchType
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
-import FLTForHuman.RepTheory.ProjectedHaar
-import FLTForHuman.Topology.Algebra.RestrictedProduct.TopologicalSpace
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.AutomorphicForm.Adelic.LevelCompactness
+public import FLTForHuman.AutomorphicForm.Adelic.ArchType
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.CarrierPins
+public import FLTForHuman.RepTheory.ProjectedHaar
+public import FLTForHuman.Topology.Algebra.RestrictedProduct.TopologicalSpace
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -60,7 +64,7 @@ theorem span_generators (I : Ideal R) : Ideal.span (generators I : Set R) = I :=
 theorem generators_injective : Function.Injective (generators (R := R)) := fun I J h => by
   rw [← span_generators I, ← span_generators J, h]
 
-private scoped instance countable_ideal [Countable R] : Countable (Ideal R) :=
+scoped instance countable_ideal [Countable R] : Countable (Ideal R) :=
   generators_injective.countable
 
 end Primes
@@ -69,7 +73,7 @@ section Spectrum
 
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] [Countable R]
 
-private scoped instance countable_heightOneSpectrum : Countable (HeightOneSpectrum R) :=
+scoped instance countable_heightOneSpectrum : Countable (HeightOneSpectrum R) :=
   Function.Injective.countable (f := HeightOneSpectrum.asIdeal (R := R)) fun _ _ h => HeightOneSpectrum.ext h
 
 end Spectrum
@@ -83,48 +87,48 @@ section NumberField
 
 variable (F : Type*) [Field F] [NumberField F]
 
-private scoped instance countable_ringOfIntegers : Countable (𝓞 F) := Finsupp.Countable.of_moduleFinite (R := ℤ)
+scoped instance countable_ringOfIntegers : Countable (𝓞 F) := Finsupp.Countable.of_moduleFinite (R := ℤ)
 
-private scoped instance countable_numberField : Countable F := Finsupp.Countable.of_moduleFinite (R := ℚ)
+scoped instance countable_numberField : Countable F := Finsupp.Countable.of_moduleFinite (R := ℚ)
 
-private scoped instance secondCountable_completion (v : InfinitePlace F) : SecondCountableTopology v.Completion :=
+scoped instance secondCountable_completion (v : InfinitePlace F) : SecondCountableTopology v.Completion :=
   (InfinitePlace.Completion.isometry_extensionEmbedding v).isEmbedding.secondCountableTopology
 
-private scoped instance secondCountable_infiniteAdeleRing : SecondCountableTopology (InfiniteAdeleRing F) :=
+scoped instance secondCountable_infiniteAdeleRing : SecondCountableTopology (InfiniteAdeleRing F) :=
   inferInstanceAs (SecondCountableTopology ((v : InfinitePlace F) → v.Completion))
 
-private scoped instance secondCountable_finiteAdeleRing : SecondCountableTopology (FiniteAdeleRing (𝓞 F) F) :=
+scoped instance secondCountable_finiteAdeleRing : SecondCountableTopology (FiniteAdeleRing (𝓞 F) F) :=
   (RestrictedProduct.secondCountableTopology
       (fun v : HeightOneSpectrum (𝓞 F) => Valued.isOpen_valuationSubring (v.adicCompletion F)) :
     SecondCountableTopology (Πʳ v : HeightOneSpectrum (𝓞 F), [v.adicCompletion F, v.adicCompletionIntegers F]))
 
-private scoped instance secondCountable_adeleRing : SecondCountableTopology (AdeleRing (𝓞 F) F) :=
+scoped instance secondCountable_adeleRing : SecondCountableTopology (AdeleRing (𝓞 F) F) :=
   inferInstanceAs (SecondCountableTopology (InfiniteAdeleRing F × FiniteAdeleRing (𝓞 F) F))
 
-private scoped instance secondCountable_matrix_adeleRing :
+scoped instance secondCountable_matrix_adeleRing :
     SecondCountableTopology (Matrix (Fin 2) (Fin 2) (AdeleRing (𝓞 F) F)) :=
   inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → AdeleRing (𝓞 F) F))
 
-private scoped instance secondCountable_gl_adeleRing :
+scoped instance secondCountable_gl_adeleRing :
     SecondCountableTopology (Matrix.GeneralLinearGroup (Fin 2) (AdeleRing (𝓞 F) F)) :=
   secondCountable_units
 
-private scoped instance secondCountable_matrix_infiniteAdeleRing :
+scoped instance secondCountable_matrix_infiniteAdeleRing :
     SecondCountableTopology (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
   inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → InfiniteAdeleRing F))
 
-private scoped instance secondCountable_gl_infiniteAdeleRing :
+scoped instance secondCountable_gl_infiniteAdeleRing :
     SecondCountableTopology (Matrix.GeneralLinearGroup (Fin 2) (InfiniteAdeleRing F)) :=
   secondCountable_units
 
-private scoped instance t2_matrix_infiniteAdeleRing : T2Space (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
+scoped instance t2_matrix_infiniteAdeleRing : T2Space (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
   inferInstanceAs (T2Space (Fin 2 → Fin 2 → InfiniteAdeleRing F))
 
-private scoped instance locallyCompact_matrix_infiniteAdeleRing :
+scoped instance locallyCompact_matrix_infiniteAdeleRing :
     LocallyCompactSpace (Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing F)) :=
   inferInstanceAs (LocallyCompactSpace (Fin 2 → Fin 2 → InfiniteAdeleRing F))
 
-private scoped instance locallyCompact_gl_infiniteAdeleRing :
+scoped instance locallyCompact_gl_infiniteAdeleRing :
     LocallyCompactSpace (Matrix.GeneralLinearGroup (Fin 2) (InfiniteAdeleRing F)) :=
   inferInstance
 

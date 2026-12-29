@@ -30,24 +30,16 @@ and `Place.mem_vs_of_ord_nonneg` / `Place.ord_nonneg_of_mem_vs`.
 
 spec-pin: P2M/Sol/S_AlgebraicCurve_hasCanonicalDivisor_of_isCurveOver.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
-import FLTForHuman.AlgebraicCurve.Defs.Repartitions
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import FLTForHuman.AlgebraicCurve.IsCurveOver.SeparatingTranscendental
-import FLTForHuman.AlgebraicCurve.Defs.WeilOfKaehler
-import FLTForHuman.AlgebraicCurve.Canonical.WeilDifferential
-import Mathlib.RingTheory.Localization.AsSubring
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.RingTheory.DedekindDomain.Different
-import Mathlib.RingTheory.RamificationInertia.Basic
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import Mathlib.RingTheory.Localization.AsSubring
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.LocalRing.Module
+public import Mathlib.RingTheory.Unramified.Field
+
+@[expose] public section
 
 
 set_option autoImplicit false

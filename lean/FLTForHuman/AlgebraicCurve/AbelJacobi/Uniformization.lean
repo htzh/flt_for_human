@@ -24,9 +24,13 @@ The class-level form of the construction is `abelJacobiClass`, with
 `abelJacobiClass_eq_zero_iff` recording that its kernel is exactly the principal divisors; that is the
 pair of rows `(C₀)` and `(C₁)` read one level down, on the quotient rather than on its elements.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
-import FLTForHuman.AlgebraicCurve.AbelJacobi.JacobiInversion
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ConverseAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ForwardAbel
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.JacobiInversion
+
+@[expose] public section
 
 set_option autoImplicit false
 

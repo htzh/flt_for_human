@@ -15,16 +15,19 @@
   `Φ(j(q ^ ℓ), j(q)) = 0` — the swapped relation the symmetry argument consumes, read in `K((q))`
   and brought back by the index-preserving coefficient embedding.
 -/
+module
 
-import Mathlib.Algebra.Polynomial.Bivariate
+public import Mathlib.Algebra.Polynomial.Bivariate
 
-import FLTForHuman.ModularCurve.Defs.BivariateEval
-import FLTForHuman.ModularCurve.Defs.Fields
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.Polynomial
-import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
+public import FLTForHuman.ModularCurve.Defs.BivariateEval
+public import FLTForHuman.ModularCurve.Defs.Fields
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Polynomial
+public import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
+
+@[expose] public section
 
 set_option autoImplicit false
 

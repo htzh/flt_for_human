@@ -46,26 +46,30 @@ are `ite_eq_left`/`ite_eq_right` and `Set.mem_setOf_eq` is `Set.mem_ofPred_eq`.
 spec-pin: Theorems/Thm_AlgebraicCurve_isCoveringMapOn_evalAt.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_isCoveringMapOn_evalAt.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
-import FLTForHuman.AlgebraicCurve.Place.FiberDegree
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Calculus.Deriv.Inverse
-import Mathlib.Analysis.Calculus.Deriv.ZPow
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.Complex.OpenMapping
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.RingTheory.Algebraic.Basic
-import Mathlib.Topology.Covering.Basic
-import Mathlib.Topology.Maps.Proper.CompactlyGenerated
-import Mathlib.Topology.OpenPartialHomeomorph.Constructions
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+public import FLTForHuman.AlgebraicCurve.Place.FiberDegree
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Calculus.Deriv.Inverse
+public import Mathlib.Analysis.Calculus.Deriv.ZPow
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.Complex.OpenMapping
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.RingTheory.Algebraic.Basic
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+public import Mathlib.Topology.OpenPartialHomeomorph.Constructions
+public import Mathlib.Analysis.Meromorphic.IsolatedZeros
+
+@[expose] public section
 
 set_option autoImplicit false
 

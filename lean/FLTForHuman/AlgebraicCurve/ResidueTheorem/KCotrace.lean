@@ -23,8 +23,14 @@ public in the port are imported, not re-proved; the three private `*`
 
   spec-pin: P2M/Sol/S_AlgebraicCurve_residueTheoremK_of_isAlgClosed.lean
 -/
-import FLTForHuman.AlgebraicCurve.P1.DivPowEnding
-import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+module
+
+public import FLTForHuman.AlgebraicCurve.LocalResidue.Instance
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import FLTForHuman.AlgebraicCurve.P1.UnitNormalForm
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

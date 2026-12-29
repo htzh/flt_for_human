@@ -29,7 +29,11 @@
   Build notes: the pin's `p2m_*` scaffolding is dropped; chapter-prefix rename as
   in work order §3.1.  No file-wide option beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Coordinates
+
+@[expose] public section
 
 set_option autoImplicit false
 

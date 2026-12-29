@@ -34,8 +34,12 @@ References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_exists_addMonoidHom_vcInvFun_pow_heq_and_forall_exists_ne_smul_of_char_two.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_WeierstrassCurve_exists_addMonoidHom_vcInvFun_pow_heq_and_forall_exists_ne_smul_of_char_two.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Automorphism.Basic
-import FLTForHuman.Elliptic.TorsionZMod
+module
+
+public import FLTForHuman.WeierstrassCurve.Automorphism.Basic
+public import FLTForHuman.Elliptic.TorsionZMod
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

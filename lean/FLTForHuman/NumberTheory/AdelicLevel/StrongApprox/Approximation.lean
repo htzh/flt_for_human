@@ -24,10 +24,14 @@
   call sites are the previous modules'. The pin's `p2m_reactivate` lines are not
   transcribed.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Conjugation
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Gauss
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.AutomorphicForm.Adelic.Basic
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Conjugation
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Gauss
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

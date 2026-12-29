@@ -11,10 +11,14 @@ count can be transferred back to `K` by the base-change theorem.
 This is a new construction module over Mathlib; no pin row carries these exact
 statements.
 -/
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.IntermediateField.Algebraic
-import Mathlib.RingTheory.Algebraic.Integral
-import Mathlib.Analysis.Complex.Polynomial.Basic
+module
+
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.IntermediateField.Algebraic
+public import Mathlib.RingTheory.Algebraic.Integral
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

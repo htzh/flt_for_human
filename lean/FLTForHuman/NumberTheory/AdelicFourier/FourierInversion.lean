@@ -116,11 +116,14 @@ the substitute here.
   `NumberField/AdelicCompactness.lean`, `ModularGroup.FreeProduct.…`); every other added last name
   occurs only in this file.
 -/
-import FLTForHuman.NumberTheory.AdelicFourier.Transform
-import FLTForHuman.NumberTheory.AdelicFourier.FiniteCoset
-import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier.FiniteCoset
+public import FLTForHuman.NumberTheory.AdelicFourier.TraceDual
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

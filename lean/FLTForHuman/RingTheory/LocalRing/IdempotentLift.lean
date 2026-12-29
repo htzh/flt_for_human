@@ -26,10 +26,14 @@
   spec-pin: Theorems/Thm_IsLocalRing_exists_sub_algebraMap_mem_map_maximalIdeal_of_mul_self_sub_mem_of_smul_eq_add.lean
   spec-pin: P2M/Sol/S_IsLocalRing_exists_sub_algebraMap_mem_map_maximalIdeal_of_mul_self_sub_mem_of_smul_eq_add.lean
 -/
-import Mathlib.RingTheory.LocalRing.RingHom.Basic
-import Mathlib.RingTheory.Ideal.Operations
-import Mathlib.RingTheory.Idempotents
-import Mathlib.RingTheory.Nilpotent.Lemmas
+module
+
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.RingTheory.Nilpotent.Lemmas
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 

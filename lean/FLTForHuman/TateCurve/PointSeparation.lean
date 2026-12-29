@@ -3,8 +3,12 @@
   `pointX`-separation factorization, the norm-window form of `OffLattice`,
   the two-torsion nonvanishing criterion, and roots-of-unity perturbation.
 -/
-import FLTForHuman.TateCurve.AdditionAlgebra
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+module
+
+public import FLTForHuman.TateCurve.AdditionAlgebra
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 

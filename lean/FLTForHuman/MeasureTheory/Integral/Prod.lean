@@ -27,7 +27,11 @@
 
   No file-wide option beyond `set_option autoImplicit false`.
 -/
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

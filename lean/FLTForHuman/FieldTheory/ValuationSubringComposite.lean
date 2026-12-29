@@ -21,10 +21,14 @@
   spec-pin: Theorems/Thm_ValuationSubring_exists_le_forall_mem_iff_apply_mem.lean
   spec-pin: P2M/Sol/S_ValuationSubring_exists_le_forall_mem_iff_apply_mem.lean
 -/
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.RingTheory.Ideal.Quotient.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

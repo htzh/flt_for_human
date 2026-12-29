@@ -25,7 +25,11 @@ References (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_exists_addMonoidHom_vcInvFun_pow_heq_and_forall_exists_ne_smul_of_char_two.lean>
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_WeierstrassCurve_exists_addMonoidHom_i_tau_vcInvFun_of_char_three.lean>
 -/
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+module
+
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

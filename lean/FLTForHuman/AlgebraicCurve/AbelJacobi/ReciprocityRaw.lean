@@ -56,16 +56,19 @@ owns the public one.  Nothing else in the pin's body needed changing.
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_loops_pathIntegral_reciprocity_raw.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_exists_loops_pathIntegral_reciprocity_raw.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
-import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
-import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
-import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
-import FLTForHuman.AlgebraicCurve.CellDissection.Jumps
-import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
-import FLTForHuman.LinearAlgebra.Symplectic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PeriodLatticeSpan
+public import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
+public import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+public import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
+public import FLTForHuman.AlgebraicCurve.CellDissection.Jumps
+public import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+public import FLTForHuman.LinearAlgebra.Symplectic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

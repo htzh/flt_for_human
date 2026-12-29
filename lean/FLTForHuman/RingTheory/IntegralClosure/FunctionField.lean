@@ -54,26 +54,29 @@
   spec-pin: P2M/Sol/S_Algebra_finite_integralClosure_adjoin_singleton_of_isAlgClosed.lean
   spec-pin: P2M/Sol/S_Algebra_exists_adjoin_ne_zero_mul_forall_valuationSubring_mem.lean
 -/
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.Algebra.Tower
-import Mathlib.Algebra.CharP.Frobenius
-import Mathlib.Algebra.CharP.Lemmas
-import Mathlib.Algebra.GCDMonoid.IntegrallyClosed
-import Mathlib.Algebra.Group.Pointwise.Set.Finite
-import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
-import Mathlib.Algebra.Ring.Subsemiring.Basic
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.PurelyInseparable.Basic
-import Mathlib.FieldTheory.PurelyInseparable.Exponent
-import Mathlib.FieldTheory.SeparableClosure
-import Mathlib.RingTheory.Algebraic.Basic
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Finiteness.Basic
-import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
-import Mathlib.RingTheory.Noetherian.Basic
-import Mathlib.RingTheory.Valuation.LocalSubring
+module
+
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+public import Mathlib.Algebra.Algebra.Tower
+public import Mathlib.Algebra.CharP.Frobenius
+public import Mathlib.Algebra.CharP.Lemmas
+public import Mathlib.Algebra.Group.Pointwise.Set.Finite
+public import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+public import Mathlib.Algebra.Ring.Subsemiring.Basic
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.PurelyInseparable.Basic
+public import Mathlib.FieldTheory.PurelyInseparable.Exponent
+public import Mathlib.FieldTheory.SeparableClosure
+public import Mathlib.RingTheory.Algebraic.Basic
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.Finiteness.Basic
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.RingTheory.Valuation.LocalSubring
+
+@[expose] public section
 
 set_option autoImplicit false
 

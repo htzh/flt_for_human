@@ -27,13 +27,17 @@ step). The natural per-declaration cost is ≈30 000, so 32 000 is ≈1.07× —
 measurement, not a margin. No `set_option maxHeartbeats` is carried by this module; the gate is
 run at the playbook's own `-DmaxHeartbeats=200000`.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApproxRat
-import FLTForHuman.NumberTheory.NumberField.IdeleSPartIntegral
-import FLTForHuman.NumberTheory.UnimodularLift
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApproxRat
+public import FLTForHuman.NumberTheory.NumberField.IdeleSPartIntegral
+public import FLTForHuman.NumberTheory.UnimodularLift
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimir
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+
+@[expose] public section
 
 set_option autoImplicit false
 

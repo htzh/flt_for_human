@@ -86,13 +86,14 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_WeierstrassCurve_exists_map_eq_veluQuotient_and_map_residue_eq_veluQuotient_reduceHom.lean
 spec-pin: P2M/Sol/S_WeierstrassCurve_exists_map_eq_veluQuotient_and_map_residue_eq_veluQuotient_reduceHom.lean
 -/
+module
 
-import FLTForHuman.WeierstrassCurve.Reduction.ReduceHom
-import FLTForHuman.WeierstrassCurve.Velu.CyclicQuotientJ
-import FLTForHuman.WeierstrassCurve.Velu.Defs
-import FLTForHuman.WeierstrassCurve.Velu.OddOrder
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.Tactic
+public import FLTForHuman.WeierstrassCurve.Reduction.ReduceHom
+public import FLTForHuman.WeierstrassCurve.Velu.Defs
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.Tactic
+
+@[expose] public section
 
 open WeierstrassCurve IsLocalRing
 

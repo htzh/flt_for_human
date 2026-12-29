@@ -11,7 +11,11 @@ nebentypus is also recorded.
 The summation/orthogonality argument and the final norm identity `‖a_q‖² = q` are not
 proved here; see `topics/hecke/TOPIC-rebuild-3-weight-two-switch.md` §6.13.
 -/
-import FLTForHuman.Modular.Interface.GammaHLowerUnipotent
+module
+
+public import FLTForHuman.Modular.Interface.GammaHLowerUnipotent
+
+@[expose] public section
 
 open AlgebraicCurve
 open Matrix CongruenceSubgroup Matrix.SpecialLinearGroup UpperHalfPlane ModularForm

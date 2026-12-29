@@ -23,15 +23,19 @@
   parallel `IharaSurjective` port lands is
   `Ihara.amalgamToGamma0Away_surjective`.
 -/
-import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
-import FLTForHuman.ModularCurve.Defs.IharaAmalgamMap
-import FLTForHuman.ModularCurve.IharaSurjective
-import Mathlib.NumberTheory.ModularForms.NormTrace
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.Cusps
-import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
-import Mathlib.Data.Nat.Prime.Int
+module
+
+public import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
+public import FLTForHuman.ModularCurve.Defs.IharaAmalgamMap
+public import FLTForHuman.ModularCurve.IharaSurjective
+public import Mathlib.NumberTheory.ModularForms.NormTrace
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.Cusps
+public import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
+public import Mathlib.Data.Nat.Prime.Int
+
+@[expose] public section
 
 set_option autoImplicit false
 

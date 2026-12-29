@@ -22,8 +22,12 @@
   spec-pin: Definitions/Def_IsDedekindDomain_FiniteUnitIdeles.lean
   spec-pin: Definitions/Def_NumberField_IdeleBox.lean
 -/
-import Mathlib.NumberTheory.NumberField.AdeleRing
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
+module
+
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+
+@[expose] public section
 
 set_option autoImplicit false
 

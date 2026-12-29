@@ -36,13 +36,15 @@ Also note: `ModularCurve/FullLevelFunctionField.lean` is the **degeneracy-full**
 `d ∣ N`), not the full-level function field `X(N)`. The full-level `X(N)` field is
 `LevelN.ring N`'s fraction field, used here.
 -/
-import FLTForHuman.ModularCurve.LevelN.Differentials
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.Period.CuspFormFirstKind
-import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
-import FLTForHuman.AlgebraicCurve.Differential.AutTrace
-import FLTForHuman.RiemannSurface.CellFunctoriality
-import FLTForHuman.RiemannSurface.CellHermitianPairing
+module
+
+public import FLTForHuman.ModularCurve.LevelN.Differentials
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
+public import FLTForHuman.RiemannSurface.CellFunctoriality
+public import FLTForHuman.RiemannSurface.CellHermitianPairing
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -82,11 +84,11 @@ theorem qExpXN_jGen (N : ℕ) [NeZero N] :
   (Classical.choose_spec (LevelN.exists_algHom_laurentSeries_qExpansion N (XN N))).1
 
 /-- A chosen base place on `X(N)`. -/
-private noncomputable def basePlace (N : ℕ) [NeZero N] : Place ℂ (XN N) :=
+noncomputable def basePlace (N : ℕ) [NeZero N] : Place ℂ (XN N) :=
   Classical.choice (inferInstance : Nonempty (Place ℂ (XN N)))
 
 /-- A chosen cell dissection of `X(N)`. -/
-private noncomputable def cellDissection (N : ℕ) [NeZero N] : CellDissection (XN N) :=
+noncomputable def cellDissection (N : ℕ) [NeZero N] : CellDissection (XN N) :=
   Classical.choose
     (AlgebraicCurve.exists_cellDissection (XN N)
       (IsFunctionField.exists_transcendental (K := ℂ) (F := XN N))

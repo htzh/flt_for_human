@@ -6,8 +6,12 @@
   Transcribed verbatim from `Definitions/Def_GaloisRep_ResidualEquiv.lean`
   (pinned `aa2d8b3`, 54 lines). The mathematics is math/018 §1.3.
 -/
-import FLTForHuman.GaloisRep.Defs.Residual
-import Mathlib.LinearAlgebra.TensorProduct.Tower
+module
+
+public import FLTForHuman.GaloisRep.Defs.Residual
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
+
+@[expose] public section
 
 set_option autoImplicit false
 

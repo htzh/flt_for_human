@@ -23,15 +23,19 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_isGalois_ord_dvd_twelve_qExpFunctionFieldC_gammaH_of_char_two.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_isGalois_ord_dvd_twelve_qExpFunctionFieldC_gammaH_of_char_two.lean
 -/
-import FLTForHuman.ModularCurve.QExpNaturality.Gamma1Natural
-import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
-import FLTForHuman.ModularCurve.QExpNaturality.OrbitMap
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
-import FLTForHuman.WeierstrassCurve.Automorphism.Basic
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
-import FLTForHuman.Elliptic.TorsionZMod
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.QExpNaturality.Gamma1Natural
+public import FLTForHuman.ModularCurve.QExpNaturality.FibrePrelude
+public import FLTForHuman.ModularCurve.QExpNaturality.OrbitMap
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.ModularCurve.Reduction.EquivariantTorsion
+public import FLTForHuman.WeierstrassCurve.Automorphism.Basic
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import FLTForHuman.Elliptic.TorsionZMod
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

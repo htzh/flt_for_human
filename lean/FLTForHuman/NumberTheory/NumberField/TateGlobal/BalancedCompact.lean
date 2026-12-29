@@ -54,8 +54,12 @@
 
   spec-pin: P2M/Sol/S_NumberField_TateGlobal_exists_isCompact_forall_eq_principal_mul_balanced_mul.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
-import FLTForHuman.NumberTheory.AdelicModulus
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
+public import FLTForHuman.NumberTheory.AdelicModulus
+
+@[expose] public section
 
 set_option autoImplicit false
 

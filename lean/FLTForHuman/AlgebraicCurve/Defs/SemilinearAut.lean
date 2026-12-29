@@ -58,10 +58,14 @@ spec-pin: Definitions/Def_AlgebraicCurve_DivisorClassGroup.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_SemilinearAut_ofAlgAut_smul_place.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_SemilinearAut_ofAlgAut_smul_place.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.Algebra.Ring.Action.End
-import Mathlib.LinearAlgebra.Dimension.Finrank
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.Algebra.Ring.Action.End
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -87,7 +87,11 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_linearEquiv_parabolicHoms_dual_periodLatticeOf_apply_periodOf_of_isCongruenceSubgroup.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_linearEquiv_parabolicHoms_dual_periodLatticeOf_apply_periodOf_of_isCongruenceSubgroup.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
+module
+
+public import FLTForHuman.ModularCurve.Period.ParabolicHomsBasis
+
+@[expose] public section
 
 set_option autoImplicit false
 

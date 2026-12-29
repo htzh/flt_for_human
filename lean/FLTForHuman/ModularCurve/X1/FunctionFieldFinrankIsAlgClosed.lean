@@ -33,10 +33,14 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_finrank_adjoin_jqModC_qExpFunctionFieldC_le_index_of_isAlgClosed.lean
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_finrank_adjoin_jqModC_qExpFunctionFieldC_le_index_of_isAlgClosed.lean
 -/
-import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
-import FLTForHuman.ModularCurve.Defs.QExpValuationReduction
-import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+module
+
+public import FLTForHuman.ModularCurve.X1.FunctionFieldIsAlgClosed
+public import FLTForHuman.ModularCurve.Defs.QExpValuationReduction
+public import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

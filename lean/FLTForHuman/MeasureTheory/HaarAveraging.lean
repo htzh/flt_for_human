@@ -36,9 +36,13 @@
   spec-pin: P2M/Sol/S_MeasureTheory_measure_biUnion_finset_image_mul_right_lt_top.lean
   spec-pin: P2M/Sol/S_MeasureTheory_Measure_exists_eq_smul_map_smul_of_forall_map_smul_eq_of_isCompact_stabilizer.lean
 -/
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.Topology.Algebra.Group.OpenMapping
-import Mathlib.Topology.Baire.LocallyCompactRegular
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.Topology.Algebra.Group.OpenMapping
+public import Mathlib.Topology.Baire.LocallyCompactRegular
+
+@[expose] public section
 
 set_option autoImplicit false
 

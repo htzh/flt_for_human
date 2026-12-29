@@ -12,13 +12,17 @@
   spec-pin: Theorems/Thm_WeierstrassCurve_exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_algEquiv_map_eq_of_addOrderOf_eq_of_transcendental_j.lean
 -/
-import FLTForHuman.WeierstrassCurve.Monodromy.Prelude
-import FLTForHuman.WeierstrassCurve.Monodromy.TorsionBasis
-import FLTForHuman.ModularCurve.ModularPolynomialCyclicQuotient
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.Defs.Polynomial
-import FLTForHuman.Algebra.AddAut.TransvectionFrame
+module
+
+public import FLTForHuman.WeierstrassCurve.Monodromy.Prelude
+public import FLTForHuman.WeierstrassCurve.Monodromy.TorsionBasis
+public import FLTForHuman.ModularCurve.ModularPolynomialCyclicQuotient
+public import FLTForHuman.ModularCurve.FullLevelFunctionField
+public import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
+public import FLTForHuman.ModularCurve.Defs.Polynomial
+public import FLTForHuman.Algebra.AddAut.TransvectionFrame
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -14,3 +14,5 @@ duplicate the mathematics to satisfy a file, which is what this record is for.
   spec-pin: Theorems/Thm_ModularCurve_periodAlongOf_apply_eq_sub_of_hasDerivAt.lean
   spec-pin: P2M/Sol/S_ModularCurve_periodAlongOf_apply_eq_sub_of_hasDerivAt.lean
 -/
+module
+

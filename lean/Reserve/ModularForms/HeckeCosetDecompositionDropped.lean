@@ -18,3 +18,5 @@
 
     spec-pin: P2M/Sol/S_ModularForm_heckeU_slash_eq_self_of_mem_GammaH.lean
 -/
+module
+

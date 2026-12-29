@@ -10,9 +10,13 @@
 
   spec-pin: Definitions/Def_Mathlib_LinearAlgebra_Countable.lean
 -/
-import Mathlib.LinearAlgebra.Countable
-import Mathlib.NumberTheory.NumberField.Basic
-import Mathlib.Data.Rat.Denumerable
+module
+
+public import Mathlib.LinearAlgebra.Countable
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.Data.Rat.Encodable
+
+@[expose] public section
 
 set_option autoImplicit false
 

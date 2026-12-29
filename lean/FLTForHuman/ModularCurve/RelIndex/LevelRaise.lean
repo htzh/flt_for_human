@@ -36,11 +36,15 @@ The `qC`-facing consequences (`qC_raise`, `qC_twist`, `qC_twRaiseFn`) are in
 FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_relIndex_gamma0_le_relrank_adjoin_insert_jqNModC.lean
 -/
-import FLTForHuman.ModularForms.Defs.HeckeOperator
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularCurve.RelIndex.Hermite
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
+module
+
+public import FLTForHuman.ModularForms.Defs.HeckeOperator
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.NumberTheory.ModularForms.SlashInvariantForms
+public import FLTForHuman.ModularCurve.RelIndex.Hermite -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

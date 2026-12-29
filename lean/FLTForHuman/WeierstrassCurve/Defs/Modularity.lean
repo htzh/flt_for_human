@@ -13,10 +13,14 @@
 
   The mathematics is math/018 §1.6.
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
-import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
-import Mathlib.Data.ZMod.Basic
-import FLTForHuman.ModularForms.Defs.Eigenform
+module
+
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+public import Mathlib.Data.ZMod.Basic
+public import FLTForHuman.ModularForms.Defs.Eigenform
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -21,11 +21,15 @@
 
   spec-pin: P2M/Sol/S_LanglandsTunnell_exists_heckeCosetSystem_productionPinsCompact_of_not_dvd.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.RepTheory.LocalLanglands.PadicHeckeCosetSystem
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import FLTForHuman.NumberTheory.AdelicLevel.Level
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.RepTheory.LocalLanglands.PadicHeckeCosetSystem
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+
+@[expose] public section
 
 set_option autoImplicit false
 

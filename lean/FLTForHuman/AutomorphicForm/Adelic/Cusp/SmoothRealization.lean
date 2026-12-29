@@ -7,9 +7,13 @@
   The pin's stub imports are replaced by the port modules below; the pin namespaces
   are kept. mathlib `v4.34.0` has no counterpart.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
-import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystemMap
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+public import FLTForHuman.AutomorphicForm.Adelic.HeckeEigensystemMap
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+
+@[expose] public section
 
 set_option autoImplicit false
 

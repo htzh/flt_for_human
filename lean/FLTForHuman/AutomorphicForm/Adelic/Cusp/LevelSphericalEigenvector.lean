@@ -102,18 +102,22 @@ spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_exists_idempotent_cutPro
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_exists_real_forall_rightConv_eq_smul_of_isLevelSphericalOfType.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_idempotent_cutProjector_of_isCompact.lean
 -/
-import FLTForHuman.Analysis.InnerProductSpace.HighPart
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
-import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeProjector
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumDensity
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
-import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Level
-import FLTForHuman.AutomorphicForm.Adelic.RightConvCosetSum
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+module
+
+public import FLTForHuman.Analysis.InnerProductSpace.HighPart
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArchTypeProjector
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumDensity
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Action
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvComm.Level
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvCosetSum
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.RepTheory.LocalLanglands.HeckeCosetSystem
+
+@[expose] public section
 
 noncomputable section
 

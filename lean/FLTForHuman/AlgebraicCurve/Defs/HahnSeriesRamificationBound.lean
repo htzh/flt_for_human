@@ -12,11 +12,15 @@ module needs only mathlib's Hahn-series algebra.
 
 spec-pin: Definitions/Def_HahnSeries_RamificationBound.lean
 -/
-import Mathlib.RingTheory.HahnSeries.Basic
-import Mathlib.RingTheory.HahnSeries.Multiplication
-import Mathlib.RingTheory.HahnSeries.Summable
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.Algebra.CharP.IntermediateField
+module
+
+public import Mathlib.RingTheory.HahnSeries.Basic
+public import Mathlib.RingTheory.HahnSeries.Multiplication
+public import Mathlib.RingTheory.HahnSeries.Summable
+public import Mathlib.Algebra.Field.Subfield.Basic
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 set_option autoImplicit false
 

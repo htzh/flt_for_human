@@ -22,10 +22,14 @@
   spec-pin: Theorems/Thm_ModularCurve_LevelN_exists_algHom_laurentBaseChange_apply_eq_qExpand.lean
   spec-pin: P2M/Sol/S_ModularCurve_LevelN_exists_algHom_laurentBaseChange_apply_eq_qExpand.lean
 -/
-import FLTForHuman.ModularCurve.LevelN.QExpBridge
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.LevelN.FunctionField
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import FLTForHuman.ModularCurve.LevelN.QExpBridge
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.ModularCurve.LevelN.FunctionField
+public import FLTForHuman.ModularCurve.Defs.Laurent
+
+@[expose] public section
 
 set_option autoImplicit false
 

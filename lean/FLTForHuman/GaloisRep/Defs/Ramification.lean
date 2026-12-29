@@ -7,10 +7,14 @@
   Transcribed verbatim from `Definitions/Def_FLTPrelim_Ramification.lean`
   (pinned `aa2d8b3`, 52 lines). The mathematics is math/018 §1.4.
 -/
-import Mathlib.RingTheory.Valuation.RamificationGroup
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import FLTForHuman.WeierstrassCurve.Defs.FreyPackage
-import FLTForHuman.GaloisRep.Defs.GaloisAction
+module
+
+public import Mathlib.RingTheory.Valuation.RamificationGroup
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import FLTForHuman.WeierstrassCurve.Defs.FreyPackage
+public import FLTForHuman.GaloisRep.Defs.GaloisAction
+
+@[expose] public section
 
 set_option autoImplicit false
 

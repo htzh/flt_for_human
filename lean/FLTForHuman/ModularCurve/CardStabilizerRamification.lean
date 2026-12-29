@@ -33,9 +33,13 @@
   spec-pin: Theorems/Thm_ModularCurve_ComplexPlaceDictionaryOf_card_stabilizer_dvd_two_mul_ramification.lean
   spec-pin: P2M/Sol/S_ModularCurve_ComplexPlaceDictionaryOf_card_stabilizer_dvd_two_mul_ramification.lean
 -/
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
-import FLTForHuman.ModularForms.Analytic.PointStabilizer
-import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+module
+
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryOf
+public import FLTForHuman.ModularForms.Analytic.PointStabilizer
+public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

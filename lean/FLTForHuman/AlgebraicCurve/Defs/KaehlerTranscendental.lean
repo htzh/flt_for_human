@@ -19,11 +19,15 @@ are transcription over mathlib's `tensorKaehlerEquivOfFormallyEtale`,
 `polynomialEquiv`, `Module.Basis.singleton`/`baseChange`/`map`, the
 `Algebra.FormallyEtale.*` combinators and `RatFunc.algEquivOfTranscendental`.
 -/
-import Mathlib.RingTheory.Etale.Kaehler
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.Kaehler.Polynomial
-import Mathlib.FieldTheory.RatFunc.AsPolynomial
-import Mathlib.LinearAlgebra.TensorProduct.Basis
+module
+
+public import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Etale.Field
+public import Mathlib.RingTheory.Kaehler.Polynomial
+public import Mathlib.FieldTheory.RatFunc.AsPolynomial
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+
+@[expose] public section
 
 set_option autoImplicit false
 

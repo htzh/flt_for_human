@@ -43,18 +43,21 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_Mod
 spec-pin: Theorems/Thm_ModularCurve_coeff_diffQExp_correspondence_heckeBetaOneBar_heckeAlphaOneBar_of_not_dvd.lean
 spec-pin: P2M/Sol/S_ModularCurve_coeff_diffQExp_correspondence_heckeBetaOneBar_heckeAlphaOneBar_of_not_dvd.lean
 -/
-import FLTForHuman.ModularCurve.X1.HeckeDegree
-import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.Modular.Series.QExpCalculus
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import FLTForHuman.AlgebraicCurve.Differential.PushPull
-import FLTForHuman.AlgebraicCurve.Differential.AutTrace
-import FLTForHuman.AlgebraicCurve.Differential.TraceDiff
-import FLTForHuman.AlgebraicCurve.Differential.ConstantFieldExtension
-import FLTForHuman.ModularCurve.XH.Relrank
+module
+
+public import FLTForHuman.ModularCurve.X1.HeckeDegree
+public import FLTForHuman.ModularCurve.X1.AtkinLehnerExchange
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.Modular.Series.QExpCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.Differential.AutTrace
+public import FLTForHuman.ModularCurve.XH.Relrank
+public import Mathlib.RingTheory.Henselian
+
+@[expose] public section
 
 set_option autoImplicit false
 

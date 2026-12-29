@@ -13,14 +13,18 @@
   `aa2d8b3`). The pin's `import Mathlib` is replaced by the specific modules the file
   uses; the pin's `FLT.SmoothVectors` namespace is kept.
 -/
-import FLTForHuman.RepTheory.ContinuousSMulDiscrete
-import Mathlib.Topology.Algebra.MulAction
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Algebra.Nonarchimedean.Basic
-import Mathlib.Topology.Algebra.Support
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Tactic.Group
+module
+
+public import FLTForHuman.RepTheory.ContinuousSMulDiscrete
+public import Mathlib.Topology.Algebra.MulAction
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Algebra.Nonarchimedean.Basic
+public import Mathlib.Topology.Algebra.Support
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Tactic.Group
+
+@[expose] public section
 
 set_option autoImplicit false
 

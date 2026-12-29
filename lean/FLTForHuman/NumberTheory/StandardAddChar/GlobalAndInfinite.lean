@@ -82,14 +82,19 @@
 
   The module is the whole public surface of its four pins, so its wire is complete.
 -/
+module
 
-import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddChar
-import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddCharRat
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddChar
+public import FLTForHuman.NumberTheory.NumberField.StandardGlobalAddCharRat
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+public import FLTForHuman.LanglandsTunnell.StandardLocalConstantsAt
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+
+@[expose] public section
 
 set_option autoImplicit false
 

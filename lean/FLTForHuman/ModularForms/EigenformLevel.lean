@@ -19,13 +19,17 @@
   with the pin's `PStab` arithmetic block kept `private`. The pin's blanket
   `import Mathlib` is replaced by the specific mathlib modules used.
 -/
-import FLTForHuman.ModularForms.Level.Degeneracy
-import FLTForHuman.ModularForms.Defs.Eigenform
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.SturmBound
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Data.Nat.Factorization.Induction
+module
+
+public import FLTForHuman.ModularForms.Level.Degeneracy
+public import FLTForHuman.ModularForms.Defs.Eigenform
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.SturmBound
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Data.Nat.Factorization.Induction
+
+@[expose] public section
 
 set_option autoImplicit false
 

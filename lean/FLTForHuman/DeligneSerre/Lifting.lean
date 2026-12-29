@@ -20,18 +20,22 @@
   ring vocabulary (see `logs/deligne-serre-friction.md`); `adjoinRoot'` is the
   root-adjoining coefficient ring used only in the `ℓ ≠ 2` branch.
 -/
-import FLTForHuman.DeligneSerre.Relevement
-import FLTForHuman.ModularForms.HeckeEigenNebentypus
-import FLTForHuman.ModularForms.Eisenstein.WeightOneMultiplier
-import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularCurve.Defs.Gamma0Away
-import FLTForHuman.ModularCurve.Defs.IharaIota
-import FLTForHuman.ModularCurve.Defs.IharaAmalgam
-import FLTForHuman.ModularCurve.Defs.IharaAmalgamMap
-import Mathlib.NumberTheory.DirichletCharacter.Basic
-import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+module
+
+public import FLTForHuman.DeligneSerre.Relevement
+public import FLTForHuman.ModularForms.HeckeEigenNebentypus
+public import FLTForHuman.ModularForms.Eisenstein.WeightOneMultiplier
+public import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularCurve.Defs.Gamma0Away
+public import FLTForHuman.ModularCurve.Defs.IharaIota
+public import FLTForHuman.ModularCurve.Defs.IharaAmalgam
+public import FLTForHuman.ModularCurve.Defs.IharaAmalgamMap
+public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
+
+@[expose] public section
 
 set_option autoImplicit false
 

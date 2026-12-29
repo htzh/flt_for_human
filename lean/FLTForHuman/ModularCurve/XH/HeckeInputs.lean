@@ -53,15 +53,18 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_heckeInputsHAlong.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_heckeInputsHAlong.lean
 -/
-import FLTForHuman.ModularCurve.XH.HeckeOperator
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.X1.QExpandStretch
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
-import FLTForHuman.Modular.Algebra.GammaH
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+module
+
+public import FLTForHuman.ModularCurve.XH.HeckeOperator
+public import FLTForHuman.ModularCurve.X1.QExpandStretch
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.Modular.Algebra.GammaH
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.AlgebraicCurve.WeilExchange.Transport
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+public import FLTForHuman.AlgebraicCurve.Place.DegreeOne
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

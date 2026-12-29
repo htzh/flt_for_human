@@ -39,8 +39,12 @@
   spec-pin: Theorems/Thm_IsLocallyConstant_isLocallyConstant_fun_mul_apply_mul_of_hasCompactSupport.lean
   spec-pin: P2M/Sol/S_IsLocallyConstant_isLocallyConstant_fun_mul_apply_mul_of_hasCompactSupport.lean
 -/
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Topology.LocallyConstant.Basic
+module
+
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.LocallyConstant.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

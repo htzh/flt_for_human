@@ -6,10 +6,13 @@ Riemann bilinear identity for `cellPair` from `CellHermitianPairing.lean`.  It u
 radial Green identity of `RadialLoop.lean` and the primitive/jump bookkeeping of
 `ReciprocityRaw.lean`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.CellHermitianPairing
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
-import Mathlib.MeasureTheory.Measure.OpenPos
+public import FLTForHuman.RiemannSurface.CellHermitianPairing
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
+public import Mathlib.MeasureTheory.Measure.OpenPos
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

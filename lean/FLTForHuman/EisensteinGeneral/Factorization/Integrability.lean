@@ -31,9 +31,13 @@
   proofs below are the pin's, unchanged, and every downstream statement keeps the pin's
   text.
 -/
-import FLTForHuman.EisensteinGeneral.Factorization.Measure
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellSupport
-import Mathlib.MeasureTheory.Integral.Pi
+module
+
+public import FLTForHuman.EisensteinGeneral.Factorization.Measure
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ShellSupport
+public import Mathlib.MeasureTheory.Integral.Pi
+
+@[expose] public section
 
 set_option autoImplicit false
 

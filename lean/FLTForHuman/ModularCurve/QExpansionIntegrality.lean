@@ -25,19 +25,19 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_ne_zero_isIntegral_mul_qExpansion_slash_fricke_coeff.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_ne_zero_isIntegral_mul_qExpansion_slash_fricke_coeff.lean
 -/
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.ModularCurve.QExpansionIntegralityGamma1
-import FLTForHuman.ModularCurve.X1.DiamondAut
-import FLTForHuman.ModularForms.QExpansionOrder
-import FLTForHuman.ModularForms.QExpansionSlashCoeff
-import FLTForHuman.ModularCurve.SiegelUnit.PeakedAuxiliary
-import FLTForHuman.ModularCurve.XH.FrickeSlash
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import FLTForHuman.ModularCurve.QExpansionIntegralityGamma1
+public import FLTForHuman.ModularCurve.X1.DiamondAut
+public import FLTForHuman.ModularForms.QExpansionOrder
+public import FLTForHuman.ModularForms.QExpansionSlashCoeff
+public import FLTForHuman.ModularCurve.SiegelUnit.PeakedAuxiliary
+public import FLTForHuman.ModularCurve.XH.FrickeSlash
+public import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

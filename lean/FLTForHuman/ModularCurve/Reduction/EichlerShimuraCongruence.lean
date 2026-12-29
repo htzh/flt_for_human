@@ -14,25 +14,25 @@
   spec-pin: Theorems/Thm_ModularCurve_frobeniusQuadratic_tateModule_jOne.lean
   spec-pin: P2M/Sol/S_ModularCurve_frobeniusQuadratic_tateModule_jOne.lean
 -/
-import FLTForHuman.AlgebraicCurve.Genus.ConstantReductionTorsion
-import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
-import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.Elliptic.TateModule
-import FLTForHuman.ModularCurve.Reduction.JHGalois
-import FLTForHuman.ModularCurve.Reduction.QExpModL
-import FLTForHuman.ModularCurve.Reduction.HeckeReduction
-import FLTForHuman.ModularCurve.Reduction.QExpTorsionInjective
-import FLTForHuman.ModularCurve.Frobenius.QExpModL
-import FLTForHuman.ModularCurve.QExpNaturality.GenusEquality
-import FLTForHuman.ModularCurve.X1.Pic0Correspondence
-import FLTForHuman.ModularCurve.X1.HeckeModule
-import FLTForHuman.ModularCurve.X1.TorsionDefinedOver
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.ModularCurve.TateModuleFiniteness
-import FLTForHuman.WeierstrassCurve.Reduction.ReduceHomSurjective
-import FLTForHuman.WeierstrassCurve.Reduction.InertiaReduction
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.ConstantReductionCorrespondence
+public import FLTForHuman.AlgebraicCurve.Pic0.DivisibilityGeneral
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.Elliptic.TateModule
+public import FLTForHuman.ModularCurve.Reduction.JHGalois
+public import FLTForHuman.ModularCurve.Reduction.QExpModL
+public import FLTForHuman.ModularCurve.Reduction.HeckeReduction
+public import FLTForHuman.ModularCurve.Reduction.QExpTorsionInjective
+public import FLTForHuman.ModularCurve.Frobenius.QExpModL
+public import FLTForHuman.ModularCurve.QExpNaturality.GenusEquality
+public import FLTForHuman.ModularCurve.X1.HeckeModule
+public import FLTForHuman.WeierstrassCurve.Reduction.ReduceHomSurjective
+public import FLTForHuman.WeierstrassCurve.Reduction.InertiaReduction
+public import Mathlib.Tactic
+public import FLTForHuman.ModularCurve.X1.Inputs
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -27,8 +27,12 @@
   spec-pin: Theorems/Thm_AutomorphicForm_isClosed_rationalTorusUnipotent.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_isClosed_rationalTorusUnipotent.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
-import FLTForHuman.NumberTheory.AdelicDiscreteness
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.UnipotentQuotient
+public import FLTForHuman.NumberTheory.AdelicDiscreteness
+
+@[expose] public section
 
 set_option autoImplicit false
 

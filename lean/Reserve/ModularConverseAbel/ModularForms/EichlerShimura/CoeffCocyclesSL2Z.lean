@@ -13,14 +13,18 @@
   spec-pin: Theorems/Thm_HeckeEis_existsUnique_coeffCocycles_sl2z_apply_S_ST_eq.lean
   spec-pin: P2M/Sol/S_HeckeEis_existsUnique_coeffCocycles_sl2z_apply_S_ST_eq.lean
 -/
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import Mathlib.NumberTheory.Modular
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.FinCases
-import FLTForHuman.Modular.Algebra.CoeffCohomology
+module
+
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.FinCases
+public import FLTForHuman.Modular.Algebra.CoeffCohomology
+
+@[expose] public section
 
 set_option autoImplicit false
 

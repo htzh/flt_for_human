@@ -134,31 +134,34 @@
   project cap `4000000`. `-DmaxHeartbeats` is honoured by `lake env lean` here (a cap of `1`
   errors immediately), so the pair is a measured bound, not a default.
 -/
+module
 
-import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
-import Mathlib.Algebra.Group.End
-import Mathlib.Algebra.GroupWithZero.Action.Defs
-import Mathlib.Algebra.Module.Basic
-import Mathlib.Algebra.Module.Submodule.Basic
-import Mathlib.Algebra.Module.Submodule.Lattice
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Nat.Factorization.Defs
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.QuotientGroup.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.NumberTheory.Padics.PadicIntegers
-import Mathlib.NumberTheory.Padics.PadicNorm
-import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Topology.Algebra.OpenSubgroup
-import Mathlib.Topology.Compactness.Compact
-import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpan
-import FLTForHuman.NumberTheory.LocalNewvector.ConductorDatum
-import FLTForHuman.RepTheory.LocalNewvector.GL2CongruenceSubgroup
-import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroupCompact
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.GroupWithZero.Action.Defs
+public import Mathlib.Algebra.Module.Basic
+public import Mathlib.Algebra.Module.Submodule.Basic
+public import Mathlib.Algebra.Module.Submodule.Lattice
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Nat.Factorization.Defs
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.NumberTheory.Padics.PadicNorm
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Algebra.OpenSubgroup
+public import Mathlib.Topology.Compactness.Compact
+public import FLTForHuman.NumberTheory.LocalNewvector.AdelicSpan
+public import FLTForHuman.NumberTheory.LocalNewvector.ConductorDatum
+public import FLTForHuman.RepTheory.LocalNewvector.GL2CongruenceSubgroup
+public import FLTForHuman.RepTheory.LocalLanglands.IntegralSubgroupCompact
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+
+@[expose] public section
 
 set_option autoImplicit false
 

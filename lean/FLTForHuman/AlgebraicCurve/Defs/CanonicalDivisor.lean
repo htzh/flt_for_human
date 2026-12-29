@@ -28,9 +28,13 @@ spec-pin: Definitions/Def_AlgebraicCurve_CanonicalDivisor.lean
 spec-pin: Definitions/Def_ModularCurve_CanonicalDivisorUniformizer.lean
 spec-pin: Definitions/Def_AlgebraicCurve_CanonicalLocalResidueInstanceV2.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
-import Mathlib.RingTheory.Kaehler.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
+public import Mathlib.RingTheory.Kaehler.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

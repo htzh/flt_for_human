@@ -16,9 +16,13 @@
   and each proof is the pin's `P2M/Sol/S_NumberField_TateGlobal_{measurableSet_setOf_ideleNorm_det_mem_Icc,
   ideleNorm_det_eq_one_of_isCompact_of_mem}.lean` of the same pin.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+
+@[expose] public section
 
 set_option autoImplicit false
 

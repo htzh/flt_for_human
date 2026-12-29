@@ -97,10 +97,14 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_WeierstrassCurve_natCard_torsionOrbit_and_exists_surjective_doubleCoset_of_char_two.lean
 spec-pin: P2M/Sol/S_WeierstrassCurve_natCard_torsionOrbit_and_exists_surjective_doubleCoset_of_char_two.lean
 -/
-import FLTForHuman.Algebra.Module.Torsion.Coordinates
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
-import FLTForHuman.WeierstrassCurve.Automorphism.CharTwo
+module
+
+public import FLTForHuman.Algebra.Module.Torsion.Coordinates
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+public import FLTForHuman.WeierstrassCurve.Automorphism.CharTwo
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -9,7 +9,11 @@
   in `FLTForHuman/AutomorphicForm/Adelic/ArchKFiniteFamily.lean`, whose generic half is
   `FLTForHuman/RepTheory/TranslateSpan.lean`. Both engines stay tier 3 and unlisted.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchKFiniteFamily
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchKFiniteFamily
+
+@[expose] public section
 
 set_option autoImplicit false
 

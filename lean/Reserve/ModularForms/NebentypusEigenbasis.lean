@@ -33,22 +33,26 @@
   spec-pin: Theorems/Thm_CuspForm_exists_basis_hasNebentypus_qCoeff_hecke_eigen.lean
   spec-pin: P2M/Sol/S_CuspForm_exists_basis_hasNebentypus_qCoeff_hecke_eigen.lean
 -/
-import Reserve.ModularForms.Analytic.HeckeEigenvalueConj
-import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.Gamma1CuspStructure
-import FLTForHuman.ModularForms.HeckeCusps
-import FLTForHuman.ModularForms.HeckeEigenNebentypus
-import FLTForHuman.ModularForms.SturmBound
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Pi
-import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import Reserve.ModularForms.Analytic.HeckeEigenvalueConj
+public import FLTForHuman.ModularForms.Defs.HeckeRepresentatives
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.Gamma1CuspStructure
+public import FLTForHuman.ModularForms.HeckeCusps
+public import FLTForHuman.ModularForms.HeckeEigenNebentypus
+public import FLTForHuman.ModularForms.SturmBound
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Pi
+public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

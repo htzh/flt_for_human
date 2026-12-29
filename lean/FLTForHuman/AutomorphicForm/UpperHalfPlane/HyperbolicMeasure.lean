@@ -13,10 +13,14 @@
   fundamental-domain volume computation. Its four `private` helpers are
   transcription-local and stay `private`.
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Measure
-import Mathlib.NumberTheory.Modular
-import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Measure
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped MatrixGroups Pointwise NNReal ENNReal

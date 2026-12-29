@@ -7,8 +7,12 @@
   Transcribed verbatim from `Definitions/Def_IharaAmalgam.lean`
   (pinned `aa2d8b3`, 98 lines). The mathematics is math/018 §4.
 -/
-import FLTForHuman.ModularCurve.Defs.IharaIota
-import Mathlib.GroupTheory.PushoutI
+module
+
+public import FLTForHuman.ModularCurve.Defs.IharaIota
+public import Mathlib.GroupTheory.PushoutI
+
+@[expose] public section
 
 namespace Ihara
 

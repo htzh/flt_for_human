@@ -40,8 +40,12 @@ References (public mirror, pinned):
 spec-pin: Theorems/Thm_ModularCurve_xHTopFunctionFieldC_mul_eq_xHFunctionField_comap_unitsMap.lean
 spec-pin: P2M/Sol/S_ModularCurve_xHTopFunctionFieldC_mul_eq_xHFunctionField_comap_unitsMap.lean
 -/
-import FLTForHuman.ModularCurve.XH.FunctionField
-import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+module
+
+public import FLTForHuman.ModularCurve.XH.FunctionField
+public import FLTForHuman.ModularForms.CohCarrier.GammaHAlgebra
+
+@[expose] public section
 
 set_option autoImplicit false
 

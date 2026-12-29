@@ -20,11 +20,15 @@
   spec-pin: Theorems/Thm_NumberField_exists_continuousOn_exp_eq_rayClassLSeries.lean
   spec-pin: P2M/Sol/S_NumberField_exists_continuousOn_exp_eq_rayClassLSeries.lean
 -/
-import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayCoefficients
-import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
-import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
-import FLTForHuman.NumberTheory.PrimeNormSums
+module
+
+public import FLTForHuman.NumberTheory.NumberField.CompletedRayL.RayCoefficients
+public import FLTForHuman.NumberTheory.NumberField.RayClass.CharacterData
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
+public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
+public import FLTForHuman.NumberTheory.PrimeNormSums
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -87,7 +91,6 @@ theorem wt_prime (s : ℝ) (v : HeightOneSpectrum (𝓞 K)) : wt s v.asIdeal = p
 theorem coe_ne_zero {I : Ideal (𝓞 K)} (hI : I ≠ ⊥) : (I : FractionalIdeal (𝓞 K)⁰ K) ≠ 0 := by
   rwa [Ne, FractionalIdeal.coeIdeal_eq_zero]
 
-set_option linter.style.haveILetI false in
 /-- `wt s` is summable over all integral ideals: group by norm and compare with the Dedekind terms. -/
 theorem summable_wt {s : ℝ} (hs : 1 < s) : Summable (wt (K := K) s) := by
   set e : ℕ → ℝ := fun n => (Nat.card {I : Ideal (𝓞 K) // Ideal.absNorm I = n} : ℝ) * (n : ℝ) ^ (-s)
@@ -214,7 +217,6 @@ theorem norm_apply_eq_one (g : NarrowRayClassGroup K 𝔣) [Finite (NarrowRayCla
     ‖χ g‖ = 1 :=
   (χ.isOfFinOrder (isOfFinOrder_of_finite g)).norm_eq_one
 
-set_option linter.style.haveILetI false in
 theorem norm_chiI_le_one (h𝔣 : 𝔣 ≠ ⊥) (I : Ideal (𝓞 K)) : ‖chiI χ I‖ ≤ 1 := by
   haveI : Finite (NarrowRayClassGroup K 𝔣) := RayClass.finite K h𝔣
   by_cases hI : I = ⊥
@@ -278,7 +280,7 @@ theorem chiI_mul {I J : Ideal (𝓞 K)} (hI : I ≠ ⊥) (hJ : J ≠ ⊥) : chiI
     · rw [dite_eq_right h, zero_mul]
     · rw [dite_eq_right h, mul_zero]
 
-private def term (s : ℝ) (I : Ideal (𝓞 K)) : ℂ := chiI χ I * (wt s I : ℂ)
+def term (s : ℝ) (I : Ideal (𝓞 K)) : ℂ := chiI χ I * (wt s I : ℂ)
 
 theorem term_bot (s : ℝ) : term χ s ⊥ = 0 := by rw [term, chiI_bot, zero_mul]
 

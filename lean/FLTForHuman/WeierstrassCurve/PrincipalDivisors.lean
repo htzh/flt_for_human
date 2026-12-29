@@ -18,8 +18,12 @@
   the frontier scoping registered in `CARRY-FORWARD.md`); that API is deferred
   until its consumers (`IsogenyEndDatum`, `velu*`, `genusOnePlaceGate`, …) need it.
 -/
-import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+module
+
+public import FLTForHuman.WeierstrassCurve.FunctionFieldFinite
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+
+@[expose] public section
 
 set_option autoImplicit false
 

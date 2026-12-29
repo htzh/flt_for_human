@@ -15,10 +15,18 @@
   proof appeals to `EisensteinSeries.hasSum_weierstrassZeta_sub_mul_G2`, a
   phase-T target that is not in the port.
 -/
-import FLTForHuman.ModularForms.Eisenstein.WeierstrassZeta
-import FLTForHuman.ModularForms.EisensteinSeries
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+module
+
+public import FLTForHuman.ModularForms.Eisenstein.WeierstrassZeta
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.Tactic.NormNum.Parity
+
+@[expose] public section
 
 set_option autoImplicit false
 

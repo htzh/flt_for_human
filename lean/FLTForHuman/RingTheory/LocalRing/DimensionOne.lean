@@ -26,9 +26,13 @@
   spec-pin: Theorems/Thm_IsLocalRing_exists_dvd_pow_of_krullDimLE_one.lean
   spec-pin: P2M/Sol/S_IsLocalRing_exists_dvd_pow_of_krullDimLE_one.lean
 -/
-import Mathlib.RingTheory.KrullDimension.Basic
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-import Mathlib.RingTheory.Ideal.Operations
+module
+
+public import Mathlib.RingTheory.KrullDimension.Basic
+public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+public import Mathlib.RingTheory.Ideal.Operations
+
+@[expose] public section
 
 set_option autoImplicit false
 

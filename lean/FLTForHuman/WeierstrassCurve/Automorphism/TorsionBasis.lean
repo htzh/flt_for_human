@@ -101,17 +101,21 @@ spec-pin: Theorems/Thm_WeierstrassCurve_exists_j_eq_1728_torsion_basis_heq_vcInv
 spec-pin: P2M/Sol/S_WeierstrassCurve_exists_j_eq_zero_torsion_basis_heq_vcInvFun_of_order_three.lean
 spec-pin: P2M/Sol/S_WeierstrassCurve_exists_j_eq_1728_torsion_basis_heq_vcInvFun_of_order_four.lean
 -/
-import FLTForHuman.Algebra.Module.Torsion.Coordinates
-import FLTForHuman.Elliptic.PointArithmetic
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.WeierstrassCurve.Automorphism.Basic
-import FLTForHuman.WeierstrassCurve.Automorphism.CharThree
-import FLTForHuman.WeierstrassCurve.Automorphism.CharTwo
-import FLTForHuman.WeierstrassCurve.Automorphism.DeuringForm
-import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Algebra.Module.Torsion.Coordinates
+public import FLTForHuman.Elliptic.PointArithmetic
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.WeierstrassCurve.Automorphism.Basic
+public import FLTForHuman.WeierstrassCurve.Automorphism.CharThree
+public import FLTForHuman.WeierstrassCurve.Automorphism.CharTwo
+public import FLTForHuman.WeierstrassCurve.Automorphism.DeuringForm
+public import FLTForHuman.WeierstrassCurve.Velu.VariableChangePoint
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

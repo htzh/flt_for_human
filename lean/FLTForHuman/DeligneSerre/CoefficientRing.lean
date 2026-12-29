@@ -24,14 +24,17 @@
   spec-pin: P2M/Sol/S_DeligneSerre_exists_subalgebra_qCoeff_mem_forall_ringHom_exists_qCoeff_eq_of_weightOne_hecke_eigen.lean
 
 -/
-import FLTForHuman.Algebra.LatticeEigenvalues
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.QCoeffClass
-import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
-import FLTForHuman.ModularForms.HeckeEigenNebentypus
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+module
+
+public import FLTForHuman.Algebra.LatticeEigenvalues
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.QCoeffClass
+public import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
+public import FLTForHuman.ModularForms.HeckeEigenNebentypus
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.ModularForms.WeightOne.Gamma1IntegralBasis
+
+@[expose] public section
 
 set_option autoImplicit false
 

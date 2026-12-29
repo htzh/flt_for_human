@@ -95,20 +95,23 @@ spec-pin: Theorems/Thm_WeierstrassCurve_exists_isGalois_goodModel_inertia_faithf
 spec-pin: P2M/Sol/S_WeierstrassCurve_exists_isGalois_goodModel_inertia_faithful_of_two_ne_zero.lean
 spec-pin: P2M/Sol/S_WeierstrassCurve_exists_isGalois_goodModel_inertia_faithful_of_three_ne_zero.lean
 -/
+module
 
-import FLTForHuman.Elliptic.TorsionZMod
-import FLTForHuman.WeierstrassCurve.Automorphism.DeuringForm
-import FLTForHuman.WeierstrassCurve.Automorphism.NormalForm
-import FLTForHuman.WeierstrassCurve.Torsion.DivisionField
-import Mathlib.Algebra.CubicDiscriminant
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.FieldTheory.Galois.GaloisClosure
-import Mathlib.FieldTheory.Normal.Defs
-import Mathlib.FieldTheory.Normal.Basic
-import Mathlib.FieldTheory.SeparableClosure
-import Mathlib.RingTheory.LocalRing.ResidueField.Defs
-import Mathlib.RingTheory.Valuation.RamificationGroup
-import Mathlib.Tactic
+public import FLTForHuman.Elliptic.TorsionZMod
+public import FLTForHuman.WeierstrassCurve.Automorphism.DeuringForm
+public import FLTForHuman.WeierstrassCurve.Automorphism.NormalForm
+public import FLTForHuman.WeierstrassCurve.Torsion.DivisionField
+public import Mathlib.Algebra.CubicDiscriminant
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.FieldTheory.Galois.GaloisClosure
+public import Mathlib.FieldTheory.Normal.Defs
+public import Mathlib.FieldTheory.Normal.Basic
+public import Mathlib.FieldTheory.SeparableClosure
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.RingTheory.Valuation.RamificationGroup
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

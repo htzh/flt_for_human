@@ -27,13 +27,17 @@
   spec-pin: Theorems/Thm_CuspForm_exists_isPrimitiveForm_of_qCoeff_hecke_eigen.lean
   spec-pin: P2M/Sol/S_CuspForm_exists_isPrimitiveForm_of_qCoeff_hecke_eigen.lean
 -/
-import FLTForHuman.ModularForms.ConjInvolution
-import Reserve.ModularForms.NewformDecomposition
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckeNebentypusExistence
-import FLTForHuman.ModularCurve.PeriodHomPair
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularForms.ConjInvolution
+public import Reserve.ModularForms.NewformDecomposition
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckeNebentypusExistence
+public import FLTForHuman.ModularCurve.PeriodHomPair
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

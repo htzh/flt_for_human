@@ -11,22 +11,24 @@ All statements are unconditional; there is no `B` or `HasBridge` parameter.
 The analytic/`ℍ`-side helpers are imported from
 `FLTForHuman/Modular/Analysis/DiamondHelpers.lean`.
 -/
-import FLTForHuman.Modular.Interface.CuspOrder
-import FLTForHuman.Modular.Analysis.DiamondHelpers
-import FLTForHuman.ModularCurve.XH.QExpandNorm
-import FLTForHuman.ModularCurve.XH.JHDescent
-import FLTForHuman.ModularCurve.XH.Inputs
-import FLTForHuman.ModularCurve.XH.PrincipalClosure
-import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
-import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
-import FLTForHuman.ModularCurve.Defs.TateFormal
-import FLTForHuman.ModularCurve.X1.FunctionField
-import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
-import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
-import FLTForHuman.AlgebraicCurve.Differential.AutTrace
-import FLTForHuman.ModularCurve.HeckeDiamondCommute
-import FLTForHuman.Modular.Forms.CuspFormHecke
-import FLTForHuman.ModularForms.Defs.GammaHHecke
+module
+
+public import FLTForHuman.Modular.Interface.CuspOrder
+public import FLTForHuman.Modular.Analysis.DiamondHelpers
+public import FLTForHuman.ModularCurve.XH.JHDescent
+public import FLTForHuman.ModularCurve.XH.Inputs
+public import FLTForHuman.ModularCurve.XH.PrincipalClosure
+public import FLTForHuman.ModularCurve.XH.CuspExpansionSlash
+public import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+public import FLTForHuman.ModularCurve.X1.FunctionField
+public import FLTForHuman.ModularCurve.X1.FunctionFieldDegree
+public import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
+public import FLTForHuman.AlgebraicCurve.Differential.AutTrace
+public import FLTForHuman.ModularCurve.HeckeDiamondCommute
+public import FLTForHuman.ModularForms.Defs.GammaHHecke
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -230,7 +232,7 @@ theorem HeckeLevelWitnessDvd.coeff_identity {M : ℕ} [NeZero M] {H : Subgroup (
 
 variable {M : ℕ} [NeZero M] {H : Subgroup (ZMod M)ˣ}
 
-private theorem algHom_ext_of_agree_phi_bottom
+theorem algHom_ext_of_agree_phi_bottom
     (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ]
     {F G : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)}
     (h : ∀ y : xHFunctionFieldBar M H,
@@ -261,7 +263,7 @@ private theorem algHom_ext_of_agree_phi_bottom
   | mul y z hy hz ihy ihz =>
       rw [map_mul, map_mul, ihy, ihz]
 
-private noncomputable def topValHom (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
+noncomputable def topValuationHom (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ)
     (ℓ : ℕ) [NeZero ℓ] : XHTop M H (M * ℓ) →ₐ[ℂ] LaurentSeries ℂ where
   toFun v := (v : LaurentSeries ℂ)
   map_one' := rfl
@@ -270,7 +272,7 @@ private noncomputable def topValHom (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)�
   map_add' _ _ := rfl
   commutes' _ := rfl
 
-private structure BridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ] where
+structure WitnessBridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ : ℕ) [NeZero ℓ] where
   α : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)
   β : XH M H →ₐ[ℂ] XHTop M H (M * ℓ)
   hαcoe : ∀ x : XH M H, (α x : LaurentSeries ℂ) = (x : LaurentSeries ℂ)
@@ -291,7 +293,7 @@ private structure BridgeData (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (ℓ
          LaurentSeries ℂ)) =
       rootSum ζ ℓ (v : LaurentSeries ℂ) + qExpand ℂ ℓ (WC v : LaurentSeries ℂ)
 
-private theorem bridge_diffQExp_pullback_beta {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_diffQExp_pullback_beta {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ eta : Ω[XH M H⁄ℂ],
         diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong B.β eta) =
           HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) := by
@@ -318,7 +320,7 @@ private theorem bridge_diffQExp_pullback_beta {ℓ : ℕ} [NeZero ℓ] (B : Brid
       exact h
 
 
-private theorem bridge_diffQExp_pullback_W_beta {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_diffQExp_pullback_W_beta {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ eta : Ω[XH M H⁄ℂ],
         diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong (B.WC.toAlgHom.comp B.β) eta) =
           diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta := by
@@ -349,7 +351,7 @@ private theorem bridge_diffQExp_pullback_W_beta {ℓ : ℕ} [NeZero ℓ] (B : Br
       simpa using h
 
 
-private theorem bridge_diffQExp_pullback_W_alpha {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_diffQExp_pullback_W_alpha {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ eta : Ω[XH M H⁄ℂ],
         diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))) (Differential.pullbackAlong (B.WC.toAlgHom.comp B.α) eta) =
           HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
@@ -380,7 +382,7 @@ private theorem bridge_diffQExp_pullback_W_alpha {ℓ : ℕ} [NeZero ℓ] (B : B
         (diamondAutXH M H d).toAlgHom eta)
 
 
-private theorem bridge_twist_fix {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_twist_fix {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ (j : ℕ) (z : LaurentSeries ℂ),
         twist (B.ζ ^ j) (HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ z) =
           HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ z := by
@@ -408,7 +410,7 @@ private theorem bridge_twist_fix {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H �
       exact twist_qExpand_of_pow_eq_one (ζ ^ j) ℓ hpow z
 
 
-private noncomputable def bridgeMC {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private noncomputable def bridgeMC {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     Ω[XHTop M H (M * ℓ)⁄ℂ] → Prop :=
   let S := laurentBaseChange ℂ (xHFunctionField M H)
   let T := laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * ℓ))
@@ -419,7 +421,7 @@ private noncomputable def bridgeMC {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H 
       HahnSeries.C (ℓ : ℂ) * qExpand ℂ ℓ
         (diffQExp T (Differential.pullbackAlong B.WC.toAlgHom (v • xi)))
 
-private theorem bridge_MC_base {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_MC_base {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ eta : Ω[XH M H⁄ℂ],
         (bridgeMC B) (Differential.pullbackAlong B.β eta) := by
       let α := B.α
@@ -459,7 +461,7 @@ private theorem bridge_MC_base {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ)
       ring
 
 
-private theorem bridge_MC_smul {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_MC_smul {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ (xi : Ω[XHTop M H (M * ℓ)⁄ℂ]), (bridgeMC B) xi →
         ∀ u' : XHTop M H (M * ℓ), (bridgeMC B) (u' • xi) := by
       let α := B.α
@@ -485,7 +487,7 @@ private theorem bridge_MC_smul {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ)
       exact hxi (v * u')
 
 
-private theorem bridge_MC_add {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_MC_add {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ (xi1 xi2 : Ω[XHTop M H (M * ℓ)⁄ℂ]), (bridgeMC B) xi1 → (bridgeMC B) xi2 →
         (bridgeMC B) (xi1 + xi2) := by
       let α := B.α
@@ -523,7 +525,7 @@ private theorem bridge_MC_add {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) 
       rw [hL, hR, h1v, h2v]
 
 
-private theorem bridge_MC_zero {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_MC_zero {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     (bridgeMC B) 0 := by
       let α := B.α
       let β := B.β
@@ -542,7 +544,7 @@ private theorem bridge_MC_zero {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ)
       simp only [smul_zero, map_zero, mul_zero, rootSum_zero, add_zero]
 
 
-private theorem bridge_MC_all {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+private theorem bridge_MC_all {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ xi : Ω[XHTop M H (M * ℓ)⁄ℂ], (bridgeMC B) xi := by
       let α := B.α
       let β := B.β
@@ -576,7 +578,7 @@ private theorem bridge_MC_all {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) 
           exact bridge_MC_add B _ _ hx hy
 
 
-private theorem bridge_key_induction {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M H ℓ) :
+theorem bridgeKeyInduction {ℓ : ℕ} [NeZero ℓ] (B : WitnessBridgeData M H ℓ) :
     ∀ eta : Ω[XH M H⁄ℂ],
       HahnSeries.C (ℓ : ℂ) *
           qExpand ℂ ℓ
@@ -727,7 +729,7 @@ private theorem bridge_key_induction {ℓ : ℕ} [NeZero ℓ] (B : BridgeData M 
       simpa using h
 
 
-private structure BridgeDataDvd (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (q : ℕ)
+structure WitnessBridgeDataDvd (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (q : ℕ)
     [NeZero q] where
   α : XH M H →ₐ[ℂ] XHTop M H (M * q)
   β : XH M H →ₐ[ℂ] XHTop M H (M * q)
@@ -747,7 +749,7 @@ private structure BridgeDataDvd (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (
       rootSum ζ q (v : LaurentSeries ℂ)
 
 private theorem bridgeDvd_diffQExp_pullback_beta {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+    (B : WitnessBridgeDataDvd M H q) :
     ∀ eta : Ω[XH M H⁄ℂ],
       diffQExp (laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q)))
           (Differential.pullbackAlong B.β eta) =
@@ -765,7 +767,7 @@ private theorem bridgeDvd_diffQExp_pullback_beta {q : ℕ} [NeZero q]
   exact h
 
 private theorem bridgeDvd_twist_fix {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+    (B : WitnessBridgeDataDvd M H q) :
     ∀ (j : ℕ) (z : LaurentSeries ℂ),
       twist (B.ζ ^ j) (HahnSeries.C (q : ℂ) * qExpand ℂ q z) =
         HahnSeries.C (q : ℂ) * qExpand ℂ q z := by
@@ -780,7 +782,7 @@ private theorem bridgeDvd_twist_fix {q : ℕ} [NeZero q]
   exact twist_qExpand_of_pow_eq_one (B.ζ ^ j) q hpow z
 
 private noncomputable def bridgeDvdMC {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+    (B : WitnessBridgeDataDvd M H q) :
     Ω[XHTop M H (M * q)⁄ℂ] → Prop :=
   let S := laurentBaseChange ℂ (xHFunctionField M H)
   let T := laurentBaseChange ℂ (xHTopFunctionFieldC ℚ M H (M * q))
@@ -790,7 +792,7 @@ private noncomputable def bridgeDvdMC {q : ℕ} [NeZero q]
     rootSum B.ζ q ((v : LaurentSeries ℂ) * diffQExp T xi)
 
 private theorem bridgeDvd_MC_base {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+    (B : WitnessBridgeDataDvd M H q) :
     ∀ eta : Ω[XH M H⁄ℂ],
       (bridgeDvdMC B) (Differential.pullbackAlong B.β eta) := by
   intro eta v
@@ -806,7 +808,7 @@ private theorem bridgeDvd_MC_base {q : ℕ} [NeZero q]
   ring
 
 private theorem bridgeDvd_MC_smul {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+    (B : WitnessBridgeDataDvd M H q) :
     ∀ (xi : Ω[XHTop M H (M * q)⁄ℂ]), (bridgeDvdMC B) xi →
       ∀ u' : XHTop M H (M * q), (bridgeDvdMC B) (u' • xi) := by
   intro xi hxi u' v
@@ -822,7 +824,7 @@ private theorem bridgeDvd_MC_smul {q : ℕ} [NeZero q]
   exact hxi (v * u')
 
 private theorem bridgeDvd_MC_add {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+    (B : WitnessBridgeDataDvd M H q) :
     ∀ (xi1 xi2 : Ω[XHTop M H (M * q)⁄ℂ]),
       (bridgeDvdMC B) xi1 → (bridgeDvdMC B) xi2 →
       (bridgeDvdMC B) (xi1 + xi2) := by
@@ -844,12 +846,12 @@ private theorem bridgeDvd_MC_add {q : ℕ} [NeZero q]
   rw [hL, hR, h1v, h2v]
 
 private theorem bridgeDvd_MC_zero {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) : (bridgeDvdMC B) 0 := by
+    (B : WitnessBridgeDataDvd M H q) : (bridgeDvdMC B) 0 := by
   intro v
   simp only [smul_zero, map_zero, mul_zero, rootSum_zero]
 
 private theorem bridgeDvd_MC_all {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+    (B : WitnessBridgeDataDvd M H q) :
     ∀ xi : Ω[XHTop M H (M * q)⁄ℂ], (bridgeDvdMC B) xi := by
   intro xi
   let : Algebra (XH M H) (XHTop M H (M * q)) := algebraAlong B.β
@@ -869,8 +871,8 @@ private theorem bridgeDvd_MC_all {q : ℕ} [NeZero q]
       rw [map_add]
       exact bridgeDvd_MC_add B _ _ hx hy
 
-private theorem bridgeDvd_key_induction {q : ℕ} [NeZero q]
-    (B : BridgeDataDvd M H q) :
+theorem bridgeDvdKeyInduction {q : ℕ} [NeZero q]
+    (B : WitnessBridgeDataDvd M H q) :
     ∀ eta : Ω[XH M H⁄ℂ],
       HahnSeries.C (q : ℂ) *
           qExpand ℂ q
@@ -1080,8 +1082,8 @@ noncomputable def heckeLevelWitness_standard
   have hζ : IsPrimitiveRoot (ζ : ℂ) ℓ := hζc
   let emb : Option (Fin ℓ) → (XHTop M H (M * ℓ) →ₐ[ℂ] LaurentSeries ℂ)
     | none => (qExpandAlg ℂ ℓ).comp
-        ((topValHom M H ℓ).comp WC.toAlgHom)
-    | some j => (twist (ζ ^ (j : ℕ))).comp (topValHom M H ℓ)
+        ((topValuationHom M H ℓ).comp WC.toAlgHom)
+    | some j => (twist (ζ ^ (j : ℕ))).comp (topValuationHom M H ℓ)
   have emb_beta_proof : ∀ (o : Option (Fin ℓ)) (x : XH M H),
       emb o (β x) = qExpand ℂ ℓ (x : LaurentSeries ℂ) := by
     intro o x
@@ -1154,7 +1156,7 @@ noncomputable def heckeLevelWitness_standard
       have h2 : (ℓ : ℤ) = 1 := Int.eq_one_of_dvd_one (by positivity) h1
       exact hℓ.one_lt.ne' (by exact_mod_cast h2)
     have hnone_coeff : ((emb none (α x1) : LaurentSeries ℂ).coeff (-1)) = 0 := by
-      change ((qExpandAlg ℂ ℓ) ((topValHom M H ℓ) (WC (α x1)))).coeff (-1) = 0
+      change ((qExpandAlg ℂ ℓ) ((topValuationHom M H ℓ) (WC (α x1)))).coeff (-1) = 0
       rw [qExpandAlg_apply]
       change (qExpand ℂ ℓ ((WC (α x1) : XHTop M H (M * ℓ)) : LaurentSeries ℂ)).coeff (-1) = 0
       rw [hWC_alpha x1]
@@ -1202,12 +1204,12 @@ noncomputable def heckeLevelWitness_standard
         ⟨hinj_tau, by rw [Fintype.card_option, Fintype.card_fin, hcard]⟩
     have hnone_eval : tau none v =
         (algebraMap (LaurentSeries ℂ) Om) (qExpand ℂ ℓ (WC v : LaurentSeries ℂ)) := by
-      simp [tau, emb, topValHom, qExpandAlg_apply]
+      simp [tau, emb, topValuationHom, qExpandAlg_apply]
     have hsome_eval : ∀ j : Fin ℓ, tau (some j) v =
         (algebraMap (LaurentSeries ℂ) Om)
           (twist (ζ ^ (j : ℕ)) (v : LaurentSeries ℂ)) := by
       intro j
-      simp [tau, emb, topValHom]
+      simp [tau, emb, topValuationHom]
     have halgtrace : (algebraMap (XH M H) Om)
         (Algebra.trace (XH M H) (XHTop M H (M * ℓ)) v) =
         (algebraMap (LaurentSeries ℂ) Om)
@@ -1237,7 +1239,7 @@ noncomputable def heckeLevelWitness_standard
               qExpand ℂ ℓ (qExpand ℂ ℓ
                 (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
                   (Differential.pullbackAlong (diamondAutXH M H d).toAlgHom eta)))) := by
-    let B : BridgeData M H ℓ :=
+    let B : WitnessBridgeData M H ℓ :=
       { α := α
         β := β
         hαcoe := hαcoe
@@ -1251,7 +1253,7 @@ noncomputable def heckeLevelWitness_standard
         ζ := ζ
         hζ := hζ
         trace_qExp_proof := trace_qExp_proof }
-    exact bridge_key_induction B
+    exact bridgeKeyInduction B
   refine
     { ζ := ζ
       hζ := hζ
@@ -1267,10 +1269,10 @@ noncomputable def heckeLevelWitness_standard
       emb := emb
       emb_none := by
         intro v
-        simp [emb, topValHom, qExpandAlg_apply]
+        simp [emb, topValuationHom, qExpandAlg_apply]
       emb_some := by
         intro j v
-        simp [emb, topValHom]
+        simp [emb, topValuationHom]
       emb_beta := emb_beta_proof
       trace_qExp := trace_qExp_proof
       key_identity := key_identity_proof }
@@ -1308,11 +1310,11 @@ noncomputable def heckeLevelWitnessDvd_standard
   let ζ : ℂˣ := Units.mk0 ζc (hζc.ne_zero (NeZero.ne q))
   have hζ : IsPrimitiveRoot (ζ : ℂ) q := hζc
   let emb : Fin q → (XHTop M H (M * q) →ₐ[ℂ] LaurentSeries ℂ) :=
-    fun j => (twist (ζ ^ (j : ℕ))).comp (topValHom M H q)
+    fun j => (twist (ζ ^ (j : ℕ))).comp (topValuationHom M H q)
   have emb_twist_proof : ∀ (j : Fin q) (v : XHTop M H (M * q)),
       emb j v = twist (ζ ^ (j : ℕ)) (v : LaurentSeries ℂ) := by
     intro j v
-    simp [emb, topValHom]
+    simp [emb, topValuationHom]
   have emb_beta_proof : ∀ (j : Fin q) (x : XH M H),
       emb j (β x) = qExpand ℂ q (x : LaurentSeries ℂ) := by
     intro j x
@@ -1400,7 +1402,7 @@ noncomputable def heckeLevelWitnessDvd_standard
         (algebraMap (LaurentSeries ℂ) Om)
           (twist (ζ ^ (j : ℕ)) (v : LaurentSeries ℂ)) := by
       intro j
-      simp [tau, emb, topValHom]
+      simp [tau, emb, topValuationHom]
     have halgtrace : (algebraMap (XH M H) Om)
         (Algebra.trace (XH M H) (XHTop M H (M * q)) v) =
         (algebraMap (LaurentSeries ℂ) Om)
@@ -1425,7 +1427,7 @@ noncomputable def heckeLevelWitnessDvd_standard
             (diffQExp (laurentBaseChange ℂ (xHFunctionField M H))
               (Differential.correspondence β α eta)) =
         rootSum ζ q (diffQExp (laurentBaseChange ℂ (xHFunctionField M H)) eta) := by
-    let B : BridgeDataDvd M H q :=
+    let B : WitnessBridgeDataDvd M H q :=
       { α := α
         β := β
         hαcoe := hαcoe
@@ -1435,7 +1437,7 @@ noncomputable def heckeLevelWitnessDvd_standard
         ζ := ζ
         hζ := hζ
         trace_qExp_proof := trace_qExp_proof }
-    exact bridgeDvd_key_induction B
+    exact bridgeDvdKeyInduction B
   refine
     { ζ := ζ
       hζ := hζ

@@ -77,21 +77,23 @@ spec-pin: Theorems/Thm_ModularCurve_one_sub_ord_le_ord_of_coeffMap_mul_thetaL_eq
 spec-pin: P2M/Sol/S_ModularCurve_ord_sub_algebraMap_le_one_laurentBaseChange_qExpFunctionFieldC_of_ne_zero_of_ne_1728.lean
 spec-pin: P2M/Sol/S_ModularCurve_one_sub_ord_le_ord_of_coeffMap_mul_thetaL_eq_qExpansion_of_gamma_le.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.ConstantReduction
-import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Differential.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
-import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
-import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
-import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
-import FLTForHuman.ModularCurve.Degree.LaurentGlue
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import FLTForHuman.ModularCurve.JqIntegralRatios
-import FLTForHuman.ModularCurve.TateSlots.Invariants
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.AlgebraicCurve.Defs.IntegralAdjoin
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
+public import FLTForHuman.ModularCurve.Analytic.JqInverseIntegral
+public import FLTForHuman.ModularCurve.Analytic.JqModCIntegral
+public import FLTForHuman.ModularCurve.Degree.LaurentGlue
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import FLTForHuman.ModularCurve.JqIntegralRatios
+public import FLTForHuman.ModularCurve.TateSlots.Invariants
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.X1.FunctionFieldBaseChange
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.FinitenessTransfer
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

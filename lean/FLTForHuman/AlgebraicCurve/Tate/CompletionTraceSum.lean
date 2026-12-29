@@ -42,21 +42,25 @@ from the pin's wrapper.
 
   spec-pin: Theorems/Thm_AlgebraicCurve_completionTraceSum_of_isSeparable.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
-import FLTForHuman.AlgebraicCurve.Tate.CommFinite
-import FLTForHuman.AlgebraicCurve.Place.Completion
-import FLTForHuman.AlgebraicCurve.Tate.TraceCompat
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
-import Mathlib.LinearAlgebra.Dimension.DivisionRing
-import Mathlib.NumberTheory.RamificationInertia.Inertia
-import Mathlib.NumberTheory.RamificationInertia.Ramification
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.RingTheory.SimpleModule.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.TateResidueCurrency
+public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
+public import FLTForHuman.AlgebraicCurve.Place.Completion
+public import FLTForHuman.AlgebraicCurve.Tate.TraceCompat
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.WeilExchange.FiberOverCount
+public import Mathlib.LinearAlgebra.Dimension.DivisionRing
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.NumberTheory.RamificationInertia.Ramification
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.RingTheory.SimpleModule.Basic
 -- The `NumberTheory` module is deprecated in favour of the `RingTheory` parts imported
 -- above, but it stays: `Ideal.ramificationIdx_mul_inertiaDeg_of_isLocalRing` (used in
 -- `finrankCompletionEF`) is declared only there and has no successor in mathlib `v4.34.0`.
-import Mathlib.NumberTheory.RamificationInertia.Basic
+public import Mathlib.NumberTheory.RamificationInertia.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

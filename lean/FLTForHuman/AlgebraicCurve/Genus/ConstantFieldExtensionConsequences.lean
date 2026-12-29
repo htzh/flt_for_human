@@ -49,14 +49,18 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_genusFF_le_of_constantFieldExtension_of_isAlg
 spec-pin: Theorems/Thm_AlgebraicCurve_genusFF_eq_of_constantFieldExtension_of_isAlgClosed.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_genusFF_eq_of_constantFieldExtension_of_isAlgClosed.lean
 -/
-import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
-import FLTForHuman.AlgebraicCurve.Genus.DegreeIdentity
-import FLTForHuman.AlgebraicCurve.Genus.Index
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.PoleDivisor
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+module
+
+public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtension
+public import FLTForHuman.AlgebraicCurve.Genus.DegreeIdentity
+public import FLTForHuman.AlgebraicCurve.Genus.Index
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.PoleDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+
+@[expose] public section
 
 set_option autoImplicit false
 

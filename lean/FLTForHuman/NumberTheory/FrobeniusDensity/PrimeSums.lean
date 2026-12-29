@@ -8,9 +8,15 @@
   Transcribed verbatim from `Definitions/Def_FrobeniusDensity_PrimeSums.lean`
   (pinned `aa2d8b3`, 95 lines). The mathematics is math/018 §6.
 -/
-import FLTForHuman.NumberTheory.FrobeniusDensity.BadPrimes
-import Mathlib.NumberTheory.NumberField.DedekindZeta
-import Mathlib.RingTheory.DedekindDomain.Factorization
+module
+
+public import FLTForHuman.NumberTheory.FrobeniusDensity.BadPrimes
+public import Mathlib.Algebra.CharZero.Infinite
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+
+@[expose] public section
 
 set_option autoImplicit false
 

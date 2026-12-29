@@ -63,12 +63,15 @@
   So every declaration costs under 10 k heartbeats and only those two exceed 5 k: a 1/400 margin on the
   lakefile's `4 000 000` cap and 1/20 on the `200 000` edit-loop default.
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
-import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
-import FLTForHuman.AutomorphicForm.Adelic.ArchWhittaker
-import FLTForHuman.LanglandsTunnell.WhittakerODELinearDependence
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerSystem
+public import FLTForHuman.AutomorphicForm.Adelic.WhittakerDiagOne
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWhittaker
+public import FLTForHuman.LanglandsTunnell.WhittakerODELinearDependence
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
+
+@[expose] public section
 
 set_option autoImplicit false
 

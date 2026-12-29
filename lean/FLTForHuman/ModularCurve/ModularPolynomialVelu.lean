@@ -75,20 +75,25 @@
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_fibrePoly_j_eq_prod_veluQuotient_j_of_transcendental_of_isAlgClosed.lean
   spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_fibrePoly_j_eq_prod_veluQuotient_j_of_transcendental_of_isAlgClosed.lean
 -/
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.FibrePoly
-import FLTForHuman.ModularCurve.ModularPolynomialEvalJ
-import FLTForHuman.RingTheory.HahnSeries.IsAlgClosed
-import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
-import FLTForHuman.WeierstrassCurve.Place.CoordinateRingDedekind
-import FLTForHuman.WeierstrassCurve.PrincipalDivisors
-import FLTForHuman.WeierstrassCurve.Velu.CyclicQuotientJInjective
-import FLTForHuman.WeierstrassCurve.Velu.CyclicSubgroupCount
-import FLTForHuman.WeierstrassCurve.Velu.Discriminant
-import FLTForHuman.WeierstrassCurve.Velu.PointMapOddOrder
-import FLTForHuman.WeierstrassCurve.Velu.SubfieldMembership
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.RingTheory.HahnSeries.Multiplication
+module
+
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.FibrePoly
+public import FLTForHuman.ModularCurve.ModularPolynomialEvalJ
+public import FLTForHuman.RingTheory.HahnSeries.IsAlgClosed
+public import FLTForHuman.WeierstrassCurve.GenusOnePlaceGateCentred
+public import FLTForHuman.WeierstrassCurve.Place.CoordinateRingDedekind
+public import FLTForHuman.WeierstrassCurve.PrincipalDivisors
+public import FLTForHuman.WeierstrassCurve.Velu.CyclicQuotientJInjective
+public import FLTForHuman.WeierstrassCurve.Velu.CyclicSubgroupCount
+public import FLTForHuman.WeierstrassCurve.Velu.Discriminant
+public import FLTForHuman.WeierstrassCurve.Velu.PointMapOddOrder
+public import FLTForHuman.WeierstrassCurve.Velu.SubfieldMembership
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.RingTheory.HahnSeries.Multiplication
+public import Mathlib.RingTheory.Localization.Cardinality -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 -- Every `haveI` in the proof is load-bearing for typeclass search (the two gate

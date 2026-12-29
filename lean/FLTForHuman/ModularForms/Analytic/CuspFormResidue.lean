@@ -35,14 +35,18 @@
   spec-pin: P2M/Sol/S_UpperHalfPlane_exists_residue_cuspForm_div_sub.lean
   spec-pin: P2M/Sol/S_UpperHalfPlane_sum_residue_div_card_stabilizer_eq_zero_of_slashInvariant.lean
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.GroupTheory.GroupAction.Quotient
-import Mathlib.GroupTheory.Index
-import Mathlib.NumberTheory.ModularForms.Basic
-import Mathlib.NumberTheory.ModularForms.QExpansion
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.NumberTheory.ModularForms.Basic
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+
+@[expose] public section
 
 open UpperHalfPlane Filter
 open scoped MatrixGroups Topology ModularForm Manifold

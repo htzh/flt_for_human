@@ -24,11 +24,15 @@
   spec-pin: Theorems/Thm_ValuationSubring_isAlgClosed_residueField.lean
   spec-pin: P2M/Sol/S_ValuationSubring_isAlgClosed_residueField.lean
 -/
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.RingTheory.Valuation.ValuationSubring
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.Tactic
+module
+
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -53,13 +53,17 @@ the row glues it to `Subgroup.exists_exact_fundamental_domain_of_secondCountable
     `lake env lean -DautoImplicit=false -DmaxHeartbeats=N FLTForHuman/NumberTheory/NumberField/TateGlobal/FundamentalDomain.lean`
     on this file.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
-import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
-import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
-import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
-import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
-import FLTForHuman.GroupTheory.ExactFundamentalDomain
-import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.Defs
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalContinuousIdeleNorm
+public import FLTForHuman.NumberTheory.NumberField.IdeleClass.Vocab
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalNormSection
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalCompactness
+public import FLTForHuman.GroupTheory.ExactFundamentalDomain
+public import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+
+@[expose] public section
 
 set_option autoImplicit false
 

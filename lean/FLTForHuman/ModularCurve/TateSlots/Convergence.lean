@@ -25,11 +25,14 @@
   `ofPowerSeries_coeff_neg` / `ofPowerSeries_coeff_int` is written once here (in
   the `W4B.B2.GeomLS` block), per the work order §3.4.
 -/
-import FLTForHuman.ModularCurve.Defs.TateSlots
-import Mathlib.Topology.Algebra.Valued.NormedValued
-import Mathlib.RingTheory.Valuation.Discrete.RankOne
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import Mathlib.Topology.Algebra.Valued.NormedValued
+public import Mathlib.RingTheory.Valuation.Discrete.RankOne
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -30,17 +30,20 @@
   spec-pin: Theorems/Thm_LanglandsTunnell_exists_pos_norm_le_mul_rpow_of_torus_system_casimir_eq_real_pos.lean
   spec-pin: P2M/Sol/S_LanglandsTunnell_exists_pos_norm_le_mul_rpow_of_torus_system_casimir_eq_real_pos.lean
 -/
-import FLTForHuman.LanglandsTunnell.ODENearZeroBounds
-import FLTForHuman.LanglandsTunnell.WhittakerODENearZero
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Topology.Order.Compact
-import Mathlib.Algebra.Group.Even
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
+module
+
+public import FLTForHuman.LanglandsTunnell.ODENearZeroBounds
+public import FLTForHuman.LanglandsTunnell.WhittakerODENearZero
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Algebra.Group.Even
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

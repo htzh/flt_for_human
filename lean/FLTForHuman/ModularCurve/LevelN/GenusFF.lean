@@ -80,21 +80,25 @@
   spec-pin: Theorems/Thm_ModularCurve_natCard_doubleCoset_le_card_fibres_of_finrank_eq_index.lean
   spec-pin: P2M/Sol/S_ModularCurve_natCard_doubleCoset_le_card_fibres_of_finrank_eq_index.lean   -- comparable copy
 -/
-import FLTForHuman.ModularCurve.LevelN.FieldGalois
-import FLTForHuman.ModularCurve.LevelN.Places
-import FLTForHuman.AlgebraicCurve.Genus.HurwitzBound
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Genus.RatFunc
-import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-import FLTForHuman.ModularCurve.LevelN.Differentials
-import FLTForHuman.ModularCurve.LevelN.QExpBridge
-import FLTForHuman.ModularCurve.LevelN.SpecialRamification
-import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
-import FLTForHuman.ModularCurve.Degree.PhiDegree
-import Mathlib.GroupTheory.DoubleCoset
-import Mathlib.LinearAlgebra.Basis.VectorSpace
+module
+
+public import FLTForHuman.ModularCurve.LevelN.FieldGalois
+public import FLTForHuman.ModularCurve.LevelN.Places
+public import FLTForHuman.AlgebraicCurve.Genus.HurwitzBound
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Genus.RatFunc
+public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import FLTForHuman.ModularCurve.LevelN.Differentials
+public import FLTForHuman.ModularCurve.LevelN.QExpBridge
+public import FLTForHuman.ModularCurve.LevelN.SpecialRamification
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldExtensionSpan
+public import FLTForHuman.ModularCurve.Degree.PhiDegree
+public import Mathlib.GroupTheory.DoubleCoset
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

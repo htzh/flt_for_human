@@ -13,10 +13,14 @@ spec-pin: Definitions/Def_AlgebraicCurve_Correspondence.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_SemilinearAut_pic0_correspondence_swap_smul.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_SemilinearAut_pic0_correspondence_swap_smul.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
-import Mathlib.FieldTheory.Relrank
-import Mathlib.FieldTheory.Separable
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.SemilinearAut
+public import Mathlib.FieldTheory.Relrank
+public import Mathlib.FieldTheory.Separable
+
+@[expose] public section
 
 set_option autoImplicit false
 

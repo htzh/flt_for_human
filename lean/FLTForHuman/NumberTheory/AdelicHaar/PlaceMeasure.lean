@@ -22,11 +22,15 @@
   `AdelicBox.integralFiniteAdeles`; the port homes it in `NumberField.AdelicLevel`, so a
   `-- port-only` alias restores the pin's qualified spelling.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import FLTForHuman.NumberTheory.AdelicBox
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.LinearAlgebra.Complex.Module
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import FLTForHuman.NumberTheory.AdelicBox
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.LinearAlgebra.Complex.Module
+
+@[expose] public section
 
 set_option autoImplicit false
 

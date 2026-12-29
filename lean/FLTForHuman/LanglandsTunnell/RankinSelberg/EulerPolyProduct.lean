@@ -19,14 +19,18 @@
   spec-pin: P2M/Sol/S_LanglandsTunnell_RankinSelberg_exists_multipliable_differentiableOn_tprod_inv_eval_rsEulerPoly_of_norm_le_rpow.lean
   spec-pin: Theorems/Thm_LanglandsTunnell_RankinSelberg_exists_multipliable_differentiableOn_tprod_inv_eval_rsEulerPoly_of_norm_le_rpow.lean
 -/
-import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
-import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
+module
+
+public import FLTForHuman.LanglandsTunnell.RankinSelberg.Euler
+public import FLTForHuman.NumberTheory.LSeries.DedekindZetaEulerProduct
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -7,10 +7,14 @@
   The pin's stub imports are replaced by the port modules below; the pin namespaces
   are kept. mathlib `v4.34.0` has no counterpart.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
-import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
-import Mathlib.NumberTheory.Modular
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WindowedSiegel.CentreCutSet
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
+public import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Mathlib.NumberTheory.Modular
+
+@[expose] public section
 
 set_option autoImplicit false
 

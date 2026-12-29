@@ -26,20 +26,23 @@ https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_Algebr
 spec-pin: Theorems/Thm_AlgebraicCurve_genusFF_sub_one_eq_of_isSplittingField_of_forall_dvd_ord.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_genusFF_sub_one_eq_of_isSplittingField_of_forall_dvd_ord.lean
 -/
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
-import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
-import FLTForHuman.AlgebraicCurve.Differential.Coefficient
-import FLTForHuman.AlgebraicCurve.Differential.Hurwitz
-import FLTForHuman.AlgebraicCurve.Genus.RatFunc
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
-import FLTForHuman.AlgebraicCurve.Place.OrderArithmetic
-import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
-import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
-import Mathlib.FieldTheory.KummerExtension
-import Mathlib.FieldTheory.KummerPolynomial
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+module
+
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+public import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+public import FLTForHuman.AlgebraicCurve.Differential.Hurwitz
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.Transcendental
+public import FLTForHuman.AlgebraicCurve.Place.OrderArithmetic
+public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+public import FLTForHuman.AlgebraicCurve.RiemannRoch.Assembly
+public import Mathlib.FieldTheory.KummerExtension
+public import Mathlib.FieldTheory.KummerPolynomial
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+
+@[expose] public section
 
 set_option autoImplicit false
 

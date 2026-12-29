@@ -26,21 +26,25 @@
   spec-pin: P2M/Sol/S_CuspForm_norm_qCoeff_sq_eq_pow_of_isPrimitiveForm_of_not_sq_dvd.lean
 
 -/
-import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
-import FLTForHuman.ModularForms.HeckeNebentypus
-import FLTForHuman.ModularForms.QCoeffClass
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.Algebra.FaithfulLatticeEigenvector
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.HopkinsLevitzki
-import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+module
+
+public import FLTForHuman.ModularForms.Defs.PrimitiveFormGamma1
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.HeckeTLinOneQCoeff
+public import FLTForHuman.ModularForms.HeckeNebentypus
+public import FLTForHuman.ModularForms.QCoeffClass
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.Algebra.FaithfulLatticeEigenvector
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.HopkinsLevitzki
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,23 +132,23 @@ theorem denom_ne_zero' (γ : SL(2, ℤ)) (τ : ℍ) :
     ((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ) ≠ 0 := by
   rw [← denom_eq]; exact denom_ne_zero _ τ
 
-private theorem SL_slash_apply' (f : ℍ → ℂ) (γ : SL(2, ℤ)) (τ : ℍ) :
+theorem SL_slash_apply' (f : ℍ → ℂ) (γ : SL(2, ℤ)) (τ : ℍ) :
     (f ∣[k] (Matrix.SpecialLinearGroup.mapGL ℝ γ)) τ
       = f (γ • τ) * (((γ 1 0 : ℤ) : ℂ) * (τ : ℂ) + ((γ 1 1 : ℤ) : ℂ)) ^ (-k) := by
   have h := ModularForm.SL_slash_apply (k := k) f γ τ
   rw [ModularGroup.denom_apply] at h
   exact h
 
-private theorem SL_smul_slash' (γ : SL(2, ℤ)) (f : ℍ → ℂ) (c : ℂ) :
+theorem SL_smul_slash' (γ : SL(2, ℤ)) (f : ℍ → ℂ) (c : ℂ) :
     (c • f) ∣[k] (Matrix.SpecialLinearGroup.mapGL ℝ γ) = c • f ∣[k] (Matrix.SpecialLinearGroup.mapGL ℝ γ) :=
   ModularForm.SL_smul_slash k γ f c
 
-private theorem hasNebentypus_iff_slash {ε : DirichletCharacter ℂ N} (f : CuspForm (Gamma1 N) k) :
+theorem hasNebentypus_iff_slash {ε : DirichletCharacter ℂ N} (f : CuspForm (Gamma1 N) k) :
     CuspForm.HasNebentypus ε f ↔ ∀ γ : SL(2, ℤ), γ ∈ Gamma0 N →
       (⇑f : ℍ → ℂ) ∣[k] (Matrix.SpecialLinearGroup.mapGL ℝ γ) = ε ((γ 1 1 : ℤ) : ZMod N) • ⇑f :=
   CuspForm.hasNebentypus_iff ε f
 
-private noncomputable def nebSubmodule (N : ℕ) (k : ℤ) (ε : DirichletCharacter ℂ N) :
+noncomputable def nebSubmodule (N : ℕ) (k : ℤ) (ε : DirichletCharacter ℂ N) :
     Submodule ℂ (CuspForm (Gamma1 N) k) where
   carrier := {f | CuspForm.HasNebentypus ε f}
   add_mem' {f g} hf hg := by

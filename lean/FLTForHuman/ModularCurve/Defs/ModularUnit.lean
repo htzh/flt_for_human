@@ -11,8 +11,12 @@
   `order_mul_of_ne_zero` hypothesis is v4.34's `leadingCoeff * leadingCoeff ≠ 0`
   (the pin's call already has that shape).
 -/
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.Laurent
+module
+
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.Laurent
+
+@[expose] public section
 
 set_option autoImplicit false
 

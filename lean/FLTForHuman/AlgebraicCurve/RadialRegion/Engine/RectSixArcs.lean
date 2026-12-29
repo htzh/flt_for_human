@@ -12,16 +12,20 @@ lives in `FLTForHuman/AlgebraicCurve/RadialRegion/RectSixArcs.lean`.
 Reference (public mirror, pinned):
 <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_RadialRegion_exists_rect_sixArcs.lean>
 -/
-import FLTForHuman.AlgebraicCurve.Defs.CellDissection
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Convex.Segment
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -985,7 +989,7 @@ theorem leftAngle_lt_cornerAngle {x₀ y₀ : ℝ} {p : ℂ} {yL : ℝ} (hx₀ :
   rw [cornerAngle]
   exact Real.arctan_strictMono h
 
-private theorem r6_breaks_strictMono {x₀ x₁ y₀ y₁ : ℝ} {p : ℂ} {yL : ℝ}
+theorem r6_breaks_strictMono {x₀ x₁ y₀ y₁ : ℝ} {p : ℂ} {yL : ℝ}
     (hx₀ : x₀ < p.re) (hx₁ : p.re < x₁) (hy₀ : y₀ < p.im) (hy₁ : p.im < y₁)
     (hL₀ : y₀ < yL) (hL₁ : yL < y₁) : StrictMono (breaks6 x₀ x₁ y₀ y₁ p yL) := by
   have ha : 0 < x₁ - p.re := sub_pos.mpr hx₁
@@ -1015,7 +1019,7 @@ private theorem r6_breaks_strictMono {x₀ x₁ y₀ y₁ : ℝ} {p : ℂ} {yL :
   · show 2 * π - cornerAngle (x₁ - p.re) (p.im - y₀) < 2 * π
     linarith [had0]
 
-private theorem r6_C2 {x₀ x₁ y₀ y₁ : ℝ} {p : ℂ} {yL : ℝ}
+theorem r6_C2 {x₀ x₁ y₀ y₁ : ℝ} {p : ℂ} {yL : ℝ}
     (hx₀ : x₀ < p.re) (hx₁ : p.re < x₁) (hy₀ : y₀ < p.im) (hy₁ : p.im < y₁)
     (hL₀ : y₀ < yL) (hL₁ : yL < y₁) :
     ∀ i : Fin 6, ContDiffOn ℝ 2 (rectRadial4 (x₁ - p.re) (p.re - x₀) (y₁ - p.im) (p.im - y₀))

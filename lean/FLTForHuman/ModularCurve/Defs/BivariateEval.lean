@@ -24,8 +24,12 @@
 
   spec-pin: P2M/Sol/S_ModularCurve_swapBivar_eq_of_evalSymm.lean
 -/
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import Mathlib.Algebra.Polynomial.Bivariate
+module
+
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import Mathlib.Algebra.Polynomial.Bivariate
+
+@[expose] public section
 
 set_option autoImplicit false
 

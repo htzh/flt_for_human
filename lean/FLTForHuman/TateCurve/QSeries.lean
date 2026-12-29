@@ -12,12 +12,19 @@
   the specific mathlib modules. Names and the top-level `TateCurve` namespace are
   the pin's.
 -/
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
-import Mathlib.Analysis.Normed.Ring.Ultra
-import Mathlib.Topology.Algebra.Valued.NormedValued
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Analysis.Normed.Ring.Ultra
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Combinatorics.Matroid.Init
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Tactic.NormNum.GCD
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,5 @@
 /-
-  The level-field vocabulary: the `j`/`frickeF` level ring `levelRing`, its
+  The level-field vocabulary: the `ModularForm.j`/`frickeF` level ring `levelRing`, its
   Galois group `LevelGrp`/`levelFixer`/`frickeKernel`, the fraction field
   `levelField` with its `polyJ` polynomial model, and the `LevelGens` carrier.
   Lifted verbatim from the `WLight` region of `S_WLight_levelN_structure_package`
@@ -8,55 +8,51 @@
   Shared by `LevelFraction` and `LevelN`; the package headlines stay in the
   consumers.
 -/
-import FLTForHuman.ModularForms.WeightOne.Basic
-import FLTForHuman.ModularForms.WeightOne.MonicRel
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import FLTForHuman.ModularForms.JInvariant
-import FLTForHuman.ModularForms.WeightOne.FrickeFunction
-import FLTForHuman.ModularForms.WeightOne.LevelFraction
-import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Order
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Meromorphic.NormalForm
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.FieldTheory.Galois.Infinite
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.IntermediateField.Basic
-import Mathlib.FieldTheory.LinearDisjoint
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.RingTheory.Adjoin.PowerBasis
-import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
-import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.Discriminant
-import Mathlib.RingTheory.MvPolynomial.Tower
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.RootsOfUnity.Minpoly
-import Mathlib.RingTheory.Unramified.Field
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Defs.Gamma
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
+module
+
+public import FLTForHuman.ModularForms.WeightOne.Basic
+public import FLTForHuman.ModularForms.WeightOne.MonicRel
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import FLTForHuman.ModularForms.JInvariant
+public import FLTForHuman.ModularForms.WeightOne.FrickeFunction
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.NormalForm
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.FieldTheory.Galois.Infinite
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.FieldTheory.IntermediateField.Basic
+public import Mathlib.FieldTheory.PrimitiveElement
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.Basic
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.RingTheory.Adjoin.PowerBasis
+public import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+public import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.RingTheory.MvPolynomial.Tower
+public import Mathlib.RingTheory.Polynomial.IsIntegral
+public import Mathlib.RingTheory.Polynomial.RationalRoot
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Minpoly
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.WeightOne.Fricke
+public import FLTForHuman.ModularForms.DiscPow
+
+@[expose] public section
 
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 
 noncomputable section
 open Complex Real
@@ -72,15 +68,9 @@ open _root_.PeriodPair _root_.ModularForm _root_.CuspForm _root_.ModularForm.Cus
 open scoped _root_.PeriodPair _root_.ModularForm _root_.CuspForm _root_.ModularForm.CuspForm
 open UpperHalfPlane hiding I
 
-/-- The pin's `WLight.j`, a shim over the generic `ModularForm.j`
-(`FLTForHuman/ModularForms/Defs/JInvariant.lean`).  The mathematics is level-one and
-lives there; the name is kept for the pin but stays `private` to this module, so no
-other module can depend on the alias instead of on `ModularForm.j`. -/
-private def j : ℍ → ℂ := ModularForm.j
-
 /-- The pin's `WLight.j_surjective`, a shim over the generic
 `ModularForm.j_surjective`. -/
-theorem j_surjective : Function.Surjective j :=
+theorem j_surjective : Function.Surjective ModularForm.j :=
   ModularForm.j_surjective
 
 section B6_fixedFrac
@@ -132,8 +122,8 @@ theorem r4a_package (N : ℕ) [NeZero N] :
 
 theorem r4b_package (N : ℕ) [NeZero N] :
 
-    (MDifferentiable 𝓘(ℂ) 𝓘(ℂ) j ∧
-      ∃ m : ℕ, IsBoundedAtImInfty (j * ModularForm.discriminant ^ m)) ∧
+    (MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ModularForm.j ∧
+      ∃ m : ℕ, IsBoundedAtImInfty (ModularForm.j * ModularForm.discriminant ^ m)) ∧
 
     (∀ v : Fin 2 → ZMod N, v ≠ 0 → MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ((frickeF N) v) ∧
       ∃ m : ℕ, IsBoundedAtImInfty ((frickeF N) v * ModularForm.discriminant ^ m)) ∧
@@ -143,9 +133,9 @@ theorem r4b_package (N : ℕ) [NeZero N] :
         IntermediateField.adjoin ℚ {Complex.exp (2 * (Real.pi : ℂ) * Complex.I / N)}) ∧
       ∀ v : Fin 2 → ZMod N, v ≠ 0 → ∀ τ : ℍ,
         (frickeF N) v τ ^ (N ^ 2 - 1) + ∑ k ∈ Finset.range (N ^ 2 - 1),
-          (P k).eval (j τ) * (frickeF N) v τ ^ k = 0) :=
+          (P k).eval (ModularForm.j τ) * (frickeF N) v τ ^ k = 0) :=
   frickeFunction_orbit_package N periodPairOfTau (fun _ ↦ ⟨rfl, rfl⟩) (wpNormZ N) (fun _ _ ↦ rfl)
-    (frickeF N) (fun _ _ ↦ rfl) j fun _ ↦ rfl
+    (frickeF N) (fun _ _ ↦ rfl) ModularForm.j fun _ ↦ rfl
 
 theorem frickeF_slash {N : ℕ} [NeZero N] (a : Fin 2 → ZMod N) (γ : SL(2, ℤ)) (τ : ℍ) :
     frickeF N a (γ • τ) = frickeF N (vecMulSL N a γ) τ :=
@@ -186,7 +176,7 @@ theorem frickeF_integral_over_j (N : ℕ) [NeZero N] :
       ∀ (i : FrickeIdx N) (τ : ℍ),
         frickeF N i.1 τ ^ (N ^ 2 - 1) +
           ∑ k ∈ Finset.range (N ^ 2 - 1),
-            Polynomial.eval (j τ) (P k) * frickeF N i.1 τ ^ k = 0 := by
+            Polynomial.eval (ModularForm.j τ) (P k) * frickeF N i.1 τ ^ k = 0 := by
   obtain ⟨P, -, hP⟩ := (r4b_package N).2.2
   exact ⟨P, fun i τ => hP i.1 i.2 τ⟩
 
@@ -198,7 +188,7 @@ open _root_.UpperHalfPlane _root_.ModularForm _root_.SlashInvariantForm _root_.M
 open scoped _root_.UpperHalfPlane _root_.ModularForm _root_.SlashInvariantForm _root_.ModularFormClass _root_.CuspForm _root_.ModularForm.CuspForm _root_.Polynomial _root_.Real.Polynomial _root_.Filter
 open scoped MatrixGroups Manifold
 
-lemma poleBounded_j : PoleBounded j := by
+lemma poleBounded_j : PoleBounded ModularForm.j := by
   rw [PoleBounded, CuspForm.coe_discriminant]
   exact (r4b_package 1).1
 
@@ -210,7 +200,7 @@ lemma poleBounded_frickeF {N : ℕ} [NeZero N] (i : FrickeIdx N) :
 theorem eq_polynomial_j_of_invariant_of_mem_adjoin {S : Set (ℍ → ℂ)}
     (hS : ∀ f ∈ S, PoleBounded f) {a : ℍ → ℂ} (ha : a ∈ Algebra.adjoin ℂ S)
     (hinv : ∀ γ : SL(2, ℤ), a ∣[(0 : ℤ)] γ = a) :
-    ∃ P : Polynomial ℂ, a = fun τ => Polynomial.eval (j τ) P := by
+    ∃ P : Polynomial ℂ, a = fun τ => Polynomial.eval (ModularForm.j τ) P := by
   obtain ⟨hhol, m, hbd⟩ := poleBounded_of_mem_adjoin hS ha
   rw [CuspForm.coe_discriminant] at hbd
   obtain ⟨P, -, hP⟩ := levelOne_hauptmodul_package.1 m a hhol hinv hbd
@@ -286,7 +276,7 @@ scoped instance : Nontrivial ↥HolFn := ⟨⟨0, 1, fun h ↦ zero_ne_one (cong
 
 scoped instance : IsDomain ↥HolFn := NoZeroDivisors.to_isDomain _
 
-lemma j_smul_eq (γ : SL(2, ℤ)) (τ : ℍ) : j (γ • τ) = j τ := by
+lemma j_smul_eq (γ : SL(2, ℤ)) (τ : ℍ) : ModularForm.j (γ • τ) = ModularForm.j τ := by
   have hγ : (Matrix.SpecialLinearGroup.mapGL ℝ γ : GL (Fin 2) ℝ) ∈ 𝒮ℒ := ⟨γ, rfl⟩
   have h4 := SlashInvariantForm.slash_action_eqn'' ModularForm.E₄ hγ τ
   have hΔ := SlashInvariantForm.slash_action_eqn'' CuspForm.discriminant hγ τ
@@ -295,27 +285,27 @@ lemma j_smul_eq (γ : SL(2, ℤ)) (τ : ℍ) : j (γ • τ) = j τ := by
     denom_mapGL_eq_denomZ] at h4 hΔ
   have hd : denomZ γ τ ≠ 0 := denomZ_ne_zero γ τ
   have hΔ0 : ModularForm.discriminant τ ≠ 0 := ModularForm.discriminant_ne_zero τ
-  simp only [j, ModularForm.j]
+  simp only [ModularForm.j]
   rw [h4, hΔ, zpow_ofNat, zpow_ofNat]
   field_simp
 
-lemma smul_j (γ : SL(2, ℤ)) : γ • j = j := by
+lemma smul_j (γ : SL(2, ℤ)) : γ • ModularForm.j = ModularForm.j := by
   funext τ; rw [sl_smul_apply, j_smul_eq]
 
 lemma smul_frickeF {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) (a : Fin 2 → ZMod N) :
     γ • frickeF N a = frickeF N (vecMulSL N a γ⁻¹) := by
   funext τ; rw [sl_smul_apply, frickeF_slash]
 
-def levelGen (N : ℕ) : Set (ℍ → ℂ) := insert j (Set.range fun i : FrickeIdx N ↦ frickeF N i.1)
+def levelGen (N : ℕ) : Set (ℍ → ℂ) := insert ModularForm.j (Set.range fun i : FrickeIdx N ↦ frickeF N i.1)
 
 def levelRing (N : ℕ) : Subalgebra ℂ (ℍ → ℂ) := Algebra.adjoin ℂ (levelGen N)
 
-lemma j_mem_levelRing (N : ℕ) : j ∈ levelRing N := Algebra.subset_adjoin (Set.mem_insert _ _)
+lemma j_mem_levelRing (N : ℕ) : ModularForm.j ∈ levelRing N := Algebra.subset_adjoin (Set.mem_insert _ _)
 
 lemma frickeF_mem_levelRing {N : ℕ} (i : FrickeIdx N) : frickeF N i.1 ∈ levelRing N :=
   Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨i, rfl⟩)
 
-lemma mdifferentiable_j : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) j :=
+lemma mdifferentiable_j : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) ModularForm.j :=
   (ModularForm.E₄.holo'.pow 3).div CuspForm.discriminant.holo' ModularForm.discriminant_ne_zero
 
 lemma levelGen_subset_HolFn (N : ℕ) [NeZero N] : levelGen N ⊆ HolFn := by
@@ -475,7 +465,7 @@ theorem finrank_levelField_fixed (N : ℕ) [NeZero N] :
       (levelFixer N).index := by
   rw [FixedPoints.finrank_eq_card, card_LevelGrp]
 
-def _root_.WLight.jA (N : ℕ) : ↥(levelRing N) := ⟨j, j_mem_levelRing N⟩
+def _root_.WLight.jA (N : ℕ) : ↥(levelRing N) := ⟨ModularForm.j, j_mem_levelRing N⟩
 
 open _root_.WLight
 
@@ -483,13 +473,13 @@ def _root_.WLight.jK (N : ℕ) [NeZero N] : levelField N := algebraMap ↥(level
 
 open _root_.WLight
 lemma aeval_j_apply (P : Polynomial ℂ) (τ : ℍ) :
-    (Polynomial.aeval j P : ℍ → ℂ) τ = Polynomial.eval (j τ) P := by
-  rw [show (Polynomial.aeval j P : ℍ → ℂ) τ = Pi.evalAlgHom ℂ (fun _ : ℍ ↦ ℂ) τ (Polynomial.aeval j P)
+    (Polynomial.aeval ModularForm.j P : ℍ → ℂ) τ = Polynomial.eval (ModularForm.j τ) P := by
+  rw [show (Polynomial.aeval ModularForm.j P : ℍ → ℂ) τ = Pi.evalAlgHom ℂ (fun _ : ℍ ↦ ℂ) τ (Polynomial.aeval ModularForm.j P)
     from rfl, ← Polynomial.aeval_algHom_apply, ← Polynomial.coe_aeval_eq_eval]
   rfl
 
 lemma coe_aeval_jA (N : ℕ) (P : Polynomial ℂ) :
-    ((Polynomial.aeval (jA N) P : ↥(levelRing N)) : ℍ → ℂ) = fun τ ↦ Polynomial.eval (j τ) P := by
+    ((Polynomial.aeval (jA N) P : ↥(levelRing N)) : ℍ → ℂ) = fun τ ↦ Polynomial.eval (ModularForm.j τ) P := by
   rw [Polynomial.aeval_subalgebra_coe]
   funext τ
   exact aeval_j_apply P τ
@@ -658,7 +648,7 @@ theorem finrank_adjoin_j_levelField (N : ℕ) [NeZero N] :
 theorem transcendental_jA (N : ℕ) [NeZero N] : Transcendental ℂ (jA N) := by
   rw [transcendental_iff]
   intro P hP
-  have hfun : (fun τ : ℍ ↦ Polynomial.eval (j τ) P) = 0 := by
+  have hfun : (fun τ : ℍ ↦ Polynomial.eval (ModularForm.j τ) P) = 0 := by
     rw [← coe_aeval_jA N P, hP]; rfl
   apply Polynomial.eq_zero_of_infinite_isRoot
   have : {x : ℂ | P.IsRoot x} = Set.univ := by
@@ -867,12 +857,12 @@ scoped instance grpField_faithful : FaithfulSMul (LevelGrp N) D.field :=
 scoped instance grpField_smulCommClass : SMulCommClass (LevelGrp N) ℂ D.field :=
   IsFractionRing.smulCommClass (LevelGrp N) ℂ ↥D.ring ℂ D.field
 
-def jA : ↥D.ring := ⟨j, D.levelRing_le_ring (j_mem_levelRing N)⟩
+def jA : ↥D.ring := ⟨ModularForm.j, D.levelRing_le_ring (j_mem_levelRing N)⟩
 
 def jK : D.field := algebraMap ↥D.ring D.field D.jA
 
 lemma coe_aeval_jA (P : Polynomial ℂ) :
-    ((Polynomial.aeval D.jA P : ↥D.ring) : ℍ → ℂ) = fun τ ↦ Polynomial.eval (j τ) P := by
+    ((Polynomial.aeval D.jA P : ↥D.ring) : ℍ → ℂ) = fun τ ↦ Polynomial.eval (ModularForm.j τ) P := by
   rw [Polynomial.aeval_subalgebra_coe]
   funext τ
   exact aeval_j_apply P τ
@@ -933,7 +923,7 @@ open scoped UpperHalfPlane Manifold MatrixGroups ModularForm
 theorem r5_fixed_frac_polynomial {N : ℕ} [NeZero N] {a b : ℍ → ℂ}
     (haA : a ∈ levelRing N) (hbA : b ∈ levelRing N) (hb0 : b ≠ 0)
     (hinv : ∀ γ : SL(2, ℤ), a * (b ∘ (γ • ·)) = (a ∘ (γ • ·)) * b) :
-    ∃ p q : Polynomial ℂ, q ≠ 0 ∧ a * (fun τ ↦ q.eval (j τ)) = b * (fun τ ↦ p.eval (j τ)) := by
+    ∃ p q : Polynomial ℂ, q ≠ 0 ∧ a * (fun τ ↦ q.eval (ModularForm.j τ)) = b * (fun τ ↦ p.eval (ModularForm.j τ)) := by
   set aR : ↥(levelRing N) := ⟨a, haA⟩
   set bR : ↥(levelRing N) := ⟨b, hbA⟩
   have hbR0 : bR ≠ 0 := fun h ↦ hb0 (congrArg Subtype.val h)

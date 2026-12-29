@@ -19,20 +19,24 @@
   shelf in `Reserve`, built so it stays green and diffed by nothing. Its premises are copies — the
   live module keeps its own.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplexLeft
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
-import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
-import FLTForHuman.AutomorphicForm.Adelic.Basic
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.Projections
-import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
-import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplexLeft
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplexAPI
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvolution
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.ConstantTerm
+public import FLTForHuman.AutomorphicForm.Adelic.Basic
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.Projections
+public import FLTForHuman.NumberTheory.AdelicHaar.GeneralLinear
+public import FLTForHuman.NumberTheory.AdelicHaar.MulRightInvariant
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the pin's `letI := glBorel` / `haveI := borelSpace_…` walls; the live module scopes the same

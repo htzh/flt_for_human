@@ -11,8 +11,12 @@
   `dif_pos`/`dif_neg` are v4.34-deprecated; the port uses
   `dite_eq_left`/`dite_eq_right`.
 -/
-import FLTForHuman.ModularCurve.Defs.QAdicPlace
-import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+module
+
+public import FLTForHuman.ModularCurve.Defs.QAdicPlace
+public import FLTForHuman.ModularCurve.Defs.ArithmeticGalois
+
+@[expose] public section
 
 set_option autoImplicit false
 

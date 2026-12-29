@@ -18,12 +18,16 @@
   `two_mul_ramification_eq_card_stabilizer`) stay where they are and only plug
   in these algebraic facts.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.NumberTheory.Modular
-import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Tactic.Group
-import Mathlib.Tactic
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.NumberTheory.Modular
+public import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

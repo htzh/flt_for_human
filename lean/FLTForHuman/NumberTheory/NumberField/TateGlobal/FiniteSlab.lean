@@ -12,7 +12,11 @@
   Build notes: the pin's `p2m_*` scaffolding is dropped; no file-wide option
   beyond `set_option autoImplicit false`.
 -/
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.ReferenceMeasure
+module
+
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.ReferenceMeasure -- shake: keep
+
+@[expose] public section
 
 set_option autoImplicit false
 

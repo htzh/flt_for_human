@@ -21,19 +21,22 @@
   spec-pin: Theorems/Thm_ModularCurve_exists_injective_doubleCoset_forall_diamondPullbackModL_smul_place_eq_of_ord_neg.lean
   spec-pin: P2M/Sol/S_ModularCurve_exists_injective_doubleCoset_forall_diamondPullbackModL_smul_place_eq_of_ord_neg.lean
 -/
-import FLTForHuman.ModularCurve.X0.FunctionFieldFull
-import FLTForHuman.ModularCurve.FullLevelFunctionField
-import FLTForHuman.ModularCurve.IsDiamondPullbackModL
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.ModularCurve.XH.SlotDiamondDictionary
-import FLTForHuman.ModularCurve.FullLevelSlotAlgHom
-import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
-import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesRingHom
-import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-import FLTForHuman.ModularCurve.Analytic.CuspBookkeeping
-import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
-import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.ModularCurve.X0.FunctionFieldFull
+public import FLTForHuman.ModularCurve.FullLevelFunctionField
+public import FLTForHuman.ModularCurve.IsDiamondPullbackModL
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.ModularCurve.XH.SlotDiamondDictionary
+public import FLTForHuman.ModularCurve.FullLevelSlotAlgHom
+public import FLTForHuman.AlgebraicCurve.Place.OrbitCardinality
+public import FLTForHuman.AlgebraicCurve.Place.LaurentSeriesRingHom
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import FLTForHuman.ModularCurve.Degree.JqCyclotomicConjugates
+public import FLTForHuman.ModularCurve.X1.FunctionFieldInclusion
+public import Mathlib.Tactic
+
+@[expose] public section
 set_option autoImplicit false
 
 noncomputable section

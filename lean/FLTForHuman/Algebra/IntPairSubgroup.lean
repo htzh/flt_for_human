@@ -37,11 +37,14 @@
 
   This module is mathlib-only.  It imports no `FLTForHuman` module.
 -/
-import Mathlib.GroupTheory.Archimedean
-import Mathlib.LinearAlgebra.FreeModule.Int
-import Mathlib.Algebra.Group.Subgroup.Lattice
-import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.GroupTheory.Archimedean
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

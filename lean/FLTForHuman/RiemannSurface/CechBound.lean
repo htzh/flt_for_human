@@ -28,10 +28,13 @@ in `CoverBound` gives surjectivity (and together with a boundary argument, injec
 `jBdd`; thus the bounded and ordinary holomorphic Čech `H¹` on a chart-disk cover are
 isomorphic.  No Dolbeault/Kirov import or abstract sheaf cohomology comparison is used.
 -/
+module
 
-import FLTForHuman.RiemannSurface.BddHolo
-import FLTForHuman.RiemannSurface.PlanarCousin
-import FLTForHuman.RiemannSurface.CoverBound
+public import FLTForHuman.RiemannSurface.BddHolo
+public import FLTForHuman.RiemannSurface.PlanarCousin
+public import FLTForHuman.RiemannSurface.CoverBound
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

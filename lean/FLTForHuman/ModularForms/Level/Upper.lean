@@ -12,8 +12,12 @@
   FLT provenance, pinned `aa2d8b3`:
   `Definitions/Def_CohCarrier_Level.lean:90–106` — `Gamma0Upper`, `mem_Gamma0Upper`.
 -/
-import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

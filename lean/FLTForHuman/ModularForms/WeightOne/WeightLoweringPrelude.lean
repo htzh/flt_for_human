@@ -29,9 +29,12 @@
   124 ok / 0 mismatch). Wiring it here would diff these copies against pin statements written with
   the pin's section variables, which is a spelling difference, not a content one.
 -/
-import FLTForHuman.ModularForms.WeightOne.Gamma1Basis
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.LevelN
+module
+
+public import FLTForHuman.ModularForms.WeightOne.Defs.RatAt
+public import FLTForHuman.ModularForms.WeightOne.FrickeFunction
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

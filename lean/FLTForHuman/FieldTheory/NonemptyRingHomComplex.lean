@@ -15,11 +15,15 @@
   Reference (public mirror, pinned):
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_Field_nonempty_ringHom_complex_of_countable.lean>
 -/
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.FieldTheory.IsAlgClosed.Classification
-import Mathlib.Analysis.Complex.Cardinality
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.SetTheory.Cardinal.Continuum
+module
+
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.FieldTheory.IsAlgClosed.Classification
+public import Mathlib.Analysis.Complex.Cardinality
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.SetTheory.Cardinal.Continuum
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

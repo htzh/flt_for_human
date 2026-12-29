@@ -52,9 +52,13 @@
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_exists_regularProlongation_laurentBaseChange_qExpFunctionFieldC.lean
 
 -/
-import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.RingTheory.PowerSeries.Saturation
+module
+
+public import FLTForHuman.ModularCurve.X1.FunctionFieldResidue
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.RingTheory.PowerSeries.Saturation
+
+@[expose] public section
 
 set_option autoImplicit false
 

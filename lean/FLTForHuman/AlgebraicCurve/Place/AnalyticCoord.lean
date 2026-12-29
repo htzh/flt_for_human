@@ -23,15 +23,18 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_analyticCoord_of_agree.lean
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_analyticCoord_of_center.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_analyticCoord_of_center.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.Defs.Divisor
-import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+
+@[expose] public section
 
 set_option autoImplicit false
 

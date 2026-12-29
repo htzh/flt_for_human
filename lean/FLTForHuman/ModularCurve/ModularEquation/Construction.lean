@@ -18,23 +18,26 @@
 
   The pole-bound read-off that needs the splitting lives with its consumer (`Existence`).
 -/
+module
 
-import Mathlib.Algebra.Polynomial.Lifts
-import Mathlib.FieldTheory.Galois.Basic
-import Mathlib.NumberTheory.Cyclotomic.Basic
-import Mathlib.RingTheory.Adjoin.Polynomial.Basic
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.NumberTheory.Cyclotomic.Basic
+public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
-import FLTForHuman.ModularCurve.Defs.Cyclotomic
-import FLTForHuman.ModularCurve.Defs.DedekindPsi
-import FLTForHuman.ModularCurve.Defs.Jq
-import FLTForHuman.ModularCurve.Defs.Laurent
-import FLTForHuman.ModularCurve.Defs.PhiGen
-import FLTForHuman.ModularCurve.Defs.Twist
-import FLTForHuman.ModularCurve.ModularEquation.Support.Descent
-import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
-import FLTForHuman.ModularCurve.ModularEquation.Support.Permutation
-import FLTForHuman.ModularForms.PhiGenDescends
+public import FLTForHuman.ModularCurve.Defs.Cyclotomic
+public import FLTForHuman.ModularCurve.Defs.DedekindPsi
+public import FLTForHuman.ModularCurve.Defs.Jq
+public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.ModularCurve.Defs.PhiGen
+public import FLTForHuman.ModularCurve.Defs.Twist
+public import FLTForHuman.ModularCurve.ModularEquation.Support.Descent
+public import FLTForHuman.ModularCurve.ModularEquation.Support.LevelEmbedding
+public import FLTForHuman.ModularCurve.ModularEquation.Support.Permutation
+public import FLTForHuman.ModularForms.PhiGenDescends
+
+@[expose] public section
 
 set_option autoImplicit false
 

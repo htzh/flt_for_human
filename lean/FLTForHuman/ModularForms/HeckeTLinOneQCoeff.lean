@@ -32,11 +32,15 @@
   spec-pin: P2M/Sol/S_CuspForm_heckeTLinOne_slashOfMemGamma0.lean
 
 -/
-import FLTForHuman.ModularForms.HeckePrelude
-import FLTForHuman.ModularForms.HeckeAnalytic
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.Modular.Forms.Diamond
-import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
+module
+
+public import FLTForHuman.ModularForms.HeckePrelude
+public import FLTForHuman.ModularForms.HeckeAnalytic
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.Modular.Forms.Diamond
+public import FLTForHuman.ModularForms.Defs.Gamma1HeckeOperators
+
+@[expose] public section
 
 set_option autoImplicit false
 

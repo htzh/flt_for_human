@@ -16,7 +16,11 @@
   `Subtype.val`/`instCoeToMatrix` obstruction as `conjUpperMat_mul` is expected
   at the `map_mul'` fields that unfold a product of `SL(2, ℤ)` elements.
 -/
-import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+module
+
+public import FLTForHuman.ModularForms.Defs.CohCarrierLevel
+
+@[expose] public section
 
 set_option autoImplicit false
 

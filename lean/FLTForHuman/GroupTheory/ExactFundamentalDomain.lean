@@ -34,7 +34,15 @@
   spec-pin: Theorems/Thm_Subgroup_exists_exact_fundamental_domain_of_secondCountableTopology.lean
   spec-pin: P2M/Sol/S_Subgroup_exists_exact_fundamental_domain_of_secondCountableTopology.lean
 -/
-import Mathlib.Topology.Algebra.Group.Basic
+module
+
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Tactic.Bound.Init
+public import Mathlib.Topology.Algebra.Group.Defs
+public import Mathlib.Topology.Bases
+
+@[expose] public section
 
 set_option autoImplicit false
 

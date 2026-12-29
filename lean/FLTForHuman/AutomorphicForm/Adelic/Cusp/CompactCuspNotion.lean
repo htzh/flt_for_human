@@ -22,12 +22,22 @@
 
   spec-pin: Definitions/Def_AutomorphicForm_ViaCompactCuspNotion.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArithRealization
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
-import FLTForHuman.ModularForms.WeightOne.EisensteinChiNegThree
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ArithRealization
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsCompact
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightCharTransport
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import FLTForHuman.ModularForms.Defs.EisensteinChiNegThree
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -33,12 +33,16 @@ the `Def_` module's Galois block, which the carrier gate of this set does not ca
 spec-pin: Theorems/Thm_AlgebraicCurve_DivisorialWeilPairingData_toHom_injective_of_divisible.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_DivisorialWeilPairingData_toHom_injective_of_divisible.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Pic0.WeilPairing
-import FLTForHuman.AlgebraicCurve.WeilExchange.WeilReciprocity
-import Mathlib.FieldTheory.KummerExtension
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.RatFunc.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Pic0.WeilPairing
+public import FLTForHuman.AlgebraicCurve.WeilExchange.WeilReciprocity
+public import Mathlib.FieldTheory.KummerExtension
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.RatFunc.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

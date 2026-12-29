@@ -22,12 +22,12 @@
   spec-pin: Theorems/Thm_ModularCurve_c6_tatePowerSeries.lean
   spec-pin: Theorems/Thm_ModularCurve_j_tateLaurent.lean
 -/
-import FLTForHuman.ModularCurve.Defs.QExpandCharP
-import FLTForHuman.ModularCurve.Degree.PrimeNonAdjoin
-import FLTForHuman.ModularCurve.FunctionFieldGeneration.ModularPolynomialExistence
-import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
-import Mathlib.Algebra.Polynomial.Eval.Irreducible
-import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+module
+
+public import FLTForHuman.ModularCurve.X1.IntegralityJqNModC
+public import FLTForHuman.ModularCurve.Defs.TateFormal
+
+@[expose] public section
 
 set_option autoImplicit false
 -- The pin installs the `Fact (Nat.Prime (ringChar K))` and `NeZero ((d : ℕ) : K)`

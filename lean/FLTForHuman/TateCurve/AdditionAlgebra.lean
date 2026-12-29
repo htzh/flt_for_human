@@ -1,8 +1,12 @@
-import FLTForHuman.TateCurve.SeriesIdentities
-import FLTForHuman.TateCurve.QShift
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
-import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
-import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+module
+
+public import FLTForHuman.TateCurve.SeriesIdentities
+public import FLTForHuman.TateCurve.QShift
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+
+@[expose] public section
 
 set_option autoImplicit false
 

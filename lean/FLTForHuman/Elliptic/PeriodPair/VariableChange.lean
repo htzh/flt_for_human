@@ -15,8 +15,12 @@
   Reference (public mirror, pinned):
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_PeriodPair_exists_variableChange_smul_weierstrassCurve_eq.lean>
 -/
-import FLTForHuman.Elliptic.PeriodPair.JLine
-import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.JLine
+public import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.style.haveILetI false

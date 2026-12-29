@@ -31,24 +31,28 @@
   spec-pin: Theorems/Thm_AutomorphicForm_CuspidalSpectrum_exists_commute_lift_heckeCosetSum_of_isLevelSphericalOfType.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalSpectrum_exists_commute_lift_heckeCosetSum_of_isLevelSphericalOfType.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumOrthogonality
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
-import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
-import FLTForHuman.AutomorphicForm.Adelic.RightConvCosetSum
-import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
-import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.ConstituentModulus
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrierAPI
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumLift
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumOrthogonality
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumPairing
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumTranslation
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumConvAction
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicCuspSpace
+public import FLTForHuman.AutomorphicForm.Adelic.IsotypicArchType
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvCosetSum
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvPreservation
+public import FLTForHuman.AutomorphicForm.Adelic.ArchWeightChar
+public import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFn
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicDock.LocalEmbedding
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

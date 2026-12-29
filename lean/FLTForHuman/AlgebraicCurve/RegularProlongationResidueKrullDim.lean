@@ -31,11 +31,11 @@ argument, `:741` the headline).
 ## What the transcription measured, and the four places it drifts
 
 **The pin has two `private` helpers, not none** (contrary to the order's "the pin has no `private`
-helper in this file"): `:162` `residue_eq_zero_iff` and `:167` `algebraMap_mem`, both declared
+helper in this file"): `:162` `residue_eq_zero_iff` and `:167` `algebraMap_mem_integers`, both declared
 `private theorem _root_.Conn1Sol.…` and both re-exported with `p2m_export`. They are `private` here too,
 and the engine diff is **59/59 by statement hash** (57 public + 2 private). Measured surface gate: with
 `private` dropped *both* read `ok` — `59 ok, 0 mismatch, 0 missing, 0 own` (so the manager may promote
-them; only `algebraMap_mem` keeps its pin name, see (2)).
+them; only `algebraMap_mem_integers` keeps its pin name, see (2)).
 
 1. **`residue_cst` needs the pin's bare `residue`.** The pin writes `residue A a` for
    `IsLocalRing.residue`; inside `namespace AlgebraicCurve.RegularProlongation` the structure's own
@@ -90,19 +90,23 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_AlgebraicCurve_RegularProlongation_exists_forall_residue_eq_algebraMap_of_mem_residueSpan_inf_of_krullDimLE_one.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_RegularProlongation_exists_forall_residue_eq_algebraMap_of_mem_residueSpan_inf_of_krullDimLE_one.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.Place
-import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
-import FLTForHuman.AlgebraicCurve.RegularProlongation
-import FLTForHuman.AlgebraicCurve.RegularProlongationGaussDegree
-import FLTForHuman.AlgebraicCurve.RegularProlongationGaussRepresentation
-import FLTForHuman.AlgebraicCurve.RegularProlongationNonunitSmul
-import FLTForHuman.AlgebraicCurve.RegularProlongationResidueOrd
-import FLTForHuman.FieldTheory.ValuationSubringFinrank
-import FLTForHuman.FieldTheory.ValuationSubringPolynomial
-import FLTForHuman.RingTheory.Valuation.FiniteModule
-import FLTForHuman.RingTheory.LocalRing.DimensionOne
-import FLTForHuman.RingTheory.LocalRing.IdempotentLift
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+public import FLTForHuman.AlgebraicCurve.RegularProlongation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationGaussDegree
+public import FLTForHuman.AlgebraicCurve.RegularProlongationGaussRepresentation
+public import FLTForHuman.AlgebraicCurve.RegularProlongationNonunitSmul
+public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueOrd
+public import FLTForHuman.FieldTheory.ValuationSubringFinrank
+public import FLTForHuman.FieldTheory.ValuationSubringPolynomial
+public import FLTForHuman.RingTheory.Valuation.FiniteModule
+public import FLTForHuman.RingTheory.LocalRing.DimensionOne
+public import FLTForHuman.RingTheory.LocalRing.IdempotentLift
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -263,16 +267,16 @@ variable (R : RegularProlongation A F Fb)
 theorem mem_iff_le (x : F) : x ∈ R.integers ↔ R.integers.valuation x ≤ 1 :=
   (R.integers.valuation_le_one_iff x).symm
 
-private theorem residue_eq_zero_iff_of_mem {x : F} (hx : x ∈ R.integers) :
+theorem residue_eq_zero_iff_of_mem {x : F} (hx : x ∈ R.integers) :
     R.residue ⟨x, hx⟩ = 0 ↔ R.integers.valuation x < 1 := by
   rw [← R.integers.valuation_lt_one_iff ⟨x, hx⟩, ← R.ker_residue, RingHom.mem_ker]
 
-private theorem algebraMap_mem {a : L} (ha : a ∈ A) : algebraMap L F a ∈ R.integers :=
+theorem algebraMap_mem_integers {a : L} (ha : a ∈ A) : algebraMap L F a ∈ R.integers :=
   (R.algebraMap_mem_iff a).mpr ha
 
 
 noncomputable def cst : A →+* R.integers :=
-  ((algebraMap L F).comp A.subtype).codRestrict R.integers fun a => algebraMap_mem R a.2
+  ((algebraMap L F).comp A.subtype).codRestrict R.integers fun a => algebraMap_mem_integers R a.2
 
 @[scoped simp] theorem coe_cst (a : A) : ((cst R a : R.integers) : F) = algebraMap L F a := rfl
 
@@ -283,7 +287,7 @@ theorem residue_cst (a : A) :
 theorem valuation_algebraMap_lt {a : L} (ha : A.valuation a < 1) :
     R.integers.valuation (algebraMap L F a) < 1 := by
   have haA : a ∈ A := (A.valuation_le_one_iff a).mp ha.le
-  rw [← residue_eq_zero_iff_of_mem R (algebraMap_mem R haA)]
+  rw [← residue_eq_zero_iff_of_mem R (algebraMap_mem_integers R haA)]
   have hmax : (⟨a, haA⟩ : A) ∈ maximalIdeal A := (A.valuation_lt_one_iff _).mpr ha
   have := residue_cst R ⟨a, haA⟩
   rw [(IsLocalRing.residue_eq_zero_iff _).mpr hmax, map_zero] at this
@@ -326,13 +330,13 @@ def Sg (g : F) : Subalgebra A F where
   one_mem' := ⟨fun _ => one_mem _, InT.one L _⟩
   add_mem' := fun ha hb => ⟨fun i => add_mem (ha.1 i) (hb.1 i), ha.2.add hb.2⟩
   zero_mem' := ⟨fun _ => zero_mem _, InT.zero L _⟩
-  algebraMap_mem' := fun a => ⟨fun i => algebraMap_mem (R i) a.2, InT.const L _ _⟩
+  algebraMap_mem' := fun a => ⟨fun i => algebraMap_mem_integers (R i) a.2, InT.const L _ _⟩
 
 theorem mem_Sg_iff {g u : F} : u ∈ Sg R g ↔ (∀ i, u ∈ (R i).integers) ∧ InT L g u := Iff.rfl
 
 theorem aeval_mem_Sg {g : F} (hg : ∀ i, g ∈ (R i).integers) {p : L[X]} (hp : ∀ j, p.coeff j ∈ A) :
     aeval g p ∈ Sg R g :=
-  ⟨fun i => aeval_mem_valuationSubring (hg i) fun j => algebraMap_mem (R i) (hp j), InT.aeval _ _⟩
+  ⟨fun i => aeval_mem_valuationSubring (hg i) fun j => algebraMap_mem_integers (R i) (hp j), InT.aeval _ _⟩
 
 theorem self_mem_Sg {g : F} (hg : ∀ i, g ∈ (R i).integers) : g ∈ Sg R g := ⟨hg, InT.self L g⟩
 
@@ -441,7 +445,7 @@ def rho (g : F) : Submodule (ResidueField A) (∀ i, Fb i) where
   smul_mem' := by
     rintro c _ ⟨u, hu, huT, hures⟩
     obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective c
-    refine ⟨algebraMap L F a * u, fun i => mul_mem (algebraMap_mem (R i) a.2) (hu i),
+    refine ⟨algebraMap L F a * u, fun i => mul_mem (algebraMap_mem_integers (R i) a.2) (hu i),
       (InT.const L g _).mul huT, fun i => ?_⟩
     rw [Pi.smul_apply, Algebra.smul_def, ← hures i, ← residue_cst (R i) a, ← map_mul]
     rfl
@@ -471,7 +475,7 @@ theorem mul_mem_rho {g : F} {x y : ∀ i, Fb i} (hx : x ∈ rho R g) (hy : y ∈
 theorem const_mem_rho (g : F) (c : ResidueField A) :
     (fun i => algebraMap (ResidueField A) (Fb i) c) ∈ rho R g := by
   obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective c
-  exact ⟨algebraMap L F a, fun i => algebraMap_mem (R i) a.2, InT.const L g _,
+  exact ⟨algebraMap L F a, fun i => algebraMap_mem_integers (R i) a.2, InT.const L g _,
     fun i => residue_cst (R i) a⟩
 
 end Setting
@@ -687,7 +691,7 @@ theorem subsingleton_of_maximalIdeal_eq_bot (hm : ∀ π ∈ maximalIdeal A, π 
     have : g = algebraMap L F c⁻¹ * (c • g) := by
       rw [Algebra.smul_def, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hc0, map_one, one_mul]
     rw [this]
-    exact mul_mem (algebraMap_mem (R i) (hall _)) hcg
+    exact mul_mem (algebraMap_mem_integers (R i) (hall _)) hcg
   apply hR
   show (R i).integers = (R j).integers
   ext g

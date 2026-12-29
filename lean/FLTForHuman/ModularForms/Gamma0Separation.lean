@@ -45,9 +45,12 @@ Port notes (order HDH4).
 spec-pin: Theorems/Thm_ModularForm_exists_gamma0_apply_mul_apply_ne_of_forall_smul_ne.lean
 spec-pin: P2M/Sol/S_ModularForm_exists_gamma0_apply_mul_apply_ne_of_forall_smul_ne.lean
 -/
-import FLTForHuman.Elliptic.PeriodPair.EisensteinBridge
-import FLTForHuman.Elliptic.PeriodPair.ScaleUnits
-import FLTForHuman.ModularCurve.TateSlots.Invariants
+module
+
+public import FLTForHuman.Elliptic.PeriodPair.EisensteinBridge
+public import FLTForHuman.ModularCurve.TateSlots.Invariants
+
+@[expose] public section
 
 noncomputable section
 

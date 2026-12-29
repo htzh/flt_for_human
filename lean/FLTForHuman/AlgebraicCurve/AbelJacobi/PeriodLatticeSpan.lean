@@ -65,22 +65,23 @@ path-calculus laws are used instead.
 spec-pin: Theorems/Thm_AlgebraicCurve_span_real_pathPeriodLattice_eq_top.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_span_real_pathPeriodLattice_eq_top.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PathIntegralCalculus
-import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
-import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
-import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
-import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
-import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
-import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Analysis.Complex.OpenMapping
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.Topology.Connected.LocallyPathConnected
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PathPrimitive
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+public import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.IsCurveOver.EssFiniteType
+public import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+public import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Analysis.Complex.OpenMapping
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.Topology.Connected.LocallyPathConnected
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -104,7 +105,7 @@ variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 private abbrev φ : Place ℂ F → PartialEquiv (Place ℂ F) ℂ := extChartAt 𝓘(ℂ, ℂ)
 
 /-- The image of a place in its own chart. -/
-private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
+abbrev chartCenter (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
 
 /-- The hypothesis that the chart at a place reads a function as a meromorphic function of the
 place's order.  One home: `PrimitiveAlongProof.ChartCompatible` (`PrimitiveAlong.lean`); the pin
@@ -129,11 +130,11 @@ private theorem dCoordFn_mem_and_ne {K F : Type*} [Field K] [Field F] [Algebra K
 image of that place in its chart. -/
 private theorem eventually_mem_chart (v : Place ℂ F) {f : F}
     (hf : f ∈ v.toValuationSubring) :
-    ∀ᶠ ζ in 𝓝 (ctr v), f ∈ ((φ v).symm ζ).toValuationSubring := by
+    ∀ᶠ ζ in 𝓝 (chartCenter v), f ∈ ((φ v).symm ζ).toValuationSubring := by
   by_cases hf0 : f = 0
   · exact Filter.Eventually.of_forall fun ζ => by rw [hf0]; exact zero_mem _
   have hopen := Place.isOpen_setOf_mem_toValuationSubring (F := F) (f := f) hf0
-  have hmem : (φ v).symm (ctr v) ∈ {Q : Place ℂ F | f ∈ Q.toValuationSubring} := by
+  have hmem : (φ v).symm (chartCenter v) ∈ {Q : Place ℂ F | f ∈ Q.toValuationSubring} := by
     rw [extChartAt_to_inv]
     exact hf
   exact (continuousAt_extChartAt_symm v).preimage_mem_nhds (hopen.mem_nhds hmem)
@@ -205,8 +206,8 @@ variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 /-- The derivative of the reading of the coordinate function is nonzero near the image of the
 place: the coordinate has order one there, so its reading vanishes to first order. -/
 private theorem eventually_deriv_chartRead_dCoordFn_ne_zero (hF : ChartCompatible F)
-    (v : Place ℂ F) : ∀ᶠ z in 𝓝 (ctr v), deriv (v.chartRead v.dCoordFn) z ≠ 0 := by
-  set x₀ := ctr v with hx₀
+    (v : Place ℂ F) : ∀ᶠ z in 𝓝 (chartCenter v), deriv (v.chartRead v.dCoordFn) z ≠ 0 := by
+  set x₀ := chartCenter v with hx₀
   have hord := Place.ord_dCoordFn (K := ℂ) v
   have hπ0 : v.dCoordFn ≠ 0 := by
     intro h
@@ -253,7 +254,7 @@ private theorem eventually_deriv_chartRead_dCoordFn_ne_zero (hF : ChartCompatibl
 that place: the coefficient's reading vanishes identically, so the coefficient does. -/
 private theorem eq_zero_of_readDifferential_eventually_eq_zero (hF : ChartCompatible F)
     (v : Place ℂ F) [v.DCoordGenerates] (θ : Ω[F⁄ℂ])
-    (h0 : ∀ᶠ z in 𝓝 (ctr v), v.readDifferential θ z = 0) : θ = 0 := by
+    (h0 : ∀ᶠ z in 𝓝 (chartCenter v), v.readDifferential θ z = 0) : θ = 0 := by
   have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
   set c := v.differentialCoeff θ with hc
   suffices hc0 : c = 0 by
@@ -261,13 +262,13 @@ private theorem eq_zero_of_readDifferential_eventually_eq_zero (hF : ChartCompat
     rw [hc0, zero_smul] at hη
     exact hη.symm
   by_contra hc0
-  have hread : ∀ᶠ z in 𝓝 (ctr v), v.chartRead c z = 0 := by
+  have hread : ∀ᶠ z in 𝓝 (chartCenter v), v.chartRead c z = 0 := by
     filter_upwards [h0, eventually_deriv_chartRead_dCoordFn_ne_zero hF v] with z hz hz'
     exact (mul_eq_zero.mp hz).resolve_right hz'
-  have htop : meromorphicOrderAt (v.chartRead c) (ctr v) = ⊤ :=
+  have htop : meromorphicOrderAt (v.chartRead c) (chartCenter v) = ⊤ :=
     meromorphicOrderAt_eq_top_iff.mpr (hread.filter_mono nhdsWithin_le_nhds)
   have hmero := (hF c hc0 v).2
-  change meromorphicOrderAt (v.chartRead c) (ctr v) = _ at hmero
+  change meromorphicOrderAt (v.chartRead c) (chartCenter v) = _ at hmero
   rw [htop] at hmero
   exact WithTop.top_ne_coe hmero
 
@@ -307,7 +308,7 @@ the sum of the coefficients, and evaluation at a place is linear on integral ele
 private theorem readDifferential_finset_sum (_hF : ChartCompatible F) (w : Place ℂ F)
     [w.DCoordGenerates] {ι : Type*} (s : Finset ι) (c : ι → ℂ) (η : ι → Ω[F⁄ℂ])
     (hη : ∀ i ∈ s, w.differentialCoeff (η i) ∈ w.toValuationSubring) :
-    w.readDifferential (∑ i ∈ s, c i • η i) =ᶠ[𝓝 (ctr w)]
+    w.readDifferential (∑ i ∈ s, c i • η i) =ᶠ[𝓝 (chartCenter w)]
       fun z => ∑ i ∈ s, c i * w.readDifferential (η i) z := by
   classical
   have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler
@@ -321,7 +322,7 @@ private theorem readDifferential_finset_sum (_hF : ChartCompatible F) (w : Place
         rw [← Place.differentialCoeff_smul, algebraMap_smul]
       rw [Finset.sum_insert ha, Finset.sum_insert ha, Place.differentialCoeff_add'', hsm,
         ih (fun i hi => hη i (Finset.mem_insert_of_mem hi))]
-  have hmem : ∀ᶠ z in 𝓝 (ctr w),
+  have hmem : ∀ᶠ z in 𝓝 (chartCenter w),
       ∀ i ∈ s, w.differentialCoeff (η i) ∈ ((φ w).symm z).toValuationSubring :=
     Filter.eventually_all_finset s |>.2 fun i hi => eventually_mem_chart w (hη i hi)
   filter_upwards [hmem] with z hz
@@ -347,9 +348,9 @@ variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
 /-- The straight segment from the image of a place to a point of its chart. -/
 def seg (v : Place ℂ F) (z : ℂ) (t : unitInterval) : ℂ :=
-  ctr v + ((t : ℝ) : ℂ) * (z - ctr v)
+  chartCenter v + ((t : ℝ) : ℂ) * (z - chartCenter v)
 
-private theorem seg_zero (v : Place ℂ F) (z : ℂ) : seg v z 0 = ctr v := by
+private theorem seg_zero (v : Place ℂ F) (z : ℂ) : seg v z 0 = chartCenter v := by
   simp [seg]
 
 private theorem seg_one (v : Place ℂ F) (z : ℂ) : seg v z 1 = z := by
@@ -359,21 +360,21 @@ theorem continuous_seg (v : Place ℂ F) (z : ℂ) : Continuous (seg v z) := by
   unfold seg
   fun_prop
 
-private theorem seg_mem_ball (v : Place ℂ F) {z : ℂ} {r : ℝ} (hz : z ∈ Metric.ball (ctr v) r)
-    (t : unitInterval) : seg v z t ∈ Metric.ball (ctr v) r := by
+private theorem seg_mem_ball (v : Place ℂ F) {z : ℂ} {r : ℝ} (hz : z ∈ Metric.ball (chartCenter v) r)
+    (t : unitInterval) : seg v z t ∈ Metric.ball (chartCenter v) r := by
   rw [Metric.mem_ball, dist_eq_norm] at hz ⊢
   have ht0 : 0 ≤ (t : ℝ) := t.2.1
   have ht1 : (t : ℝ) ≤ 1 := t.2.2
-  have hsub : seg v z t - ctr v = ((t : ℝ) : ℂ) * (z - ctr v) := by simp [seg]
+  have hsub : seg v z t - chartCenter v = ((t : ℝ) : ℂ) * (z - chartCenter v) := by simp [seg]
   rw [hsub, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht0]
-  calc (t : ℝ) * ‖z - ctr v‖ ≤ 1 * ‖z - ctr v‖ :=
+  calc (t : ℝ) * ‖z - chartCenter v‖ ≤ 1 * ‖z - chartCenter v‖ :=
         mul_le_mul_of_nonneg_right ht1 (norm_nonneg _)
-    _ = ‖z - ctr v‖ := one_mul _
+    _ = ‖z - chartCenter v‖ := one_mul _
     _ < r := hz
 
 /-- The path in the curve read off the straight segment in the chart at `v`. -/
-private def segPath (v : Place ℂ F) {r : ℝ} (hr : Metric.ball (ctr v) r ⊆ (φ v).target) {z : ℂ}
-    (hz : z ∈ Metric.ball (ctr v) r) : Path v ((φ v).symm z) where
+private def segPath (v : Place ℂ F) {r : ℝ} (hr : Metric.ball (chartCenter v) r ⊆ (φ v).target) {z : ℂ}
+    (hz : z ∈ Metric.ball (chartCenter v) r) : Path v ((φ v).symm z) where
   toFun t := (φ v).symm (seg v z t)
   continuous_toFun :=
     (continuousOn_extChartAt_symm v).comp_continuous (continuous_seg v z)
@@ -386,8 +387,8 @@ private def segPath (v : Place ℂ F) {r : ℝ} (hr : Metric.ball (ctr v) r ⊆ 
     rw [seg_one]
 
 private theorem segPath_apply (v : Place ℂ F) {r : ℝ}
-    (hr : Metric.ball (ctr v) r ⊆ (φ v).target) {z : ℂ}
-    (hz : z ∈ Metric.ball (ctr v) r) (t : unitInterval) :
+    (hr : Metric.ball (chartCenter v) r ⊆ (φ v).target) {z : ℂ}
+    (hz : z ∈ Metric.ball (chartCenter v) r) (t : unitInterval) :
     segPath v hr hz t = (φ v).symm (seg v z t) := rfl
 
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
@@ -398,16 +399,16 @@ private theorem isPrimitiveAlong_segPath (_hfg : ∃ x : F, Transcendental ℂ x
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ChartCompatible F) (hgen : ∀ v : Place ℂ F, v.DCoordGenerates)
     {η : Ω[F⁄ℂ]} (_hη : η ∈ regularDifferentials ℂ F) (v : Place ℂ F) {r : ℝ}
-    (hr : Metric.ball (ctr v) r ⊆ (φ v).target)
-    (hreg : ∀ ζ ∈ Metric.ball (ctr v) r,
+    (hr : Metric.ball (chartCenter v) r ⊆ (φ v).target)
+    (hreg : ∀ ζ ∈ Metric.ball (chartCenter v) r,
       v.differentialCoeff η ∈ ((φ v).symm ζ).toValuationSubring ∧
         v.dCoordFn ∈ ((φ v).symm ζ).toValuationSubring)
-    {Φ : ℂ → ℂ} (hΦ : ∀ ζ ∈ Metric.ball (ctr v) r, HasDerivAt Φ (v.readDifferential η ζ) ζ)
-    {z : ℂ} (hz : z ∈ Metric.ball (ctr v) r) :
+    {Φ : ℂ → ℂ} (hΦ : ∀ ζ ∈ Metric.ball (chartCenter v) r, HasDerivAt Φ (v.readDifferential η ζ) ζ)
+    {z : ℂ} (hz : z ∈ Metric.ball (chartCenter v) r) :
     IsPrimitiveAlong η (segPath v hr hz) (fun t => Φ (seg v z t)) := by
   have := hgen
   intro t₀
-  have hζ₀ : seg v z t₀ ∈ Metric.ball (ctr v) r := seg_mem_ball v hz t₀
+  have hζ₀ : seg v z t₀ ∈ Metric.ball (chartCenter v) r := seg_mem_ball v hz t₀
   set w : Place ℂ F := (φ v).symm (seg v z t₀) with hw_def
   have hw : w ∈ (φ v).source := (φ v).map_target (hr hζ₀)
   have hφw : φ v w = seg v z t₀ := (φ v).right_inv (hr hζ₀)
@@ -416,16 +417,16 @@ private theorem isPrimitiveAlong_segPath (_hfg : ∃ x : F, Transcendental ℂ x
   · rw [hpt]
     have hchg := PrimitiveAlongProof.readDifferential_change hF (v := v) (w := w) hw
       (PrimitiveAlongProof.differentialCoeff_mem _hη w) (hreg _ hζ₀).1 (hreg _ hζ₀).2
-    have hzt : ∀ᶠ ζ in 𝓝 (ctr w), ζ ∈ (φ w).target := extChartAt_target_mem_nhds _
-    have hzs : ∀ᶠ ζ in 𝓝 (ctr w), (φ w).symm ζ ∈ (φ v).source :=
+    have hzt : ∀ᶠ ζ in 𝓝 (chartCenter w), ζ ∈ (φ w).target := extChartAt_target_mem_nhds _
+    have hzs : ∀ᶠ ζ in 𝓝 (chartCenter w), (φ w).symm ζ ∈ (φ v).source :=
       (continuousAt_extChartAt_symm'' (mem_extChartAt_target _)).preimage_mem_nhds
         (extChartAt_source_mem_nhds' (by rw [extChartAt_to_inv]; exact hw))
-    have hzb : ∀ᶠ ζ in 𝓝 (ctr w), φ v ((φ w).symm ζ) ∈ Metric.ball (ctr v) r := by
-      have hcont : ContinuousAt (φ v ∘ (φ w).symm) (ctr w) :=
+    have hzb : ∀ᶠ ζ in 𝓝 (chartCenter w), φ v ((φ w).symm ζ) ∈ Metric.ball (chartCenter v) r := by
+      have hcont : ContinuousAt (φ v ∘ (φ w).symm) (chartCenter w) :=
         (analyticAt_coordChange_and_continuousAt (mem_extChartAt_target w)
           (by rw [extChartAt_to_inv]; exact hw)).2
       refine hcont.preimage_mem_nhds (Metric.isOpen_ball.mem_nhds ?_)
-      show φ v ((φ w).symm (ctr w)) ∈ Metric.ball (ctr v) r
+      show φ v ((φ w).symm (chartCenter w)) ∈ Metric.ball (chartCenter v) r
       rw [extChartAt_to_inv, hφw]
       exact hζ₀
     filter_upwards [hchg, hzt, hzs, hzb] with ζ h1 h2 h3 h4
@@ -445,13 +446,13 @@ private theorem pathIntegral_segPath (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ChartCompatible F) (hgen : ∀ v : Place ℂ F, v.DCoordGenerates)
     {η : Ω[F⁄ℂ]} (hη : η ∈ regularDifferentials ℂ F) (v : Place ℂ F) {r : ℝ}
-    (hr : Metric.ball (ctr v) r ⊆ (φ v).target)
-    (hreg : ∀ ζ ∈ Metric.ball (ctr v) r,
+    (hr : Metric.ball (chartCenter v) r ⊆ (φ v).target)
+    (hreg : ∀ ζ ∈ Metric.ball (chartCenter v) r,
       v.differentialCoeff η ∈ ((φ v).symm ζ).toValuationSubring ∧
         v.dCoordFn ∈ ((φ v).symm ζ).toValuationSubring)
-    {Φ : ℂ → ℂ} (hΦ : ∀ ζ ∈ Metric.ball (ctr v) r, HasDerivAt Φ (v.readDifferential η ζ) ζ)
-    {z : ℂ} (hz : z ∈ Metric.ball (ctr v) r) :
-    pathIntegral η (segPath v hr hz) = Φ z - Φ (ctr v) := by
+    {Φ : ℂ → ℂ} (hΦ : ∀ ζ ∈ Metric.ball (chartCenter v) r, HasDerivAt Φ (v.readDifferential η ζ) ζ)
+    {z : ℂ} (hz : z ∈ Metric.ball (chartCenter v) r) :
+    pathIntegral η (segPath v hr hz) = Φ z - Φ (chartCenter v) := by
   rw [CellPeriods.pathIntegral_eq_of_isPrimitiveAlong
     (isPrimitiveAlong_segPath hfg hF hgen hη v hr hreg hΦ hz)]
   show Φ (seg v z 1) - Φ (seg v z 0) = _
@@ -464,17 +465,17 @@ private theorem exists_ball_primitives (hF : ChartCompatible F)
     (hgen : ∀ v : Place ℂ F, v.DCoordGenerates)
     {n : ℕ} (η : Fin n → Ω[F⁄ℂ]) (hη : ∀ i, η i ∈ regularDifferentials ℂ F)
     (v : Place ℂ F) :
-    ∃ r > 0, Metric.ball (ctr v) r ⊆ (φ v).target ∧
-      (∀ i, ∀ ζ ∈ Metric.ball (ctr v) r,
+    ∃ r > 0, Metric.ball (chartCenter v) r ⊆ (φ v).target ∧
+      (∀ i, ∀ ζ ∈ Metric.ball (chartCenter v) r,
         v.differentialCoeff (η i) ∈ ((φ v).symm ζ).toValuationSubring ∧
           v.dCoordFn ∈ ((φ v).symm ζ).toValuationSubring) ∧
-      ∃ Φ : Fin n → ℂ → ℂ, ∀ i, ∀ ζ ∈ Metric.ball (ctr v) r,
+      ∃ Φ : Fin n → ℂ → ℂ, ∀ i, ∀ ζ ∈ Metric.ball (chartCenter v) r,
         HasDerivAt (Φ i) (v.readDifferential (η i) ζ) ζ := by
   have := hgen
-  have h1 : ∀ᶠ ζ in 𝓝 (ctr v), ζ ∈ (φ v).target := extChartAt_target_mem_nhds v
-  have h2 : ∀ᶠ ζ in 𝓝 (ctr v), v.dCoordFn ∈ ((φ v).symm ζ).toValuationSubring :=
+  have h1 : ∀ᶠ ζ in 𝓝 (chartCenter v), ζ ∈ (φ v).target := extChartAt_target_mem_nhds v
+  have h2 : ∀ᶠ ζ in 𝓝 (chartCenter v), v.dCoordFn ∈ ((φ v).symm ζ).toValuationSubring :=
     eventually_mem_chart v (dCoordFn_mem_and_ne v).1
-  have h3 : ∀ᶠ ζ in 𝓝 (ctr v), ∀ i,
+  have h3 : ∀ᶠ ζ in 𝓝 (chartCenter v), ∀ i,
       v.differentialCoeff (η i) ∈ ((φ v).symm ζ).toValuationSubring ∧
         AnalyticAt ℂ (v.readDifferential (η i)) ζ :=
     eventually_all.2 fun i =>
@@ -486,9 +487,9 @@ private theorem exists_ball_primitives (hF : ChartCompatible F)
   obtain ⟨r, hr0, hball⟩ := Metric.eventually_nhds_iff_ball.1 (h1.and (h2.and h3))
   refine ⟨r, hr0, fun ζ hζ => (hball ζ hζ).1, fun i ζ hζ =>
     ⟨((hball ζ hζ).2.2 i).1, (hball ζ hζ).2.1⟩, ?_⟩
-  have hex : ∀ i, ∃ Φ : ℂ → ℂ, ∀ ζ ∈ Metric.ball (ctr v) r,
+  have hex : ∀ i, ∃ Φ : ℂ → ℂ, ∀ ζ ∈ Metric.ball (chartCenter v) r,
       HasDerivAt Φ (v.readDifferential (η i) ζ) ζ := fun i => by
-    have hd : DifferentiableOn ℂ (v.readDifferential (η i)) (Metric.ball (ctr v) r) :=
+    have hd : DifferentiableOn ℂ (v.readDifferential (η i)) (Metric.ball (chartCenter v) r) :=
       fun ζ hζ => ((hball ζ hζ).2.2 i).2.differentiableAt.differentiableWithinAt
     exact hd.isExactOn_ball
   choose Φ hΦ using hex
@@ -548,9 +549,9 @@ private theorem U_local (hfg : ∃ x : F, Transcendental ℂ x ∧
     (hc : ∀ (P : Place ℂ F) (γ : Path P P), (lin c b γ).re = 0)
     (P₀ v : Place ℂ F) :
     ∃ r > 0, ∃ Φ : ℂ → ℂ,
-      (∀ ζ ∈ Metric.ball (ctr v) r, HasDerivAt Φ (∑ i, c i * v.readDifferential (b i) ζ) ζ) ∧
-      ∀ ζ ∈ Metric.ball (ctr v) r,
-        U c b P₀ ((φ v).symm ζ) = U c b P₀ v + ((Φ ζ).re - (Φ (ctr v)).re) := by
+      (∀ ζ ∈ Metric.ball (chartCenter v) r, HasDerivAt Φ (∑ i, c i * v.readDifferential (b i) ζ) ζ) ∧
+      ∀ ζ ∈ Metric.ball (chartCenter v) r,
+        U c b P₀ ((φ v).symm ζ) = U c b P₀ v + ((Φ ζ).re - (Φ (chartCenter v)).re) := by
   obtain ⟨r, hr0, hrt, hreg, Φ, hΦ⟩ := exists_ball_primitives hF hgen b hb v
   refine ⟨r, hr0, fun ζ => ∑ i, c i * Φ i ζ, fun ζ hζ => ?_, fun ζ hζ => ?_⟩
   · exact HasDerivAt.fun_sum fun i _ => (hΦ i ζ hζ).const_mul (c i)
@@ -558,7 +559,7 @@ private theorem U_local (hfg : ∃ x : F, Transcendental ℂ x ∧
       lin_trans c b hprim, Complex.add_re]
     unfold U
     congr 1
-    have hlin : lin c b (segPath v hrt hζ) = ∑ i, c i * Φ i ζ - ∑ i, c i * Φ i (ctr v) := by
+    have hlin : lin c b (segPath v hrt hζ) = ∑ i, c i * Φ i ζ - ∑ i, c i * Φ i (chartCenter v) := by
       simp only [lin, ← Finset.sum_sub_distrib, ← mul_sub]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [pathIntegral_segPath hfg hF hgen (hb i) v hrt (hreg i) (hΦ i) hζ]
@@ -573,18 +574,18 @@ private theorem continuous_U (hfg : ∃ x : F, Transcendental ℂ x ∧
     (P₀ : Place ℂ F) : Continuous (U c b P₀) := by
   refine continuous_iff_continuousAt.2 fun v => ?_
   obtain ⟨r, hr0, Φ, hΦ, hU⟩ := U_local hfg hF hgen c b hb hprim hc P₀ v
-  have hev : ∀ᶠ P in 𝓝 v, P ∈ (φ v).source ∧ φ v P ∈ Metric.ball (ctr v) r := by
+  have hev : ∀ᶠ P in 𝓝 v, P ∈ (φ v).source ∧ φ v P ∈ Metric.ball (chartCenter v) r := by
     filter_upwards [extChartAt_source_mem_nhds (I := 𝓘(ℂ, ℂ)) v,
       (continuousAt_extChartAt (I := 𝓘(ℂ, ℂ)) v).preimage_mem_nhds
         (Metric.ball_mem_nhds _ hr0)] with P h1 h2
     exact ⟨h1, h2⟩
-  have heq : (fun P => U c b P₀ v + ((Φ (φ v P)).re - (Φ (ctr v)).re)) =ᶠ[𝓝 v] U c b P₀ := by
+  have heq : (fun P => U c b P₀ v + ((Φ (φ v P)).re - (Φ (chartCenter v)).re)) =ᶠ[𝓝 v] U c b P₀ := by
     filter_upwards [hev] with P hP
     have h := hU (φ v P) hP.2
     rw [(φ v).left_inv hP.1] at h
     exact h.symm
   have hΦc : ContinuousAt Φ (φ v v) := (hΦ _ (Metric.mem_ball_self hr0)).continuousAt
-  have hcont : ContinuousAt (fun P => U c b P₀ v + ((Φ (φ v P)).re - (Φ (ctr v)).re)) v := by
+  have hcont : ContinuousAt (fun P => U c b P₀ v + ((Φ (φ v P)).re - (Φ (chartCenter v)).re)) v := by
     refine continuousAt_const.add (ContinuousAt.sub ?_ continuousAt_const)
     exact Complex.continuous_re.continuousAt.comp
       (ContinuousAt.comp hΦc (continuousAt_extChartAt (I := 𝓘(ℂ, ℂ)) v))
@@ -606,24 +607,24 @@ private theorem coeff_eq_zero (hfg : ∃ x : F, Transcendental ℂ x ∧
   obtain ⟨P₁, -, hmax⟩ := isCompact_univ.exists_isMaxOn univ_nonempty
     (continuous_U hfg hF hgen c b hb hprim hc P₀).continuousOn
   obtain ⟨r, hr0, Φ, hΦ, hU⟩ := U_local hfg hF hgen c b hb hprim hc P₀ P₁
-  have hlocmax : IsLocalMax (fun ζ => (Φ ζ).re) (ctr P₁) := by
-    filter_upwards [Metric.ball_mem_nhds (ctr P₁) hr0] with ζ hζ
+  have hlocmax : IsLocalMax (fun ζ => (Φ ζ).re) (chartCenter P₁) := by
+    filter_upwards [Metric.ball_mem_nhds (chartCenter P₁) hr0] with ζ hζ
     have h1 := hU ζ hζ
     have h2 : U c b P₀ ((φ P₁).symm ζ) ≤ U c b P₀ P₁ := hmax (mem_univ _)
     linarith
-  have hdiff : DifferentiableOn ℂ Φ (Metric.ball (ctr P₁) r) := fun ζ hζ =>
+  have hdiff : DifferentiableOn ℂ Φ (Metric.ball (chartCenter P₁) r) := fun ζ hζ =>
     (hΦ ζ hζ).differentiableAt.differentiableWithinAt
-  have han : AnalyticAt ℂ Φ (ctr P₁) := hdiff.analyticAt (Metric.ball_mem_nhds _ hr0)
+  have han : AnalyticAt ℂ Φ (chartCenter P₁) := hdiff.analyticAt (Metric.ball_mem_nhds _ hr0)
   have hconst := eventually_eq_of_isLocalMax_re han hlocmax
-  have hzero : ∀ᶠ ζ in 𝓝 (ctr P₁), ∑ i, c i * P₁.readDifferential (b i) ζ = 0 := by
-    filter_upwards [hconst.eventually_nhds, Metric.ball_mem_nhds (ctr P₁) hr0] with ζ hζ hζb
+  have hzero : ∀ᶠ ζ in 𝓝 (chartCenter P₁), ∑ i, c i * P₁.readDifferential (b i) ζ = 0 := by
+    filter_upwards [hconst.eventually_nhds, Metric.ball_mem_nhds (chartCenter P₁) hr0] with ζ hζ hζb
     have h1 : HasDerivAt Φ 0 ζ := by
-      refine (hasDerivAt_const ζ (Φ (ctr P₁))).congr_of_eventuallyEq ?_
+      refine (hasDerivAt_const ζ (Φ (chartCenter P₁))).congr_of_eventuallyEq ?_
       filter_upwards [hζ] with ζ' hζ' using hζ'
     exact (hΦ ζ hζb).unique h1
   have hsum := readDifferential_finset_sum hF P₁ Finset.univ c b
     (fun i _ => PrimitiveAlongProof.differentialCoeff_mem (hb i) P₁)
-  have hR0 : ∀ᶠ ζ in 𝓝 (ctr P₁), P₁.readDifferential (∑ i, c i • b i) ζ = 0 := by
+  have hR0 : ∀ᶠ ζ in 𝓝 (chartCenter P₁), P₁.readDifferential (∑ i, c i • b i) ζ = 0 := by
     filter_upwards [hsum, hzero] with ζ h1 h2
     rw [h1, h2]
   have hω : ∑ i, c i • b i = 0 := eq_zero_of_readDifferential_eventually_eq_zero hF P₁ _ hR0

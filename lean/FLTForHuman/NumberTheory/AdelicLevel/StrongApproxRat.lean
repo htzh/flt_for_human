@@ -22,8 +22,12 @@
   no listed statement of this node is affected, so no local `simp` set needs
   adjusting. The `p2m_*` scaffolding of the pin's `S_` file is not transcribed.
 -/
-import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Approximation
-import Mathlib.NumberTheory.NumberField.ClassNumber
+module
+
+public import FLTForHuman.NumberTheory.AdelicLevel.StrongApprox.Approximation
+public import Mathlib.NumberTheory.NumberField.ClassNumber
+
+@[expose] public section
 
 set_option autoImplicit false
 

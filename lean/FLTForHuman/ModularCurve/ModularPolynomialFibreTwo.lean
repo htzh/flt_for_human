@@ -55,15 +55,19 @@
   spec-pin: Theorems/Thm_ModularCurve_ModularPolynomialData_fibrePoly_j_eq_prod_veluQuotient2_j.lean
   spec-pin: P2M/Sol/S_ModularCurve_ModularPolynomialData_fibrePoly_j_eq_prod_veluQuotient2_j.lean
 -/
-import FLTForHuman.ModularCurve.Defs.ClassicalModularPolynomials
-import FLTForHuman.ModularCurve.Defs.FibrePoly
-import FLTForHuman.WeierstrassCurve.Velu.Defs
-import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
-import FLTForHuman.ModularCurve.ModularEquation.LevelTwo
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Polynomial.Degree.SmallDegree
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import FLTForHuman.ModularCurve.Defs.ClassicalModularPolynomials
+public import FLTForHuman.ModularCurve.Defs.FibrePoly
+public import FLTForHuman.WeierstrassCurve.Velu.Defs
+public import FLTForHuman.WeierstrassCurve.Velu.OrderTwo
+public import FLTForHuman.ModularCurve.ModularEquation.LevelTwo
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Data.Fintype.EquivFin
+
+@[expose] public section
 
 set_option autoImplicit false
 

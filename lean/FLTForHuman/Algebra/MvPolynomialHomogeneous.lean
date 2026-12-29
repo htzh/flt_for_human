@@ -15,9 +15,13 @@
   Public source:
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_MvPolynomial_IsHomogeneous_iterate_pderiv_eq_zero_of_lt.lean>.
 -/
-import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+module
+
+public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 
 /-! ## 1. Iterated partial derivatives of a homogeneous polynomial -/
+
+@[expose] public section
 
 /-- A homogeneous polynomial of degree `n` stays homogeneous of degree `n - j`
 after `j` partial derivatives. Helper for

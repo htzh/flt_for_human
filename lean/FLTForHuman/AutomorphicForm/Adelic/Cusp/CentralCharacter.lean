@@ -22,11 +22,18 @@
 
   spec-pin: P2M/Sol/S_AutomorphicForm_SmoothCuspRealizationAt_centralChar_eq_of_agreesAwayFromFinite.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CompactCuspNotion
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
-import FLTForHuman.HeckeCharacter.Equality
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.RealizationTwist
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPinsGeneral
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.GenuineRealization
+public import FLTForHuman.HeckeCharacter.Equality
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

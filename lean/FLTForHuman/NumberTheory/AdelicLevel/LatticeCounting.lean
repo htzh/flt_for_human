@@ -38,13 +38,18 @@ Silent at `-DautoImplicit=false -DmaxHeartbeats=25000`; fails at half of it,
 heartbeats (12500) has been reached` at `private theorem localGlobal` (line 528).  The pair was measured
 with `lake env lean` on this file; **no `set_option maxHeartbeats` is installed** (FR-0225).
 -/
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
-import FLTForHuman.NumberTheory.AdelicLevel.Level
-import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
-import FLTForHuman.RingTheory.DedekindDomain.CompletionBaseChange
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
-import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+module
+
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.ArchLevelLattice
+public import FLTForHuman.NumberTheory.AdelicLevel.Level
+public import FLTForHuman.NumberTheory.NumberField.AdelicTraceFin
+public import FLTForHuman.RingTheory.DedekindDomain.CompletionBaseChange
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.Reduction
+public import FLTForHuman.NumberTheory.NumberField.IntegralAdeles
+public import Mathlib.RingTheory.Valuation.LocalSubring
+
+@[expose] public section
 
 set_option autoImplicit false
 

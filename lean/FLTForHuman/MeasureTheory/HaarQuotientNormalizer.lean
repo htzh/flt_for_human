@@ -67,7 +67,11 @@ pin's 16 are substituted — see above).  Edit loop silent.  One locked `lake bu
 warning line from this file.  `#print axioms` on the row: `[propext, Classical.choice,
 Quot.sound]`.  `dedup --within`: 0 clusters.  `move_dead --dry-run`: 0 declarations, 0 lines.
 -/
-import FLTForHuman.MeasureTheory.HaarQuotient
+module
+
+public import FLTForHuman.MeasureTheory.HaarQuotient
+
+@[expose] public section
 
 noncomputable section
 

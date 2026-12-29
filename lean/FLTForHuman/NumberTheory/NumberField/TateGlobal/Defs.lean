@@ -26,10 +26,14 @@
   spec-pin: Definitions/Def_NumberField_TateGlobalZeta.lean
   spec-pin: Definitions/Def_AutomorphicForm_HeckeEigenfunction.lean
 -/
-import FLTForHuman.NumberTheory.AdelicFourier
-import FLTForHuman.NumberTheory.AdelicVolume
-import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
-import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+module
+
+public import FLTForHuman.NumberTheory.AdelicFourier -- shake: keep
+public import FLTForHuman.NumberTheory.AdelicVolume
+public import FLTForHuman.NumberTheory.AdelicLevel.HeckeGen
+public import Mathlib.MeasureTheory.Measure.Haar.DistribChar
+
+@[expose] public section
 
 set_option autoImplicit false
 

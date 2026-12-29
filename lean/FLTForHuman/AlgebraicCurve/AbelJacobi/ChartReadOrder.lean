@@ -21,8 +21,11 @@ against `AlgebraicCurve.PrimitiveAlongProof.ChartCompatible`, the one home of th
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_ord_sub_algebraMap_eq_analyticOrderNatAt_chartRead.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_ord_sub_algebraMap_eq_analyticOrderNatAt_chartRead.lean
 -/
+module
 
-import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+
+@[expose] public section
 
 set_option autoImplicit false
 

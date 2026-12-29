@@ -102,13 +102,16 @@ Reference (public mirror, pinned):
 spec-pin: Theorems/Thm_NumberField_AdelicFourier_exists_ne_zero_apply_eq_fourierChar_trace_of_isGlobalAddChar.lean
 spec-pin: P2M/Sol/S_NumberField_AdelicFourier_exists_ne_zero_apply_eq_fourierChar_trace_of_isGlobalAddChar.lean
 -/
-import FLTForHuman.Analysis.Fourier.VectorIntegralFlip
-import FLTForHuman.NumberTheory.AdelicBox.Measure
-import FLTForHuman.NumberTheory.AdelicBox.Normalization
-import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
-import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.Analysis.Fourier.VectorIntegralFlip
+public import FLTForHuman.NumberTheory.AdelicBox.Measure
+public import FLTForHuman.NumberTheory.NumberField.GlobalAddChar.Circle
+public import FLTForHuman.NumberTheory.NumberField.MixedEmbedding
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

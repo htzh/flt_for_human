@@ -24,10 +24,14 @@ FLT provenance, pinned `aa2d8b3`:
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularCurve_qExpand_image_intFormRatiosC_subset.lean
 https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularCurve_qExpand_image_intFormRatiosC_subset.lean
 -/
-import FLTForHuman.ModularCurve.X1.Defs
-import FLTForHuman.ModularCurve.X1.Integral
-import FLTForHuman.ModularForms.HeckeQCoeff
-import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+module
+
+public import FLTForHuman.ModularCurve.X1.Defs
+public import FLTForHuman.ModularCurve.X1.Integral
+public import FLTForHuman.ModularForms.HeckeQCoeff
+public import FLTForHuman.Modular.Algebra.HeckeDoubleCosets
+
+@[expose] public section
 
 set_option autoImplicit false
 

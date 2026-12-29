@@ -14,8 +14,17 @@
   Public source:
   <https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/Theorems/Thm_ModularGroup_exists_eq_conj_T_zpow_of_trace_sq_eq_four.lean>.
 -/
-import Mathlib.NumberTheory.Modular
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+module
+
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Algebra.Order.Algebra
+public import Mathlib.Algebra.Order.Field.Power
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Data.EReal.Inv
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 open scoped MatrixGroups
 

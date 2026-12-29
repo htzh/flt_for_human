@@ -98,17 +98,24 @@
   application in `havg` — so the margin is 2x and the cost sits in the two row proofs, not in a frozen
   statement. No `set_option maxHeartbeats` is installed.
 -/
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.LevelSphericalTestFn
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CarrierWindowMonotonicity
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
-import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.NumberTheory.AdelicHaar.ProductMeasure
+public import FLTForHuman.NumberTheory.NumberField.TateGlobalIdeleNormDet
 -- port deltas: the five premises that lay outside the delivered import closure
-import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.RightConvProductIntegral
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutReproducer
-import FLTForHuman.AutomorphicForm.Adelic.ArchPeterssonPairing
+public import FLTForHuman.AutomorphicForm.Adelic.MaximalCompactFactors
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvProductIntegral
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutReproducer
+public import FLTForHuman.AutomorphicForm.Adelic.ArchPeterssonPairing
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproximation
+public import FLTForHuman.AutomorphicForm.Adelic.ArchSpherical
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.SpectrumCarrier
+public import FLTForHuman.AutomorphicForm.Adelic.IdeleNormDetGlue
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.CentreCutCover
+
+@[expose] public section
 
 set_option autoImplicit false
 

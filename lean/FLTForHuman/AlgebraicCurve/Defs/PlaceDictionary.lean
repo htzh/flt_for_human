@@ -16,10 +16,14 @@ the *proofs* are migrated to the v4.34 names. `set_option linter.deprecated fals
 covers the statement's use of `Ideal.inertiaDeg'` (SET-1 §3.1, the manager's
 recon).
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
-import Mathlib.NumberTheory.RamificationInertia.Inertia
-import Mathlib.NumberTheory.RamificationInertia.Ramification
-import Mathlib.RingTheory.Ideal.Quotient.Operations
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.NumberTheory.RamificationInertia.Ramification
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+
+@[expose] public section
 
 set_option autoImplicit false
 

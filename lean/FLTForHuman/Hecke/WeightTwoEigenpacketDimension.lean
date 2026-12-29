@@ -32,20 +32,23 @@ Supporting public statements:
 No pin row carries these exact statements; this is a new construction over the
 ported period-lattice and Eichler--Shimura assets.
 -/
-import FLTForHuman.Hecke.WeightTwoEigenpacket
-import FLTForHuman.Hecke.WeightTwoPeriodComplexification
-import FLTForHuman.Hecke.WeightTwoCohomology
-import FLTForHuman.Hecke.WeightTwoNebentypus
-import FLTForHuman.Hecke.WeightTwoSMO
-import FLTForHuman.Hecke.PeriodLatticeStability
-import FLTForHuman.Hecke.HeckeCommute
-import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
-import FLTForHuman.ModularCurve.Period.PeriodMapHecke
-import FLTForHuman.ModularForms.HeckeNebentypusExistence
-import Mathlib.NumberTheory.LSeries.PrimesInAP
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.Idempotents
-import Mathlib.RingTheory.Ideal.Maximal
+module
+
+public import FLTForHuman.Hecke.WeightTwoEigenpacket
+public import FLTForHuman.Hecke.WeightTwoPeriodComplexification
+public import FLTForHuman.Hecke.WeightTwoCohomology
+public import FLTForHuman.Hecke.WeightTwoNebentypus
+public import FLTForHuman.Hecke.WeightTwoSMO
+public import FLTForHuman.Hecke.PeriodLatticeStability
+public import FLTForHuman.Hecke.HeckeCommute
+public import FLTForHuman.ModularCurve.Period.PeriodLatticeBasis
+public import FLTForHuman.ModularCurve.Period.PeriodMapHecke
+public import Mathlib.NumberTheory.LSeries.PrimesInAP
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.RingTheory.Ideal.Maximal
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section
@@ -283,13 +286,13 @@ theorem exists_eigenProjector {A : Type*} [CommRing A] [Algebra ℂ A]
       _ = b * (g - g * g) := by rw [mul_sub, mul_one]
       _ = 0 := by rw [hg2, sub_self, mul_zero]
 
-private abbrev cancelQ (N : ℕ) [NeZero N] :
+abbrev cancelLatticeBaseChange (N : ℕ) [NeZero N] :
     ℂ ⊗[ℚ] QPeriodLatticeOfBot N ≃ₗ[ℂ] ℂ ⊗[ℤ] PeriodLatticeOfBot N :=
   TensorProduct.AlgebraTensorModule.cancelBaseChange ℤ ℚ ℂ ℂ (PeriodLatticeOfBot N)
 
 noncomputable def G (N : ℕ) [NeZero N] :
     ℂ ⊗[ℚ] QPeriodLatticeOfBot N ≃ₗ[ℂ] Module.Dual ℂ (S2 N × S2 N) :=
-  (cancelQ N).trans (periodComplexEquiv N)
+  (cancelLatticeBaseChange N).trans (periodComplexEquiv N)
 
 theorem periodComplexEquiv_heckeTLambda_all (N : ℕ) [NeZero N] {ℓ : ℕ} [NeZero ℓ]
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ N) (y : ℂ ⊗[ℤ] PeriodLatticeOfBot N) :
@@ -320,11 +323,11 @@ theorem G_heckeTLambda (N : ℕ) [NeZero N] {ℓ : ℕ} [NeZero ℓ]
   have hbb := LinearMap.baseChange_baseChange (R := ℤ) (A := ℚ) (B := ℂ)
     (f := heckeTLambda N hℓ hℓM)
   change periodComplexEquiv N
-    (cancelQ N (LinearMap.baseChange ℂ (LinearMap.baseChange ℚ (heckeTLambda N hℓ hℓM)) x)) = _
+    (cancelLatticeBaseChange N (LinearMap.baseChange ℂ (LinearMap.baseChange ℚ (heckeTLambda N hℓ hℓM)) x)) = _
   rw [hbb]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [LinearEquiv.apply_symm_apply]
-  exact periodComplexEquiv_heckeTLambda_all N hℓ hℓM (cancelQ N x)
+  exact periodComplexEquiv_heckeTLambda_all N hℓ hℓM (cancelLatticeBaseChange N x)
 
 theorem G_diamondLambda (N : ℕ) [NeZero N] (d : (ZMod N)ˣ)
     (x : ℂ ⊗[ℚ] QPeriodLatticeOfBot N) :
@@ -333,13 +336,13 @@ theorem G_diamondLambda (N : ℕ) [NeZero N] (d : (ZMod N)ˣ)
   have hbb := LinearMap.baseChange_baseChange (R := ℤ) (A := ℚ) (B := ℂ)
     (f := diamondLambda N d)
   change periodComplexEquiv N
-    (cancelQ N (LinearMap.baseChange ℂ (LinearMap.baseChange ℚ (diamondLambda N d)) x)) = _
+    (cancelLatticeBaseChange N (LinearMap.baseChange ℂ (LinearMap.baseChange ℚ (diamondLambda N d)) x)) = _
   rw [hbb]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [LinearEquiv.apply_symm_apply]
-  exact periodComplexEquiv_diamondLambda_all N d (cancelQ N x)
+  exact periodComplexEquiv_diamondLambda_all N d (cancelLatticeBaseChange N x)
 
-private theorem heckeTLambda_baseChange_mem_goodHeckeSubalgebra
+theorem heckeTLambda_baseChange_mem_goodHeckeSubalgebra
     (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) {ℓ : ℕ}
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     LinearMap.baseChange ℚ (heckeTLambda N hℓ
@@ -350,7 +353,7 @@ private theorem heckeTLambda_baseChange_mem_goodHeckeSubalgebra
   left
   exact ⟨ℓ, hℓ, hℓM, rfl⟩
 
-private theorem diamondLambda_baseChange_mem_goodHeckeSubalgebra
+theorem diamondLambda_baseChange_mem_goodHeckeSubalgebra
     (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) (d : (ZMod N)ˣ) :
     LinearMap.baseChange ℚ (diamondLambda N d) ∈ goodHeckeSubalgebra M N hMN := by
   rw [goodHeckeSubalgebra]
@@ -358,7 +361,7 @@ private theorem diamondLambda_baseChange_mem_goodHeckeSubalgebra
   right
   exact ⟨d, rfl⟩
 
-private theorem heckeTLinH_mem_goodS2Alg (M N : ℕ) [NeZero N] (hMN : N ∣ M) {ℓ : ℕ}
+theorem heckeTLinH_mem_goodS2Alg (M N : ℕ) [NeZero N] (hMN : N ∣ M) {ℓ : ℕ}
     (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     CuspForm.heckeTLinH (H := ⊥) 2 hℓ (fun hℓN => hℓM (dvd_trans hℓN hMN)) ∈
       goodS2Alg M N hMN := by
@@ -367,7 +370,7 @@ private theorem heckeTLinH_mem_goodS2Alg (M N : ℕ) [NeZero N] (hMN : N ∣ M) 
   left
   exact ⟨ℓ, hℓ, hℓM, rfl⟩
 
-private theorem diamondLinH_mem_goodS2Alg (M N : ℕ) [NeZero N] (hMN : N ∣ M)
+theorem diamondLinH_mem_goodS2Alg (M N : ℕ) [NeZero N] (hMN : N ∣ M)
     (d : (ZMod N)ˣ) :
     CuspForm.diamondLinH (H := ⊥) 2 d ∈ goodS2Alg M N hMN := by
   rw [goodS2Alg]
@@ -505,8 +508,10 @@ private theorem diagDualEnd_algebraMap (N : ℕ) [NeZero N] (c : ℂ) :
 private theorem baseChange_end_algebraMap (N : ℕ) [NeZero N] (r : ℚ) :
     LinearMap.baseChange ℂ
         (algebraMap ℚ (Module.End ℚ (QPeriodLatticeOfBot N)) r) =
-      algebraMap ℂ (Module.End ℂ (ℂ ⊗[ℚ] QPeriodLatticeOfBot N)) (algebraMap ℚ ℂ r) :=
-  (Module.End.baseChangeHom ℚ ℂ (QPeriodLatticeOfBot N)).commutes r
+      algebraMap ℂ (Module.End ℂ (ℂ ⊗[ℚ] QPeriodLatticeOfBot N)) (algebraMap ℚ ℂ r) := by
+  rw [← IsScalarTower.algebraMap_apply ℚ ℂ
+    (Module.End ℂ (ℂ ⊗[ℚ] QPeriodLatticeOfBot N))]
+  exact (Module.End.baseChangeHom ℚ ℂ (QPeriodLatticeOfBot N)).commutes r
 
 private theorem baseChange_end_add (N : ℕ) [NeZero N]
     (x y : Module.End ℚ (QPeriodLatticeOfBot N)) :
@@ -520,7 +525,7 @@ private theorem baseChange_end_mul (N : ℕ) [NeZero N]
       LinearMap.baseChange ℂ x * LinearMap.baseChange ℂ y := by
   exact map_mul (Module.End.baseChangeHom ℚ ℂ (QPeriodLatticeOfBot N)) x y
 
-private theorem exists_diagDualEnd_of_mem_goodHeckeSubalgebra
+theorem exists_diagDualEnd_of_mem_goodHeckeSubalgebra
     (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (a : Module.End ℚ (QPeriodLatticeOfBot N))
     (ha : a ∈ goodHeckeSubalgebra M N hMN) :
@@ -577,12 +582,12 @@ private theorem exists_diagDualEnd_of_mem_goodHeckeSubalgebra
       rw [diagDualEnd_mul_comm N (goodS2Alg_commute M N hMN h₁ h₂)]
       simp only [Module.End.mul_apply]
 
-private noncomputable def s2Image (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+noncomputable def s2Image (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (a : Module.End ℚ (QPeriodLatticeOfBot N))
     (ha : a ∈ goodHeckeSubalgebra M N hMN) : Module.End ℂ (S2 N) :=
   Classical.choose (exists_diagDualEnd_of_mem_goodHeckeSubalgebra M N hMN a ha)
 
-private theorem s2Image_mem (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
+theorem s2Image_mem (M N : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M)
     (a : Module.End ℚ (QPeriodLatticeOfBot N))
     (ha : a ∈ goodHeckeSubalgebra M N hMN) :
     s2Image M N hMN a ha ∈ goodS2Alg M N hMN :=
@@ -835,7 +840,7 @@ private theorem eigenspacePeriod_eq_map (M N : ℕ) [NeZero M] [NeZero N] (hMN :
     (m : goodHeckeSubalgebra M N hMN →ₐ[ℚ] ℂ) :
     eigenspacePeriod M N hMN ℂ m =
       (eigenspaceOf (QPeriodLatticeOfBot N) (goodHeckeSubalgebra M N hMN) ℂ m).map
-        (cancelQ N).toLinearMap := by
+        (cancelLatticeBaseChange N).toLinearMap := by
   rfl
 
 theorem finrank_eigenspacePeriod_eq_eigenspaceOf
@@ -845,7 +850,7 @@ theorem finrank_eigenspacePeriod_eq_eigenspaceOf
       Module.finrank ℂ ↥(eigenspaceOf (QPeriodLatticeOfBot N)
         (goodHeckeSubalgebra M N hMN) ℂ m) := by
   rw [eigenspacePeriod_eq_map M N hMN m]
-  exact ((cancelQ N).submoduleMap _).finrank_eq.symm
+  exact ((cancelLatticeBaseChange N).submoduleMap _).finrank_eq.symm
 
 private noncomputable def prodSubmoduleEquiv {V : Type*} [AddCommGroup V] [Module ℂ V]
     (p q : Submodule ℂ V) : ↥(p.prod q) ≃ₗ[ℂ] ↥p × ↥q where

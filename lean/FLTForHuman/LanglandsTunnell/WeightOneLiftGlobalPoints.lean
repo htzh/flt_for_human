@@ -25,10 +25,12 @@
     `.weightOneLift_eq` are the shared prelude's `LanglandsTunnell.…` names
     (`WeightOneLiftAdelic.lean`), which this module opens.
 -/
+module
 
+public import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
+public import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
 
-import FLTForHuman.LanglandsTunnell.WeightOneLiftAdelic
-import FLTForHuman.AutomorphicForm.Adelic.SmoothAutomorphicFn
+@[expose] public section
 
 set_option autoImplicit false
 

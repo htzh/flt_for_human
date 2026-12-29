@@ -23,11 +23,15 @@
 
   spec-pin: P2M/Sol/S_ModularForm_exists_gamma0_qExpansion_div_eq_E4_cube_div_discriminant.lean
 -/
-import FLTForHuman.ModularForms.Level.Degeneracy
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.NumberTheory.ModularForms.Discriminant
-import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+module
+
+public import FLTForHuman.ModularForms.Level.Degeneracy
+public import Mathlib.RingTheory.LaurentSeries
+public import Mathlib.NumberTheory.ModularForms.QExpansion
+public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import Mathlib.NumberTheory.ModularForms.CuspFormSubmodule
+
+@[expose] public section
 
 set_option autoImplicit false
 

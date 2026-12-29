@@ -34,11 +34,14 @@ the extra room for later analytic extension/cutoff arguments.  The outer cover i
 * multi-point isolation `exists_isolating`, and the neighborhood/refinement variant
   `exists_isolatingWithin`.
 -/
+module
 
-import FLTForHuman.RiemannSurface.Sheaves
-import Mathlib.Topology.Separation.Hausdorff
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Analysis.Complex.Basic
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Topology.Separation.Hausdorff
+public import Mathlib.Topology.MetricSpace.Thickening
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

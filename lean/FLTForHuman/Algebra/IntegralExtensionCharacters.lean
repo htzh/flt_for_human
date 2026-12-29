@@ -25,23 +25,27 @@
   specific mathlib modules actually used; all of the S4b file's declarations
   except the target are `private`.
 -/
-import Mathlib.RingTheory.Ideal.GoingUp
-import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.RingTheory.Ideal.Maps
-import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.RingTheory.Invariant.Profinite
-import Mathlib.RingTheory.Invariant.Galois
-import Mathlib.RingTheory.IsGaloisGroup.Basic
-import Mathlib.FieldTheory.Galois.IsGaloisGroup
-import Mathlib.FieldTheory.IsAlgClosed.Classification
-import Mathlib.FieldTheory.KrullTopology
-import Mathlib.FieldTheory.Galois.Profinite
-import Mathlib.RingTheory.Localization.Integral
-import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
-import Mathlib.Algebra.Polynomial.Splits
+module
+
+public import Mathlib.RingTheory.Ideal.GoingUp
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.RingTheory.Invariant.Profinite
+public import Mathlib.RingTheory.Invariant.Galois
+public import Mathlib.RingTheory.IsGaloisGroup.Basic
+public import Mathlib.FieldTheory.Galois.IsGaloisGroup
+public import Mathlib.FieldTheory.IsAlgClosed.Classification
+public import Mathlib.FieldTheory.KrullTopology
+public import Mathlib.FieldTheory.Galois.Profinite
+public import Mathlib.RingTheory.Localization.Integral
+public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Mathlib.Algebra.Polynomial.Splits
+
+@[expose] public section
 
 set_option autoImplicit false
 

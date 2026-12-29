@@ -17,9 +17,13 @@ period, and any other path differs from it by a loop period.  Since both Abel–
 are bijective, the induced homomorphism is injective; its kernel is the quotient of the
 image of the curve lattice by `ΛH`.  Hence the two lattices agree.
 -/
-import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
-import FLTForHuman.ModularCurve.Period.ModularAJBijection
-import FLTForHuman.ModularCurve.Period.PeriodDictionary
+module
+
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Uniformization
+public import FLTForHuman.ModularCurve.Period.ModularAJBijection
+public import FLTForHuman.ModularCurve.Period.PeriodDictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -103,7 +107,7 @@ end CurveAbelJacobi
 section Comparison
 
 /-- The inverse of `Φ.dualMap` maps `ΛH` into the curve period lattice. -/
-private theorem inverse_mem_periodLattice
+theorem inverse_mem_periodLattice
     (D : ComplexPlaceDictionaryOf Γ (xHFunctionField M H))
     {w : Module.Dual ℂ SH} (hw : w ∈ ΛH M H) :
     (PeriodDictionary.periodNormalizedEquiv M H).dualMap.symm w ∈

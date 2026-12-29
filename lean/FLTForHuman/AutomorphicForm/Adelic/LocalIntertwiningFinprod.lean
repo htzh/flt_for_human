@@ -15,14 +15,17 @@
   spec-pin: Theorems/Thm_AutomorphicForm_LocalIntertwining_integral_finiteAdeleRing_prod_mul_finprod_unramifiedWeylIntegrand_mul_tprod.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_LocalIntertwining_integral_finiteAdeleRing_prod_mul_finprod_unramifiedWeylIntegrand_mul_tprod.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
-import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.NormProdSum
-import FLTForHuman.NumberTheory.AdelicBox
-import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.IdeleNormValues
-import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylUnramified
-import FLTForHuman.LanglandsTunnell.TateLocalZeta
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntertwining
+public import FLTForHuman.AutomorphicForm.Adelic.WeylIntegrable.NormProdSum
+public import FLTForHuman.NumberTheory.AdelicBox
+public import FLTForHuman.NumberTheory.AdelicLevel.IdealBall
+public import FLTForHuman.NumberTheory.NumberField.TateGlobal.WeylUnramified
+public import FLTForHuman.LanglandsTunnell.TateLocalZeta
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+
+@[expose] public section
 
 set_option autoImplicit false
 

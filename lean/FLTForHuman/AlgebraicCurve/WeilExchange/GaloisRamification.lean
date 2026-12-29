@@ -39,11 +39,15 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_SemilinearAut_correspondence_smul.lean   -- c
 spec-pin: Theorems/Thm_AlgebraicCurve_SemilinearAut_pic0_correspondence_smul.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_SemilinearAut_pic0_correspondence_smul.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
-import FLTForHuman.AlgebraicCurve.Defs.Correspondence
-import Mathlib.NumberTheory.RamificationInertia.Galois
-import Mathlib.RingTheory.IsGaloisGroup.Basic
-import Mathlib.FieldTheory.Galois.Basic
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import Mathlib.NumberTheory.RamificationInertia.Galois
+public import Mathlib.RingTheory.IsGaloisGroup.Basic
+public import Mathlib.FieldTheory.Galois.Basic
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+
+@[expose] public section
 
 set_option autoImplicit false
 

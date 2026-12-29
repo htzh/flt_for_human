@@ -21,9 +21,12 @@ spec-pin: P2M/Sol/S_Manifold_exists_forall_eventuallyEq_const_of_meromorphicOrde
 spec-pin: Theorems/Thm_Manifold_exists_ne_zero_and_sum_mul_eventuallyEq_zero_of_degree_lt_card.lean
 spec-pin: P2M/Sol/S_Manifold_exists_ne_zero_and_sum_mul_eventuallyEq_zero_of_degree_lt_card.lean
 -/
+module
 
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.Geometry.Manifold.Complex
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Geometry.Manifold.Complex
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,13 +42,13 @@ section ChartReading
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
 
 /-- The chart at a point. -/
-private abbrev φ (x : M) : PartialEquiv M ℂ := extChartAt 𝓘(ℂ, ℂ) x
+abbrev φ (x : M) : PartialEquiv M ℂ := extChartAt 𝓘(ℂ, ℂ) x
 
 /-- The image of a point under its own chart. -/
-private abbrev ctr (x : M) : ℂ := extChartAt 𝓘(ℂ, ℂ) x x
+abbrev ctr (x : M) : ℂ := extChartAt 𝓘(ℂ, ℂ) x x
 
 /-- The chart reading of a function at a point. -/
-private abbrev rd (g : M → ℂ) (x : M) : ℂ → ℂ := fun z => g ((φ x).symm z)
+abbrev rd (g : M → ℂ) (x : M) : ℂ → ℂ := fun z => g ((φ x).symm z)
 
 end ChartReading
 
@@ -360,7 +363,7 @@ section Bounded
 variable {M : Type*} [TopologicalSpace M] [ChartedSpace ℂ M]
 
 /-- The poles of `ψ` are bounded below by the divisor `D`, in every chart. -/
-private def Bdd (D : M →₀ ℕ) (ψ : M → ℂ) : Prop :=
+def Bdd (D : M →₀ ℕ) (ψ : M → ℂ) : Prop :=
   ∀ x : M, MeromorphicAt (rd ψ x) (ctr x) ∧
     ((-(D x : ℤ) : ℤ) : WithTop ℤ) ≤ meromorphicOrderAt (rd ψ x) (ctr x)
 

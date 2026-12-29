@@ -33,13 +33,17 @@
   spec-pin: Theorems/Thm_UpperHalfPlane_natCard_stabilizer_dvd_two_mul_of_meromorphicOrderAt_eq.lean
   spec-pin: P2M/Sol/S_UpperHalfPlane_natCard_stabilizer_dvd_two_mul_of_meromorphicOrderAt_eq.lean
 -/
-import Mathlib.Analysis.Complex.UpperHalfPlane.ProperAction
-import Mathlib.Analysis.Meromorphic.Order
-import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
-import Mathlib.NumberTheory.ModularForms.ArithmeticSubgroups
-import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
-import Mathlib.RingTheory.IntegralDomain
-import Mathlib.Topology.Algebra.ConstMulAction
+module
+
+public import Mathlib.Analysis.Complex.UpperHalfPlane.ProperAction
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import Mathlib.NumberTheory.ModularForms.ArithmeticSubgroups
+public import Mathlib.NumberTheory.ModularForms.ProperlyDiscontinuous
+public import Mathlib.RingTheory.IntegralDomain
+public import Mathlib.Topology.Algebra.ConstMulAction
+
+@[expose] public section
 
 noncomputable section
 

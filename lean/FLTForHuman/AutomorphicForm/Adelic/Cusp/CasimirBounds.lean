@@ -29,15 +29,18 @@ spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_neg_le_casimir_re_of_hig
 spec-pin: Theorems/Thm_AutomorphicForm_CuspidalConstituent_casimirBar_eq_conj_and_sl2Invariant_of_casimir_eq_zero_of_isCuspConstituent_of_isComplex.lean
 spec-pin: P2M/Sol/S_AutomorphicForm_CuspidalConstituent_casimirBar_eq_conj_and_sl2Invariant_of_casimir_eq_zero_of_isCuspConstituent_of_isComplex.lean
 -/
+module
 
-import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
-import FLTForHuman.AutomorphicForm.Adelic.MeasurableFundamentalDomainCover
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSelfPairing
-import FLTForHuman.AutomorphicForm.Adelic.PeterssonSkewAdjunction
-import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
-import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDerivCasimirComplex
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.CutArchDerivatives
+public import FLTForHuman.AutomorphicForm.Adelic.MeasurableFundamentalDomainCover
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSelfPairing
+public import FLTForHuman.AutomorphicForm.Adelic.PeterssonSkewAdjunction
+public import FLTForHuman.AutomorphicForm.Adelic.ProductionPins
+public import FLTForHuman.AutomorphicForm.Adelic.Siegel.SlabVolume
+
+@[expose] public section
 
 set_option autoImplicit false
 -- the rows' statements bind `letI`/instances for the adelic measures

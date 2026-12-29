@@ -13,19 +13,21 @@
   FLT `anthropics/fermats-last-theorem@aa2d8b3`:
   https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_ModularForm_weierstrassP_torsion_qExpansion_package.lean
 -/
-import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
-import Mathlib.Analysis.Complex.IntegerCompl
-import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
-import Mathlib.Geometry.Manifold.Notation
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
-import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.RingTheory.PowerSeries.Order
-import Mathlib.FieldTheory.PrimitiveElement
-import FLTForHuman.ModularForms.WeightOne.Defs.PeriodPair
-import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
-import FLTForHuman.ModularForms.WeightOne.Fricke
-import FLTForHuman.ModularForms.DiscPow
+module
+
+public import FLTForHuman.ModularForms.WeightOne.LevelOneHauptmodul
+public import Mathlib.Analysis.Complex.IntegerCompl
+public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import Mathlib.Geometry.Manifold.Notation
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.PowerSeries.Order
+public import Mathlib.FieldTheory.PrimitiveElement
+public import FLTForHuman.ModularForms.WeightOne.Defs.PTorsion
+public import FLTForHuman.ModularForms.DiscPow
+
+@[expose] public section
 open WLight.WeierstrassPPkg
 open WLight.LevelOnePkg
 open WLight

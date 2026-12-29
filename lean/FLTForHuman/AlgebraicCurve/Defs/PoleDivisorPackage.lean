@@ -8,8 +8,12 @@ port's `Defs` modules.
 
 spec-pin: Definitions/Def_AlgebraicCurve_PoleDivisorPackage.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+
+@[expose] public section
 
 set_option autoImplicit false
 

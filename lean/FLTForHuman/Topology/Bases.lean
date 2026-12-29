@@ -18,8 +18,12 @@
   this type-indexed `'` variant, so it is residue rather than a substitution. The
   pin's `import Mathlib` is replaced by `Mathlib.Topology.Bases`.
 -/
-import Mathlib.Topology.Bases
-import Mathlib.Topology.Homeomorph.Lemmas
+module
+
+public import Mathlib.Topology.Bases
+public import Mathlib.Topology.Homeomorph.Lemmas
+
+@[expose] public section
 
 set_option autoImplicit false
 

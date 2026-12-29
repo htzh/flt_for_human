@@ -14,16 +14,18 @@ among the 65 corpus nodes; T5 may re-add them).
 
 spec-pin: Definitions/Def_AlgebraicCurve_PlacesOverDVR.lean
 -/
-import FLTForHuman.AlgebraicCurve.Defs.PushPull
-import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-import Mathlib.RingTheory.RamificationInertia.Basic
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.Algebra.Polynomial.Lifts
+module
+
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
+public import Mathlib.Algebra.Polynomial.Lifts
+public import Mathlib.RingTheory.Flat.TorsionFree
+
+@[expose] public section
 
 set_option autoImplicit false
 
 -- See `Defs/PushPull.lean`: the pin's `letI` walls are kept literal.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -87,7 +89,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 variable {R : Type*} [CommRing R] [IsDedekindDomain R] [Algebra R F] [IsFractionRing R F]
 variable (w : Place K F)
 
-private def chartHom (hw : ∀ r : R, algebraMap R F r ∈ w.toValuationSubring) :
+def chartHom (hw : ∀ r : R, algebraMap R F r ∈ w.toValuationSubring) :
     R →+* w.toValuationSubring :=
   (algebraMap R F).codRestrict w.toValuationSubring.toSubring hw
 

@@ -45,10 +45,14 @@ Port notes (order HDH6, module 1 of 2).
   `p2m_reactivate` plumbing and its `scoped instance nhdsNE_neBot` (mathlib `v4.34` already
   carries the punctured-neighbourhood `NeBot` instance) are pin plumbing, not mathematics.
 -/
-import FLTForHuman.ModularCurve.X1.CoeffMap
-import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
-import FLTForHuman.ModularCurve.X1.QExpansionDiv
-import FLTForHuman.ModularForms.GammaHSeparation
+module
+
+public import FLTForHuman.ModularCurve.X1.CoeffMap
+public import FLTForHuman.ModularCurve.ComplexPlaceDictionaryAction
+public import FLTForHuman.ModularCurve.X1.QExpansionDiv
+public import FLTForHuman.ModularForms.GammaHSeparation
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -54,17 +54,21 @@
   spec-pin: P2M/Sol/S_WeierstrassCurve_transcendental_j_perturb.lean
   spec-pin: P2M/Sol/S_WeierstrassCurve_exists_valuationSubring_with_transcendental_of_charZero.lean
 -/
-import FLTForHuman.WeierstrassCurve.Defs.HasseInvariant
-import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
-import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.Tactic
+module
+
+public import FLTForHuman.WeierstrassCurve.Defs.HasseInvariant
+public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.FieldTheory.RatFunc.Basic
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+public import Mathlib.RingTheory.Localization.FractionRing
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.Tactic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,7 +16,11 @@
   area (the pin's `Def_M4aHerbrand_*` family, playbook §3.1); the pin namespace
   `M4aHerbrand` is kept.
 -/
-import Mathlib.NumberTheory.NumberField.AdeleRing
+module
+
+public import Mathlib.NumberTheory.NumberField.AdeleRing
+
+@[expose] public section
 
 set_option autoImplicit false
 

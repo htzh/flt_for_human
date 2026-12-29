@@ -14,8 +14,12 @@ and the fibre dictionary, neither of which is available in the `Defs` layer belo
 spec-pin: Theorems/Thm_AlgebraicCurve_Place_exists_integralClosureAt_of_ord_fiber_nonneg.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_exists_integralClosureAt_of_ord_fiber_nonneg.lean   -- comparable copy
 -/
-import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
-import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+module
+
+public import FLTForHuman.AlgebraicCurve.PrincipalDivisors.Transcendence
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+
+@[expose] public section
 
 set_option autoImplicit false
 

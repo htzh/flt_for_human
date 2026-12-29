@@ -32,11 +32,14 @@
   spec-pin: Theorems/Thm_ModularCurve_periodAlongOf_smul_sub_periodAlongOf_eq_periodOf.lean
   spec-pin: P2M/Sol/S_ModularCurve_periodAlongOf_smul_sub_periodAlongOf_eq_periodOf.lean   -- comparable copy
 -/
-import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
-import FLTForHuman.ModularForms.Analytic.CuspBoundedness
-import FLTForHuman.ModularForms.SturmBound
-import FLTForHuman.ModularForms.QExpansionPrinciple
-import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+module
+
+public import FLTForHuman.ModularForms.EichlerShimura.PeriodOf
+public import FLTForHuman.ModularForms.Analytic.CuspBoundedness
+public import FLTForHuman.ModularForms.SturmBound
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
+
+@[expose] public section
 
 set_option autoImplicit false
 

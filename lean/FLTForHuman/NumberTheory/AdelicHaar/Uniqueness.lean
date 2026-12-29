@@ -14,9 +14,13 @@
 
   spec-pin: P2M/Sol/S_NumberField_AdelicFourier_exists_smul_eq_of_isAddHaarMeasure_adeleRing.lean
 -/
-import FLTForHuman.NumberTheory.AdelicHaar.Adele
-import FLTForHuman.NumberTheory.AdelicLevel.Countability
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import FLTForHuman.NumberTheory.AdelicHaar.Adele
+public import FLTForHuman.NumberTheory.AdelicLevel.Countability
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -42,16 +42,19 @@
   spec-pin: Theorems/Thm_AutomorphicForm_exists_linearMap_archCutProjector.lean
   spec-pin: P2M/Sol/S_AutomorphicForm_exists_linearMap_archCutProjector.lean
 -/
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutProjector
-import FLTForHuman.AutomorphicForm.Adelic.TestFnInvariance
-import FLTForHuman.AutomorphicForm.Adelic.FactorizableTestFnArchSmoothComplexLeft
-import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
-import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
-import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
-import FLTForHuman.RepTheory.ConvolutionLimit
-import FLTForHuman.AutomorphicForm.Adelic.ArchDualCut
-import FLTForHuman.AutomorphicForm.Adelic.ArchCutSpan
-import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+module
+
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutProjector
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnInvariance
+public import FLTForHuman.AutomorphicForm.Adelic.Cusp.Constituent
+public import FLTForHuman.AutomorphicForm.Adelic.TestFnTop
+public import FLTForHuman.AutomorphicForm.Adelic.ArchApproxIdentity.ArchInfra
+public import FLTForHuman.RepTheory.ConvolutionLimit
+public import FLTForHuman.AutomorphicForm.Adelic.ArchDualCut
+public import FLTForHuman.AutomorphicForm.Adelic.ArchCutSpan
+public import FLTForHuman.AutomorphicForm.Adelic.RightConvRegularity
+
+@[expose] public section
 
 set_option autoImplicit false
 

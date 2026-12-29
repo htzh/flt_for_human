@@ -17,9 +17,12 @@ with two-dimensional period-lattice eigenspace, this module:
 This is part of the alternate WP2/WP3 route; no single pin row carries these
 statements.
 -/
-import FLTForHuman.Hecke.WeightTwoMinimalLevelPadic
-import FLTForHuman.ModularCurve.X1.JOnePeriodDictionary
-import FLTForHuman.ModularCurve.X1.JOneSimilitudePairing
+module
+
+public import FLTForHuman.ModularCurve.X1.JOnePeriodDictionary
+public import FLTForHuman.Hecke.WeightTwoGoodCharacter
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,12 +35,12 @@ namespace ModularCurve.Hecke
 
 attribute [local instance] ModularCurve.heckeModuleOneBar
 
-private noncomputable abbrev cancelZQ (N : ℕ) [NeZero N] (K : Type*)
+noncomputable abbrev cancelIntegralRationalBaseChange (N : ℕ) [NeZero N] (K : Type*)
     [Field K] [Algebra ℚ K] :
     K ⊗[ℚ] QPeriodLatticeOfBot N ≃ₗ[K] K ⊗[ℤ] PeriodLatticeOfBot N :=
   TensorProduct.AlgebraTensorModule.cancelBaseChange ℤ ℚ K K (PeriodLatticeOfBot N)
 
-private noncomputable abbrev cancelQQp (N p : ℕ) [NeZero N] [Fact p.Prime] (K : Type*)
+noncomputable abbrev cancelRationalPadicBaseChange (N p : ℕ) [NeZero N] [Fact p.Prime] (K : Type*)
     [Field K] [Algebra ℚ K] [Algebra ℚ_[p] K] [IsScalarTower ℚ ℚ_[p] K] :
     K ⊗[ℚ_[p]] (ℚ_[p] ⊗[ℚ] QPeriodLatticeOfBot N) ≃ₗ[K]
       K ⊗[ℚ] QPeriodLatticeOfBot N :=
@@ -48,8 +51,8 @@ noncomputable def periodTateEquivK (N p : ℕ) [NeZero N] [Fact p.Prime]
     {K : Type*} [Field K] [Algebra ℚ K] [Algebra ℚ_[p] K] [IsScalarTower ℚ ℚ_[p] K] :
     K ⊗[ℤ] PeriodLatticeOfBot N ≃ₗ[K]
       K ⊗[ℚ_[p]] RationalTateModule p (JOne N) :=
-  (cancelZQ N K).symm.trans
-    ((cancelQQp N p K).symm.trans
+  (cancelIntegralRationalBaseChange N K).symm.trans
+    ((cancelRationalPadicBaseChange N p K).symm.trans
       (((ModularCurve.PeriodDictionary.periodTateEquiv N p).baseChange ℚ_[p] K).symm))
 
 /-- The minimal-level eigenspace on the `K`-base change of the rational Tate
@@ -286,8 +289,8 @@ private noncomputable abbrev tateBaseChange (N p : ℕ) [NeZero N] [Fact p.Prime
 private theorem periodTateEquivK_cancel (N p : ℕ) [NeZero N] [Fact p.Prime]
     {K : Type*} [Field K] [Algebra ℚ K] [Algebra ℚ_[p] K] [IsScalarTower ℚ ℚ_[p] K]
     (y : K ⊗[ℚ] QPeriodLatticeOfBot N) :
-    periodTateEquivK N p (cancelZQ N K y) =
-      (tateBaseChange N p (K := K)).symm ((cancelQQp N p K).symm y) := by
+    periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) =
+      (tateBaseChange N p (K := K)).symm ((cancelRationalPadicBaseChange N p K).symm y) := by
   simp only [periodTateEquivK, tateBaseChange, LinearEquiv.trans_apply,
     LinearEquiv.symm_apply_apply]
 
@@ -295,14 +298,14 @@ private theorem goodActionK_periodTateEquivK_cancel
     (M N p : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) [Fact p.Prime]
     {K : Type*} [Field K] [Algebra ℚ K] [Algebra ℚ_[p] K] [IsScalarTower ℚ ℚ_[p] K]
     (a : goodHeckeSubalgebra M N hMN) (y : K ⊗[ℚ] QPeriodLatticeOfBot N) :
-    goodActionK M N p hMN a (periodTateEquivK N p (cancelZQ N K y)) =
-      periodTateEquivK N p (cancelZQ N K
+    goodActionK M N p hMN a (periodTateEquivK N p (cancelIntegralRationalBaseChange N K y)) =
+      periodTateEquivK N p (cancelIntegralRationalBaseChange N K
         (LinearMap.baseChange K (a : Module.End ℚ (QPeriodLatticeOfBot N)) y)) := by
   classical
   let eT := tateBaseChange N p (K := K)
-  let c := cancelQQp N p K
+  let c := cancelRationalPadicBaseChange N p K
   have hcancel : ∀ z : K ⊗[ℚ] QPeriodLatticeOfBot N,
-      periodTateEquivK N p (cancelZQ N K z) = eT.symm (c.symm z) :=
+      periodTateEquivK N p (cancelIntegralRationalBaseChange N K z) = eT.symm (c.symm z) :=
     fun z => periodTateEquivK_cancel N p z
   have haux : LinearMap.baseChange K (goodPsiAlg N p
         (a : Module.End ℚ (QPeriodLatticeOfBot N))) (eT.symm (c.symm y)) =
@@ -328,7 +331,7 @@ private theorem goodActionK_periodTateEquivK_cancel
         (M := QPeriodLatticeOfBot N) (N := QPeriodLatticeOfBot N)
         (f := (a : Module.End ℚ (QPeriodLatticeOfBot N)))
       have h' := congrArg (fun T => T (c.symm y)) h
-      simpa [c, cancelQQp, LinearMap.comp_apply] using h'
+      simpa [c, cancelRationalPadicBaseChange, LinearMap.comp_apply] using h'
     calc
       eT (LinearMap.baseChange K (goodPsiAlg N p
           (a : Module.End ℚ (QPeriodLatticeOfBot N))) (eT.symm (c.symm y))) =
@@ -338,14 +341,14 @@ private theorem goodActionK_periodTateEquivK_cancel
             (a : Module.End ℚ (QPeriodLatticeOfBot N)) y))) :=
           (eT.apply_symm_apply _).symm
   calc
-    goodActionK M N p hMN a (periodTateEquivK N p (cancelZQ N K y)) =
+    goodActionK M N p hMN a (periodTateEquivK N p (cancelIntegralRationalBaseChange N K y)) =
         goodActionK M N p hMN a (eT.symm (c.symm y)) :=
       congrArg (goodActionK M N p hMN a) (hcancel y)
     _ = LinearMap.baseChange K (goodPsiAlg N p
           (a : Module.End ℚ (QPeriodLatticeOfBot N))) (eT.symm (c.symm y)) := rfl
     _ = eT.symm (c.symm (LinearMap.baseChange K
           (a : Module.End ℚ (QPeriodLatticeOfBot N)) y)) := haux
-    _ = periodTateEquivK N p (cancelZQ N K
+    _ = periodTateEquivK N p (cancelIntegralRationalBaseChange N K
           (LinearMap.baseChange K
             (a : Module.End ℚ (QPeriodLatticeOfBot N)) y)) :=
       (hcancel (LinearMap.baseChange K
@@ -359,26 +362,26 @@ private theorem eigenspaceW_scalar_step
     (y : K ⊗[ℚ] QPeriodLatticeOfBot N)
     (hy : y ∈ eigenspaceOf (QPeriodLatticeOfBot N)
       (goodHeckeSubalgebra M N hMN) K m₀) :
-    goodActionK M N p hMN a (periodTateEquivK N p (cancelZQ N K y)) =
-      m₀ a • periodTateEquivK N p (cancelZQ N K y) := by
+    goodActionK M N p hMN a (periodTateEquivK N p (cancelIntegralRationalBaseChange N K y)) =
+      m₀ a • periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) := by
   have hy' := (mem_eigenspaceOf_iff (V := QPeriodLatticeOfBot N)
     (goodHeckeSubalgebra M N hMN) (L := K) m₀ y).mp hy a
   calc
-    goodActionK M N p hMN a (periodTateEquivK N p (cancelZQ N K y)) =
-        periodTateEquivK N p (cancelZQ N K
+    goodActionK M N p hMN a (periodTateEquivK N p (cancelIntegralRationalBaseChange N K y)) =
+        periodTateEquivK N p (cancelIntegralRationalBaseChange N K
           (LinearMap.baseChange K
             (a : Module.End ℚ (QPeriodLatticeOfBot N)) y)) :=
       goodActionK_periodTateEquivK_cancel M N p hMN a y
-    _ = periodTateEquivK N p (cancelZQ N K (m₀ a • y)) :=
-      congrArg (fun z => periodTateEquivK N p (cancelZQ N K z)) hy'
-    _ = m₀ a • periodTateEquivK N p (cancelZQ N K y) := by
+    _ = periodTateEquivK N p (cancelIntegralRationalBaseChange N K (m₀ a • y)) :=
+      congrArg (fun z => periodTateEquivK N p (cancelIntegralRationalBaseChange N K z)) hy'
+    _ = m₀ a • periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) := by
       calc
-        periodTateEquivK N p (cancelZQ N K (m₀ a • y)) =
-            periodTateEquivK N p (m₀ a • cancelZQ N K y) :=
+        periodTateEquivK N p (cancelIntegralRationalBaseChange N K (m₀ a • y)) =
+            periodTateEquivK N p (m₀ a • cancelIntegralRationalBaseChange N K y) :=
           congrArg (periodTateEquivK N p)
-            (map_smul (cancelZQ N K) (m₀ a) y)
-        _ = m₀ a • periodTateEquivK N p (cancelZQ N K y) :=
-          map_smul (periodTateEquivK N p) (m₀ a) (cancelZQ N K y)
+            (map_smul (cancelIntegralRationalBaseChange N K) (m₀ a) y)
+        _ = m₀ a • periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) :=
+          map_smul (periodTateEquivK N p) (m₀ a) (cancelIntegralRationalBaseChange N K y)
 
 private theorem eigenspaceOf_mem_of_scalar
     (M N p : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) [Fact p.Prime]
@@ -386,38 +389,38 @@ private theorem eigenspaceOf_mem_of_scalar
     (m₀ : goodHeckeSubalgebra M N hMN →ₐ[ℚ] K)
     (v : K ⊗[ℚ_[p]] RationalTateModule p (JOne N))
     (y : K ⊗[ℚ] QPeriodLatticeOfBot N)
-    (hv_eq : periodTateEquivK N p (cancelZQ N K y) = v)
+    (hv_eq : periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) = v)
     (hscalar : ∀ a : goodHeckeSubalgebra M N hMN,
       goodActionK M N p hMN a v = m₀ a • v) :
     y ∈ eigenspaceOf (QPeriodLatticeOfBot N)
       (goodHeckeSubalgebra M N hMN) K m₀ := by
   rw [mem_eigenspaceOf_iff]
   intro a
-  have hE : periodTateEquivK N p (cancelZQ N K
+  have hE : periodTateEquivK N p (cancelIntegralRationalBaseChange N K
       (LinearMap.baseChange K
         (a : Module.End ℚ (QPeriodLatticeOfBot N)) y)) =
-      periodTateEquivK N p (cancelZQ N K (m₀ a • y)) := by
+      periodTateEquivK N p (cancelIntegralRationalBaseChange N K (m₀ a • y)) := by
     calc
-      periodTateEquivK N p (cancelZQ N K
+      periodTateEquivK N p (cancelIntegralRationalBaseChange N K
           (LinearMap.baseChange K
             (a : Module.End ℚ (QPeriodLatticeOfBot N)) y)) =
           goodActionK M N p hMN a
-            (periodTateEquivK N p (cancelZQ N K y)) :=
+            (periodTateEquivK N p (cancelIntegralRationalBaseChange N K y)) :=
         (goodActionK_periodTateEquivK_cancel M N p hMN a y).symm
       _ = goodActionK M N p hMN a v :=
         congrArg (goodActionK M N p hMN a) hv_eq
       _ = m₀ a • v := hscalar a
-      _ = m₀ a • periodTateEquivK N p (cancelZQ N K y) :=
+      _ = m₀ a • periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) :=
         congrArg (fun z => m₀ a • z) hv_eq.symm
-      _ = periodTateEquivK N p (cancelZQ N K (m₀ a • y)) := by
+      _ = periodTateEquivK N p (cancelIntegralRationalBaseChange N K (m₀ a • y)) := by
         calc
-          m₀ a • periodTateEquivK N p (cancelZQ N K y) =
-              periodTateEquivK N p (m₀ a • cancelZQ N K y) :=
-            (map_smul (periodTateEquivK N p) (m₀ a) (cancelZQ N K y)).symm
-          _ = periodTateEquivK N p (cancelZQ N K (m₀ a • y)) :=
+          m₀ a • periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) =
+              periodTateEquivK N p (m₀ a • cancelIntegralRationalBaseChange N K y) :=
+            (map_smul (periodTateEquivK N p) (m₀ a) (cancelIntegralRationalBaseChange N K y)).symm
+          _ = periodTateEquivK N p (cancelIntegralRationalBaseChange N K (m₀ a • y)) :=
             congrArg (periodTateEquivK N p)
-              (map_smul (cancelZQ N K) (m₀ a) y).symm
-  exact (cancelZQ N K).injective ((periodTateEquivK N p).injective hE)
+              (map_smul (cancelIntegralRationalBaseChange N K) (m₀ a) y).symm
+  exact (cancelIntegralRationalBaseChange N K).injective ((periodTateEquivK N p).injective hE)
 
 private theorem mem_eigenspaceW_forward
     (M N p : ℕ) [NeZero M] [NeZero N] (hMN : N ∣ M) [Fact p.Prime]
@@ -431,17 +434,17 @@ private theorem mem_eigenspaceW_forward
   rcases Submodule.mem_map.mp hv with ⟨w, hw, hEw⟩
   rcases Submodule.mem_map.mp hw with ⟨y, hy, hcy⟩
   have hstep := eigenspaceW_scalar_step M N p hMN K m₀ a y hy
-  have hv_eq : v = periodTateEquivK N p (cancelZQ N K y) := by
+  have hv_eq : v = periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) := by
     calc
       v = periodTateEquivK N p w := hEw.symm
-      _ = periodTateEquivK N p (cancelZQ N K y) :=
+      _ = periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) :=
         congrArg (periodTateEquivK N p) hcy.symm
   calc
     goodActionK M N p hMN a v =
         goodActionK M N p hMN a
-          (periodTateEquivK N p (cancelZQ N K y)) :=
+          (periodTateEquivK N p (cancelIntegralRationalBaseChange N K y)) :=
       congrArg (goodActionK M N p hMN a) hv_eq
-    _ = m₀ a • periodTateEquivK N p (cancelZQ N K y) := hstep
+    _ = m₀ a • periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) := hstep
     _ = m₀ a • v := congrArg (fun z => m₀ a • z) hv_eq.symm
 
 private theorem mem_eigenspaceW_backward
@@ -453,12 +456,12 @@ private theorem mem_eigenspaceW_backward
       goodActionK M N p hMN a v = m₀ a • v) :
     v ∈ eigenspaceW M N p hMN K m₀ := by
   let y : K ⊗[ℚ] QPeriodLatticeOfBot N :=
-    (cancelZQ N K).symm ((periodTateEquivK N p).symm v)
-  have hv_eq : periodTateEquivK N p (cancelZQ N K y) = v := by
+    (cancelIntegralRationalBaseChange N K).symm ((periodTateEquivK N p).symm v)
+  have hv_eq : periodTateEquivK N p (cancelIntegralRationalBaseChange N K y) = v := by
     dsimp only [y]
     rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   have hy_eig := eigenspaceOf_mem_of_scalar M N p hMN K m₀ v y hv_eq hscalar
-  exact Submodule.mem_map.mpr ⟨cancelZQ N K y,
+  exact Submodule.mem_map.mpr ⟨cancelIntegralRationalBaseChange N K y,
     Submodule.mem_map.mpr ⟨y, hy_eig, rfl⟩, hv_eq⟩
 
 /-- The minimal-level eigenspace is the joint eigenspace of the good Hecke action
