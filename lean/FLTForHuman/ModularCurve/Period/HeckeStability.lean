@@ -21,7 +21,7 @@ public import FLTForHuman.Modular.Algebra.GammaH
 public import FLTForHuman.ModularForms.Defs.GammaHHecke
 public import FLTForHuman.Hecke.PeriodLatticeStability
 
-@[expose] public section
+public section
 
 set_option autoImplicit false
 
@@ -45,7 +45,7 @@ theorem heckeU_eq_sum (k : ℤ) (p : ℕ) (f : ℍ → ℂ) :
     ModularForm.heckeU k p f = ∑ j : Fin p, f ∣[k] ModularForm.heckeMatrix p j := by
   rw [ModularForm.heckeU_def, Finset.sum_range]
 
-def heckeTFamilyH (M : ℕ) [NeZero M] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
+@[expose] def heckeTFamilyH (M : ℕ) [NeZero M] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬ ℓ ∣ M) :
     Option (Fin ℓ) → GL (Fin 2) ℝ :=
   fun o => o.elim
     ((Matrix.SpecialLinearGroup.mapGL ℝ
@@ -80,7 +80,7 @@ theorem heckeTLinH_dualMap_period_mem {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓM : ¬
     (g : CohCarrier.GammaH M H) :
     (CuspForm.heckeTLinH 2 hℓ hℓM).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
-  haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
+  have : NeZero ℓ := ⟨hℓ.ne_zero⟩
   exact Hecke.hecke_dualMap_mem_lattice M H hℓ hℓM _
     (periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) g)
 
@@ -89,7 +89,7 @@ theorem heckeULinH_dualMap_period_mem {q : ℕ} (hq : q.Prime) (hqM : q ∣ M)
     (g : CohCarrier.GammaH M H) :
     (CuspForm.heckeULinH 2 q).dualMap (periodOf (CohCarrier.GammaH M H) g) ∈
       periodLatticeOf (CohCarrier.GammaH M H) := by
-  haveI : NeZero q := ⟨hq.ne_zero⟩
+  have : NeZero q := ⟨hq.ne_zero⟩
   exact Hecke.heckeULinH_dualMap_mem_lattice M H hq hqM _
     (periodOf_mem_periodLatticeOf (CohCarrier.GammaH M H) g)
 

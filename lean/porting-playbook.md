@@ -332,8 +332,12 @@ be two directories meeting at a named module (`AlgebraicCurve`'s `WeilExchange/*
 `PrincipalDivisors/*` share only `Defs/`). **The mathematics should be a handful of abstract
 statements plus concretisation** — `AlgebraicCurve`'s 5.5k lines are three statements,
 `functionFieldGeneration`'s 3.8k are three generic lemmas. If that is not visible, the split is
-wrong. Hygiene: imports stay specific (never `import Mathlib` in a library module), and `spec/`
-stays outside the libraries.
+wrong. Hygiene: imports stay specific (never `import Mathlib` in a library module), follow the
+direct-IWYU discipline (list every direct project dependency, reduce only external libraries
+against their own public import DAG), keep visibility minimal (plain `section` with explicit
+`public` markers, no `@[expose]` by default), and never run `lake shake` on port modules. See
+[TOPIC-iwyu-direct-imports.md](topics/TOPIC-iwyu-direct-imports.md). `spec/` stays outside the
+libraries.
 
 ### 3.3 One topic at a time, with a work order
 

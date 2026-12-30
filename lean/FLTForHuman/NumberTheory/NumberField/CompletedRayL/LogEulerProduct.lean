@@ -28,7 +28,7 @@ public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSums
 public import FLTForHuman.NumberTheory.FrobeniusDensity.PrimeSumAsymptotic
 public import FLTForHuman.NumberTheory.PrimeNormSums
 
-@[expose] public section
+public section
 
 set_option autoImplicit false
 
@@ -78,7 +78,7 @@ variable {K : Type} [Field K] [NumberField K]
 section Basic
 
 /-- The weight `|I|^{-s}` of an integral ideal, as a real number. -/
-def wt (s : ℝ) (I : Ideal (𝓞 K)) : ℝ := (Ideal.absNorm I : ℝ) ^ (-s)
+@[expose] def wt (s : ℝ) (I : Ideal (𝓞 K)) : ℝ := (Ideal.absNorm I : ℝ) ^ (-s)
 
 theorem wt_nonneg (s : ℝ) (I : Ideal (𝓞 K)) : 0 ≤ wt s I := Real.rpow_nonneg (Nat.cast_nonneg _) _
 
@@ -108,7 +108,7 @@ theorem summable_wt {s : ℝ} (hs : 1 < s) : Summable (wt (K := K) s) := by
     have hterm : ∀ I ∈ S, wt s I = (n : ℝ) ^ (-s) := fun I hI => by rw [wt, hS I hI]
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, he]
     refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-    haveI : Finite {I : Ideal (𝓞 K) // Ideal.absNorm I = n} :=
+    have : Finite {I : Ideal (𝓞 K) // Ideal.absNorm I = n} :=
       (Ideal.finite_setOfPred_absNorm_eq (S := 𝓞 K) n).to_subtype
     have hle := Nat.card_le_card_of_injective
       (fun I : S => (⟨I.1, hS I.1 I.2⟩ : {I : Ideal (𝓞 K) // Ideal.absNorm I = n}))
@@ -218,7 +218,7 @@ theorem norm_apply_eq_one (g : NarrowRayClassGroup K 𝔣) [Finite (NarrowRayCla
   (χ.isOfFinOrder (isOfFinOrder_of_finite g)).norm_eq_one
 
 theorem norm_chiI_le_one (h𝔣 : 𝔣 ≠ ⊥) (I : Ideal (𝓞 K)) : ‖chiI χ I‖ ≤ 1 := by
-  haveI : Finite (NarrowRayClassGroup K 𝔣) := RayClass.finite K h𝔣
+  have : Finite (NarrowRayClassGroup K 𝔣) := RayClass.finite K h𝔣
   by_cases hI : I = ⊥
   · rw [hI, chiI_bot, norm_zero]; exact zero_le_one
   · rw [chiI_of_ne_bot χ hI]

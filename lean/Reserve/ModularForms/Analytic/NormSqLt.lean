@@ -60,7 +60,7 @@ public import Mathlib.Tactic.LinearCombination
 public import FLTForHuman.NumberTheory.ModularForms.CongruenceSubgroupOrder
 public import FLTForHuman.Modular.Forms.Diamond
 
-@[expose] public section
+public section
 
 set_option autoImplicit false
 
@@ -210,7 +210,7 @@ theorem gam0_mul_heckeDiag (hℓ : ℓ ≠ 0) (u v : ℤ) (h : u * ℓ + v * M =
   push_cast
   simp only [Matrix.mul_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp <;> ring
+  fin_cases i <;> fin_cases j <;> ring_nf
 
 end groups
 

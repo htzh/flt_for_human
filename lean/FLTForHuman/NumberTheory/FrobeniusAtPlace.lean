@@ -18,23 +18,18 @@
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Rat
-public import Mathlib.NumberTheory.NumberField.Basic
-public import Mathlib.RingTheory.DedekindDomain.Dvr
-public import Mathlib.RingTheory.Valuation.ValuationRing
-public import Mathlib.RingTheory.Valuation.ValuationSubring
-public import Mathlib.RingTheory.Valuation.LocalSubring
-public import Mathlib.RingTheory.Invariant.Profinite
-public import Mathlib.FieldTheory.KrullTopology
-public import Mathlib.FieldTheory.Galois.Infinite
-public import Mathlib.FieldTheory.Galois.Profinite
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-public import FLTForHuman.GaloisRep.Defs.Ramification
 public import FLTForHuman.GaloisRep.Defs.FrobeniusTrace
-public import FLTForHuman.NumberTheory.ValuationAtPlace
+public import FLTForHuman.GaloisRep.Defs.Ramification
+public import Mathlib.NumberTheory.NumberField.Basic
+public import Mathlib.RingTheory.Valuation.RamificationGroup
 
-@[expose] public section
+import FLTForHuman.NumberTheory.ValuationAtPlace
+import Mathlib.FieldTheory.Galois.Infinite
+import Mathlib.FieldTheory.Galois.Profinite
+import Mathlib.RingTheory.Invariant.Profinite
+import Mathlib.RingTheory.Valuation.LocalSubring
+
+section
 
 set_option autoImplicit false
 
@@ -322,7 +317,7 @@ theorem ValuationSubring.exists_isFrobeniusAt_of_liesOverPrime {q : ℕ} (hq : q
     (IsLocalRing.ResidueField.residue_smul (A.decompositionSubgroup ℚ) d a).symm
   exact this.trans hcancel
 
-theorem ValuationSubring.exists_isFrobeniusAt_rat (ℓ : ℕ) (hℓ : ℓ.Prime) :
+public theorem ValuationSubring.exists_isFrobeniusAt_rat (ℓ : ℕ) (hℓ : ℓ.Prime) :
     ∃ A : ValuationSubring (AlgebraicClosure ℚ), A.LiesOverPrime ℓ ∧
       ∃ σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, A.IsFrobeniusAt σ ℓ := by
   classical
@@ -488,7 +483,7 @@ private theorem smul_residue {Qt : Ideal (𝓞 (AlgebraicClosure ℚ))}
 
 end ValuationSubring
 
-theorem ValuationSubring.isFrobeniusAt_of_forall_smul_sub_pow_mem
+public theorem ValuationSubring.isFrobeniusAt_of_forall_smul_sub_pow_mem
     (Qt : Ideal (𝓞 (AlgebraicClosure ℚ))) [Qt.IsMaximal] (ℓ : ℕ) (hℓ : ℓ.Prime)
     (hℓQ : (ℓ : 𝓞 (AlgebraicClosure ℚ)) ∈ Qt) (τ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
     (hstab : ∀ x : 𝓞 (AlgebraicClosure ℚ), τ • x ∈ Qt ↔ x ∈ Qt)
@@ -503,20 +498,20 @@ theorem ValuationSubring.isFrobeniusAt_of_forall_smul_sub_pow_mem
     ValuationSubring.smul_residue hA' hτ hfrob⟩
 
 /-- Existence of a place of `ℚ̄` over a rational prime `p`. -/
-theorem ValuationSubring.exists_liesOverPrime_algebraicClosure_rat (p : Nat.Primes) :
+public theorem ValuationSubring.exists_liesOverPrime_algebraicClosure_rat (p : Nat.Primes) :
     ∃ A : ValuationSubring (AlgebraicClosure ℚ), A.LiesOverPrime (p : ℕ) := by
   obtain ⟨A, hA, -⟩ := ValuationSubring.exists_isFrobeniusAt_rat (p : ℕ) p.2
   exact ⟨A, hA⟩
 
 /-- Every place of `ℚ̄` over a rational prime `p` carries an arithmetic Frobenius. -/
-theorem ValuationSubring.exists_isFrobeniusAt_of_liesOverPrime_algebraicClosure_rat
+public theorem ValuationSubring.exists_isFrobeniusAt_of_liesOverPrime_algebraicClosure_rat
     {p : ℕ} (hp : p.Prime) {A : ValuationSubring (AlgebraicClosure ℚ)}
     (hA : A.LiesOverPrime p) :
     ∃ σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, A.IsFrobeniusAt σ p :=
   ValuationSubring.exists_isFrobeniusAt_of_liesOverPrime hp A hA
 
 /-- A place of `ℚ̄` over `p` and an arithmetic Frobenius at it, simultaneously. -/
-theorem ValuationSubring.exists_liesOverPrime_isFrobeniusAt_ratAlgClosure
+public theorem ValuationSubring.exists_liesOverPrime_isFrobeniusAt_ratAlgClosure
     (p : Nat.Primes) :
     ∃ (A : ValuationSubring (AlgebraicClosure ℚ)) (σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ),
       A.LiesOverPrime (p : ℕ) ∧ A.IsFrobeniusAt σ (p : ℕ) := by
@@ -524,3 +519,175 @@ theorem ValuationSubring.exists_liesOverPrime_isFrobeniusAt_ratAlgClosure
   obtain ⟨σ, hσ⟩ :=
     ValuationSubring.exists_isFrobeniusAt_of_liesOverPrime_algebraicClosure_rat p.2 hA
   exact ⟨A, σ, hA, hσ⟩
+
+private theorem center_smul (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+    (A : ValuationSubring (AlgebraicClosure ℚ)) :
+    center (g • A) = g • center A := by
+  ext b
+  rw [mem_center_iff, mem_smul_nonunits_iff]
+  rw [Ideal.mem_pointwise_smul_iff_inv_smul_mem, mem_center_iff]
+  have hcoe : ((g⁻¹ • b : Zbar) : AlgebraicClosure ℚ) = g.symm (b : AlgebraicClosure ℚ) := by
+    rw [integralClosure.coe_smul, AlgEquiv.smul_def, AlgEquiv.aut_inv]
+  rw [hcoe]
+
+private theorem eq_of_center_eq {p : ℕ} (hp : p.Prime)
+    {A A₀ : ValuationSubring (AlgebraicClosure ℚ)}
+    (hA : A.LiesOverPrime p) (hA₀ : A₀.LiesOverPrime p)
+    (hc : center A = center A₀) : A = A₀ := by
+  apply le_antisymm
+  · refine le_of_forall_not_mem_nonunits hp hA fun s hs => ?_
+    have hs' : s ∉ center A := by rwa [mem_center_iff]
+    have hs'' : s ∉ center A₀ := by
+      rw [← hc]
+      exact hs'
+    rwa [mem_center_iff] at hs''
+  · refine le_of_forall_not_mem_nonunits hp hA₀ fun s hs => ?_
+    have hs' : s ∉ center A₀ := by rwa [mem_center_iff]
+    have hs'' : s ∉ center A := by
+      rw [hc]
+      exact hs'
+    rwa [mem_center_iff] at hs''
+
+/-- Places of `ℚ̄` over the same rational prime are conjugate under `Γℚ`. -/
+public theorem ValuationSubring.exists_smul_eq_of_liesOverPrime {p : ℕ} (hp : p.Prime)
+    {A A₀ : ValuationSubring (AlgebraicClosure ℚ)}
+    (hA : A.LiesOverPrime p) (hA₀ : A₀.LiesOverPrime p) :
+    ∃ g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, g • A = A₀ := by
+  obtain ⟨g, hg⟩ := exists_smul_center_eq hp hA hA₀
+  refine ⟨g, ?_⟩
+  have hgA : (g • A).LiesOverPrime p := by
+    show (p : AlgebraicClosure ℚ) ∈ (g • A).nonunits
+    rw [mem_smul_nonunits_iff, map_natCast]
+    exact hA
+  have hc : center (g • A) = center A₀ := by
+    rw [center_smul, hg]
+  exact eq_of_center_eq hp hgA hA₀ hc
+
+namespace ValuationSubring
+
+/-- Two arithmetic Frobenii at the same place differ by an inertia element. -/
+public theorem IsFrobeniusAt.mul_inv_mem_inertiaSubgroupIn {p : ℕ}
+    {A : ValuationSubring (AlgebraicClosure ℚ)}
+    {σ σ' : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ}
+    (hσ : A.IsFrobeniusAt σ p) (hσ' : A.IsFrobeniusAt σ' p) :
+    σ * σ'⁻¹ ∈ A.inertiaSubgroupIn ℚ := by
+  have hσD := hσ.mem_decompositionSubgroup
+  have hσ'D := hσ'.mem_decompositionSubgroup
+  have hDτ : σ * σ'⁻¹ ∈ A.decompositionSubgroup ℚ :=
+    (A.decompositionSubgroup ℚ).mul_mem hσD ((A.decompositionSubgroup ℚ).inv_mem hσ'D)
+  rw [ValuationSubring.mem_inertiaSubgroupIn]
+  refine ⟨hDτ, ?_⟩
+  rw [ValuationSubring.inertiaSubgroup, MonoidHom.mem_ker]
+  have hF :
+      MulSemiringAction.toRingAut (A.decompositionSubgroup ℚ) (IsLocalRing.ResidueField A)
+          ⟨σ, hσD⟩ =
+        MulSemiringAction.toRingAut (A.decompositionSubgroup ℚ) (IsLocalRing.ResidueField A)
+          ⟨σ', hσ'D⟩ := by
+    apply RingEquiv.ext
+    intro y
+    change (⟨σ, hσD⟩ : A.decompositionSubgroup ℚ) • y =
+      (⟨σ', hσ'D⟩ : A.decompositionSubgroup ℚ) • y
+    rw [hσ.smul_residue_eq y, hσ'.smul_residue_eq y]
+  have hτD : (⟨σ * σ'⁻¹, hDτ⟩ : A.decompositionSubgroup ℚ) =
+      (⟨σ, hσD⟩ : A.decompositionSubgroup ℚ) *
+        (⟨σ', hσ'D⟩ : A.decompositionSubgroup ℚ)⁻¹ := Subtype.ext rfl
+  rw [hτD, map_mul, map_inv, hF, mul_inv_cancel]
+
+private noncomputable def smulRingEquiv (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+    (A : ValuationSubring (AlgebraicClosure ℚ)) :
+    A ≃+* (g • A : ValuationSubring (AlgebraicClosure ℚ)) where
+  toFun a := ⟨g a, by
+    simpa [AlgEquiv.smul_def] using
+      ValuationSubring.smul_mem_pointwise_smul g (a : AlgebraicClosure ℚ) A a.2⟩
+  invFun b := ⟨g.symm (b : AlgebraicClosure ℚ), by
+    have hb : g⁻¹ • (b : AlgebraicClosure ℚ) ∈ A :=
+      (ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem).mp b.2
+    simpa [AlgEquiv.smul_def] using hb⟩
+  left_inv a := Subtype.ext (by simp)
+  right_inv b := Subtype.ext (by simp)
+  map_mul' a b := Subtype.ext (by simp)
+  map_add' a b := Subtype.ext (by simp)
+
+/-- Conjugating a place and a Frobenius element preserves the Frobenius property. -/
+public theorem IsFrobeniusAt.smul_conj {p : ℕ}
+    {A : ValuationSubring (AlgebraicClosure ℚ)}
+    {σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ}
+    (hσ : A.IsFrobeniusAt σ p)
+    (g : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) :
+    (g • A).IsFrobeniusAt (g * σ * g⁻¹) p := by
+  classical
+  set A' := g • A with hA'
+  let e := smulRingEquiv g A
+  let D := A.decompositionSubgroup ℚ
+  let D' := A'.decompositionSubgroup ℚ
+  have hσD : σ ∈ D := hσ.mem_decompositionSubgroup
+  have hσ'D : g * σ * g⁻¹ ∈ D' := by
+    change (g * σ * g⁻¹) • A' = A'
+    calc
+      (g * σ * g⁻¹) • (g • A) = ((g * σ * g⁻¹) * g) • A := by rw [← mul_smul]
+      _ = (g * σ) • A := by rw [show (g * σ * g⁻¹) * g = g * σ by group]
+      _ = g • (σ • A) := by rw [mul_smul]
+      _ = g • A := by
+        have hfix : σ • A = A := MulAction.mem_stabilizer_iff.mp hσD
+        rw [hfix]
+  refine ⟨hσ'D, ?_⟩
+  intro x
+  let φ := IsLocalRing.ResidueField.mapEquiv e
+  obtain ⟨y, rfl⟩ := φ.surjective x
+  have hφ_res : ∀ b : A, φ (IsLocalRing.residue A b) = IsLocalRing.residue A' (e b) := by
+    intro b
+    exact IsLocalRing.ResidueField.map_residue (e : A →+* A') b
+  have he_smul : ∀ a : A,
+      e ((⟨σ, hσD⟩ : D) • a) = (⟨g * σ * g⁻¹, hσ'D⟩ : D') • e a := by
+    intro a
+    apply Subtype.ext
+    change g (σ • (a : AlgebraicClosure ℚ)) =
+      (g * σ * g⁻¹) • (g • (a : AlgebraicClosure ℚ))
+    simp [mul_smul]
+  have hcompat : ∀ y : IsLocalRing.ResidueField A,
+      (⟨g * σ * g⁻¹, hσ'D⟩ : D') • φ y =
+        φ ((⟨σ, hσD⟩ : D) • y) := by
+    intro y
+    obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective y
+    calc
+      (⟨g * σ * g⁻¹, hσ'D⟩ : D') •
+          φ (IsLocalRing.residue A a)
+          = IsLocalRing.residue A' ((⟨g * σ * g⁻¹, hσ'D⟩ : D') • e a) := by
+            rw [hφ_res a, ← IsLocalRing.ResidueField.residue_smul]
+      _ = IsLocalRing.residue A' (e ((⟨σ, hσD⟩ : D) • a)) := by rw [he_smul]
+      _ = φ (IsLocalRing.residue A ((⟨σ, hσD⟩ : D) • a)) := by rw [hφ_res]
+      _ = φ ((⟨σ, hσD⟩ : D) • IsLocalRing.residue A a) := by
+            rw [IsLocalRing.ResidueField.residue_smul]
+  calc
+    (⟨g * σ * g⁻¹, hσ'D⟩ : D') • φ y
+        = φ ((⟨σ, hσD⟩ : D) • y) := hcompat y
+    _ = φ (y ^ p) := by rw [hσ.smul_residue_eq y]
+    _ = (φ y) ^ p := map_pow φ y p
+
+/-- A representation trivial on inertia at all places over `p` identifies the images of all
+Frobenius elements over `p` up to conjugacy in the target group. -/
+public theorem IsFrobeniusAt.exists_conj_eq {H : Type} [Group H]
+    (ρ : (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ) →* H)
+    {p : ℕ} (hp : p.Prime)
+    (hI : ∀ A : ValuationSubring (AlgebraicClosure ℚ), A.LiesOverPrime p →
+      ∀ σ ∈ A.inertiaSubgroupIn ℚ, ρ σ = 1)
+    {A₀ A : ValuationSubring (AlgebraicClosure ℚ)}
+    (hA₀ : A₀.LiesOverPrime p) (hA : A.LiesOverPrime p)
+    {σ₀ σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ}
+    (hσ₀ : A₀.IsFrobeniusAt σ₀ p) (hσ : A.IsFrobeniusAt σ p) :
+    ∃ h : H, ρ σ = h * ρ σ₀ * h⁻¹ := by
+  obtain ⟨g, hg⟩ := ValuationSubring.exists_smul_eq_of_liesOverPrime hp hA hA₀
+  have hσ' : A₀.IsFrobeniusAt (g * σ * g⁻¹) p := by
+    rw [← hg]
+    exact hσ.smul_conj g
+  have hmem : σ₀ * (g * σ * g⁻¹)⁻¹ ∈ A₀.inertiaSubgroupIn ℚ :=
+    hσ₀.mul_inv_mem_inertiaSubgroupIn hσ'
+  have hrel : ρ σ₀ = ρ g * ρ σ * (ρ g)⁻¹ := by
+    have h1 : ρ (σ₀ * (g * σ * g⁻¹)⁻¹) = 1 := hI A₀ hA₀ _ hmem
+    rw [map_mul, map_inv, map_mul, map_mul, map_inv, mul_inv_eq_one] at h1
+    exact h1
+  refine ⟨(ρ g)⁻¹, ?_⟩
+  rw [hrel]
+  group
+
+end ValuationSubring
