@@ -91,8 +91,12 @@ instead.  The deck-transformation packaging already exists
   `HarmonicOnCharts` chart-harmonicity predicate and its conversion to
   `SubharmonicOnCharts`, the locality helpers, the non-circular barrier-decay theorem
   `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound` (gluing
-  `max u₀ (-C * barrier)` into a `GreenFamily` member), and the explicit chart-disk
-  witness `greenFamilyLowerPoleBound_perronChartDisk`
+  `max u₀ (-C * barrier)` into a `GreenFamily` member), the exterior-disk and
+  slit-plane barrier constructors `frontierBarrier_of_exteriorDisk` and
+  `frontierBarrier_of_slit` (with the quarter-root helpers `slitQuarterBarrier`,
+  `slitQuarterBarrier_nonneg`, `slitQuarterBarrier_lower`,
+  `harmonicOnNhd_slitQuarterBarrier_neg`, `continuousAt_slitQuarterBarrier`), and the
+  explicit chart-disk witness `greenFamilyLowerPoleBound_perronChartDisk`
   (`GreenFamilyLowerPoleBound (perronChartDisk p₀ r₀) p₀ r₀`).
 * `Reserve/RiemannSurface/GreenFunction.lean`: `GreenUniformizerAtlas.exists_globalPhi`
   now takes `HasLocallyConstantSplitting` on `Ω`; the global uniformizer is exposed as
@@ -119,8 +123,9 @@ instead.  The deck-transformation packaging already exists
    (`HasLocallyConstantSplitting Ω_n`, not a new path-homotopy proof of
    `SimplyConnectedSpace Ω_n`), construction of the general
    `GreenFamilyLowerPoleBound` witness `u₀` on the exhaustion domains (only the chart-disk
-   case is currently proved), the explicit exterior-disk/corner barriers satisfying
-   `FrontierBarrier`, and supplying the lower-bound/disjointness hypotheses of
+   case is currently proved), the application of the exterior-disk/slit-plane
+   `FrontierBarrier` constructors to every frontier point of `Ω_n`, and supplying the
+   lower-bound/disjointness hypotheses of
    `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`.
 4. `Reserve/RiemannSurface/NoncompactUniformization.lean` — uniformizers on `Ω_n`,
    normalized radii and Schwarz monotonicity, Hurwitz/Montel limits, the disk/plane
@@ -654,9 +659,12 @@ contains the `FrontierBarrier` interface (with chart-harmonic `-barrier`), the
 `GreenFamily` member `u₀` bounded below on the barrier neighbourhood and glues
 `max u₀ (-C * barrier)` into a new `GreenFamily` member, avoiding any a priori boundary
 regularity of `greenFunction`), and the explicit chart-disk
-`GreenFamilyLowerPoleBound` witness `greenFamilyLowerPoleBound_perronChartDisk`.  The nested filled-disk exhaustion `Ω_n` as
-data, the general `GreenFamilyLowerPoleBound` witness `u₀` on `Ω_n`, and the construction
-of actual exterior/corner barriers still remain to be built.
+`GreenFamilyLowerPoleBound` witness `greenFamilyLowerPoleBound_perronChartDisk`, together
+with the exterior-disk and slit-plane `FrontierBarrier` constructors
+`frontierBarrier_of_exteriorDisk` and `frontierBarrier_of_slit`.  The nested filled-disk
+exhaustion `Ω_n` as data, the general `GreenFamilyLowerPoleBound` witness `u₀` on `Ω_n`,
+and the application of the barrier constructors at every frontier point of `Ω_n` still
+remain to be built.
 
 1. **Countable disk cover.**  Reuse `exists_countable_chartDisk_cover` on `Y` (it needs
    `[SecondCountableTopology Y]`; the universal cover gets this from
@@ -736,11 +744,12 @@ of actual exterior/corner barriers still remain to be built.
    `G ≤ -v ≤ C * barrier` on `nhd ∩ Ω`, and `barrier → 0` at `q` gives `G → 0`.  In
    particular neither an a priori bound nor upper semicontinuity of `G` at the frontier is
    required (the earlier `hGusc` hypothesis was circular, since it already implied the
-   conclusion).  The remaining obligations are constructing the actual
-   exterior-disk/slit-plane barrier instances (with `neg_harmonic`), the lower-bound
-   witness `u₀` on `Ω_n`, and verifying `hB_disj` by choosing the barrier neighbourhood
-   disjoint from the fixed pole chart disk.  The conclusion feeds
-   `isProperMap_uniformizer_of_boundary`.
+   conclusion).  The `FrontierBarrier` constructors
+   `frontierBarrier_of_exteriorDisk` and `frontierBarrier_of_slit` are now proved.  The
+   remaining obligations are applying them to every frontier point of `Ω_n`, constructing
+   the lower-bound witness `u₀` on `Ω_n` via Perron, and verifying `hB_disj` by choosing
+   the barrier neighbourhood disjoint from the fixed pole chart disk.  The conclusion
+   feeds `isProperMap_uniformizer_of_boundary`.
 
 ### 2.3 Package C: exhaustion uniformizers and radii
 
