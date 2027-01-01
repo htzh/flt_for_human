@@ -1,0 +1,739 @@
+# Part 3: exhaustion splitting (L3) — Plan A/Plan B feasibility
+
+> **Status: research/design note; no Lean source or commit.**  Gaps 1–3 are closed in the
+> workspace (commit `4fe0f98`); the outstanding Part 2 items are the exhaustion splitting
+> theorem L3 and the independent diagonal normal-family module
+> `Reserve/RiemannSurface/NormalFamilies.lean` (still absent).  This note records the
+> actual local assets, the state of the Plan A (loop-transport + grid factorization +
+> boundary-separation) and Plan B (abelian interface + finite 2-chain/triangulation)
+> proposals, and a staged work plan.  In particular it records an important inventory
+> correction: the current `LocallyConstantCech.lean` has **no** path/cocycle transport
+> API; only the splitting theorem and the splitting predicates are exposed.
+
+## 0. Scope and current L3 target
+
+The exhaustion package is already unconditional:
+
+* `Reserve/RiemannSurface/NoncompactExhaustion.lean` defines
+  `ChartDiskExhaustionData X p₀` (nested finite tangent-free chart-disk stages
+  `E.U n = chartDiskFamilySet (E.s n)`, hole-filled domains
+  `E.Ω n = holeFilledDomain (E.U n) p₀`) and proves
+  `exists_chartDiskExhaustionData` for every connected, locally connected,
+  non-compact, second-countable complex manifold.
+* `Reserve/RiemannSurface/LocalToGlobal.lean` defines
+  `ExhaustionSplittingData` with fields `Ω`, `isOpen`, `isConnected`,
+  `isCompact_closure`, `mem_zero`, `closure_subset_succ`, `iUnion_eq`, and the missing
+  field `splitting : ∀ n, HasLocallyConstantSplitting ↥(Ω n)`.
+* `Reserve/RiemannSurface/GreenFunction.lean` consumes splitting only through
+  `GreenUniformizerAtlas.exists_globalPhi` and its corollary
+  `exists_global_uniformizer_of_splitting`; all concrete calls use the abelian group
+  `S1 := Metric.sphere (0 : ℂ) 1` (or `rootsOfUnity n ℂ` in the root-gluing theorem).
+
+The smallest exact L3 target, stated against the already-landed data without
+reconstructing the exhaustion, is:
+
+```lean
+theorem hasLocallyConstantSplitting_holeFilledDomain
+    {Y : Type*} [TopologicalSpace Y] [T2Space Y] [ChartedSpace ℂ Y]
+    [IsManifold 𝓘(ℂ) ω Y] [PreconnectedSpace Y] [LocallyConnectedSpace Y]
+    [NoncompactSpace Y] [SecondCountableTopology Y] [SimplyConnectedSpace Y]
+    (p₀ : Y) (E : ChartDiskExhaustionData Y p₀) (n : ℕ) :
+    HasLocallyConstantSplitting ↥(E.Ω n)
+```
+
+and its bundled corollary:
+
+```lean
+theorem exists_exhaustion_splitting ... :
+    ∃ E : ChartDiskExhaustionData Y p₀,
+      ∀ n, HasLocallyConstantSplitting ↥(E.Ω n)
+```
+
+A `ChartDiskExhaustionData` does not itself assume `SimplyConnectedSpace Y`; only the
+splitting theorem does.  Once the theorem above is proved, filling the fields of
+`ExhaustionSplittingData` from `E` is a short corollary of the existing lemmas
+`E.Ω_open`, `E.Ω_connected`, `E.Ω_compact`, `E.closure_Ω_subset_Ω_succ`, and
+`E.iUnion_Ω_eq`.
+
+`NormalFamilies.lean` is a completely separate gap: it needs diagonal Montel extraction
+over `exists_countable_chartDisk_cover`, not L3, and can proceed in parallel.
+
+## 1. The proposal and mathematical sanity checks
+
+### 1.1 Why pure Čech/collar-extension shortcuts fail
+
+`LocalToGlobal.lean` contains only the following gluing tools:
+
+* refinement L1 (`exists_splitting_of_refines`);
+* two-set gluing `hasLocallyConstantSplitting_union`, which requires **both** pieces to
+  have splitting and the **whole** overlap `U ∩ V` to be connected;
+* the ambient-subset and chain versions;
+* the hole-filled-domain point-set core, but no splitting theorem on the filled domain.
+
+The Mayer–Vietoris/collar picture discussed in `UniformizationPart2.md` §1.6 is not
+formalized.  The concrete obstruction is the extension statement: a locally constant
+cocycle on a boundary collar `Ω_n ∩ F_m` must be the restriction of a cocycle on the end
+neighborhood `F_m` (or at least must agree with one there).  Simply connectedness of `Y`
+does not by itself make an end neighborhood `F_m` simply connected.  For example, the
+exterior of a closed disk in `ℂ` is an annulus with nontrivial `H¹`; an arbitrary
+`S¹`-valued cocycle on such an end need not split there.  The disk example works because
+restriction from the exterior to a collar happens to be surjective, but that is a fact
+about the chosen collar/end pair, not a consequence of `SimplyConnectedSpace Y` or of
+the existing splitting predicates.  For an arbitrary group there is no additive `H¹`
+to even state the restriction map; for multiple boundary components of an end the
+extension can also fail for an arbitrary collar class.
+
+**Formal counterexample assets: none were found.**  Searching the Lean tree for
+`¬ HasLocallyConstantSplitting`, `Not HasLocallyConstantSplitting`,
+`not_hasLocallyConstantSplitting`, annulus cocycles, and monodromy examples found no
+declaration.  The only related statement is the prose discussion in
+`UniformizationPart2.md` §1.6 (the exterior-of-a-disk discussion).  Thus the failure is
+a missing collar-extension theorem, not the existence of a formalized negative example.
+
+### 1.2 Plan A in the proposal
+
+1. Prove a loop-monodromy criterion on a connected locally path-connected space `Z`:
+   `HasLocallyConstantSplitting Z` iff every loop has trivial cocycle transport.
+2. Given a nullhomotopy `H : [0,1]^2 → Y` with boundary in `Ω_n`, subdivide the square
+   into a finite grid and factor the boundary transport into conjugates of transports
+   around finitely many simple grid cycles surrounding the components of
+   `H⁻¹(Y \ Ω_n)`.
+3. Prove the core 2-manifold/boundary-separation lemma: if `H : B → Y` is a disk with
+   `H(∂B) ⊆ Ω_n` and, for every unbounded complementary component `C_j` of the finite
+   chart-disk union, a point `y_j ∈ C_j` is omitted by `H(B)`, then the boundary
+   transport is trivial.
+
+### 1.3 Sanity checks
+
+* **Step 1 is true and is the right formal interface**, but it is new infrastructure:
+  the current tree exposes no transport/monodromy API at all.  See §2.1.
+* **Step 2 is mathematically sound**, but it is not merely path algebra.  It needs a
+  finite cubical grid regularization of the compact bad set
+  `K = H⁻¹(Y \ Ω_n)`, a finite decomposition of the boundary of the bad region into
+  simple rectilinear cycles, and the statement that a simple rectilinear cycle bounds a
+  disk in the square.  Mathlib has no grid or Jordan-curve theory; the rectilinear
+  special case must be built.
+* **Step 3 is the substantive topological bottleneck.**  In the planar exhaustion
+  setting it is the statement that removing the unbounded complementary components
+  leaves no holes; in particular it is at least as hard as the planar
+  separation/simple-connectivity fact for the filled domains, and it cannot be obtained
+  from the existing point-set lemmas.  Plan A therefore does **not** make L3 a local
+  cocycle computation: it reduces L3 to a genuine planar-topology theorem.
+* **The omitted-point hypothesis is automatic** for a compact image `H(B)` and a
+  component `C_j` with `¬ IsCompact (closure C_j)`; see §3.3.  It is not an extra
+  restriction on the loop, and it does not make Step 3 formalization cheap.  It also
+  does not let one choose `H` in advance: the proof must work for an arbitrary
+  nullhomotopy and its actual omitted points.
+* **Step 3 as stated is strong enough to prove the splitting target for all groups**
+  (if one also has Step 1 and Step 2), so it is not a weak lemma hidden behind the
+  choice of exhaustion.  Expect to prove something equivalent to the topological
+  no-holes property of `Ω_n`, not just a cocycle identity.
+* **Plan B's interface change is feasible**, but its topological/homological engine is
+  not present; see §3.4.
+
+## 2. Asset inventory
+
+### 2.1 Workspace Lean assets
+
+#### `Reserve/RiemannSurface/LocallyConstantCech.lean`
+
+Exact exposed declarations:
+
+* `LocallyConstantAddCocycle` and `LocallyConstantCocycle` (`structure`, fields `c`,
+  `isLocallyConstant`, `cocycle`; multiplicative cocycle values in an arbitrary
+  `[Group A]`).
+* `LocallyConstantCocycle.exists_splitting` (`theorem`), hypotheses
+  `[PathConnectedSpace Ω] [LocallyPathConnectedSpace Ω] [SimplyConnectedSpace Ω]`,
+  open cover `hU_open`, `hU_cover`, and cocycle `ω`; conclusion
+  `∃ a : ∀ i, ↥(U i) → A`, locally constant `a i`, and
+  `ω.c i j x = (a i ⟨x, hi⟩)⁻¹ * a j ⟨x, hj⟩`.
+* `HasLocallyConstantSplitting (Ω : Type*) [TopologicalSpace Ω] : Prop` — the
+  **universe-polymorphic** predicate quantifying over all covers, all groups `G`, and
+  all locally constant cocycles.
+* `hasLocallyConstantSplitting_of_simplyConnected` — simply-connected constructor.
+* `exists_splitting_of_hasLocallyConstantSplitting` — elimination lemma.
+* `HasLocallyConstantAddSplitting`, `LocallyConstantAddCocycle.toMultiplicative`,
+  `hasLocallyConstantAddSplitting_of_hasLocallyConstantSplitting`,
+  `hasLocallyConstantAddSplitting_of_simplyConnected`.
+
+**Inventory correction.**  There is **no** loop/transport/monodromy lemma in this file
+(or elsewhere in `Reserve/RiemannSurface`).  The proof of
+`LocallyConstantCocycle.exists_splitting` constructs an internal `FiberBundleCore` and
+uses `FiberBundle.isCoveringMap` and `_root_.IsCoveringMap.existsUnique_continuousMap_lifts`,
+but the bundle, its monodromy, and the path-transport construction are not exposed.
+All new transport API in §3.1 is genuinely missing.
+
+#### `Reserve/RiemannSurface/LocalToGlobal.lean`
+
+* L1: `exists_splitting_of_refines` (refinement of open covers; arbitrary group `G`).
+* L2: `exists_global_root_of_splitting` (local continuous `n`-th roots plus splitting
+  of the `rootsOfUnity n ℂ`-valued cocycle); `exists_global_mdifferentiable_root_of_splitting`
+  (holomorphic-root packaging).
+* Two-set gluing: `hasLocallyConstantSplitting_union` — requires open `U`, `V`,
+  `U ∪ V = univ`, `IsConnected (U ∩ V)`, and splitting on both `↥U` and `↥V`.
+* `hasLocallyConstantSplitting_union_sets`, `hasLocallyConstantSplitting_of_homeomorph`,
+  `hasLocallyConstantSplitting_perronChartDisk`.
+* `chainPrefix` and `hasLocallyConstantSplitting_chainPrefix` — successive intersections
+  with the whole prefix must be connected.
+* Hole-filled-domain core:
+  * `unboundedComplementaryComponents U` — non-relatively-compact connected components
+    of `(closure U)ᶜ`; formally `¬ IsCompact (closure C)`.
+  * `holeFilledCore U`, `holeFilledDomain U p₀` (a single connected component of the
+    core).
+  * `subset_holeFilledCore`, `subset_holeFilledDomain_of_preconnected`,
+    `isOpen_holeFilledCore`, `isOpen_holeFilledDomain`,
+    `isConnected_holeFilledDomain`,
+    `frontier_complementComponent_subset_closure`.
+  * `finite_unboundedComplementaryComponents` (requires a relatively compact open
+    collar `V` with `closure U ⊆ V` and `closure V` compact).
+  * `isCompact_closure_holeFilledDomain` (same collar hypothesis).
+* `ExhaustionSplittingData` (`structure`), with the field
+  `splitting : ∀ n, HasLocallyConstantSplitting.{uY, uι, uG} ↥(Ω n)` still requiring
+  L3.
+
+No declaration in this file proves `HasLocallyConstantSplitting` of a filled domain, and
+no declaration proves `holeFilledCore U = holeFilledDomain U p₀` even for the finite
+chart-disk/preconnected stages.
+
+#### `Reserve/RiemannSurface/NoncompactExhaustion.lean`
+
+* `exists_chartDiskExhaustionData (p₀ : X) : Nonempty (ChartDiskExhaustionData X p₀)`
+  and `chartDiskExhaustionData` (unconditional, from
+  `exists_countable_chartDisk_cover`).
+* `ChartDiskExhaustionData` fields: `s : ℕ → Finset (X × ℝ)`, `valid`,
+  `noTangent`, `preconnected`, `mem_zero`, `closure_Ω_subset_succ`, `iUnion_eq`.
+* Stage API: `E.U n`, `E.Ω n`, `E.U_open`, `E.U_subset_Ω`, `E.Ω_connected`,
+  `E.Ω_open`, `E.Ω_compact`, `E.closure_Ω_subset_Ω_succ`, `E.iUnion_Ω_eq`,
+  `E.finite_unbounded`.
+* Analytic stage API (not needed for pure L3 topology):
+  `E.stage_barriers_and_poleAway`, `E.stage_tendsto_greenFunction_zero`,
+  `greenFamilyLowerPoleBound_of_chartDiskFamily`.
+* `exists_exhaustion_domains_and_stage_decay` packages the nested domains and stage
+  Green-function decay.
+
+#### `Reserve/RiemannSurface/ChartDiskBarriers.lean` and `FrontierBarrier.lean`
+
+* `chartDiskFamilySet s = ⋃ i ∈ s, perronChartDisk i.1 i.2`.
+* `IsProperChartDiskFamily`, `ChartDiskFamilyNoAntipodal`.
+* `ChartDiskFamilyNoTangent s` — at every common frontier point of two distinct disks,
+  the outward normals exist and are neither equal nor opposite; via
+  `chartDiskOutwardNormal` and `ChartDiskFamilyNoTangent.noAntipodal`.
+* `exists_radius_chartDiskFamily_noTangent` — generic tangency-free radius insertion.
+* `frontier_chartDiskFamilySet_subset_iUnion` — frontier of the finite union is
+  contained in the union of individual disk frontiers.
+* `frontier_holeFilledDomain_subset_frontier` (`FrontierBarrier.lean`) — under
+  `IsOpen U` and finiteness of the unbounded components,
+  `frontier (holeFilledDomain U p₀) ⊆ frontier U`.
+* Single-disk geometry: `closure_perronChartDisk_eq_image_closedBall`,
+  `norm_extChartAt_sub_eq_of_mem_frontier_perronChartDisk`,
+  `isCompact_closure_perronChartDisk`, `image_ball_extChartAt_symm`,
+  `closure_chartDisk_subset_image_closedBall`.
+* `ChartDiskFamilyNoTangent` is a normal/tangency condition only.  There is **no**
+  lemma saying the frontier of `Ω_n` is a finite union of smooth arcs, a finite planar
+  graph, a 1-manifold, or a union of regular circle arcs with transverse crossings.
+
+**What Lean actually knows about the boundary shape.**  It knows the chain
+
+```text
+frontier (Ω_n) ⊆ frontier (U_n) ⊆ ⋃_{i ∈ s n} frontier (perronChartDisk c_i r_i),
+```
+
+and for each individual disk `frontier (perronChartDisk c r)` is the inverse-chart image
+of the coordinate circle (from `closure_perronChartDisk_eq_image_closedBall` and the
+norm equality on the frontier).  Thus `frontier Ω_n` is a subset of a finite union of
+charts' circle images.  The tangency-free condition gives analytic non-tangency of the
+circle images at common frontier points in the sense of the normal comparison, but it
+does **not** package a piecewise-smooth boundary or a finite arc decomposition.  Any
+Plan A route (a) or (b) that needs "finite smooth piecewise circles" or a finite planar
+graph must build that lemma; it cannot be quoted from the current tree.
+
+#### `Reserve/RiemannSurface/GreenFunction.lean` and call sites
+
+* `GreenUniformizerAtlas.exists_globalPhi` has
+  `(hsplit : HasLocallyConstantSplitting.{u, u, 0} Ω)` and constructs a cocycle
+  `LocallyConstantCocycle (fun i : Ω => A.baseSet i) S1` with
+  `S1 := Metric.sphere (0 : ℂ) 1`; it calls
+  `exists_splitting_of_hasLocallyConstantSplitting ... hsplit cocycle`.
+* `exists_global_uniformizer_of_splitting` takes the same full splitting hypothesis;
+  `exists_global_uniformizer` is its `[SimplyConnectedSpace Ω]` corollary.
+* `Metric.sphere (0 : ℂ) 1` is a `CommGroup` in Mathlib
+  (`Mathlib/Analysis/Normed/Field/UnitBall.lean`, instance
+  `Metric.sphere.instCommGroup`).  The cocycle values are therefore abelian.
+* `LocalToGlobal.exists_global_root_of_splitting` uses
+  `LocallyConstantCocycle U (rootsOfUnity n ℂ)`, also a commutative group.
+* No consumer of `HasLocallyConstantSplitting` in the tree needs a non-commutative
+  group.
+
+#### `Reserve/RiemannSurface/UniversalCover.lean`
+
+* `RiemannSurface.UniversalCoverConstruction.exists_countable_chartDisk_cover` supplies
+  the countable chart-disk cover used by `exists_chartDiskExhaustionData`.  It is the
+  right cover for the non-compact exhaustion.
+
+#### Missing file
+
+* `Reserve/RiemannSurface/NormalFamilies.lean` does not exist.  Related assets
+  (`exists_countable_chartDisk_cover`, `CechMontel.isCompact_closure_restrict_bddHolo_of_compact`,
+  `BddHolo`, locally uniform derivative convergence) are present, but the diagonal
+  extraction theorem is not packaged.  This is independent of L3.
+
+### 2.2 Mathlib assets and gaps
+
+**Available and directly useful.**
+
+* Path algebra and homotopy: `Mathlib/Topology/Path.lean` (`Path`, `Path.trans`,
+  `Path.symm`, `Path.map`, `Path.Homotopic`), and
+  `Mathlib/AlgebraicTopology/FundamentalGroupoid/Basic.lean` /
+  `SimplyConnected.lean` (`Path.Homotopic.Quotient`, `SimplyConnectedSpace`,
+  `simply_connected_iff_loops_nullhomotopic`, `simply_connected_iff_paths_homotopic`).
+* Connected/locally path-connected glue: `PathConnectedSpace.of_locallyPathConnectedSpace`
+  in `Mathlib/Topology/Connected/LocallyPathConnected.lean`.
+* Covering/homotopy lifting: `Mathlib/Topology/Homotopy/Lifting.lean`:
+  `IsCoveringMap.liftPath`, `liftPath_trans`,
+  `liftPath_apply_one_eq_of_homotopicRel`, `monodromy`,
+  `monodromy_trans_apply`, `monodromy_eq_id_iff`, `monodromy_ext_iff`,
+  `existsUnique_continuousMap_lifts`,
+  `IsCoveringMapOn.existsUnique_continuousMap_lifts`.
+* Compactness/Lebesgue numbers: `lebesgue_number_lemma`,
+  `lebesgue_number_lemma_nhds`, `lebesgue_number_of_compact_open` in
+  `Mathlib/Topology/UniformSpace/Compact.lean`, and the metric versions in
+  `Mathlib/Topology/MetricSpace/Pseudo/Lemmas.lean`; finite subcover and compact image
+  lemmas are standard.
+* Unit-sphere group: `Metric.sphere.instCommGroup` in
+  `Mathlib/Analysis/Normed/Field/UnitBall.lean`.
+* Complex open mapping (analytic only): `Mathlib/Analysis/Complex/OpenMapping.lean`.
+  This is not topological invariance of domain and does not apply to arbitrary
+  continuous `H`.
+* Abstract simplicial complexes and singular homology exist as algebraic objects:
+  `Mathlib/AlgebraicTopology/SimplicialComplex/Basic.lean` and
+  `Mathlib/AlgebraicTopology/SingularHomology/Basic.lean`.
+
+**Missing or materially underdeveloped.**
+
+* No Jordan curve theorem, Schoenflies theorem, or planar separation theorem.
+* No topological invariance of domain.
+* No van Kampen theorem, no Alexander duality, no computation of the fundamental group
+  of an open subset of `ℂ` or of a filled planar domain.
+* No triangulation theorem for compact surfaces, compact manifolds with boundary, or
+  finite unions of chart disks.
+* No relative singular homology, no simplicial/singular-to-Čech comparison, no Čech
+  cohomology for locally constant cocycles, and no bridge from singular `H₁` to
+  `SimplyConnectedSpace` or to `LocallyConstantCocycle`.
+* The only Mayer–Vietoris asset is sheaf-theoretic
+  (`Mathlib/Topology/Sheaves/MayerVietoris.lean`); it is not a cocycle or homology
+  Mayer–Vietoris theorem for this setting.
+* No finite square-grid/cubical-complex API, no piecewise-linear topology, no
+  regular-value/transversality theorem for maps of 2-manifolds, and no general
+  winding-number API for arbitrary loops.
+
+## 3. Detailed feasibility
+
+### 3.1 Step 1: loop-monodromy equivalence
+
+**Statement to prove.**  On a connected, locally path-connected `Z`, for every open
+cover `U`, group `G`, and locally constant cocycle `c : LocallyConstantCocycle U G`,
+`HasLocallyConstantSplitting Z` holds if and only if the transport around every loop
+(based at every point) is `1`.  In Lean it is convenient to state the equivalence
+cover-by-cover/cocycle-by-cocycle and then package it:
+
+```lean
+theorem hasLocallyConstantSplitting_iff_loop_transport_eq_one
+    {Z : Type*} [TopologicalSpace Z] [ConnectedSpace Z]
+    [LocallyPathConnectedSpace Z] :
+    HasLocallyConstantSplitting Z ↔
+      ∀ {ι : Type*} (U : ι → Set Z), (∀ i, IsOpen (U i)) →
+        (⋃ i, U i) = Set.univ →
+        ∀ (G : Type*) [Group G] (c : LocallyConstantCocycle U G)
+          (x : Z) (γ : Path x x),
+          cocycleTransport U c γ = 1
+```
+
+**What exists.**  The proof of `LocallyConstantCocycle.exists_splitting` already builds
+the discrete `G`-bundle whose transition functions are the cocycle and proves it is a
+covering map.  Mathlib's `IsCoveringMap.monodromy`, `liftPath`, and
+`liftPath_apply_one_eq_of_homotopicRel` supply the homotopy-invariant lifting engine.
+
+**What must be built.**
+
+1. Extract the internal `FiberBundleCore` from `exists_splitting` into a reusable
+   definition `LocallyConstantCocycle.bundle` / `cocycleProj`, with a proof of
+   `IsCoveringMap`.
+2. Define `cocycleTransport` along a path (using `liftPath` and local trivialization
+   coordinates) and prove:
+   * `transport_refl`, `transport_trans`, `transport_symm` (with the correct inverse
+     convention);
+   * invariance under `Path.Homotopic` / homotopy relative to endpoints;
+   * `transport_eq_one_of_splitting`: a split cocycle has trivial loop transport
+     (this direction is short from the cocycle identity).
+3. Prove the converse: trivial loop transport gives a splitting.  Construct a global
+   section of the cocycle bundle by lifting paths from a chosen basepoint, use the
+   loop criterion to show path independence, then read off the locally constant
+   cochains `a i`.  Equivalently, use the covering monodromy API
+   (`monodromy_eq_id_iff`) plus a construction of a section from a trivial monodromy
+   action.  This is substantially more than a wrapper around the existing
+   `exists_splitting` theorem.
+4. Handle the `AddGroup`/`CommGroup` variants if the interface is weakened (see §3.4).
+
+**Assessment.**  New but self-contained topological infrastructure; no planar topology
+and no hard analysis.  Expect a new module (for example
+`Reserve/RiemannSurface/CocycleTransport.lean`) or an extension of
+`LocallyConstantCech.lean` of a few hundred lines.  This is the lowest-risk high-value
+deliverable and should be done first.  Note that connected + locally path-connected
+must be converted to `PathConnectedSpace` (Mathlib has
+`PathConnectedSpace.of_locallyPathConnectedSpace` under `[ConnectedSpace Z]`); do not
+assume the wrong typeclass.
+
+### 3.2 Step 2: finite grid factorization
+
+**Mathematical route.**  Let `H : [0,1]^2 → Y` be a nullhomotopy of a loop `γ` with
+boundary in `Ω_n`.  Since `A = H⁻¹(Ω_n)` is open and contains the boundary of the
+square, `K = [0,1]^2 \ A` is compact and lies in the open square.  Choose a finite
+square grid fine enough that the union `N` of all closed grid cells meeting `K`:
+* contains `K`;
+* avoids the boundary of the square;
+* is disjoint from the outer boundary.
+
+Then the complement `[0,1]^2 \ N` maps into `Ω_n`, and `γ` is homotopic inside
+`Ω_n` to the product of the boundary loops of the components of `N` (with the usual
+orientation/conjugation bookkeeping).  Decompose each component boundary into simple
+rectilinear grid cycles `δ_k`; each such cycle bounds a closed disk `B_k` in the square
+(rectilinear Jordan).  The image `H(B_k)` is compact (and may meet the exterior
+components), while `H(∂B_k) ⊆ Ω_n`.  Thus the factorization theorem is:
+
+```lean
+theorem loopTransport_eq_prod_of_gridFactorization
+    -- γ a loop in Z; δ_k the simple grid loops; each δ_k homotopic to a
+    -- conjugate/product as supplied by the grid data
+    :
+    cocycleTransport U c γ =
+      (some product of conjugates of cocycleTransport U c δ_k)
+```
+
+Together with homotopy invariance of transport (Step 1), this reduces the transport of
+`γ` to the individual grid cycles.
+
+**Available assets.**  `Path`/`Path.Homotopic` and the covering lifting transport from
+Step 1; compactness, finite subcover, `lebesgue_number_lemma_of_metric`,
+`IsCompact.elim_finite_subcover`; convexity/connectedness of coordinate balls and
+squares.
+
+**Missing assets.**
+
+* A formal finite square grid/cubical cell complex on `[0,1]^2` (or on a rectangle),
+  with boundary paths of cells.
+* A combinatorial proof that the boundary of a finite union of grid squares (a
+  polyomino) decomposes into simple rectilinear cycles, handling vertices where
+  components touch or where cells are only diagonally adjacent.  The generic position
+  of `K` is not assumed and cannot be achieved by a simple perturbation of `H`; the
+  combinatorics must handle pinches or the grid must be refined/regularized.
+* A rectilinear Jordan lemma: a simple closed axis-aligned polygon divides the square
+  into an inside compact region homeomorphic to a closed disk and an outside; in
+  particular its boundary is nullhomotopic in the inside region in a controlled way.
+  Mathlib has no Jordan theorem; even the rectilinear special case is new.
+* A homotopy-in-`Ω_n` factorization lemma that turns the good-region map
+  `H|_{[0,1]^2 \ N}` into an explicit path homotopy between `γ` and the product of
+  component boundary loops.  This is pure finite 2D topology but still needs a careful
+  construction (for example a rectangular-cell induction).
+
+**Assessment.**  The algebraic factorization is relatively low cost once Step 1 is
+available; the geometric grid/Jordan/combinatorial part is a substantial new module.
+It is still elementary compared with Step 3 and should be separated behind an explicit
+`GridFactorization` hypothesis so that the transport algebra can be developed and
+tested before the planar combinatorics is complete.  A useful first milestone is the
+abstract factorization theorem with the grid data as an assumption, followed by the
+rectilinear Jordan lemma, followed by the construction of the grid data from `H`.
+
+### 3.3 Step 3: the core boundary-separation lemma
+
+**Intended statement.**  Let `U` be the finite chart-disk union whose hole-filled domain
+is `Ω_n`, let `H : B → Y` be a continuous map from a compact 2-disk (or the closed
+coordinate ball) with `H(∂B) ⊆ Ω_n`, and suppose that for every
+`C ∈ unboundedComplementaryComponents U` there exists `y_C ∈ C` with
+`y_C ∉ H(B)`.  Then the transport around `H(∂B)` is `1`.  In a Lean-friendly form one
+first proves the omitted-point lemma and then states the transport theorem with
+`∃ y_C ∈ C, y_C ∉ Set.range H`.
+
+**Why the hypothesis is available.**  `H(B)` is compact.  If `C ⊆ H(B)`, then
+`closure C ⊆ H(B)` because `H(B)` is closed in `T2Space Y`, so `closure C` would be
+compact, contradicting `¬ IsCompact (closure C)` in the definition of
+`unboundedComplementaryComponents`.  Thus
+
+```lean
+lemma exists_mem_unbounded_not_mem_image
+    {Y : Type*} [TopologicalSpace Y] [T2Space Y]
+    {C : Set Y} {B : Type*} [TopologicalSpace B] [CompactSpace B]
+    {f : B → Y} (hf : Continuous f)
+    (hC : ¬ IsCompact (closure C)) :
+    ∃ y ∈ C, y ∉ Set.range f
+```
+
+is a short compactness lemma (using `IsCompact.image`, `IsCompact.isClosed`, and
+`closure_minimal`).  It is true for any compact image, not only for the particular
+grid disks.
+
+**Formal routes.**
+
+**(a) Milnor regular-value/mod-2 intersection route.**  One would pick arcs from the
+omitted points `y_C` to infinity and count intersections of the disk image with them
+after a small perturbation, or use a regular value and the preimage structure in the
+disk.  This requires a regular-value/transversality theorem for maps between
+2-manifolds, finite transverse arc structure, and a degree/winding argument.  None of
+this is in Mathlib, and the tangency-free normal lemmas in `ChartDiskBarriers.lean` do
+not supply it: they only control normal directions at intersections of chart-disk
+frontiers, not the image of an arbitrary nullhomotopy `H` or a finite arc decomposition
+of `∂Ω_n`.  In addition, `H` is only continuous, not smooth, so one would need a
+piecewise-linear or topological approximation step before regular values can be used.
+This route is high-cost.
+
+**(b) Finite chart-disk boundary/finite planar graph route.**  The existing
+point-set facts give
+
+```text
+∂Ω_n ⊆ ∂U_n ⊆ ⋃_{i ∈ s n} ∂(perronChartDisk c_i r_i),
+```
+
+with each individual frontier an inverse-chart image of a circle and with tangency-free
+normals at intersections.  To use this to push a nullhomotopy off the unbounded
+components one would need to prove that `∂Ω_n` (or the relevant frontier) is a finite
+1-dimensional graph with finitely many embedded arcs and transverse vertices, and then
+build a topological push-off/deformation statement.  Tangency-free does not itself
+imply a formal graph structure; the chart-disk frontier is only exposed via norm
+equalities and analytic chart transitions.  This route is more compatible with the
+existing chart-disk lemmas than route (a), but it still needs a new local curve/arc
+theory, finite graph decomposition, and a planar separation argument.  It is not a
+small add-on.
+
+**(c) Existing Mathlib topology.**  Mathlib has covering lifting and the fundamental
+groupoid, which are useful for Steps 1–2, but:
+* no Jordan curve theorem or planar separation;
+* no invariance of domain;
+* no van Kampen theorem;
+* no theorem that an open subset of `ℂ` (or a filled planar domain) with connected
+  complement is simply connected;
+* no criterion for `SimplyConnectedSpace` of an open subset of a surface;
+* no homology/Čech comparison.
+
+`SimplyConnectedSpace` is defined through the fundamental groupoid and has instances
+for contractible spaces and homeomorphism invariance, but no open-subset or planar
+criterion.  `Mathlib/Analysis/Complex/OpenMapping.lean` gives the analytic open mapping
+theorem, not topological invariance of domain, and `H` is only continuous.  Thus no
+existing Mathlib theorem materially reduces Step 3.
+
+**Assessment.**  Step 3 is the true hard core.  In the planar setting it encodes the
+no-holes/simple-connectivity theorem for the filled domains.  A proof will require a
+dedicated planar-topology or surface-topology development (rectilinear Jordan and
+planar separation for route (b), or 2D transversality/arcs for route (a)).  It should
+not be scheduled as a small lemma after Step 2; it is a separate high-risk work
+package.  The omitted-point lemma is easy and should be factored out early, but it
+does not lower the cost of the separation theorem.
+
+### 3.4 Plan B: abelian interface plus finite 2-chain multiplicity
+
+**Call-site audit.**
+
+* `GreenUniformizerAtlas.exists_globalPhi` (`GreenFunction.lean`, around line 2017)
+  uses `S1 := Metric.sphere (0 : ℂ) 1`; `S1` has `CommGroup`.
+* `exists_global_uniformizer_of_splitting` (same file, around line 2219) passes the
+  splitting hypothesis through to `exists_globalPhi`.
+* `LocalToGlobal.exists_global_root_of_splitting` uses `rootsOfUnity n ℂ`, a
+  commutative subgroup of `ℂˣ`.
+* `LocalToGlobal.hasLocallyConstantSplitting_union`, `hasLocallyConstantSplitting_union_sets`,
+  `hasLocallyConstantSplitting_of_homeomorph`, `hasLocallyConstantSplitting_chainPrefix`,
+  and `exists_splitting_of_refines` are stated for arbitrary `G`, but their proofs only
+  use group algebra and can be restricted to `[CommGroup G]` (with
+  `[AddCommGroup A]` for the additive twin).
+* `ExhaustionSplittingData.splitting` is stated with arbitrary `G`, but no downstream
+  consumer in the tree requires a non-abelian group.
+
+Thus the interface can be weakened without changing any concrete analytic use.
+The cleanest options are:
+
+1. **Change the predicate globally** from `[Group G]` to `[CommGroup G]` in
+   `HasLocallyConstantSplitting` (and `[AddCommGroup A]` for
+   `HasLocallyConstantAddSplitting`), updating the statements in `LocalToGlobal`,
+   `GreenFunction`, and `ExhaustionSplittingData`.  Existing proofs should remain
+   valid because `CommGroup` extends `Group`; the generic
+   `LocallyConstantCocycle.exists_splitting` theorem can stay arbitrary-group.
+2. **Keep the general predicate and add a parallel**
+   `HasLocallyConstantCommSplitting` (or `HasLocallyConstantAbelianSplitting`),
+   change only the consumers to it, and prove the abelian versions of the refinement,
+   union, homeomorphism, chain, and chart-disk lemmas.  This avoids touching the
+   existing general theorems but duplicates their statements.
+
+Either way the interface change is small-to-moderate, not the risk.  The risk is the
+proof engine Plan B wants to use.
+
+**Cost of the finite 2-chain/triangulation engine.**  To follow Forster §27-style
+finite 2-chain multiplicity one needs at least:
+
+* a finite triangulation (or a finite CW/cubical decomposition) of the compact
+  exhaustion domain `Ω_n`, or of an appropriate compact piece of `Y`;
+* relative/singular homology or a direct 2-chain boundary calculus in that
+  triangulation;
+* a proof that a locally constant cocycle splits iff its loop transport is trivial
+  (Step 1), or an equivalent `H¹`-with-coefficients statement;
+* a bridge from boundary loops in `Ω_n` to 2-chains in `Y`, including the fact that
+  a boundary loop of a disk image is null-homologous in `Ω_n` when the disk image
+  omits a point in every unbounded complementary component;
+* comparison between the combinatorial chain calculus and the locally constant
+  cocycle/transport formalism.
+
+Mathlib has abstract simplicial complexes and singular chain complexes, but no
+geometric realization/triangulation theorem, no relative homology or suitable
+Mayer–Vietoris theorem for this problem, and no Čech-to-singular comparison.  Building
+the finite triangulation alone (especially for a finite union of chart disks with
+tangency-free curved boundaries) is a large project.  Even after that, the
+homological argument still has to establish the same planar separation/no-holes input;
+it does not bypass the topology, it replaces a direct fundamental-group argument with a
+homology computation.  The cost is therefore likely **higher** than Plan A Step 3,
+not lower.  Plan B is not recommended as the first route.
+
+## 4. Comparison and recommendation
+
+| Criterion | Plan A (arbitrary group) | Plan A with abelian restriction | Plan B (abelian + 2-chain) |
+|---|---|---|---|
+| Interface change | none | small/moderate refactor | small/moderate refactor |
+| Step 1 loop transport | new, self-contained | new, self-contained (slightly simpler) | still needed or equivalent |
+| Step 2 grid factorization | new cubical/Jordan layer | same, simpler product (no conjugates) | not needed if using global triangulation |
+| Step 3 topological core | planar separation/no-holes | same, possibly via abelian winding/homology | finite triangulation + homology/separation |
+| Existing Mathlib support | lifting, paths, compactness | same | abstract simplicial complexes/singular chains only |
+| Main risk | Step 3 is a new planar topology library | same | triangulation + relative homology + comparison |
+| Downstream fit | direct | all concrete consumers are abelian | all concrete consumers are abelian |
+
+**Recommendation.**  Do **not** start with Plan B's finite 2-chain engine, and do not
+treat Step 3 as a small corollary of the existing Čech lemmas.  The recommended route
+is a hybrid:
+
+1. **Reduce the splitting interface to commutative groups** (or add a parallel
+   commutative predicate and move the concrete consumers to it).  Keep the
+   arbitrary-group `LocallyConstantCocycle.exists_splitting` theorem as a reusable
+   simply-connected result.  This is compatible with every concrete use in
+   `GreenFunction.lean` and `LocalToGlobal.lean`.
+2. **Land Step 1's loop-transport API** independently.  This is the lowest-risk
+   deliverable and makes the topological obstruction explicit.
+3. **Land the abstract Step 2 factorization theorem** with the geometric grid data as
+   a separate hypothesis, then build the rectilinear grid/Jordan layer only if the
+   factorization is to be used.
+4. **Isolate Step 3 as one exact lemma** (the disk/omitted points boundary-separation
+   lemma, or directly the `hasLocallyConstantSplitting_holeFilledDomain` theorem) and
+   make a deliberate go/no-go decision before investing in a new planar-topology
+   library.  If the team wants the least new algebra, pursue route (b) using the
+   existing chart-disk boundary facts; if it wants a more global topological argument,
+   route (a) requires substantially more (transversality/arc theory).  Neither is a
+   quick win.
+5. **In parallel, continue `NormalFamilies.lean`** because it is independent of L3 and
+   is still required for the final noncompact uniformization.
+
+A useful fallback, if Step 3 proves too costly in the current formal library, is to
+keep the exact L3 target as an explicit isolated theorem with a clear interface
+(`hasLocallyConstantSplitting_holeFilledDomain`) and proceed with all other Part 2
+packages that consume the interface.  This is already how the tree is layered
+(`GreenFunction` and `NoncompactExhaustion` do not import the proof of L3), but the
+final `noncompact_uniformization` cannot be completed without eventually closing it.
+
+## 5. Ordered work plan and acceptance criteria
+
+### 5.1 First deliverables (smallest and most isolating)
+
+1. **Transport API and loop-monodromy equivalence** — new module
+   `Reserve/RiemannSurface/CocycleTransport.lean` (or append to
+   `LocallyConstantCech.lean`).
+   * Expose `LocallyConstantCocycle.bundle`/`cocycleProj` and its
+     `IsCoveringMap` instance.
+   * Define `cocycleTransport`; prove refl/trans/symm/homotopy invariance; prove
+     splitting implies trivial loop transport; prove trivial loop transport implies
+     splitting.
+   * Acceptance: `hasLocallyConstantSplitting_iff_loop_transport_eq_one`; no `sorry`;
+     targeted build of the module passes within the two-minute limit; `#print axioms`
+     clean.
+2. **Omitted-point lemma** — in the same module or a small topology helper.
+   * `exists_mem_unbounded_not_mem_image` for a compact image and a component with
+     non-compact closure; no continuity of `H` needed beyond compact image.
+   * Acceptance: instantiated for `B_k` compact disk and
+     `C ∈ unboundedComplementaryComponents U`; no extra assumptions.
+3. **Abstract grid factorization** — new module or section of `CocycleTransport.lean`.
+   * Define a `GridFactorization`/`SquareGridData` structure carrying the finite grid,
+     the bad region, its components and boundary cycles, and the homotopy in `Ω_n`
+     between the outer loop and the product of conjugates (or product in the abelian
+     case).
+   * Prove `loopTransport_eq_prod_of_gridFactorization` from Step 1.
+   * Acceptance: the theorem is proved purely from the grid data and path homotopy;
+     the geometric construction of the grid data is still a separate obligation.
+4. **Rectilinear grid/Jordan layer** — only if Step 2 is pursued.
+   * Proving the finite square-grid regularization and the simple-rectilinear-cycle
+     bounds-a-disk lemma.  This is a substantial new module; it should have its own
+     acceptance tests (no `sorry`, no new axioms, clean targeted build).
+5. **Boundary-separation core** — the single hard target.
+   * State and prove `boundaryTransport_trivial_of_disk_misses_unbounded` (or the
+     directly stated `hasLocallyConstantSplitting_holeFilledDomain`).
+   * Acceptance: for a compact disk `B` with `H(∂B) ⊆ Ω_n` and omitted points in every
+     `C ∈ unboundedComplementaryComponents U`, `cocycleTransport` around the boundary
+     is trivial; then derive `hasLocallyConstantSplitting_holeFilledDomain` and the
+     bundled `exists_exhaustion_splitting` / `ExhaustionSplittingData`.
+
+### 5.2 Acceptance criteria for the complete L3 closure
+
+* A theorem `hasLocallyConstantSplitting_holeFilledDomain` (or the bundled
+  `exists_exhaustion_splitting`) with the hypotheses of the target in §0 and with
+  `HasLocallyConstantSplitting ↥(E.Ω n)` for every `n`.
+* If the abelian refactor is taken: the same statement with the commutative predicate,
+  and all concrete consumers (`GreenFunction`'s `exists_global_uniformizer_of_splitting`,
+  `exists_global_root_of_splitting`, `ExhaustionSplittingData.splitting`) updated
+  consistently.
+* No `sorry`, `admit`, new axioms, `opaque`, `unsafe`, `implemented_by`, or
+  `native_decide`; targeted module builds within the two-minute limit; `#print axioms`
+  on the splitting theorems reports only `propext`, `Classical.choice`, `Quot.sound`.
+* The existing `LocalToGlobal` L1/L2/two-set gluing theorems remain available; no
+  downstream module imports a proof of L3 to define its interface.
+
+## 6. Risks and open subtleties
+
+1. **Exact complement description of `E.Ω n` is not yet proved.**  `holeFilledDomain U p₀`
+   is a single component `connectedComponentIn (holeFilledCore U) p₀` of the
+   hole-filled core, not definitionally all of `holeFilledCore U`.  The current tree
+   proves `isConnected_holeFilledDomain`, `frontier_holeFilledDomain_subset_frontier`,
+   and `exists_unboundedComponent_closure_of_not_mem_holeFilledDomain` for points in
+   `closure Ω`, but it does **not** prove
+   `holeFilledCore U = holeFilledDomain U p₀` (or even that every point of
+   `Y \ Ω` lies in the closure of an unbounded component) for the stage sets.  The
+   intended Step 3 uses the description `Y \ Ω_n = ⋃_j closure C_j`; before relying on
+   it, prove the missing equality/containment for the concrete preconnected finite
+   chart-disk stages (likely using the finite chart-disk/tangency-free geometry and the
+   fact that every bounded complementary component is attached to `U` through the
+   filled core).  If this fails, the Step 3 hypothesis must be restated in terms of the
+   actual complement components of `Ω_n`, and the omitted-point lemma may need a
+   different argument for any bounded leftover components.
+2. **`H(B)` compactly omits points at the right stage.**  The omitted-point lemma is
+   automatic only when `H(B)` is compact and `¬ IsCompact (closure C_j)`.  For a grid
+   disk `B_k` this means using the **closed** disk/compact polyomino and ensuring
+   `H(∂B_k) ⊆ Ω_n`; an open or half-open cell is not enough.  Also, the points `y_j`
+   depend on `H`; there is no single finite set chosen before `H`.
+3. **`H` is only continuous.**  The tangency-free normal lemmas in
+   `ChartDiskBarriers.lean` are analytic facts about chart transitions and
+   chart-disk frontiers.  They do not imply any smoothness/transversality of a general
+   nullhomotopy `H`; route (a) would need an approximation/PL step or a purely
+   topological argument.
+4. **Boundary shape gap.**  `frontier Ω_n ⊆ ⋃_i frontier D_i` is known, and each
+   individual `frontier D_i` is a circle image in its chart.  It is **not** known in
+   Lean that `frontier Ω_n` is a finite union of arcs, a finite graph, or a
+   1-manifold, nor that its intersections are transverse in a formal sense.  The
+   tangency-free condition gives normal non-tangency at common frontier points, which
+   is suggestive but not a formal boundary-regularity theorem.
+5. **Step 2 grid wildness.**  `K = H⁻¹(Y \ Ω_n)` is an arbitrary compact subset of the
+   square.  It can have infinitely many components or touch grid vertices/edges.  The
+   grid regularization and the decomposition into simple rectilinear cycles must
+   handle pinches/diagonal contacts; one cannot assume a generic perturbation of `H`.
+6. **Non-abelian vs abelian.**  Plan A's arbitrary-group factorization needs ordered
+   conjugates; the abelian reduction removes conjugates and is cheaper, but changes
+   the interface statements in several files.  The existing arbitrary-group
+   `LocallyConstantCocycle.exists_splitting` remains useful and should be retained.
+   If the interface is left arbitrary, Plan B's homology approach is unavailable
+   without further work.
+7. **`NormalFamilies.lean` is a separate risk.**  It has no file and no diagonal
+   extraction theorem; it is independent of L3 and should be pursued in parallel, but
+   the final noncompact uniformization still needs both.
+8. **No shortcut from `SimplyConnectedSpace Y` to `HasLocallyConstantSplitting Ω_n`.**
+   The whole point of L3 is that the exhaustion domains are not `Y` and the existing
+   hole-filled-domain point-set lemmas do not prove their splitting.  Any new attempt
+   should be evaluated by whether it reduces to a genuinely proved planar/separation
+   lemma, not by whether it merely restates Mayer–Vietoris for a chosen cover.
