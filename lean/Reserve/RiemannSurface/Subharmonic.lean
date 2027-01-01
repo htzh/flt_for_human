@@ -359,13 +359,13 @@ lemma eq_zero_of_lowerSemicontinuousOn_sphere {v : ℂ → ℝ} {c : ℂ} {r : �
       apply hv_lsc.comp
       · exact (continuous_circleMap c r).continuousOn
       · intro θ _
-        exact hsphereU (by simpa [abs_of_pos hr] using circleMap_mem_sphere' c r θ)
+        exact hsphereU (by simp [abs_of_pos hr])
     simpa [F, Function.comp_def] using (lowerSemicontinuousOn_univ_iff.mp hcomp)
   have hF_int : IntervalIntegrable F volume 0 (2 * Real.pi) := hv_int
   have hF_nonneg : ∀ θ, 0 ≤ F θ := by
     intro θ
     exact hv_nonneg _ (by
-      simpa [abs_of_pos hr] using circleMap_mem_sphere' c r θ)
+      simp [abs_of_pos hr])
   have hint0 : ∫ θ in (0 : ℝ)..2 * Real.pi, F θ = 0 := by
     have hdef := hv_avg
     rw [Real.circleAverage_def] at hdef
@@ -706,7 +706,7 @@ lemma subharmonic_le_diskPoissonIntegral
     change ∀ b, vtilde z < b → ∀ᶠ y in nhdsWithin z (Metric.closedBall c R), vtilde y < b
     intro b hb
     by_cases hzball : z ∈ Metric.ball c R
-    · have hzb : vtilde z = v z := if_pos hzball
+    · have hzb : vtilde z = v z := ite_eq_left hzball
       have hb' : v z < b := by linarith
       have hev : ∀ᶠ y in nhdsWithin z (Metric.ball c R), v y < b :=
         (upperSemicontinuousWithinAt_iff.mp (hvsub.1 z hzball)) b hb'
@@ -716,9 +716,9 @@ lemma subharmonic_le_diskPoissonIntegral
       filter_upwards [nhdsWithin_le_nhds hs'] with y hy
       have hyball : y ∈ Metric.ball c R := hy.2
       have hyv : v y < b := hsub hy
-      have : vtilde y = v y := if_pos hyball
+      have : vtilde y = v y := ite_eq_left hyball
       linarith
-    · have hz0 : vtilde z = 0 := if_neg hzball
+    · have hz0 : vtilde z = 0 := ite_eq_right hzball
       have hb0 : 0 < b := by linarith
       have hzdist : dist z c = R := by
         have hle : dist z c ≤ R := Metric.mem_closedBall.mp hz
@@ -735,15 +735,15 @@ lemma subharmonic_le_diskPoissonIntegral
       filter_upwards [mem_nhdsWithin_of_mem_nhds hs] with y hy
       by_cases hyball : y ∈ Metric.ball c R
       · have hyv : v y < b / 2 := hsub ⟨hy, hyball⟩
-        have : vtilde y = v y := if_pos hyball
+        have : vtilde y = v y := ite_eq_left hyball
         linarith
-      · have : vtilde y = 0 := if_neg hyball
+      · have : vtilde y = 0 := ite_eq_right hyball
         linarith
   have hclosed_nonempty : (Metric.closedBall c R).Nonempty :=
     ((NormedSpace.sphere_nonempty (E := ℂ) (x := c) (r := R)).mpr hR.le).mono Metric.sphere_subset_closedBall
   obtain ⟨xstar, hxstar_mem, hxstar_max⟩ :=
     hvtilde_usc.exists_isMaxOn hclosed_nonempty (isCompact_closedBall c R)
-  have hvw : vtilde w = v w := if_pos hw
+  have hvw : vtilde w = v w := ite_eq_left hw
   have hmaxpos : 0 < vtilde xstar := by
     have hle := (isMaxOn_iff.mp hxstar_max) w (Metric.ball_subset_closedBall hw)
     have hvwpos : 0 < v w := by simpa [v, P] using hpos
@@ -751,23 +751,23 @@ lemma subharmonic_le_diskPoissonIntegral
     linarith
   have hxstar_ball : xstar ∈ Metric.ball c R := by
     by_contra hxb
-    have hzero : vtilde xstar = 0 := if_neg hxb
+    have hzero : vtilde xstar = 0 := ite_eq_right hxb
     linarith
   have hvmax : IsMaxOn v (Metric.ball c R) xstar := by
     rw [isMaxOn_iff]
     intro y hy
     have hle := (isMaxOn_iff.mp hxstar_max) y (Metric.ball_subset_closedBall hy)
-    have hxy : vtilde y = v y := if_pos hy
-    have hx : vtilde xstar = v xstar := if_pos hxstar_ball
+    have hxy : vtilde y = v y := ite_eq_left hy
+    have hx : vtilde xstar = v xstar := ite_eq_left hxstar_ball
     simpa [hxy, hx] using hle
   have hvxstar_pos : 0 < v xstar := by
-    have h : vtilde xstar = v xstar := if_pos hxstar_ball
+    have h : vtilde xstar = v xstar := ite_eq_left hxstar_ball
     linarith
   have hconst := SubharmonicOnPlanar.eq_const_of_isMaxOn
     Metric.isOpen_ball Metric.isPreconnected_ball hvsub hxstar_ball hvmax
   let ζ : ℂ := circleMap c R 0
   have hζ : ζ ∈ Metric.sphere c R := by
-    simpa [ζ, abs_of_pos hR] using circleMap_mem_sphere' c R 0
+    simp [ζ, abs_of_pos hR]
   have hev := subharmonic_sub_diskPoisson_lt_boundary
     (U := U) (u := u) (c := c) (R := R) hR hU hball hu hf_cont hf_major hζ
     (η := v xstar / 2) (half_pos hvxstar_pos)
@@ -1409,7 +1409,7 @@ lemma circleIntegrable_of_ge_of_upperSemicontinuousOn {g u : ℂ → ℝ} {c : �
     apply hg_usc.comp
     · exact (continuous_circleMap c R).continuousOn
     · intro θ _
-      exact hsphere (by simpa [abs_of_pos hR] using circleMap_mem_sphere' c R θ)
+      exact hsphere (by simp [abs_of_pos hR])
   have hg_usc_univ : UpperSemicontinuous (g ∘ fun θ : ℝ => circleMap c R θ) :=
     upperSemicontinuousOn_univ_iff.mp hcomp
   have hmeas : Measurable (fun θ : ℝ => g (circleMap c R θ)) := by
@@ -1434,7 +1434,7 @@ lemma circleIntegrable_of_ge_of_upperSemicontinuousOn {g u : ℂ → ℝ} {c : �
     apply Filter.Eventually.of_forall
     intro θ
     have hθsphere : circleMap c R θ ∈ Metric.sphere c R := by
-      simpa [abs_of_pos hR] using circleMap_mem_sphere' c R θ
+      simp [abs_of_pos hR]
     have hgle : g (circleMap c R θ) ≤ Cpos := hgy_bound _ hθsphere
     have hgu : u (circleMap c R θ) ≤ g (circleMap c R θ) := huge _
     have hneg : -|u (circleMap c R θ)| ≤ g (circleMap c R θ) :=

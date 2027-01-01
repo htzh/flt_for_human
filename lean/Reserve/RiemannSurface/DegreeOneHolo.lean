@@ -357,7 +357,7 @@ lemma eq_const_of_mdifferentiable_of_eqOn_nonempty_open {X Y : Type*} [Topologic
       have hchartopen : IsOpen ((chartAt ℂ x) '' (U ∩ D)) :=
         (chartAt ℂ x).isOpen_image_of_subset_source hUDopen hsrc
       convert hchartopen using 2
-      simp [e, extChartAt_eq_chartAt_toPartialEquiv']
+      simp [e]
     have hzW : e z ∈ W := ⟨z, ⟨hzU, hzD⟩, rfl⟩
     have hEqOn : Set.EqOn g (fun _ : ℂ => eY c) W := by
       rintro w ⟨y, hy, rfl⟩
@@ -530,7 +530,7 @@ lemma chart_deriv_not_eventually_zero {X Y : Type*} [TopologicalSpace X] [T2Spac
   let g : ℂ → ℂ := fun w => eY (f (e.symm w))
   obtain ⟨R, hRpos, hclosed_ext, hmaps⟩ := exists_chart_radius_for_map hf p
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv']
+    simp [e, c]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
     have h := differentiableOn_chartMap_of_mdifferentiable hf hclosed_ext hmaps
     simpa [g, e, eY, c, extChartAt_eq_chartAt_toPartialEquiv'] using h
@@ -581,7 +581,7 @@ lemma isOpen_mfderiv_ne_zero_general {X Y : Type*} [TopologicalSpace X]
   let g : ℂ → ℂ := fun w => eY (f (e.symm w))
   obtain ⟨R, hRpos, hclosed_ext, hmaps⟩ := exists_chart_radius_for_map hf p
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv']
+    simp [e, c]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
     have h := differentiableOn_chartMap_of_mdifferentiable hf hclosed_ext hmaps
     simpa [g, e, eY, c, extChartAt_eq_chartAt_toPartialEquiv'] using h
@@ -657,7 +657,7 @@ lemma isDiscrete_mfderiv_eq_zero_general {X Y : Type*} [TopologicalSpace X] [T2S
     simpa [g, c, e, eY] using h
   obtain ⟨R, hRpos, hclosed_ext, hmaps⟩ := exists_chart_radius_for_map hf p
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv']
+    simp [e, c]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
     have h := differentiableOn_chartMap_of_mdifferentiable hf hclosed_ext hmaps
     simpa [g, e, eY, c, extChartAt_eq_chartAt_toPartialEquiv'] using h
@@ -927,7 +927,7 @@ lemma exists_chartDisk_diff_preconnected_of_localFinite {X : Type*} [Topological
       refine ⟨e.symm w, ⟨hS, hDmem⟩, ?_⟩
       exact e.right_inv hwtarget
   have hc : extChartAt 𝓘(ℂ) s s = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv']
+    simp [e, c]
   have hball_target : Metric.ball c R ⊆ (extChartAt 𝓘(ℂ) s).target := by
     have hclosed' := hclosed
     rw [hc] at hclosed'
@@ -938,7 +938,7 @@ lemma exists_chartDisk_diff_preconnected_of_localFinite {X : Type*} [Topological
   · rw [hD_diff]
     exact Set.image_nonempty.mpr (nonempty_ball_diff_finite hRpos hTfin)
   · rw [hD_diff]
-    exact hpc_ball.image e.symm (hcont.mono Set.diff_subset)
+    exact hpc_ball.image e.symm (hcont.mono Set.sdiff_subset)
 
 
 /-- A nonempty open subset of a complex manifold is infinite. -/
@@ -1150,7 +1150,7 @@ lemma isDiscrete_of_locallyFinite {X : Type*} [TopologicalSpace X] [T2Space X]
   intro y hy
   obtain ⟨U, hUopen, hyU, hSUfin⟩ := hloc y
   let F : Set X := (S ∩ U) \ {y}
-  have hFfin : F.Finite := hSUfin.subset Set.diff_subset
+  have hFfin : F.Finite := hSUfin.subset Set.sdiff_subset
   have hyF : y ∉ F := by simp [F]
   let t : Finset X := hFfin.toFinset
   have hyt : y ∉ t := by
@@ -1180,7 +1180,7 @@ lemma exists_open_isolating_of_locallyFinite {X : Type*} [TopologicalSpace X] [T
   classical
   obtain ⟨U, hUopen, hyU, hSUfin⟩ := hloc y
   let F : Set X := (S ∩ U) \ {y}
-  have hFfin : F.Finite := hSUfin.subset Set.diff_subset
+  have hFfin : F.Finite := hSUfin.subset Set.sdiff_subset
   have hyF : y ∉ F := by simp [F]
   let t : Finset X := hFfin.toFinset
   have hyt : y ∉ t := by
@@ -1383,7 +1383,7 @@ lemma mdifferentiableAt_inv_of_regular {M N : Type*} [TopologicalSpace M]
   have hcsymm : eX.symm c = p := eX.left_inv hcsource
   obtain ⟨R, hRpos, hclosed_ext, hmaps⟩ := exists_chart_radius_for_map hf p
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
-    simp [eX, c, extChartAt_eq_chartAt_toPartialEquiv']
+    simp [eX, c]
   have hmapsY : chartDisk' p R ⊆ f ⁻¹' eY.source := by
     simpa [eY, hfp] using hmaps
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
@@ -1572,7 +1572,7 @@ lemma mdifferentiableAt_inv_of_isolated_critical {M N : Type*} [TopologicalSpace
       (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)) (f := e.symm) (x := y) (y := p)
       (x' := z0) hxsource hysource).mp hMDz
     have hpoint : (extChartAt 𝓘(ℂ) y) z0 = w := by
-      simp [z0, eY, ycoord, hz0_val, extChartAt_eq_chartAt_toPartialEquiv']
+      simp [z0, eY, hz0_val]
     have hdw : DifferentiableAt ℂ (writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) y e.symm) w := by
       have hd2 := hchart_diff.2
       rw [ModelWithCorners.Boundaryless.range_eq_univ] at hd2

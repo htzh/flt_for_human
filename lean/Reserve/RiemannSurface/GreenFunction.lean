@@ -761,7 +761,7 @@ theorem exists_holomorphic_on_ball_of_bounded_harmonic_punctured
         have hsub : c - (r : ℂ) - c = -(r : ℂ) := by ring
         rw [hsub, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr]
         linarith [hρdef]
-      · simp [sub_eq_zero, hr.ne']
+      · simp [hr.ne']
     have hD0open : IsOpen D0 := Metric.isOpen_ball.sdiff isClosed_singleton
     have hHcont_w0 : ContinuousAt H (c - (r : ℂ)) :=
       hH.continuousOn.continuousAt (hD0open.mem_nhds hw0D0)
@@ -1247,7 +1247,7 @@ theorem exists_global_uniformizer_of_global_lift {X : Type*} [TopologicalSpace X
       · have hwne' : w ≠ c₀ := hwc
         have hnorm : ‖Ψ w‖ =
             Real.exp (-greenFunction Ω p₀ r₀ (e₀.symm w)) := by
-          simp only [Ψ, if_neg hwne', Complex.norm_exp]
+          simp only [Ψ, ite_eq_right hwne', Complex.norm_exp]
           rw [show (-f (e₀.symm w)).re = -(f (e₀.symm w)).re by simp]
           have hwt : w ∈ e₀.target := hclosed₀ (Metric.ball_subset_closedBall hwball)
           have hpB : e₀.symm w ∈ perronChartDisk p₀ r₀ := by
@@ -1470,7 +1470,7 @@ theorem exists_uniformizer_homeomorph {X : Type*} [TopologicalSpace X]
   refine ⟨e, fun p => ?_⟩
   have hp : e p = F p := by
     have := congrFun he p
-    simpa [he] using this
+    simp [he]
   have hval : (e p : Metric.ball (0:ℂ) 1) = F p := hp
   exact congrArg Subtype.val hval
 
@@ -1639,14 +1639,14 @@ lemma greenSolutionOn_nearPole {X : Type*} [TopologicalSpace X] [T2Space X]
 /-- Multiplication on the unit circle. -/
 def greenSpinMul (u v : Metric.sphere (0 : ℂ) 1) : Metric.sphere (0 : ℂ) 1 := by
   refine ⟨u.1 * v.1, ?_⟩
-  have hu : ‖u.1‖ = 1 := by simpa [Metric.mem_sphere] using u.2
-  have hv : ‖v.1‖ = 1 := by simpa [Metric.mem_sphere] using v.2
+  have hu : ‖u.1‖ = 1 := by simp
+  have hv : ‖v.1‖ = 1 := by simp
   rw [Metric.mem_sphere, dist_zero_right, norm_mul, hu, hv, mul_one]
 
 /-- The point `1` of the unit circle. -/
 def greenSpinOne : Metric.sphere (0 : ℂ) 1 := by
   refine ⟨1, ?_⟩
-  simp [Metric.mem_sphere]
+  simp
 
 @[simp] lemma greenSpinMul_one (u : Metric.sphere (0 : ℂ) 1) :
     greenSpinMul u greenSpinOne = u := by
@@ -1993,13 +1993,13 @@ lemma exists_greenUniformizerAtlas {X : Type*} [TopologicalSpace X] [T2Space X]
       have hspec := Classical.choose_spec (hEx i h)
       have hR : R i = P.1 := by
         dsimp only [R, P]
-        rw [dif_neg h]
+        rw [dite_eq_right h]
       have hL : L i = P.2 := by
         dsimp only [L, P]
-        rw [dif_neg h]
+        rw [dite_eq_right h]
       have hphi : φ i = fun p => Complex.exp (-P.2 (extChartAt 𝓘(ℂ) i.1 p)) := by
         funext p
-        simp only [φ, dif_neg h]
+        simp only [φ, dite_eq_right h]
         rw [hL]
       rw [hphi, hR]
       exact greenSolutionOn_exp_neg_chartLift (Ω := Ω) (p₀ := p₀) (x := i.1)
@@ -2007,8 +2007,8 @@ lemma exists_greenUniformizerAtlas {X : Type*} [TopologicalSpace X] [T2Space X]
         (hsub := hspec.2.2.1) (hp0not := hspec.2.2.2.1)
         (hF := hspec.2.2.2.2.1) (hRe := hspec.2.2.2.2.2)
   · intro p
-    simp [φ, L, i0]
-  · simp [R, i0]
+    simp [φ, L]
+  · simp [R]
 
 
 /-- A continuous global choice of local uniformizers gives a global uniformizer, using the
@@ -2135,7 +2135,7 @@ lemma GreenUniformizerAtlas.exists_globalPhi {X : Type u} [TopologicalSpace X] [
       have hneq : A.phi j x ≠ 0 := A.phi_ne_zero hxj hx0
       have hci_ne : (ci i).1 ≠ 0 := by
         have hn : ‖(ci i).1‖ = 1 := by
-          simpa [Metric.mem_sphere, dist_zero_right] using (ci i).2
+          simp
         intro h
         rw [h, norm_zero] at hn
         norm_num at hn
@@ -2157,7 +2157,7 @@ lemma GreenUniformizerAtlas.exists_globalPhi {X : Type u} [TopologicalSpace X] [
     intro i p hp
     have hpΩ : p ∈ Ω := A.disk_subset i hp
     unfold Φ
-    rw [dif_pos hpΩ]
+    rw [dite_eq_left hpΩ]
     exact (hglue i ⟨p, hpΩ⟩ p hp (A.mem_diskSet_center ⟨p, hpΩ⟩)).symm
   have hnear : ∀ p ∈ A.diskSet a0,
       Φ p = localUniformizer (extChartAt 𝓘(ℂ) p₀ p₀) A.h0 (extChartAt 𝓘(ℂ) p₀ p) := by
@@ -2188,7 +2188,7 @@ lemma GreenUniformizerAtlas.exists_globalPhi {X : Type u} [TopologicalSpace X] [
       have h := hloc_rep i x (A.mem_diskSet_center i)
       rw [h]
       have hc : ‖(ci i).1‖ = 1 := by
-        simpa [Metric.mem_sphere, dist_zero_right] using (ci i).2
+        simp
       have hphi := (A.sol i).norm x (A.mem_diskSet_center i) hxne
       rw [norm_mul, hc, one_mul, hphi]
     · intro _hp0
@@ -2791,7 +2791,7 @@ lemma mfderiv_eq_zero_iff_deriv_chart {X : Type*} [TopologicalSpace X]
     have hfderiv0 : fderiv ℂ g c = 0 := by
       apply ContinuousLinearMap.ext
       intro v
-      simp [fderiv_eq_deriv_mul, hderiv_g]
+      simp [hderiv_g]
     have hgzero : mfderiv 𝓘(ℂ) 𝓘(ℂ) g c = 0 := by
       rw [hgd]
       exact hfderiv0
@@ -2841,7 +2841,7 @@ lemma chartAt_deriv_not_eventually_zero {X : Type*} [TopologicalSpace X] [T2Spac
   let c := e p
   obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p Ω hΩ hp
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+    simp [e, c]
   have hclosed : Metric.closedBall c R ⊆ e.target := by
     simpa [e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using hclosed_ext
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
@@ -2888,7 +2888,7 @@ lemma exists_openPartialHomeomorph_of_mfderiv_ne_zero {X : Type*} [TopologicalSp
     exact hreg ((mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md (mem_chart_source ℂ p) hp).mpr hzero)
   obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p Ω hΩ hp
   have hcenter : extChartAt 𝓘(ℂ) p p = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+    simp [e, c]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
     have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
     simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
@@ -2927,7 +2927,7 @@ lemma isOpen_mfderiv_ne_zero {X : Type*} [TopologicalSpace X] [T2Space X]
   let c := e p.1
   obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
   have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+    simp [e, c]
   have hclosed : Metric.closedBall c R ⊆ e.target := by
     simpa [e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using hclosed_ext
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
@@ -2994,7 +2994,7 @@ lemma isDiscrete_mfderiv_eq_zero {X : Type*} [TopologicalSpace X] [T2Space X]
     (mfderiv_eq_zero_iff_deriv_chart hΩ hΦ he_md (mem_chart_source ℂ p.1) p.2).mp hp
   obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
   have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
-    simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+    simp [e, c]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
     have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
     simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
@@ -3622,7 +3622,7 @@ lemma finite_fiber_of_proper_holomorphic {X : Type*} [TopologicalSpace X] [T2Spa
         mdifferentiable_chart (H := ℂ) (I := 𝓘(ℂ)) p.1
       obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
       have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
-        simp [e, c, extChartAt_eq_chartAt_toPartialEquiv]
+        simp [e, c]
       have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
         have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
         simpa [g, e, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
@@ -3665,7 +3665,7 @@ lemma finite_fiber_of_proper_holomorphic {X : Type*} [TopologicalSpace X] [T2Spa
       have hqsrc : q.1 ∈ e.source := by
         simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hqR.1
       have hpsrc : p.1 ∈ e.source := by
-        simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hpR.1
+        simp [e]
       have hqΩ : q.1 ∈ Ω := hRsub hqR
       have hΦ_eq : Φ q.1 = Φ p.1 := by
         have h1 := congrArg (fun z : β => (z : ℂ)) hqP
@@ -3856,7 +3856,7 @@ lemma isClosed_isDiscrete_image_criticalSet {X : Type*} [TopologicalSpace X] [T2
     exact hOC hyO
   -- remove the other finitely many points of `F '' T` inside `O`
   let Bad : Set β := (F '' T) \ {y}
-  have hBadClosed : IsClosed Bad := (hFTfinite.diff).isClosed
+  have hBadClosed : IsClosed Bad := (hFTfinite.sdiff).isClosed
   refine ⟨O ∩ Badᶜ, hOopen.inter hBadClosed.isOpen_compl, ?_⟩
   apply Set.Subset.antisymm
   · intro w hw
@@ -3923,7 +3923,7 @@ lemma mdifferentiableAt_inv_of_mem_regularValues {X : Type*} [TopologicalSpace X
   have hcsymm : eX.symm c = p.1 := eX.left_inv hcsource
   obtain ⟨R, hRpos, hclosed_ext, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
   have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = c := by
-    simp [eX, c, extChartAt_eq_chartAt_toPartialEquiv]
+    simp [eX, c]
   have hdiff : DifferentiableOn ℂ g (Metric.ball c R) := by
     have h := differentiableOn_chart_of_mdifferentiableOn hclosed_ext (hΦ.mono hRsub)
     simpa [g, eX, c, hcenter, extChartAt_eq_chartAt_toPartialEquiv] using h
@@ -4285,7 +4285,7 @@ lemma mdifferentiable_to_unitBall {X : Type*} [TopologicalSpace X] [T2Space X] [
   rw [ModelWithCorners.Boundaryless.range_eq_univ, differentiableWithinAt_univ]
   obtain ⟨R, hRpos, hclosed, hRsub⟩ := exists_perronRadius_disk_subset p.1 Ω hΩ p.2
   have hcenter : extChartAt 𝓘(ℂ) p.1 p.1 = eX p.1 := by
-    simp [eX, extChartAt_eq_chartAt_toPartialEquiv]
+    simp [eX]
   have hscalar_diffOn : DifferentiableOn ℂ
       (fun w => Φ ((extChartAt 𝓘(ℂ) p.1).symm w))
       (Metric.ball (extChartAt 𝓘(ℂ) p.1 p.1) R) :=

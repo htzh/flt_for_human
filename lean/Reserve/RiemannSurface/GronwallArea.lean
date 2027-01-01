@@ -470,8 +470,8 @@ private lemma measurable_indicator_of_continuousOn_isOpen {s : Set ℂ} (hs : Is
   have h1 : s.indicator f ⁻¹' t = (s ∩ f ⁻¹' t) ∪ (if (0 : ℝ) ∈ t then sᶜ else ∅) := by
     ext z
     by_cases hzs : z ∈ s
-    · simp [Set.indicator_of_mem hzs, hzs]
-    · by_cases h0 : (0 : ℝ) ∈ t <;> simp [Set.indicator_of_notMem hzs, hzs, h0]
+    · simp [hzs]
+    · by_cases h0 : (0 : ℝ) ∈ t <;> simp [hzs, h0]
   rw [h1]
   refine (hf.isOpen_inter_preimage hs ht).measurableSet.union ?_
   split_ifs <;> simp [hs.isClosed_compl.measurableSet]
@@ -489,7 +489,7 @@ private lemma isPreconnected_annulus {r R : ℝ} (hr : 0 ≤ r) :
         dsimp [φ]
         rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hρpos.le,
           Complex.norm_exp_ofReal_mul_I, mul_one]
-      rw [mem_setOf_eq, hnorm]
+      rw [Set.mem_ofPred_eq, hnorm]
       exact hρ
     · intro hw
       refine ⟨(‖w‖, Complex.arg w), ⟨hw, trivial⟩, ?_⟩
@@ -740,7 +740,7 @@ private lemma bessel_annulus_lower_bound {q : ℂ → ℂ} (hq_diff : Differenti
       ∫⁻ w in A, ENNReal.ofReal (φ w) :=
     setLIntegral_congr_fun hA_meas (fun w hw => by simp [φ, Set.indicator_of_mem hw])
   rw [hφ_eq, lintegral_annulus_eq_polar (by linarith) hrR.le
-    (fun w => by by_cases hw : w ∈ A <;> simp [φ, hw, sq_nonneg]) hφ_meas]
+    (fun w => by by_cases hw : w ∈ A <;> simp [φ, hw]) hφ_meas]
   have hρ_bound : ∀ ρ ∈ Ioo r R,
       ENNReal.ofReal (2 * Real.pi * (ρ + ‖deriv q 0‖ ^ 2 * ρ ^ (-3 : ℤ))) ≤
         ENNReal.ofReal ρ *
@@ -800,7 +800,7 @@ private lemma bessel_annulus_lower_bound {q : ℂ → ℂ} (hq_diff : Differenti
       have h2 : ‖(((ρ ^ 2)⁻¹ : ℝ) : ℂ) * deriv q 0‖ ^ 2 = ‖deriv q 0‖ ^ 2 * ρ ^ (-4 : ℤ) := by
         rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), mul_pow,
           inv_pow, ← pow_mul]
-        have : (ρ ^ 4)⁻¹ = ρ ^ (-4 : ℤ) := by simp [zpow_neg, zpow_natCast]
+        have : (ρ ^ 4)⁻¹ = ρ ^ (-4 : ℤ) := by simp [zpow_neg]
         rw [this]; ring
       rwa [h1, h2] at hbes
     have hint_eq : (2 * Real.pi) * Real.circleAverage (fun z => ‖F z‖ ^ 2) 0 1 =
@@ -847,7 +847,7 @@ private lemma bessel_annulus_lower_bound {q : ℂ → ℂ} (hq_diff : Differenti
           hcongr.symm measurableSet_Ioo)
       rw [← ofReal_integral_eq_lintegral_ofReal hIcc_int
         (ae_of_all _ fun θ => by by_cases hw : (ρ : ℂ) * Complex.exp (θ * I) ∈ A <;>
-          simp [φ, hw, sq_nonneg])]
+          simp [φ, hw])]
     rw [← hRHS_eq, ← ENNReal.ofReal_mul hρpos.le]
     apply ENNReal.ofReal_le_ofReal
     rw [← hint_eq]
@@ -964,7 +964,7 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
         have hle := norm_add_le (g w - (w - b₁ / w)) (-(b₁ / w))
         rw [norm_neg] at hle
         convert hle using 1
-        ring
+        ring_nf
       calc ‖g w - w‖ ≤ ‖g w - (w - b₁ / w)‖ + ‖b₁ / w‖ := htri
         _ ≤ K₁ / ‖w‖ ^ 3 + ‖b₁‖ / ‖w‖ := by rw [norm_div]; exact add_le_add h1 le_rfl
         _ ≤ K₁ / ‖w‖ + ‖b₁‖ / ‖w‖ := by
@@ -1002,7 +1002,7 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
         have hle := norm_add_le (w * H ((w ^ 2)⁻¹) - (w + b₁ / w)) (b₁ / w)
         rw [sub_eq_add_neg, add_assoc] at hle
         convert hle using 1
-        ring
+        ring_nf
       calc ‖w * H ((w ^ 2)⁻¹) - w‖
           ≤ ‖w * H ((w ^ 2)⁻¹) - (w + b₁ / w)‖ + ‖b₁ / w‖ := htri
         _ ≤ K₂ / ‖w‖ ^ 3 + ‖b₁‖ / ‖w‖ := by rw [norm_div]; exact add_le_add h1 le_rfl
@@ -1247,7 +1247,7 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
                   Complex.exp (((θ + (Complex.log (p ((wCirc θ ^ 2)⁻¹))).im : ℝ) : ℂ) * I) := by
                   congr 1
                   push_cast
-                  ring
+                  ring_nf
   have hΨ_inj_strip : ∀ (a b : ℝ), b - a ≤ 2 * Real.pi →
       InjOn Ψ {z : ℂ | 0 < z.re ∧ a < z.im ∧ z.im < b} := by
     intro a b _ z₁ hz₁ z₂ hz₂ heq
@@ -1325,8 +1325,7 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
       convert h using 1
       all_goals
         ext v
-        simp [ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply,
-          smul_eq_mul]
+        simp [ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.comp_apply]
     have hg_circ : HasDerivAt (fun t : ℝ => g (wCirc t))
         (I * wCirc z.im * H ((wCirc z.im ^ 2)⁻¹)) z.im := by
       have hw_at : HasDerivAt wCirc (I * wCirc z.im) z.im := by
@@ -1470,9 +1469,9 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
       have hp_polar : (‖p‖ : ℂ) * Complex.exp (Complex.arg p * I) = p :=
         Complex.norm_mul_exp_arg_mul_I p
       dsimp [Ψ]
-      simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-        Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.add_im,
-        Complex.mul_im, zero_mul, zero_add]
+      simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
+        Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero,
+        Complex.mul_im, zero_add]
       rw [hpolar_g θ, ← mul_assoc]
       have hmul_real : (t : ℂ) * (‖g (wCirc θ)‖ : ℂ) = (‖p‖ : ℂ) := by
         rw [← Complex.ofReal_mul]
@@ -1575,9 +1574,9 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
       have ht_pos : 0 < t := div_pos (norm_pos_iff.mpr hg0) (norm_pos_iff.mpr hg_ne)
       have hΨ_eq : Ψ ((t : ℂ) + (θ : ℂ) * I) = g w := by
         dsimp [Ψ]
-        simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-          Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.add_im,
-          Complex.mul_im, zero_mul, zero_add]
+        simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
+          Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero,
+          Complex.mul_im, zero_add]
         have hmul_real : (t : ℂ) * (‖g (wCirc θ)‖ : ℂ) = (‖g w‖ : ℂ) := by
           rw [← Complex.ofReal_mul]
           congr 1
@@ -1828,12 +1827,12 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
       have hmp : MeasurePreserving e volume volume := Complex.volume_preserving_equiv_real_prod
       have hQ_eq : Q = e ⁻¹' (Ioo (0 : ℝ) 1 ×ˢ Ioo a b) := by
         ext z
-        simp [Q, e, Complex.measurableEquivRealProd_apply]
+        simp [Q, e]
         tauto
       rw [hQ_eq]
       have hfun : (fun z : ℂ => ENNReal.ofReal z.re) =
           fun z : ℂ => ENNReal.ofReal (e z).1 := by
-        ext z; simp [e, Complex.measurableEquivRealProd_apply]
+        ext z; simp [e]
       rw [hfun]
       rw [hmp.setLIntegral_comp_preimage_emb e.measurableEmbedding
         (f := fun p : ℝ × ℝ => ENNReal.ofReal p.1)]
@@ -1889,9 +1888,9 @@ private lemma star_polar_upper_bound {q : ℂ → ℂ} (hq_diff : Differentiable
           dsimp [θ']; linarith
         have hΨ_shift : Ψ ((z.re : ℂ) + (θ' : ℂ) * I) = Ψ z := by
           dsimp [Ψ]
-          simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-            Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.add_im,
-            Complex.mul_im, zero_mul, zero_add]
+          simp only [Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
+            Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero,
+            Complex.mul_im, zero_add]
           have hw_per : wCirc θ' = wCirc z.im := by
             dsimp [wCirc, θ']
             rw [Complex.ofReal_sub, sub_mul, Complex.exp_sub, Complex.ofReal_mul,
@@ -1976,7 +1975,7 @@ theorem gronwallB1Bound : GronwallB1Bound := by
       linarith
     -- Wait: let `R → ∞`!
     by_contra hgt
-    push_neg at hgt
+    push Not at hgt
     let ε : ℝ := (‖deriv q 0‖ ^ 2 * r ^ (-2 : ℤ) - r ^ 2) / 2
     have hε : 0 < ε := by dsimp [ε]; linarith
     have hr_pos : 0 < r := lt_trans zero_lt_one hr
@@ -2003,7 +2002,7 @@ theorem gronwallB1Bound : GronwallB1Bound := by
       have hR2_pos : 0 < R ^ 2 := sq_pos_of_pos hR_pos
       have h3 : 2 * ‖deriv q 0‖ ^ 2 / ε ≤ R ^ 2 := by linarith
       have h4 := (div_le_iff₀ hε).mp h3
-      have hzpow : R ^ (-2 : ℤ) = (R ^ 2)⁻¹ := by simp [zpow_neg, zpow_natCast]
+      have hzpow : R ^ (-2 : ℤ) = (R ^ 2)⁻¹ := by simp [zpow_neg]
       rw [hzpow, ← div_eq_mul_inv, div_le_iff₀ hR2_pos]
       linarith
     have hR_main := hR_le R hR_ge
@@ -2011,7 +2010,7 @@ theorem gronwallB1Bound : GronwallB1Bound := by
     linarith
   -- Now let `r → 1⁺`:
   by_contra hgt
-  push_neg at hgt
+  push Not at hgt
   have hsq_gt : 1 < ‖deriv q 0‖ ^ 2 := by
     nlinarith [norm_nonneg (deriv q 0), sq_nonneg (‖deriv q 0‖ - 1)]
   -- Pick `r := 1 + δ` with `r^4 < ‖deriv q 0‖^2`, contradicting `‖deriv q 0‖^2 * r⁻² ≤ r^2`!
@@ -2039,7 +2038,7 @@ theorem gronwallB1Bound : GronwallB1Bound := by
     linarith
   have hmain := hr_bound r hr_gt
   have hr2_pos : 0 < r ^ 2 := sq_pos_of_pos (by linarith)
-  have hzpow : r ^ (-2 : ℤ) = (r ^ 2)⁻¹ := by simp [zpow_neg, zpow_natCast]
+  have hzpow : r ^ (-2 : ℤ) = (r ^ 2)⁻¹ := by simp [zpow_neg]
   rw [hzpow, ← div_eq_mul_inv, div_le_iff₀ hr2_pos] at hmain
   have : r ^ 2 * r ^ 2 = r ^ 4 := by ring
   linarith

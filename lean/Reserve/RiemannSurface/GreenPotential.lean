@@ -898,7 +898,7 @@ lemma greenFunction_eq_neg_sSup {X : Type*} [TopologicalSpace X] [ChartedSpace �
       - sSup ((fun u : X → ℝ => u p) '' GreenFamily Ω p₀ r₀) := rfl
 
 /-- The Green family, viewed as a Perron family on `Ω \ {p₀}`. -/
-noncomputable def greenPerronFamily {X : Type*} [TopologicalSpace X] [T2Space X]
+theorem greenPerronFamily {X : Type*} [TopologicalSpace X] [T2Space X]
     [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Ω : Set X} (hΩ : IsOpen Ω)
     {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
