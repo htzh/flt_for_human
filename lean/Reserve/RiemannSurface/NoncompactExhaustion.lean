@@ -1365,4 +1365,1194 @@ noncomputable def frontierBarrier_of_slit
     pos_on_frontier := hβ_pos_frontier
     neg_harmonic := hneg_harm }
 
+
+/-! ## Local geometric barrier reductions on hole-filled domains -/
+
+/-- An exterior-disk barrier witness in the canonical chart at `q`, with prescribed
+chart-disk radius `δ`.  This packages exactly the geometric hypotheses consumed by
+`frontierBarrier_of_exteriorDisk`. -/
+def ExteriorDiskBarrierWitness {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (q : X) (δ : ℝ) : Prop :=
+  ∃ (a : ℂ) (ρ : ℝ), 0 < ρ ∧ ‖a‖ = ρ ∧ 0 < δ ∧ δ < ρ / 2 ∧
+    Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ ⊆ (extChartAt 𝓘(ℂ) q).target ∧
+    ∀ p ∈ closure (perronChartDisk q δ) ∩ closure Ω,
+      ρ ≤ ‖extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q - a‖
+
+/-- A slit-plane barrier witness in the canonical chart at `q`, with prescribed chart-disk
+radius `δ`.  This packages exactly the geometric hypotheses consumed by
+`frontierBarrier_of_slit`. -/
+def SlitBarrierWitness {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (q : X) (δ : ℝ) : Prop :=
+  0 < δ ∧
+    Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ ⊆ (extChartAt 𝓘(ℂ) q).target ∧
+    q ∉ Ω ∧
+    ∀ p ∈ closure (perronChartDisk q δ),
+      (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q ∈ Complex.slitPlane) ∨
+        extChartAt 𝓘(ℂ) q p = extChartAt 𝓘(ℂ) q q
+
+/-- A local exterior-disk or slit-plane barrier witness at `q` with prescribed radius. -/
+def LocalBarrierWitnessAt {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (q : X) (δ : ℝ) : Prop :=
+  ExteriorDiskBarrierWitness Ω q δ ∨ SlitBarrierWitness Ω q δ
+
+/-- A local exterior-disk or slit-plane barrier witness at `q`, with some radius. -/
+def LocalBarrierWitness {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (q : X) : Prop :=
+  ∃ δ : ℝ, LocalBarrierWitnessAt Ω q δ
+
+lemma LocalBarrierWitnessAt.pos {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    {Ω : Set X} {q : X} {δ : ℝ} (h : LocalBarrierWitnessAt Ω q δ) : 0 < δ := by
+  rcases h with h | h
+  · rcases h with ⟨_a, _ρ, _hρ, _hnorm, hδ, _hδlt, _hclosed, _hgeom⟩
+    exact hδ
+  · exact h.1
+
+/-- Shrinking the chart-disk radius of a local barrier witness preserves the witness. -/
+lemma LocalBarrierWitnessAt.mono {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    {Ω : Set X} {q : X} {δ δ' : ℝ} (h : LocalBarrierWitnessAt Ω q δ)
+    (hδ' : 0 < δ') (hle : δ' ≤ δ) : LocalBarrierWitnessAt Ω q δ' := by
+  rcases h with hex | hsl
+  · rcases hex with ⟨a, ρ, hρ, hnorm, _hδ, hδlt, hclosed, hgeom⟩
+    refine Or.inl ⟨a, ρ, hρ, hnorm, hδ', lt_of_le_of_lt hle hδlt,
+      (Metric.closedBall_subset_closedBall hle).trans hclosed, ?_⟩
+    intro p hp
+    apply hgeom p
+    have hclsub : closure (perronChartDisk q δ') ⊆ closure (perronChartDisk q δ) :=
+      closure_mono (perronChartDisk_mono hle)
+    exact ⟨hclsub hp.1, hp.2⟩
+  · rcases hsl with ⟨_hδ, hclosed, hqnot, hslit⟩
+    refine Or.inr ⟨hδ', (Metric.closedBall_subset_closedBall hle).trans hclosed, hqnot, ?_⟩
+    intro p hp
+    exact hslit p (closure_mono (perronChartDisk_mono hle) hp)
+
+/-- A local barrier witness may be shrunk so that its chart-disk neighbourhood avoids any
+closed set not containing `q`. -/
+lemma LocalBarrierWitness.exists_at_disjoint
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    {Ω : Set X} {q : X} (h : LocalBarrierWitness Ω q)
+    {S : Set X} (hS : IsClosed S) (hqS : q ∉ S) :
+    ∃ δ > 0, LocalBarrierWitnessAt Ω q δ ∧ perronChartDisk q δ ⊆ Sᶜ := by
+  classical
+  obtain ⟨δ, hδw⟩ := h
+  have hδpos : 0 < δ := hδw.pos
+  have hVopen : IsOpen Sᶜ := hS.isOpen_compl
+  have hqV : q ∈ Sᶜ := hqS
+  obtain ⟨δ₀, hδ₀pos, _hclosed₀, hsub₀⟩ :=
+    exists_perronRadius_disk_subset q Sᶜ hVopen hqV
+  refine ⟨min δ δ₀, lt_min hδpos hδ₀pos, ?_, ?_⟩
+  · exact hδw.mono (lt_min hδpos hδ₀pos) (min_le_left _ _)
+  · exact (perronChartDisk_mono (min_le_right _ _)).trans hsub₀
+
+/-- The `FrontierBarrier` built from an exterior-disk witness has the claimed chart-disk
+neighbourhood. -/
+lemma frontierBarrier_of_exteriorDisk_nhd
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {q : X} {a : ℂ} {ρ δ : ℝ}
+    (hρ : 0 < ρ) (hnorm : ‖a‖ = ρ)
+    (hδ : 0 < δ) (hδlt : δ < ρ / 2)
+    (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ ⊆
+      (extChartAt 𝓘(ℂ) q).target)
+    (hgeom : ∀ p ∈ closure (perronChartDisk q δ) ∩ closure Ω,
+      ρ ≤ ‖extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q - a‖) :
+    (frontierBarrier_of_exteriorDisk hΩ hρ hnorm hδ hδlt hclosed hgeom).nhd =
+      perronChartDisk q δ := rfl
+
+/-- The `FrontierBarrier` built from a slit-plane witness has the claimed chart-disk
+neighbourhood. -/
+lemma frontierBarrier_of_slit_nhd
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {q : X} {δ : ℝ}
+    (hδ : 0 < δ)
+    (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ ⊆
+      (extChartAt 𝓘(ℂ) q).target)
+    (hqnot : q ∉ Ω)
+    (hslit : ∀ p ∈ closure (perronChartDisk q δ),
+      (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q ∈ Complex.slitPlane) ∨
+        extChartAt 𝓘(ℂ) q p = extChartAt 𝓘(ℂ) q q) :
+    (frontierBarrier_of_slit hΩ hδ hclosed hqnot hslit).nhd =
+      perronChartDisk q δ := rfl
+
+/-- Existence of a frontier barrier with a prescribed chart-disk neighbourhood from a local
+barrier witness. -/
+theorem exists_frontierBarrier_nhd_of_localBarrierWitnessAt
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {q : X} {δ : ℝ}
+    (h : LocalBarrierWitnessAt Ω q δ) :
+    ∃ B : FrontierBarrier Ω q, B.nhd = perronChartDisk q δ := by
+  rcases h with hex | hsl
+  · rcases hex with ⟨a, ρ, hρ, hnorm, hδ, hδlt, hclosed, hgeom⟩
+    exact ⟨frontierBarrier_of_exteriorDisk hΩ hρ hnorm hδ hδlt hclosed hgeom,
+      frontierBarrier_of_exteriorDisk_nhd hΩ hρ hnorm hδ hδlt hclosed hgeom⟩
+  · rcases hsl with ⟨hδ, hclosed, hqnot, hslit⟩
+    exact ⟨frontierBarrier_of_slit hΩ hδ hclosed hqnot hslit,
+      frontierBarrier_of_slit_nhd hΩ hδ hclosed hqnot hslit⟩
+
+/-- Construct the `FrontierBarrier` from a local barrier witness. -/
+noncomputable def frontierBarrier_of_localBarrierWitnessAt
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {q : X} {δ : ℝ}
+    (h : LocalBarrierWitnessAt Ω q δ) : FrontierBarrier Ω q :=
+  Classical.choose (exists_frontierBarrier_nhd_of_localBarrierWitnessAt hΩ h)
+
+/-- Construct the `FrontierBarrier` from an unrestricted local barrier witness. -/
+noncomputable def frontierBarrier_of_localBarrierWitness
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {q : X} (h : LocalBarrierWitness Ω q) :
+    FrontierBarrier Ω q := by
+  classical
+  exact frontierBarrier_of_localBarrierWitnessAt hΩ (Classical.choose_spec h)
+
+/-- Existence of a frontier barrier from a local barrier witness, together with avoidance
+of a prescribed closed set not containing the frontier point. -/
+theorem exists_frontierBarrier_disjoint_of_localBarrierWitness
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {q : X} (hW : LocalBarrierWitness Ω q)
+    {S : Set X} (hS : IsClosed S) (hqS : q ∉ S) :
+    ∃ B : FrontierBarrier Ω q, ∀ p ∈ B.nhd, p ∉ S := by
+  obtain ⟨δ, _hδpos, hWδ, hsubS⟩ := hW.exists_at_disjoint hS hqS
+  obtain ⟨B, hBnhd⟩ := exists_frontierBarrier_nhd_of_localBarrierWitnessAt hΩ hWδ
+  refine ⟨B, ?_⟩
+  intro p hp
+  have hp' : p ∈ perronChartDisk q δ := by
+    rw [← hBnhd]
+    exact hp
+  exact hsubS hp'
+
+/-- The frontier of the hole-filled domain lies in the frontier of the original finite
+union of canonical chart disks. -/
+lemma frontier_holeFilledDomain_subset_frontier
+    {Y : Type*} [TopologicalSpace Y] [LocallyConnectedSpace Y]
+    {U : Set Y} (hU : IsOpen U) {p₀ : Y}
+    (hfin : (unboundedComplementaryComponents U).Finite) :
+    frontier (holeFilledDomain U p₀) ⊆ frontier U := by
+  classical
+  set G : Set Y := ⋃ C ∈ unboundedComplementaryComponents U, closure C with hG
+  have hcore : holeFilledCore U = Gᶜ := by
+    unfold holeFilledCore
+    rw [Set.compl_eq_univ_sdiff]
+  have hΩopen : IsOpen (holeFilledDomain U p₀) := isOpen_holeFilledDomain hfin
+  intro x hx
+  have hxcl : x ∈ closure (holeFilledDomain U p₀) := frontier_subset_closure hx
+  have hxnotΩ : x ∉ holeFilledDomain U p₀ := by
+    have hx' := hx
+    rw [hΩopen.frontier_eq] at hx'
+    exact hx'.2
+  have hxG : x ∈ G := by
+    by_contra hxnotG
+    have hxcore : x ∈ holeFilledCore U := by
+      rw [hcore]
+      exact hxnotG
+    let D : Set Y := connectedComponentIn (holeFilledCore U) x
+    have hDopen : IsOpen D := (isOpen_holeFilledCore hfin).connectedComponentIn
+    have hxmemD : x ∈ D := mem_connectedComponentIn hxcore
+    have hDdisj : Disjoint D (holeFilledDomain U p₀) := by
+      rw [Set.disjoint_left]
+      intro z hzD hzΩ
+      have hD_eq : D = connectedComponentIn (holeFilledCore U) z :=
+        connectedComponentIn_eq hzD
+      have hΩ_eq : holeFilledDomain U p₀ =
+          connectedComponentIn (holeFilledCore U) z := connectedComponentIn_eq hzΩ
+      have hxDΩ : x ∈ holeFilledDomain U p₀ := by
+        rw [hΩ_eq, ← hD_eq]
+        exact hxmemD
+      exact hxnotΩ hxDΩ
+    obtain ⟨z, hzD, hzΩ⟩ := mem_closure_iff.mp hxcl D hDopen hxmemD
+    exact Set.disjoint_left.mp hDdisj hzD hzΩ
+  obtain ⟨C, hC, hxCcl⟩ := Set.mem_iUnion₂.mp hxG
+  rcases hC with ⟨⟨y, hy, rfl⟩, hCunb⟩
+  set C : Set Y := connectedComponentIn (closure U)ᶜ y with hCdef
+  have hCopen : IsOpen C := isOpen_complementComponent U y
+  have hCnot : x ∉ C := by
+    intro hxC
+    have hCsubG : C ⊆ G := by
+      intro z hz
+      apply Set.mem_iUnion₂.mpr
+      refine ⟨C, ?_, subset_closure hz⟩
+      refine ⟨⟨y, hy, rfl⟩, ?_⟩
+      intro hcompact
+      exact hCunb hcompact
+    have hdisj : Disjoint C (holeFilledDomain U p₀) := by
+      rw [Set.disjoint_left]
+      intro z hzC hzΩ
+      have hzcore : z ∈ holeFilledCore U := connectedComponentIn_subset _ _ hzΩ
+      have hzG : z ∈ G := hCsubG hzC
+      have hznotG : z ∉ G := by
+        intro hzG'
+        have hzcomp : z ∈ Gᶜ := by
+          rw [← hcore]
+          exact hzcore
+        exact hzcomp hzG'
+      exact hznotG hzG
+    obtain ⟨z, hzC, hzΩ⟩ := mem_closure_iff.mp hxcl C hCopen hxC
+    exact Set.disjoint_left.mp hdisj hzC hzΩ
+  have hxCfront : x ∈ frontier C := by
+    rw [hCopen.frontier_eq]
+    exact ⟨hxCcl, hCnot⟩
+  have hxclU : x ∈ closure U :=
+    (frontier_complementComponent_subset_closure U hy) hxCfront
+  have hxnotU : x ∉ U := by
+    intro hxU
+    have hxcore : x ∈ holeFilledCore U := subset_holeFilledCore hU hxU
+    have hxnotG : x ∉ G := by
+      intro hxG'
+      have hxcomp : x ∈ Gᶜ := by
+        rw [← hcore]
+        exact hxcore
+      exact hxcomp hxG'
+    exact hxnotG hxG
+  rw [hU.frontier_eq]
+  exact ⟨hxclU, hxnotU⟩
+
+/-- A finite union of canonical chart disks. -/
+def IsFiniteUnionChartDisks {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (U : Set X) : Prop :=
+  ∃ s : Finset (X × ℝ), U = ⋃ i ∈ (s : Set (X × ℝ)), perronChartDisk i.1 i.2
+
+lemma IsFiniteUnionChartDisks.isOpen {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    {U : Set X} (h : IsFiniteUnionChartDisks U) : IsOpen U := by
+  rcases h with ⟨s, rfl⟩
+  exact isOpen_biUnion (fun i _ => isOpen_perronChartDisk i.1 i.2)
+
+/-- **Barrier existence on a hole-filled exhaustion domain**, reduced to the local geometric
+exterior-disk/slit witnesses at frontier points of the underlying finite union of chart
+disks. -/
+theorem frontier_holeFilledDomain_exists_frontierBarrier
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [LocallyConnectedSpace X]
+    {U : Set X} {p₀ : X}
+    (hUfin : IsFiniteUnionChartDisks U)
+    (hfin : (unboundedComplementaryComponents U).Finite)
+    (hgeo : ∀ q ∈ frontier U,
+      LocalBarrierWitness (holeFilledDomain U p₀) q) :
+    ∀ q ∈ frontier (holeFilledDomain U p₀),
+      Nonempty (FrontierBarrier (holeFilledDomain U p₀) q) := by
+  classical
+  have hUopen : IsOpen U := hUfin.isOpen
+  have hΩopen : IsOpen (holeFilledDomain U p₀) := isOpen_holeFilledDomain hfin
+  intro q hq
+  have hqU : q ∈ frontier U :=
+    frontier_holeFilledDomain_subset_frontier hUopen hfin hq
+  exact ⟨frontierBarrier_of_localBarrierWitness hΩopen (hgeo q hqU)⟩
+
+/-- Variant of `frontier_holeFilledDomain_exists_frontierBarrier` producing a barrier whose
+chart-disk neighbourhood avoids a prescribed closed set disjoint from the frontier of the
+hole-filled domain (for example the closure of the pole chart disk). -/
+theorem frontier_holeFilledDomain_exists_frontierBarrier_disjoint
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [LocallyConnectedSpace X]
+    {U : Set X} {p₀ : X}
+    (hUfin : IsFiniteUnionChartDisks U)
+    (hfin : (unboundedComplementaryComponents U).Finite)
+    (hgeo : ∀ q ∈ frontier U,
+      LocalBarrierWitness (holeFilledDomain U p₀) q)
+    {S : Set X} (hS : IsClosed S)
+    (hdisj : ∀ q ∈ frontier (holeFilledDomain U p₀), q ∉ S) :
+    ∀ q ∈ frontier (holeFilledDomain U p₀),
+      ∃ B : FrontierBarrier (holeFilledDomain U p₀) q, ∀ p ∈ B.nhd, p ∉ S := by
+  classical
+  have hUopen : IsOpen U := hUfin.isOpen
+  have hΩopen : IsOpen (holeFilledDomain U p₀) := isOpen_holeFilledDomain hfin
+  intro q hq
+  have hqU : q ∈ frontier U :=
+    frontier_holeFilledDomain_subset_frontier hUopen hfin hq
+  exact exists_frontierBarrier_disjoint_of_localBarrierWitness hΩopen
+    (hgeo q hqU) hS (hdisj q hq)
+
+
+/-- Upper semicontinuity is invariant under pointwise equality on the ambient set. -/
+lemma UpperSemicontinuousOn.congr {X : Type*} [TopologicalSpace X] {U : Set X}
+    {f g : X → ℝ} (hf : UpperSemicontinuousOn f U)
+    (hfg : ∀ x ∈ U, f x = g x) : UpperSemicontinuousOn g U := by
+  intro x hx y hy
+  have hy' : f x < y := by rwa [hfg x hx]
+  have hmem := hf x hx y hy'
+  obtain ⟨S, hS, hSsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hmem
+  refine mem_nhdsWithin_iff_exists_mem_nhds_inter.mpr ⟨S, hS, ?_⟩
+  intro z hz
+  have hz' : f z < y := hSsub hz
+  rw [hfg z hz.2] at hz'
+  exact hz' 
+
+lemma norm_extChartAt_sub_le_of_mem_closure_perronChartDisk
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    {p : X} {r : ℝ} (hr : 0 < r)
+    (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) r ⊆
+      (extChartAt 𝓘(ℂ) p).target)
+    {q : X} (hq : q ∈ closure (perronChartDisk p r)) :
+    ‖extChartAt 𝓘(ℂ) p q - extChartAt 𝓘(ℂ) p p‖ ≤ r := by
+  set e := extChartAt 𝓘(ℂ) p with he
+  set c := e p with hc
+  have hclsub := closure_chartDisk_subset_image_closedBall hr hclosed
+  rcases hclsub hq with ⟨w, hw, rfl⟩
+  have hwt : w ∈ e.target := hclosed hw
+  rw [e.right_inv hwt]
+  have hd : dist w c ≤ r := Metric.mem_closedBall.mp hw
+  rwa [dist_eq_norm] at hd
+
+lemma norm_extChartAt_sub_eq_of_mem_frontier_perronChartDisk
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    {p : X} {r : ℝ} (hr : 0 < r)
+    (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) r ⊆
+      (extChartAt 𝓘(ℂ) p).target)
+    {q : X} (hq : q ∈ frontier (perronChartDisk p r)) :
+    ‖extChartAt 𝓘(ℂ) p q - extChartAt 𝓘(ℂ) p p‖ = r := by
+  set e := extChartAt 𝓘(ℂ) p with he
+  set c := e p with hc
+  have hqcl : q ∈ closure (perronChartDisk p r) := frontier_subset_closure hq
+  have hle : ‖e q - c‖ ≤ r :=
+    norm_extChartAt_sub_le_of_mem_closure_perronChartDisk hr hclosed hqcl
+  have hqnot : q ∉ perronChartDisk p r := by
+    have hq' := hq
+    rw [(isOpen_perronChartDisk p r).frontier_eq] at hq'
+    exact hq'.2
+  have hge : r ≤ ‖e q - c‖ := by
+    by_contra hlt
+    have hlt' : ‖e q - c‖ < r := lt_of_not_ge hlt
+    apply hqnot
+    have hclsub := closure_chartDisk_subset_image_closedBall hr hclosed
+    rcases hclsub hqcl with ⟨w, hw, hqeq⟩
+    have hwt : w ∈ e.target := hclosed hw
+    have hqsrc : q ∈ e.source := by
+      rw [← hqeq]
+      exact e.map_target hwt
+    refine ⟨hqsrc, ?_⟩
+    change e q ∈ Metric.ball c r
+    rw [Metric.mem_ball, dist_eq_norm]
+    have heq : e q = w := by
+      rw [← hqeq, e.right_inv hwt]
+    simpa [heq] using hlt' 
+  exact le_antisymm hle hge
+
+/-- Harmonicity of `poleHarm p₀ · - C` on the punctured canonical chart disk. -/
+lemma harmonicOnCharts_poleHarm_sub_const
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {p₀ : X} {r₀ : ℝ} (C : ℝ)
+    (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
+      (extChartAt 𝓘(ℂ) p₀).target) :
+    HarmonicOnCharts (perronChartDisk p₀ r₀ \ {p₀})
+      (fun p => poleHarm p₀ p - C) := by
+  classical
+  set e₀ := extChartAt 𝓘(ℂ) p₀ with he₀
+  set c₀ := e₀ p₀ with hc₀
+  have hsrc₀ : perronChartDisk p₀ r₀ ⊆ e₀.source := perronChartDisk_subset_source p₀ r₀
+  have hUopen : IsOpen (perronChartDisk p₀ r₀ \ {p₀}) :=
+    (isOpen_perronChartDisk p₀ r₀).sdiff isClosed_singleton
+  intro p hp
+  obtain ⟨R, hR, hclosedp, hsubp⟩ := exists_perronRadius_disk_subset p _ hUopen hp
+  set ep := extChartAt 𝓘(ℂ) p with hep
+  let φ : ℂ → ℂ := fun q => e₀ (ep.symm q)
+  have hφdiff : DifferentiableOn ℂ φ (Metric.ball (ep p) R) := by
+    intro q hq
+    have hqt : q ∈ ep.target := hclosedp (Metric.ball_subset_closedBall hq)
+    have hqs : ep.symm q ∈ perronChartDisk p R :=
+      extChartAt_symm_mem_perronChartDisk hclosedp hq
+    have hqsrc : ep.symm q ∈ e₀.source := hsrc₀ (hsubp hqs).1
+    exact (differentiableAt_extChartAt_comp_symm p₀ p hqt hqsrc).differentiableWithinAt
+  have hφmaps : MapsTo φ (Metric.ball (ep p) R) ({c₀}ᶜ) := by
+    intro q hq
+    have hqs : ep.symm q ∈ perronChartDisk p R :=
+      extChartAt_symm_mem_perronChartDisk hclosedp hq
+    have hmemU := hsubp hqs
+    have hqsrc : ep.symm q ∈ e₀.source := hsrc₀ hmemU.1
+    have hqne : ep.symm q ≠ p₀ := fun h => hmemU.2 (by simp [h])
+    intro hzero
+    have heq : e₀ (ep.symm q) = e₀ p₀ := hzero
+    have := congrArg e₀.symm heq
+    rw [e₀.left_inv hqsrc, extChartAt_to_inv] at this
+    exact hqne this
+  have hlogharm : InnerProductSpace.HarmonicOnNhd
+      (fun w : ℂ => Real.log ‖w - c₀‖) ({c₀}ᶜ) :=
+    harmonicOnNhd_log_norm_sub isOpen_compl_singleton (by simp)
+  have hcomp : InnerProductSpace.HarmonicOnNhd
+      (fun q => Real.log ‖φ q - c₀‖) (Metric.ball (ep p) R) :=
+    harmonicOnNhd_comp_differentiableOn Metric.isOpen_ball isOpen_compl_singleton
+      hlogharm hφdiff hφmaps
+  have hcomp' : InnerProductSpace.HarmonicOnNhd
+      (fun q => Real.log ‖φ q - c₀‖ - C) (Metric.ball (ep p) R) :=
+    hcomp.sub (InnerProductSpace.harmonicOnNhd_const C)
+  have hfun : (fun q => poleHarm p₀ (ep.symm q) - C) =
+      (fun q => Real.log ‖φ q - c₀‖ - C) := by
+    funext q
+    rfl
+  refine ⟨R, hR, hclosedp, hsubp, ?_⟩
+  rw [hfun]
+  exact hcomp'
+
+
+/-! ## Gluing a Perron function into a Green-family member -/
+
+/-- **Gluing lemma for the Green family.**  Suppose `h` is harmonic on the annulus
+`A = Ω \ closure D₁`, nonpositive and bounded below by `-1` there, and satisfies the
+quantitative boundary inequalities encoded by `hinner`, `houter` and `hpole_upper`.
+Then gluing the logarithmic pole `poleHarm p₀ - C` inside `D₁` with `max (poleHarm p₀ - C)
+(K h)` in the annulus `D₂ \ D₁` and `K h` on `Ω \ D₂` produces a member of
+`GreenFamily Ω p₀ r₀` with both a lower pole bound and a uniform lower bound away from
+`p₀`. -/
+theorem greenFamilyLowerPoleBound_of_gluingData
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {p₀ : X} (hp₀ : p₀ ∈ Ω)
+    {r₁ r₂ r₀ : ℝ} (hr₁ : 0 < r₁) (hr₁₂ : r₁ < r₂) (hr₂₀ : r₂ < r₀)
+    (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
+      (extChartAt 𝓘(ℂ) p₀).target)
+    (hD₀ : perronChartDisk p₀ r₀ ⊆ Ω)
+    {h : X → ℝ}
+    (hh_harm : HarmonicOnCharts (Ω \ closure (perronChartDisk p₀ r₁)) h)
+    (hh_nonpos : ∀ p ∈ Ω \ closure (perronChartDisk p₀ r₁), h p ≤ 0)
+    (hh_ge : ∀ p ∈ Ω \ closure (perronChartDisk p₀ r₁), -1 ≤ h p)
+    {K C : ℝ} (hK : 0 < K)
+    (hC : Real.log r₀ ≤ C)
+    (hinner : ∃ V : Set X, IsOpen V ∧ frontier (perronChartDisk p₀ r₁) ⊆ V ∧
+      ∀ p ∈ V ∩ (perronChartDisk p₀ r₂ \ perronChartDisk p₀ r₁),
+        K * h p ≤ poleHarm p₀ p - C)
+    (houter : ∃ W : Set X, IsOpen W ∧ frontier (perronChartDisk p₀ r₂) ⊆ W ∧
+      ∀ p ∈ W ∩ (perronChartDisk p₀ r₂ \ closure (perronChartDisk p₀ r₁)),
+        poleHarm p₀ p - C ≤ K * h p)
+    (hpole_upper : ∀ p ∈ perronChartDisk p₀ r₀ \ closure (perronChartDisk p₀ r₁),
+      K * h p ≤ Real.log r₁ - Real.log r₀) :
+    ∃ u ∈ GreenFamily Ω p₀ r₀, ∃ C_low : ℝ,
+      (∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
+        Real.log ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ - C_low ≤ u p) ∧
+      (∃ K_low : ℝ, ∀ p ∈ Ω \ perronChartDisk p₀ r₁, -K_low ≤ u p) := by
+  classical
+  set e := extChartAt 𝓘(ℂ) p₀ with he
+  set c := e p₀ with hc
+  let D1 : Set X := perronChartDisk p₀ r₁
+  let D2 : Set X := perronChartDisk p₀ r₂
+  let D0 : Set X := perronChartDisk p₀ r₀
+  let A : Set X := Ω \ closure D1
+  let uin : X → ℝ := fun p => poleHarm p₀ p - C
+  let u : X → ℝ := fun p =>
+    if p ∉ Ω then 0 else if p ∈ D1 then uin p
+    else if p ∈ D2 then max (uin p) (K * h p) else K * h p
+  have hD2_sub_D0 : D2 ⊆ D0 := perronChartDisk_mono hr₂₀.le
+  have hD1_sub_D2 : D1 ⊆ D2 := perronChartDisk_mono hr₁₂.le
+  have hD1_sub_D0 : D1 ⊆ D0 := hD1_sub_D2.trans hD2_sub_D0
+  have hclosed₂ : Metric.closedBall c r₂ ⊆ e.target :=
+    (Metric.closedBall_subset_closedBall hr₂₀.le).trans hclosed₀
+  have hclosed₁ : Metric.closedBall c r₁ ⊆ e.target :=
+    (Metric.closedBall_subset_closedBall (le_trans hr₁₂.le hr₂₀.le)).trans hclosed₀
+  have hclD1_sub_D2 : closure D1 ⊆ D2 :=
+    closure_chartDisk_subset_chartDisk hr₁ hr₁₂ hclosed₂
+  have hclD1_sub_D0 : closure D1 ⊆ D0 := hclD1_sub_D2.trans hD2_sub_D0
+  have hclD2_sub_D0 : closure D2 ⊆ D0 :=
+    closure_chartDisk_subset_chartDisk (lt_trans hr₁ hr₁₂) hr₂₀ hclosed₀
+  have hD2_sub_Ω : D2 ⊆ Ω := hD2_sub_D0.trans hD₀
+  have hD1_sub_Ω : D1 ⊆ Ω := hD1_sub_D0.trans hD₀
+  have hAopen : IsOpen A := hΩ.sdiff isClosed_closure
+  obtain ⟨V, hVopen, hfront₁_sub_V, hVineq⟩ := hinner
+  obtain ⟨W, hWopen, hfront₂_sub_W, hWineq⟩ := houter
+  let W' : Set X := W ∩ (closure D1)ᶜ ∩ D0
+  have hW'open : IsOpen W' :=
+    (hWopen.inter isClosed_closure.isOpen_compl).inter (isOpen_perronChartDisk p₀ r₀)
+  have hfront₂_sub_W' : frontier D2 ⊆ W' := by
+    intro q hq
+    have hqclD2 : q ∈ closure D2 := frontier_subset_closure hq
+    have hqD0 : q ∈ D0 := hclD2_sub_D0 hqclD2
+    have hnorm2 : ‖e q - c‖ = r₂ :=
+      norm_extChartAt_sub_eq_of_mem_frontier_perronChartDisk (lt_trans hr₁ hr₁₂) hclosed₂ hq
+    have hqnotclD1 : q ∉ closure D1 := by
+      intro hqcl₁
+      have hle1 : ‖e q - c‖ ≤ r₁ :=
+        norm_extChartAt_sub_le_of_mem_closure_perronChartDisk hr₁ hclosed₁ hqcl₁
+      linarith
+    exact ⟨⟨hfront₂_sub_W hq, hqnotclD1⟩, hqD0⟩
+  let U : Set X := Ω \ {p₀}
+  have hUopen : IsOpen U := hΩ.sdiff isClosed_singleton
+  let U1 : Set X := D1 \ {p₀}
+  let Uin : Set X := (V ∩ D2) \ {p₀}
+  let Umid : Set X := D2 \ closure D1
+  let UW : Set X := W'
+  let Uout : Set X := Ω \ closure D2
+  have hU1open : IsOpen U1 := (isOpen_perronChartDisk p₀ r₁).sdiff isClosed_singleton
+  have hUinopen : IsOpen Uin :=
+    (hVopen.inter (isOpen_perronChartDisk p₀ r₂)).sdiff isClosed_singleton
+  have hUmidopen : IsOpen Umid := (isOpen_perronChartDisk p₀ r₂).sdiff isClosed_closure
+  have hUWopen : IsOpen UW := hW'open
+  have hUoutopen : IsOpen Uout := hΩ.sdiff isClosed_closure
+  have hp0memD1 : p₀ ∈ D1 := center_mem_perronChartDisk hr₁
+  have hp0clD1 : p₀ ∈ closure D1 := subset_closure hp0memD1
+  have hp0memD2 : p₀ ∈ D2 := center_mem_perronChartDisk (lt_trans hr₁ hr₁₂)
+  have hp0clD2 : p₀ ∈ closure D2 := subset_closure hp0memD2
+  have hU1_sub_U : U1 ⊆ U := by
+    intro p hp; exact ⟨hD1_sub_Ω hp.1, hp.2⟩
+  have hUin_sub_U : Uin ⊆ U := by
+    intro p hp; exact ⟨hD2_sub_Ω hp.1.2, hp.2⟩
+  have hUmid_sub_U : Umid ⊆ U := by
+    intro p hp
+    refine ⟨hD2_sub_Ω hp.1, ?_⟩
+    intro hmem
+    have hpeq : p = p₀ := by simpa using hmem
+    apply hp.2
+    rw [hpeq]
+    exact hp0clD1
+  have hUW_sub_U : UW ⊆ U := by
+    intro p hp
+    have hpD0 : p ∈ D0 := hp.2
+    have hpnotcl1 : p ∉ closure D1 := hp.1.2
+    refine ⟨hD₀ hpD0, ?_⟩
+    intro hmem
+    have hpeq : p = p₀ := by simpa using hmem
+    apply hpnotcl1
+    rw [hpeq]
+    exact hp0clD1
+  have hUout_sub_U : Uout ⊆ U := by
+    intro p hp
+    refine ⟨hp.1, ?_⟩
+    intro hmem
+    have hpeq : p = p₀ := by simpa using hmem
+    apply hp.2
+    rw [hpeq]
+    exact hp0clD2
+  have hu_eq_U1 : ∀ p ∈ U1, u p = uin p := by
+    intro p hp
+    have hpΩ : p ∈ Ω := hD1_sub_Ω hp.1
+    simp [u, hpΩ, hp.1]
+  have hu_eq_Uin : ∀ p ∈ Uin, u p = uin p := by
+    intro p hp
+    have hpV : p ∈ V := hp.1.1
+    have hpD2 : p ∈ D2 := hp.1.2
+    have hpΩ : p ∈ Ω := hD2_sub_Ω hpD2
+    by_cases hpD1 : p ∈ D1
+    · simp [u, hpΩ, hpD1]
+    · have hineq := hVineq p ⟨hpV, hpD2, hpD1⟩
+      have hmax : max (uin p) (K * h p) = uin p := max_eq_left hineq
+      simp [u, hpΩ, hpD1, hpD2, hmax]
+  have hu_eq_Umid : ∀ p ∈ Umid, u p = max (uin p) (K * h p) := by
+    intro p hp
+    have hpD2 : p ∈ D2 := hp.1
+    have hpnotD1 : p ∉ D1 := fun h => hp.2 (subset_closure h)
+    have hpΩ : p ∈ Ω := hD2_sub_Ω hpD2
+    simp [u, hpΩ, hpnotD1, hpD2]
+  have hu_eq_UW : ∀ p ∈ UW, u p = K * h p := by
+    intro p hp
+    have hpW : p ∈ W := hp.1.1
+    have hpnotcl1 : p ∉ closure D1 := hp.1.2
+    have hpD0 : p ∈ D0 := hp.2
+    have hpnotD1 : p ∉ D1 := fun h => hpnotcl1 (subset_closure h)
+    have hpΩ : p ∈ Ω := hD₀ hpD0
+    by_cases hpD2 : p ∈ D2
+    · have hineq := hWineq p ⟨hpW, hpD2, hpnotcl1⟩
+      have hmax : max (uin p) (K * h p) = K * h p := max_eq_right hineq
+      simp [u, hpΩ, hpnotD1, hpD2, hmax]
+    · simp [u, hpΩ, hpnotD1, hpD2]
+  have hu_eq_Uout : ∀ p ∈ Uout, u p = K * h p := by
+    intro p hp
+    have hpΩ : p ∈ Ω := hp.1
+    have hpnotcl2 : p ∉ closure D2 := hp.2
+    have hpnotD2 : p ∉ D2 := fun h => hpnotcl2 (subset_closure h)
+    have hpnotD1 : p ∉ D1 := fun h =>
+      hpnotcl2 (closure_mono hD1_sub_D2 (subset_closure h))
+    simp [u, hpΩ, hpnotD1, hpnotD2]
+  have hcover : ∀ p ∈ U, p ∈ U1 ∨ p ∈ Uin ∨ p ∈ Umid ∨ p ∈ UW ∨ p ∈ Uout := by
+    intro p hp
+    have hpΩ : p ∈ Ω := hp.1
+    have hpnotp0 : p ∉ {p₀} := hp.2
+    by_cases hpD1 : p ∈ D1
+    · exact Or.inl ⟨hpD1, hpnotp0⟩
+    · by_cases hpcl1 : p ∈ closure D1
+      · have hpfront1 : p ∈ frontier D1 := by
+          rw [(isOpen_perronChartDisk p₀ r₁).frontier_eq]
+          exact ⟨hpcl1, hpD1⟩
+        have hpV : p ∈ V := hfront₁_sub_V hpfront1
+        have hpD2 : p ∈ D2 := hclD1_sub_D2 hpcl1
+        exact Or.inr (Or.inl ⟨⟨hpV, hpD2⟩, hpnotp0⟩)
+      · by_cases hpD2 : p ∈ D2
+        · exact Or.inr (Or.inr (Or.inl ⟨hpD2, hpcl1⟩))
+        · by_cases hpW : p ∈ W'
+          · exact Or.inr (Or.inr (Or.inr (Or.inl hpW)))
+          · have hpcl2 : p ∉ closure D2 := by
+              intro hcl2
+              have hpfront2 : p ∈ frontier D2 := by
+                rw [(isOpen_perronChartDisk p₀ r₂).frontier_eq]
+                exact ⟨hcl2, hpD2⟩
+              exact hpW (hfront₂_sub_W' hpfront2)
+            exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hpΩ, hpcl2⟩)))
+  have huin_harm : HarmonicOnCharts (D0 \ {p₀}) uin :=
+    harmonicOnCharts_poleHarm_sub_const (p₀ := p₀) (r₀ := r₀) C hclosed₀
+  have huin_charts : SubharmonicOnCharts (D0 \ {p₀}) uin :=
+    huin_harm.toSubharmonicOnCharts
+  have hKh_charts : SubharmonicOnCharts A (fun p => K * h p) :=
+    SubharmonicOnCharts.const_smul hK.le hh_harm.toSubharmonicOnCharts
+  have hU1_sub_D0p : U1 ⊆ D0 \ {p₀} := by
+    intro p hp; exact ⟨hD1_sub_D0 hp.1, hp.2⟩
+  have hUin_sub_D0p : Uin ⊆ D0 \ {p₀} := by
+    intro p hp; exact ⟨hD2_sub_D0 hp.1.2, hp.2⟩
+  have hUmid_sub_A : Umid ⊆ A := by
+    intro p hp; exact ⟨hD2_sub_Ω hp.1, hp.2⟩
+  have hUmid_sub_D0p : Umid ⊆ D0 \ {p₀} := by
+    intro p hp
+    refine ⟨hD2_sub_D0 hp.1, ?_⟩
+    intro hmem
+    have hpeq : p = p₀ := Set.mem_singleton_iff.mp hmem
+    apply hp.2
+    rw [hpeq]
+    exact hp0clD1
+  have hUW_sub_A : UW ⊆ A := by
+    intro p hp; exact ⟨hD₀ hp.2, hp.1.2⟩
+  have hUout_sub_A : Uout ⊆ A := by
+    intro p hp
+    refine ⟨hp.1, ?_⟩
+    intro hcl1
+    exact hp.2 (closure_mono hD1_sub_D2 hcl1)
+  -- Upper semicontinuity on each patch of the open cover.
+  have hu_usc_U1 : UpperSemicontinuousOn u U1 := by
+    have h := (huin_charts.mono hU1_sub_D0p hU1open).1
+    exact UpperSemicontinuousOn.congr h (fun p hp => (hu_eq_U1 p hp).symm)
+  have hu_usc_Uin : UpperSemicontinuousOn u Uin := by
+    have h := (huin_charts.mono hUin_sub_D0p hUinopen).1
+    exact UpperSemicontinuousOn.congr h (fun p hp => (hu_eq_Uin p hp).symm)
+  have hu_usc_Umid : UpperSemicontinuousOn u Umid := by
+    have hmax : SubharmonicOnCharts Umid (fun p => Max.max (uin p) (K * h p)) :=
+      SubharmonicOnCharts.max
+        (huin_charts.mono hUmid_sub_D0p hUmidopen)
+        (hKh_charts.mono hUmid_sub_A hUmidopen)
+    exact UpperSemicontinuousOn.congr hmax.1 (fun p hp => (hu_eq_Umid p hp).symm)
+  have hu_usc_UW : UpperSemicontinuousOn u UW := by
+    have h := (hKh_charts.mono hUW_sub_A hUWopen).1
+    exact UpperSemicontinuousOn.congr h (fun p hp => (hu_eq_UW p hp).symm)
+  have hu_usc_Uout : UpperSemicontinuousOn u Uout := by
+    have h := (hKh_charts.mono hUout_sub_A hUoutopen).1
+    exact UpperSemicontinuousOn.congr h (fun p hp => (hu_eq_Uout p hp).symm)
+  have hu_usc_U : UpperSemicontinuousOn u U := by
+    apply UpperSemicontinuousOn.of_local
+    intro p hp
+    rcases hcover p hp with h1 | hin | hmid | hW | hout
+    · exact ⟨U1, hU1open, h1, hU1_sub_U, hu_usc_U1⟩
+    · exact ⟨Uin, hUinopen, hin, hUin_sub_U, hu_usc_Uin⟩
+    · exact ⟨Umid, hUmidopen, hmid, hUmid_sub_U, hu_usc_Umid⟩
+    · exact ⟨UW, hUWopen, hW, hUW_sub_U, hu_usc_UW⟩
+    · exact ⟨Uout, hUoutopen, hout, hUout_sub_U, hu_usc_Uout⟩
+  -- Planarity in every canonical chart, checked locally on the same cover.
+  have hu_planar : ∀ p ∈ U, ∀ R > 0,
+      Metric.closedBall (extChartAt 𝓘(ℂ) p p) R ⊆ (extChartAt 𝓘(ℂ) p).target →
+      perronChartDisk p R ⊆ U →
+      SubharmonicOnPlanar (Metric.ball (extChartAt 𝓘(ℂ) p p) R)
+        (fun w => u ((extChartAt 𝓘(ℂ) p).symm w)) := by
+    intro p hp R hR hclosedp hsubp
+    set ep := extChartAt 𝓘(ℂ) p with hep
+    apply SubharmonicOnPlanar.of_local Metric.isOpen_ball
+    intro z hz
+    have hzT : z ∈ ep.target := hclosedp (Metric.ball_subset_closedBall hz)
+    have hqU : ep.symm z ∈ U :=
+      hsubp (extChartAt_symm_mem_perronChartDisk hclosedp hz)
+    have hcont_symm : ContinuousAt ep.symm z :=
+      (continuousOn_extChartAt_symm p).continuousAt
+        ((isOpen_extChartAt_target (I := 𝓘(ℂ)) p).mem_nhds hzT)
+    obtain ⟨ρR, hρR, hballR⟩ := Metric.isOpen_iff.mp Metric.isOpen_ball z hz
+    rcases hcover (ep.symm z) hqU with h1 | hin | hmid | hW | hout
+    · obtain ⟨δu, hδu, _hballTu, hplanu⟩ :=
+        huin_harm.planar_subharmonic_at p hzT ⟨hD1_sub_D0 h1.1, h1.2⟩
+      have hSnhd : ep.symm ⁻¹' U1 ∈ 𝓝 z :=
+        hcont_symm.preimage_mem_nhds (hU1open.mem_nhds h1)
+      obtain ⟨ρS, hρS, hballS⟩ := Metric.mem_nhds_iff.mp hSnhd
+      let δ := min (min δu ρS) ρR
+      have hδpos : 0 < δ := lt_min (lt_min hδu hρS) hρR
+      refine ⟨δ, hδpos, ?_, ?_⟩
+      · intro w hw
+        exact hballR (Metric.ball_subset_ball (min_le_right _ _) hw)
+      · have hplan_sub : SubharmonicOnPlanar (Metric.ball z δ)
+            (fun w => uin (ep.symm w)) :=
+          hplanu.mono
+            (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)))
+            Metric.isOpen_ball
+        refine hplan_sub.congr ?_
+        intro w hw
+        have hwS : w ∈ Metric.ball z ρS :=
+          Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_right _ _)) hw
+        have hqw : ep.symm w ∈ U1 := hballS hwS
+        exact (hu_eq_U1 (ep.symm w) hqw).symm
+    · obtain ⟨δu, hδu, _hballTu, hplanu⟩ :=
+        huin_harm.planar_subharmonic_at p hzT ⟨hD2_sub_D0 hin.1.2, hin.2⟩
+      have hSnhd : ep.symm ⁻¹' Uin ∈ 𝓝 z :=
+        hcont_symm.preimage_mem_nhds (hUinopen.mem_nhds hin)
+      obtain ⟨ρS, hρS, hballS⟩ := Metric.mem_nhds_iff.mp hSnhd
+      let δ := min (min δu ρS) ρR
+      have hδpos : 0 < δ := lt_min (lt_min hδu hρS) hρR
+      refine ⟨δ, hδpos, ?_, ?_⟩
+      · intro w hw
+        exact hballR (Metric.ball_subset_ball (min_le_right _ _) hw)
+      · have hplan_sub : SubharmonicOnPlanar (Metric.ball z δ)
+            (fun w => uin (ep.symm w)) :=
+          hplanu.mono
+            (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)))
+            Metric.isOpen_ball
+        refine hplan_sub.congr ?_
+        intro w hw
+        have hwS : w ∈ Metric.ball z ρS :=
+          Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_right _ _)) hw
+        have hqw : ep.symm w ∈ Uin := hballS hwS
+        exact (hu_eq_Uin (ep.symm w) hqw).symm
+    · have hqA : ep.symm z ∈ A := ⟨hD2_sub_Ω hmid.1, hmid.2⟩
+      obtain ⟨δu, hδu, _hballTu, hplanu⟩ :=
+        huin_harm.planar_subharmonic_at p hzT
+          ⟨hD2_sub_D0 hmid.1, by
+            intro hmem
+            have hpeq : ep.symm z = p₀ := Set.mem_singleton_iff.mp hmem
+            apply hmid.2
+            rw [hpeq]
+            exact hp0clD1⟩
+      obtain ⟨δh, hδh, _hballTh, hplanh⟩ :=
+        hh_harm.planar_subharmonic_at p hzT hqA
+      have hplanKh : SubharmonicOnPlanar (Metric.ball z δh)
+          (fun w => K * h (ep.symm w)) :=
+        hplanh.const_smul hK.le
+      have hSnhd : ep.symm ⁻¹' Umid ∈ 𝓝 z :=
+        hcont_symm.preimage_mem_nhds (hUmidopen.mem_nhds hmid)
+      obtain ⟨ρS, hρS, hballS⟩ := Metric.mem_nhds_iff.mp hSnhd
+      let δ := min (min (min δu δh) ρS) ρR
+      have hδpos : 0 < δ := lt_min (lt_min (lt_min hδu hδh) hρS) hρR
+      refine ⟨δ, hδpos, ?_, ?_⟩
+      · intro w hw
+        exact hballR (Metric.ball_subset_ball (min_le_right _ _) hw)
+      · have hδu_le : δ ≤ δu :=
+          (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+        have hδh_le : δ ≤ δh :=
+          (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+        have hplanu' := hplanu.mono (Metric.ball_subset_ball hδu_le) Metric.isOpen_ball
+        have hplanKh' := hplanKh.mono (Metric.ball_subset_ball hδh_le) Metric.isOpen_ball
+        have hmax := SubharmonicOnPlanar.max hplanu' hplanKh'
+        refine hmax.congr ?_
+        intro w hw
+        have hwS : w ∈ Metric.ball z ρS :=
+          Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_right _ _)) hw
+        have hqw : ep.symm w ∈ Umid := hballS hwS
+        exact (hu_eq_Umid (ep.symm w) hqw).symm
+    · have hqW : ep.symm z ∈ W := hW.1.1
+      have hqnotcl1 : ep.symm z ∉ closure D1 := hW.1.2
+      have hqD0 : ep.symm z ∈ D0 := hW.2
+      have hqA : ep.symm z ∈ A := ⟨hD₀ hqD0, hqnotcl1⟩
+      obtain ⟨δh, hδh, _hballTh, hplanh⟩ :=
+        hh_harm.planar_subharmonic_at p hzT hqA
+      have hplanKh : SubharmonicOnPlanar (Metric.ball z δh)
+          (fun w => K * h (ep.symm w)) :=
+        hplanh.const_smul hK.le
+      have hSnhd : ep.symm ⁻¹' UW ∈ 𝓝 z :=
+        hcont_symm.preimage_mem_nhds (hUWopen.mem_nhds hW)
+      obtain ⟨ρS, hρS, hballS⟩ := Metric.mem_nhds_iff.mp hSnhd
+      let δ := min (min δh ρS) ρR
+      have hδpos : 0 < δ := lt_min (lt_min hδh hρS) hρR
+      refine ⟨δ, hδpos, ?_, ?_⟩
+      · intro w hw
+        exact hballR (Metric.ball_subset_ball (min_le_right _ _) hw)
+      · have hplan_sub : SubharmonicOnPlanar (Metric.ball z δ)
+            (fun w => K * h (ep.symm w)) :=
+          hplanKh.mono
+            (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)))
+            Metric.isOpen_ball
+        refine hplan_sub.congr ?_
+        intro w hw
+        have hwS : w ∈ Metric.ball z ρS :=
+          Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_right _ _)) hw
+        have hqw : ep.symm w ∈ UW := hballS hwS
+        exact (hu_eq_UW (ep.symm w) hqw).symm
+    · have hqΩ : ep.symm z ∈ Ω := hout.1
+      have hqnotcl2 : ep.symm z ∉ closure D2 := hout.2
+      have hqnotcl1 : ep.symm z ∉ closure D1 := by
+        intro hcl1
+        exact hqnotcl2 (closure_mono hD1_sub_D2 hcl1)
+      have hqA : ep.symm z ∈ A := ⟨hqΩ, hqnotcl1⟩
+      obtain ⟨δh, hδh, _hballTh, hplanh⟩ :=
+        hh_harm.planar_subharmonic_at p hzT hqA
+      have hplanKh : SubharmonicOnPlanar (Metric.ball z δh)
+          (fun w => K * h (ep.symm w)) :=
+        hplanh.const_smul hK.le
+      have hSnhd : ep.symm ⁻¹' Uout ∈ 𝓝 z :=
+        hcont_symm.preimage_mem_nhds (hUoutopen.mem_nhds hout)
+      obtain ⟨ρS, hρS, hballS⟩ := Metric.mem_nhds_iff.mp hSnhd
+      let δ := min (min δh ρS) ρR
+      have hδpos : 0 < δ := lt_min (lt_min hδh hρS) hρR
+      refine ⟨δ, hδpos, ?_, ?_⟩
+      · intro w hw
+        exact hballR (Metric.ball_subset_ball (min_le_right _ _) hw)
+      · have hplan_sub : SubharmonicOnPlanar (Metric.ball z δ)
+            (fun w => K * h (ep.symm w)) :=
+          hplanKh.mono
+            (Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)))
+            Metric.isOpen_ball
+        refine hplan_sub.congr ?_
+        intro w hw
+        have hwS : w ∈ Metric.ball z ρS :=
+          Metric.ball_subset_ball ((min_le_left _ _).trans (min_le_right _ _)) hw
+        have hqw : ep.symm w ∈ Uout := hballS hwS
+        exact (hu_eq_Uout (ep.symm w) hqw).symm
+  have hu_charts : SubharmonicOnCharts U u := ⟨hu_usc_U, hu_planar⟩
+  have hu_sub : SubharmonicOn U u := hu_charts.toSubharmonicOn hUopen
+  have huin_nonpos : ∀ p ∈ D0 \ {p₀}, uin p ≤ 0 := by
+    intro p hp
+    have hpD0 : p ∈ D0 := hp.1
+    have hpne : p ≠ p₀ := by
+      intro h; exact hp.2 (by simp [h])
+    have hsrc : p ∈ e.source := perronChartDisk_subset_source p₀ r₀ hpD0
+    have hnorm_lt : ‖e p - c‖ < r₀ := by
+      have hd : dist (e p) c < r₀ := Metric.mem_ball.mp hpD0.2
+      rwa [dist_eq_norm] at hd
+    have hnorm_pos : 0 < ‖e p - c‖ := by
+      apply norm_pos_iff.mpr
+      intro hzero
+      have heq : e p = c := sub_eq_zero.mp hzero
+      have hval := congrArg e.symm heq
+      rw [e.left_inv hsrc, extChartAt_to_inv] at hval
+      exact hpne hval
+    have hloglt : Real.log ‖e p - c‖ < Real.log r₀ :=
+      Real.log_lt_log hnorm_pos hnorm_lt
+    change Real.log ‖e p - c‖ - C ≤ 0
+    linarith
+  have hu_le_zero : ∀ p ∈ U, u p ≤ 0 := by
+    intro p hp
+    rcases hcover p hp with h1 | hin | hmid | hW | hout
+    · rw [hu_eq_U1 p h1]
+      exact huin_nonpos p ⟨hD1_sub_D0 h1.1, h1.2⟩
+    · rw [hu_eq_Uin p hin]
+      exact huin_nonpos p ⟨hD2_sub_D0 hin.1.2, hin.2⟩
+    · rw [hu_eq_Umid p hmid]
+      apply max_le
+      · exact huin_nonpos p ⟨hD2_sub_D0 hmid.1, by
+          intro hmem
+          have hpeq : p = p₀ := by simpa using hmem
+          apply hmid.2
+          rw [hpeq]
+          exact hp0clD1⟩
+      · exact mul_nonpos_of_nonneg_of_nonpos hK.le
+          (hh_nonpos p ⟨hD2_sub_Ω hmid.1, hmid.2⟩)
+    · rw [hu_eq_UW p hW]
+      exact mul_nonpos_of_nonneg_of_nonpos hK.le (hh_nonpos p (hUW_sub_A hW))
+    · rw [hu_eq_Uout p hout]
+      exact mul_nonpos_of_nonneg_of_nonpos hK.le (hh_nonpos p (hUout_sub_A hout))
+  have hu_vanishing : ∀ p ∉ Ω, u p = 0 := by
+    intro p hp
+    simp [u, hp]
+  have hu_pole_bound : ∀ p ∈ D0 \ {p₀},
+      u p - Real.log ‖e p - c‖ ≤ -Real.log r₀ := by
+    intro p hp
+    have hpD0 : p ∈ D0 := hp.1
+    have hpne : p ≠ p₀ := by
+      intro h; exact hp.2 (by simp [h])
+    have hpΩ : p ∈ Ω := hD₀ hpD0
+    have hsrc : p ∈ e.source := perronChartDisk_subset_source p₀ r₀ hpD0
+    have hnorm_lt : ‖e p - c‖ < r₀ := by
+      have hd : dist (e p) c < r₀ := Metric.mem_ball.mp hpD0.2
+      rwa [dist_eq_norm] at hd
+    have hnorm_pos : 0 < ‖e p - c‖ := by
+      apply norm_pos_iff.mpr
+      intro hzero
+      have heq : e p = c := sub_eq_zero.mp hzero
+      have hval := congrArg e.symm heq
+      rw [e.left_inv hsrc, extChartAt_to_inv] at hval
+      exact hpne hval
+    have hloglt : Real.log ‖e p - c‖ < Real.log r₀ :=
+      Real.log_lt_log hnorm_pos hnorm_lt
+    have hlogle : Real.log ‖e p - c‖ ≤ Real.log r₀ := hloglt.le
+    by_cases hpD1 : p ∈ D1
+    · have hu_eq : u p = uin p := by simp [u, hpΩ, hpD1]
+      rw [hu_eq]
+      change Real.log ‖e p - c‖ - C - Real.log ‖e p - c‖ ≤ -Real.log r₀
+      linarith
+    · by_cases hpcl1 : p ∈ closure D1
+      · have hpfront1 : p ∈ frontier D1 := by
+          rw [(isOpen_perronChartDisk p₀ r₁).frontier_eq]
+          exact ⟨hpcl1, hpD1⟩
+        have hpV : p ∈ V := hfront₁_sub_V hpfront1
+        have hpD2 : p ∈ D2 := hclD1_sub_D2 hpcl1
+        have hineq := hVineq p ⟨hpV, hpD2, hpD1⟩
+        have hmax : max (uin p) (K * h p) = uin p := max_eq_left hineq
+        have hu_eq : u p = uin p := by simp [u, hpΩ, hpD1, hpD2, hmax]
+        rw [hu_eq]
+        change Real.log ‖e p - c‖ - C - Real.log ‖e p - c‖ ≤ -Real.log r₀
+        linarith
+      · by_cases hpD2 : p ∈ D2
+        · have hu_eq : u p = max (uin p) (K * h p) := by
+            simp [u, hpΩ, hpD1, hpD2]
+          rw [hu_eq]
+          have hnorm_ge : r₁ ≤ ‖e p - c‖ := by
+            by_contra hnot
+            have hlt : ‖e p - c‖ < r₁ := lt_of_not_ge hnot
+            apply hpD1
+            refine ⟨hsrc, ?_⟩
+            change e p ∈ Metric.ball c r₁
+            rw [Metric.mem_ball, dist_eq_norm]
+            exact hlt
+          have hlog_ge : Real.log r₁ ≤ Real.log ‖e p - c‖ :=
+            Real.log_le_log hr₁ hnorm_ge
+          have hmaxle : max (uin p) (K * h p) ≤
+              Real.log ‖e p - c‖ - Real.log r₀ := by
+            apply max_le
+            · change Real.log ‖e p - c‖ - C ≤ Real.log ‖e p - c‖ - Real.log r₀
+              linarith
+            · have hup := hpole_upper p ⟨hpD0, hpcl1⟩
+              linarith
+          linarith
+        · have hu_eq : u p = K * h p := by
+            simp [u, hpΩ, hpD1, hpD2]
+          rw [hu_eq]
+          have hup := hpole_upper p ⟨hpD0, hpcl1⟩
+          have hnorm_ge : r₁ ≤ ‖e p - c‖ := by
+            by_contra hnot
+            have hlt : ‖e p - c‖ < r₁ := lt_of_not_ge hnot
+            apply hpD1
+            refine ⟨hsrc, ?_⟩
+            change e p ∈ Metric.ball c r₁
+            rw [Metric.mem_ball, dist_eq_norm]
+            exact hlt
+          have hlog_ge : Real.log r₁ ≤ Real.log ‖e p - c‖ :=
+            Real.log_le_log hr₁ hnorm_ge
+          linarith
+  have hu_mem : u ∈ GreenFamily Ω p₀ r₀ :=
+    ⟨hu_sub, hu_charts, hu_le_zero, hu_vanishing, hu_pole_bound⟩
+  -- Lower bound at the pole, and uniform lower bound away from `D₁`.
+  have hpole_low : ∀ p ∈ D0 \ {p₀},
+      Real.log ‖e p - c‖ - max C (K + Real.log r₀) ≤ u p := by
+    intro p hp
+    have hpD0 : p ∈ D0 := hp.1
+    have hpne : p ≠ p₀ := by
+      intro h; exact hp.2 (by simp [h])
+    have hpΩ : p ∈ Ω := hD₀ hpD0
+    have hsrc : p ∈ e.source := perronChartDisk_subset_source p₀ r₀ hpD0
+    have hnorm_lt : ‖e p - c‖ < r₀ := by
+      have hd : dist (e p) c < r₀ := Metric.mem_ball.mp hpD0.2
+      rwa [dist_eq_norm] at hd
+    have hnorm_pos : 0 < ‖e p - c‖ := by
+      apply norm_pos_iff.mpr
+      intro hzero
+      have heq : e p = c := sub_eq_zero.mp hzero
+      have hval := congrArg e.symm heq
+      rw [e.left_inv hsrc, extChartAt_to_inv] at hval
+      exact hpne hval
+    have hC_le : C ≤ max C (K + Real.log r₀) := le_max_left _ _
+    by_cases hpD1 : p ∈ D1
+    · have hu_eq : u p = uin p := by simp [u, hpΩ, hpD1]
+      rw [hu_eq]
+      change Real.log ‖e p - c‖ - max C (K + Real.log r₀) ≤
+        Real.log ‖e p - c‖ - C
+      linarith
+    · by_cases hpD2 : p ∈ D2
+      · have hu_eq : u p = max (uin p) (K * h p) := by
+          simp [u, hpΩ, hpD1, hpD2]
+        rw [hu_eq]
+        have huin_low : Real.log ‖e p - c‖ - max C (K + Real.log r₀) ≤ uin p := by
+          change Real.log ‖e p - c‖ - max C (K + Real.log r₀) ≤
+            Real.log ‖e p - c‖ - C
+          linarith
+        exact huin_low.trans (le_max_left _ _)
+      · have hpnotcl1 : p ∉ closure D1 := fun h => hpD2 (hclD1_sub_D2 h)
+        have hpA : p ∈ A := ⟨hpΩ, hpnotcl1⟩
+        have hu_eq : u p = K * h p := by
+          simp [u, hpΩ, hpD1, hpD2]
+        rw [hu_eq]
+        have hge : -1 ≤ h p := hh_ge p hpA
+        have hKh_low : -K ≤ K * h p := by nlinarith
+        have hlog_lt : Real.log ‖e p - c‖ < Real.log r₀ :=
+          Real.log_lt_log hnorm_pos hnorm_lt
+        have hKlog_le : K + Real.log r₀ ≤ max C (K + Real.log r₀) := le_max_right _ _
+        linarith
+  have haway_low : ∃ K_low : ℝ, ∀ p ∈ Ω \ D1, -K_low ≤ u p := by
+    refine ⟨max (C - Real.log r₁) K, ?_⟩
+    intro p hp
+    have hpΩ : p ∈ Ω := hp.1
+    have hpnotD1 : p ∉ D1 := hp.2
+    by_cases hpD2 : p ∈ D2
+    · have hpD0 : p ∈ D0 := hD2_sub_D0 hpD2
+      have hpne : p ≠ p₀ := by
+        intro h
+        apply hpnotD1
+        rw [h]
+        exact hp0memD1
+      have hsrc : p ∈ e.source := perronChartDisk_subset_source p₀ r₀ hpD0
+      have hnorm_ge : r₁ ≤ ‖e p - c‖ := by
+        by_contra hnot
+        have hlt : ‖e p - c‖ < r₁ := lt_of_not_ge hnot
+        apply hpnotD1
+        refine ⟨hsrc, ?_⟩
+        change e p ∈ Metric.ball c r₁
+        rw [Metric.mem_ball, dist_eq_norm]
+        exact hlt
+      have hnorm_pos : 0 < ‖e p - c‖ := lt_of_lt_of_le hr₁ hnorm_ge
+      have hlog_ge : Real.log r₁ ≤ Real.log ‖e p - c‖ :=
+        Real.log_le_log hr₁ hnorm_ge
+      have hu_eq : u p = max (uin p) (K * h p) := by
+        simp [u, hpΩ, hpnotD1, hpD2]
+      rw [hu_eq]
+      have huin_low : -(max (C - Real.log r₁) K) ≤ uin p := by
+        change -(max (C - Real.log r₁) K) ≤ Real.log ‖e p - c‖ - C
+        have hle : C - Real.log r₁ ≤ max (C - Real.log r₁) K := le_max_left _ _
+        linarith
+      exact huin_low.trans (le_max_left _ _)
+    · have hpnotcl1 : p ∉ closure D1 := fun h => hpD2 (hclD1_sub_D2 h)
+      have hpA : p ∈ A := ⟨hpΩ, hpnotcl1⟩
+      have hu_eq : u p = K * h p := by
+        simp [u, hpΩ, hpnotD1, hpD2]
+      rw [hu_eq]
+      have hge : -1 ≤ h p := hh_ge p hpA
+      have hKh_low : -K ≤ K * h p := by nlinarith
+      have hK_le : K ≤ max (C - Real.log r₁) K := le_max_right _ _
+      linarith
+  exact ⟨u, hu_mem, max C (K + Real.log r₀), hpole_low, haway_low⟩
+
+
+/-! ## Perron families with prescribed constant bounds -/
+
+/-- Constant functions are chart-subharmonically subharmonic. -/
+lemma SubharmonicOnCharts.const {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (U : Set X) (c : ℝ) : SubharmonicOnCharts U (fun _ : X => c) := by
+  constructor
+  · exact continuousOn_const.upperSemicontinuousOn
+  · intro p _hp R _hR _hclosed _hsub
+    have hconst : InnerProductSpace.HarmonicOnNhd (fun _ : ℂ => c)
+        (Metric.ball (extChartAt 𝓘(ℂ) p p) R) :=
+      InnerProductSpace.harmonicOnNhd_const c
+    simpa using HarmonicOnNhd.subharmonicOnPlanar Metric.isOpen_ball hconst
+
+/-- A Perron family whose elements are subharmonic on `U`, lie in `[m, 0]` on `U`, and
+take the prescribed boundary value `m` on a set `F` disjoint from `U`. -/
+def perronFamilyWithBound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (U : Set X) (m : ℝ) (F : Set X) : Set (X → ℝ) :=
+  {u | SubharmonicOnCharts U u ∧
+    (∀ p ∈ U, m ≤ u p ∧ u p ≤ 0) ∧
+    (∀ q ∈ F, u q = m)}
+
+/-- The bounded Perron family with a prescribed constant boundary value on a set disjoint
+from the domain is indeed a `PerronFamily`. -/
+theorem perronFamilyWithBound_isPerronFamily
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {U : Set X} {m : ℝ} {F : Set X} (hU : IsOpen U) (hm : m ≤ 0)
+    (hF : ∀ q ∈ F, q ∉ U) :
+    PerronFamily U (perronFamilyWithBound U m F) where
+  nonempty := by
+    refine ⟨fun _ : X => m, ?_⟩
+    refine ⟨SubharmonicOnCharts.const U m, ?_, ?_⟩
+    · intro p _hp
+      exact ⟨le_rfl, hm⟩
+    · intro q _hq
+      rfl
+  subharmonic := fun u hu => hu.1.toSubharmonicOn hU
+  chart_subharmonic := fun u hu => hu.1
+  bddAbove_local := by
+    intro p hp
+    refine ⟨U, hU.mem_nhds hp, 0, ?_⟩
+    intro u hu q hq
+    exact (hu.2.1 q hq).2
+  max_mem := by
+    intro u hu v hv
+    refine ⟨SubharmonicOnCharts.max hu.1 hv.1, ?_, ?_⟩
+    · intro p hp
+      exact ⟨le_max_of_le_left (hu.2.1 p hp).1,
+        max_le (hu.2.1 p hp).2 (hv.2.1 p hp).2⟩
+    · intro q hq
+      change max (u q) (v q) = m
+      rw [hu.2.2 q hq, hv.2.2 q hq]
+      exact max_self m
+  poissonModify_mem := by
+    intro u hu p R R' hR hRR' hclosed' hsub
+    have hRclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) R ⊆
+        (extChartAt 𝓘(ℂ) p).target :=
+      fun w hw => hclosed' (Metric.closedBall_subset_closedBall hRR'.le hw)
+    have hcharts : SubharmonicOnCharts U
+        (poissonModifySurface p R hR hRclosed u) :=
+      poissonModifySurface_subharmonicOnCharts hU hu.1 p R R' hR hRR' hclosed' hsub
+    have hmono : ∀ q ∈ U, u q ≤ poissonModifySurface p R hR hRclosed u q :=
+      le_poissonModifySurface hU hu.1 p R R' hR hRR' hclosed' hsub
+    have hle0 : ∀ q ∈ U, poissonModifySurface p R hR hRclosed u q ≤ 0 :=
+      poissonModifySurface_le_zero hU hu.1 (fun q hq => (hu.2.1 q hq).2)
+        p R R' hR hRR' hclosed' hsub
+    refine ⟨hcharts, ?_, ?_⟩
+    · intro q hq
+      exact ⟨(hu.2.1 q hq).1.trans (hmono q hq), hle0 q hq⟩
+    · intro q hq
+      have hqnotU : q ∉ U := hF q hq
+      have hqnotR : q ∉ perronChartDisk p R := by
+        intro hmem
+        exact hqnotU (hsub (perronChartDisk_mono hRR'.le hmem))
+      change poissonModifySurface p R hR hRclosed u q = m
+      rw [poissonModifySurface_of_not_mem (p₀ := p) (R := R) (hR := hR)
+        (hclosed := hRclosed) (u := u) hqnotR]
+      exact hu.2.2 q hq
+
+/-- The Perron function of `perronFamilyWithBound` is harmonic on `U`, lies in `[m, 0]`,
+and takes the value `m` on `F`. -/
+theorem perronFunction_perronFamilyWithBound
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {U : Set X} {m : ℝ} {F : Set X} (hU : IsOpen U) (hm : m ≤ 0)
+    (hF : ∀ q ∈ F, q ∉ U) :
+    let ℱ := perronFamilyWithBound U m F
+    HarmonicOnCharts U (perronFunction ℱ) ∧
+      (∀ p ∈ U, m ≤ perronFunction ℱ p ∧ perronFunction ℱ p ≤ 0) ∧
+      (∀ q ∈ F, perronFunction ℱ q = m) := by
+  classical
+  intro ℱ
+  have hℱ : PerronFamily U ℱ :=
+    perronFamilyWithBound_isPerronFamily hU hm hF
+  have hharm : HarmonicOnCharts U (perronFunction ℱ) := by
+    intro p hp
+    exact perron_harmonicOn hU hℱ hp
+  have hconst_mem : (fun _ : X => m) ∈ ℱ := by
+    refine ⟨SubharmonicOnCharts.const U m, ?_, ?_⟩
+    · intro p _hp
+      exact ⟨le_rfl, hm⟩
+    · intro q _hq
+      rfl
+  have hbdd : ∀ p ∈ U, perronFunction ℱ p ≤ 0 := by
+    intro p hp
+    unfold perronFunction
+    apply csSup_le
+    · obtain ⟨u, hu⟩ := hℱ.nonempty
+      exact ⟨u p, u, hu, rfl⟩
+    · rintro y ⟨u, hu, rfl⟩
+      exact (hu.2.1 p hp).2
+  have hlow : ∀ p ∈ U, m ≤ perronFunction ℱ p := by
+    intro p hp
+    exact hℱ.le_perronFunction hp hconst_mem
+  have hFval : ∀ q ∈ F, perronFunction ℱ q = m := by
+    intro q hq
+    unfold perronFunction
+    have himg : (fun u : X → ℝ => u q) '' ℱ = {m} := by
+      ext y
+      constructor
+      · rintro ⟨u, hu, rfl⟩
+        exact Set.mem_singleton_iff.mpr (hu.2.2 q hq)
+      · intro hy
+        rw [Set.mem_singleton_iff] at hy
+        subst y
+        obtain ⟨u, hu⟩ := hℱ.nonempty
+        exact ⟨u, hu, hu.2.2 q hq⟩
+    rw [himg]
+    simp
+  exact ⟨hharm, fun p hp => ⟨hlow p hp, hbdd p hp⟩, hFval⟩
+
+/-- Direct `GreenFamilyLowerPoleBound` corollary of the gluing lemma. -/
+theorem greenFamilyLowerPoleBound_of_gluingData'
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {p₀ : X} (hp₀ : p₀ ∈ Ω)
+    {r₁ r₂ r₀ : ℝ} (hr₁ : 0 < r₁) (hr₁₂ : r₁ < r₂) (hr₂₀ : r₂ < r₀)
+    (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
+      (extChartAt 𝓘(ℂ) p₀).target)
+    (hD₀ : perronChartDisk p₀ r₀ ⊆ Ω)
+    {h : X → ℝ}
+    (hh_harm : HarmonicOnCharts (Ω \ closure (perronChartDisk p₀ r₁)) h)
+    (hh_nonpos : ∀ p ∈ Ω \ closure (perronChartDisk p₀ r₁), h p ≤ 0)
+    (hh_ge : ∀ p ∈ Ω \ closure (perronChartDisk p₀ r₁), -1 ≤ h p)
+    {K C : ℝ} (hK : 0 < K)
+    (hC : Real.log r₀ ≤ C)
+    (hinner : ∃ V : Set X, IsOpen V ∧ frontier (perronChartDisk p₀ r₁) ⊆ V ∧
+      ∀ p ∈ V ∩ (perronChartDisk p₀ r₂ \ perronChartDisk p₀ r₁),
+        K * h p ≤ poleHarm p₀ p - C)
+    (houter : ∃ W : Set X, IsOpen W ∧ frontier (perronChartDisk p₀ r₂) ⊆ W ∧
+      ∀ p ∈ W ∩ (perronChartDisk p₀ r₂ \ closure (perronChartDisk p₀ r₁)),
+        poleHarm p₀ p - C ≤ K * h p)
+    (hpole_upper : ∀ p ∈ perronChartDisk p₀ r₀ \ closure (perronChartDisk p₀ r₁),
+      K * h p ≤ Real.log r₁ - Real.log r₀) :
+    GreenFamilyLowerPoleBound Ω p₀ r₀ := by
+  obtain ⟨u, hu, C_low, hpole, _haway⟩ :=
+    greenFamilyLowerPoleBound_of_gluingData hΩ hp₀ hr₁ hr₁₂ hr₂₀ hclosed₀ hD₀
+      hh_harm hh_nonpos hh_ge hK hC hinner houter hpole_upper
+  exact ⟨u, hu, C_low, hpole⟩
+
 end RiemannSurface

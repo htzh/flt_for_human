@@ -95,8 +95,16 @@ instead.  The deck-transformation packaging already exists
   slit-plane barrier constructors `frontierBarrier_of_exteriorDisk` and
   `frontierBarrier_of_slit` (with the quarter-root helpers `slitQuarterBarrier`,
   `slitQuarterBarrier_nonneg`, `slitQuarterBarrier_lower`,
-  `harmonicOnNhd_slitQuarterBarrier_neg`, `continuousAt_slitQuarterBarrier`), and the
-  explicit chart-disk witness `greenFamilyLowerPoleBound_perronChartDisk`
+  `harmonicOnNhd_slitQuarterBarrier_neg`, `continuousAt_slitQuarterBarrier`), the local
+  barrier witness reductions (`ExteriorDiskBarrierWitness`, `SlitBarrierWitness`,
+  `LocalBarrierWitness`, `IsFiniteUnionChartDisks`,
+  `frontier_holeFilledDomain_exists_frontierBarrier`,
+  `frontier_holeFilledDomain_exists_frontierBarrier_disjoint`), the Green-family gluing
+  theorem `greenFamilyLowerPoleBound_of_gluingData` (and its corollary
+  `greenFamilyLowerPoleBound_of_gluingData'`), the bounded Perron family
+  `perronFamilyWithBound` with `perronFamilyWithBound_isPerronFamily` and
+  `perronFunction_perronFamilyWithBound`, and the explicit chart-disk witness
+  `greenFamilyLowerPoleBound_perronChartDisk`
   (`GreenFamilyLowerPoleBound (perronChartDisk p₀ r₀) p₀ r₀`).
 * `Reserve/RiemannSurface/GreenFunction.lean`: `GreenUniformizerAtlas.exists_globalPhi`
   now takes `HasLocallyConstantSplitting` on `Ω`; the global uniformizer is exposed as
@@ -123,8 +131,9 @@ instead.  The deck-transformation packaging already exists
    (`HasLocallyConstantSplitting Ω_n`, not a new path-homotopy proof of
    `SimplyConnectedSpace Ω_n`), construction of the general
    `GreenFamilyLowerPoleBound` witness `u₀` on the exhaustion domains (only the chart-disk
-   case is currently proved), the application of the exterior-disk/slit-plane
-   `FrontierBarrier` constructors to every frontier point of `Ω_n`, and supplying the
+   case and the abstract gluing/Perron interfaces are currently proved), deriving the
+   local exterior-disk/slit `LocalBarrierWitness` for actual finite unions of chart disks
+   (including generic-position handling of curved cusps), and supplying the
    lower-bound/disjointness hypotheses of
    `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`.
 4. `Reserve/RiemannSurface/NoncompactUniformization.lean` — uniformizers on `Ω_n`,
@@ -661,10 +670,15 @@ contains the `FrontierBarrier` interface (with chart-harmonic `-barrier`), the
 regularity of `greenFunction`), and the explicit chart-disk
 `GreenFamilyLowerPoleBound` witness `greenFamilyLowerPoleBound_perronChartDisk`, together
 with the exterior-disk and slit-plane `FrontierBarrier` constructors
-`frontierBarrier_of_exteriorDisk` and `frontierBarrier_of_slit`.  The nested filled-disk
-exhaustion `Ω_n` as data, the general `GreenFamilyLowerPoleBound` witness `u₀` on `Ω_n`,
-and the application of the barrier constructors at every frontier point of `Ω_n` still
-remain to be built.
+`frontierBarrier_of_exteriorDisk` and `frontierBarrier_of_slit`.  The barrier reduction
+`frontier_holeFilledDomain_exists_frontierBarrier` (and its disjoint variant) now turns a
+local `LocalBarrierWitness` at every point of `frontier U` into barriers on
+`frontier (holeFilledDomain U p₀)`.  The Green-family gluing theorem
+`greenFamilyLowerPoleBound_of_gluingData` and the bounded Perron family
+`perronFamilyWithBound` are also landed.  The nested filled-disk exhaustion `Ω_n` as data,
+deriving `LocalBarrierWitness` for actual finite unions of chart disks (single-disk
+tangent exterior disk / multi-disk slit / generic-position cusp handling), and
+instantiating the Perron gluing inequalities on `Ω_n` still remain to be built.
 
 1. **Countable disk cover.**  Reuse `exists_countable_chartDisk_cover` on `Y` (it needs
    `[SecondCountableTopology Y]`; the universal cover gets this from
@@ -745,11 +759,14 @@ remain to be built.
    particular neither an a priori bound nor upper semicontinuity of `G` at the frontier is
    required (the earlier `hGusc` hypothesis was circular, since it already implied the
    conclusion).  The `FrontierBarrier` constructors
-   `frontierBarrier_of_exteriorDisk` and `frontierBarrier_of_slit` are now proved.  The
-   remaining obligations are applying them to every frontier point of `Ω_n`, constructing
-   the lower-bound witness `u₀` on `Ω_n` via Perron, and verifying `hB_disj` by choosing
-   the barrier neighbourhood disjoint from the fixed pole chart disk.  The conclusion
-   feeds `isProperMap_uniformizer_of_boundary`.
+   `frontierBarrier_of_exteriorDisk` and `frontierBarrier_of_slit`, the local barrier
+   reduction `frontier_holeFilledDomain_exists_frontierBarrier` (and its disjoint
+   variant), the Green-family gluing theorem `greenFamilyLowerPoleBound_of_gluingData`,
+   and the bounded Perron family `perronFamilyWithBound` are now proved.  The remaining
+   obligations are deriving the local geometric witnesses for actual finite unions of
+   chart disks, instantiating the Perron gluing inequalities on `Ω_n`, and verifying
+   `hB_disj` by choosing the barrier neighbourhood disjoint from the fixed pole chart
+   disk.  The conclusion feeds `isProperMap_uniformizer_of_boundary`.
 
 ### 2.3 Package C: exhaustion uniformizers and radii
 
