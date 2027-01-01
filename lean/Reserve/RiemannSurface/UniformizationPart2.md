@@ -10,10 +10,13 @@
 > domain core (`unboundedComplementaryComponents`, `holeFilledCore`,
 > `holeFilledDomain`), finiteness of the unbounded complementary components under a
 > relatively compact collar hypothesis, and the bundled `ExhaustionSplittingData` interface
-> have also landed in `LocalToGlobal.lean`.  `NoncompactExhaustion.lean` now contains the
+> have also landed in `LocalToGlobal.lean`.  The barrier/Perron layer is now split across
+> `FrontierBarrier.lean`, `ExhaustionGreenWitness.lean`, and `ChartDiskBarriers.lean`,
+> with `NoncompactExhaustion.lean` as a thin `public import` facade; it contains the
 > `FrontierBarrier` interface (with chart-harmonic `-barrier`), the non-circular
 > barrier-decay theorem
-> `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`, and the chart-disk
+> `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`, the conditional
+> barrier reductions, and the Perron/Green-family gluing layer including the chart-disk
 > `GreenFamilyLowerPoleBound` witness.  The exhaustion
 > splitting theorem L3 itself (the hard topological core), diagonal normal-family
 > extraction, the general Perron construction of `GreenFamilyLowerPoleBound` on the
@@ -86,7 +89,12 @@ instead.  The deck-transformation packaging already exists
   `isConnected_holeFilledDomain`, `frontier_complementComponent_subset_closure`,
   `finite_unboundedComplementaryComponents` (assuming a relatively compact open collar
   `V` with `closure U ⊆ V`), and the `ExhaustionSplittingData` structure.
-* `Reserve/RiemannSurface/NoncompactExhaustion.lean`: the `FrontierBarrier` structure
+* Barrier/Perron layer, split as `Reserve/RiemannSurface/FrontierBarrier.lean`,
+  `Reserve/RiemannSurface/ExhaustionGreenWitness.lean`, and
+  `Reserve/RiemannSurface/ChartDiskBarriers.lean`, with
+  `Reserve/RiemannSurface/NoncompactExhaustion.lean` as a thin `public import` facade
+  (DAG: `FrontierBarrier → ExhaustionGreenWitness, ChartDiskBarriers →
+  NoncompactExhaustion`): the `FrontierBarrier` structure
   (with `neg_harmonic : HarmonicOnCharts (nhd ∩ Ω) (fun p => -barrier)`), the
   `HarmonicOnCharts` chart-harmonicity predicate and its conversion to
   `SubharmonicOnCharts`, the locality helpers, the non-circular barrier-decay theorem
@@ -687,12 +695,15 @@ extraction in `NormalFamilies.lean`, is still outstanding.
 
 ### 2.2 Package B: exhaustion and barriers
 
-Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `GreenPotential`,
-`GreenFunction`, `LocalToGlobal`).
+Suggested modules: `FrontierBarrier.lean`, `ExhaustionGreenWitness.lean`,
+`ChartDiskBarriers.lean`, with `NoncompactExhaustion.lean` as the thin top-level
+assembly/facade (imports `UniversalCover`, `LocalToGlobal`, and the three submodules).
 
 **Status: partially implemented.**  The countable cover source
-(`exists_countable_chartDisk_cover`) is available.  `NoncompactExhaustion.lean` now
-contains the `FrontierBarrier` interface (with chart-harmonic `-barrier`), the
+(`exists_countable_chartDisk_cover`) is available.  The barrier/Perron layer is split
+across `FrontierBarrier.lean`, `ExhaustionGreenWitness.lean`, and
+`ChartDiskBarriers.lean`, with `NoncompactExhaustion.lean` as a thin facade.  The
+`FrontierBarrier` interface (with chart-harmonic `-barrier`), the
 `HarmonicOnCharts` predicate and locality helpers, the non-circular barrier-decay theorem
 `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound` (which takes a
 `GreenFamily` member `u₀` bounded below on the barrier neighbourhood and glues
@@ -920,10 +931,12 @@ Suggested module: `QuotientUniformization.lean` (later).
 3. **`NormalFamilies.lean`**: diagonal Montel subsequence theorem on a countable
    chart-disk cover, locally uniform limit analytic and derivative convergence.  Verify
    against `CechMontel.isCompact_closure_restrict_bddHolo_of_compact` and `BddHolo`.
-4. **`NoncompactExhaustion.lean`**: countable cover, nested filled disk unions,
-   consumption of the `LocalToGlobal` splitting/simple-connectivity theorem, exterior
-   barriers, `GreenFamily.Nonempty` for the domains, and a corrected usable barrier/decay
-   lemma.
+4. **`FrontierBarrier.lean` / `ExhaustionGreenWitness.lean` /
+   `ChartDiskBarriers.lean`** (with `NoncompactExhaustion.lean` as the thin assembly
+   facade): barrier geometry, Perron pole witness and gluing, chart-transition barrier
+   witnesses; then countable cover, nested filled disk unions, consumption of the
+   `LocalToGlobal` splitting/simple-connectivity theorem, and the final barrier/decay
+   instantiation on the exhaustion domains.
 5. **`NoncompactUniformization.lean`**: uniformizers on `Ω_n` via the splitting interface,
    normalized radii, Schwarz monotonicity, Hurwitz/Montel limits, disk/plane dichotomy,
    final `noncompact_uniformization`.
