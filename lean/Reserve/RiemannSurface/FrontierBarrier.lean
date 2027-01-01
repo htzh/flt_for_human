@@ -1649,7 +1649,7 @@ theorem frontier_holeFilledDomain_exists_frontierBarrier
     {U : Set X} {p₀ : X}
     (hUfin : IsFiniteUnionChartDisks U)
     (hfin : (unboundedComplementaryComponents U).Finite)
-    (hgeo : ∀ q ∈ frontier U,
+    (hgeo : ∀ q ∈ frontier U, q ∉ holeFilledDomain U p₀ →
       LocalBarrierWitness (holeFilledDomain U p₀) q) :
     ∀ q ∈ frontier (holeFilledDomain U p₀),
       Nonempty (FrontierBarrier (holeFilledDomain U p₀) q) := by
@@ -1659,7 +1659,11 @@ theorem frontier_holeFilledDomain_exists_frontierBarrier
   intro q hq
   have hqU : q ∈ frontier U :=
     frontier_holeFilledDomain_subset_frontier hUopen hfin hq
-  exact ⟨frontierBarrier_of_localBarrierWitness hΩopen (hgeo q hqU)⟩
+  have hqnot : q ∉ holeFilledDomain U p₀ := by
+    have hq' := hq
+    rw [hΩopen.frontier_eq] at hq'
+    exact hq'.2
+  exact ⟨frontierBarrier_of_localBarrierWitness hΩopen (hgeo q hqU hqnot)⟩
 
 /-- Variant of `frontier_holeFilledDomain_exists_frontierBarrier` producing a barrier whose
 chart-disk neighbourhood avoids a prescribed closed set disjoint from the frontier of the
@@ -1670,7 +1674,7 @@ theorem frontier_holeFilledDomain_exists_frontierBarrier_disjoint
     {U : Set X} {p₀ : X}
     (hUfin : IsFiniteUnionChartDisks U)
     (hfin : (unboundedComplementaryComponents U).Finite)
-    (hgeo : ∀ q ∈ frontier U,
+    (hgeo : ∀ q ∈ frontier U, q ∉ holeFilledDomain U p₀ →
       LocalBarrierWitness (holeFilledDomain U p₀) q)
     {S : Set X} (hS : IsClosed S)
     (hdisj : ∀ q ∈ frontier (holeFilledDomain U p₀), q ∉ S) :
@@ -1682,8 +1686,12 @@ theorem frontier_holeFilledDomain_exists_frontierBarrier_disjoint
   intro q hq
   have hqU : q ∈ frontier U :=
     frontier_holeFilledDomain_subset_frontier hUopen hfin hq
+  have hqnot : q ∉ holeFilledDomain U p₀ := by
+    have hq' := hq
+    rw [hΩopen.frontier_eq] at hq'
+    exact hq'.2
   exact exists_frontierBarrier_disjoint_of_localBarrierWitness hΩopen
-    (hgeo q hqU) hS (hdisj q hq)
+    (hgeo q hqU hqnot) hS (hdisj q hq)
 
 /-- Upper semicontinuity is invariant under pointwise equality on the ambient set. -/
 lemma UpperSemicontinuousOn.congr {X : Type*} [TopologicalSpace X] {U : Set X}

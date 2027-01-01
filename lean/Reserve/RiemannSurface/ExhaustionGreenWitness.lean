@@ -3127,11 +3127,20 @@ theorem perronFunction_perronFamilyWithBound_exists_alpha
     have hle : h pmin ≤ h p := (isMinOn_iff.mp hmin) p hp
     linarith
 
+/-- A Green-family witness with both the logarithmic lower pole bound on the pole disk and
+a uniform lower bound away from the inner chart disk `perronChartDisk p₀ r₁`. -/
+def GreenFamilyPoleAwayBound {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (p₀ : X) (r₀ r₁ : ℝ) : Prop :=
+  ∃ u ∈ GreenFamily Ω p₀ r₀, ∃ C : ℝ,
+    (∀ p ∈ perronChartDisk p₀ r₀ \ {p₀},
+      Real.log ‖extChartAt 𝓘(ℂ) p₀ p - extChartAt 𝓘(ℂ) p₀ p₀‖ - C ≤ u p) ∧
+    (∃ K : ℝ, ∀ p ∈ Ω \ perronChartDisk p₀ r₁, -K ≤ u p)
+
 /-- Packaging of the gluing construction for the bounded Perron function: once the three
 quantitative gluing inequalities are supplied for `h = perronFunction (perronFamilyWithBound ...)`,
 the Green-family lower pole bound follows. Harmonicity, the bounds `-1 ≤ h ≤ 0` and the
 boundary value `h = -1` on `frontier D₁` are discharged automatically. -/
-theorem greenFamilyLowerPoleBound_of_perronFunctionWithBound
+theorem greenFamilyPoleAwayBound_of_perronFunctionWithBound
     {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
     [IsManifold 𝓘(ℂ) ω X]
     {Ω : Set X} (hΩ : IsOpen Ω) {p₀ : X} {r₁ r₂ r₀ : ℝ}
@@ -3155,7 +3164,7 @@ theorem greenFamilyLowerPoleBound_of_perronFunctionWithBound
       K * perronFunction (perronFamilyWithBound
         (Ω \ closure (perronChartDisk p₀ r₁)) (-1)
         (frontier (perronChartDisk p₀ r₁))) p ≤ Real.log r₁ - Real.log r₀) :
-    GreenFamilyLowerPoleBound Ω p₀ r₀ := by
+    GreenFamilyPoleAwayBound Ω p₀ r₀ r₁ := by
   classical
   set U : Set X := Ω \ closure (perronChartDisk p₀ r₁) with hUdef
   set h : X → ℝ := perronFunction (perronFamilyWithBound U (-1)
@@ -3185,6 +3194,37 @@ theorem greenFamilyLowerPoleBound_of_perronFunctionWithBound
       (fun p hp => by simpa [h, U] using (hbounds p hp).2)
       (fun p hp => by simpa [h, U] using (hbounds p hp).1)
       hK hC hinner' houter' hpole'
+  exact ⟨u, hu, C_low, hpole, _haway⟩
+/-- The logarithmic lower-pole-bound form of
+`greenFamilyPoleAwayBound_of_perronFunctionWithBound`. -/
+theorem greenFamilyLowerPoleBound_of_perronFunctionWithBound
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {p₀ : X} {r₁ r₂ r₀ : ℝ}
+    (hr₁ : 0 < r₁) (hr₁₂ : r₁ < r₂) (hr₂₀ : r₂ < r₀)
+    (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
+      (extChartAt 𝓘(ℂ) p₀).target)
+    (hD₀ : perronChartDisk p₀ r₀ ⊆ Ω)
+    {K C : ℝ} (hK : 0 < K) (hC : Real.log r₀ ≤ C)
+    (hinner : ∃ V : Set X, IsOpen V ∧ frontier (perronChartDisk p₀ r₁) ⊆ V ∧
+      ∀ p ∈ V ∩ (perronChartDisk p₀ r₂ \ perronChartDisk p₀ r₁),
+        K * perronFunction (perronFamilyWithBound
+          (Ω \ closure (perronChartDisk p₀ r₁)) (-1)
+          (frontier (perronChartDisk p₀ r₁))) p
+          ≤ poleHarm p₀ p - C)
+    (houter : ∃ W : Set X, IsOpen W ∧ frontier (perronChartDisk p₀ r₂) ⊆ W ∧
+      ∀ p ∈ W ∩ (perronChartDisk p₀ r₂ \ closure (perronChartDisk p₀ r₁)),
+        poleHarm p₀ p - C ≤ K * perronFunction (perronFamilyWithBound
+          (Ω \ closure (perronChartDisk p₀ r₁)) (-1)
+          (frontier (perronChartDisk p₀ r₁))) p)
+    (hpole_upper : ∀ p ∈ perronChartDisk p₀ r₀ \ closure (perronChartDisk p₀ r₁),
+      K * perronFunction (perronFamilyWithBound
+        (Ω \ closure (perronChartDisk p₀ r₁)) (-1)
+        (frontier (perronChartDisk p₀ r₁))) p ≤ Real.log r₁ - Real.log r₀) :
+    GreenFamilyLowerPoleBound Ω p₀ r₀ := by
+  obtain ⟨u, hu, C_low, hpole, _haway⟩ :=
+    greenFamilyPoleAwayBound_of_perronFunctionWithBound hΩ hr₁ hr₁₂ hr₂₀
+      hclosed₀ hD₀ hK hC hinner houter hpole_upper
   exact ⟨u, hu, C_low, hpole⟩
 
 /-- Pole-upper bound for the Perron function from a uniform negative gap on the compact
@@ -3298,7 +3338,7 @@ bounded Perron construction produces a `GreenFamilyLowerPoleBound Ω p₀ r₀`,
 `closure (perronChartDisk p₀ r₀) ⊆ Ω`.  All numerical parameters are chosen internally:
 the intermediate circle `R` is taken close to `r₁` so that its upper radial bound beats
 `α`, and `K` is then taken large. -/
-theorem greenFamilyLowerPoleBound_of_perronFamilyWithBound_of_barrier
+theorem greenFamilyPoleAwayBound_of_perronFamilyWithBound_of_barrier
     {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
     [IsManifold 𝓘(ℂ) ω X] [PreconnectedSpace X] [LocallyConnectedSpace X]
     {Ω : Set X} (hΩ : IsOpen Ω) (hΩconn : IsConnected Ω)
@@ -3309,7 +3349,7 @@ theorem greenFamilyLowerPoleBound_of_perronFamilyWithBound_of_barrier
     (hclD₀ : closure (perronChartDisk p₀ r₀) ⊆ Ω)
     {q : X} (hq : q ∈ frontier Ω) (B : FrontierBarrier Ω q)
     (hB_disj : ∀ p ∈ perronChartDisk p₀ r₂, p ∉ B.nhd) :
-    GreenFamilyLowerPoleBound Ω p₀ r₀ := by
+    GreenFamilyPoleAwayBound Ω p₀ r₀ r₁ := by
   classical
   set U : Set X := Ω \ closure (perronChartDisk p₀ r₁) with hUdef
   set h : X → ℝ := perronFunction (perronFamilyWithBound U (-1)
@@ -3521,8 +3561,24 @@ theorem greenFamilyLowerPoleBound_of_perronFamilyWithBound_of_barrier
   have houter := perronFunction_perronFamilyWithBound_outer_ineq
     hΩ hr₁ hr₁₂ hr₂₀ hclosed₀ hD₀ hclD₀ hKpos hα hα_bound houter_margin
   have hpole := perronFunction_perronFamilyWithBound_pole_upper hKpos hβ_bound hpole_alg
-  exact greenFamilyLowerPoleBound_of_perronFunctionWithBound hΩ hr₁ hr₁₂ hr₂₀
+  exact greenFamilyPoleAwayBound_of_perronFunctionWithBound hΩ hr₁ hr₁₂ hr₂₀
     hclosed₀ hD₀ hKpos hC_ge_log0 hinner houter hpole
+theorem greenFamilyLowerPoleBound_of_perronFamilyWithBound_of_barrier
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [PreconnectedSpace X] [LocallyConnectedSpace X]
+    {Ω : Set X} (hΩ : IsOpen Ω) (hΩconn : IsConnected Ω)
+    {p₀ : X} {r₁ r₂ r₀ : ℝ}
+    (hr₁ : 0 < r₁) (hr₁₂ : r₁ < r₂) (hr₂₀ : r₂ < r₀)
+    (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
+      (extChartAt 𝓘(ℂ) p₀).target)
+    (hclD₀ : closure (perronChartDisk p₀ r₀) ⊆ Ω)
+    {q : X} (hq : q ∈ frontier Ω) (B : FrontierBarrier Ω q)
+    (hB_disj : ∀ p ∈ perronChartDisk p₀ r₂, p ∉ B.nhd) :
+    GreenFamilyLowerPoleBound Ω p₀ r₀ := by
+  obtain ⟨u, hu, C_low, hpole, _haway⟩ :=
+    greenFamilyPoleAwayBound_of_perronFamilyWithBound_of_barrier hΩ hΩconn
+      hr₁ hr₁₂ hr₂₀ hclosed₀ hclD₀ hq B hB_disj
+  exact ⟨u, hu, C_low, hpole⟩
 
 /-- Direct `GreenFamilyLowerPoleBound` corollary of the gluing lemma. -/
 theorem greenFamilyLowerPoleBound_of_gluingData'

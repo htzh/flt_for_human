@@ -17,12 +17,18 @@
 > barrier-decay theorem
 > `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`, the conditional
 > barrier reductions, and the Perron/Green-family gluing layer including the chart-disk
-> `GreenFamilyLowerPoleBound` witness.  The exhaustion
-> splitting theorem L3 itself (the hard topological core), diagonal normal-family
-> extraction, the general Perron construction of `GreenFamilyLowerPoleBound` on the
-> exhaustion domains, and the construction of actual frontier barriers are still missing.
-> The current route is recorded in §0.1; the detailed plan and asset inventory remain below
-> for Part 2 and Part 3 (quotient uniformization).
+> `GreenFamilyLowerPoleBound` witness.  Gap 2 is now closed: the common-positive-direction
+> slit witness, the finite-union `LocalBarrierWitness` assembly, the frontier-barrier
+> corollaries for proper tangent-free finite chart-disk families, and generic
+> tangency-free radius existence are landed in `ChartDiskBarriers.lean`.  In
+> `NoncompactExhaustion.lean`, the nested finite-union exhaustion construction and its
+> collars are now landed (`exists_chartDiskExhaustionData`,
+> `chartDiskExhaustionData`, `exists_exhaustion_domains_and_stage_decay`), together with
+> stage-wise frontier barriers, uniform pole-away bounds, and barrier decay of the Green
+> function.  The exhaustion splitting theorem L3 itself (the hard topological core) and
+> diagonal normal-family extraction are still missing.  The current route is recorded in
+> §0.1; the detailed plan and asset inventory remain below for Part 2 and Part 3 (quotient
+> uniformization).
 
 ## 0. Target statements
 
@@ -168,10 +174,32 @@ instead.  The deck-transformation packaging already exists
   `exists_real_smul_of_neg_conj_mul_not_slitPlane`, and the witness reduction
   `rotatedSlitBarrierWitness_of_ray_not_closure`, and the orthogonal decomposition
   `orthogonal_decomposition_of_unit`, are also landed.
-  The remaining
-  Gap 2 work is the common-positive-direction slit witness (local-complement path to
-  the unbounded component), the final finite-union `LocalBarrierWitness` assembly,
-  and the existence of tangency-free radii via the countable critical-value argument.
+  **Gap 2 is now closed.**  The common-positive-direction path to the unbounded
+  complementary component is proved as
+  `ray_not_mem_closure_holeFilledDomain_of_commonPositive`; the finite-union local barrier
+  assembly is `localBarrierWitness_of_chartDiskFamily`, wired into
+  `frontierBarrier_of_chartDiskFamily` / `frontierBarrier_disjoint_of_chartDiskFamily`
+  (after restricting the `frontier_holeFilledDomain_exists_frontierBarrier*` hypotheses to
+  frontier points outside the hole-filled domain).  Generic tangency-free radii are landed
+  via `ChartDiskFamilyNoTangent`, `countable_criticalValues_of_analyticOn`,
+  `diskTangencyFunction`, `exists_critical_of_parallel_normals`, and
+  `exists_radius_chartDiskFamily_noTangent`.  In `ExhaustionGreenWitness.lean`,
+  `GreenFamilyPoleAwayBound` and the strengthened wrappers
+  `greenFamilyPoleAwayBound_of_perronFunctionWithBound` and
+  `greenFamilyPoleAwayBound_of_perronFamilyWithBound_of_barrier` expose the uniform
+  away-from-pole lower bound while preserving the old `GreenFamilyLowerPoleBound` wrappers.
+  `NoncompactExhaustion.lean` now contains the stage-level helpers
+  `exists_collar_of_chartDiskFamily`, `frontier_nonempty_of_isCompact_closure`,
+  `exists_add_chartDisk`, the full stage theorem
+  `chartDiskFamily_barriers_and_poleAway`, the stage barrier-decay theorem
+  `tendsto_greenFunction_zero_of_chartDiskFamily`, the exhaustion interface
+  `ChartDiskExhaustionData` with derived openness/connectedness/compact-closure/nesting/
+  coverage and stage barrier-decay lemmas, and the unconditional construction
+  `exists_chartDiskExhaustionData` / `chartDiskExhaustionData` from the countable
+  chart-disk cover using the internal path-chain and compact-cover extension lemmas.  The
+  summary theorem `exists_exhaustion_domains_and_stage_decay` packages the nested domains
+  and stage-wise Green-function boundary decay.  Gap 3 is closed; the remaining global
+  topological input is the separate L3 splitting theorem.
 * `Reserve/RiemannSurface/GreenFunction.lean`: `GreenUniformizerAtlas.exists_globalPhi`
   now takes `HasLocallyConstantSplitting` on `Ω`; the global uniformizer is exposed as
   `exists_global_uniformizer_of_splitting`, with the old `exists_global_uniformizer`

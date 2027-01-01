@@ -9,6 +9,12 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Topology.Compactness.Lindelof
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleMap
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+
 @[expose] public section
 
 set_option autoImplicit false
@@ -1747,6 +1753,1753 @@ lemma orthogonal_decomposition_of_unit
     have hsq_nonneg : 0 ≤ s ^ 2 := sq_nonneg s
     nlinarith [hnorm_sq, hsy_norm, hsq_nonneg, hsqlt]
   exact ⟨hinner0, hdecomp, hle⟩
+
+
+lemma ray_not_mem_closure_holeFilledDomain_of_commonPositive
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [LocallyConnectedSpace X]
+    {s : Finset (X × ℝ)} (hvalid : IsProperChartDiskFamily s)
+    {p₀ q : X}
+    (hconn : IsPreconnected (chartDiskFamilySet s))
+    (hp₀ : p₀ ∈ chartDiskFamilySet s)
+    (hfin : (unboundedComplementaryComponents (chartDiskFamilySet s)).Finite)
+    (hq : q ∈ frontier (chartDiskFamilySet s))
+    (hqnot : q ∉ holeFilledDomain (chartDiskFamilySet s) p₀)
+    {A : Finset (X × ℝ)}
+    (hAsub : ∀ i ∈ A, i ∈ s ∧ q ∈ frontier (perronChartDisk i.1 i.2))
+    (hAne : A.Nonempty)
+    (hAcover : ∀ i ∈ s, q ∈ frontier (perronChartDisk i.1 i.2) → i ∈ A)
+    (δ : ∀ i, i ∈ A → ℝ) (hδ : ∀ i hi, 0 < δ i hi)
+    (vnorm : ∀ i, i ∈ A → ℝ) (hvn : ∀ i hi, 0 < vnorm i hi)
+    (C : ∀ i, i ∈ A → ℝ) (hC : ∀ i hi, 0 ≤ C i hi)
+    (Ld : ∀ i, i ∈ A → ℝ) (hLd : ∀ i hi, 0 ≤ Ld i hi)
+    (hunit : ∀ (i : X × ℝ) (_hi : i ∈ A), ‖chartDiskOutwardNormal i.1 q‖ = 1)
+    (hvn_eq : ∀ i hi, vnorm i hi =
+      ‖deriv (fun w => extChartAt 𝓘(ℂ) i.1
+        ((extChartAt 𝓘(ℂ) q).symm w)) (extChartAt 𝓘(ℂ) q q)‖)
+    (hclosedδ : ∀ i hi, Metric.closedBall (extChartAt 𝓘(ℂ) q q) (δ i hi) ⊆
+      (extChartAt 𝓘(ℂ) q).target)
+    (hderiv : ∀ i hi z, z ∈ Metric.closedBall (extChartAt 𝓘(ℂ) q q) (δ i hi) →
+      ‖deriv (fun w => extChartAt 𝓘(ℂ) i.1
+          ((extChartAt 𝓘(ℂ) q).symm w)) z -
+        deriv (fun w => extChartAt 𝓘(ℂ) i.1
+          ((extChartAt 𝓘(ℂ) q).symm w)) (extChartAt 𝓘(ℂ) q q)‖ ≤
+        Ld i hi * ‖z - extChartAt 𝓘(ℂ) q q‖)
+    (habs : ∀ i (hi : i ∈ A) p, p ∈ closure (perronChartDisk q (δ i hi)) →
+      |‖extChartAt 𝓘(ℂ) i.1 p - extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 - i.2 ^ 2 -
+        2 * i.2 * vnorm i hi *
+          ((extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q).re *
+              (chartDiskOutwardNormal i.1 q).re +
+           (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q).im *
+              (chartDiskOutwardNormal i.1 q).im)| ≤
+        C i hi * ‖extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q‖ ^ 2)
+    {dir : ℂ} (hdir : ‖dir‖ = 1)
+    (hdirpos : ∀ (i : X × ℝ) (_hi : i ∈ A), 0 < ⟪chartDiskOutwardNormal i.1 q, dir⟫_ℝ) :
+    ∃ R > 0,
+      Metric.closedBall (extChartAt 𝓘(ℂ) q q) R ⊆ (extChartAt 𝓘(ℂ) q).target ∧
+      ∀ t : ℝ, 0 < t → t ≤ R / 4 →
+        (extChartAt 𝓘(ℂ) q).symm (extChartAt 𝓘(ℂ) q q + t • dir) ∉
+          closure (holeFilledDomain (chartDiskFamilySet s) p₀) := by
+  classical
+  set eq := extChartAt 𝓘(ℂ) q with heq
+  set z0 := eq q with hz0
+  let Ω : Set X := holeFilledDomain (chartDiskFamilySet s) p₀
+  let H : ℂ → X := fun h => eq.symm (z0 + h)
+  let phi : (X × ℝ) → ℂ → ℝ := fun i h =>
+    ‖extChartAt 𝓘(ℂ) i.1 (H h) - extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 - i.2 ^ 2
+  let U : Set X := chartDiskFamilySet s
+  have hUopen : IsOpen U := isOpen_chartDiskFamilySet s
+  have hUsubΩ : U ⊆ Ω :=
+    chartDiskFamilySet_subset_holeFilledDomain_of_preconnected hconn hp₀
+  have hqclU : q ∈ closure U := frontier_subset_closure hq
+  have hqclΩ : q ∈ closure Ω := closure_mono hUsubΩ hqclU
+  -- source / chart radii for active disks
+  let ι := { i : X × ℝ // i ∈ A }
+  have hιne : Nonempty ι := by
+    rcases hAne with ⟨i, hi⟩
+    exact ⟨⟨i, hi⟩⟩
+  have hsource : ∀ i : ι, ∃ R > 0,
+      Metric.closedBall z0 R ⊆ eq.target ∧
+      perronChartDisk q R ⊆ (extChartAt 𝓘(ℂ) i.val.1).source := by
+    intro i
+    have hi := i.2
+    rcases hAsub i.val hi with ⟨his, hqfr⟩
+    rcases hvalid i.val his with ⟨hr, hclosed⟩
+    have hqcl : q ∈ closure (perronChartDisk i.val.1 i.val.2) :=
+      frontier_subset_closure hqfr
+    have hqsrc : q ∈ (extChartAt 𝓘(ℂ) i.val.1).source := by
+      rcases closure_chartDisk_subset_image_closedBall hr hclosed hqcl with ⟨w, hw, hpw⟩
+      have hwT : w ∈ (extChartAt 𝓘(ℂ) i.val.1).target := hclosed hw
+      rw [← hpw]
+      exact (extChartAt 𝓘(ℂ) i.val.1).map_target hwT
+    exact exists_perronRadius_disk_subset q (extChartAt 𝓘(ℂ) i.val.1).source
+      (isOpen_extChartAt_source i.val.1) hqsrc
+  choose rsrc hrsrcpos hrsrcclosed hrsrcsub using hsource
+  -- monotonicity radii
+  have hmonoex : ∀ i : ι, ∃ ρ > 0, ρ ≤ δ i.val i.2 ∧
+      Metric.closedBall z0 ρ ⊆ eq.target ∧
+      ∀ z ∈ Metric.closedBall z0 ρ, ∀ (t : ℝ), 0 < t →
+        z + t • dir ∈ Metric.closedBall z0 ρ →
+          0 < (‖extChartAt 𝓘(ℂ) i.val.1 (eq.symm (z + t • dir)) -
+                extChartAt 𝓘(ℂ) i.val.1 i.val.1‖ ^ 2 - i.val.2 ^ 2) -
+              (‖extChartAt 𝓘(ℂ) i.val.1 (eq.symm z) -
+                extChartAt 𝓘(ℂ) i.val.1 i.val.1‖ ^ 2 - i.val.2 ^ 2) := by
+    intro i
+    have hi := i.2
+    rcases hAsub i.val hi with ⟨his, hqfr⟩
+    rcases hvalid i.val his with ⟨hr, hclosed⟩
+    obtain ⟨ρ, hρpos, hρle, hmono⟩ :=
+      local_mono_of_chart_transition (p₀ := i.val.1) (q := q) (r := i.val.2)
+        (δ := δ i.val hi) (vnorm := vnorm i.val hi) (Ld := Ld i.val hi)
+        hr hclosed hqfr (hδ i.val hi) (hvn i.val hi) (hLd i.val hi)
+        (hvn_eq i.val hi) (hclosedδ i.val hi)
+        (hderiv i.val hi) hdir (hdirpos i.val hi)
+    refine ⟨ρ, hρpos, hρle, ?_, ?_⟩
+    · exact (Metric.closedBall_subset_closedBall hρle).trans (hclosedδ i.val hi)
+    · intro z hz t ht hzt
+      simpa [eq] using hmono z hz t ht hzt
+  choose ρmono hρmonopos hρmonole hρmonoclosed hρmono using hmonoex
+  -- avoid radii for non-active disks
+  have hsne : s.Nonempty := by
+    rcases hAne with ⟨i, hi⟩
+    exact ⟨i, (hAsub i hi).1⟩
+  have havoid_ex : ∀ j ∈ s, ∃ R > 0,
+      Metric.closedBall z0 R ⊆ eq.target ∧
+      (j ∈ A ∨ perronChartDisk q R ⊆ (closure (perronChartDisk j.1 j.2))ᶜ) := by
+    intro j hj
+    by_cases hjA : j ∈ A
+    · refine ⟨(ρmono ⟨j, hjA⟩), hρmonopos ⟨j, hjA⟩,
+        hρmonoclosed ⟨j, hjA⟩, Or.inl hjA⟩
+    · have hqnotU : q ∉ U := frontier_chartDiskFamilySet_not_mem hq
+      have hqnotD : q ∉ perronChartDisk j.1 j.2 := fun hmem =>
+        hqnotU ((mem_chartDiskFamilySet).mpr ⟨j, hj, hmem⟩)
+      have hqnotclD : q ∉ closure (perronChartDisk j.1 j.2) := by
+        intro hcl
+        rcases hvalid j hj with ⟨hr, hclosed⟩
+        have hqfr : q ∈ frontier (perronChartDisk j.1 j.2) := by
+          rw [(isOpen_perronChartDisk j.1 j.2).frontier_eq]
+          exact ⟨hcl, hqnotD⟩
+        exact hjA (hAcover j hj hqfr)
+      have hopen : IsOpen (closure (perronChartDisk j.1 j.2))ᶜ :=
+        isClosed_closure.isOpen_compl
+      obtain ⟨R, hR, hclosedR, hsubR⟩ :=
+        exists_perronRadius_disk_subset q (closure (perronChartDisk j.1 j.2))ᶜ
+          hopen hqnotclD
+      exact ⟨R, hR, hclosedR, Or.inr hsubR⟩
+  let rav : (j : X × ℝ) → j ∈ s → ℝ := fun j hj =>
+    Classical.choose (havoid_ex j hj)
+  have hravpos : ∀ j hj, 0 < rav j hj := fun j hj =>
+    (Classical.choose_spec (havoid_ex j hj)).1
+  have hravclosed : ∀ j hj, Metric.closedBall z0 (rav j hj) ⊆ eq.target :=
+    fun j hj => (Classical.choose_spec (havoid_ex j hj)).2.1
+  have hravsub : ∀ j hj, j ∈ A ∨ perronChartDisk q (rav j hj) ⊆
+      (closure (perronChartDisk j.1 j.2))ᶜ :=
+    fun j hj => (Classical.choose_spec (havoid_ex j hj)).2.2
+  let avoidInf : ℝ := s.inf' hsne (fun j =>
+    if hj : j ∈ s then rav j hj else 1)
+  have havoidInfpos : 0 < avoidInf := by
+    rw [Finset.lt_inf'_iff]
+    intro j hj
+    by_cases hjs : j ∈ s
+    · rw [dite_eq_left hjs]
+      exact hravpos j hjs
+    · simp [hjs]
+  have havoidInfle : ∀ j hj, avoidInf ≤ rav j hj := by
+    intro j hj
+    have hle := Finset.inf'_le (s := s) (f := fun j =>
+      if h : j ∈ s then rav j h else 1) (b := j) hj
+    have hval : (if h : j ∈ s then rav j h else 1) = rav j hj := by
+      rw [dite_eq_left hj]
+    change s.inf' hsne (fun j => if h : j ∈ s then rav j h else 1) ≤ rav j hj
+    rw [← hval]
+    exact hle
+  -- η minimum over active disks
+  let ηfun : ι → ℝ := fun i => ⟪chartDiskOutwardNormal i.val.1 q, dir⟫_ℝ
+  let η0 : ℝ := Finset.univ.inf' Finset.univ_nonempty ηfun
+  have hη0pos : 0 < η0 := by
+    rw [Finset.lt_inf'_iff]
+    intro i hi
+    exact hdirpos i.val i.2
+  have hηge : ∀ i : ι, η0 ≤ ηfun i := fun i =>
+    Finset.inf'_le ηfun (Finset.mem_univ i)
+  -- uniform radius for the horizontal corridor
+  let κ : ι → ℝ := fun i =>
+    i.val.2 * vnorm i.val i.2 * η0 / (2 * (C i.val i.2 + 1))
+  have hκpos : ∀ i : ι, 0 < κ i := by
+    intro i
+    have hi_r : 0 < i.val.2 := (hvalid i.val (hAsub i.val i.2).1).1
+    have hvnpos := hvn i.val i.2
+    have hCnon := hC i.val i.2
+    have hnum : 0 < i.val.2 * vnorm i.val i.2 * η0 := by positivity
+    have hden : 0 < C i.val i.2 + 1 := by linarith
+    positivity
+  let Ractive : ℝ := Finset.univ.inf' Finset.univ_nonempty
+    (fun i : ι => min (ρmono i) (min (rsrc i) (κ i)))
+  have hRactivepos : 0 < Ractive := by
+    rw [Finset.lt_inf'_iff]
+    intro i hi
+    exact lt_min (hρmonopos i) (lt_min (hrsrcpos i) (hκpos i))
+  let R : ℝ := min Ractive avoidInf
+  have hRpos : 0 < R := lt_min hRactivepos havoidInfpos
+  have hR_Ractive : R ≤ Ractive := min_le_left _ _
+  have hR_avoid : R ≤ avoidInf := min_le_right _ _
+  have hRle_ρ : ∀ i : ι, R ≤ ρmono i := by
+    intro i
+    exact le_trans hR_Ractive (le_trans (Finset.inf'_le _ (Finset.mem_univ i))
+      (min_le_left _ _))
+  have hRle_rsrc : ∀ i : ι, R ≤ rsrc i := by
+    intro i
+    exact le_trans hR_Ractive (le_trans (Finset.inf'_le _ (Finset.mem_univ i))
+      (le_trans (min_le_right _ _) (min_le_left _ _)))
+  have hRle_κ : ∀ i : ι, R ≤ κ i := by
+    intro i
+    exact le_trans hR_Ractive (le_trans (Finset.inf'_le _ (Finset.mem_univ i))
+      (le_trans (min_le_right _ _) (min_le_right _ _)))
+  let i0 : ι := Classical.arbitrary ι
+  have hclosedR : Metric.closedBall z0 R ⊆ eq.target :=
+    (Metric.closedBall_subset_closedBall (hRle_rsrc i0)).trans
+      (hrsrcclosed i0)
+  have hRle_δ : ∀ i : ι, R ≤ δ i.val i.2 := fun i =>
+    le_trans (hRle_ρ i) (hρmonole i)
+  have hRle_rav : ∀ j (hj : j ∈ s), R ≤ rav j hj := fun j hj =>
+    le_trans hR_avoid (havoidInfle j hj)
+  -- component containing q in its closure
+  obtain ⟨Ccomp, hCmem, hqclC⟩ :=
+    exists_unboundedComponent_closure_of_not_mem_holeFilledDomain hfin hqclΩ hqnot
+  rcases hCmem with ⟨⟨y0, hy0F, hCdef⟩, hCunb⟩
+  let Cset : Set X := connectedComponentIn (closure U)ᶜ y0
+  have hCeq : Ccomp = Cset := hCdef
+  have hCopen : IsOpen Ccomp := by
+    rw [hCeq]
+    exact isOpen_complementComponent U y0
+  have hqnotC : q ∉ Ccomp := by
+    intro hqC
+    have hCsub : Ccomp ⊆ (closure U)ᶜ := by
+      rw [hCeq]; exact connectedComponentIn_subset _ _
+    exact hCsub hqC (frontier_subset_closure hq)
+  -- small scale constants for the staircase
+  let Mray : ℝ := 2 / η0
+  have hMraypos : 0 < Mray := by
+    dsimp [Mray]
+    positivity
+  let Kscale : ℝ := max 1 Mray
+  have hKscale_ge_one : 1 ≤ Kscale := le_max_left _ _
+  have hKscale_ge_Mray : Mray ≤ Kscale := le_max_right _ _
+  have hKscalepos : 0 < Kscale := lt_of_lt_of_le zero_lt_one hKscale_ge_one
+  let ε : ℝ := 1 / (4 * Kscale)
+  have hεpos : 0 < ε := by
+    dsimp [ε]
+    positivity
+  have hεle : ε ≤ 1 / 4 := by
+    dsimp [ε]
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith [hKscale_ge_one]
+  let S : ℝ := R / 2
+  have hSpos : 0 < S := half_pos hRpos
+  have hεR_lt : ε * R < R / 2 := by
+    have : ε * R ≤ (1 / 4) * R := mul_le_mul_of_nonneg_right hεle hRpos.le
+    nlinarith [hRpos]
+  -- choose a point of the unbounded component near `q`
+  have hqclC' : q ∈ closure Cset := by simpa [hCeq] using hqclC
+  let εR : ℝ := ε * R
+  have hεRpos : 0 < εR := mul_pos hεpos hRpos
+  obtain ⟨y, hyD, hyCset⟩ := mem_closure_iff.mp hqclC'
+    (perronChartDisk q εR) (isOpen_perronChartDisk q εR)
+    (center_mem_perronChartDisk hεRpos)
+  have hyC' : y ∈ Ccomp := by simpa [hCeq] using hyCset
+  have hyF : y ∈ (closure U)ᶜ := by
+    have hCsub : Ccomp ⊆ (closure U)ᶜ := by
+      rw [hCeq]; exact connectedComponentIn_subset _ _
+    exact hCsub hyC'
+  have hy_src : y ∈ eq.source := hyD.1
+  set hyh : ℂ := eq y - z0 with hhyh
+  have hynorm : ‖hyh‖ < εR := by
+    have h := Metric.mem_ball.mp hyD.2
+    rwa [dist_eq_norm] at h
+  have hy_not_cl : y ∉ closure U := hyF
+  -- decomposition of `hyh` along `dir`
+  let sy : ℝ := ⟪dir, hyh⟫_ℝ
+  let xy : ℂ := hyh - sy • dir
+  have hsy_abs : |sy| ≤ ‖hyh‖ := by
+    have hcs := abs_real_inner_le_norm dir hyh
+    simpa [sy, hdir] using hcs
+  have hsy_lt : sy < S := by
+    have h1 : sy ≤ |sy| := le_abs_self sy
+    have h2 : |sy| ≤ ‖hyh‖ := hsy_abs
+    have h3 : ‖hyh‖ < S := lt_of_lt_of_le hynorm (le_of_lt (by
+      -- εR < R/2 = S
+      exact hεR_lt))
+    linarith
+  have hxy_norm : ‖xy‖ ≤ ‖hyh‖ := by
+    -- Pythagorean decomposition
+    have hinner0 : ⟪xy, dir⟫_ℝ = 0 := by
+      change ⟪hyh - sy • dir, dir⟫_ℝ = 0
+      rw [inner_sub_left, real_inner_smul_left]
+      have hself : ⟪dir, dir⟫_ℝ = 1 := by
+        rw [real_inner_self_eq_norm_sq, hdir, one_pow]
+      have hsymm : ⟪hyh, dir⟫_ℝ = sy := by
+        rw [real_inner_comm]
+      rw [hsymm, hself]
+      ring
+    have hdecomp : hyh = xy + sy • dir := by
+      dsimp [xy]; abel
+    have hnorm_sq : ‖hyh‖ ^ 2 = ‖xy‖ ^ 2 + ‖sy • dir‖ ^ 2 := by
+      rw [hdecomp, norm_add_sq_real]
+      have hinner_smul : ⟪xy, sy • dir⟫_ℝ = 0 := by
+        rw [real_inner_smul_right, hinner0, mul_zero]
+      rw [hinner_smul]
+      ring
+    have hsy_norm : ‖sy • dir‖ ^ 2 = sy ^ 2 := by
+      rw [norm_smul, Real.norm_eq_abs, hdir, mul_one, sq_abs]
+    have hxy_nonneg : 0 ≤ ‖xy‖ := norm_nonneg xy
+    have hsq_nonneg : 0 ≤ sy ^ 2 := sq_nonneg sy
+    by_contra hnot
+    have hlt : ‖hyh‖ < ‖xy‖ := lt_of_not_ge hnot
+    have hsqlt : ‖hyh‖ ^ 2 < ‖xy‖ ^ 2 := by
+      nlinarith [hlt, norm_nonneg hyh, hxy_nonneg]
+    nlinarith [hnorm_sq, hsy_norm, hsq_nonneg, hsqlt]
+  have hxy_lt : ‖xy‖ < R / 4 := by
+    have h1 : ‖xy‖ ≤ ‖hyh‖ := hxy_norm
+    have h2 : ‖hyh‖ < εR := hynorm
+    have h3 : εR = ε * R := rfl
+    have hεle' : ε ≤ 1 / 4 := hεle
+    have : ε * R ≤ (1 / 4) * R := mul_le_mul_of_nonneg_right hεle' hRpos.le
+    linarith
+  have hsy_mem : ‖hyh‖ < R := hynorm.trans (hεR_lt.trans_le (half_le_self hRpos.le))
+  have hy_in_ball0 : hyh ∈ Metric.closedBall (0 : ℂ) R := by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    linarith
+  have hHcont : ContinuousOn H (Metric.closedBall (0 : ℂ) R) := by
+    have h1 : ContinuousOn (fun h : ℂ => z0 + h) (Metric.closedBall (0 : ℂ) R) := by
+      fun_prop
+    have h2 : ContinuousOn eq.symm (Metric.closedBall z0 R) :=
+      (continuousOn_extChartAt_symm q).mono hclosedR
+    exact h2.comp h1 (fun h hh => by
+      have hnorm : ‖h‖ ≤ R := by
+        have := Metric.mem_closedBall.mp hh
+        rwa [dist_zero_right] at this
+      have : dist (z0 + h) z0 ≤ R := by
+        rw [dist_eq_norm, add_sub_cancel_left]
+        exact hnorm
+      exact Metric.mem_closedBall.mpr this)
+  -- Basic inner-product algebra in the `q`-chart.
+  have inner_lin : ∀ (i : X × ℝ) (h : ℂ),
+      ⟪chartDiskOutwardNormal i.1 q, h⟫_ℝ =
+        h.re * (chartDiskOutwardNormal i.1 q).re +
+          h.im * (chartDiskOutwardNormal i.1 q).im := by
+    intro i h
+    rw [Complex.inner]
+    simp only [Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    ring
+  -- Membership in the closure of the `q`-chart disk from a coordinate ball bound.
+  have mem_cl_q : ∀ {ρ : ℝ} (hρ : 0 < ρ),
+      Metric.closedBall z0 ρ ⊆ eq.target →
+      ∀ {h : ℂ}, ‖h‖ ≤ ρ → H h ∈ closure (perronChartDisk q ρ) := by
+    intro ρ hρ hcl h hh
+    rw [closure_perronChartDisk_eq_image_closedBall hρ hcl]
+    refine ⟨z0 + h, ?_, rfl⟩
+    rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left]
+    exact hh
+  -- Taylor lower bound for active disks.
+  have taylor_lower : ∀ (i : X × ℝ) (hi : i ∈ A) (h : ℂ), ‖h‖ ≤ R →
+      2 * i.2 * vnorm i hi * ⟪chartDiskOutwardNormal i.1 q, h⟫_ℝ -
+        C i hi * ‖h‖ ^ 2 ≤ phi i h := by
+    intro i hi h hh
+    have hhδ : ‖h‖ ≤ δ i hi := le_trans hh (hRle_δ ⟨i, hi⟩)
+    have hmemcl : H h ∈ closure (perronChartDisk q (δ i hi)) :=
+      mem_cl_q (hδ i hi) (hclosedδ i hi) hhδ
+    have habs_i := habs i hi (H h) hmemcl
+    have hzt : z0 + h ∈ eq.target := by
+      exact hclosedδ i hi (by
+        rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left]
+        exact hhδ)
+    have heqp : eq (H h) = z0 + h := eq.right_inv hzt
+    have hdiff : eq (H h) - eq q = h := by
+      rw [heqp]
+      dsimp [z0]
+      abel
+    have hlin : (eq (H h) - eq q).re * (chartDiskOutwardNormal i.1 q).re +
+        (eq (H h) - eq q).im * (chartDiskOutwardNormal i.1 q).im =
+        ⟪chartDiskOutwardNormal i.1 q, h⟫_ℝ := by
+      rw [inner_lin, hdiff]
+    have hdiff0 : eq (H h) - z0 = h := by simpa [hdiff]
+    have habs_i' : |phi i h -
+        2 * i.2 * vnorm i hi *
+          (h.re * (chartDiskOutwardNormal i.1 q).re +
+            h.im * (chartDiskOutwardNormal i.1 q).im)| ≤
+        C i hi * ‖h‖ ^ 2 := by
+      have htmp := habs_i
+      rw [hdiff0] at htmp
+      simpa [phi] using htmp
+    have hle := (abs_le.mp habs_i').1
+    rw [inner_lin i h]
+    linarith
+  -- The nearby point `y` is strictly outside every active disk.
+  have hy_phi_pos : ∀ (i : X × ℝ) (hi : i ∈ A), 0 < phi i hyh := by
+    intro i hi
+    have hy_src_i : y ∈ (extChartAt 𝓘(ℂ) i.1).source := by
+      have hyP : y ∈ perronChartDisk q R := by
+        refine ⟨hy_src, ?_⟩
+        have hnormR : ‖hyh‖ < R := hynorm.trans (by
+          rw [show εR = ε * R from rfl]
+          nlinarith [hRpos, mul_le_mul_of_nonneg_right hεle hRpos.le])
+        change eq y ∈ Metric.ball (eq q) R
+        rw [Metric.mem_ball, dist_eq_norm]
+        have : eq y - eq q = hyh := by dsimp [hyh, z0]
+        rw [this]
+        exact hnormR
+      exact hrsrcsub ⟨i, hi⟩ (perronChartDisk_mono (hRle_rsrc ⟨i, hi⟩) hyP)
+    have hyH : H hyh = y := by
+      dsimp [H]
+      rw [show z0 + hyh = eq y by dsimp [hyh]; abel, eq.left_inv hy_src]
+    by_contra hnot
+    have hnonpos : phi i hyh ≤ 0 := le_of_not_gt hnot
+    have hphi : phi i hyh =
+        ‖extChartAt 𝓘(ℂ) i.1 y - extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 - i.2 ^ 2 := by
+      simp only [phi, hyH]
+    rw [hphi] at hnonpos
+    rcases hvalid i (hAsub i hi).1 with ⟨hr_i, hclosed_i⟩
+    have hmemcl : y ∈ closure (perronChartDisk i.1 i.2) := by
+      rw [closure_perronChartDisk_eq_image_closedBall hr_i hclosed_i]
+      refine ⟨extChartAt 𝓘(ℂ) i.1 y, ?_, (extChartAt 𝓘(ℂ) i.1).left_inv hy_src_i⟩
+      rw [Metric.mem_closedBall, dist_eq_norm]
+      have hnn : 0 ≤ ‖extChartAt 𝓘(ℂ) i.1 y - extChartAt 𝓘(ℂ) i.1 i.1‖ := norm_nonneg _
+      have hsq : ‖extChartAt 𝓘(ℂ) i.1 y - extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 ≤ i.2 ^ 2 := by
+        linarith
+      nlinarith [hnn, hr_i]
+    have hyclU : y ∈ closure U :=
+      mem_closure_chartDiskFamilySet_iff.mpr ⟨i, (hAsub i hi).1, hmemcl⟩
+    exact hy_not_cl hyclU
+  -- Any point on the chart ball with positive active values is outside `closure U`.
+  have hnotcl : ∀ h : ℂ, ‖h‖ < R →
+      (∀ (i : X × ℝ) (hi : i ∈ A), 0 < phi i h) → H h ∉ closure U := by
+    intro h hh hpos hmem
+    rw [mem_closure_chartDiskFamilySet_iff] at hmem
+    rcases hmem with ⟨j, hj, hjcl⟩
+    by_cases hjA : j ∈ A
+    · have hposj := hpos j hjA
+      rcases hvalid j hj with ⟨hr_j, hclosed_j⟩
+      have hle := norm_extChartAt_sub_le_of_mem_closure_perronChartDisk hr_j hclosed_j hjcl
+      have hsq : ‖extChartAt 𝓘(ℂ) j.1 (H h) - extChartAt 𝓘(ℂ) j.1 j.1‖ ^ 2 ≤ j.2 ^ 2 := by
+        have hnn : 0 ≤ ‖extChartAt 𝓘(ℂ) j.1 (H h) - extChartAt 𝓘(ℂ) j.1 j.1‖ := norm_nonneg _
+        nlinarith [hle, hnn, hr_j]
+      have hnonpos : phi j h ≤ 0 := by
+        have hphi_eq : phi j h =
+            ‖extChartAt 𝓘(ℂ) j.1 (H h) - extChartAt 𝓘(ℂ) j.1 j.1‖ ^ 2 - j.2 ^ 2 := rfl
+        linarith
+      linarith
+    · rcases hravsub j hj with hjA' | hsub
+      · exact hjA hjA'
+      · have hRrav : R ≤ rav j hj := hRle_rav j hj
+        have hmemP : H h ∈ perronChartDisk q (rav j hj) := by
+          have hzt : z0 + h ∈ eq.target := by
+            apply hclosedR
+            rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left]
+            exact le_of_lt hh
+          refine ⟨eq.map_target hzt, ?_⟩
+          change eq (H h) ∈ Metric.ball (eq q) (rav j hj)
+          rw [eq.right_inv hzt, Metric.mem_ball, dist_eq_norm]
+          have hdist : ‖h‖ < rav j hj := lt_of_lt_of_le hh hRrav
+          simpa [z0] using hdist
+        exact hsub hmemP hjcl
+  -- Decomposition of `hyh` along `dir`.
+  have hdecomp : hyh = xy + sy • dir := by dsimp [xy]; abel
+  have hy_eq_H : y = H (xy + sy • dir) := by
+    rw [← hdecomp]
+    dsimp [H, hyh]
+    rw [show z0 + (eq y - z0) = eq y by abel, eq.left_inv hy_src]
+  have hyh_ne : hyh ≠ 0 := by
+    intro hzero
+    have heqy : eq y = eq q := by
+      dsimp [hyh, z0] at hzero
+      exact sub_eq_zero.mp hzero
+    have hyeq : y = q := by
+      calc y = eq.symm (eq y) := (eq.left_inv hy_src).symm
+        _ = eq.symm (eq q) := by rw [heqy]
+        _ = q := eq.left_inv (mem_extChartAt_source q)
+    rw [hyeq] at hyC'
+    exact hqnotC hyC'
+  let hs1 : ℝ := max ‖hyh‖ (Kscale * ‖xy‖)
+  have hs1_ge_hyh : ‖hyh‖ ≤ hs1 := le_max_left _ _
+  have hs1_ge_Kxy : Kscale * ‖xy‖ ≤ hs1 := le_max_right _ _
+  have hs1_ge_Mxy : Mray * ‖xy‖ ≤ hs1 :=
+    le_trans (mul_le_mul_of_nonneg_right hKscale_ge_Mray (norm_nonneg xy)) hs1_ge_Kxy
+  have hs1_ge_xy : ‖xy‖ ≤ hs1 := by
+    have h1 : ‖xy‖ ≤ Kscale * ‖xy‖ := by
+      have := mul_le_mul_of_nonneg_right hKscale_ge_one (norm_nonneg xy)
+      simpa using this
+    exact le_trans h1 hs1_ge_Kxy
+  have hs1_le : hs1 ≤ Kscale * ‖hyh‖ := by
+    have h1 : ‖hyh‖ ≤ Kscale * ‖hyh‖ := by
+      have := mul_le_mul_of_nonneg_right hKscale_ge_one (norm_nonneg hyh)
+      simpa using this
+    have h2 : Kscale * ‖xy‖ ≤ Kscale * ‖hyh‖ :=
+      mul_le_mul_of_nonneg_left hxy_norm hKscalepos.le
+    exact max_le h1 h2
+  have hs1_pos : 0 < hs1 := lt_of_lt_of_le (norm_pos_iff.mpr hyh_ne) hs1_ge_hyh
+  have hs1_lt_R4 : hs1 < R / 4 := by
+    have hlt : hs1 < Kscale * (ε * R) := lt_of_le_of_lt hs1_le
+      (mul_lt_mul_of_pos_left hynorm hKscalepos)
+    have hEq : Kscale * (ε * R) = R / 4 := by
+      dsimp [ε]
+      field_simp [hKscalepos.ne', hRpos.ne']
+    linarith
+  have hsy_le_s1 : sy ≤ hs1 := by
+    have h1 : sy ≤ |sy| := le_abs_self sy
+    have h2 : |sy| ≤ ‖hyh‖ := hsy_abs
+    linarith
+  have hCκ_lt : ∀ (i : X × ℝ) (hi : i ∈ A),
+      C i hi * κ ⟨i, hi⟩ < i.2 * vnorm i hi * η0 / 2 := by
+    intro i hi
+    by_cases hC0 : C i hi = 0
+    · have hzero : C i hi * κ ⟨i, hi⟩ = 0 := by rw [hC0]; ring
+      rw [hzero]
+      have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+      have hvn_i : 0 < vnorm i hi := hvn i hi
+      positivity
+    · have hCpos : 0 < C i hi := lt_of_le_of_ne (hC i hi) (Ne.symm hC0)
+      have hden : 0 < C i hi + 1 := by linarith only [hCpos]
+      have hκeq : C i hi * κ ⟨i, hi⟩ =
+          (C i hi / (C i hi + 1)) * (i.2 * vnorm i hi * η0 / 2) := by
+        dsimp [κ]
+        field_simp [hden.ne']
+      have hratio : C i hi / (C i hi + 1) < 1 := by
+        rw [div_lt_one hden]
+        linarith only [hCpos]
+      have hnumpos : 0 < i.2 * vnorm i hi * η0 / 2 := by
+        have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+        have hvn_i : 0 < vnorm i hi := hvn i hi
+        positivity
+      rw [hκeq]
+      exact mul_lt_of_lt_one_left hnumpos hratio
+  -- Uniform quadratic domination for the horizontal corridor.
+  have hCs : ∀ (i : X × ℝ) (hi : i ∈ A),
+      4 * C i hi * hs1 < i.2 * vnorm i hi * η0 := by
+    intro i hi
+    by_cases hC0 : C i hi = 0
+    · have hzero : 4 * C i hi * hs1 = 0 := by rw [hC0]; ring
+      rw [hzero]
+      have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+      have hvn_i : 0 < vnorm i hi := hvn i hi
+      positivity
+    · have hCpos : 0 < C i hi := lt_of_le_of_ne (hC i hi) (Ne.symm hC0)
+      have h1 : 4 * hs1 < R := by linarith only [hs1_lt_R4, hRpos]
+      have h2 : C i hi * (4 * hs1) < C i hi * R :=
+        mul_lt_mul_of_pos_left h1 hCpos
+      have h3 : C i hi * R ≤ C i hi * κ ⟨i, hi⟩ :=
+        mul_le_mul_of_nonneg_left (hRle_κ ⟨i, hi⟩) (hC i hi)
+      have h4 := hCκ_lt i hi
+      have h5 : i.2 * vnorm i hi * η0 / 2 < i.2 * vnorm i hi * η0 := by
+        have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+        have hvn_i : 0 < vnorm i hi := hvn i hi
+        have hapos : 0 < i.2 * vnorm i hi * η0 := by positivity
+        linarith only [hapos]
+      calc
+        4 * C i hi * hs1 = C i hi * (4 * hs1) := by ring
+        _ < C i hi * R := h2
+        _ ≤ C i hi * κ ⟨i, hi⟩ := h3
+        _ < i.2 * vnorm i hi * η0 / 2 := h4
+        _ < i.2 * vnorm i hi * η0 := h5
+  have h2hs1_lt_R : 2 * hs1 < R := by linarith [hs1_lt_R4, hRpos]
+  -- Segment 1: norms and strict monotonicity of every active disk value.
+  have hseg1_norm_le : ∀ u ∈ Icc sy hs1, ‖xy + u • dir‖ ≤ 2 * hs1 := by
+    intro u hu
+    have hneg_sy : -hs1 ≤ sy := by
+      have h1 := (abs_le.mp hsy_abs).1
+      linarith
+    have hulow : -hs1 ≤ u := le_trans hneg_sy hu.1
+    have huabs : |u| ≤ hs1 := abs_le.mpr ⟨hulow, hu.2⟩
+    calc
+      ‖xy + u • dir‖ ≤ ‖xy‖ + ‖u • dir‖ := norm_add_le _ _
+      _ = ‖xy‖ + |u| := by
+        rw [norm_smul, Real.norm_eq_abs, hdir, mul_one]
+      _ ≤ hs1 + hs1 := by linarith [hs1_ge_xy]
+      _ = 2 * hs1 := by ring
+  have hseg1_norm_lt : ∀ u ∈ Icc sy hs1, ‖xy + u • dir‖ < R := by
+    intro u hu
+    exact lt_of_le_of_lt (hseg1_norm_le u hu) h2hs1_lt_R
+  have hseg1_phi : ∀ (i : X × ℝ) (hi : i ∈ A), ∀ u ∈ Icc sy hs1,
+      0 < phi i (xy + u • dir) := by
+    intro i hi u hu
+    rcases eq_or_lt_of_le hu.1 with hueq | hult
+    · have hval : xy + u • dir = hyh := by rw [← hueq]; exact hdecomp.symm
+      rw [hval]
+      exact hy_phi_pos i hi
+    · have htpos : 0 < u - sy := sub_pos.mpr hult
+      let z : ℂ := z0 + hyh
+      have hzmem : z ∈ Metric.closedBall z0 (ρmono ⟨i, hi⟩) := by
+        rw [Metric.mem_closedBall, dist_eq_norm]
+        have hzdiff : z - z0 = hyh := by dsimp [z]; abel
+        rw [hzdiff]
+        exact le_of_lt (lt_of_lt_of_le hsy_mem (hRle_ρ ⟨i, hi⟩))
+      have hzt_eq : z + (u - sy) • dir = z0 + (xy + u • dir) := by
+        dsimp [z]
+        calc
+          z0 + hyh + (u - sy) • dir
+              = z0 + (xy + (sy • dir + (u - sy) • dir)) := by
+                rw [hdecomp]; abel
+          _ = z0 + (xy + (sy + (u - sy)) • dir) := by
+                rw [← add_smul]
+          _ = z0 + (xy + u • dir) := by
+                rw [show sy + (u - sy) = u by ring]
+      have hztmem : z + (u - sy) • dir ∈ Metric.closedBall z0 (ρmono ⟨i, hi⟩) := by
+        rw [Metric.mem_closedBall, dist_eq_norm, hzt_eq, add_sub_cancel_left]
+        exact le_of_lt (lt_of_le_of_lt (hseg1_norm_le u hu)
+          (lt_of_lt_of_le h2hs1_lt_R (hRle_ρ ⟨i, hi⟩)))
+      have hmono := hρmono ⟨i, hi⟩ z hzmem (u - sy) htpos hztmem
+      have hzt_eq' : z + ((u - sy : ℝ) : ℂ) * dir = z0 + (xy + (u : ℂ) * dir) := by
+        have h := hzt_eq
+        simpa [Complex.real_smul] using h
+      have hdiff_eq :
+          (‖extChartAt 𝓘(ℂ) i.1 (eq.symm (z + (u - sy) • dir)) -
+                extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 - i.2 ^ 2) -
+              (‖extChartAt 𝓘(ℂ) i.1 (eq.symm z) -
+                extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 - i.2 ^ 2) =
+            phi i (xy + u • dir) - phi i hyh := by
+        have hz0eq : z = z0 + hyh := rfl
+        dsimp [phi, H]
+        rw [hzt_eq', hz0eq]
+      linarith [hmono, hdiff_eq, hy_phi_pos i hi]
+  -- Segment 2: norms and positivity from the Taylor inequality.
+  have hseg2_norm_le : ∀ tau ∈ Icc (0 : ℝ) 1,
+      ‖tau • xy + hs1 • dir‖ ≤ 2 * hs1 := by
+    intro tau htau
+    have htau_abs : |tau| ≤ 1 := by
+      rw [abs_of_nonneg htau.1]
+      exact htau.2
+    have htau_norm : ‖tau • xy‖ ≤ ‖xy‖ := by
+      rw [norm_smul, Real.norm_eq_abs]
+      exact mul_le_of_le_one_left (norm_nonneg xy) htau_abs
+    have hhs1_norm : ‖hs1 • dir‖ = hs1 := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos hs1_pos, hdir, mul_one]
+    calc
+      ‖tau • xy + hs1 • dir‖ ≤ ‖tau • xy‖ + ‖hs1 • dir‖ := norm_add_le _ _
+      _ ≤ ‖xy‖ + hs1 := by
+        rw [hhs1_norm]
+        exact add_le_add htau_norm le_rfl
+      _ ≤ hs1 + hs1 := add_le_add hs1_ge_xy le_rfl
+      _ = 2 * hs1 := by ring
+  have hseg2_norm_lt : ∀ tau ∈ Icc (0 : ℝ) 1,
+      ‖tau • xy + hs1 • dir‖ < R := by
+    intro tau htau
+    exact lt_of_le_of_lt (hseg2_norm_le tau htau) h2hs1_lt_R
+  have hseg2_phi : ∀ (i : X × ℝ) (hi : i ∈ A), ∀ tau ∈ Icc (0 : ℝ) 1,
+      0 < phi i (tau • xy + hs1 • dir) := by
+    intro i hi tau htau
+    let h : ℂ := tau • xy + hs1 • dir
+    have hnormR : ‖h‖ ≤ R := le_of_lt (hseg2_norm_lt tau htau)
+    have hlow := taylor_lower i hi h hnormR
+    have hinner_ge : hs1 * η0 / 2 ≤
+        ⟪chartDiskOutwardNormal i.1 q, h⟫_ℝ := by
+      have hinner_xy : -‖xy‖ ≤ ⟪chartDiskOutwardNormal i.1 q, xy⟫_ℝ := by
+        have hcs := abs_real_inner_le_norm (chartDiskOutwardNormal i.1 q) xy
+        rw [hunit i hi, one_mul] at hcs
+        linarith [(abs_le.mp hcs).1]
+      have hη := hηge ⟨i, hi⟩
+      have h1 : -‖xy‖ ≤ tau * ⟪chartDiskOutwardNormal i.1 q, xy⟫_ℝ := by
+        have hxy_nonneg := norm_nonneg xy
+        have hneg : -‖xy‖ ≤ tau * (-‖xy‖) := by
+          rw [mul_neg]
+          exact neg_le_neg (mul_le_of_le_one_left hxy_nonneg htau.2)
+        exact le_trans hneg (mul_le_mul_of_nonneg_left hinner_xy htau.1)
+      have h2 : hs1 * η0 ≤ hs1 * ⟪chartDiskOutwardNormal i.1 q, dir⟫_ℝ :=
+        mul_le_mul_of_nonneg_left hη hs1_pos.le
+      have hxy_le : ‖xy‖ ≤ hs1 * η0 / 2 := by
+        have hmul := mul_le_mul_of_nonneg_right hs1_ge_Mxy (half_pos hη0pos).le
+        have hleft : Mray * ‖xy‖ * (η0 / 2) = ‖xy‖ := by
+          dsimp [Mray]
+          field_simp [hη0pos.ne']
+        rw [hleft] at hmul
+        calc ‖xy‖ ≤ hs1 * (η0 / 2) := hmul
+          _ = hs1 * η0 / 2 := by ring
+      change hs1 * η0 / 2 ≤
+        ⟪chartDiskOutwardNormal i.1 q, tau • xy + hs1 • dir⟫_ℝ
+      rw [inner_add_right, real_inner_smul_right, real_inner_smul_right]
+      linarith only [h1, h2, hxy_le]
+    have hnorm_sq : ‖h‖ ^ 2 ≤ 4 * hs1 ^ 2 := by
+      have hle := hseg2_norm_le tau htau
+      have hsq := pow_le_pow_left₀ (norm_nonneg h) hle 2
+      have hrhs : (2 * hs1) ^ 2 = 4 * hs1 ^ 2 := by ring
+      rw [hrhs] at hsq
+      exact hsq
+    have hquad : C i hi * ‖h‖ ^ 2 ≤ C i hi * (4 * hs1 ^ 2) :=
+      mul_le_mul_of_nonneg_left hnorm_sq (hC i hi)
+    have hlin_lower : i.2 * vnorm i hi * η0 * hs1 ≤
+        2 * i.2 * vnorm i hi * ⟪chartDiskOutwardNormal i.1 q, h⟫_ℝ := by
+      have hcoef : 0 ≤ 2 * i.2 * vnorm i hi := by
+        have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+        have hvn_i : 0 < vnorm i hi := hvn i hi
+        positivity
+      have hthis := mul_le_mul_of_nonneg_left hinner_ge hcoef
+      have heq : i.2 * vnorm i hi * η0 * hs1 =
+          (2 * i.2 * vnorm i hi) * (hs1 * η0 / 2) := by ring
+      rw [heq]
+      exact hthis
+    have hbase : 0 < i.2 * vnorm i hi * η0 * hs1 -
+        4 * C i hi * hs1 ^ 2 := by
+      have hsub : 0 < i.2 * vnorm i hi * η0 - 4 * C i hi * hs1 := by
+        linarith only [hCs i hi]
+      have hpos := mul_pos hs1_pos hsub
+      have heq : hs1 * (i.2 * vnorm i hi * η0 - 4 * C i hi * hs1) =
+          i.2 * vnorm i hi * η0 * hs1 - 4 * C i hi * hs1 ^ 2 := by ring
+      rw [heq] at hpos
+      exact hpos
+    linarith only [hlow, hquad, hlin_lower, hbase]
+  refine ⟨R, hRpos, hclosedR, ?_⟩
+  intro t ht0 htle
+  let m : ℝ := min hs1 t
+  let M : ℝ := max hs1 t
+  have hmpos : 0 < m := lt_min hs1_pos ht0
+  have hMle : M ≤ R / 4 := max_le (le_of_lt hs1_lt_R4) htle
+  have hray_norm : ∀ r ∈ Icc m M, ‖r • dir‖ < R := by
+    intro r hr
+    have hrpos : 0 < r := lt_of_lt_of_le hmpos hr.1
+    have hrle : r ≤ R / 4 := le_trans hr.2 hMle
+    have hnorm : ‖r • dir‖ = r := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos hrpos, hdir, mul_one]
+    rw [hnorm]
+    linarith only [hrle, hRpos]
+  have hray_phi : ∀ (i : X × ℝ) (hi : i ∈ A), ∀ r ∈ Icc m M,
+      0 < phi i (r • dir) := by
+    intro i hi r hr
+    have hrpos : 0 < r := lt_of_lt_of_le hmpos hr.1
+    have hrleR4 : r ≤ R / 4 := le_trans hr.2 hMle
+    have hrleR : r ≤ R := by linarith only [hrleR4, hRpos]
+    have hnorm_eq : ‖r • dir‖ = r := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos hrpos, hdir, mul_one]
+    have hlow := taylor_lower i hi (r • dir) (by rw [hnorm_eq]; exact hrleR)
+    have hinner_ge : r * η0 ≤
+        ⟪chartDiskOutwardNormal i.1 q, r • dir⟫_ℝ := by
+      rw [real_inner_smul_right]
+      exact mul_le_mul_of_nonneg_left (hηge ⟨i, hi⟩) hrpos.le
+    have hCsr : C i hi * r < 2 * i.2 * vnorm i hi * η0 := by
+      by_cases hC0 : C i hi = 0
+      · have hzero : C i hi * r = 0 := by rw [hC0]; ring
+        rw [hzero]
+        have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+        have hvn_i : 0 < vnorm i hi := hvn i hi
+        positivity
+      · have hCpos : 0 < C i hi := lt_of_le_of_ne (hC i hi) (Ne.symm hC0)
+        have hrκ : r ≤ κ ⟨i, hi⟩ :=
+          le_trans hrleR4 (le_trans (by linarith only [hRpos]) (hRle_κ ⟨i, hi⟩))
+        have h3 : C i hi * r ≤ C i hi * κ ⟨i, hi⟩ :=
+          mul_le_mul_of_nonneg_left hrκ (hC i hi)
+        have h4 := hCκ_lt i hi
+        have h5 : i.2 * vnorm i hi * η0 / 2 < 2 * i.2 * vnorm i hi * η0 := by
+          have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+          have hvn_i : 0 < vnorm i hi := hvn i hi
+          have hapos : 0 < i.2 * vnorm i hi * η0 := by positivity
+          linarith only [hapos]
+        linarith only [h3, h4, h5]
+    have hnorm_sq : ‖r • dir‖ ^ 2 = r ^ 2 := by rw [hnorm_eq]
+    rw [hnorm_sq] at hlow
+    have hcoef : 0 ≤ 2 * i.2 * vnorm i hi := by
+      have hr_i : 0 < i.2 := (hvalid i (hAsub i hi).1).1
+      have hvn_i : 0 < vnorm i hi := hvn i hi
+      positivity
+    have hlin_lower : 2 * i.2 * vnorm i hi * (r * η0) ≤
+        2 * i.2 * vnorm i hi * ⟪chartDiskOutwardNormal i.1 q, r • dir⟫_ℝ :=
+      mul_le_mul_of_nonneg_left hinner_ge hcoef
+    have hsub : 0 < 2 * i.2 * vnorm i hi * η0 - C i hi * r := by
+      linarith only [hCsr]
+    have hbase := mul_pos hrpos hsub
+    have hbase' : 0 < 2 * i.2 * vnorm i hi * (r * η0) - C i hi * r ^ 2 := by
+      have heq : r * (2 * i.2 * vnorm i hi * η0 - C i hi * r) =
+          2 * i.2 * vnorm i hi * (r * η0) - C i hi * r ^ 2 := by ring
+      rw [heq] at hbase
+      exact hbase
+    linarith only [hlow, hlin_lower, hbase']
+  let S1 : Set X := (fun u : ℝ => H (xy + u • dir)) '' Icc sy hs1
+  let S2 : Set X := (fun tau : ℝ => H (tau • xy + hs1 • dir)) '' Icc (0 : ℝ) 1
+  let S3 : Set X := (fun r : ℝ => H (r • dir)) '' Icc m M
+  let S : Set X := (S1 ∪ S2) ∪ S3
+  have h1cont : ContinuousOn (fun u : ℝ => H (xy + u • dir)) (Icc sy hs1) := by
+    refine hHcont.comp ?_ ?_
+    · fun_prop
+    · intro u hu
+      rw [Metric.mem_closedBall, dist_zero_right]
+      exact le_of_lt (hseg1_norm_lt u hu)
+  have h2cont : ContinuousOn (fun tau : ℝ => H (tau • xy + hs1 • dir))
+      (Icc (0 : ℝ) 1) := by
+    refine hHcont.comp ?_ ?_
+    · fun_prop
+    · intro tau htau
+      rw [Metric.mem_closedBall, dist_zero_right]
+      exact le_of_lt (hseg2_norm_lt tau htau)
+  have h3cont : ContinuousOn (fun r : ℝ => H (r • dir)) (Icc m M) := by
+    refine hHcont.comp ?_ ?_
+    · fun_prop
+    · intro r hr
+      rw [Metric.mem_closedBall, dist_zero_right]
+      exact le_of_lt (hray_norm r hr)
+  have hS1pre : IsPreconnected S1 := isPreconnected_Icc.image _ h1cont
+  have hS2pre : IsPreconnected S2 := isPreconnected_Icc.image _ h2cont
+  have hS3pre : IsPreconnected S3 := isPreconnected_Icc.image _ h3cont
+  have h12 : (S1 ∩ S2).Nonempty := by
+    refine ⟨H (xy + hs1 • dir), ?_, ?_⟩
+    · exact ⟨hs1, ⟨hsy_le_s1, le_rfl⟩, rfl⟩
+    · refine ⟨1, ⟨zero_le_one, le_rfl⟩, ?_⟩
+      simp
+  have h23 : (S2 ∩ S3).Nonempty := by
+    refine ⟨H (hs1 • dir), ?_, ?_⟩
+    · refine ⟨0, ⟨le_rfl, zero_le_one⟩, ?_⟩
+      simp
+    · refine ⟨hs1, ⟨min_le_left _ _, le_max_left _ _⟩, rfl⟩
+  have hSpre : IsPreconnected S :=
+    (hS1pre.union' h12 hS2pre).union' (by
+      rcases h23 with ⟨p, hp2, hp3⟩
+      exact ⟨p, Or.inr hp2, hp3⟩) hS3pre
+  have hSsub : S ⊆ (closure U)ᶜ := by
+    rintro p ((hp1 | hp2) | hp3)
+    · rcases hp1 with ⟨u, hu, rfl⟩
+      exact hnotcl (xy + u • dir) (hseg1_norm_lt u hu)
+        (fun i hi => hseg1_phi i hi u hu)
+    · rcases hp2 with ⟨tau, htau, rfl⟩
+      exact hnotcl (tau • xy + hs1 • dir) (hseg2_norm_lt tau htau)
+        (fun i hi => hseg2_phi i hi tau htau)
+    · rcases hp3 with ⟨r, hr, rfl⟩
+      exact hnotcl (r • dir) (hray_norm r hr)
+        (fun i hi => hray_phi i hi r hr)
+  have hyS : y ∈ S := by
+    refine Or.inl (Or.inl ⟨sy, ⟨le_rfl, hsy_le_s1⟩, ?_⟩)
+    exact hy_eq_H.symm
+  have htS : H (t • dir) ∈ S := by
+    refine Or.inr ⟨t, ⟨?_, ?_⟩, rfl⟩
+    · exact min_le_right _ _
+    · exact le_max_right _ _
+  have hSsubC : S ⊆ connectedComponentIn (closure U)ᶜ y :=
+    hSpre.subset_connectedComponentIn hyS hSsub
+  have htC : H (t • dir) ∈ connectedComponentIn (closure U)ᶜ y := hSsubC htS
+  have hcomp_eq : connectedComponentIn (closure U)ᶜ y =
+      connectedComponentIn (closure U)ᶜ y0 :=
+    (connectedComponentIn_eq hyCset).symm
+  have htCset : H (t • dir) ∈ Cset := by
+    dsimp [Cset]
+    rw [← hcomp_eq]
+    exact htC
+  have hCset_unb : Cset ∈ unboundedComplementaryComponents U := by
+    refine ⟨⟨y0, hy0F, ?_⟩, ?_⟩
+    · rfl
+    · rw [← hCeq]
+      exact hCunb
+  have hCset_sub_core_compl : Cset ⊆ (holeFilledCore U)ᶜ := by
+    intro p hp hcore
+    rw [holeFilledCore] at hcore
+    exact hcore.2 (Set.mem_iUnion₂.mpr ⟨Cset, hCset_unb, subset_closure hp⟩)
+  have hΩ_sub_core : Ω ⊆ holeFilledCore U := by
+    dsimp [Ω, holeFilledDomain]
+    exact connectedComponentIn_subset _ _
+  have hCset_sub_Ω_compl : Cset ⊆ Ωᶜ := by
+    intro p hp hΩp
+    exact hCset_sub_core_compl hp (hΩ_sub_core hΩp)
+  have hCsetopen : IsOpen Cset := by
+    rw [← hCeq]
+    exact hCopen
+  intro hclΩ
+  obtain ⟨z, hzC, hzΩ⟩ := mem_closure_iff.mp hclΩ Cset hCsetopen htCset
+  exact hCset_sub_Ω_compl hzC hzΩ
+
+
+
+/-- A proper finite chart-disk family with no antipodal outward normals has a local barrier
+witness at every frontier point that is not in the hole-filled domain. -/
+theorem localBarrierWitness_of_chartDiskFamily
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [LocallyConnectedSpace X]
+    {s : Finset (X × ℝ)} {p₀ q : X}
+    (hvalid : IsProperChartDiskFamily s)
+    (hnoanti : ChartDiskFamilyNoAntipodal s)
+    (hconn : IsPreconnected (chartDiskFamilySet s))
+    (hp₀ : p₀ ∈ chartDiskFamilySet s)
+    (hfin : (unboundedComplementaryComponents (chartDiskFamilySet s)).Finite)
+    (hq : q ∈ frontier (chartDiskFamilySet s))
+    (hqnot : q ∉ holeFilledDomain (chartDiskFamilySet s) p₀) :
+    LocalBarrierWitness (holeFilledDomain (chartDiskFamilySet s) p₀) q := by
+  classical
+  let A : Finset (X × ℝ) :=
+    s.filter (fun i => q ∈ frontier (perronChartDisk i.1 i.2))
+  have hAsub : ∀ i ∈ A, i ∈ s ∧ q ∈ frontier (perronChartDisk i.1 i.2) := by
+    intro i hi
+    exact Finset.mem_filter.mp hi
+  have hAcover : ∀ i ∈ s, q ∈ frontier (perronChartDisk i.1 i.2) → i ∈ A := by
+    intro i hi hqfr
+    exact Finset.mem_filter.mpr ⟨hi, hqfr⟩
+  have hAne : A.Nonempty := by
+    rcases frontier_chartDiskFamilySet_subset_iUnion hq with ⟨i, hi, hqfr⟩
+    exact ⟨i, hAcover i hi hqfr⟩
+  have hdata : ∀ (i : X × ℝ) (hi : i ∈ A),
+      ∃ δ vnorm C Ld : ℝ,
+        0 < δ ∧ 0 < vnorm ∧ 0 ≤ C ∧ 0 ≤ Ld ∧
+        ‖chartDiskOutwardNormal i.1 q‖ = 1 ∧
+        vnorm = ‖deriv (fun w => extChartAt 𝓘(ℂ) i.1
+          ((extChartAt 𝓘(ℂ) q).symm w)) (extChartAt 𝓘(ℂ) q q)‖ ∧
+        Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ ⊆ (extChartAt 𝓘(ℂ) q).target ∧
+        (∀ z ∈ Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ,
+          ‖deriv (fun w => extChartAt 𝓘(ℂ) i.1
+              ((extChartAt 𝓘(ℂ) q).symm w)) z -
+            deriv (fun w => extChartAt 𝓘(ℂ) i.1
+              ((extChartAt 𝓘(ℂ) q).symm w)) (extChartAt 𝓘(ℂ) q q)‖ ≤
+            Ld * ‖z - extChartAt 𝓘(ℂ) q q‖) ∧
+        (∀ p ∈ closure (perronChartDisk q δ),
+          |‖extChartAt 𝓘(ℂ) i.1 p - extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 - i.2 ^ 2 -
+            2 * i.2 * vnorm *
+              ((extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q).re *
+                  (chartDiskOutwardNormal i.1 q).re +
+               (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q).im *
+                  (chartDiskOutwardNormal i.1 q).im)| ≤
+            C * ‖extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q‖ ^ 2) := by
+    intro i hi
+    rcases hAsub i hi with ⟨his, hqfr⟩
+    rcases hvalid i his with ⟨hr, hclosed⟩
+    obtain ⟨δ, hδ, vnorm, hvn, C, hC, Ld, hLd, hunit, hvn_eq, hclosedδ, hderiv, habs⟩ :=
+      local_norm_sq_abs_of_chart_transition hr hclosed hqfr
+    exact ⟨δ, vnorm, C, Ld, hδ, hvn, hC, hLd, hunit, hvn_eq, hclosedδ, hderiv, habs⟩
+  choose δ vnorm C Ld hprops using hdata
+  have hδ : ∀ (i : X × ℝ) (hi : i ∈ A), 0 < δ i hi := fun i hi => (hprops i hi).1
+  have hvn : ∀ (i : X × ℝ) (hi : i ∈ A), 0 < vnorm i hi := fun i hi => (hprops i hi).2.1
+  have hC : ∀ (i : X × ℝ) (hi : i ∈ A), 0 ≤ C i hi := fun i hi => (hprops i hi).2.2.1
+  have hLd : ∀ (i : X × ℝ) (hi : i ∈ A), 0 ≤ Ld i hi := fun i hi => (hprops i hi).2.2.2.1
+  have hunit : ∀ (i : X × ℝ) (hi : i ∈ A), ‖chartDiskOutwardNormal i.1 q‖ = 1 :=
+    fun i hi => (hprops i hi).2.2.2.2.1
+  have hvn_eq : ∀ (i : X × ℝ) (hi : i ∈ A), vnorm i hi =
+      ‖deriv (fun w => extChartAt 𝓘(ℂ) i.1
+        ((extChartAt 𝓘(ℂ) q).symm w)) (extChartAt 𝓘(ℂ) q q)‖ :=
+    fun i hi => (hprops i hi).2.2.2.2.2.1
+  have hclosedδ : ∀ (i : X × ℝ) (hi : i ∈ A),
+      Metric.closedBall (extChartAt 𝓘(ℂ) q q) (δ i hi) ⊆
+      (extChartAt 𝓘(ℂ) q).target :=
+    fun i hi => (hprops i hi).2.2.2.2.2.2.1
+  have hderiv : ∀ (i : X × ℝ) (hi : i ∈ A) z,
+      z ∈ Metric.closedBall (extChartAt 𝓘(ℂ) q q) (δ i hi) →
+      ‖deriv (fun w => extChartAt 𝓘(ℂ) i.1
+          ((extChartAt 𝓘(ℂ) q).symm w)) z -
+        deriv (fun w => extChartAt 𝓘(ℂ) i.1
+          ((extChartAt 𝓘(ℂ) q).symm w)) (extChartAt 𝓘(ℂ) q q)‖ ≤
+        Ld i hi * ‖z - extChartAt 𝓘(ℂ) q q‖ :=
+    fun i hi => (hprops i hi).2.2.2.2.2.2.2.1
+  have habs : ∀ i (hi : i ∈ A) p, p ∈ closure (perronChartDisk q (δ i hi)) →
+      |‖extChartAt 𝓘(ℂ) i.1 p - extChartAt 𝓘(ℂ) i.1 i.1‖ ^ 2 - i.2 ^ 2 -
+        2 * i.2 * vnorm i hi *
+          ((extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q).re *
+              (chartDiskOutwardNormal i.1 q).re +
+           (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q).im *
+              (chartDiskOutwardNormal i.1 q).im)| ≤
+        C i hi * ‖extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q‖ ^ 2 :=
+    fun i hi => (hprops i hi).2.2.2.2.2.2.2.2
+  let ι := { i : X × ℝ // i ∈ A }
+  have hιne : Nonempty ι := by
+    rcases hAne with ⟨i, hi⟩
+    exact ⟨⟨i, hi⟩⟩
+  let u : ι → ℂ := fun i => chartDiskOutwardNormal i.val.1 q
+  have hu : ∀ i : ι, ‖u i‖ = 1 := fun i => hunit i.val i.2
+  rcases sphere_dichotomy u hu with hanti | ⟨dir, hdir, hdirpos⟩ | ⟨η, hη, hneg⟩
+  · exfalso
+    rcases hanti with ⟨i, j, hij⟩
+    by_cases hsame : i = j
+    · subst j
+      have hneg_eq : u i = - u i := by simpa using hij
+      have hsum : u i + u i = 0 := by
+        calc u i + u i = u i + (- u i) := by rw [← hneg_eq]
+          _ = 0 := by ring
+      have h2 : (2 : ℂ) * u i = 0 := by
+        rw [two_mul]
+        exact hsum
+      have h0 : u i = 0 := (mul_eq_zero.mp h2).resolve_left (by norm_num)
+      have hnorm := hu i
+      rw [h0, norm_zero] at hnorm
+      norm_num at hnorm
+    · have hne_val : i.val ≠ j.val := fun h => hsame (Subtype.ext h)
+      exact (hnoanti i.val (hAsub i.val i.2).1 j.val (hAsub j.val j.2).1 hne_val q
+        ⟨(hAsub i.val i.2).2, (hAsub j.val j.2).2⟩) hij
+  · have hdirpos' : ∀ (i : X × ℝ) (hi : i ∈ A),
+        0 < ⟪chartDiskOutwardNormal i.1 q, dir⟫_ℝ :=
+      fun i hi => hdirpos ⟨i, hi⟩
+    obtain ⟨R, hRpos, hclosedR, hray⟩ :=
+      ray_not_mem_closure_holeFilledDomain_of_commonPositive
+        hvalid hconn hp₀ hfin hq hqnot hAsub hAne hAcover
+        δ hδ vnorm hvn C hC Ld hLd hunit hvn_eq hclosedδ hderiv habs
+        hdir hdirpos'
+    have hR4pos : 0 < R / 4 := by positivity
+    have hclosedR4 : Metric.closedBall (extChartAt 𝓘(ℂ) q q) (R / 4) ⊆
+        (extChartAt 𝓘(ℂ) q).target :=
+      (Metric.closedBall_subset_closedBall (by linarith only [hRpos])).trans hclosedR
+    have hray' : ∀ t : ℝ, 0 < t → t ≤ R / 4 →
+        (extChartAt 𝓘(ℂ) q).symm (extChartAt 𝓘(ℂ) q q + t • dir) ∉
+          closure (holeFilledDomain (chartDiskFamilySet s) p₀) :=
+      fun t ht htle => hray t ht htle
+    obtain ⟨δ', _hδ'pos, hrot⟩ :=
+      rotatedSlitBarrierWitness_of_ray_not_closure hdir hR4pos hclosedR4 hqnot hray'
+    exact ⟨δ', Or.inr (Or.inr hrot)⟩
+  · exfalso
+    have hneg' : ∀ dir : ℂ, ‖dir‖ = 1 →
+        ∃ i ∈ A, ⟪chartDiskOutwardNormal i.1 q, dir⟫_ℝ ≤ -η := by
+      intro dir hdirnorm
+      obtain ⟨i, hi⟩ := hneg dir hdirnorm
+      exact ⟨i.val, i.2, hi⟩
+    obtain ⟨R, hRpos, hclosedR, hballsub⟩ :=
+      punctured_chartDisk_subset_of_uniform_negative hvalid hAsub hAne hη hneg'
+        δ hδ vnorm hvn C hC habs
+    have hqΩ : q ∈ holeFilledDomain (chartDiskFamilySet s) p₀ :=
+      mem_holeFilledDomain_of_frontier_punctured_ball
+        (isOpen_chartDiskFamilySet s) hq hconn hp₀ hRpos hclosedR hballsub
+    exact hqnot hqΩ
+
+
+lemma circleMap_analyticAt (c : ℂ) (r t0 : ℝ) :
+    AnalyticAt ℝ (fun t : ℝ => circleMap c r t) t0 := by
+  have hlin : AnalyticAt ℝ (fun t : ℝ => (t : ℂ) * Complex.I) t0 := by
+    have h1 : AnalyticAt ℝ (fun t : ℝ => (t : ℂ)) t0 :=
+      Complex.ofRealCLM.analyticAt t0
+    exact h1.mul analyticAt_const
+  have hexp : AnalyticAt ℝ (fun t : ℝ => Complex.exp ((t : ℂ) * Complex.I)) t0 := by
+    refine (analyticAt_cexp (z := ((t0 : ℂ) * Complex.I))).restrictScalars (𝕜 := ℝ) |>.comp
+      (f := fun t : ℝ => (t : ℂ) * Complex.I) hlin
+  unfold circleMap
+  exact analyticAt_const.add (analyticAt_const.mul hexp)
+
+lemma circleMap_hasDerivAt (c : ℂ) (r t0 : ℝ) :
+    HasDerivAt (fun t : ℝ => circleMap c r t)
+      (r * (Complex.exp ((t0 : ℂ) * Complex.I) * Complex.I)) t0 := by
+  have hlin : HasDerivAt (fun t : ℝ => (t : ℂ) * Complex.I) Complex.I t0 := by
+    simpa using (Complex.ofRealCLM.hasDerivAt (x := t0)).mul_const Complex.I
+  have hexp : HasDerivAt (fun t : ℝ => Complex.exp ((t : ℂ) * Complex.I))
+      (Complex.exp ((t0 : ℂ) * Complex.I) * Complex.I) t0 :=
+    (Complex.hasDerivAt_exp _).comp t0 hlin
+  unfold circleMap
+  have := (hexp.const_mul (r:ℂ)).const_add c
+  simpa [mul_assoc] using this
+
+def diskTangencyFunction {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (j : X × ℝ) (p : X) : ℝ → ℝ :=
+  fun t => ‖extChartAt 𝓘(ℂ) p
+      ((extChartAt 𝓘(ℂ) j.1).symm
+        (circleMap (extChartAt 𝓘(ℂ) j.1 j.1) j.2 t)) -
+      extChartAt 𝓘(ℂ) p p‖ ^ 2
+
+def diskTangencyDomain {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (j : X × ℝ) (p : X) : Set ℝ :=
+  {t : ℝ | circleMap (extChartAt 𝓘(ℂ) j.1 j.1) j.2 t ∈
+      (extChartAt 𝓘(ℂ) j.1).target ∧
+    (extChartAt 𝓘(ℂ) j.1).symm
+      (circleMap (extChartAt 𝓘(ℂ) j.1 j.1) j.2 t) ∈
+      (extChartAt 𝓘(ℂ) p).source}
+
+lemma diskTangencyDomain_open {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] (j : X × ℝ) (p : X) :
+    IsOpen (diskTangencyDomain j p) := by
+  classical
+  set ej := extChartAt 𝓘(ℂ) j.1 with hej
+  set ep := extChartAt 𝓘(ℂ) p with hep
+  have hset : IsOpen (ej.target ∩ ej.symm ⁻¹' ep.source) := by
+    exact (continuousOn_extChartAt_symm j.1).isOpen_inter_preimage
+      (isOpen_extChartAt_target j.1) (isOpen_extChartAt_source p)
+  have hcont : Continuous (fun t : ℝ => circleMap (ej j.1) j.2 t) := by
+    unfold circleMap
+    have h1 : Continuous (fun t : ℝ => (t : ℂ) * Complex.I) := by fun_prop
+    have h2 : Continuous (fun t : ℝ => Complex.exp ((t : ℂ) * Complex.I)) :=
+      Complex.continuous_exp.comp h1
+    fun_prop
+  have hpre : diskTangencyDomain j p =
+      (fun t : ℝ => circleMap (ej j.1) j.2 t) ⁻¹' (ej.target ∩ ej.symm ⁻¹' ep.source) := by
+    ext t
+    simp [diskTangencyDomain, ej, ep]
+  rw [hpre]
+  exact hset.preimage hcont
+
+lemma diskTangencyFunction_analyticOn {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] (j : X × ℝ) (p : X) :
+    AnalyticOnNhd ℝ (diskTangencyFunction j p) (diskTangencyDomain j p) := by
+  classical
+  intro t0 ht0
+  set ej := extChartAt 𝓘(ℂ) j.1 with hej
+  set ep := extChartAt 𝓘(ℂ) p with hep
+  set c := ej j.1 with hc
+  set cp := ep p with hcp
+  set z : ℝ → ℂ := fun t => circleMap c j.2 t with hz
+  have hzana : AnalyticAt ℝ z t0 := by
+    rw [hz]
+    exact circleMap_analyticAt c j.2 t0
+  have hz0_tgt : z t0 ∈ ej.target := ht0.1
+  have hz0_src : ej.symm (z t0) ∈ ep.source := ht0.2
+  let T : ℂ → ℂ := fun w => ep (ej.symm w)
+  have hWopen : IsOpen (ej.target ∩ ej.symm ⁻¹' ep.source) :=
+    (continuousOn_extChartAt_symm j.1).isOpen_inter_preimage
+      (isOpen_extChartAt_target j.1) (isOpen_extChartAt_source p)
+  have hTdiff : DifferentiableOn ℂ T (ej.target ∩ ej.symm ⁻¹' ep.source) := by
+    intro w hw
+    exact (differentiableAt_extChartAt_comp_symm p j.1 hw.1 hw.2).differentiableWithinAt
+  have hTana : AnalyticAt ℂ T (z t0) :=
+    hTdiff.analyticAt (hWopen.mem_nhds ⟨hz0_tgt, hz0_src⟩)
+  have hT_comp : AnalyticAt ℝ (fun t => T (z t)) t0 := by
+    have hTa : AnalyticAt ℝ T (z t0) := hTana.restrictScalars (𝕜 := ℝ)
+    exact hTa.comp hzana
+  have hg : AnalyticAt ℝ (fun t => T (z t) - cp) t0 :=
+    hT_comp.sub analyticAt_const
+  have hre : AnalyticAt ℝ (fun t => (T (z t) - cp).re) t0 := by
+    have := (Complex.reCLM.analyticAt (T (z t0) - cp)).comp
+      (f := fun t => T (z t) - cp) hg
+    simpa [Function.comp_def, Complex.reCLM_apply] using this
+  have him : AnalyticAt ℝ (fun t => (T (z t) - cp).im) t0 := by
+    have := (Complex.imCLM.analyticAt (T (z t0) - cp)).comp
+      (f := fun t => T (z t) - cp) hg
+    simpa [Function.comp_def, Complex.imCLM_apply] using this
+  have hsum : AnalyticAt ℝ (fun t => (T (z t) - cp).re ^ 2 +
+      (T (z t) - cp).im ^ 2) t0 := hre.pow 2 |>.add (him.pow 2)
+  have hfun_eq : (fun t => ‖T (z t) - cp‖ ^ 2) =
+      fun t => (T (z t) - cp).re ^ 2 + (T (z t) - cp).im ^ 2 := by
+    funext t
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    ring
+  have hfinal : AnalyticAt ℝ (fun t => ‖T (z t) - cp‖ ^ 2) t0 := by
+    rw [hfun_eq]
+    exact hsum
+  change AnalyticAt ℝ (fun t => ‖T (z t) - cp‖ ^ 2) t0
+  exact hfinal
+
+lemma complex_smul_one_apply (a b : ℂ) :
+    ((a • (1 : ℂ →L[ℝ] ℂ)) b) = a * b := by
+  simp
+
+lemma diskTangencyFunction_hasDerivAt
+    {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] (j : X × ℝ) (p : X) {t0 : ℝ}
+    (ht0 : t0 ∈ diskTangencyDomain j p) :
+    HasDerivAt (diskTangencyFunction j p)
+      (2 * ⟪extChartAt 𝓘(ℂ) p ((extChartAt 𝓘(ℂ) j.1).symm
+          (circleMap (extChartAt 𝓘(ℂ) j.1 j.1) j.2 t0)) - extChartAt 𝓘(ℂ) p p,
+        deriv (fun w => extChartAt 𝓘(ℂ) p ((extChartAt 𝓘(ℂ) j.1).symm w))
+          (circleMap (extChartAt 𝓘(ℂ) j.1 j.1) j.2 t0) *
+        (j.2 * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I))⟫_ℝ) t0 := by
+  classical
+  set ej := extChartAt 𝓘(ℂ) j.1 with hej
+  set ep := extChartAt 𝓘(ℂ) p with hep
+  set c := ej j.1 with hc
+  set cp := ep p with hcp
+  set z : ℝ → ℂ := fun t => circleMap c j.2 t with hz
+  let T : ℂ → ℂ := fun w => ep (ej.symm w)
+  have hzderiv : HasDerivAt z
+      (j.2 * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I)) t0 := by
+    rw [hz]
+    simpa using circleMap_hasDerivAt c j.2 t0
+  have hTdiff : DifferentiableAt ℂ T (z t0) := by
+    exact differentiableAt_extChartAt_comp_symm p j.1 ht0.1 ht0.2
+  have hTderivC : HasDerivAt T (deriv T (z t0)) (z t0) :=
+    hTdiff.hasDerivAt
+  have hTfderiv : HasFDerivAt T (deriv T (z t0) • (1 : ℂ →L[ℝ] ℂ)) (z t0) :=
+    hTderivC.complexToReal_fderiv
+  have hcomp := hTfderiv.comp_hasDerivAt t0 hzderiv
+  have hcomp' : HasDerivAt (fun t => T (z t))
+      (deriv T (z t0) *
+        (j.2 * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I))) t0 := by
+    simpa [Function.comp_def, complex_smul_one_apply] using hcomp
+  have hg := hcomp'.sub_const cp
+  have hnorm := hg.norm_sq
+  change HasDerivAt (fun t => ‖T (z t) - cp‖ ^ 2)
+    (2 * ⟪T (z t0) - cp,
+      deriv T (z t0) *
+        (j.2 * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I))⟫_ℝ) t0 at hnorm
+  change HasDerivAt (fun t => ‖T (z t) - cp‖ ^ 2)
+    (2 * ⟪T (z t0) - cp,
+      deriv T (z t0) *
+        (j.2 * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I))⟫_ℝ) t0
+  exact hnorm
+
+lemma exists_circleMap_eq_of_norm_sub {c z : ℂ} {r : ℝ} (hr : 0 < r)
+    (hz : ‖z - c‖ = r) : ∃ t : ℝ, circleMap c r t = z := by
+  classical
+  let u : ℂ := (r : ℂ)⁻¹ * (z - c)
+  have hunorm : ‖u‖ = 1 := by
+    dsimp [u]
+    rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr, hz]
+    field_simp [hr.ne']
+  let uc : Circle := ⟨u, by simpa [Submonoid.unitSphere] using hunorm⟩
+  obtain ⟨t, ht⟩ := Circle.exp_surjective uc
+  refine ⟨t, ?_⟩
+  have htval : Complex.exp ((t : ℝ) * Complex.I) = u := by
+    have h1 : ((Circle.exp t : Circle) : ℂ) = u :=
+      congrArg (fun x : Circle => (x : ℂ)) ht
+    rw [← h1]
+    rfl
+  unfold circleMap
+  rw [htval]
+  dsimp [u]
+  field_simp [hr.ne']
+  ring
+
+lemma deriv_transition_comp_eq
+    {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    (j p q : X) (hqj : q ∈ (extChartAt 𝓘(ℂ) j).source)
+    (hqp : q ∈ (extChartAt 𝓘(ℂ) p).source) :
+    let ej := extChartAt 𝓘(ℂ) j
+    let ep := extChartAt 𝓘(ℂ) p
+    let eq := extChartAt 𝓘(ℂ) q
+    deriv (fun w => ep (eq.symm w)) (eq q) =
+      deriv (fun z => ep (ej.symm z)) (ej q) *
+        deriv (fun w => ej (eq.symm w)) (eq q) := by
+  classical
+  intro ej ep eq
+  let w0 : ℂ := eq q
+  let S : ℂ → ℂ := fun w => ej (eq.symm w)
+  let T : ℂ → ℂ := fun z => ep (ej.symm z)
+  let V : ℂ → ℂ := fun w => ep (eq.symm w)
+  have hqeq_src : q ∈ eq.source := mem_extChartAt_source q
+  have hw0_tgt : w0 ∈ eq.target := mem_extChartAt_target q
+  have hw0_symm : eq.symm w0 = q := eq.left_inv hqeq_src
+  have hz0_tgt : ej q ∈ ej.target := ej.map_source hqj
+  have hsrcj : eq.symm w0 ∈ ej.source := by
+    rw [hw0_symm]
+    exact hqj
+  have hsrcp : eq.symm w0 ∈ ep.source := by
+    rw [hw0_symm]
+    exact hqp
+  have hSw0 : S w0 = ej q := by
+    dsimp [S]
+    rw [hw0_symm]
+  have hS : DifferentiableAt ℂ S w0 :=
+    differentiableAt_extChartAt_comp_symm j q hw0_tgt hsrcj
+  have hT : DifferentiableAt ℂ T (S w0) := by
+    have hzt : S w0 ∈ ej.target := by
+      rw [hSw0]
+      exact hz0_tgt
+    have hsymm : ej.symm (S w0) = q := by
+      rw [hSw0]
+      exact ej.left_inv hqj
+    have hsrc : ej.symm (S w0) ∈ ep.source := by
+      rw [hsymm]
+      exact hqp
+    exact differentiableAt_extChartAt_comp_symm p j hzt hsrc
+  have hV : DifferentiableAt ℂ V w0 :=
+    differentiableAt_extChartAt_comp_symm p q hw0_tgt hsrcp
+  have hWopen : IsOpen (eq.target ∩ eq.symm ⁻¹' (ej.source ∩ ep.source)) :=
+    (continuousOn_extChartAt_symm q).isOpen_inter_preimage
+      (isOpen_extChartAt_target q)
+      ((isOpen_extChartAt_source j).inter (isOpen_extChartAt_source p))
+  have hw0W : w0 ∈ eq.target ∩ eq.symm ⁻¹' (ej.source ∩ ep.source) := by
+    refine ⟨hw0_tgt, ?_⟩
+    simpa [hw0_symm] using ⟨hqj, hqp⟩
+  have hcomp_eq : V =ᶠ[𝓝 w0] T ∘ S := by
+    filter_upwards [hWopen.mem_nhds hw0W] with w hw
+    have hwT : w ∈ eq.target := hw.1
+    have hwsrc : eq.symm w ∈ ej.source := hw.2.1
+    have hwsrcp : eq.symm w ∈ ep.source := hw.2.2
+    dsimp [V, T, S]
+    rw [ej.left_inv hwsrc]
+  have h1 : deriv V w0 = deriv (T ∘ S) w0 := hcomp_eq.deriv_eq
+  have h2 : deriv (T ∘ S) w0 = deriv T (S w0) * deriv S w0 :=
+    deriv_comp (h := S) (x := w0) hT hS
+  calc
+    deriv V w0 = deriv (T ∘ S) w0 := h1
+    _ = deriv T (S w0) * deriv S w0 := h2
+    _ = deriv T (ej q) * deriv S w0 := by rw [hSw0]
+
+lemma inner_mul_ofReal_right (w z : ℂ) (a : ℝ) :
+    ⟪w, (a : ℂ) * z⟫_ℝ = a * ⟪w, z⟫_ℝ := by
+  rw [Complex.inner, Complex.inner]
+  simp [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+  ring
+
+lemma inner_self_mul_I (w : ℂ) : ⟪w, w * Complex.I⟫_ℝ = 0 := by
+  rw [Complex.inner]
+  simp [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im]
+  ring
+
+lemma exists_critical_of_parallel_normals
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {j : X × ℝ} {p : X} {r : ℝ} {q : X}
+    (hj : 0 < j.2) (hr : 0 < r)
+    (hclosedj : Metric.closedBall (extChartAt 𝓘(ℂ) j.1 j.1) j.2 ⊆
+      (extChartAt 𝓘(ℂ) j.1).target)
+    (hclosedp : Metric.closedBall (extChartAt 𝓘(ℂ) p p) r ⊆
+      (extChartAt 𝓘(ℂ) p).target)
+    (hqj : q ∈ frontier (perronChartDisk j.1 j.2))
+    (hqp : q ∈ frontier (perronChartDisk p r))
+    (hpar : chartDiskOutwardNormal j.1 q = chartDiskOutwardNormal p q ∨
+      chartDiskOutwardNormal j.1 q = - chartDiskOutwardNormal p q) :
+    ∃ t0 : ℝ, t0 ∈ diskTangencyDomain j p ∧
+      circleMap (extChartAt 𝓘(ℂ) j.1 j.1) j.2 t0 = extChartAt 𝓘(ℂ) j.1 q ∧
+      diskTangencyFunction j p t0 = r ^ 2 ∧
+      deriv (diskTangencyFunction j p) t0 = 0 := by
+  classical
+  set ej := extChartAt 𝓘(ℂ) j.1 with hej
+  set ep := extChartAt 𝓘(ℂ) p with hep
+  set eq := extChartAt 𝓘(ℂ) q with heq
+  set c := ej j.1 with hc
+  set cp := ep p with hcp
+  set z0 := ej q with hz0
+  set w0 := eq q with hw0def
+  set wj : ℂ := z0 - c with hwjdef
+  set wp : ℂ := ep q - cp with hwpdef
+  set vj : ℂ := deriv (fun w => ej (eq.symm w)) w0 with hvjdef
+  set vp : ℂ := deriv (fun w => ep (eq.symm w)) w0 with hvpdef
+  set vT : ℂ := deriv (fun z => ep (ej.symm z)) z0 with hvTdef
+  have hqsrcj : q ∈ ej.source := by
+    have hqcl : q ∈ closure (perronChartDisk j.1 j.2) := frontier_subset_closure hqj
+    rcases closure_chartDisk_subset_image_closedBall hj hclosedj hqcl with ⟨w, hw, hpw⟩
+    have hwt : w ∈ ej.target := hclosedj hw
+    rw [← hpw]
+    exact ej.map_target hwt
+  have hqsrcp : q ∈ ep.source := by
+    have hqcl : q ∈ closure (perronChartDisk p r) := frontier_subset_closure hqp
+    rcases closure_chartDisk_subset_image_closedBall hr hclosedp hqcl with ⟨w, hw, hpw⟩
+    have hwt : w ∈ ep.target := hclosedp hw
+    rw [← hpw]
+    exact ep.map_target hwt
+  have hz0_eq_circle : ∃ t0 : ℝ, circleMap c j.2 t0 = z0 := by
+    apply exists_circleMap_eq_of_norm_sub hj
+    simpa [z0, c, ej] using
+      norm_extChartAt_sub_eq_of_mem_frontier_perronChartDisk hj hclosedj hqj
+  obtain ⟨t0, ht0c⟩ := hz0_eq_circle
+  have hz0_tgt : z0 ∈ ej.target := ej.map_source hqsrcj
+  have hz0_symm : ej.symm z0 = q := ej.left_inv hqsrcj
+  have ht0dom : t0 ∈ diskTangencyDomain j p := by
+    refine ⟨?_, ?_⟩
+    · change circleMap c j.2 t0 ∈ ej.target
+      rw [ht0c]
+      exact hz0_tgt
+    · change ej.symm (circleMap c j.2 t0) ∈ ep.source
+      rw [ht0c, hz0_symm]
+      exact hqsrcp
+  have hnorm_wp : ‖wp‖ = r := by
+    simpa [wp, ep, cp] using
+      norm_extChartAt_sub_eq_of_mem_frontier_perronChartDisk hr hclosedp hqp
+  have hnorm_wj : ‖wj‖ = j.2 := by
+    simpa [wj, ej, c, z0] using
+      norm_extChartAt_sub_eq_of_mem_frontier_perronChartDisk hj hclosedj hqj
+  have hwp_ne : wp ≠ 0 := by
+    intro hzero
+    rw [hzero, norm_zero] at hnorm_wp
+    linarith
+  have hwj_ne : wj ≠ 0 := by
+    intro hzero
+    rw [hzero, norm_zero] at hnorm_wj
+    linarith
+  have hvj_ne : vj ≠ 0 := by
+    have := deriv_chart_transition_ne_zero (p := j.1) (q := q) hqsrcj
+    simpa [vj, ej, eq, w0] using this
+  have hvp_ne : vp ≠ 0 := by
+    have := deriv_chart_transition_ne_zero (p := p) (q := q) hqsrcp
+    simpa [vp, ep, eq, w0] using this
+  have hvrel : vp = vT * vj := by
+    have h := deriv_transition_comp_eq j.1 p q hqsrcj hqsrcp
+    simpa [vp, vT, vj, ej, ep, eq, z0, w0] using h
+  have hvT_ne : vT ≠ 0 := by
+    intro hzero
+    rw [hzero, zero_mul] at hvrel
+    exact hvp_ne hvrel
+  -- factorization of the outward normals
+  let Aj : ℂ := (starRingEnd ℂ) vj / ((‖vj‖ : ℝ) : ℂ)
+  let BT : ℂ := (starRingEnd ℂ) vT / ((‖vT‖ : ℝ) : ℂ)
+  have hAj_ne : Aj ≠ 0 := by
+    dsimp [Aj]
+    have hnormpos : 0 < ‖vj‖ := norm_pos_iff.mpr hvj_ne
+    have hconj_ne : (starRingEnd ℂ) vj ≠ 0 := by
+      intro hzero
+      apply hvj_ne
+      have h2 := congrArg (starRingEnd ℂ) hzero
+      simpa using h2
+    exact div_ne_zero hconj_ne (by exact_mod_cast hnormpos.ne')
+  have hu_j : chartDiskOutwardNormal j.1 q = Aj * (wj / (j.2 : ℂ)) := by
+    have hdef : chartDiskOutwardNormal j.1 q =
+        ((starRingEnd ℂ) vj * wj) / ((‖vj‖ * j.2 : ℝ) : ℂ) := by
+      simp only [chartDiskOutwardNormal, vj, wj, z0, c, ej, eq, w0]
+      rw [hnorm_wj]
+    rw [hdef]
+    dsimp [Aj]
+    rw [Complex.ofReal_mul]
+    have hnormpos : 0 < ‖vj‖ := norm_pos_iff.mpr hvj_ne
+    field_simp [hnormpos.ne', hj.ne']
+  have hu_p : chartDiskOutwardNormal p q = BT * Aj * (wp / (r : ℂ)) := by
+    have hdef : chartDiskOutwardNormal p q =
+        ((starRingEnd ℂ) vp * wp) / ((‖vp‖ * r : ℝ) : ℂ) := by
+      simp only [chartDiskOutwardNormal, vp, wp, cp, ep, eq, w0]
+      rw [hnorm_wp]
+    rw [hdef]
+    dsimp [BT, Aj]
+    have hnormvj : 0 < ‖vj‖ := norm_pos_iff.mpr hvj_ne
+    have hnormvT : 0 < ‖vT‖ := norm_pos_iff.mpr hvT_ne
+    rw [hvrel, norm_mul]
+    simp only [map_mul]
+    rw [Complex.ofReal_mul, Complex.ofReal_mul]
+    field_simp [hnormvj.ne', hnormvT.ne', hr.ne']
+  -- sign relation between the outward normals gives wj = ± BT * (j.2 / r) * wp
+  have hsign_w : (wj = BT * ((j.2 : ℂ) / (r : ℂ)) * wp) ∨
+      (wj = - (BT * ((j.2 : ℂ) / (r : ℂ)) * wp)) := by
+    have hrel : wj / (j.2 : ℂ) = BT * (wp / (r : ℂ)) ∨
+        wj / (j.2 : ℂ) = - (BT * (wp / (r : ℂ))) := by
+      rcases hpar with heqpar | hnegpar
+      · have h := hu_j.symm.trans heqpar
+        rw [hu_p] at h
+        have h' : Aj * (wj / (j.2 : ℂ)) = Aj * (BT * (wp / (r : ℂ))) := by
+          calc
+            Aj * (wj / (j.2 : ℂ)) = chartDiskOutwardNormal j.1 q := hu_j.symm
+            _ = chartDiskOutwardNormal p q := heqpar
+            _ = BT * Aj * (wp / (r : ℂ)) := hu_p
+            _ = Aj * (BT * (wp / (r : ℂ))) := by ring
+        exact Or.inl (mul_left_cancel₀ hAj_ne h')
+      · have h := hu_j.symm.trans hnegpar
+        rw [hu_p] at h
+        have h' : Aj * (wj / (j.2 : ℂ)) = Aj * (- (BT * (wp / (r : ℂ)))) := by
+          calc
+            Aj * (wj / (j.2 : ℂ)) = chartDiskOutwardNormal j.1 q := hu_j.symm
+            _ = - chartDiskOutwardNormal p q := hnegpar
+            _ = - (BT * Aj * (wp / (r : ℂ))) := by rw [hu_p]
+            _ = Aj * (- (BT * (wp / (r : ℂ)))) := by ring
+        exact Or.inr (mul_left_cancel₀ hAj_ne h')
+    rcases hrel with hpos | hneg
+    · left
+      have hthis := congrArg (fun x : ℂ => (j.2 : ℂ) * x) hpos
+      field_simp [hj.ne', hr.ne'] at hthis ⊢
+      linear_combination hthis
+    · right
+      have hthis := congrArg (fun x : ℂ => (j.2 : ℂ) * x) hneg
+      field_simp [hj.ne', hr.ne'] at hthis ⊢
+      linear_combination hthis
+  -- the derivative of `diskTangencyFunction` is zero
+  have hhas := diskTangencyFunction_hasDerivAt j p ht0dom
+  have hBTvT : vT * BT = ((‖vT‖ : ℝ) : ℂ) := by
+    dsimp [BT]
+    have hnormpos : 0 < ‖vT‖ := norm_pos_iff.mpr hvT_ne
+    have hnormne : ((‖vT‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hnormpos.ne'
+    have hmul : vT * (starRingEnd ℂ) vT = (((‖vT‖ : ℝ) : ℂ)) ^ 2 := by
+      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+      push_cast
+      rfl
+    calc
+      vT * ((starRingEnd ℂ) vT / ((‖vT‖ : ℝ) : ℂ)) =
+          (vT * (starRingEnd ℂ) vT) / ((‖vT‖ : ℝ) : ℂ) := by ring
+      _ = (((‖vT‖ : ℝ) : ℂ)) ^ 2 / ((‖vT‖ : ℝ) : ℂ) := by rw [hmul]
+      _ = ((‖vT‖ : ℝ) : ℂ) := by field_simp [hnormne]
+  have hsinner : ⟪wp, vT * (wj * Complex.I)⟫_ℝ = 0 := by
+    have hwj_rel : ∃ eps : ℝ, (eps = 1 ∨ eps = -1) ∧
+        wj = (eps : ℂ) * (BT * ((j.2 : ℂ) / (r : ℂ)) * wp) := by
+      rcases hsign_w with hpos | hneg
+      · exact ⟨1, Or.inl rfl, by simpa using hpos⟩
+      · refine ⟨-1, Or.inr rfl, ?_⟩
+        simpa using hneg
+    rcases hwj_rel with ⟨eps, heps, hwrel⟩
+    have hvec_eq : vT * (wj * Complex.I) =
+        ((eps * (j.2 / r) * ‖vT‖ : ℝ) : ℂ) * (wp * Complex.I) := by
+      rw [hwrel]
+      have hre : ((j.2 / r : ℝ) : ℂ) = (j.2 : ℂ) / (r : ℂ) := by push_cast; rfl
+      rw [← hre]
+      have hBTvT' := hBTvT
+      -- rearrange and use vT * BT = ‖vT‖
+      calc
+        vT * (((eps : ℂ) * (BT * ((j.2 / r : ℝ) : ℂ) * wp)) * Complex.I) =
+            (eps : ℂ) * ((j.2 / r : ℝ) : ℂ) * (vT * BT) * (wp * Complex.I) := by ring
+        _ = (eps : ℂ) * ((j.2 / r : ℝ) : ℂ) * ((‖vT‖ : ℝ) : ℂ) *
+              (wp * Complex.I) := by rw [hBTvT']
+        _ = ((eps * (j.2 / r) * ‖vT‖ : ℝ) : ℂ) * (wp * Complex.I) := by
+              push_cast
+              ring
+    rw [hvec_eq, inner_mul_ofReal_right, inner_self_mul_I wp, mul_zero]
+  have hval : diskTangencyFunction j p t0 = r ^ 2 := by
+    change ‖ep (ej.symm (circleMap c j.2 t0)) - ep p‖ ^ 2 = r ^ 2
+    rw [ht0c, hz0_symm]
+    have htmp : ‖ep q - ep p‖ = r := by
+      simpa [wp, cp] using hnorm_wp
+    rw [htmp]
+  have hderiv_value : (2 * ⟪ep (ej.symm (circleMap c j.2 t0)) - cp,
+        deriv (fun z => ep (ej.symm z)) (circleMap c j.2 t0) *
+          (j.2 * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I))⟫_ℝ) = 0 := by
+    have h1 : ep (ej.symm (circleMap c j.2 t0)) - cp = wp := by
+      rw [ht0c, hz0_symm]
+    have hcircle_t : circleMap c j.2 t0 = z0 := ht0c
+    have h3 : (j.2 : ℂ) * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I) =
+        wj * Complex.I := by
+      have hc_eq : (j.2 : ℂ) * Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) = wj := by
+        have hfrom := ht0c
+        dsimp [circleMap] at hfrom
+        have hz : z0 - c = (j.2 : ℂ) * Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) := by
+          rw [← hfrom]
+          ring
+        simpa [wj] using hz.symm
+      calc
+        (j.2 : ℂ) * (Complex.exp (((t0 : ℝ) : ℂ) * Complex.I) * Complex.I) =
+            ((j.2 : ℂ) * Complex.exp (((t0 : ℝ) : ℂ) * Complex.I)) * Complex.I := by ring
+        _ = wj * Complex.I := by rw [hc_eq]
+    have h4 : deriv (fun z => ep (ej.symm z)) (circleMap c j.2 t0) = vT := by
+      rw [hcircle_t]
+    rw [h1, h3, h4]
+    change (2 : ℝ) * ⟪wp, vT * (wj * Complex.I)⟫_ℝ = 0
+    rw [hsinner]
+    ring
+  have hhas0 : HasDerivAt (diskTangencyFunction j p) 0 t0 := by
+    have htmp := hhas
+    convert htmp using 1
+    exact hderiv_value.symm
+  exact ⟨t0, ht0dom, ht0c, hval, hhas0.deriv⟩
+
+lemma countable_criticalValues_of_analyticOn
+    {U : Set ℝ} (hU : IsOpen U) {f : ℝ → ℝ}
+    (hf : AnalyticOnNhd ℝ f U) :
+    (f '' {x ∈ U | deriv f x = 0}).Countable := by
+  classical
+  let Z : Set ℝ := {x ∈ U | deriv f x = 0}
+  have hf' : AnalyticOnNhd ℝ (deriv f) U := hf.deriv_of_isOpen hU
+  let L : Set ℝ := interior Z
+  let D : Set ℝ := Z \ L
+  have hLopen : IsOpen L := isOpen_interior
+  have hLsubZ : L ⊆ Z := interior_subset
+  have hLsubU : L ⊆ U := fun x hx => (hLsubZ hx).1
+  have hDsubZ : D ⊆ Z := Set.sdiff_subset
+  have hZL : Z = L ∪ D := by
+    ext x
+    constructor
+    · intro hx
+      by_cases hxL : x ∈ L
+      · exact Or.inl hxL
+      · exact Or.inr ⟨hx, hxL⟩
+    · rintro (hx | hx)
+      · exact hLsubZ hx
+      · exact hDsubZ hx
+  -- local constancy on L
+  have hloc : ∀ x ∈ L, ∃ V : Set ℝ, IsOpen V ∧ x ∈ V ∧
+      ∀ y ∈ V ∩ L, f y = f x := by
+    intro x hx
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hLopen x hx
+    have hballL : Metric.ball x ε ⊆ L := hball
+    have hballU : Metric.ball x ε ⊆ U := hballL.trans hLsubU
+    have hdiff : DifferentiableOn ℝ f (Metric.ball x ε) :=
+      (hf.mono hballU).differentiableOn
+    have hderiv0 : (Metric.ball x ε).EqOn (deriv f) 0 := by
+      intro y hy
+      exact (hLsubZ (hballL hy)).2
+    obtain ⟨a, ha⟩ := Metric.isOpen_ball.exists_is_const_of_deriv_eq_zero
+      (convex_ball x ε).isPreconnected hdiff hderiv0
+    refine ⟨Metric.ball x ε, Metric.isOpen_ball, Metric.mem_ball_self hε, ?_⟩
+    intro y hy
+    rw [ha y hy.1, ha x (Metric.mem_ball_self hε)]
+  let V : ℝ → Set ℝ := fun x =>
+    if hx : x ∈ L then Classical.choose (hloc x hx) else Set.univ
+  have hVopen : ∀ x, IsOpen (V x) := by
+    intro x
+    by_cases hx : x ∈ L
+    · simp only [V, dite_eq_left hx]
+      exact (Classical.choose_spec (hloc x hx)).1
+    · simp only [V, dite_eq_right hx]
+      exact isOpen_univ
+  have hVmem : ∀ x ∈ L, x ∈ V x := by
+    intro x hx
+    simp only [V, dite_eq_left hx]
+    exact (Classical.choose_spec (hloc x hx)).2.1
+  have hVconst : ∀ x ∈ L, ∀ y ∈ V x ∩ L, f y = f x := by
+    intro x hx
+    simp only [V, dite_eq_left hx]
+    exact (Classical.choose_spec (hloc x hx)).2.2
+  have hLimage : (f '' L).Countable := by
+    have hLind : IsLindelof L := HereditarilyLindelofSpace.isLindelof L
+    obtain ⟨T, hTcount, hTsub, hcover⟩ :=
+      hLind.elim_nhds_subcover V (fun x hx => (hVopen x).mem_nhds (hVmem x hx))
+    have hsub : f '' L ⊆ f '' T := by
+      rintro v ⟨y, hyL, rfl⟩
+      have hycov : y ∈ ⋃ x ∈ T, V x := hcover hyL
+      rcases Set.mem_iUnion.mp hycov with ⟨x, hx⟩
+      rcases Set.mem_iUnion.mp hx with ⟨hxT, hyV⟩
+      refine ⟨x, hxT, ?_⟩
+      exact (hVconst x (hTsub x hxT) y ⟨hyV, hyL⟩).symm
+    exact (hTcount.image f).mono hsub
+  -- discreteness of `Z \ interior Z`
+  have hDdisc : IsDiscrete D := by
+    rw [isDiscrete_iff_forall_mem_exists_isOpen]
+    intro x hx
+    have hxZ : x ∈ Z := hx.1
+    have hxnotL : x ∉ L := hx.2
+    rcases (hf' x hxZ.1).eventually_eq_zero_or_eventually_ne_zero with hzero | hne
+    · exfalso
+      apply hxnotL
+      rw [show L = interior Z from rfl, mem_interior]
+      -- hzero : ∀ᶠ y in 𝓝 x, deriv f y = 0
+      rw [_root_.eventually_nhds_iff] at hzero
+      obtain ⟨W, hWsub, hWopen, hxW⟩ := hzero
+      refine ⟨W ∩ U, ?_, hWopen.inter hU, ⟨hxW, hxZ.1⟩⟩
+      intro y hy
+      exact ⟨hy.2, hWsub y hy.1⟩
+    · rw [eventually_nhdsWithin_iff] at hne
+      rw [_root_.eventually_nhds_iff] at hne
+      obtain ⟨W, hWsub, hWopen, hxW⟩ := hne
+      refine ⟨W, hWopen, ?_⟩
+      ext y
+      constructor
+      · intro hy
+        have hyD : y ∈ D := hy.2
+        have hyx : y = x := by
+          by_contra hne_y
+          exact (hWsub y hy.1 hne_y) hyD.1.2
+        rw [mem_singleton_iff]
+        exact hyx
+      · intro hy
+        rw [mem_singleton_iff] at hy
+        subst hy
+        exact ⟨hxW, hx⟩
+  have hDcount : D.Countable :=
+    (HereditarilyLindelofSpace.isLindelof D).countable_of_isDiscrete hDdisc
+  have hZcount : (f '' Z).Countable := by
+    rw [hZL, Set.image_union]
+    exact hLimage.union (hDcount.image f)
+  simpa [Z] using hZcount
+
+
+def ChartDiskFamilyNoTangent {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (s : Finset (X × ℝ)) : Prop :=
+  ∀ i ∈ s, ∀ j ∈ s, i ≠ j →
+    ∀ q ∈ frontier (perronChartDisk i.1 i.2) ∩
+      frontier (perronChartDisk j.1 j.2),
+      chartDiskOutwardNormal i.1 q ≠ chartDiskOutwardNormal j.1 q ∧
+      chartDiskOutwardNormal i.1 q ≠ - chartDiskOutwardNormal j.1 q
+
+lemma ChartDiskFamilyNoTangent.noAntipodal {X : Type*} [TopologicalSpace X]
+    [ChartedSpace ℂ X] {s : Finset (X × ℝ)}
+    (h : ChartDiskFamilyNoTangent s) : ChartDiskFamilyNoAntipodal s :=
+  fun i hi j hj hij q hq => (h i hi j hj hij q hq).2
+
+theorem exists_radius_chartDiskFamily_noTangent
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {s : Finset (X × ℝ)} {p : X} {r0 r1 : ℝ}
+    (hvalid : IsProperChartDiskFamily s)
+    (hnotan : ChartDiskFamilyNoTangent s)
+    (hr0 : 0 ≤ r0) (hr01 : r0 < r1)
+    (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) r1 ⊆
+      (extChartAt 𝓘(ℂ) p).target) :
+    ∃ r, r ∈ Ioo r0 r1 ∧ ∃ hnotmem : (p, r) ∉ s,
+      IsProperChartDiskFamily (s.cons (p, r) hnotmem) ∧
+      ChartDiskFamilyNoTangent (s.cons (p, r) hnotmem) := by
+  classical
+  let CV : (X × ℝ) → Set ℝ := fun j =>
+    diskTangencyFunction j p '' {t ∈ diskTangencyDomain j p |
+      deriv (diskTangencyFunction j p) t = 0}
+  have hCV : ∀ j, (CV j).Countable := by
+    intro j
+    exact countable_criticalValues_of_analyticOn (diskTangencyDomain_open j p)
+      (diskTangencyFunction_analyticOn j p)
+  let bad : (X × ℝ) → Set ℝ := fun j => {r : ℝ | 0 < r ∧ r ^ 2 ∈ CV j}
+  have hbad_j : ∀ j, (bad j).Countable := by
+    intro j
+    have himg : (Real.sqrt '' CV j).Countable := (hCV j).image Real.sqrt
+    refine himg.mono ?_
+    rintro r ⟨hrpos, hcrit⟩
+    exact ⟨r ^ 2, hcrit, Real.sqrt_sq hrpos.le⟩
+  let Bad : Set ℝ := (⋃ j ∈ (s : Set (X × ℝ)), bad j) ∪
+    ((fun r : ℝ => (p, r)) ⁻¹' (s : Set (X × ℝ)))
+  have hBad_pre : ((fun r : ℝ => (p, r)) ⁻¹' (s : Set (X × ℝ))).Countable := by
+    have hinj : Function.Injective (fun r : ℝ => (p, r)) := by
+      intro a b h
+      simpa using h
+    exact (Finset.countable_toSet s).preimage hinj
+  have hBad : Bad.Countable :=
+    ((Finset.countable_toSet s).biUnion (fun j _ => hbad_j j)).union hBad_pre
+  have hnotsub : ¬ (Ioo r0 r1 ⊆ Bad) := by
+    intro hsub
+    have hcount : (Ioo r0 r1).Countable := hBad.mono hsub
+    have hle : Cardinal.mk ↥(Ioo r0 r1) ≤ Cardinal.aleph0 :=
+      Cardinal.le_aleph0_iff_set_countable.mpr hcount
+    rw [Cardinal.mk_Ioo_real hr01] at hle
+    exact (not_le.mpr Cardinal.aleph0_lt_continuum) hle
+  obtain ⟨r, hrIoo, hrnotBad⟩ := Set.not_subset.mp hnotsub
+  have hrpos : 0 < r := lt_of_le_of_lt hr0 hrIoo.1
+  have hrle_r1 : r ≤ r1 := le_of_lt hrIoo.2
+  have hclosedp_r : Metric.closedBall (extChartAt 𝓘(ℂ) p p) r ⊆
+      (extChartAt 𝓘(ℂ) p).target :=
+    (Metric.closedBall_subset_closedBall hrle_r1).trans hclosed
+  have hnotmem : (p, r) ∉ s := by
+    intro hmem
+    exact hrnotBad (Or.inr hmem)
+  have hproper_insert : IsProperChartDiskFamily (s.cons (p, r) hnotmem) := by
+    intro i hi
+    rw [Finset.mem_cons] at hi
+    rcases hi with rfl | his
+    · exact ⟨hrpos, hclosedp_r⟩
+    · exact hvalid i his
+  have hnew_old : ∀ j ∈ s,
+      ∀ q ∈ frontier (perronChartDisk p r) ∩
+        frontier (perronChartDisk j.1 j.2),
+      chartDiskOutwardNormal j.1 q ≠ chartDiskOutwardNormal p q ∧
+      chartDiskOutwardNormal j.1 q ≠ - chartDiskOutwardNormal p q := by
+    intro j hj q hq
+    have hqnew : q ∈ frontier (perronChartDisk p r) := hq.1
+    have hqold : q ∈ frontier (perronChartDisk j.1 j.2) := hq.2
+    constructor
+    · intro heq
+      have hcrit : r ^ 2 ∈ CV j := by
+        rcases hvalid j hj with ⟨hrj, hclosedj⟩
+        obtain ⟨t0, ht0dom, _ht0c, hval, hderiv⟩ :=
+          exists_critical_of_parallel_normals (j := j) (p := p) (r := r) (q := q)
+            hrj hrpos hclosedj hclosedp_r hqold hqnew (Or.inl heq)
+        exact ⟨t0, ⟨ht0dom, hderiv⟩, hval⟩
+      exact hrnotBad (Or.inl (Set.mem_iUnion₂.mpr ⟨j, hj, hrpos, hcrit⟩))
+    · intro hneg
+      have hcrit : r ^ 2 ∈ CV j := by
+        rcases hvalid j hj with ⟨hrj, hclosedj⟩
+        obtain ⟨t0, ht0dom, _ht0c, hval, hderiv⟩ :=
+          exists_critical_of_parallel_normals (j := j) (p := p) (r := r) (q := q)
+            hrj hrpos hclosedj hclosedp_r hqold hqnew (Or.inr hneg)
+        exact ⟨t0, ⟨ht0dom, hderiv⟩, hval⟩
+      exact hrnotBad (Or.inl (Set.mem_iUnion₂.mpr ⟨j, hj, hrpos, hcrit⟩))
+  have hnotan_insert : ChartDiskFamilyNoTangent (s.cons (p, r) hnotmem) := by
+    intro i hi j hj hij q hq
+    rw [Finset.mem_cons] at hi hj
+    rcases hi with rfl | his
+    · rcases hj with hjp | hjs
+      · subst j
+        exact (hij rfl).elim
+      · have h := hnew_old j hjs q hq
+        constructor
+        · intro heq
+          exact h.1 heq.symm
+        · intro hneg
+          exact h.2 (by rw [hneg]; ring)
+    · rcases hj with hjp | hjs
+      · subst j
+        have hq' : q ∈ frontier (perronChartDisk p r) ∩
+            frontier (perronChartDisk i.1 i.2) := ⟨hq.2, hq.1⟩
+        have h := hnew_old i his q hq'
+        constructor
+        · exact h.1
+        · exact h.2
+      · exact hnotan i his j hjs hij q hq
+  exact ⟨r, hrIoo, hnotmem, hproper_insert, hnotan_insert⟩
+
+
+/-- Frontier barriers on the hole-filled domain of a proper tangent-free finite chart-disk
+family. -/
+theorem frontierBarrier_of_chartDiskFamily
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [LocallyConnectedSpace X]
+    {s : Finset (X × ℝ)} {p₀ : X}
+    (hvalid : IsProperChartDiskFamily s)
+    (hnotan : ChartDiskFamilyNoTangent s)
+    (hconn : IsPreconnected (chartDiskFamilySet s))
+    (hp₀ : p₀ ∈ chartDiskFamilySet s)
+    (hfin : (unboundedComplementaryComponents (chartDiskFamilySet s)).Finite) :
+    ∀ q ∈ frontier (holeFilledDomain (chartDiskFamilySet s) p₀),
+      Nonempty (FrontierBarrier (holeFilledDomain (chartDiskFamilySet s) p₀) q) := by
+  have hUfin : IsFiniteUnionChartDisks (chartDiskFamilySet s) := ⟨s, rfl⟩
+  refine frontier_holeFilledDomain_exists_frontierBarrier hUfin hfin ?_
+  intro q hq hqnot
+  exact localBarrierWitness_of_chartDiskFamily hvalid hnotan.noAntipodal hconn hp₀ hfin hq hqnot
+
+/-- Disjoint-neighbourhood variant of `frontierBarrier_of_chartDiskFamily`. -/
+theorem frontierBarrier_disjoint_of_chartDiskFamily
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [LocallyConnectedSpace X]
+    {s : Finset (X × ℝ)} {p₀ : X}
+    (hvalid : IsProperChartDiskFamily s)
+    (hnotan : ChartDiskFamilyNoTangent s)
+    (hconn : IsPreconnected (chartDiskFamilySet s))
+    (hp₀ : p₀ ∈ chartDiskFamilySet s)
+    (hfin : (unboundedComplementaryComponents (chartDiskFamilySet s)).Finite)
+    {S : Set X} (hS : IsClosed S)
+    (hdisj : ∀ q ∈ frontier (holeFilledDomain (chartDiskFamilySet s) p₀), q ∉ S) :
+    ∀ q ∈ frontier (holeFilledDomain (chartDiskFamilySet s) p₀),
+      ∃ B : FrontierBarrier (holeFilledDomain (chartDiskFamilySet s) p₀) q,
+        ∀ p ∈ B.nhd, p ∉ S := by
+  have hUfin : IsFiniteUnionChartDisks (chartDiskFamilySet s) := ⟨s, rfl⟩
+  refine frontier_holeFilledDomain_exists_frontierBarrier_disjoint hUfin hfin ?_ hS hdisj
+  intro q hq hqnot
+  exact localBarrierWitness_of_chartDiskFamily hvalid hnotan.noAntipodal hconn hp₀ hfin hq hqnot
 
 
 end RiemannSurface
