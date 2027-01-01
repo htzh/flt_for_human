@@ -102,10 +102,40 @@ instead.  The deck-transformation packaging already exists
   `frontier_holeFilledDomain_exists_frontierBarrier_disjoint`), the Green-family gluing
   theorem `greenFamilyLowerPoleBound_of_gluingData` (and its corollary
   `greenFamilyLowerPoleBound_of_gluingData'`), the bounded Perron family
-  `perronFamilyWithBound` with `perronFamilyWithBound_isPerronFamily` and
+  `perronFamilyWithBound` (now with the classical upper limsup boundary condition)
+  with `perronFamilyWithBound_isPerronFamily` and
   `perronFunction_perronFamilyWithBound`, and the explicit chart-disk witness
   `greenFamilyLowerPoleBound_perronChartDisk`
-  (`GreenFamilyLowerPoleBound (perronChartDisk p₀ r₀) p₀ r₀`).
+  (`GreenFamilyLowerPoleBound (perronChartDisk p₀ r₀) p₀ r₀`).  The barrier interface
+  now uses `ContinuousOn barrier (closure nhd ∩ closure Ω)` and the slit witness is
+  restricted to `closure (perronChartDisk q δ) ∩ closure Ω`, so corner/slit barriers are
+  inhabitable.  The annular Perron layer has landed:
+  `isConnected_sdiff_closure_perronChartDisk`,
+  `perronFamilyWithBound_le_radial`, `perronFunction_perronFamilyWithBound_le_radial`,
+  `perronFunction_perronFamilyWithBound_inner_ineq`,
+  `perronFunction_perronFamilyWithBound_neg`,
+  `perronFunction_perronFamilyWithBound_le_neg_on_compact`,
+  `perronFunction_perronFamilyWithBound_outer_ineq`, and
+  `SubharmonicOn.le_of_frontier_of_limsup`, together with harmonic/subharmonic chart
+  algebra helpers and chart-disk closure/annulus geometry lemmas.  The conditional gluing
+  instantiation is also landed for a general connected open `Ω`: the barrier bump
+  `exists_perronFamilyWithBound_barrier_bump`, the strict positivity propagation
+  `perronFunction_perronFamilyWithBound_gt_neg_one`, the uniform outer-circle bound
+  `perronFunction_perronFamilyWithBound_exists_alpha`, the general two-radius comparison
+  `perronFamilyWithBound_le_radial_of_bound` /
+  `perronFunction_perronFamilyWithBound_le_radial_of_bound`, the sharper inner inequality
+  `perronFunction_perronFamilyWithBound_inner_ineq_of_bound`, the pole-upper estimate
+  `perronFunction_perronFamilyWithBound_pole_upper`, and the final instantiation
+  `greenFamilyLowerPoleBound_of_perronFunctionWithBound` /
+  `greenFamilyLowerPoleBound_of_perronFamilyWithBound_gluing`.  The scalar parameters are
+  now eliminated: `perronFunction_perronFamilyWithBound_exists_beta` supplies the uniform
+  negative gap `β > 0`, and
+  `greenFamilyLowerPoleBound_of_perronFamilyWithBound_of_barrier` is the full existential
+  gluing theorem on a connected open `Ω` containing `closure (perronChartDisk p₀ r₀)`,
+  given an outer frontier barrier whose neighbourhood avoids `perronChartDisk p₀ r₂`.
+  The local single-disk barrier reduction is also conditional-ready:
+  `exteriorDiskBarrierWitness_of_local_norm_sq` and
+  `localBarrierWitness_of_local_norm_sq` consume the local squared-norm inequality.
 * `Reserve/RiemannSurface/GreenFunction.lean`: `GreenUniformizerAtlas.exists_globalPhi`
   now takes `HasLocallyConstantSplitting` on `Ω`; the global uniformizer is exposed as
   `exists_global_uniformizer_of_splitting`, with the old `exists_global_uniformizer`
@@ -677,8 +707,15 @@ local `LocalBarrierWitness` at every point of `frontier U` into barriers on
 `greenFamilyLowerPoleBound_of_gluingData` and the bounded Perron family
 `perronFamilyWithBound` are also landed.  The nested filled-disk exhaustion `Ω_n` as data,
 deriving `LocalBarrierWitness` for actual finite unions of chart disks (single-disk
-tangent exterior disk / multi-disk slit / generic-position cusp handling), and
-instantiating the Perron gluing inequalities on `Ω_n` still remain to be built.
+tangent exterior disk / multi-disk slit / generic-position cusp handling), and the
+final gluing instantiation on `Ω_n` remain to be built.  The barrier bump, the uniform
+`α < 1`, the uniform negative gap `β`, the two-radius comparison, the scalar feasibility
+choice and the final gluing assembly on a general connected `Ω` are now all landed
+(`greenFamilyLowerPoleBound_of_perronFamilyWithBound_of_barrier`).  The remaining gaps
+are: deriving the local squared-norm inequality from the chart transition/Taylor
+expansion (`exteriorDiskBarrierWitness_of_local_norm_sq` is the consuming interface),
+the multi-disk corner/generic-radius witness, and the nested exhaustion geometry from the
+countable chart-disk cover.
 
 1. **Countable disk cover.**  Reuse `exists_countable_chartDisk_cover` on `Y` (it needs
    `[SecondCountableTopology Y]`; the universal cover gets this from
