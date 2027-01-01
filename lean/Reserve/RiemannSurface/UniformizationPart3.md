@@ -1,14 +1,16 @@
 # Part 3: exhaustion splitting (L3) — Plan A/Plan B feasibility
 
-> **Status: research/design note; no Lean source or commit.**  Gaps 1–3 are closed in the
-> workspace (commit `4fe0f98`); the outstanding Part 2 items are the exhaustion splitting
+> **Status: Step 1 landed; Step 2 and Step 3 open.**  Gaps 1–3 are closed in the
+> workspace (commit `4fe0f98`); the remaining Part 2 items are the exhaustion splitting
 > theorem L3 and the independent diagonal normal-family module
-> `Reserve/RiemannSurface/NormalFamilies.lean` (still absent).  This note records the
-> actual local assets, the state of the Plan A (loop-transport + grid factorization +
-> boundary-separation) and Plan B (abelian interface + finite 2-chain/triangulation)
-> proposals, and a staged work plan.  In particular it records an important inventory
-> correction: the current `LocallyConstantCech.lean` has **no** path/cocycle transport
-> API; only the splitting theorem and the splitting predicates are exposed.
+> `Reserve/RiemannSurface/NormalFamilies.lean` (still absent).  The arbitrary-group
+> path/cocycle transport API and the loop-monodromy characterization have now landed in
+> the new module `Reserve/RiemannSurface/CocycleTransport.lean`, together with the
+> parallel `HasLocallyConstantCommSplitting` predicate and the omitted-point
+> compactness lemma.  Existing arbitrary-group interfaces were not replaced or
+> changed.  This note records the local assets, the state of the Plan A
+> (loop-transport + grid factorization + boundary-separation) and Plan B (abelian
+> interface + finite 2-chain/triangulation) proposals, and a staged work plan.
 
 ## 0. Scope and current L3 target
 
@@ -58,6 +60,48 @@ splitting theorem does.  Once the theorem above is proved, filling the fields of
 `NormalFamilies.lean` is a completely separate gap: it needs diagonal Montel extraction
 over `exists_countable_chartDisk_cover`, not L3, and can proceed in parallel.
 
+## 0.1 Implementation update (this round)
+
+**Landed in `Reserve/RiemannSurface/CocycleTransport.lean`** (new file; no existing
+Lean interface changed; no commit):
+
+* `LocallyConstantCocycle.bundleCore` (discrete `G`-bundle), `cocycleBundleCover`
+  (covering-map proof), `cocyclePathStart`, `cocycleTransportFrom`,
+  `cocycleTransport`, `transportFromAux`.
+* Transport laws: `cocycleTransportFrom_congr`, `cocycleTransportFrom_eq_mul`
+  (transport from `a` is `a * transport from 1`), `cocycleTransportFrom_trans`,
+  `cocycleTransport_refl`, `cocycleTransport_congr`, `cocycleTransport_trans`,
+  `cocycleTransport_symm`, and `cocycleTransport_eq_of_loop_trivial`.
+* Splitting/section bridge and lift helpers: `continuous_leftMul_total`,
+  `continuous_section_of_splitting`, `splitting_of_continuous_section`,
+  `liftPath_congr_start`, `transportFromAux_eq_liftPath_endpoint`,
+  `liftPath_endpoint_snd_eq_transport`.
+* Loop criterion:
+  `hasLocallyConstantSplitting_of_loop_transport_trivial`,
+  `loop_transport_eq_one_of_hasLocallyConstantSplitting`, and
+  `hasLocallyConstantSplitting_iff_loop_transport` (the exact replacement for the
+  previously proposed name `hasLocallyConstantSplitting_iff_loop_transport_eq_one`).
+* Parallel commutative interface: `HasLocallyConstantCommSplitting`,
+  `hasLocallyConstantCommSplitting_of_hasLocallyConstantSplitting`,
+  `hasLocallyConstantCommSplitting_of_simplyConnected`,
+  `exists_splitting_of_hasLocallyConstantCommSplitting`.  The existing
+  `HasLocallyConstantSplitting`, `HasLocallyConstantAddSplitting`,
+  `ExhaustionSplittingData`, and `GreenFunction` declarations are untouched.
+* Topology helper: `exists_mem_unbounded_not_mem_image` (a compact image misses a point
+  of any set with non-compact closure).
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.CocycleTransport Reserve.RiemannSurface.NoncompactExhaustion`
+passes cleanly; no `sorry`, `admit`, new axioms, or linter suppression.  `#print axioms`
+on the loop criterion, the commutative transfer, and the omitted-point lemma reports
+only `propext`, `Classical.choice`, `Quot.sound`.
+
+**Remaining gaps.**  Step 2 (abstract grid factorization and rectilinear
+grid/Jordan layer), Step 3 (boundary separation / `hasLocallyConstantSplitting_holeFilledDomain`),
+the complement equality `holeFilledCore U = holeFilledDomain U p₀` for the stage unions
+(Risk §6.1), moving the concrete `GreenFunction` / root-gluing / `ExhaustionSplittingData`
+consumers to the new commutative predicate if desired, and `NormalFamilies.lean`.
+
 ## 1. The proposal and mathematical sanity checks
 
 ### 1.1 Why pure Čech/collar-extension shortcuts fail
@@ -105,8 +149,8 @@ a missing collar-extension theorem, not the existence of a formalized negative e
 
 ### 1.3 Sanity checks
 
-* **Step 1 is true and is the right formal interface**, but it is new infrastructure:
-  the current tree exposes no transport/monodromy API at all.  See §2.1.
+* **Step 1 is landed** in `CocycleTransport.lean`: the arbitrary-group transport API and
+  the loop criterion are now available.  See §2.1 and §3.1.
 * **Step 2 is mathematically sound**, but it is not merely path algebra.  It needs a
   finite cubical grid regularization of the compact bad set
   `K = H⁻¹(Y \ Ω_n)`, a finite decomposition of the boundary of the bad region into
@@ -156,12 +200,33 @@ Exact exposed declarations:
   `hasLocallyConstantAddSplitting_of_hasLocallyConstantSplitting`,
   `hasLocallyConstantAddSplitting_of_simplyConnected`.
 
-**Inventory correction.**  There is **no** loop/transport/monodromy lemma in this file
-(or elsewhere in `Reserve/RiemannSurface`).  The proof of
-`LocallyConstantCocycle.exists_splitting` constructs an internal `FiberBundleCore` and
-uses `FiberBundle.isCoveringMap` and `_root_.IsCoveringMap.existsUnique_continuousMap_lifts`,
-but the bundle, its monodromy, and the path-transport construction are not exposed.
-All new transport API in §3.1 is genuinely missing.
+**Transport API location.**  This file itself still contains no loop/transport lemma.
+The exposed arbitrary-group transport API now lives in
+`Reserve/RiemannSurface/CocycleTransport.lean` (below); the internal bundle used by
+`exists_splitting` was extracted there as `bundleCore` / `cocycleBundleCover`.
+
+#### `Reserve/RiemannSurface/CocycleTransport.lean`
+
+New module added this round.  It provides the arbitrary-group (`[Group G]`) API without
+changing any existing declarations:
+
+* Bundle/transport core: `LocallyConstantCocycle.bundleCore`, `cocycleBundleCover`,
+  `cocyclePathStart`, `cocycleTransportFrom`, `cocycleTransport`.
+* Path laws: `cocycleTransportFrom_congr` (homotopy invariance),
+  `cocycleTransportFrom_eq_mul`, `cocycleTransportFrom_trans`,
+  `cocycleTransport_refl`, `cocycleTransport_congr`, `cocycleTransport_trans`,
+  `cocycleTransport_symm`, `cocycleTransport_eq_of_loop_trivial`.
+* Section/transport bridge: `continuous_section_of_splitting`,
+  `splitting_of_continuous_section`, `liftPath_congr_start`,
+  `transportFromAux_eq_liftPath_endpoint`, `liftPath_endpoint_snd_eq_transport`.
+* Loop characterization: `hasLocallyConstantSplitting_of_loop_transport_trivial`,
+  `loop_transport_eq_one_of_hasLocallyConstantSplitting`,
+  `hasLocallyConstantSplitting_iff_loop_transport`.
+* Parallel commutative interface: `HasLocallyConstantCommSplitting`,
+  `hasLocallyConstantCommSplitting_of_hasLocallyConstantSplitting`,
+  `hasLocallyConstantCommSplitting_of_simplyConnected`,
+  `exists_splitting_of_hasLocallyConstantCommSplitting`.
+* Topology helper: `exists_mem_unbounded_not_mem_image`.
 
 #### `Reserve/RiemannSurface/LocalToGlobal.lean`
 
@@ -328,60 +393,44 @@ graph must build that lemma; it cannot be quoted from the current tree.
 
 ## 3. Detailed feasibility
 
-### 3.1 Step 1: loop-monodromy equivalence
+### 3.1 Step 1: loop-monodromy equivalence (landed)
 
-**Statement to prove.**  On a connected, locally path-connected `Z`, for every open
-cover `U`, group `G`, and locally constant cocycle `c : LocallyConstantCocycle U G`,
-`HasLocallyConstantSplitting Z` holds if and only if the transport around every loop
-(based at every point) is `1`.  In Lean it is convenient to state the equivalence
-cover-by-cover/cocycle-by-cocycle and then package it:
+**Landed in `CocycleTransport.lean`.**  For a connected locally path-connected `Z`,
+`LocallyConstantCocycle.hasLocallyConstantSplitting_iff_loop_transport` states:
 
 ```lean
-theorem hasLocallyConstantSplitting_iff_loop_transport_eq_one
-    {Z : Type*} [TopologicalSpace Z] [ConnectedSpace Z]
+theorem hasLocallyConstantSplitting_iff_loop_transport
+    {Z : Type uΩ} [TopologicalSpace Z] [ConnectedSpace Z]
     [LocallyPathConnectedSpace Z] :
-    HasLocallyConstantSplitting Z ↔
-      ∀ {ι : Type*} (U : ι → Set Z), (∀ i, IsOpen (U i)) →
-        (⋃ i, U i) = Set.univ →
-        ∀ (G : Type*) [Group G] (c : LocallyConstantCocycle U G)
+    HasLocallyConstantSplitting.{uΩ, uι, uG} Z ↔
+      ∀ {ι : Type uι} (U : ι → Set Z) (hUopen : ∀ i, IsOpen (U i))
+        (hUcover : (⋃ i, U i) = Set.univ),
+        ∀ (G : Type uG) [Group G] (ω : LocallyConstantCocycle U G)
           (x : Z) (γ : Path x x),
-          cocycleTransport U c γ = 1
+          cocycleTransport hUopen hUcover ω γ = 1
 ```
 
-**What exists.**  The proof of `LocallyConstantCocycle.exists_splitting` already builds
-the discrete `G`-bundle whose transition functions are the cocycle and proves it is a
-covering map.  Mathlib's `IsCoveringMap.monodromy`, `liftPath`, and
-`liftPath_apply_one_eq_of_homotopicRel` supply the homotopy-invariant lifting engine.
+The implementation is complete for arbitrary groups:
 
-**What must be built.**
+* `bundleCore` is the discrete `G`-bundle with right-multiplication transition maps;
+  `cocycleBundleCover` proves it is a covering map.
+* `cocycleTransportFrom` is the second component of the endpoint of
+  `IsCoveringMap.liftPath`; `cocycleTransport` is the case of starting value `1`.
+  Homotopy invariance uses `liftPath_apply_one_eq_of_homotopicRel`.
+* `cocycleTransportFrom_eq_mul` is proved using continuity of the left-multiplication
+  self-map of the total space (`continuous_leftMul_total`) and
+  `liftPath_congr_start`.  The concatenation/reversal identities are
+  `cocycleTransport_trans` / `cocycleTransport_symm`; `cocycleTransport_refl` is the
+  constant-path case.
+* The forward direction uses `continuous_section_of_splitting` and
+  `splitting_of_continuous_section`; the converse constructs a continuous section with
+  `IsLocalHomeomorph.existsUnique_continuousMap_lifts`, using
+  `cocycleTransport_eq_of_loop_trivial` and `liftPath_endpoint_snd_eq_transport` to prove
+  the uniqueness condition, then extracts a splitting with
+  `splitting_of_continuous_section`.
 
-1. Extract the internal `FiberBundleCore` from `exists_splitting` into a reusable
-   definition `LocallyConstantCocycle.bundle` / `cocycleProj`, with a proof of
-   `IsCoveringMap`.
-2. Define `cocycleTransport` along a path (using `liftPath` and local trivialization
-   coordinates) and prove:
-   * `transport_refl`, `transport_trans`, `transport_symm` (with the correct inverse
-     convention);
-   * invariance under `Path.Homotopic` / homotopy relative to endpoints;
-   * `transport_eq_one_of_splitting`: a split cocycle has trivial loop transport
-     (this direction is short from the cocycle identity).
-3. Prove the converse: trivial loop transport gives a splitting.  Construct a global
-   section of the cocycle bundle by lifting paths from a chosen basepoint, use the
-   loop criterion to show path independence, then read off the locally constant
-   cochains `a i`.  Equivalently, use the covering monodromy API
-   (`monodromy_eq_id_iff`) plus a construction of a section from a trivial monodromy
-   action.  This is substantially more than a wrapper around the existing
-   `exists_splitting` theorem.
-4. Handle the `AddGroup`/`CommGroup` variants if the interface is weakened (see §3.4).
-
-**Assessment.**  New but self-contained topological infrastructure; no planar topology
-and no hard analysis.  Expect a new module (for example
-`Reserve/RiemannSurface/CocycleTransport.lean`) or an extension of
-`LocallyConstantCech.lean` of a few hundred lines.  This is the lowest-risk high-value
-deliverable and should be done first.  Note that connected + locally path-connected
-must be converted to `PathConnectedSpace` (Mathlib has
-`PathConnectedSpace.of_locallyPathConnectedSpace` under `[ConnectedSpace Z]`); do not
-assume the wrong typeclass.
+`cocycleTransport_eq_of_loop_trivial` is also the reusable path-comparison lemma needed
+by the Step 2 factorization.  No Step 1 work remains for the arbitrary-group interface.
 
 ### 3.2 Step 2: finite grid factorization
 
@@ -560,6 +609,16 @@ The cleanest options are:
    union, homeomorphism, chain, and chart-disk lemmas.  This avoids touching the
    existing general theorems but duplicates their statements.
 
+Option 2's predicate and basic API have now landed in `CocycleTransport.lean`:
+`HasLocallyConstantCommSplitting`,
+`hasLocallyConstantCommSplitting_of_hasLocallyConstantSplitting`,
+`hasLocallyConstantCommSplitting_of_simplyConnected`, and
+`exists_splitting_of_hasLocallyConstantCommSplitting`.  The concrete consumers
+(`GreenUniformizerAtlas.exists_globalPhi`, `exists_global_uniformizer_of_splitting`,
+`exists_global_root_of_splitting`, `ExhaustionSplittingData`) have **not** yet been
+moved to it; that is a later signature-only change, and the abelian L1/union/chain
+lemmas still need to be added for the Step 2 path.
+
 Either way the interface change is small-to-moderate, not the risk.  The risk is the
 proof engine Plan B wants to use.
 
@@ -635,21 +694,19 @@ final `noncompact_uniformization` cannot be completed without eventually closing
 
 ### 5.1 First deliverables (smallest and most isolating)
 
-1. **Transport API and loop-monodromy equivalence** — new module
-   `Reserve/RiemannSurface/CocycleTransport.lean` (or append to
-   `LocallyConstantCech.lean`).
-   * Expose `LocallyConstantCocycle.bundle`/`cocycleProj` and its
-     `IsCoveringMap` instance.
-   * Define `cocycleTransport`; prove refl/trans/symm/homotopy invariance; prove
-     splitting implies trivial loop transport; prove trivial loop transport implies
-     splitting.
-   * Acceptance: `hasLocallyConstantSplitting_iff_loop_transport_eq_one`; no `sorry`;
-     targeted build of the module passes within the two-minute limit; `#print axioms`
-     clean.
-2. **Omitted-point lemma** — in the same module or a small topology helper.
+1. **Transport API and loop-monodromy equivalence** — **landed** in
+   `Reserve/RiemannSurface/CocycleTransport.lean`.
+   * Exposed `LocallyConstantCocycle.bundleCore`/`cocycleBundleCover` and the covering
+     statement, plus `cocycleTransportFrom`/`cocycleTransport`.
+   * Proved refl/trans/symm/homotopy invariance, splitting implies trivial loop
+     transport, and trivial loop transport implies splitting.
+   * Acceptance met: `hasLocallyConstantSplitting_iff_loop_transport`; no `sorry`;
+     targeted build passes within the two-minute limit; `#print axioms` clean.
+2. **Omitted-point lemma** — **landed** in the same module as
+   `exists_mem_unbounded_not_mem_image`.
    * `exists_mem_unbounded_not_mem_image` for a compact image and a component with
-     non-compact closure; no continuity of `H` needed beyond compact image.
-   * Acceptance: instantiated for `B_k` compact disk and
+     non-compact closure; no continuity of `f` is needed beyond compact image.
+   * Acceptance: applies to any compact `B_k` and
      `C ∈ unboundedComplementaryComponents U`; no extra assumptions.
 3. **Abstract grid factorization** — new module or section of `CocycleTransport.lean`.
    * Define a `GridFactorization`/`SquareGridData` structure carrying the finite grid,
@@ -704,10 +761,11 @@ final `noncompact_uniformization` cannot be completed without eventually closing
    actual complement components of `Ω_n`, and the omitted-point lemma may need a
    different argument for any bounded leftover components.
 2. **`H(B)` compactly omits points at the right stage.**  The omitted-point lemma is
-   automatic only when `H(B)` is compact and `¬ IsCompact (closure C_j)`.  For a grid
-   disk `B_k` this means using the **closed** disk/compact polyomino and ensuring
-   `H(∂B_k) ⊆ Ω_n`; an open or half-open cell is not enough.  Also, the points `y_j`
-   depend on `H`; there is no single finite set chosen before `H`.
+   now landed as `exists_mem_unbounded_not_mem_image`; it can be applied only when
+   `H(B)` is compact and `¬ IsCompact (closure C_j)`.  For a grid disk `B_k` this means
+   using the **closed** disk/compact polyomino and ensuring `H(∂B_k) ⊆ Ω_n`; an open or
+   half-open cell is not enough.  Also, the points `y_j` depend on `H`; there is no
+   single finite set chosen before `H`.
 3. **`H` is only continuous.**  The tangency-free normal lemmas in
    `ChartDiskBarriers.lean` are analytic facts about chart transitions and
    chart-disk frontiers.  They do not imply any smoothness/transversality of a general
