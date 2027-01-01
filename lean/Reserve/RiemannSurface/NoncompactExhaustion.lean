@@ -39,12 +39,23 @@ open RiemannSurface.DiskPoisson
 
 /-! ## A local barrier interface -/
 
+/-- Local chart-wise harmonicity: near every point of `U`, `u` is harmonic in the
+canonical chart of that point. -/
+def HarmonicOnCharts {Y : Type*} [TopologicalSpace Y] [ChartedSpace ℂ Y]
+    (U : Set Y) (u : Y → ℝ) : Prop :=
+  ∀ q ∈ U, ∃ R > 0,
+    Metric.closedBall (extChartAt 𝓘(ℂ) q q) R ⊆ (extChartAt 𝓘(ℂ) q).target ∧
+    perronChartDisk q R ⊆ U ∧
+    InnerProductSpace.HarmonicOnNhd
+      (fun w => u ((extChartAt 𝓘(ℂ) q).symm w))
+      (Metric.ball (extChartAt 𝓘(ℂ) q q) R)
+
 /-- A local barrier at a frontier point `q ∈ frontier Ω`.
 
-The sign convention matches the maximum principle used below: `G - C * barrier`
-is subharmonic on `nhd ∩ Ω`, so `-barrier` is subharmonic there, i.e. `barrier`
-is superharmonic.  The exterior-disk and slit-plane barriers are harmonic away
-from the singular set, hence satisfy this condition. -/
+The exterior-disk and slit-plane barriers are harmonic away from the singular set,
+so `-barrier` is harmonic (hence chart-compatible subharmonic) on `nhd ∩ Ω`.
+Harmonicity is what lets the gluing argument transfer the barrier to any canonical
+chart without proving a general chart-change theorem for subharmonic functions. -/
 structure FrontierBarrier {Y : Type*} [TopologicalSpace Y] [ChartedSpace ℂ Y]
     (Ω : Set Y) (q : Y) where
   nhd : Set Y
@@ -56,7 +67,7 @@ structure FrontierBarrier {Y : Type*} [TopologicalSpace Y] [ChartedSpace ℂ Y]
   barrier_self : barrier q = 0
   nonneg_on : ∀ p ∈ closure nhd ∩ closure Ω, 0 ≤ barrier p
   pos_on_frontier : ∃ c > 0, ∀ p ∈ frontier nhd ∩ closure Ω, c ≤ barrier p
-  neg_subharmonic : SubharmonicOn (nhd ∩ Ω) (fun p => -barrier p)
+  neg_harmonic : HarmonicOnCharts (nhd ∩ Ω) (fun p => -barrier p)
 
 /-! ## Basic Green-function facts -/
 
@@ -108,6 +119,160 @@ lemma subharmonicOn_greenFunction {X : Type*} [TopologicalSpace X] [T2Space X]
           (Metric.ball (e p) (R / 2)) :=
         hharm.mono (Metric.ball_subset_ball (half_le_self hR.le))
       exact HarmonicOnNhd.subharmonicOnPlanar Metric.isOpen_ball hmono
+
+/-! ## Locality and chart-compatibility helpers -/
+
+/-- Planar subharmonicity is local: it suffices to have a subharmonic neighborhood at
+every point. -/
+lemma SubharmonicOnPlanar.of_local {U : Set ℂ} (hU : IsOpen U) {u : ℂ → ℝ}
+    (hloc : ∀ z ∈ U, ∃ r > 0, Metric.ball z r ⊆ U ∧
+      SubharmonicOnPlanar (Metric.ball z r) u) :
+    SubharmonicOnPlanar U u := by
+  constructor
+  · intro z hz
+    obtain ⟨r, hr, hball, hsub⟩ := hloc z hz
+    intro y hy
+    have hmem : ∀ᶠ x in 𝓝[Metric.ball z r] z, u x < y :=
+      hsub.1 z (Metric.mem_ball_self hr) y hy
+    have hmem' : ∀ᶠ x in 𝓝 z, u x < y := by
+      rwa [nhdsWithin_eq_nhds.2 (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hr))] at hmem
+    exact nhdsWithin_le_nhds hmem'
+  · intro z hz
+    obtain ⟨r, hr, hball, hsub⟩ := hloc z hz
+    obtain ⟨R, hR, hcl, hcond⟩ := hsub.2 z (Metric.mem_ball_self hr)
+    exact ⟨R, hR, hcl.trans hball, hcond⟩
+
+/-- Upper semicontinuity is local. -/
+lemma UpperSemicontinuousOn.of_local {X : Type*} [TopologicalSpace X] {U : Set X}
+    {f : X → ℝ}
+    (hloc : ∀ x ∈ U, ∃ V : Set X, IsOpen V ∧ x ∈ V ∧ V ⊆ U ∧
+      UpperSemicontinuousOn f V) :
+    UpperSemicontinuousOn f U := by
+  intro x hx
+  obtain ⟨V, hVopen, hxV, hVsub, hVusc⟩ := hloc x hx
+  intro y hy
+  have hmem : {z | f z < y} ∈ 𝓝[V] x := hVusc x hxV y hy
+  have hmem' : {z | f z < y} ∈ 𝓝 x := by
+    rwa [nhdsWithin_eq_nhds.2 (hVopen.mem_nhds hxV)] at hmem
+  exact nhdsWithin_le_nhds hmem'
+
+/-- Chart-compatible subharmonicity is stable under nonnegative scalar multiplication. -/
+lemma SubharmonicOnCharts.const_smul {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    {U : Set X} {u : X → ℝ} {c : ℝ} (hc : 0 ≤ c) (hu : SubharmonicOnCharts U u) :
+    SubharmonicOnCharts U (fun p => c * u p) := by
+  constructor
+  · have hcomp : (fun p : X => c * u p) = (fun y : ℝ => c * y) ∘ u := rfl
+    rw [hcomp]
+    apply Continuous.comp_upperSemicontinuousOn
+    · exact continuous_const.mul continuous_id
+    · exact hu.1
+    · intro x y hxy
+      exact mul_le_mul_of_nonneg_left hxy hc
+  · intro p hp R hR hclosed hsub
+    exact SubharmonicOnPlanar.const_smul hc (hu.2 p hp R hR hclosed hsub)
+
+/-- A locally harmonic function is planar subharmonic in any canonical chart. -/
+lemma HarmonicOnCharts.planar_subharmonic_at {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
+    {U : Set X} {u : X → ℝ} (h : HarmonicOnCharts U u)
+    (p : X) {z : ℂ} (hz : z ∈ (extChartAt 𝓘(ℂ) p).target)
+    (hq : (extChartAt 𝓘(ℂ) p).symm z ∈ U) :
+    ∃ δ > 0, Metric.ball z δ ⊆ (extChartAt 𝓘(ℂ) p).target ∧
+      SubharmonicOnPlanar (Metric.ball z δ)
+        (fun w => u ((extChartAt 𝓘(ℂ) p).symm w)) := by
+  classical
+  set ep := extChartAt 𝓘(ℂ) p with hep
+  set q : X := ep.symm z with hqdef
+  have hqU : q ∈ U := hq
+  obtain ⟨r, hr, hclosed_q, hsub_q, hharm_q⟩ := h q hqU
+  set eq := extChartAt 𝓘(ℂ) q with heq
+  have hqsrc_eq : q ∈ eq.source := mem_extChartAt_source q
+  let φ : ℂ → ℂ := fun w => eq (ep.symm w)
+  have hφz : φ z = eq q := by simp [φ, hqdef]
+  have hdiff_z : DifferentiableAt ℂ φ z := by
+    exact differentiableAt_extChartAt_comp_symm q p hz hqsrc_eq
+  have hcont_symm : ContinuousAt ep.symm z :=
+    (continuousOn_extChartAt_symm p).continuousAt
+      ((isOpen_extChartAt_target (I := 𝓘(ℂ)) p).mem_nhds hz)
+  have hcont_φ : ContinuousAt φ z := hdiff_z.continuousAt
+  have hmem_target : ep.target ∈ 𝓝 z :=
+    (isOpen_extChartAt_target (I := 𝓘(ℂ)) p).mem_nhds hz
+  have hmem_src : ep.symm ⁻¹' eq.source ∈ 𝓝 z :=
+    hcont_symm.preimage_mem_nhds (isOpen_extChartAt_source (I := 𝓘(ℂ)) q |>.mem_nhds hqsrc_eq)
+  have hmem_ball : φ ⁻¹' Metric.ball (eq q) r ∈ 𝓝 z := by
+    apply hcont_φ.preimage_mem_nhds
+    rw [hφz]
+    exact Metric.ball_mem_nhds _ hr
+  have hmem_all : ep.target ∩ (ep.symm ⁻¹' eq.source ∩
+      φ ⁻¹' Metric.ball (eq q) r) ∈ 𝓝 z := by
+    refine Filter.inter_mem hmem_target (Filter.inter_mem hmem_src hmem_ball)
+  obtain ⟨δ, hδ, hball_sub⟩ := Metric.mem_nhds_iff.mp hmem_all
+  have hφdiff : DifferentiableOn ℂ φ (Metric.ball z δ) := by
+    intro w hw
+    have hwT : w ∈ ep.target := (hball_sub hw).1
+    have hwS : ep.symm w ∈ eq.source := (hball_sub hw).2.1
+    exact (differentiableAt_extChartAt_comp_symm q p hwT hwS).differentiableWithinAt
+  have hφmap : MapsTo φ (Metric.ball z δ) (Metric.ball (eq q) r) :=
+    fun w hw => (hball_sub hw).2.2
+  have hcomp : InnerProductSpace.HarmonicOnNhd
+      (fun w => u (eq.symm (φ w))) (Metric.ball z δ) := by
+    have h1 := harmonicOnNhd_comp_differentiableOn Metric.isOpen_ball Metric.isOpen_ball
+      hharm_q hφdiff hφmap
+    simpa [Function.comp_def, φ] using h1
+  have hEqOn : Set.EqOn (fun w => u (ep.symm w))
+      (fun w => u (eq.symm (φ w))) (Metric.ball z δ) := by
+    intro w hw
+    change u (ep.symm w) = u (eq.symm (φ w))
+    have hwS : ep.symm w ∈ eq.source := (hball_sub hw).2.1
+    have hφw : φ w = eq (ep.symm w) := rfl
+    rw [hφw, eq.left_inv hwS]
+  have hharm : InnerProductSpace.HarmonicOnNhd
+      (fun w => u (ep.symm w)) (Metric.ball z δ) := by
+    intro w hw
+    have hev : (fun w' => u (ep.symm w')) =ᶠ[𝓝 w]
+        (fun w' => u (eq.symm (φ w'))) := by
+      filter_upwards [Metric.isOpen_ball.mem_nhds hw] with w' hw'
+      exact hEqOn hw'
+    exact (InnerProductSpace.harmonicAt_congr_nhds hev).mpr (hcomp w hw)
+  exact ⟨δ, hδ, fun w hw => (hball_sub hw).1,
+    HarmonicOnNhd.subharmonicOnPlanar Metric.isOpen_ball hharm⟩
+
+/-- Local chart-wise harmonicity implies the strong chart-compatible subharmonicity
+predicate. -/
+lemma HarmonicOnCharts.toSubharmonicOnCharts {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
+    {U : Set X} {u : X → ℝ} (h : HarmonicOnCharts U u) :
+    SubharmonicOnCharts U u := by
+  have hcont : ContinuousOn u U := by
+    intro q hq
+    obtain ⟨r, hr, hclosed, hsub, hharm⟩ := h q hq
+    have hcont_chart : ContinuousOn (fun w => u ((extChartAt 𝓘(ℂ) q).symm w))
+        (Metric.ball (extChartAt 𝓘(ℂ) q q) r) := hharm.continuousOn
+    have hmem_ball : Metric.ball (extChartAt 𝓘(ℂ) q q) r ∈ 𝓝 (extChartAt 𝓘(ℂ) q q) :=
+      Metric.ball_mem_nhds _ hr
+    have hcont_q : ContinuousAt
+        (fun x => u ((extChartAt 𝓘(ℂ) q).symm (extChartAt 𝓘(ℂ) q x))) q :=
+      (hcont_chart.continuousAt hmem_ball).comp (continuousAt_extChartAt q)
+    have hev : u =ᶠ[𝓝 q]
+        (fun x => u ((extChartAt 𝓘(ℂ) q).symm (extChartAt 𝓘(ℂ) q x))) := by
+      filter_upwards [extChartAt_source_mem_nhds (I := 𝓘(ℂ)) q] with x hx
+      rw [(extChartAt 𝓘(ℂ) q).left_inv hx]
+    exact (hcont_q.congr hev.symm).continuousWithinAt
+  constructor
+  · exact hcont.upperSemicontinuousOn
+  · intro p hp R hR hclosed hsub
+    apply SubharmonicOnPlanar.of_local Metric.isOpen_ball
+    intro z hz
+    have hzT : z ∈ (extChartAt 𝓘(ℂ) p).target :=
+      hclosed (Metric.ball_subset_closedBall hz)
+    have hq : (extChartAt 𝓘(ℂ) p).symm z ∈ U := by
+      exact hsub (extChartAt_symm_mem_perronChartDisk hclosed hz)
+    obtain ⟨δ, hδ, hballT, hplan⟩ := h.planar_subharmonic_at p hzT hq
+    obtain ⟨ρ, hρ, hballρ⟩ := Metric.isOpen_iff.mp Metric.isOpen_ball z hz
+    refine ⟨min δ ρ, lt_min hδ hρ, ?_, ?_⟩
+    · intro w hw
+      exact hballρ (Metric.ball_subset_ball (min_le_right _ _) hw)
+    · exact hplan.mono (Metric.ball_subset_ball (min_le_left _ _)) Metric.isOpen_ball
 
 /-! ## A boundary maximum principle on a component -/
 
@@ -251,41 +416,89 @@ lemma SubharmonicOn.le_of_frontier_of_connected_ambient
 
 /-! ## Barrier decay for the Green function -/
 
-/-- **Boundary decay from a local barrier.**  If `q ∈ frontier Ω` has a local
-`FrontierBarrier`, `p₀` is outside its neighbourhood, and `G` is bounded on the
-inner frontier part and upper semicontinuous on the closure of `nhd ∩ Ω`, then
-`G → 0` at `q`. -/
-theorem tendsto_greenFunction_zero_of_frontier_barrier
+/-- On a compact barrier frontier, continuity upgrades a pointwise lower bound for the
+barrier to a uniform lower bound on an open neighbourhood. -/
+lemma exists_open_barrier_lower_bound {X : Type*} [TopologicalSpace X] [T2Space X]
+    [ChartedSpace ℂ X] {Ω : Set X} {q : X} (B : FrontierBarrier Ω q)
+    {c : ℝ} (hc : 0 < c)
+    (hc_bound : ∀ p ∈ frontier B.nhd ∩ closure Ω, c ≤ B.barrier p) :
+    ∃ V : Set X, IsOpen V ∧ frontier B.nhd ∩ closure Ω ⊆ V ∧
+      ∀ p ∈ V ∩ closure B.nhd, c / 2 ≤ B.barrier p := by
+  classical
+  let K : Set X := frontier B.nhd ∩ closure Ω
+  have hKcompact : IsCompact K := by
+    have hfront_compact : IsCompact (frontier B.nhd) :=
+      B.isCompact_closure_nhd.of_isClosed_subset isClosed_frontier frontier_subset_closure
+    exact hfront_compact.of_isClosed_subset (isClosed_frontier.inter isClosed_closure)
+      (fun x hx => hx.1)
+  have hUexists : ∀ x : K, ∃ U : Set X, IsOpen U ∧ (x : X) ∈ U ∧
+      ∀ y ∈ U ∩ closure B.nhd, c / 2 < B.barrier y := by
+    intro x
+    have hxK : (x : X) ∈ K := x.2
+    have hxcl : (x : X) ∈ closure B.nhd :=
+      frontier_subset_closure hxK.1
+    have hb : c ≤ B.barrier (x : X) := hc_bound x hxK
+    have hmem : B.barrier ⁻¹' Set.Ioi (c / 2) ∈ 𝓝[closure B.nhd] (x : X) :=
+      (B.continuousOn.continuousWithinAt hxcl).preimage_mem_nhdsWithin
+        (isOpen_Ioi.mem_nhds (by
+          rw [Set.mem_Ioi]
+          linarith))
+    obtain ⟨S, hS, hSsub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hmem
+    obtain ⟨U, hUS, hUopen, hxU⟩ := _root_.mem_nhds_iff.mp hS
+    refine ⟨U, hUopen, hxU, ?_⟩
+    intro y hy
+    exact hSsub ⟨hUS hy.1, hy.2⟩
+  let U : K → Set X := fun x => Classical.choose (hUexists x)
+  have hUopen : ∀ x : K, IsOpen (U x) := fun x => (Classical.choose_spec (hUexists x)).1
+  have hxU : ∀ x : K, (x : X) ∈ U x := fun x => (Classical.choose_spec (hUexists x)).2.1
+  have hUbar : ∀ x : K, ∀ y ∈ U x ∩ closure B.nhd, c / 2 < B.barrier y :=
+    fun x => (Classical.choose_spec (hUexists x)).2.2
+  have hKcover : K ⊆ ⋃ x : K, U x := by
+    intro x hx
+    exact Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxU ⟨x, hx⟩⟩
+  obtain ⟨t, ht⟩ := hKcompact.elim_finite_subcover U hUopen hKcover
+  let V : Set X := ⋃ x ∈ t, U x
+  have hVopen : IsOpen V := isOpen_biUnion fun x _ => hUopen x
+  refine ⟨V, hVopen, ?_, ?_⟩
+  · intro x hx
+    exact ht hx
+  · intro y hy
+    rcases Set.mem_iUnion₂.mp hy.1 with ⟨x, hxt, hyU⟩
+    exact le_of_lt (hUbar x y ⟨hyU, hy.2⟩)
+
+/-- **Non-circular boundary decay from a local barrier.**  If `u₀ ∈ GreenFamily Ω p₀ r₀`
+is bounded below on `nhd ∩ Ω`, gluing `u₀` with `-C * barrier` gives a Green-family
+member `v` with `v ≥ -C * barrier` there.  Since `greenFunction = - sSup GreenFamily`,
+this forces `G ≤ C * barrier` and hence `G → 0` at the barrier point.  No a priori
+boundary regularity of `G` is required. -/
+theorem tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound
     {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
-    [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X] [NoncompactSpace X]
-    {Ω : Set X} (hΩ : IsOpen Ω) {p₀ : X} {r₀ : ℝ} (hr₀ : 0 < r₀)
-    (hclosed₀ : Metric.closedBall (extChartAt 𝓘(ℂ) p₀ p₀) r₀ ⊆
-      (extChartAt 𝓘(ℂ) p₀).target)
-    (hne : (GreenFamily Ω p₀ r₀).Nonempty) (hp₀Ω : p₀ ∈ Ω)
-    {q : X} (hq : q ∈ frontier Ω)
-    (B : FrontierBarrier Ω q)
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {p₀ : X} {r₀ : ℝ}
+    {q : X} (_hq : q ∈ frontier Ω) (B : FrontierBarrier Ω q)
     (hp₀not : p₀ ∉ closure B.nhd)
-    (hGbd : ∃ M : ℝ, ∀ p ∈ frontier B.nhd ∩ Ω,
-      greenFunction Ω p₀ r₀ p ≤ M)
-    (hGusc : UpperSemicontinuousOn (fun p => greenFunction Ω p₀ r₀ p)
-      (closure (B.nhd ∩ Ω))) :
+    (hB_disj : ∀ p ∈ perronChartDisk p₀ r₀, p ∉ B.nhd)
+    (hu₀ : ∃ u₀ ∈ GreenFamily Ω p₀ r₀, ∃ K : ℝ,
+      ∀ p ∈ B.nhd ∩ Ω, -K ≤ u₀ p) :
     Tendsto (fun p => greenFunction Ω p₀ r₀ p) (𝓝[Ω] q) (𝓝 0) := by
   classical
-  haveI : LocallyPathConnectedSpace X := ChartedSpace.locallyPathConnectedSpace ℂ X
-  let D : Set X := B.nhd ∩ Ω
-  obtain ⟨M, hM⟩ := hGbd
+  obtain ⟨u₀, hu₀G, K, hK⟩ := hu₀
+  have hne : (GreenFamily Ω p₀ r₀).Nonempty := ⟨u₀, hu₀G⟩
   obtain ⟨c, hc, hc_bound⟩ := B.pos_on_frontier
-  let C : ℝ := max M 0 / c
-  have hCnonneg : 0 ≤ C := div_nonneg (le_max_right _ _) hc.le
-  have hMle : M ≤ C * c := by
-    have hmax : M ≤ max M 0 := le_max_left _ _
-    have hCeq : C * c = max M 0 := by
-      dsimp [C]
-      rw [div_mul_cancel₀ _ hc.ne']
-    linarith
-  let w : X → ℝ := fun p => greenFunction Ω p₀ r₀ p - C * B.barrier p
+  let K₀ : ℝ := max K 0
+  let C : ℝ := 2 * (K₀ + 1) / c
+  have hK₀_nonneg : 0 ≤ K₀ := le_max_right K 0
+  have hCpos : 0 < C := by
+    dsimp [C]
+    exact div_pos (by linarith) hc
+  have hCnonneg : 0 ≤ C := hCpos.le
+  obtain ⟨V, hVopen, hfront_sub_V, hVbar⟩ :=
+    exists_open_barrier_lower_bound B hc hc_bound
+  let D : Set X := B.nhd ∩ Ω
+  let U : Set X := Ω \ {p₀}
   have hDopen : IsOpen D := B.isOpen_nhd.inter hΩ
-  have hDsub : D ⊆ Ω \ {p₀} := by
+  have hUopen : IsOpen U := hΩ.sdiff isClosed_singleton
+  have hDsubU : D ⊆ U := by
     intro p hp
     refine ⟨hp.2, ?_⟩
     intro hpeq
@@ -293,79 +506,236 @@ theorem tendsto_greenFunction_zero_of_frontier_barrier
     apply subset_closure
     rw [hpeq] at hp
     exact hp.1
-  have hGsubD : SubharmonicOn D (fun p => greenFunction Ω p₀ r₀ p) :=
-    (subharmonicOn_greenFunction hΩ hr₀ hclosed₀ hne).mono hDsub hDopen
-  have hCnegb : SubharmonicOn D (fun p => C * (-B.barrier p)) :=
-    B.neg_subharmonic.const_smul hCnonneg
-  have hw_sub : SubharmonicOn D w := by
-    have hadd := hGsubD.add hCnegb
-    convert hadd using 1
-    ext p
-    dsimp [w]
-    ring
-  have hw_usc : UpperSemicontinuousOn w (closure D) := by
-    have hb_cont : ContinuousOn (fun p => B.barrier p) (closure D) :=
-      B.continuousOn.mono (closure_mono (Set.inter_subset_left : D ⊆ B.nhd))
-    have hnegb_cont : ContinuousOn (fun p => (-C) * B.barrier p) (closure D) := by
-      exact hb_cont.const_mul (-C)
-    have hnegb_usc : UpperSemicontinuousOn (fun p => (-C) * B.barrier p) (closure D) :=
-      hnegb_cont.upperSemicontinuousOn
-    have hadd : UpperSemicontinuousOn
-        (fun p => greenFunction Ω p₀ r₀ p + (-C) * B.barrier p) (closure D) :=
-      hGusc.add hnegb_usc
-    convert hadd using 1
-    ext p
-    dsimp [w]
-    ring
-  have hbdD : ∀ x ∈ frontier D, w x ≤ 0 := by
-    intro x hx
-    have hxclD : x ∈ closure D := frontier_subset_closure hx
-    have hxnotD : x ∉ D := by
-      have hx' := hx
-      rw [hDopen.frontier_eq] at hx'
-      exact hx'.2
-    have hxclN : x ∈ closure B.nhd :=
-      closure_mono (Set.inter_subset_left : D ⊆ B.nhd) hxclD
-    have hxclΩ : x ∈ closure Ω :=
-      closure_mono (Set.inter_subset_right : D ⊆ Ω) hxclD
-    by_cases hxΩ : x ∈ Ω
-    · have hxfrontN : x ∈ frontier B.nhd := by
-        have hxnotN : x ∉ B.nhd := by
-          intro hxN
-          exact hxnotD ⟨hxN, hxΩ⟩
-        rw [B.isOpen_nhd.frontier_eq]
-        exact ⟨hxclN, hxnotN⟩
-      have hGx_le : greenFunction Ω p₀ r₀ x ≤ M := hM x ⟨hxfrontN, hxΩ⟩
-      have hcx : c ≤ B.barrier x := hc_bound x ⟨hxfrontN, hxclΩ⟩
-      have hCb_ge : C * c ≤ C * B.barrier x :=
-        mul_le_mul_of_nonneg_left hcx hCnonneg
-      have hG_le_Cb : greenFunction Ω p₀ r₀ x ≤ C * B.barrier x :=
-        le_trans hGx_le (le_trans hMle hCb_ge)
-      dsimp [w]
-      linarith
-    · have hGx0 : greenFunction Ω p₀ r₀ x = 0 :=
-        greenFunction_eq_zero_of_not_mem hne hxΩ
-      have hbx : 0 ≤ B.barrier x := B.nonneg_on x ⟨hxclN, hxclΩ⟩
-      have hCb_nonneg : 0 ≤ C * B.barrier x := mul_nonneg hCnonneg hbx
-      dsimp [w]
-      rw [hGx0]
-      linarith
-  have hDcomp : IsCompact (closure D) :=
-    B.isCompact_closure_nhd.of_isClosed_subset isClosed_closure
-      (closure_mono (Set.inter_subset_left : D ⊆ B.nhd))
-  have hDuniv : D ≠ Set.univ := by
-    intro hDuniv
-    have hcomp : IsCompact (Set.univ : Set X) := by
-      simpa [hDuniv] using hDcomp
-    exact (noncompact_univ X) hcomp
-  have hGle : ∀ p ∈ D, greenFunction Ω p₀ r₀ p ≤ C * B.barrier p := by
-    have hle := SubharmonicOn.le_of_frontier_of_connected_ambient
-      (X := X) hDopen hDcomp hDuniv hw_sub hw_usc hbdD
+  let term : X → ℝ := fun p => C * (-B.barrier p)
+  let v : X → ℝ := fun p => if p ∈ D then max (u₀ p) (term p) else u₀ p
+  have hnegSub : SubharmonicOnCharts D (fun p => -B.barrier p) :=
+    B.neg_harmonic.toSubharmonicOnCharts
+  have hterm_charts : SubharmonicOnCharts D term :=
+    SubharmonicOnCharts.const_smul hCnonneg hnegSub
+  have hu₀_charts : SubharmonicOnCharts U u₀ := GreenFamily.chart_subharmonic hu₀G
+  -- The glued function agrees with `u₀` on `V ∩ Ω`.
+  have hVterm_le : ∀ p ∈ V ∩ D, term p ≤ u₀ p := by
     intro p hp
-    have hpw := hle p hp
-    dsimp [w] at hpw
+    have hpD : p ∈ D := hp.2
+    have hpclN : p ∈ closure B.nhd := subset_closure hpD.1
+    have hb_ge : c / 2 ≤ B.barrier p := hVbar p ⟨hp.1, hpclN⟩
+    have hKp : -K ≤ u₀ p := hK p hpD
+    have hKle : K ≤ K₀ := le_max_left K 0
+    have hCb_ge : K₀ + 1 ≤ C * B.barrier p := by
+      have hCeq : C * (c / 2) = K₀ + 1 := by
+        dsimp [C]
+        field_simp [hc.ne']
+      rw [← hCeq]
+      exact mul_le_mul_of_nonneg_left hb_ge hCnonneg
+    have hterm_eq : term p = -(C * B.barrier p) := by
+      dsimp [term]
+      ring
+    rw [hterm_eq]
     linarith
-  -- The barrier tends to zero at `q`.
+  have hVv : ∀ p ∈ V ∩ Ω, v p = u₀ p := by
+    intro p hp
+    by_cases hpD : p ∈ D
+    · have hle := hVterm_le p ⟨hp.1, hpD⟩
+      simp [v, hpD, max_eq_left hle]
+    · simp [v, hpD]
+  -- Upper semicontinuity of the glued function.
+  have hv_usc_D : UpperSemicontinuousOn v D := by
+    intro p hp y hy
+    have hvp : v p = max (u₀ p) (term p) := by simp [v, hp]
+    rw [hvp] at hy
+    have hu_lt : u₀ p < y := lt_of_le_of_lt (le_max_left _ _) hy
+    have ht_lt : term p < y := lt_of_le_of_lt (le_max_right _ _) hy
+    have hu_ev := (hu₀_charts.1.mono (fun q hq => hDsubU hq)) p hp y hu_lt
+    have ht_ev := hterm_charts.1 p hp y ht_lt
+    filter_upwards [hu_ev, ht_ev, self_mem_nhdsWithin] with q hq1 hq2 hqD
+    have hvq : v q = max (u₀ q) (term q) := by simp [v, hqD]
+    rw [hvq]
+    exact max_lt hq1 hq2
+  have hv_usc_O : UpperSemicontinuousOn v (V ∩ U) := by
+    intro p hp y hy
+    have hpΩ : p ∈ Ω := hp.2.1
+    have hpEq : v p = u₀ p := hVv p ⟨hp.1, hpΩ⟩
+    have hy' : u₀ p < y := by rwa [hpEq] at hy
+    have hu_ev := (hu₀_charts.1.mono (fun q hq => hq.2)) p hp y hy'
+    filter_upwards [hu_ev, self_mem_nhdsWithin] with q hq hqO
+    rw [hVv q ⟨hqO.1, hqO.2.1⟩]
+    exact hq
+  have hv_usc_O2 : UpperSemicontinuousOn v (U \ closure D) := by
+    intro p hp y hy
+    have hnotD : p ∉ D := fun hD => hp.2 (subset_closure hD)
+    have hpEq : v p = u₀ p := by simp [v, hnotD]
+    have hy' : u₀ p < y := by rwa [hpEq] at hy
+    have hu_ev := (hu₀_charts.1.mono (fun q hq => hq.1)) p hp y hy'
+    filter_upwards [hu_ev, self_mem_nhdsWithin] with q hq hqO
+    have hqnotD : q ∉ D := fun hD => hqO.2 (subset_closure hD)
+    have hqEq : v q = u₀ q := by simp [v, hqnotD]
+    rw [hqEq]
+    exact hq
+  have hv_usc_U : UpperSemicontinuousOn v U := by
+    apply UpperSemicontinuousOn.of_local
+    intro p hp
+    by_cases hpD : p ∈ D
+    · exact ⟨D, hDopen, hpD, hDsubU, hv_usc_D⟩
+    · by_cases hpcl : p ∈ closure D
+      · have hpV : p ∈ V := by
+          apply hfront_sub_V
+          refine ⟨?_, ?_⟩
+          · have hpclN : p ∈ closure B.nhd :=
+              closure_mono (fun x hx => hx.1) hpcl
+            have hpnotN : p ∉ B.nhd := by
+              intro hpN
+              exact hpD ⟨hpN, hp.1⟩
+            rw [B.isOpen_nhd.frontier_eq]
+            exact ⟨hpclN, hpnotN⟩
+          · exact subset_closure hp.1
+        exact ⟨V ∩ U, hVopen.inter hUopen, ⟨hpV, hp⟩,
+          fun q hq => hq.2, hv_usc_O⟩
+      · exact ⟨U \ closure D, hUopen.sdiff isClosed_closure, ⟨hp, hpcl⟩,
+          fun q hq => hq.1, hv_usc_O2⟩
+  -- Local planar subharmonicity of the glued function in each canonical chart.
+  have hv_planar : ∀ p ∈ U, ∀ R > 0,
+      Metric.closedBall (extChartAt 𝓘(ℂ) p p) R ⊆ (extChartAt 𝓘(ℂ) p).target →
+      perronChartDisk p R ⊆ U →
+      SubharmonicOnPlanar (Metric.ball (extChartAt 𝓘(ℂ) p p) R)
+        (fun w => v ((extChartAt 𝓘(ℂ) p).symm w)) := by
+    intro p hpU R hR hclosed hsub
+    let ep := extChartAt 𝓘(ℂ) p
+    have hu0_plan : SubharmonicOnPlanar (Metric.ball (ep p) R)
+        (fun w => u₀ (ep.symm w)) := hu₀_charts.2 p hpU R hR hclosed hsub
+    apply SubharmonicOnPlanar.of_local Metric.isOpen_ball
+    intro z hz
+    have hzT : z ∈ ep.target := hclosed (Metric.ball_subset_closedBall hz)
+    have hqU : ep.symm z ∈ U := hsub (extChartAt_symm_mem_perronChartDisk hclosed hz)
+    have hqΩ : ep.symm z ∈ Ω := hqU.1
+    set q : X := ep.symm z with hqdef
+    have hcont_symm : ContinuousAt ep.symm z :=
+      (continuousOn_extChartAt_symm p).continuousAt
+        ((isOpen_extChartAt_target (I := 𝓘(ℂ)) p).mem_nhds hzT)
+    obtain ⟨ρ1, hρ1, hρ1sub⟩ := Metric.isOpen_iff.mp Metric.isOpen_ball z hz
+    by_cases hqD : q ∈ D
+    · obtain ⟨ρ2, hρ2, hρ2sub⟩ := Metric.mem_nhds_iff.mp
+        (hcont_symm.preimage_mem_nhds (hDopen.mem_nhds hqD))
+      obtain ⟨δb, hδb, _hballTb, hplan_b⟩ :=
+        B.neg_harmonic.planar_subharmonic_at p hzT hqD
+      let δ : ℝ := min (min ρ1 ρ2) δb
+      have hδ : 0 < δ := lt_min (lt_min hρ1 hρ2) hδb
+      have hδ1 : δ ≤ ρ1 := (min_le_left _ _).trans (min_le_left _ _)
+      have hδ2 : δ ≤ ρ2 := (min_le_left _ _).trans (min_le_right _ _)
+      have hδb' : δ ≤ δb := min_le_right _ _
+      have hu_plan_local : SubharmonicOnPlanar (Metric.ball z δ)
+          (fun w => u₀ (ep.symm w)) := by
+        refine hu0_plan.mono ?_ Metric.isOpen_ball
+        intro w hw
+        exact hρ1sub (Metric.ball_subset_ball hδ1 hw)
+      have hb_plan_local : SubharmonicOnPlanar (Metric.ball z δ)
+          (fun w => -B.barrier (ep.symm w)) :=
+        hplan_b.mono (Metric.ball_subset_ball hδb') Metric.isOpen_ball
+      have ht_plan_local : SubharmonicOnPlanar (Metric.ball z δ)
+          (fun w => term (ep.symm w)) := hb_plan_local.const_smul hCnonneg
+      have hmax_plan : SubharmonicOnPlanar (Metric.ball z δ)
+          (fun w => max (u₀ (ep.symm w)) (term (ep.symm w))) :=
+        hu_plan_local.max ht_plan_local
+      have hcongr : ∀ w ∈ Metric.ball z δ,
+          max (u₀ (ep.symm w)) (term (ep.symm w)) = v (ep.symm w) := by
+        intro w hw
+        have hwD : ep.symm w ∈ D := hρ2sub (Metric.ball_subset_ball hδ2 hw)
+        simp [v, hwD]
+      refine ⟨δ, hδ, ?_, hmax_plan.congr hcongr⟩
+      intro w hw
+      exact hρ1sub (Metric.ball_subset_ball hδ1 hw)
+    · by_cases hqcl : q ∈ closure D
+      · have hqV : q ∈ V := by
+          apply hfront_sub_V
+          refine ⟨?_, ?_⟩
+          · have hqclN : q ∈ closure B.nhd :=
+              closure_mono (fun x hx => hx.1) hqcl
+            have hqnotN : q ∉ B.nhd := by
+              intro hqN
+              exact hqD ⟨hqN, hqΩ⟩
+            rw [B.isOpen_nhd.frontier_eq]
+            exact ⟨hqclN, hqnotN⟩
+          · exact subset_closure hqΩ
+        obtain ⟨ρ2, hρ2, hρ2sub⟩ := Metric.mem_nhds_iff.mp
+          (hcont_symm.preimage_mem_nhds (hVopen.mem_nhds hqV))
+        let δ : ℝ := min ρ1 ρ2
+        have hδ : 0 < δ := lt_min hρ1 hρ2
+        have hδ1 : δ ≤ ρ1 := min_le_left _ _
+        have hδ2 : δ ≤ ρ2 := min_le_right _ _
+        have hu_plan_local : SubharmonicOnPlanar (Metric.ball z δ)
+            (fun w => u₀ (ep.symm w)) := by
+          refine hu0_plan.mono ?_ Metric.isOpen_ball
+          intro w hw
+          exact hρ1sub (Metric.ball_subset_ball hδ1 hw)
+        have hcongr : ∀ w ∈ Metric.ball z δ,
+            u₀ (ep.symm w) = v (ep.symm w) := by
+          intro w hw
+          have hwV : ep.symm w ∈ V := hρ2sub (Metric.ball_subset_ball hδ2 hw)
+          have hwB : w ∈ Metric.ball (ep p) R := hρ1sub (Metric.ball_subset_ball hδ1 hw)
+          have hwΩ : ep.symm w ∈ Ω :=
+            (hsub (extChartAt_symm_mem_perronChartDisk hclosed hwB)).1
+          exact (hVv (ep.symm w) ⟨hwV, hwΩ⟩).symm
+        refine ⟨δ, hδ, ?_, hu_plan_local.congr hcongr⟩
+        intro w hw
+        exact hρ1sub (Metric.ball_subset_ball hδ1 hw)
+      · obtain ⟨ρ2, hρ2, hρ2sub⟩ := Metric.mem_nhds_iff.mp
+          (hcont_symm.preimage_mem_nhds
+            (isClosed_closure.isOpen_compl.mem_nhds hqcl))
+        let δ : ℝ := min ρ1 ρ2
+        have hδ : 0 < δ := lt_min hρ1 hρ2
+        have hδ1 : δ ≤ ρ1 := min_le_left _ _
+        have hδ2 : δ ≤ ρ2 := min_le_right _ _
+        have hu_plan_local : SubharmonicOnPlanar (Metric.ball z δ)
+            (fun w => u₀ (ep.symm w)) := by
+          refine hu0_plan.mono ?_ Metric.isOpen_ball
+          intro w hw
+          exact hρ1sub (Metric.ball_subset_ball hδ1 hw)
+        have hcongr : ∀ w ∈ Metric.ball z δ,
+            u₀ (ep.symm w) = v (ep.symm w) := by
+          intro w hw
+          have hwnotcl : ep.symm w ∉ closure D := hρ2sub (Metric.ball_subset_ball hδ2 hw)
+          have hwnotD : ep.symm w ∉ D := fun hD => hwnotcl (subset_closure hD)
+          simp [v, hwnotD]
+        refine ⟨δ, hδ, ?_, hu_plan_local.congr hcongr⟩
+        intro w hw
+        exact hρ1sub (Metric.ball_subset_ball hδ1 hw)
+  have hv_charts : SubharmonicOnCharts U v := ⟨hv_usc_U, hv_planar⟩
+  have hv_sub : SubharmonicOn U v := hv_charts.toSubharmonicOn hUopen
+  have hv_mem : v ∈ GreenFamily Ω p₀ r₀ := by
+    refine ⟨hv_sub, hv_charts, ?_, ?_, ?_⟩
+    · intro p hp
+      by_cases hpD : p ∈ D
+      · have hvp : v p = max (u₀ p) (term p) := by simp [v, hpD]
+        rw [hvp]
+        refine max_le (GreenFamily.le_zero hu₀G (hDsubU hpD)) ?_
+        have hb_nonneg : 0 ≤ B.barrier p :=
+          B.nonneg_on p ⟨subset_closure hpD.1, subset_closure hpD.2⟩
+        dsimp [term]
+        nlinarith
+      · simp [v, hpD, GreenFamily.le_zero hu₀G hp]
+    · intro p hpΩ
+      have hpnotD : p ∉ D := fun hD => hpΩ hD.2
+      simp [v, hpnotD, GreenFamily.vanishing hu₀G hpΩ]
+    · intro p hpPole
+      have hpnotD : p ∉ D := by
+        intro hD
+        exact hB_disj p hpPole.1 hD.1
+      have hv_eq : v p = u₀ p := by simp [v, hpnotD]
+      rw [hv_eq]
+      exact GreenFamily.pole_bound hu₀G hpPole
+  have hD_le : ∀ p ∈ D, greenFunction Ω p₀ r₀ p ≤ C * B.barrier p := by
+    intro p hpD
+    have hpU : p ∈ U := hDsubU hpD
+    have hv_ge : -C * B.barrier p ≤ v p := by
+      have hvp : v p = max (u₀ p) (term p) := by simp [v, hpD]
+      rw [hvp]
+      have hterm_eq : term p = C * (-B.barrier p) := rfl
+      rw [hterm_eq]
+      have hmax : C * (-B.barrier p) ≤ max (u₀ p) (C * (-B.barrier p)) :=
+        le_max_right _ _
+      linarith
+    have hGle := greenFunction_le_neg_of_mem hΩ hv_mem (p := p) hpU
+    linarith
+  -- The barrier tends to zero at `q`, and `0 ≤ G ≤ C * barrier` on `nhd ∩ Ω`.
   have hb_nhd : Tendsto B.barrier (𝓝 q) (𝓝 0) := by
     have hwithin : Tendsto B.barrier (𝓝[closure B.nhd] q) (𝓝 (B.barrier q)) :=
       (B.continuousOn.continuousWithinAt (subset_closure B.mem_nhd)).tendsto
@@ -378,15 +748,11 @@ theorem tendsto_greenFunction_zero_of_frontier_barrier
   have hright : Tendsto (fun p => C * B.barrier p) (𝓝[Ω] q) (𝓝 0) := by
     have h := hb_tend.const_mul C
     simpa using h
-  have hq_not_int : q ∉ interior Ω := by
-    have h := hq
-    rw [frontier] at h
-    exact h.2
   have hqne : q ≠ p₀ := by
     intro h
-    apply hq_not_int
-    rw [h, hΩ.interior_eq]
-    exact hp₀Ω
+    apply hp₀not
+    rw [← h]
+    exact subset_closure B.mem_nhd
   have hev_ne : ∀ᶠ p in 𝓝[Ω] q, p ≠ p₀ := by
     have hmem : ({p₀}ᶜ : Set X) ∈ 𝓝 q :=
       isOpen_compl_singleton.mem_nhds (by simpa using hqne)
@@ -402,7 +768,7 @@ theorem tendsto_greenFunction_zero_of_frontier_barrier
   have hle : ∀ᶠ p in 𝓝[Ω] q,
       greenFunction Ω p₀ r₀ p ≤ C * B.barrier p := by
     filter_upwards [hev_D] with p hpD
-    exact hGle p hpD
+    exact hD_le p hpD
   have hzero : Tendsto (fun _ : X => (0 : ℝ)) (𝓝[Ω] q) (𝓝 0) :=
     tendsto_const_nhds
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hzero hright hge hle

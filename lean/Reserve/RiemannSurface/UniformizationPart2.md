@@ -11,9 +11,10 @@
 > `holeFilledDomain`), finiteness of the unbounded complementary components under a
 > relatively compact collar hypothesis, and the bundled `ExhaustionSplittingData` interface
 > have also landed in `LocalToGlobal.lean`.  `NoncompactExhaustion.lean` now contains the
-> `FrontierBarrier` interface, the barrier-decay theorem
-> `tendsto_greenFunction_zero_of_frontier_barrier` (with explicit boundary-regularity
-> hypotheses), and the chart-disk `GreenFamilyLowerPoleBound` witness.  The exhaustion
+> `FrontierBarrier` interface (with chart-harmonic `-barrier`), the non-circular
+> barrier-decay theorem
+> `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`, and the chart-disk
+> `GreenFamilyLowerPoleBound` witness.  The exhaustion
 > splitting theorem L3 itself (the hard topological core), diagonal normal-family
 > extraction, the general Perron construction of `GreenFamilyLowerPoleBound` on the
 > exhaustion domains, and the construction of actual frontier barriers are still missing.
@@ -85,12 +86,13 @@ instead.  The deck-transformation packaging already exists
   `isConnected_holeFilledDomain`, `frontier_complementComponent_subset_closure`,
   `finite_unboundedComplementaryComponents` (assuming a relatively compact open collar
   `V` with `closure U ⊆ V`), and the `ExhaustionSplittingData` structure.
-* `Reserve/RiemannSurface/NoncompactExhaustion.lean`: the `FrontierBarrier` structure,
-  the boundary maximum-principle helper
-  `SubharmonicOn.le_of_frontier_of_connected_ambient`, the barrier-decay theorem
-  `tendsto_greenFunction_zero_of_frontier_barrier` (with explicit hypotheses on
-  boundedness and upper semicontinuity of `greenFunction` at the local frontier), and the
-  explicit chart-disk witness `greenFamilyLowerPoleBound_perronChartDisk`
+* `Reserve/RiemannSurface/NoncompactExhaustion.lean`: the `FrontierBarrier` structure
+  (with `neg_harmonic : HarmonicOnCharts (nhd ∩ Ω) (fun p => -barrier)`), the
+  `HarmonicOnCharts` chart-harmonicity predicate and its conversion to
+  `SubharmonicOnCharts`, the locality helpers, the non-circular barrier-decay theorem
+  `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound` (gluing
+  `max u₀ (-C * barrier)` into a `GreenFamily` member), and the explicit chart-disk
+  witness `greenFamilyLowerPoleBound_perronChartDisk`
   (`GreenFamilyLowerPoleBound (perronChartDisk p₀ r₀) p₀ r₀`).
 * `Reserve/RiemannSurface/GreenFunction.lean`: `GreenUniformizerAtlas.exists_globalPhi`
   now takes `HasLocallyConstantSplitting` on `Ω`; the global uniformizer is exposed as
@@ -118,8 +120,8 @@ instead.  The deck-transformation packaging already exists
    `SimplyConnectedSpace Ω_n`), construction of the general
    `GreenFamilyLowerPoleBound` witness `u₀` on the exhaustion domains (only the chart-disk
    case is currently proved), the explicit exterior-disk/corner barriers satisfying
-   `FrontierBarrier`, and discharge of the boundedness/upper-semicontinuity hypotheses of
-   `tendsto_greenFunction_zero_of_frontier_barrier`.
+   `FrontierBarrier`, and supplying the lower-bound/disjointness hypotheses of
+   `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`.
 4. `Reserve/RiemannSurface/NoncompactUniformization.lean` — uniformizers on `Ω_n`,
    normalized radii and Schwarz monotonicity, Hurwitz/Montel limits, the disk/plane
    dichotomy, and the final `noncompact_uniformization`.
@@ -646,12 +648,13 @@ Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `Gre
 
 **Status: partially implemented.**  The countable cover source
 (`exists_countable_chartDisk_cover`) is available.  `NoncompactExhaustion.lean` now
-contains the `FrontierBarrier` interface, the boundary maximum-principle helper
-`SubharmonicOn.le_of_frontier_of_connected_ambient`, the barrier-decay theorem
-`tendsto_greenFunction_zero_of_frontier_barrier` (with explicit boundedness and upper
-semicontinuity hypotheses for `greenFunction` at the local frontier), and the explicit
-chart-disk `GreenFamilyLowerPoleBound` witness
-`greenFamilyLowerPoleBound_perronChartDisk`.  The nested filled-disk exhaustion `Ω_n` as
+contains the `FrontierBarrier` interface (with chart-harmonic `-barrier`), the
+`HarmonicOnCharts` predicate and locality helpers, the non-circular barrier-decay theorem
+`tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound` (which takes a
+`GreenFamily` member `u₀` bounded below on the barrier neighbourhood and glues
+`max u₀ (-C * barrier)` into a new `GreenFamily` member, avoiding any a priori boundary
+regularity of `greenFunction`), and the explicit chart-disk
+`GreenFamilyLowerPoleBound` witness `greenFamilyLowerPoleBound_perronChartDisk`.  The nested filled-disk exhaustion `Ω_n` as
 data, the general `GreenFamilyLowerPoleBound` witness `u₀` on `Ω_n`, and the construction
 of actual exterior/corner barriers still remain to be built.
 
@@ -716,20 +719,27 @@ of actual exterior/corner barriers still remain to be built.
    above is genuinely required on `Ω_n`; this remains open.
 6. **Barrier decay via the maximum principle (interface repair).**  Once a member `u₀`
    with the logarithmic pole is available, do **not** put `c * b` into `GreenFamily`.
-   Instead apply the maximum principle to `G - C * b` on `U ∩ Ω_n`, using that `G` is
-   harmonic (hence subharmonic) there and `-b` is subharmonic.  **Landed:**
-   `NoncompactExhaustion.lean` defines `FrontierBarrier Ω q` (with fields `nhd`,
-   `isOpen_nhd`, `mem_nhd`, `isCompact_closure_nhd`, `barrier`, `continuousOn`,
-   `barrier_self`, `nonneg_on`, `pos_on_frontier`, and `neg_subharmonic`), proves the
-   connected-ambient maximum principle `SubharmonicOn.le_of_frontier_of_connected_ambient`,
-   and proves `tendsto_greenFunction_zero_of_frontier_barrier`.  Because
-   `GreenFamily`/`greenFunction` alone do not supply boundary regularity, the theorem
-   takes the two explicit analytic hypotheses
-   `hGbd : ∃ M, ∀ p ∈ frontier nhd ∩ Ω, greenFunction Ω p₀ r₀ p ≤ M` and
-   `hGusc : UpperSemicontinuousOn (fun p => greenFunction Ω p₀ r₀ p)
-   (closure (nhd ∩ Ω))`.  Discharging these hypotheses for the exhaustion domains and
-   constructing the actual exterior-disk/slit-plane barriers at every frontier point are
-   the remaining obligations in this item.  The conclusion feeds
+   **Landed (non-circular replacement):** `NoncompactExhaustion.lean` defines
+   `FrontierBarrier Ω q` with fields `nhd`, `isOpen_nhd`, `mem_nhd`,
+   `isCompact_closure_nhd`, `barrier`, `continuousOn`, `barrier_self`, `nonneg_on`,
+   `pos_on_frontier`, and `neg_harmonic : HarmonicOnCharts (nhd ∩ Ω) (fun p => -barrier)`.
+   It also defines `HarmonicOnCharts`, proves its conversion to `SubharmonicOnCharts`, and
+   proves the non-circular theorem
+   `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound`.  That theorem takes
+   `hu₀ : ∃ u₀ ∈ GreenFamily Ω p₀ r₀, ∃ K, ∀ p ∈ B.nhd ∩ Ω, -K ≤ u₀ p` and
+   `hB_disj : ∀ p ∈ perronChartDisk p₀ r₀, p ∉ B.nhd`.  The proof chooses
+   `C = 2 (max K 0 + 1) / c` and defines
+   `v = max u₀ (-C * barrier)` on `nhd ∩ Ω` and `v = u₀` elsewhere.  On a neighbourhood
+   `V` of the compact barrier frontier where `barrier ≥ c/2`, one has
+   `-C * barrier < u₀`, so `v = u₀` across the boundary of `nhd ∩ Ω`; chart-harmonicity
+   of `-barrier` and `SubharmonicOnCharts.max` give `v ∈ GreenFamily Ω p₀ r₀`.  Hence
+   `G ≤ -v ≤ C * barrier` on `nhd ∩ Ω`, and `barrier → 0` at `q` gives `G → 0`.  In
+   particular neither an a priori bound nor upper semicontinuity of `G` at the frontier is
+   required (the earlier `hGusc` hypothesis was circular, since it already implied the
+   conclusion).  The remaining obligations are constructing the actual
+   exterior-disk/slit-plane barrier instances (with `neg_harmonic`), the lower-bound
+   witness `u₀` on `Ω_n`, and verifying `hB_disj` by choosing the barrier neighbourhood
+   disjoint from the fixed pole chart disk.  The conclusion feeds
    `isProperMap_uniformizer_of_boundary`.
 
 ### 2.3 Package C: exhaustion uniformizers and radii
@@ -898,11 +908,13 @@ Acceptance tests:
   `GreenFamilyLowerPoleBound` is now proved
   (`greenFamilyLowerPoleBound_perronChartDisk`); the remaining work is the general
   Perron construction in B.5 for the exhaustion domains.  The maximum-principle barrier
-  comparison is now implemented as `tendsto_greenFunction_zero_of_frontier_barrier` in
-  `NoncompactExhaustion.lean`; it takes explicit boundedness and upper-semicontinuity
-  hypotheses for `greenFunction` at the local frontier, which still need to be discharged
-  from the construction.  The old `tendsto_greenFunction_zero_of_barrier` hypothesis
-  `c * b ∈ GreenFamily` should not be used.  **Sign warning:** `GreenFamily` members are
+  comparison is now implemented as
+  `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound` in
+  `NoncompactExhaustion.lean`; it is non-circular, takes a `GreenFamily` member `u₀`
+  bounded below on the barrier neighbourhood, and glues `max u₀ (-C * barrier)` into a new
+  `GreenFamily` member, so no a priori boundary regularity of `greenFunction` is needed.
+  The old `tendsto_greenFunction_zero_of_barrier` hypothesis `c * b ∈ GreenFamily` should
+  not be used.  **Sign warning:** `GreenFamily` members are
   nonpositive with a `-∞` logarithmic pole and `greenFunction = - sSup GreenFamily`; the
   proposed positive cutoff `log(r₀/‖e₀·‖)` is not a member.
 * **Local-to-global boundary:** all cocycle splitting, root gluing, and exhaustion
