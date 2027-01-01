@@ -10,9 +10,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedVariables false
-set_option linter.unusedTactic false
-set_option linter.style.haveILetI false
 
 open scoped Topology Manifold ContDiff InnerProductSpace
 open Filter Complex Metric Real Set
@@ -60,7 +57,7 @@ structure FrontierBarrier {Y : Type*} [TopologicalSpace Y] [ChartedSpace ℂ Y]
 
 /-- Planar subharmonicity is local: it suffices to have a subharmonic neighborhood at
 every point. -/
-lemma SubharmonicOnPlanar.of_local {U : Set ℂ} (hU : IsOpen U) {u : ℂ → ℝ}
+lemma SubharmonicOnPlanar.of_local {U : Set ℂ} (_hU : IsOpen U) {u : ℂ → ℝ}
     (hloc : ∀ z ∈ U, ∃ r > 0, Metric.ball z r ⊆ U ∧
       SubharmonicOnPlanar (Metric.ball z r) u) :
     SubharmonicOnPlanar U u := by
@@ -1214,6 +1211,155 @@ noncomputable def frontierBarrier_of_slit
     pos_on_frontier := hβ_pos_frontier
     neg_harmonic := hneg_harm }
 
+/-- A `FrontierBarrier` from a rotated slit-plane (corner) geometry in the canonical
+chart at `q`.  In the rotated coordinate `z = α * (e_q p - e_q q)` with `‖α‖ = 1`, the
+part of the closure of the chart disk lying in `closure Ω` stays in the slit plane (or at
+the origin), and the principal quarter-root of `z` provides the barrier there. -/
+noncomputable def frontierBarrier_of_slitRot
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {Ω : Set X} (hΩ : IsOpen Ω) {q : X} {δ : ℝ} {α : ℂ}
+    (hα : ‖α‖ = 1)
+    (hδ : 0 < δ)
+    (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ ⊆
+      (extChartAt 𝓘(ℂ) q).target)
+    (hqnot : q ∉ Ω)
+    (hslit : ∀ p ∈ closure (perronChartDisk q δ) ∩ closure Ω,
+      (α * (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q) ∈ Complex.slitPlane) ∨
+        extChartAt 𝓘(ℂ) q p = extChartAt 𝓘(ℂ) q q) :
+    FrontierBarrier Ω q := by
+  classical
+  set e := extChartAt 𝓘(ℂ) q with he
+  set c := e q with hc
+  let nhd : Set X := perronChartDisk q δ
+  let zfun : X → ℂ := fun p => α * (e p - c)
+  let β : X → ℝ := fun p => slitQuarterBarrier (zfun p)
+  have hnhdopen : IsOpen nhd := isOpen_perronChartDisk q δ
+  have hqnhd : q ∈ nhd := center_mem_perronChartDisk hδ
+  have hnhd_sub_source : nhd ⊆ e.source := perronChartDisk_subset_source q δ
+  have hcl_sub : closure nhd ⊆ e.symm '' Metric.closedBall c δ :=
+    closure_chartDisk_subset_image_closedBall hδ hclosed
+  have hcl_norm_le : ∀ p ∈ closure nhd, ‖e p - c‖ ≤ δ := by
+    intro p hp
+    rcases hcl_sub hp with ⟨w, hw, rfl⟩
+    have hwt : w ∈ e.target := hclosed hw
+    rw [e.right_inv hwt]
+    have hd : dist w c ≤ δ := Metric.mem_closedBall.mp hw
+    rwa [dist_eq_norm] at hd
+  have hcl_src : ∀ p ∈ closure nhd, p ∈ e.source := by
+    intro p hp
+    rcases hcl_sub hp with ⟨w, hw, rfl⟩
+    exact e.map_target (hclosed hw)
+  have hnhd_compact : IsCompact (closure nhd) := by
+    have himg : IsCompact (e.symm '' Metric.closedBall c δ) := by
+      exact (isCompact_closedBall c δ).image_of_continuousOn
+        ((continuousOn_extChartAt_symm q).mono hclosed)
+    exact himg.of_isClosed_subset isClosed_closure hcl_sub
+  have hboundary_sphere : ∀ p ∈ frontier nhd, ‖e p - c‖ = δ := by
+    intro p hp
+    have hpcl : p ∈ closure nhd := frontier_subset_closure hp
+    have hpnot : p ∉ nhd := by
+      have hp' := hp
+      rw [hnhdopen.frontier_eq] at hp'
+      exact hp'.2
+    have hle : ‖e p - c‖ ≤ δ := hcl_norm_le p hpcl
+    have hnotlt : ¬ ‖e p - c‖ < δ := by
+      intro hlt
+      apply hpnot
+      refine ⟨hcl_src p hpcl, ?_⟩
+      change e p ∈ Metric.ball c δ
+      rw [Metric.mem_ball, dist_eq_norm]
+      exact hlt
+    exact le_antisymm hle (le_of_not_gt hnotlt)
+  have hβ_cont : ContinuousOn β (closure nhd ∩ closure Ω) := by
+    have hz_cont : ContinuousOn zfun (closure nhd ∩ closure Ω) := by
+      have h1 : ContinuousOn (fun p => e p - c) (closure nhd ∩ closure Ω) :=
+        ((continuousOn_extChartAt q).mono (fun p hp => hcl_src p hp.1)).sub
+          continuousOn_const
+      exact continuousOn_const.mul h1
+    intro p hp
+    have hzp : zfun p ∈ Complex.slitPlane ∨ zfun p = 0 := by
+      rcases hslit p hp with hz | hpc
+      · exact Or.inl hz
+      · right
+        dsimp [zfun]
+        rw [hpc, sub_self, mul_zero]
+    exact (continuousAt_slitQuarterBarrier hzp).comp_continuousWithinAt (hz_cont p hp)
+  have hβ_self : β q = 0 := by
+    dsimp [β, zfun]
+    rw [sub_self, mul_zero, slitQuarterBarrier_zero]
+  have hβ_nonneg : ∀ p ∈ closure nhd ∩ closure Ω, 0 ≤ β p := by
+    intro p hp
+    rcases hslit p hp with hz | hpc
+    · exact slitQuarterBarrier_nonneg hz
+    · have hzero : zfun p = 0 := by
+        dsimp [zfun]; rw [hpc, sub_self, mul_zero]
+      dsimp [β]
+      rw [hzero, slitQuarterBarrier_zero]
+  have hβ_pos_frontier : ∃ c₀ > 0, ∀ p ∈ frontier nhd ∩ closure Ω, c₀ ≤ β p := by
+    refine ⟨(Real.sqrt 2 / 2) * δ ^ ((1 : ℝ) / 4 : ℝ), ?_, ?_⟩
+    · exact mul_pos (by positivity) (Real.rpow_pos_of_pos hδ _)
+    · intro p hp
+      have hsphere := hboundary_sphere p hp.1
+      have hz : zfun p ∈ Complex.slitPlane := by
+        rcases hslit p ⟨frontier_subset_closure hp.1, hp.2⟩ with hz | hpc
+        · exact hz
+        · exfalso
+          have hzero : ‖e p - c‖ = 0 := by rw [hpc, sub_self, norm_zero]
+          linarith [hsphere, hδ]
+      have hlow := slitQuarterBarrier_lower hz
+      have hnorm : ‖zfun p‖ = δ := by
+        dsimp [zfun]
+        rw [norm_mul, hα, one_mul]
+        exact hsphere
+      dsimp [β]
+      rw [hnorm] at hlow
+      exact hlow
+  have hneg_harm : HarmonicOnCharts (nhd ∩ Ω) (fun p => -β p) := by
+    intro p hp
+    have hUopen : IsOpen (nhd ∩ Ω) := hnhdopen.inter hΩ
+    obtain ⟨R, hR, hclosedR, hsubR⟩ :=
+      exists_perronRadius_disk_subset p (nhd ∩ Ω) hUopen hp
+    set ep := extChartAt 𝓘(ℂ) p with hep
+    let φ : ℂ → ℂ := fun w => α * (e (ep.symm w) - c)
+    let g : ℂ → ℝ := fun v => -slitQuarterBarrier v
+    have hφdiff : DifferentiableOn ℂ φ (Metric.ball (ep p) R) := by
+      intro w hw
+      have hwT : w ∈ ep.target := hclosedR (Metric.ball_subset_closedBall hw)
+      have hmem : ep.symm w ∈ nhd ∩ Ω :=
+        hsubR (extChartAt_symm_mem_perronChartDisk hclosedR hw)
+      have hsrcq : ep.symm w ∈ e.source := hnhd_sub_source hmem.1
+      have htrans := differentiableAt_extChartAt_comp_symm q p hwT hsrcq
+      exact ((htrans.sub_const c).const_mul α).differentiableWithinAt
+    have hφmap : MapsTo φ (Metric.ball (ep p) R) Complex.slitPlane := by
+      intro w hw
+      have hmem : ep.symm w ∈ nhd ∩ Ω :=
+        hsubR (extChartAt_symm_mem_perronChartDisk hclosedR hw)
+      have hclmem : ep.symm w ∈ closure nhd := subset_closure hmem.1
+      have hclΩ : ep.symm w ∈ closure Ω := subset_closure hmem.2
+      rcases hslit (ep.symm w) ⟨hclmem, hclΩ⟩ with hz | hpc
+      · simpa [φ] using hz
+      · exfalso
+        have hpeq : ep.symm w = q := by
+          apply e.injOn (hcl_src (ep.symm w) hclmem) (mem_extChartAt_source q)
+          simpa using hpc
+        exact hqnot (hpeq ▸ hmem.2)
+    have hcomp := harmonicOnNhd_comp_differentiableOn Metric.isOpen_ball
+      Complex.isOpen_slitPlane harmonicOnNhd_slitQuarterBarrier_neg hφdiff hφmap
+    refine ⟨R, hR, hclosedR, hsubR, ?_⟩
+    simpa [g, φ, β, zfun, slitQuarterBarrier] using hcomp
+  exact
+  { nhd := nhd
+    isOpen_nhd := hnhdopen
+    mem_nhd := hqnhd
+    isCompact_closure_nhd := hnhd_compact
+    barrier := β
+    continuousOn := hβ_cont
+    barrier_self := hβ_self
+    nonneg_on := hβ_nonneg
+    pos_on_frontier := hβ_pos_frontier
+    neg_harmonic := hneg_harm }
+
 /-! ## Local geometric barrier reductions on hole-filled domains -/
 
 /-- An exterior-disk barrier witness in the canonical chart at `q`, with prescribed
@@ -1238,10 +1384,27 @@ def SlitBarrierWitness {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
       (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q ∈ Complex.slitPlane) ∨
         extChartAt 𝓘(ℂ) q p = extChartAt 𝓘(ℂ) q q
 
+/-- A slit-plane barrier witness in the canonical chart at `q`, after rotating the
+coordinate by a unit complex number `α`. -/
+def SlitBarrierWitnessRot {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (q : X) (δ : ℝ) (α : ℂ) : Prop :=
+  ‖α‖ = 1 ∧ 0 < δ ∧
+    Metric.closedBall (extChartAt 𝓘(ℂ) q q) δ ⊆ (extChartAt 𝓘(ℂ) q).target ∧
+    q ∉ Ω ∧
+    ∀ p ∈ closure (perronChartDisk q δ) ∩ closure Ω,
+      (α * (extChartAt 𝓘(ℂ) q p - extChartAt 𝓘(ℂ) q q) ∈ Complex.slitPlane) ∨
+        extChartAt 𝓘(ℂ) q p = extChartAt 𝓘(ℂ) q q
+
+/-- A rotated slit-plane barrier witness with some unit rotation. -/
+def RotatedSlitBarrierWitness {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (Ω : Set X) (q : X) (δ : ℝ) : Prop :=
+  ∃ α : ℂ, SlitBarrierWitnessRot Ω q δ α
+
 /-- A local exterior-disk or slit-plane barrier witness at `q` with prescribed radius. -/
 def LocalBarrierWitnessAt {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     (Ω : Set X) (q : X) (δ : ℝ) : Prop :=
-  ExteriorDiskBarrierWitness Ω q δ ∨ SlitBarrierWitness Ω q δ
+  ExteriorDiskBarrierWitness Ω q δ ∨ SlitBarrierWitness Ω q δ ∨
+    RotatedSlitBarrierWitness Ω q δ
 
 /-- A local exterior-disk or slit-plane barrier witness at `q`, with some radius. -/
 def LocalBarrierWitness {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
@@ -1250,16 +1413,18 @@ def LocalBarrierWitness {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
 
 lemma LocalBarrierWitnessAt.pos {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {Ω : Set X} {q : X} {δ : ℝ} (h : LocalBarrierWitnessAt Ω q δ) : 0 < δ := by
-  rcases h with h | h
+  rcases h with h | h | h
   · rcases h with ⟨_a, _ρ, _hρ, _hnorm, hδ, _hδlt, _hclosed, _hgeom⟩
     exact hδ
   · exact h.1
+  · rcases h with ⟨_α, _hα, hδ, _hclosed, _hqnot, _hslit⟩
+    exact hδ
 
 /-- Shrinking the chart-disk radius of a local barrier witness preserves the witness. -/
 lemma LocalBarrierWitnessAt.mono {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     {Ω : Set X} {q : X} {δ δ' : ℝ} (h : LocalBarrierWitnessAt Ω q δ)
     (hδ' : 0 < δ') (hle : δ' ≤ δ) : LocalBarrierWitnessAt Ω q δ' := by
-  rcases h with hex | hsl
+  rcases h with hex | hsl | hrot
   · rcases hex with ⟨a, ρ, hρ, hnorm, _hδ, hδlt, hclosed, hgeom⟩
     refine Or.inl ⟨a, ρ, hρ, hnorm, hδ', lt_of_le_of_lt hle hδlt,
       (Metric.closedBall_subset_closedBall hle).trans hclosed, ?_⟩
@@ -1269,7 +1434,13 @@ lemma LocalBarrierWitnessAt.mono {X : Type*} [TopologicalSpace X] [ChartedSpace 
       closure_mono (perronChartDisk_mono hle)
     exact ⟨hclsub hp.1, hp.2⟩
   · rcases hsl with ⟨_hδ, hclosed, hqnot, hslit⟩
-    refine Or.inr ⟨hδ', (Metric.closedBall_subset_closedBall hle).trans hclosed, hqnot, ?_⟩
+    refine Or.inr (Or.inl ⟨hδ', (Metric.closedBall_subset_closedBall hle).trans hclosed,
+      hqnot, ?_⟩)
+    intro p hp
+    exact hslit p ⟨closure_mono (perronChartDisk_mono hle) hp.1, hp.2⟩
+  · rcases hrot with ⟨α, hα, _hδ, hclosed, hqnot, hslit⟩
+    refine Or.inr (Or.inr ⟨α, hα, hδ',
+      (Metric.closedBall_subset_closedBall hle).trans hclosed, hqnot, ?_⟩)
     intro p hp
     exact hslit p ⟨closure_mono (perronChartDisk_mono hle) hp.1, hp.2⟩
 
@@ -1330,13 +1501,15 @@ theorem exists_frontierBarrier_nhd_of_localBarrierWitnessAt
     {Ω : Set X} (hΩ : IsOpen Ω) {q : X} {δ : ℝ}
     (h : LocalBarrierWitnessAt Ω q δ) :
     ∃ B : FrontierBarrier Ω q, B.nhd = perronChartDisk q δ := by
-  rcases h with hex | hsl
+  rcases h with hex | hsl | hrot
   · rcases hex with ⟨a, ρ, hρ, hnorm, hδ, hδlt, hclosed, hgeom⟩
     exact ⟨frontierBarrier_of_exteriorDisk hΩ hρ hnorm hδ hδlt hclosed hgeom,
       frontierBarrier_of_exteriorDisk_nhd hΩ hρ hnorm hδ hδlt hclosed hgeom⟩
   · rcases hsl with ⟨hδ, hclosed, hqnot, hslit⟩
     exact ⟨frontierBarrier_of_slit hΩ hδ hclosed hqnot hslit,
       frontierBarrier_of_slit_nhd hΩ hδ hclosed hqnot hslit⟩
+  · rcases hrot with ⟨α, hα, hδ, hclosed, hqnot, hslit⟩
+    exact ⟨frontierBarrier_of_slitRot hΩ hα hδ hclosed hqnot hslit, rfl⟩
 
 /-- Construct the `FrontierBarrier` from a local barrier witness. -/
 noncomputable def frontierBarrier_of_localBarrierWitnessAt

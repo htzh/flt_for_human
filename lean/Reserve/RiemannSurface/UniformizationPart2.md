@@ -100,11 +100,13 @@ instead.  The deck-transformation packaging already exists
   `SubharmonicOnCharts`, the locality helpers, the non-circular barrier-decay theorem
   `tendsto_greenFunction_zero_of_frontier_barrier_of_lowerBound` (gluing
   `max u₀ (-C * barrier)` into a `GreenFamily` member), the exterior-disk and
-  slit-plane barrier constructors `frontierBarrier_of_exteriorDisk` and
-  `frontierBarrier_of_slit` (with the quarter-root helpers `slitQuarterBarrier`,
+  slit-plane barrier constructors `frontierBarrier_of_exteriorDisk`,
+  `frontierBarrier_of_slit`, and the rotated-slit constructor
+  `frontierBarrier_of_slitRot` (with the quarter-root helpers `slitQuarterBarrier`,
   `slitQuarterBarrier_nonneg`, `slitQuarterBarrier_lower`,
   `harmonicOnNhd_slitQuarterBarrier_neg`, `continuousAt_slitQuarterBarrier`), the local
   barrier witness reductions (`ExteriorDiskBarrierWitness`, `SlitBarrierWitness`,
+  `SlitBarrierWitnessRot`, `RotatedSlitBarrierWitness`, `LocalBarrierWitnessAt`,
   `LocalBarrierWitness`, `IsFiniteUnionChartDisks`,
   `frontier_holeFilledDomain_exists_frontierBarrier`,
   `frontier_holeFilledDomain_exists_frontierBarrier_disjoint`), the Green-family gluing
@@ -144,6 +146,32 @@ instead.  The deck-transformation packaging already exists
   The local single-disk barrier reduction is also conditional-ready:
   `exteriorDiskBarrierWitness_of_local_norm_sq` and
   `localBarrierWitness_of_local_norm_sq` consume the local squared-norm inequality.
+  **Gap 1 is now closed in `ChartDiskBarriers.lean`:** the analytic chart-transition
+  Taylor bound is proved as `taylor_bound_of_analyticAt` and
+  `deriv_lipschitz_of_analyticAt`, the chart-transition squared-norm estimate is
+  `local_norm_sq_abs_of_chart_transition` with its lower/upper consequences
+  `local_norm_sq_of_chart_transition` and `local_norm_sq_upper_of_chart_transition`,
+  and the outward normal is exposed as `chartDiskOutwardNormal` with the inner-product
+  identity `inner_chartDiskOutwardNormal`.  Gap 2 is partially landed: the pure
+  `S¹` min-max dichotomy is `sphere_dichotomy`, the rotated slit witness/constructor
+  infrastructure exists in `FrontierBarrier.lean`, and the local monotonicity of the
+  squared chart distance along a common outward direction is packaged as
+  `generic_mono_along_v` and `local_mono_of_chart_transition`.  The finite-union
+  family interface (`chartDiskFamilySet`, `IsProperChartDiskFamily`,
+  `ChartDiskFamilyNoAntipodal`, and the frontier membership lemmas), the topological
+  punctured-ball criterion `mem_holeFilledDomain_of_frontier_punctured_ball`, and the
+  uniform-negative-case reduction
+  `punctured_chartDisk_subset_of_uniform_negative`, together with the component lemma
+  `exists_unboundedComponent_closure_of_not_mem_holeFilledDomain`, and the closure/inclusion
+  helpers `mem_closure_chartDiskFamilySet_iff` and
+  `chartDiskFamilySet_subset_holeFilledDomain_of_preconnected`, the slit-plane algebra
+  `exists_real_smul_of_neg_conj_mul_not_slitPlane`, and the witness reduction
+  `rotatedSlitBarrierWitness_of_ray_not_closure`, and the orthogonal decomposition
+  `orthogonal_decomposition_of_unit`, are also landed.
+  The remaining
+  Gap 2 work is the common-positive-direction slit witness (local-complement path to
+  the unbounded component), the final finite-union `LocalBarrierWitness` assembly,
+  and the existence of tangency-free radii via the countable critical-value argument.
 * `Reserve/RiemannSurface/GreenFunction.lean`: `GreenUniformizerAtlas.exists_globalPhi`
   now takes `HasLocallyConstantSplitting` on `Ω`; the global uniformizer is exposed as
   `exists_global_uniformizer_of_splitting`, with the old `exists_global_uniformizer`
