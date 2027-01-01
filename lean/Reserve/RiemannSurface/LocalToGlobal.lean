@@ -933,5 +933,400 @@ theorem hasLocallyConstantSplitting_chainPrefix
       exact hres
 
 
+/-! ## Hole-filled domains (Building Block B infrastructure) -/
+
+/-- Non-relatively-compact connected components of `(closure U)ᶜ`, removed when
+hole-filling. -/
+def unboundedComplementaryComponents {Y : Type*} [TopologicalSpace Y] (U : Set Y) :
+    Set (Set Y) :=
+  { C : Set Y |
+    (∃ y ∈ (closure U)ᶜ, C = connectedComponentIn (closure U)ᶜ y) ∧
+      ¬ IsCompact (closure C) }
+
+/-- The complement of the closures of the unbounded complementary components of `U`. -/
+def holeFilledCore {Y : Type*} [TopologicalSpace Y] (U : Set Y) : Set Y :=
+  Set.univ \ ⋃ C ∈ unboundedComplementaryComponents U, closure C
+
+/-- Hole-filled connected open domain containing `U` (and `p₀ ∈ U`). -/
+def holeFilledDomain {Y : Type*} [TopologicalSpace Y] (U : Set Y) (p₀ : Y) : Set Y :=
+  connectedComponentIn (holeFilledCore U) p₀
+
+/-- Every open set is contained in its hole-filled core. -/
+lemma subset_holeFilledCore {Y : Type*} [TopologicalSpace Y] {U : Set Y}
+    (hU : IsOpen U) : U ⊆ holeFilledCore U := by
+  intro x hx
+  simp only [holeFilledCore, Set.mem_sdiff, Set.mem_univ, true_and, Set.mem_iUnion,
+    exists_prop, not_exists, not_and]
+  intro C hC hxcl
+  rcases hC with ⟨⟨y, hy, rfl⟩, _⟩
+  have hUsub : U ⊆ interior (closure U) := hU.subset_interior_closure
+  have hxint : x ∈ interior (closure U) := hUsub hx
+  have hsub : connectedComponentIn (closure U)ᶜ y ⊆ (closure U)ᶜ :=
+    connectedComponentIn_subset _ _
+  have hclsub : closure (connectedComponentIn (closure U)ᶜ y) ⊆
+      closure (closure U)ᶜ := closure_mono hsub
+  have hxnot : x ∈ (interior (closure U))ᶜ := by
+    have hx' := hclsub hxcl
+    rwa [closure_compl] at hx'
+  exact hxnot hxint
+
+/-- A preconnected open set containing the basepoint is contained in its hole-filled
+domain. -/
+lemma subset_holeFilledDomain_of_preconnected {Y : Type*} [TopologicalSpace Y]
+    {U : Set Y} {p₀ : Y} (hU : IsOpen U) (hconn : IsPreconnected U) (hp₀ : p₀ ∈ U) :
+    U ⊆ holeFilledDomain U p₀ :=
+  hconn.subset_connectedComponentIn hp₀ (subset_holeFilledCore hU)
+
+/-- If there are finitely many unbounded complementary components, the hole-filled core
+is open. -/
+lemma isOpen_holeFilledCore {Y : Type*} [TopologicalSpace Y] {U : Set Y}
+    (hfin : (unboundedComplementaryComponents U).Finite) :
+    IsOpen (holeFilledCore U) := by
+  have hclosed : IsClosed (⋃ C ∈ unboundedComplementaryComponents U, closure C) :=
+    hfin.isClosed_biUnion (fun C _ => isClosed_closure)
+  have heq : holeFilledCore U =
+      (⋃ C ∈ unboundedComplementaryComponents U, closure C)ᶜ := by
+    unfold holeFilledCore
+    rw [Set.compl_eq_univ_sdiff]
+  rw [heq]
+  exact hclosed.isOpen_compl
+
+/-- With finiteness of the unbounded complementary components, the hole-filled domain is
+open (in a locally connected space). -/
+lemma isOpen_holeFilledDomain {Y : Type*} [TopologicalSpace Y] [LocallyConnectedSpace Y]
+    {U : Set Y} {p₀ : Y} (hfin : (unboundedComplementaryComponents U).Finite) :
+    IsOpen (holeFilledDomain U p₀) := by
+  unfold holeFilledDomain
+  exact (isOpen_holeFilledCore hfin).connectedComponentIn
+
+/-- The hole-filled domain is connected when the basepoint lies in the open set `U`. -/
+lemma isConnected_holeFilledDomain {Y : Type*} [TopologicalSpace Y]
+    {U : Set Y} {p₀ : Y} (hU : IsOpen U) (hp₀ : p₀ ∈ U) :
+    IsConnected (holeFilledDomain U p₀) := by
+  have hp₀core : p₀ ∈ holeFilledCore U := subset_holeFilledCore hU hp₀
+  exact isConnected_connectedComponentIn_iff.mpr hp₀core
+
+/-- A connected component of `(closure U)ᶜ` is open in a locally connected space. -/
+lemma isOpen_complementComponent {Y : Type*} [TopologicalSpace Y] [LocallyConnectedSpace Y]
+    (U : Set Y) (y : Y) :
+    IsOpen (connectedComponentIn (closure U)ᶜ y) :=
+  (isClosed_closure.isOpen_compl).connectedComponentIn
+
+/-- Each complementary component of `U` has boundary in `closure U`. -/
+lemma frontier_complementComponent_subset_closure {Y : Type*} [TopologicalSpace Y]
+    [LocallyConnectedSpace Y] (U : Set Y) {y : Y} (hy : y ∈ (closure U)ᶜ) :
+    frontier (connectedComponentIn (closure U)ᶜ y) ⊆ closure U := by
+  set C : Set Y := connectedComponentIn (closure U)ᶜ y with hC
+  have hCopen : IsOpen C := isOpen_complementComponent U y
+  intro x hx
+  have hxcl : x ∈ closure C := frontier_subset_closure hx
+  have hxnotC : x ∉ C := by
+    have hx' := hx
+    rw [hCopen.frontier_eq] at hx'
+    exact hx'.2
+  by_contra hxnot
+  have hxF : x ∈ (closure U)ᶜ := hxnot
+  have hDopen : IsOpen (connectedComponentIn (closure U)ᶜ x) :=
+    isOpen_complementComponent U x
+  have hxmemD : x ∈ connectedComponentIn (closure U)ᶜ x :=
+    mem_connectedComponentIn hxF
+  obtain ⟨w, hwD, hwC⟩ := mem_closure_iff.mp hxcl
+    (connectedComponentIn (closure U)ᶜ x) hDopen hxmemD
+  have hDC : connectedComponentIn (closure U)ᶜ x = C := by
+    have h1 : connectedComponentIn (closure U)ᶜ x =
+        connectedComponentIn (closure U)ᶜ w := connectedComponentIn_eq hwD
+    have h2 : C = connectedComponentIn (closure U)ᶜ w := connectedComponentIn_eq hwC
+    rw [h1, h2]
+  have hxC : x ∈ C := by
+    rw [← hDC]
+    exact hxmemD
+  exact hxnotC hxC
+
+/-- **Finiteness of the unbounded complementary components.**  If an open set `U` has a
+relatively compact open neighbourhood `V` with `closure U ⊆ V`, then only finitely many
+connected components of `(closure U)ᶜ` fail to be relatively compact.  This is the
+point-set core of the hole-filled exhaustion construction: every unbounded component
+meets the compact frontier of `V`. -/
+theorem finite_unboundedComplementaryComponents
+    {Y : Type*} [TopologicalSpace Y] [T2Space Y] [PreconnectedSpace Y]
+    [LocallyConnectedSpace Y] [NoncompactSpace Y]
+    {U V : Set Y} (hU : U.Nonempty)
+    (hUV : closure U ⊆ V) (hVopen : IsOpen V)
+    (hVcompact : IsCompact (closure V)) :
+    (unboundedComplementaryComponents U).Finite := by
+  classical
+  set F : Set Y := (closure U)ᶜ with hF
+  have hFopen : IsOpen F := isClosed_closure.isOpen_compl
+  -- All connected components of `F`, as a subtype.
+  let Comp : Type _ := { C : Set Y // ∃ y ∈ F, C = connectedComponentIn F y }
+  let comp : Comp → Set Y := fun a => a.1
+  have hcomp_open : ∀ a : Comp, IsOpen (comp a) := by
+    rintro ⟨C, y, hyF, rfl⟩
+    exact hFopen.connectedComponentIn
+  have hcomp_mem : ∀ (a : Comp) (x : Y), x ∈ comp a →
+      ∀ b : Comp, x ∈ comp b → comp a = comp b := by
+    rintro ⟨C, y, hyF, hCdef⟩ x hxC ⟨D, z, hzF, hDdef⟩ hxD
+    change C = D
+    subst hCdef
+    subst hDdef
+    have h1 : connectedComponentIn F y = connectedComponentIn F x :=
+      connectedComponentIn_eq hxC
+    have h2 : connectedComponentIn F z = connectedComponentIn F x :=
+      connectedComponentIn_eq hxD
+    exact h1.trans h2.symm
+  have hKsubsetF : frontier V ⊆ F := by
+    intro x hx
+    have hxcl : x ∈ closure V := frontier_subset_closure hx
+    have hxnotV : x ∉ V := by
+      have hx' := hx
+      rw [hVopen.frontier_eq] at hx'
+      exact hx'.2
+    change x ∈ (closure U)ᶜ
+    intro hxU
+    exact hxnotV (hUV hxU)
+  have hKcompact : IsCompact (frontier V) :=
+    hVcompact.of_isClosed_subset isClosed_frontier frontier_subset_closure
+  have hcoverK : frontier V ⊆ ⋃ a : Comp, comp a := by
+    intro x hx
+    have hxF : x ∈ F := hKsubsetF hx
+    let a : Comp := ⟨connectedComponentIn F x, ⟨x, hxF, rfl⟩⟩
+    exact Set.mem_iUnion.mpr ⟨a, mem_connectedComponentIn hxF⟩
+  obtain ⟨t, ht⟩ := hKcompact.elim_finite_subcover comp hcomp_open hcoverK
+  -- The finite set of components which meet the compact frontier of `V`.
+  let M : Set (Set Y) :=
+    { C : Set Y | ∃ y ∈ F, C = connectedComponentIn F y ∧ (C ∩ frontier V).Nonempty }
+  have hfinM : M.Finite := by
+    have hfin_image : (comp '' (t : Set Comp)).Finite := t.finite_toSet.image comp
+    refine hfin_image.subset ?_
+    rintro C ⟨y, hyF, rfl, hCint⟩
+    rcases hCint with ⟨x, hxC, hxK⟩
+    have hxmem : x ∈ ⋃ a ∈ t, comp a := ht hxK
+    obtain ⟨a, ha_t, hxcomp⟩ := Set.mem_iUnion₂.mp hxmem
+    let b : Comp := ⟨connectedComponentIn F y, ⟨y, hyF, rfl⟩⟩
+    have hba : comp b = comp a := hcomp_mem b x hxC a hxcomp
+    refine ⟨a, ?_, ?_⟩
+    · simpa using ha_t
+    · exact hba.symm
+  -- Every unbounded component meets `frontier V`.
+  refine hfinM.subset ?_
+  intro C hC
+  rcases hC with ⟨⟨y, hyF, hCdef⟩, hnc⟩
+  subst hCdef
+  set D : Set Y := connectedComponentIn F y with hD
+  have hDne : D.Nonempty := ⟨y, mem_connectedComponentIn hyF⟩
+  have hDopen : IsOpen D := hFopen.connectedComponentIn
+  have hDproper : D ≠ Set.univ := by
+    intro hDuniv
+    rcases hU with ⟨u, huU⟩
+    have huD : u ∈ D := by rw [hDuniv]; trivial
+    have huF : u ∈ F := connectedComponentIn_subset F y huD
+    exact huF (subset_closure huU)
+  have hfrontD_ne : (frontier D).Nonempty :=
+    (nonempty_frontier_iff).mpr ⟨hDne, hDproper⟩
+  have hfrontD_sub : frontier D ⊆ closure U := by
+    simpa [hD] using frontier_complementComponent_subset_closure U hyF
+  -- `D` meets `V`.
+  have hDintV : (D ∩ V).Nonempty := by
+    by_contra hno
+    have hDsubVc : D ⊆ Vᶜ := by
+      intro x hxD
+      by_contra hxV
+      exact hno ⟨x, hxD, by simpa using hxV⟩
+    have hclDsubVc : closure D ⊆ Vᶜ := closure_minimal hDsubVc hVopen.isClosed_compl
+    have hfront_empty : frontier D = ∅ := by
+      apply Set.eq_empty_of_subset_empty
+      intro x hx
+      have hxV : x ∈ V := hUV (hfrontD_sub hx)
+      exact (hclDsubVc (frontier_subset_closure hx)) hxV
+    exact hfrontD_ne.ne_empty hfront_empty
+  -- `D` is not contained in `closure V`, since `closure D` is not compact.
+  have hDnot_sub_clV : ¬ D ⊆ closure V := by
+    intro hsub
+    have hclDsub : closure D ⊆ closure V := closure_minimal hsub isClosed_closure
+    exact hnc (hVcompact.of_isClosed_subset isClosed_closure hclDsub)
+  have hDintYclV : (D ∩ (closure V)ᶜ).Nonempty := by
+    rw [Set.not_subset] at hDnot_sub_clV
+    rcases hDnot_sub_clV with ⟨x, hxD, hxnot⟩
+    exact ⟨x, hxD, hxnot⟩
+  -- A connected set meeting `V` and `(closure V)ᶜ` meets `frontier V`.
+  have hDintK : (D ∩ frontier V).Nonempty := by
+    by_contra hno
+    have hDsub : D ⊆ V ∪ (closure V)ᶜ := by
+      intro x hxD
+      by_cases hxV : x ∈ V
+      · exact Or.inl hxV
+      · right
+        intro hxclV
+        apply hno
+        refine ⟨x, hxD, ?_⟩
+        rw [hVopen.frontier_eq]
+        exact ⟨hxclV, hxV⟩
+    have hdisj : Disjoint V (closure V)ᶜ := by
+      rw [Set.disjoint_iff_inter_eq_empty]
+      apply Set.eq_empty_of_subset_empty
+      intro x hx
+      exact hx.2 (subset_closure hx.1)
+    have hconn : IsPreconnected D := isPreconnected_connectedComponentIn
+    have hsub_or := hconn.subset_or_subset hVopen isClosed_closure.isOpen_compl
+      hdisj hDsub
+    rcases hsub_or with hsubV | hsubVc
+    · rcases hDintYclV with ⟨x, hxD, hxVc⟩
+      exact hxVc (subset_closure (hsubV hxD))
+    · rcases hDintV with ⟨x, hxD, hxV⟩
+      exact hsubVc hxD (subset_closure hxV)
+  exact ⟨y, hyF, hD.symm, by simpa [hD] using hDintK⟩
+
+/-- **Relative compactness of the hole-filled domain.**  Under the same relatively
+compact collar hypothesis as `finite_unboundedComplementaryComponents`, the closure of
+the hole-filled connected component is compact. -/
+theorem isCompact_closure_holeFilledDomain
+    {Y : Type*} [TopologicalSpace Y] [T2Space Y] [PreconnectedSpace Y]
+    [LocallyConnectedSpace Y] [NoncompactSpace Y]
+    {U V : Set Y} {p₀ : Y} (hUopen : IsOpen U)
+    (hUV : closure U ⊆ V) (hVopen : IsOpen V)
+    (hVcompact : IsCompact (closure V)) :
+    IsCompact (closure (holeFilledDomain U p₀)) := by
+  classical
+  set F : Set Y := (closure U)ᶜ with hF
+  have hFopen : IsOpen F := isClosed_closure.isOpen_compl
+  let Comp : Type _ := { C : Set Y // ∃ y ∈ F, C = connectedComponentIn F y }
+  let comp : Comp → Set Y := fun a => a.1
+  have hcomp_open : ∀ a : Comp, IsOpen (comp a) := by
+    rintro ⟨C, y, hyF, rfl⟩
+    exact hFopen.connectedComponentIn
+  have hKsubsetF : frontier V ⊆ F := by
+    intro x hx
+    have hxnotV : x ∉ V := by
+      have hx' := hx
+      rw [hVopen.frontier_eq] at hx'
+      exact hx'.2
+    change x ∈ (closure U)ᶜ
+    intro hxU
+    exact hxnotV (hUV hxU)
+  have hKcompact : IsCompact (frontier V) :=
+    hVcompact.of_isClosed_subset isClosed_frontier frontier_subset_closure
+  have hcoverK : frontier V ⊆ ⋃ a : Comp, comp a := by
+    intro x hx
+    have hxF : x ∈ F := hKsubsetF hx
+    let a : Comp := ⟨connectedComponentIn F x, ⟨x, hxF, rfl⟩⟩
+    exact Set.mem_iUnion.mpr ⟨a, mem_connectedComponentIn hxF⟩
+  obtain ⟨t, ht⟩ := hKcompact.elim_finite_subcover comp hcomp_open hcoverK
+  let tS : Finset Comp := t.filter (fun a => IsCompact (closure (comp a)))
+  let K : Set Y := closure V ∪ ⋃ a ∈ tS, closure (comp a)
+  have hK1 : IsCompact (closure V) := hVcompact
+  have hK2 : IsCompact (⋃ a ∈ tS, closure (comp a)) :=
+    tS.isCompact_biUnion (fun a ha => (Finset.mem_filter.mp ha).2)
+  have hKcompact : IsCompact K := hK1.union hK2
+  have hΩsubK : holeFilledDomain U p₀ ⊆ K := by
+    intro x hxΩ
+    by_cases hxclV : x ∈ closure V
+    · exact Or.inl hxclV
+    · right
+      have hxF : x ∈ F := by
+        change x ∈ (closure U)ᶜ
+        intro hxU
+        exact hxclV (subset_closure (hUV hxU))
+      let D : Set Y := connectedComponentIn F x
+      have hxD : x ∈ D := mem_connectedComponentIn hxF
+      have hDcomp : IsCompact (closure D) := by
+        by_contra hnc
+        have hDunbounded : D ∈ unboundedComplementaryComponents U := by
+          refine ⟨⟨x, hxF, rfl⟩, ?_⟩
+          simpa [D] using hnc
+        have hxH : x ∈ holeFilledCore U :=
+          connectedComponentIn_subset _ _ hxΩ
+        have hxnotUnion : x ∉ ⋃ C ∈ unboundedComplementaryComponents U, closure C := by
+          have hxH' := hxH
+          simp only [holeFilledCore, Set.mem_sdiff, Set.mem_univ, true_and] at hxH'
+          exact hxH'
+        apply hxnotUnion
+        exact Set.mem_biUnion hDunbounded (subset_closure hxD)
+      have hDproper : D ≠ Set.univ := by
+        intro hDuniv
+        have hcomp : IsCompact (Set.univ : Set Y) := by
+          simpa [hDuniv] using hDcomp
+        exact (noncompact_univ Y) hcomp
+      have hDfront_ne : (frontier D).Nonempty :=
+        (nonempty_frontier_iff).mpr ⟨⟨x, hxD⟩, hDproper⟩
+      have hfrontD_sub : frontier D ⊆ closure U := by
+        simpa [D] using frontier_complementComponent_subset_closure U hxF
+      -- `D` meets `V`.
+      have hDintV : (D ∩ V).Nonempty := by
+        by_contra hno
+        have hDsubVc : D ⊆ Vᶜ := by
+          intro y hyD
+          by_contra hyV
+          exact hno ⟨y, hyD, by simpa using hyV⟩
+        have hclDsubVc : closure D ⊆ Vᶜ :=
+          closure_minimal hDsubVc hVopen.isClosed_compl
+        have hfront_empty : frontier D = ∅ := by
+          apply Set.eq_empty_of_subset_empty
+          intro y hy
+          have hyV : y ∈ V := hUV (hfrontD_sub hy)
+          exact (hclDsubVc (frontier_subset_closure hy)) hyV
+        exact hDfront_ne.ne_empty hfront_empty
+      -- `D` meets the exterior of `closure V` because `x ∉ closure V`.
+      have hDintYclV : (D ∩ (closure V)ᶜ).Nonempty := by
+        refine ⟨x, hxD, ?_⟩
+        exact hxclV
+      have hDintK : (D ∩ frontier V).Nonempty := by
+        by_contra hno
+        have hDsub : D ⊆ V ∪ (closure V)ᶜ := by
+          intro y hyD
+          by_cases hyV : y ∈ V
+          · exact Or.inl hyV
+          · right
+            intro hyclV
+            apply hno
+            refine ⟨y, hyD, ?_⟩
+            rw [hVopen.frontier_eq]
+            exact ⟨hyclV, hyV⟩
+        have hdisj : Disjoint V (closure V)ᶜ := by
+          rw [Set.disjoint_iff_inter_eq_empty]
+          apply Set.eq_empty_of_subset_empty
+          intro y hy
+          exact hy.2 (subset_closure hy.1)
+        have hconn : IsPreconnected D := isPreconnected_connectedComponentIn
+        have hsub_or := hconn.subset_or_subset hVopen isClosed_closure.isOpen_compl
+          hdisj hDsub
+        rcases hsub_or with hsubV | hsubVc
+        · rcases hDintYclV with ⟨y, hyD, hyVc⟩
+          exact hyVc (subset_closure (hsubV hyD))
+        · rcases hDintV with ⟨y, hyD, hyV⟩
+          exact hsubVc hyD (subset_closure hyV)
+      obtain ⟨y, hyD, hyK⟩ := hDintK
+      have hymem : y ∈ ⋃ a ∈ t, comp a := ht hyK
+      obtain ⟨a, ha_t, hya⟩ := Set.mem_iUnion₂.mp hymem
+      obtain ⟨z, hzF, hCdef⟩ := a.2
+      have hD_eq : D = comp a := by
+        have h1 : D = connectedComponentIn F y := connectedComponentIn_eq hyD
+        have hya' : y ∈ connectedComponentIn F z := by
+          have hya'' : y ∈ a.1 := hya
+          rwa [hCdef] at hya''
+        have h2 : comp a = connectedComponentIn F y := by
+          change a.1 = connectedComponentIn F y
+          rw [hCdef]
+          exact connectedComponentIn_eq hya'
+        rw [h1, h2]
+      have hcomp_a : IsCompact (closure (comp a)) := by
+        rw [← hD_eq]
+        exact hDcomp
+      have haS : a ∈ tS := Finset.mem_filter.mpr ⟨ha_t, hcomp_a⟩
+      exact Set.mem_iUnion₂.mpr ⟨a, haS, hD_eq ▸ subset_closure hxD⟩
+  have hKclosed : IsClosed K := hKcompact.isClosed
+  have hclΩsubK : closure (holeFilledDomain U p₀) ⊆ K :=
+    closure_minimal hΩsubK hKclosed
+  exact hKcompact.of_isClosed_subset isClosed_closure hclΩsubK
+
+/-- Bundled exhaustion of a surface with Čech splitting on every stage `Ω n`. -/
+structure ExhaustionSplittingData (Y : Type uY) [TopologicalSpace Y] (p₀ : Y) where
+  Ω : ℕ → Set Y
+  isOpen : ∀ n, IsOpen (Ω n)
+  isConnected : ∀ n, IsConnected (Ω n)
+  isCompact_closure : ∀ n, IsCompact (closure (Ω n))
+  mem_zero : p₀ ∈ Ω 0
+  closure_subset_succ : ∀ n, closure (Ω n) ⊆ Ω (n + 1)
+  iUnion_eq : (⋃ n, Ω n) = Set.univ
+  splitting : ∀ n, HasLocallyConstantSplitting.{uY, uι, uG} ↥(Ω n)
 
 end RiemannSurface

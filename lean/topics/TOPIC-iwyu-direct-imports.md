@@ -116,13 +116,20 @@ LEAN_NUM_THREADS=5 timeout 110 lake build <Module>
 ### 5.2 Analyze `.olean` and `.olean.private`
 
 Load the module data parts with `readModuleDataParts` in the order public `.olean`, optional
-`.olean.server`, and `.olean.private`. Load an environment with the target module at private
-level (`importModules`, `OLeanLevel.private`) so that module indices and extra module uses are
-available.
+`.olean.server`, and `.olean.private`. The `.olean.server` part is needed only as a compacted
+dependency region so that the `.olean.private` part decodes; it is not a source of requirements.
+Load an environment with the target module at private level (`importModules`,
+`OLeanLevel.private`) so that module indices and extra module uses are available.
+
+Collect constants and extra uses strictly from the public `.olean` and `.olean.private` parts.
+Do not walk `.olean.server` constants or server-only extension entries: docstrings, linter
+metadata, and links such as `[MyThm]` live there and can mention imports that are not used by the
+module's code or public API. Allowing those server-only references through would promote an
+unused or private dependency into the generated header.
 
 Collect separately:
 
-- for public: iterate the public constants, walk their types and any public values with
+- for public: iterate the public `.olean` constants, walk their types and any public values with
   `Expr.getUsedConstants`, resolve each constant with `env.getModuleIdxFor?`, and add every
   exported `ExtraModUse`;
 - for private: do the same over `.olean.private` constants and non-exported `ExtraModUse`s.

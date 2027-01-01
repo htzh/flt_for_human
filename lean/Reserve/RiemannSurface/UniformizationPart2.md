@@ -6,10 +6,19 @@
 > Hurwitz, Gronwall-area and Koebe-growth toolkit has landed.  The local-to-global splitting
 > layer now has its interface (in `LocallyConstantCech.lean`), the refinement/root-gluing
 > lemmas L1/L2, two-set gluing along connected overlaps, additive transfer, and holomorphic
-> root gluing; `GreenFunction` is decoupled from simple connectivity.  The full exhaustion
-> splitting theorem L3, diagonal normal-family extraction, and the non-compact exhaustion
-> are still missing.  The current route is recorded in §0.1; the detailed plan and asset
-> inventory remain below for Part 2 and Part 3 (quotient uniformization).
+> root gluing; `GreenFunction` is decoupled from simple connectivity.  The hole-filled
+> domain core (`unboundedComplementaryComponents`, `holeFilledCore`,
+> `holeFilledDomain`), finiteness of the unbounded complementary components under a
+> relatively compact collar hypothesis, and the bundled `ExhaustionSplittingData` interface
+> have also landed in `LocalToGlobal.lean`.  `NoncompactExhaustion.lean` now contains the
+> `FrontierBarrier` interface, the barrier-decay theorem
+> `tendsto_greenFunction_zero_of_frontier_barrier` (with explicit boundary-regularity
+> hypotheses), and the chart-disk `GreenFamilyLowerPoleBound` witness.  The exhaustion
+> splitting theorem L3 itself (the hard topological core), diagonal normal-family
+> extraction, the general Perron construction of `GreenFamilyLowerPoleBound` on the
+> exhaustion domains, and the construction of actual frontier barriers are still missing.
+> The current route is recorded in §0.1; the detailed plan and asset inventory remain below
+> for Part 2 and Part 3 (quotient uniformization).
 
 ## 0. Target statements
 
@@ -69,7 +78,20 @@ instead.  The deck-transformation packaging already exists
   `hasLocallyConstantSplitting_perronChartDisk` (chart disks have splitting),
   `hasLocallyConstantSplitting_of_homeomorph`, `hasLocallyConstantSplitting_union_sets`,
   and `hasLocallyConstantSplitting_chainPrefix` (chains with connected successive
-  overlaps).
+  overlaps).  Building Block B infrastructure now also includes
+  `unboundedComplementaryComponents`, `holeFilledCore`, `holeFilledDomain`,
+  `subset_holeFilledCore`, `subset_holeFilledDomain_of_preconnected`,
+  `isOpen_holeFilledCore`, `isOpen_holeFilledDomain`,
+  `isConnected_holeFilledDomain`, `frontier_complementComponent_subset_closure`,
+  `finite_unboundedComplementaryComponents` (assuming a relatively compact open collar
+  `V` with `closure U ⊆ V`), and the `ExhaustionSplittingData` structure.
+* `Reserve/RiemannSurface/NoncompactExhaustion.lean`: the `FrontierBarrier` structure,
+  the boundary maximum-principle helper
+  `SubharmonicOn.le_of_frontier_of_connected_ambient`, the barrier-decay theorem
+  `tendsto_greenFunction_zero_of_frontier_barrier` (with explicit hypotheses on
+  boundedness and upper semicontinuity of `greenFunction` at the local frontier), and the
+  explicit chart-disk witness `greenFamilyLowerPoleBound_perronChartDisk`
+  (`GreenFamilyLowerPoleBound (perronChartDisk p₀ r₀) p₀ r₀`).
 * `Reserve/RiemannSurface/GreenFunction.lean`: `GreenUniformizerAtlas.exists_globalPhi`
   now takes `HasLocallyConstantSplitting` on `Ω`; the global uniformizer is exposed as
   `exists_global_uniformizer_of_splitting`, with the old `exists_global_uniformizer`
@@ -78,23 +100,26 @@ instead.  The deck-transformation packaging already exists
 **Still missing (remaining gap).**
 
 1. `Reserve/RiemannSurface/LocalToGlobal.lean` — the interface move, additive transfer,
-   L1, L2, `GreenFunction` interface upgrade, holomorphic-root packaging, and two-set
-   gluing (Building Block A) have landed.  Still missing is the full exhaustion theorem L3
-   (Building Block B): finite unions of chart disks attached along connected overlaps,
-   hole filling / collar extension for the filled disk unions `Ω_n`, and the bundled
-   `exists_exhaustion_splitting`.  The exhaustion topology is to be proved here in
-   cocycle-splitting form: prove `HasLocallyConstantSplitting Ω_n` directly by
-   cohomological/Čech arguments, not by building new homology/homotopy infrastructure or a
-   new path-homotopy proof of `SimplyConnectedSpace Ω_n`; see §1.6.
+   L1, L2, `GreenFunction` interface upgrade, holomorphic-root packaging, two-set gluing
+   (Building Block A), and the hole-filled domain point-set core have landed.  Still
+   missing is the full exhaustion theorem L3 (Building Block B): the compact-closure and
+   boundary-control lemmas for `holeFilledDomain` in the exhaustion setting, the actual
+   proof of `HasLocallyConstantSplitting ↥(holeFilledDomain (U n) p₀)` for a growing
+   finite disk union `U n`, and the bundled `exists_exhaustion_splitting`.  The exhaustion
+   topology is to be proved here in cocycle-splitting form, not by building new
+   homology/homotopy infrastructure or a new path-homotopy proof of
+   `SimplyConnectedSpace Ω_n`; see §1.6.  This remains the highest-risk item.
 2. `Reserve/RiemannSurface/NormalFamilies.lean` — diagonal Čech–Montel subsequence
    extraction on `exists_countable_chartDisk_cover`, with locally uniform limit analyticity
    and derivative convergence.
 3. `Reserve/RiemannSurface/NoncompactExhaustion.lean` — countable cover and nested filled
    disk domains `Ω_n`, consumption of the Risk 1 splitting theorem
    (`HasLocallyConstantSplitting Ω_n`, not a new path-homotopy proof of
-   `SimplyConnectedSpace Ω_n`), construction of the
-   `GreenFamilyLowerPoleBound` witness `u₀`, and barrier decay via the maximum-principle
-   comparison.
+   `SimplyConnectedSpace Ω_n`), construction of the general
+   `GreenFamilyLowerPoleBound` witness `u₀` on the exhaustion domains (only the chart-disk
+   case is currently proved), the explicit exterior-disk/corner barriers satisfying
+   `FrontierBarrier`, and discharge of the boundedness/upper-semicontinuity hypotheses of
+   `tendsto_greenFunction_zero_of_frontier_barrier`.
 4. `Reserve/RiemannSurface/NoncompactUniformization.lean` — uniformizers on `Ω_n`,
    normalized radii and Schwarz monotonicity, Hurwitz/Montel limits, the disk/plane
    dichotomy, and the final `noncompact_uniformization`.
@@ -169,6 +194,15 @@ In `Reserve/RiemannSurface/DiskPoisson.lean`, `Subharmonic.lean`, `Perron.lean`,
   empty on large domains such as `B(0,100)` with `r₀ = 1/2`), plus
   `GreenFamily.max_mem`, `GreenFamily.poissonModify_mem`, `GreenFamily.pole_bound`,
   `GreenFamily.vanishing`, `GreenFamily.exists_compact_support_of_isCompact_closure`.
+  **Sign convention (important):** members `u` of `GreenFamily` are finite-valued
+  subharmonic functions on `Ω \ {p₀}` with `u ≤ 0` and a logarithmic pole going to `-∞`
+  at `p₀`; `greenFunction Ω p₀ r₀ = - sSup {u p}` is the positive Green function.  The
+  proposed positive cutoff `log(r₀ / ‖e₀·‖)` is *not* a member, and a nonpositive cutoff
+  supported in a chart disk inside a larger `Ω` fails subharmonicity across the chart-disk
+  boundary (maximum principle).  `NoncompactExhaustion.lean` now proves the chart-disk
+  case `greenFamilyLowerPoleBound_perronChartDisk` with the witness
+  `poleHarm p₀ p - log r₀`; the general Perron construction (Package B.5) is still
+  required for the exhaustion domains.
 * `GreenFamilyLowerPoleBound Ω p₀ r₀` — the extra hypothesis that the family contains an
   element `u₀` with `log ‖e₀ p - e₀ p₀‖ - C ≤ u₀ p` near `p₀` (a genuine logarithmically
   bounded pole).  `GreenFamilyLowerPoleBound.nonempty` gives
@@ -200,10 +234,15 @@ In `Reserve/RiemannSurface/DiskPoisson.lean`, `Subharmonic.lean`, `Perron.lean`,
   principle comparison on `U ∩ Ω_n` (see §2.2.6), bypassing membership of `c * b` in the
   Green family.
 
-**Critical missing hypothesis.**  There is currently **no theorem constructing a
-nonempty Green family or a `GreenFamilyLowerPoleBound`**, even for a chart disk or a
-relatively compact domain with a barrier.  Package B.5 gives the explicit construction;
-this remains required work, not an existing asset.
+**Critical missing hypothesis.**  There is now an explicit theorem constructing
+`GreenFamilyLowerPoleBound` on a canonical chart disk:
+`greenFamilyLowerPoleBound_perronChartDisk` in `NoncompactExhaustion.lean`, using the
+witness `poleHarm p₀ p - log r₀` (which is nonpositive and has the logarithmic pole to
+`-∞`).  There is still **no theorem constructing a nonempty Green family or a
+`GreenFamilyLowerPoleBound` on a general relatively compact domain** (in particular on
+the exhaustion domains `Ω_n` of Package B).  Package B.5's Perron construction remains
+required work; the naive cutoff witness is not valid because of the sign/subharmonicity
+issue recorded above.
 
 ### 1.4 Normal families and Montel compactness
 
@@ -370,6 +409,23 @@ gluing theorem `hasLocallyConstantSplitting_union`, and the holomorphic-root the
    convenient for the cocycle extension argument, with the proof of
    `HasLocallyConstantSplitting Ω_n` for every `n`.
 
+   **Landed infrastructure.**  `LocalToGlobal.lean` now defines
+   `unboundedComplementaryComponents U` as the non-relatively-compact components of
+   `(closure U)ᶜ`, `holeFilledCore U := univ \ ⋃ C ∈ unboundedComplementaryComponents U,
+   closure C`, and `holeFilledDomain U p₀ := connectedComponentIn (holeFilledCore U) p₀`.
+   It proves `U ⊆ holeFilledDomain U p₀` for preconnected open `U`, openness of the core
+   and domain when the unbounded components are finite, connectedness, boundary control
+   `frontier (connectedComponentIn (closure U)ᶜ y) ⊆ closure U`, and
+   `finite_unboundedComplementaryComponents` when `closure U` has a relatively compact
+   open neighbourhood `V` with `closure U ⊆ V` (this extra collar hypothesis is necessary:
+   the raw set `unboundedComplementaryComponents U` is not finite for arbitrary `U`).
+   The compact-closure lemma for `holeFilledDomain` is now also landed
+   (`isCompact_closure_holeFilledDomain`, again under the relatively compact collar
+   hypothesis); the explicit boundary description and above all
+   `HasLocallyConstantSplitting ↥(holeFilledDomain …)` remain open.  The proposal's
+   abelian 2-chain shortcut would require new 2-chain/homology machinery and only targets
+   abelian coefficient groups; the current interface keeps arbitrary `G`.
+
 **Preferred exhaustion strategy: cohomological, not homotopical.**  We want the local-to-
 global route to use locally constant Čech cocycles and the existing splitting API, and
 avoid building new homology/homotopy infrastructure such as path-homotopy on the filled
@@ -493,13 +549,14 @@ outstanding.** This package owns the only global-topology obligations of Part 2.
    `exists_global_root_of_splitting`).
 4. **Filled-disk-union splitting (Risk 1, cohomological target).**  For a finite connected
    disk union `U_n`, prove `HasLocallyConstantSplitting Ω_n` directly for the filled
-   exhaustion domain `Ω_n` defined in Package B.  Building Block A and the Option 1
-   chart-disk/chain induction lemmas are landed; the remaining step is the geometric
-   hole-filling/disconnected-overlap construction (and the bundled existential exhaustion
-   theorem L3 of §1.6).  Keep the generic topological theorem in `LocalToGlobal.lean`;
-   Package B only supplies the concrete `Ω_n`.  This is the primary target;
-   `SimplyConnectedSpace Ω_n` is optional and no new homology/homotopy machinery (in
-   particular no path-homotopy on filled disk unions) is part of this route.
+   exhaustion domain `Ω_n` defined in Package B.  Building Block A, the Option 1
+   chart-disk/chain induction lemmas, and the hole-filled domain point-set core are
+   landed; the remaining step is the splitting/hole-filling/disconnected-overlap
+   construction (and the bundled existential exhaustion theorem L3 of §1.6).  Keep the
+   generic topological theorem in `LocalToGlobal.lean`; Package B only supplies the
+   concrete `Ω_n`.  This is the primary target; `SimplyConnectedSpace Ω_n` is optional and
+   no new homology/homotopy machinery (in particular no path-homotopy on filled disk
+   unions) is part of this route.
 
 ### 2.1 Package A: planar toolkit and normal families
 
@@ -587,10 +644,16 @@ extraction in `NormalFamilies.lean`, is still outstanding.
 Suggested module: `NoncompactExhaustion.lean` (can import `UniversalCover`, `GreenPotential`,
 `GreenFunction`, `LocalToGlobal`).
 
-**Status: not yet implemented.**  The countable cover source
-(`exists_countable_chartDisk_cover`) is available, but the filled-disk exhaustion `Ω_n`,
-the Risk 1 topology, the `GreenFamilyLowerPoleBound` witness `u₀`, and the barrier-decay
-comparison all remain to be built.
+**Status: partially implemented.**  The countable cover source
+(`exists_countable_chartDisk_cover`) is available.  `NoncompactExhaustion.lean` now
+contains the `FrontierBarrier` interface, the boundary maximum-principle helper
+`SubharmonicOn.le_of_frontier_of_connected_ambient`, the barrier-decay theorem
+`tendsto_greenFunction_zero_of_frontier_barrier` (with explicit boundedness and upper
+semicontinuity hypotheses for `greenFunction` at the local frontier), and the explicit
+chart-disk `GreenFamilyLowerPoleBound` witness
+`greenFamilyLowerPoleBound_perronChartDisk`.  The nested filled-disk exhaustion `Ω_n` as
+data, the general `GreenFamilyLowerPoleBound` witness `u₀` on `Ω_n`, and the construction
+of actual exterior/corner barriers still remain to be built.
 
 1. **Countable disk cover.**  Reuse `exists_countable_chartDisk_cover` on `Y` (it needs
    `[SecondCountableTopology Y]`; the universal cover gets this from
@@ -639,16 +702,35 @@ comparison all remain to be built.
    `GreenFamily.poissonModify_mem`, `greenFunction_harmonicOn`,
    `perron_harmonicOn`.  **Acceptance criterion:** construct
    `GreenFamilyLowerPoleBound Ω_n p₀ r₀` (not merely `Nonempty`) for every `n`.
+
+   **Progress and correction.**  The chart-disk case is now landed as
+   `greenFamilyLowerPoleBound_perronChartDisk` in `NoncompactExhaustion.lean`: for
+   `Ω = perronChartDisk p₀ r₀`, the function
+   `u₀ p = poleHarm p₀ p - log r₀` on `Ω` and `0` outside `Ω` belongs to
+   `GreenFamily Ω p₀ r₀` and satisfies the lower pole bound with constant `log r₀`.  This
+   is the only currently proved construction.  The proposal's elementary cutoff
+   `log(r₀ / ‖e₀·‖)` is **not** a member of `GreenFamily` (wrong sign; members are
+   nonpositive and the positive cutoff is the positive Green function, not a Green-family
+   member), and cutting a nonpositive logarithmic function off at `∂D₀` fails
+   subharmonicity across `∂D₀` inside a larger domain.  Hence the Perron construction
+   above is genuinely required on `Ω_n`; this remains open.
 6. **Barrier decay via the maximum principle (interface repair).**  Once a member `u₀`
    with the logarithmic pole is available, do **not** put `c * b` into `GreenFamily`.
-   For a continuous local barrier `b ≤ 0` near a frontier point `ζ ∈ ∂Ω_n` with
-   `b ζ = 0` on a small neighborhood `U ∩ closure Ω_n` avoiding `p₀`, use that
-   `G_{Ω_n}` is bounded on `U ∩ Ω_n`; choose `c > 0` large so `-c * b` dominates the
-   boundary values of `G_{Ω_n}` on `∂(U ∩ Ω_n) ∩ Ω_n` and apply the maximum principle on
-   `U ∩ Ω_n` to get `G_{Ω_n} ≤ -c * b` there.  As `b → 0` at `ζ`, this gives
-   `G_{Ω_n} → 0` at the frontier, hence `‖Φ‖ → 1`.  Add a theorem
-   `tendsto_greenFunction_zero_of_frontier_barrier` with these satisfiable hypotheses and
-   use it to feed `isProperMap_uniformizer_of_boundary`.
+   Instead apply the maximum principle to `G - C * b` on `U ∩ Ω_n`, using that `G` is
+   harmonic (hence subharmonic) there and `-b` is subharmonic.  **Landed:**
+   `NoncompactExhaustion.lean` defines `FrontierBarrier Ω q` (with fields `nhd`,
+   `isOpen_nhd`, `mem_nhd`, `isCompact_closure_nhd`, `barrier`, `continuousOn`,
+   `barrier_self`, `nonneg_on`, `pos_on_frontier`, and `neg_subharmonic`), proves the
+   connected-ambient maximum principle `SubharmonicOn.le_of_frontier_of_connected_ambient`,
+   and proves `tendsto_greenFunction_zero_of_frontier_barrier`.  Because
+   `GreenFamily`/`greenFunction` alone do not supply boundary regularity, the theorem
+   takes the two explicit analytic hypotheses
+   `hGbd : ∃ M, ∀ p ∈ frontier nhd ∩ Ω, greenFunction Ω p₀ r₀ p ≤ M` and
+   `hGusc : UpperSemicontinuousOn (fun p => greenFunction Ω p₀ r₀ p)
+   (closure (nhd ∩ Ω))`.  Discharging these hypotheses for the exhaustion domains and
+   constructing the actual exterior-disk/slit-plane barriers at every frontier point are
+   the remaining obligations in this item.  The conclusion feeds
+   `isProperMap_uniformizer_of_boundary`.
 
 ### 2.3 Package C: exhaustion uniformizers and radii
 
@@ -789,29 +871,40 @@ Acceptance tests:
   exhaustion.  The primary target is the direct cohomological/Čech splitting statement
   (L1–L3 in §1.6), not `SimplyConnectedSpace Ω_n` via a new path-homotopy proof; do not
   build new homology/homotopy infrastructure on the filled disk unions.  The interface,
-  L1, L2, Building Block A (`hasLocallyConstantSplitting_union`), additive transfer, and
-  holomorphic-root gluing have landed with clean axioms, as have the Option 1 base/chain
-  tools (`hasLocallyConstantSplitting_perronChartDisk`,
+  L1, L2, Building Block A (`hasLocallyConstantSplitting_union`), additive transfer,
+  holomorphic-root gluing, and the hole-filled-domain point-set core (definitions,
+  openness, connectedness, boundary control, and finiteness under a relatively compact
+  collar) have landed with clean axioms, as have the Option 1 base/chain tools
+  (`hasLocallyConstantSplitting_perronChartDisk`,
   `hasLocallyConstantSplitting_union_sets`, `hasLocallyConstantSplitting_chainPrefix`).
-  L3 (Building Block B: disconnected overlap/hole filling or collar extension) is the
+  L3 (Building Block B: the actual splitting theorem for the filled domain) is the
   remaining hard step.  The substantive
   point is the collar/end extension in L3: simply connectedness of `Y` gives vanishing of
   the global cohomology class, but the required extension of a class from a collar to the
   corresponding end neighborhood is not automatic and must be proved for the chosen
   construction of `Ω_n`.  Bundle the construction of `Ω_n` and its splitting property in
   `exists_exhaustion_splitting` so the boundary can be shaped (for example into finitely
-  many connected chart-disk collars) for the cocycle argument.  Start this early in
-  `LocalToGlobal.lean` (§2.0), before investing in the analytic packages, because a change
-  in the exhaustion design propagates to barriers.  The interface
+  many connected chart-disk collars) for the cocycle argument.  The proposal's abelian
+  2-chain shortcut cannot be used with the arbitrary-group interface without new
+  homology/2-chain infrastructure, and the interface keeps arbitrary `G`.  Start this
+  early in `LocalToGlobal.lean` (§2.0), before investing in the analytic packages, because
+  a change in the exhaustion design propagates to barriers.  The interface
   `HasLocallyConstantSplitting Ω_n` is exactly what `GreenFunction` needs, so monodromy
   gluing no longer waits for simple connectivity.  If `SimplyConnectedSpace Ω_n` becomes
   available, it plugs into `hasLocallyConstantSplitting_of_simplyConnected`.
 * **Second risk:** `GreenFamily.Nonempty`/`GreenFamilyLowerPoleBound` and the barrier
   interface.  The Green family has been patched to its one-sided pole bound (the old
-  two-sided bound made large-domain families empty), and the remaining work is the
-  explicit construction in B.5 and the maximum-principle barrier comparison in B.6.
-  The old `tendsto_greenFunction_zero_of_barrier` hypothesis `c * b ∈ GreenFamily` should
-  not be used; replace it by the comparison lemma above.
+  two-sided bound made large-domain families empty).  The chart-disk case of
+  `GreenFamilyLowerPoleBound` is now proved
+  (`greenFamilyLowerPoleBound_perronChartDisk`); the remaining work is the general
+  Perron construction in B.5 for the exhaustion domains.  The maximum-principle barrier
+  comparison is now implemented as `tendsto_greenFunction_zero_of_frontier_barrier` in
+  `NoncompactExhaustion.lean`; it takes explicit boundedness and upper-semicontinuity
+  hypotheses for `greenFunction` at the local frontier, which still need to be discharged
+  from the construction.  The old `tendsto_greenFunction_zero_of_barrier` hypothesis
+  `c * b ∈ GreenFamily` should not be used.  **Sign warning:** `GreenFamily` members are
+  nonpositive with a `-∞` logarithmic pole and `greenFunction = - sSup GreenFamily`; the
+  proposed positive cutoff `log(r₀/‖e₀·‖)` is not a member.
 * **Local-to-global boundary:** all cocycle splitting, root gluing, and exhaustion
   topology are owned by `LocalToGlobal.lean`; analytic modules (`GreenFunction`,
   `GreenPotential`, `PlanarSchwarzKoebe`, `NormalFamilies`) must consume the interface
