@@ -485,4 +485,295 @@ lemma halfArcCollarS_sign_constant_on_edge
     intro t
     exact hneg t (Set.mem_univ t)
 
+/-- The `ZMod 2` value of a Boolean vertex sign. -/
+def vertexBoolSign {n : ℕ} (b : GridVertex n → Bool) : GridVertex n → ZMod 2 :=
+  fun v => if b v then 1 else 0
+
+/-- The sign-change indicator of a Bool vertex assignment on a grid edge. -/
+def boolChangeZMod (b₁ b₂ : Bool) : ZMod 2 :=
+  if b₁ = b₂ then 0 else 1
+
+lemma edgeSignChange_vertexBoolSign {n : ℕ} (b : GridVertex n → Bool)
+    (e : GridEdge n) :
+    edgeSignChange (vertexBoolSign b) e = boolChangeZMod (b e.start) (b e.end) := by
+  cases h₁ : b e.start <;> cases h₂ : b e.end <;>
+    simp [edgeSignChange, vertexBoolSign, boolChangeZMod, h₁, h₂]
+  exact zmod2_add_self 1
+
+/-- Along a Boolean sequence, the mod-2 sum of changes telescopes to the change between
+the endpoints. -/
+lemma sum_boolChangeZMod_range (b : ℕ → Bool) (N : ℕ) :
+    (∑ i ∈ Finset.range N, boolChangeZMod (b i) (b (i + 1))) =
+      boolChangeZMod (b 0) (b N) := by
+  induction N with
+  | zero => simp [boolChangeZMod]
+  | succ N ih =>
+      rw [Finset.sum_range_succ, ih]
+      cases b 0 <;> cases b N <;> cases b (N + 1) <;>
+        simp [boolChangeZMod]
+      all_goals try decide
+
+/-- A list whose entries all have zero weight has zero sum. -/
+lemma list_sum_map_eq_zero {α : Type*} {f : α → ZMod 2} {l : List α}
+    (h : ∀ a ∈ l, f a = 0) : (l.map f).sum = 0 := by
+  induction l with
+  | nil => simp
+  | cons a as ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [h a (by simp), ih (fun x hx => h x (by simp [hx]))]
+      simp
+
+/-- Closed-grid-walk parity telescoping with a Boolean vertex sign: if a closed walk is
+the concatenation of a path whose endpoints have different signs and a remainder with
+zero edge sign change, this is impossible. -/
+theorem one_boundary_crossing_obstruction {n : ℕ} (b : GridVertex n → Bool)
+    {v w : GridVertex n} {l₁ l₂ : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk (l₁ ++ l₂))
+    (hwalk : EdgeWalkFrom v l₁ w)
+    (hzero : ∀ e ∈ l₂, edgeSignChange (vertexBoolSign b) e = 0)
+    (hdiff : b v ≠ b w) : False := by
+  classical
+  have htot : (List.map (edgeSignChange (vertexBoolSign b)) (l₁ ++ l₂)).sum = 0 :=
+    closedWalk_sum_endpoints_zero (P := vertexBoolSign b) hclosed
+  rw [List.map_append, List.sum_append] at htot
+  have hsum1 : (List.map (edgeSignChange (vertexBoolSign b)) l₁).sum = 1 := by
+    change (List.map (fun e : GridEdge n =>
+      vertexBoolSign b e.start + vertexBoolSign b e.end) l₁).sum = 1
+    rw [edgeWalkFrom_sum_endpoints (P := vertexBoolSign b) hwalk]
+    cases hv : b v <;> cases hw : b w <;> simp_all [vertexBoolSign]
+  have hsum2 : (List.map (edgeSignChange (vertexBoolSign b)) l₂).sum = 0 := by
+    apply list_sum_map_eq_zero
+    intro e he
+    exact hzero e he
+  rw [hsum1, hsum2, add_zero] at htot
+  exact (show (1 : ZMod 2) ≠ 0 by decide) htot
+
+/-- The Boolean vertex sign of a map into the collar range, determined by the sign of
+the collar coordinate at the grid vertex: `decide (0 ≤ s_m (H v))`. -/
+noncomputable def halfArcCollarVertexSign
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} (H : UnitSquare → X)
+    (hHmem : ∀ v : GridVertex n, H (gridPoint n v) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (v : GridVertex n) : Bool :=
+  decide (0 ≤ halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+    ⟨H (gridPoint n v), hHmem v⟩)
+
+/-- Integer signed crossing of an oriented grid edge for a Boolean vertex sign: `+1` on
+`false → true`, `-1` on `true → false`, and `0` otherwise. -/
+def edgeSignedCrossingEdge {n : ℕ} (b : GridVertex n → Bool) (e : GridEdge n) : ℤ :=
+  if (¬ b e.start) ∧ b e.end then 1
+  else if b e.start ∧ (¬ b e.end) then -1
+  else 0
+
+/-- The integer signed crossing of an oriented grid arrow. -/
+def edgeSignedCrossing {n : ℕ} (b : GridVertex n → Bool) {v w : GridVertex n}
+    (a : GridArrow n v w) : ℤ :=
+  edgeSignedCrossingEdge b (GridEdge.ofArrow a)
+
+lemma edgeSignedCrossingEdge_reverse {n : ℕ} (b : GridVertex n → Bool)
+    (e : GridEdge n) :
+    edgeSignedCrossingEdge b e.reverse = -edgeSignedCrossingEdge b e := by
+  cases h₁ : b e.start <;> cases h₂ : b e.end <;>
+    simp [edgeSignedCrossingEdge, GridEdge.start_reverse, GridEdge.end_reverse, h₁, h₂]
+
+lemma edgeSignedCrossing_reverse {n : ℕ} (b : GridVertex n → Bool)
+    {v w : GridVertex n} (a : GridArrow n v w) :
+    edgeSignedCrossing b a.reverse = -edgeSignedCrossing b a := by
+  simpa [edgeSignedCrossing, GridEdge.ofArrow_reverse] using
+    edgeSignedCrossingEdge_reverse b (GridEdge.ofArrow a)
+
+/-- The integer value `0/1` of a Boolean sign. -/
+def boolInt (b : Bool) : ℤ := if b then 1 else 0
+
+lemma edgeSignedCrossingEdge_eq {n : ℕ} (b : GridVertex n → Bool)
+    (e : GridEdge n) :
+    edgeSignedCrossingEdge b e = boolInt (b e.end) - boolInt (b e.start) := by
+  cases h₁ : b e.start <;> cases h₂ : b e.end <;>
+    simp [edgeSignedCrossingEdge, boolInt, h₁, h₂]
+
+lemma sum_cellEdges_edgeSignedCrossingEdge {n : ℕ} (b : GridVertex n → Bool)
+    (c : GridCell n) :
+    ∑ e ∈ cellEdges n c, edgeSignedCrossingEdge b e = 0 := by
+  simp only [edgeSignedCrossingEdge_eq]
+  simp [cellEdges, GridEdge.start, GridEdge.end]
+  ring
+
+/-- Summing over cell boundaries agrees with summing over the union of cell edges, for
+any additive commutative monoid. -/
+lemma sum_cells_eq_badEdges_add {n : ℕ} {A : Type*} [AddCommMonoid A]
+    (w : GridEdge n → A) (S : Finset (GridCell n)) :
+    (∑ c ∈ S, ∑ e ∈ cellEdges n c, w e) = ∑ e ∈ badEdges n S, w e := by
+  have hpair : Set.PairwiseDisjoint (↑S) (cellEdges n) := by
+    intro c _ c' _ hne
+    exact cellEdges_disjoint hne
+  rw [badEdges]
+  exact (Finset.sum_biUnion hpair).symm
+
+/-- For an additive weight whose reverse is its negative, the sum over all cell edges of a
+finite cell set equals the sum over its unshared boundary edges. -/
+lemma sum_badEdges_eq_badBoundary_of_neg {n : ℕ} {A : Type*} [AddCommGroup A]
+    (w : GridEdge n → A) (hrev : ∀ e : GridEdge n, w e.reverse = -w e)
+    (S : Finset (GridCell n)) :
+    ∑ e ∈ badEdges n S, w e = ∑ e ∈ badBoundaryEdges n S, w e := by
+  classical
+  let I : Finset (GridEdge n) :=
+    (badEdges n S).filter (fun e => e.reverse ∈ badEdges n S)
+  have hI : ∑ e ∈ I, w e = 0 := by
+    refine Finset.sum_involution (s := I) (g := fun e _ => e.reverse) ?_ ?_ ?_ ?_
+    · intro e he
+      rw [hrev e]
+      exact add_neg_cancel (w e)
+    · intro e he _
+      exact GridEdge.reverse_ne_self e
+    · intro e he
+      simp only [I, Finset.mem_filter] at he ⊢
+      exact ⟨he.2, by simpa using he.1⟩
+    · intro e he
+      exact GridEdge.reverse_reverse e
+  have hsplit := Finset.sum_filter_add_sum_filter_not (s := badEdges n S)
+    (p := fun e => e.reverse ∈ badEdges n S) (f := w)
+  have hboundary : badBoundaryEdges n S =
+      (badEdges n S).filter (fun e => ¬ e.reverse ∈ badEdges n S) := by
+    unfold badBoundaryEdges
+    rfl
+  have hI' : (∑ e ∈ badEdges n S with e.reverse ∈ badEdges n S, w e) = 0 := by
+    simpa [I] using hI
+  rw [hboundary, ← hsplit, hI', zero_add]
+
+/-- The sum of integer signed crossings over the boundary of any finite cell set is zero. -/
+lemma sum_badBoundaryEdges_edgeSignedCrossingEdge_eq_zero {n : ℕ}
+    (b : GridVertex n → Bool) (S : Finset (GridCell n)) :
+    ∑ e ∈ badBoundaryEdges n S, edgeSignedCrossingEdge b e = 0 := by
+  have hcell : (∑ c ∈ S, ∑ e ∈ cellEdges n c, edgeSignedCrossingEdge b e) = 0 := by
+    refine Finset.sum_eq_zero ?_
+    intro c _
+    exact sum_cellEdges_edgeSignedCrossingEdge b c
+  rw [sum_cells_eq_badEdges_add,
+    sum_badEdges_eq_badBoundary_of_neg _ (edgeSignedCrossingEdge_reverse b) S] at hcell
+  exact hcell
+
+/-- If the collar signed coordinate is strictly positive along a grid edge, the Boolean
+vertex sign `decide (0 ≤ s_m (H v))` is constant on its endpoints. -/
+lemma halfArcCollarVertexSign_eq_of_edge_pos
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X}
+    (hHmem : ∀ v : GridVertex n, H (gridPoint n v) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (e : GridEdge n)
+    (hUedge : ∀ t : unitInterval, H (gridEdgePath e t) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (hpos : ∀ t : unitInterval,
+      0 < halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+        ⟨H (gridEdgePath e t), hUedge t⟩) :
+    halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.start =
+      halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.end := by
+  have hpt0 : gridEdgePath e 0 = gridPoint n e.start := (gridEdgePath e).source
+  have hpt1 : gridEdgePath e 1 = gridPoint n e.end := (gridEdgePath e).target
+  have hp0 : 0 < halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      ⟨H (gridPoint n e.start), hHmem e.start⟩ := by
+    simpa [hpt0] using hpos 0
+  have hp1 : 0 < halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      ⟨H (gridPoint n e.end), hHmem e.end⟩ := by
+    simpa [hpt1] using hpos 1
+  have hs0 : halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.start = true := by
+    simp only [halfArcCollarVertexSign, decide_eq_true_iff]
+    exact le_of_lt hp0
+  have hs1 : halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.end = true := by
+    simp only [halfArcCollarVertexSign, decide_eq_true_iff]
+    exact le_of_lt hp1
+  rw [hs0, hs1]
+
+/-- If the collar signed coordinate is strictly negative along a grid edge, the Boolean
+vertex sign `decide (0 ≤ s_m (H v))` is constant on its endpoints. -/
+lemma halfArcCollarVertexSign_eq_of_edge_neg
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X}
+    (hHmem : ∀ v : GridVertex n, H (gridPoint n v) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (e : GridEdge n)
+    (hUedge : ∀ t : unitInterval, H (gridEdgePath e t) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (hneg : ∀ t : unitInterval,
+      halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+        ⟨H (gridEdgePath e t), hUedge t⟩ < 0) :
+    halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.start =
+      halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.end := by
+  have hpt0 : gridEdgePath e 0 = gridPoint n e.start := (gridEdgePath e).source
+  have hpt1 : gridEdgePath e 1 = gridPoint n e.end := (gridEdgePath e).target
+  have hn0 : halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      ⟨H (gridPoint n e.start), hHmem e.start⟩ < 0 := by
+    simpa [hpt0] using hneg 0
+  have hn1 : halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      ⟨H (gridPoint n e.end), hHmem e.end⟩ < 0 := by
+    simpa [hpt1] using hneg 1
+  have hs0 : halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.start = false := by
+    simp only [halfArcCollarVertexSign, decide_eq_false_iff_not, not_le]
+    exact hn0
+  have hs1 : halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.end = false := by
+    simp only [halfArcCollarVertexSign, decide_eq_false_iff_not, not_le]
+    exact hn1
+  rw [hs0, hs1]
+
+/-- On a grid edge mapped into the collar range and avoiding `{|s| ≤ η/4}`, the Boolean
+vertex sign has zero edge sign change. -/
+lemma edgeSignChange_halfArcCollarVertexSign_eq_zero
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X} (hH : Continuous H)
+    (hHmem : ∀ v : GridVertex n, H (gridPoint n v) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (e : GridEdge n)
+    (hUedge : ∀ t : unitInterval, H (gridEdgePath e t) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (havoid : ∀ t : unitInterval,
+      halfArcCollarEta C s0 / 4 <
+        |halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridEdgePath e t), hUedge t⟩|) :
+    edgeSignChange (vertexBoolSign
+      (halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem)) e = 0 := by
+  have hηpos : 0 < halfArcCollarEta C s0 := halfArcCollarEta_pos C s0
+  have hconst := halfArcCollarS_sign_constant_on_edge C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+    e hH hUedge havoid
+  have hbeq : halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.start =
+      halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem e.end := by
+    rcases hconst with hpos | hneg
+    · exact halfArcCollarVertexSign_eq_of_edge_pos C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+        hHmem e hUedge (fun t => lt_trans (by linarith) (hpos t))
+    · exact halfArcCollarVertexSign_eq_of_edge_neg C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+        hHmem e hUedge (fun t => lt_trans (hneg t) (by linarith))
+  rw [edgeSignChange_vertexBoolSign]
+  simp [boolChangeZMod, hbeq]
+
 end RiemannSurface

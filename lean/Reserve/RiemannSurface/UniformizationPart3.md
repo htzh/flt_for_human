@@ -907,6 +907,66 @@ oscillation package for cells meeting the middle collar band.  Still isolated/op
   `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` to
   `hasLocallyConstantSplitting_holeFilledDomain` remain open.
 
+## 0.9 Zero-perturbation vertex sign, one-crossing obstruction, and integer crossings (this round)
+
+**Landed in `Reserve/RiemannSurface/LevelSetParity.lean`:**
+
+* Boolean vertex sign and telescoping:
+  * `vertexBoolSign`, `boolChangeZMod`, and `edgeSignChange_vertexBoolSign`: the
+    `ZMod 2` sign change of a Boolean vertex sign on a grid edge is the Boolean difference
+    of its endpoint signs.
+  * `sum_boolChangeZMod_range`: for any Boolean sequence `b : ℕ → Bool`,
+    `∑_{i<N} b_i ⊕ b_{i+1} = b_0 ⊕ b_N` in `ZMod 2`; zero vertices on the boundary do
+    not matter.
+  * `list_sum_map_eq_zero`.
+  * `one_boundary_crossing_obstruction`: for any Boolean vertex sign on a square grid,
+    a closed edge walk split as `l₁ ++ l₂`, where `l₁` has endpoints with different signs
+    and `l₂` has zero edge sign change, gives `False`.  This is the isolated one-crossing
+    obstruction theorem.
+  * `halfArcCollarVertexSign`: the zero-perturbation vertex sign
+    `decide (0 ≤ s_m (H (gridPoint n v)))` for maps into the collar range.
+  * `halfArcCollarVertexSign_eq_of_edge_pos` and
+    `halfArcCollarVertexSign_eq_of_edge_neg`: along an edge where the signed collar
+    coordinate is strictly positive/negative, the Boolean vertex sign agrees at the two
+    endpoints.
+  * `edgeSignChange_halfArcCollarVertexSign_eq_zero`: combining the edge sign-constancy
+    lemma with the endpoint-sign equality, any grid edge mapped into the collar range and
+    avoiding `{|s| ≤ η/4}` has zero edge sign change for the zero-perturbation vertex sign.
+* Integer signed crossing layer:
+  * `edgeSignedCrossingEdge`, `edgeSignedCrossing`, `boolInt`,
+    `edgeSignedCrossingEdge_eq`: the integer `+1/-1/0` crossing is
+    `boolInt b.end - boolInt b.start`.
+  * `edgeSignedCrossingEdge_reverse`, `edgeSignedCrossing_reverse`.
+  * `sum_cellEdges_edgeSignedCrossingEdge`: the four edge crossings around a cell sum to
+    zero in `ℤ`.
+  * `sum_cells_eq_badEdges_add`, `sum_badEdges_eq_badBoundary_of_neg`, and
+    `sum_badBoundaryEdges_edgeSignedCrossingEdge_eq_zero`: additive cell-boundary
+    telescoping and zero total signed crossing around the boundary of any finite cell set.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.RegularLevelSet Reserve.RiemannSurface.LevelSetTopology
+Reserve.RiemannSurface.LevelSetParity Reserve.RiemannSurface.GridFactorization` passes
+cleanly.  The changed files contain no `sorry`, `admit`, new axioms, `opaque`, `unsafe`,
+`native_decide`, or linter suppression options; the new declarations produce no warnings.
+
+**Remaining gaps after this round.**  Item 1's core parity and obstruction layer is now
+formal for abstract grid walks and vertex signs, and the zero-perturbation vertex sign is
+connected to the collar signed-coordinate edge sign.  Still to be packaged/landed:
+
+* The outer boundary of the square has not yet been written as an explicit list
+  `l₁ ++ l₂` (crossing side plus remaining three sides) to instantiate
+  `one_boundary_crossing_obstruction` directly; the abstract obstruction theorem and
+  telescoping lemma are proved.
+* The good/bad cell refinement (`exists_grid_fine_collar`) and the edge sign-change zero
+  lemma still need to be combined into the full grid-cell parity theorem with diagonal
+  triangulation and the identification of internal good/bad boundary edges.
+* Jordan separation `Y \ Γ_m = A_m ⊔ B_m` with `S_ε ⊆ A_m` and `B_m` unbounded, the
+  collared simple arc helper `exists_simple_arc_with_collar`, the `k=1` argument, trivial
+  monodromy `g₁=1` via the integer crossing sum, the `τ_m` arc parity check, and the final
+  assembly with `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` to
+  `hasLocallyConstantSplitting_holeFilledDomain` remain open.  The integer crossing
+  cell-boundary identities needed for the monodromy step are landed.
+
 ## 1. The proposal and mathematical sanity checks
 
 ### 1.1 Why pure Čech/collar-extension shortcuts fail
