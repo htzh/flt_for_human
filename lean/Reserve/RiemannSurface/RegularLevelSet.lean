@@ -92,6 +92,40 @@ lemma IsLocallyHarmonicOn.exists_local_primitive
     InnerProductSpace.HarmonicOnNhd.exists_analyticOnNhd_ball_re_eq hharm
   exact ⟨R, hR, F, hclosed, hsub, hFanal, fun w hw => hFre hw⟩
 
+/-- A holomorphic primitive in a chart makes the induced local coordinate a
+complex-differentiable map on its source. -/
+lemma mdifferentiableOn_of_chart_primitive
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {φ : OpenPartialHomeomorph X ℂ} {q : X} {F : ℂ → ℂ}
+    (hsrc : φ.source ⊆ (chartAt ℂ q).source)
+    (hF : DifferentiableOn ℂ F ((chartAt ℂ q) '' φ.source))
+    (heq : ∀ x ∈ φ.source, φ x = F ((chartAt ℂ q) x)) :
+    MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (φ : X → ℂ) φ.source := by
+  have hsrc' : φ.source ⊆ (extChartAt 𝓘(ℂ) q).source := by
+    rw [extChartAt_source]
+    exact hsrc
+  rw [mdifferentiableOn_iff_of_subset_source' (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)) (H := ℂ) (H' := ℂ)
+    (x := q) (y := 0) hsrc' (by intro x hx; simp [chartAt_self_eq])]
+  have hone : (extChartAt 𝓘(ℂ) 0 : ℂ → ℂ) = id := by
+    funext z
+    simp [chartAt_self_eq]
+  have himg : (chartAt ℂ q) '' φ.source = (extChartAt 𝓘(ℂ) q) '' φ.source := by
+    apply Set.image_congr
+    intro x hx
+    simp
+  rw [hone, Function.id_comp, ← himg]
+  refine hF.congr ?_
+  intro w hw
+  rcases hw with ⟨x, hx, rfl⟩
+  have hleft : (extChartAt 𝓘(ℂ) q).symm (extChartAt 𝓘(ℂ) q x) = x :=
+    (extChartAt 𝓘(ℂ) q).left_inv (hsrc' hx)
+  have hchart : (chartAt ℂ q) x = (extChartAt 𝓘(ℂ) q) x := by
+    simp
+  rw [hchart]
+  change φ ((extChartAt 𝓘(ℂ) q).symm ((extChartAt 𝓘(ℂ) q) x)) = F ((extChartAt 𝓘(ℂ) q) x)
+  rw [hleft, heq x hx, hchart]
+
 /-- A point is a regular point of a locally harmonic function if in some canonical
 chart disk containing it, a holomorphic primitive has nonzero derivative at the
 coordinate of that point. -/
@@ -116,7 +150,8 @@ def IsRegularLevelLocalCoordinate {X : Type*} [TopologicalSpace X] [ChartedSpace
   (∀ x ∈ φ.source, G x = (φ x).re) ∧
   (∀ x ∈ φ.source, G x = ε ↔ (φ x).re = ε) ∧
   (∀ w ∈ Metric.ball (φ q) δ, w.re = ε →
-    φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε)
+    φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε) ∧
+  MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (φ : X → ℂ) φ.source
 
 /-- At a regular point of a locally harmonic function, there is a local holomorphic
 coordinate in which the function is the real coordinate.  In particular the positive
@@ -131,7 +166,8 @@ lemma regularPoint_local_level_coordinate
       (∀ x ∈ φ.source, G x = (φ x).re) ∧
       (∀ x ∈ φ.source, G x = ε ↔ (φ x).re = ε) ∧
       (∀ w ∈ Metric.ball (φ p) δ, w.re = ε →
-        φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε) := by
+        φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε) ∧
+      MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (φ : X → ℂ) φ.source := by
   classical
   rcases hreg with ⟨q, R, F, hR, hclosed, hpmem, hFanal, hFre, hderiv⟩
   let e := chartAt ℂ q
@@ -189,6 +225,30 @@ lemma regularPoint_local_level_coordinate
       have hleft : e.symm (e x) = x := e.left_inv hx_e
       simpa [hleft] using h.symm
     rw [hφx, hGx]
+  have hφ_eq_F : ∀ x ∈ φ.source, φ x = F (e x) := by
+    intro x _hx
+    change hloc (e x) = F (e x)
+    rw [show hloc (e x) = (hloc : ℂ → ℂ) (e x) from rfl, hcoe]
+  have hφsrc_e : φ.source ⊆ (chartAt ℂ q).source := by
+    intro x hx
+    rw [hφsource] at hx
+    exact hx.1.1
+  have hFdiff : DifferentiableOn ℂ F ((chartAt ℂ q) '' φ.source) := by
+    have hsub : (chartAt ℂ q) '' φ.source ⊆ Metric.ball (e q) R := by
+      rintro w ⟨x, hx, rfl⟩
+      have hxD : x ∈ perronChartDisk q R := by
+        rw [hφsource] at hx
+        exact hx.2
+      have hxball : e x ∈ Metric.ball (e q) R := by
+        have h := hxD.2
+        simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using h
+      simpa [e] using hxball
+    exact hFanal_e.differentiableOn.mono hsub
+  have heqF : ∀ x ∈ φ.source, φ x = F ((chartAt ℂ q) x) := by
+    intro x hx
+    simpa [e] using hφ_eq_F x hx
+  have hmdiff : MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (φ : X → ℂ) φ.source :=
+    mdifferentiableOn_of_chart_primitive hφsrc_e hFdiff heqF
   have hφp : φ p = F (e p) := by
     change hloc (e p) = F (e p)
     rw [show hloc (e p) = (hloc : ℂ → ℂ) (e p) from rfl, hcoe]
@@ -198,7 +258,7 @@ lemma regularPoint_local_level_coordinate
     exact h.symm
   have hc_target : φ p ∈ φ.target := φ.map_source hpφ
   obtain ⟨δ, hδpos, hδsub⟩ := Metric.isOpen_iff.mp φ.open_target (φ p) hc_target
-  refine ⟨φ, δ, hδpos, hpφ, hφp_re, hδsub, hφG, ?_, ?_⟩
+  refine ⟨φ, δ, hδpos, hpφ, hφp_re, hδsub, hφG, ?_, ?_, hmdiff⟩
   · intro x hx
     have h := hφG x hx
     constructor
@@ -222,9 +282,9 @@ lemma regularPoint_local_level_coordinate' {X : Type*} [TopologicalSpace X]
     (hreg : IsRegularPointOfGreen G p) (hGp : G p = ε) :
     ∃ (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ),
       IsRegularLevelLocalCoordinate G ε p φ δ := by
-  obtain ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm⟩ :=
+  obtain ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm, hmd⟩ :=
     regularPoint_local_level_coordinate hreg hGp
-  exact ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm⟩
+  exact ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm, hmd⟩
 
 /-- A compact regular level set admits a finite cover by local holomorphic coordinates in
 which the level set is the vertical line `Re z = ε`. -/

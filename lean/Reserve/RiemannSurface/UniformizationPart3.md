@@ -4,7 +4,9 @@
 > vertex-simple-cycle adapter in `GridFactorization.lean`; the exhaustion-family
 > normal-subsequence wrapper has landed in `NormalFamilies.lean`.  Step 3 now has its
 > analytic regular-level foundation in the new module
-> `Reserve/RiemannSurface/RegularLevelSet.lean`: local Green primitives, identity
+> `Reserve/RiemannSurface/RegularLevelSet.lean`, and the exact overlap-translation,
+> finite-arc-cover, and periodic-circle packaging in
+> `Reserve/RiemannSurface/LevelSetTopology.lean`: local Green primitives, identity
 > theorem, isolated critical zero finiteness, regular-level existence below a compact
 > subset, connectedness of superlevel sets, unboundedness of sublevel components,
 > local regular-level coordinates and finite local-coordinate covers, and compactness
@@ -459,6 +461,111 @@ planar separation theorem, and the existing chart-disk tangency-free geometry do
 supply a formal PL/smooth transversality or global curve-decomposition theorem.  The
 remaining work is the planar/surface circle-gluing and separation package plus the final
 cocycle collar argument.
+
+
+## 0.4 Regular-level overlap translations and level-arc topology (this round)
+
+**Landed in `Reserve/RiemannSurface/RegularLevelSet.lean`** (same file; no other
+existing interface changed):
+
+* `mdifferentiableOn_of_chart_primitive`: a local coordinate agreeing with a
+  holomorphic primitive in a chart is complex-differentiable on its source.
+* `IsRegularLevelLocalCoordinate` now records the complex-differentiability of the
+  coordinate on its source as its final conjunct; `regularPoint_local_level_coordinate`
+  and `regularPoint_local_level_coordinate'` carry this strengthened data.
+
+**Landed in the new module `Reserve/RiemannSurface/LevelSetTopology.lean`** (imports
+`RegularLevelSet`, `Mathlib.Analysis.Complex.OpenMapping`,
+`Mathlib.Topology.Instances.AddCircle.Defs`, and `CocycleTransport`; no import cycle):
+
+* Exact translation on overlaps:
+  * `mdiff_sub_eq_const_of_re_eq_on_connectedComponentIn`: on a connected component of
+    the common open domain of two `MDifferentiableOn` functions with equal real part,
+    their difference is a purely imaginary constant.
+  * `regularLevel_localCoordinate_translation`: two regular-level local coordinates
+    satisfy `φ₂ x = φ₁ x + c * I` on every connected component of their overlap.
+  * `regularLevel_localCoordinate_translation_image`: the coordinate transition on the
+    image of an overlap component is the exact real translation `w ↦ w + c * I`.
+  * `regularLevel_localCoordinate_translation_im`: the imaginary level coordinate
+    transforms as `t ↦ t + c`.
+  * `regularLevel_localCoordinate_translation_im_order`: hence the orientation is `+1`
+    (the strict and weak orders of the level coordinate are preserved).
+  * `regularLevel_localCoordinate_translation_shift_eq` and
+    `regularLevel_localCoordinate_translation_shift_unique`: the transition shift is
+    explicitly `(φ₂ p).im - (φ₁ p).im` and is unique on a component.
+* Level arcs and local boxes:
+  * `regularLevelArc`, `regularLevelInterval`, `mem_ball_level_line`.
+  * `regularLevelLocalCollar`, `regularLevelLocalCollar_coord`, and
+    `regularLevelLocalCollar_zero`: the local normal collar of a box, with level
+    coordinate `s` and normal coordinate `u = G - ε`.
+  * `regularLevelArc_mem_ball`, `regularLevelArc_coord`, `regularLevelArc_mem_source`,
+    `regularLevelArc_G`, `regularLevelArc_injective`, and
+    `regularLevelArc_eq_of_mem_source`.
+  * `IsFiniteRegularLevelArcCover`: a Finset-indexed finite cover of a regular level set
+    by local holomorphic level arcs.
+  * `exists_finite_regular_level_arc_cover`: every compact regular level set
+    `L ⊆ {G = ε}` with all points regular admits such a finite arc cover.
+  * `ChartDiskExhaustionData.exists_finite_regular_level_arc_cover`: stage
+    specialization giving `r₀ > 0`, `ε > 0`, the superlevel bound on `K`, and a finite
+    arc cover of `{p ∈ E.Ω n \ {p₀} | G p = ε}`.
+* Finite stepping and periodic circles:
+  * `exists_repeat_of_finite_orbit`: every orbit of a self-map of a finite type repeats
+    after finitely many forward steps.
+  * `exists_eventually_periodic_of_finite_orbit`: every such orbit is eventually periodic
+    with a positive period.
+  * `orbitShift`, `orbitShift_zero`, `orbitShift_succ`, and `orbitShift_add`: additive
+    bookkeeping for the sum of exact translation shifts along a finite orbit.
+  * `isEmbedding_circle_of_periodic_levelArc`: a continuous periodic parametrization
+    `γ : ℝ → {G = ε}` of period `P > 0` which is injective modulo integer periods
+    factors through an injective continuous map `AddCircle P → X` with the same range
+    and still landing in `{G = ε}`.
+* Cocycle transport toward the regular-level separation step:
+  * `cocycleTransport_eq_one_of_homotopic_refl`: a loop homotopic to a constant loop
+    inside the cocycle domain has trivial cocycle transport.
+
+**Landed in the new module `Reserve/RiemannSurface/LevelSetParity.lean`** (imports
+`GridFactorization`; no existing module imports it, so no cycle):
+
+* `edgeRayCrossing_reverse` and `rayCrossingZMod_map_reverse`: reversing oriented grid
+  edges leaves the rectilinear ray-crossing parity unchanged.
+* `rayCrossingInterior_map_reverse`: the ray-crossing interior is orientation-independent.
+* `rayCrossingZMod_append`, `optParity_append`, and `rayCrossingParity_append`:
+  additivity (mod 2, or exclusive-or in the Boolean version) of the grid ray-crossing
+  parity under concatenation of edge lists.  These are the elementary PL parity
+  identities available for the separation layer; no Jordan theorem, Schoenflies theorem,
+  or triangulation package is assumed.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.RegularLevelSet Reserve.RiemannSurface.LevelSetTopology
+Reserve.RiemannSurface.GridFactorization` passes cleanly.  The changed files contain no
+`sorry`, `admit`, new axioms, `opaque`, `unsafe`, `native_decide`, or linter
+suppression options.  The new module has no warnings.  `#print axioms` on
+`regularLevel_localCoordinate_translation`, `exists_finite_regular_level_arc_cover`,
+`ChartDiskExhaustionData.exists_finite_regular_level_arc_cover`,
+`isEmbedding_circle_of_periodic_levelArc`,
+`cocycleTransport_eq_one_of_homotopic_refl`, and
+`exists_eventually_periodic_of_finite_orbit` reports only `propext`,
+`Classical.choice`, `Quot.sound`.
+
+**Remaining gaps after this round.**  The exact overlap-translation and finite-arc-cover
+layers are now formal, but the finite cover is **not yet turned into global embedded
+circles**: there is no construction from `IsFiniteRegularLevelArcCover` of a finite
+stepping map (choice of exit points and successor boxes) or of a periodic parametrization
+of a component of the level set.  Consequently there is no global normal collar
+`S¹ × (-η, η) → Ω_n` yet; only the pointwise local collar given by
+`IsRegularLevelLocalCoordinate` is available.  The isolation statement
+`isEmbedding_circle_of_periodic_levelArc` is conditional on a periodic parametrization and
+does not produce one.
+
+Blockers #2/#3 remain open: no Jordan separation or Schoenflies theorem is used or
+proved, no elementary PL zero-locus parity theorem beyond the existing rectilinear
+ray-crossing parity in `GridFactorization.lean` has been added, no regular-level circle
+is shown to have trivial cocycle transport from the level-set structure, and
+`hasLocallyConstantSplitting_holeFilledDomain` is not yet concluded from
+`cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells`.  Mathlib still supplies
+no Jordan curve theorem, planar separation, invariance of domain, or triangulation
+package; the remaining work is exactly the finite-cover stepping/circle-gluing and
+collar plus the planar/surface separation and final cocycle collar argument.
 
 ## 1. The proposal and mathematical sanity checks
 
