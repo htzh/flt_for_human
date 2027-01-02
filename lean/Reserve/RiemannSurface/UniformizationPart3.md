@@ -1162,6 +1162,165 @@ linter suppression options were added; the changed files produce no warnings.
   remains open.  The arbitrary-group route remains separate from the commutative
   predicate.
 
+## 0.12 Level-circle separation, local winding layer, and monodromy algebra (this round)
+
+**Landed in the new module `Reserve/RiemannSurface/LevelSetSeparation.lean`:**
+
+* Strengthened collar-grid refinement:
+  * `exists_grid_fine_collar_hbottom`: besides the oscillation/good-cell conclusion of
+    `exists_grid_fine_collar`, every cell meeting the bottom side `{(p,q) | q = 0}` of
+    the square maps into the collar range.
+  * `eastRowEdges_subset_badBoundaryEdges_of_bottom_good`: the bottom rows are contained
+    in `badBoundaryEdges` of the good-cell set.
+  * `hgeoTop_of_target_avoid`: for the square map of a path homotopy, the top-side
+    geometric hypothesis follows from the pointwise avoidance of the middle collar band
+    on the target path.
+* Collar clamp and avoidance:
+  * `collarClamp`: a continuous-on-the-punctured-line normal-coordinate clamp with
+    `θ ≤ |collarClamp θ s|`, the identity outside `|s| ≤ θ`, and `complex` exponential
+    of its logarithm ratio normalized; supporting lemmas
+    `collarClamp_abs_ge`, `collarClamp_eq_self_of_lt`, `collarClamp_neg/pos`,
+    `continuousOn_collarClamp`.
+  * `halfArcCollarClosedBand`, `continuous_halfArcCollarClosedBandMap`,
+    `isClosed_halfArcCollarClosedBand`, `mem_halfArcCollarClosedBand_iff`,
+    `range_subset_halfArcCollarRange`, `range_subset_halfArcCollarClosedBand`.
+  * `collarClampMap`: the clamp map on the collar range, the identity outside the
+    inner band; `collarClampMap_not_mem_range`, `collarClampMap_abs_ge`,
+    `collarClampMap_eq_self_of_abs_gt`, `collarClampMap_negPoint`,
+    `collarClampMap_posPoint`.
+  * `continuousOn_collarClampMap_compl_range`: the clamp map is continuous on the
+    complement of the level circle.
+* Separation consequence of the one-crossing obstruction:
+  * `false_of_homotopy_to_target_avoiding_mid`: no target path avoiding the middle band
+    is homotopic to a vertical collar segment.  The strengthened grid refinement
+    supplies `hbot`, `hgeoTop_of_target_avoid` supplies the top side, and
+    `pathHomotopySquareMap_goodCell_obstruction` gives the contradiction.
+  * `false_of_path_avoiding_levelCircle`: in a simply connected surface there is no
+    path in the complement of an embedded regular level circle joining the two
+    endpoints of a vertical collar segment.  The proof clamps the given path away from
+    the middle band and uses `SimplyConnectedSpace.paths_homotopic`.
+  * `not_joinedIn_compl_range_collar_ends`: the two collar endpoints lie in different
+    path components of the complement of the embedded level circle.
+
+**Landed in the new module `Reserve/RiemannSurface/LevelSetSeparationAssembly.lean`:**
+
+* Positive and negative collar halves:
+  `halfArcCollarPosHalf`, `halfArcCollarNegHalf`,
+  `continuous_halfArcCollarPosHalfMap`, `continuous_halfArcCollarNegHalfMap`,
+  `mem_halfArcCollarPosHalf_iff`, `mem_halfArcCollarNegHalf_iff`,
+  `isPreconnected_halfArcCollarPosHalf`, `isPreconnected_halfArcCollarNegHalf`,
+  `halfArcCollarRange_diff_range_subset_halves`,
+  `halfArcCollarPosHalf_subset_compl_range`,
+  `halfArcCollarNegHalf_subset_compl_range`,
+  `halfArcCollarPosPoint_mem_posHalf`, `halfArcCollarNegPoint_mem_negHalf`.
+* Components and explicit separation:
+  `collarPosComponent`, `collarNegComponent`, `isOpen_compl_range_of_levelCircle`,
+  `joinedIn_iff_mem_connectedComponentIn`,
+  `collar_component_separation`: the complement of the embedded circle is the disjoint
+  union of the positive and negative collar components (using connectedness of the
+  ambient surface, local path-connectedness to identify connected and path components,
+  and `not_joinedIn_compl_range_collar_ends`).
+  `preconnected_subset_collarPosComponent` and
+  `not_isCompact_closure_collarNegComponent` transfer a preconnected set in the positive
+  side into `A` and unboundedness of a negative-side component into `¬ IsCompact
+  (closure B)`.
+  `collar_separation_with_sets` bundles all four conclusions
+  `(Set.range Γ)ᶜ = A ∪ B`, `Disjoint A B`, `S ⊆ A`, and `¬ IsCompact (closure B)`
+  for any preconnected positive-side `S` and unbounded negative-side `T`.
+
+**Landed in the new module `Reserve/RiemannSurface/LocalDegree.lean`:**
+
+* Principal angle increments in a chart:
+  * `angleDelta c w₁ w₂ = (Complex.log ((w₂ - c)/(w₁ - c))).im`,
+    `edgeAngleDelta`, `edgeRatio`, `circleExp`.
+  * `exp_I_mul_angleDelta`: `exp (I * angleDelta)` is the normalized ratio.
+  * `exp_I_mul_list_sum_angleDelta`, `prod_edgeRatio_eq_of_edgeWalkFrom`,
+    `prod_edgeRatio_eq_one_of_closedEdgeWalk`,
+    `norm_prod_edgeRatio_eq_one_of_closedEdgeWalk`.
+  * `exists_int_mul_two_pi_of_closedEdgeWalk`: the sum of angle increments along any
+    closed grid walk is an integer multiple of `2π`.
+  * `closedWalkWinding`, `closedWalkWinding_spec`: the integer winding number and its
+    sum formula.
+* Local constancy in the chart:
+  * `exists_between_not_mul_two_pi` and `eq_of_continuousOn_mem_two_pi_int`: a
+    continuous real function on a preconnected set taking values in `2πℤ` is constant.
+  * `continuousOn_angleDelta_ball`: on `B(c, r/2)`, with all vertices at distance at
+    least `r` and edges of length below `r/4`, each angle increment is continuous in the
+    centre.
+  * `closedWalkWinding_eq_of_mem_ball`: the winding number of a closed walk is locally
+    constant on `B(c, r/2)` under the annulus/step bounds.
+  * `closedWalkWinding_affine` and `angleDelta_affine`: affine chart changes with
+    nonzero linear part preserve angle increments and winding numbers.
+  * `badBoundaryWinding`, `badBoundaryWinding_eq_of_mem_ball`,
+    `badBoundaryWinding_affine`, and `sum_badBoundaryEdges_edgeAngleDelta_eq`: the
+    winding number of the whole bad boundary is locally constant on the same ball and
+    equals its total angle sum divided by `2π`.
+  * `angleDelta_swap_of_arg_ne_pi`: reversing an edge negates its angle increment when
+    the ratio avoids the branch cut.
+  * `badBoundaryWinding_eq_of_homotopy`: homotopy invariance of the bad-boundary winding
+    number along a continuous family of chart vertex maps avoiding the centre with all
+    edge ratios in the slit plane.
+
+**Landed in the new module `Reserve/RiemannSurface/LevelSetMonodromy.lean`:**
+
+* `prod_zpow_list`, `prod_b_ratio_eq_of_edgeWalkFrom`,
+  `prod_b_ratio_eq_one_of_closedEdgeWalk`.
+* `prod_weight_eq_of_closedEdgeWalk`: if `w(e) = g^(edgeSignedCrossingEdge b e) *
+  b(e.end) * b(e.start)⁻¹` on a closed grid walk, the product of weights telescopes the
+  `b`-factors.
+* `sum_badBoundaryEdges_eq_sum_cycleFactorLists`: integer edge sums agree over the bad
+  boundary and over its cycle-factor lists.
+* `prod_zpow_finset`, `prod_badBoundaryEdges_eq_of_weight_formula`, and
+  `prod_badBoundaryEdges_eq_one_of_weight_formula`: over the whole bad boundary the
+  product is `g` raised to the total signed crossing, hence trivial by
+  `sum_badBoundaryEdges_edgeSignedCrossingEdge_eq_zero`.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.LevelSetSeparation
+Reserve.RiemannSurface.LevelSetSeparationAssembly Reserve.RiemannSurface.LocalDegree
+Reserve.RiemannSurface.LevelSetMonodromy` passes cleanly.  The new modules contain no
+`sorry`, `admit`, new axioms, `opaque`, `unsafe`, `native_decide`, or linter suppression
+options.  `#print axioms` on `exists_grid_fine_collar_hbottom`,
+`false_of_path_avoiding_levelCircle`, `not_joinedIn_compl_range_collar_ends`,
+`collar_component_separation`, `collar_separation_with_sets`,
+`exists_int_mul_two_pi_of_closedEdgeWalk`, `closedWalkWinding_eq_of_mem_ball`,
+`badBoundaryWinding_eq_of_mem_ball`, `badBoundaryWinding_affine`,
+`badBoundaryWinding_eq_of_homotopy`, `sum_badBoundaryEdges_edgeAngleDelta_eq`, and
+`prod_badBoundaryEdges_eq_one_of_weight_formula` reports only `propext`,
+`Classical.choice`, `Quot.sound`.
+
+**Remaining gaps after this round.**
+
+* *Instantiation of the separation package with the Green stage.*  The explicit
+  decomposition `(Set.range Γ)ᶜ = A ∪ B`, disjointness, `S ⊆ A` for preconnected
+  positive-side `S`, and `¬ IsCompact (closure B)` from a negative-side component with
+  non-compact closure are landed in `collar_component_separation` and
+  `collar_separation_with_sets`.  Still to instantiate with a fixed Green stage data
+  `E`, stage radius `r₀`, and level `ε`: supply `S` as the stage superlevel
+  `{p ∈ E.Ω n | p = p₀ ∨ ε < G p}`, `T` as
+  `{p | p ≠ p₀ ∧ (p ∉ E.Ω n ∨ G p < ε)}`, and connect the `r₀`-witnesses of
+  `isConnected_superlevel_greenFunction` and
+  `isUnbounded_componentOf_sublevel_greenFunction` to the `r₀` of the chosen level
+  cover.
+* *Local degree assembly.*  The one-chart winding layer, its local constancy on a ball,
+  and affine chart-change invariance are landed.  Still missing: the actual choice of
+  the chart disk `D_p` around `p ∉ F(∂C)`, the cell set `C_p = {c ∈ C | F(cellSet c) ⊆
+  D_p}`, the fine grid putting `∂C_p` in the punctured annulus `r/2 < ‖e_p(·)-c_p‖ < r`,
+  the explicit homotopy `g_t` between two charts (affine endpoint invariance and
+  abstract homotopy invariance of the winding number are formalized, but the Taylor-bound
+  verification for `g_t` is not), and the definition of the locally constant
+  integer-valued `deg_ℤ(F|_C, p)` assembling these pieces.
+* *One-chart jump law and consequences.*  Not yet formalized: the jump by `±1` across
+  one flow-box collar, the `k = 1` argument with disjoint unbounded components, and the
+  `g₁ = 1` argument using the `τ₁`-type arc.  The algebraic telescoping step
+  (`prod_badBoundaryEdges_eq_one_of_weight_formula`) is ready for the weight formula
+  once the cocycle pullback along the annulus and the canonical representative
+  `t_v ∈ [0,P₁)` are constructed.
+* *Final assembly.*  `hasLocallyConstantCommSplitting_holeFilledDomain` for
+  `[CommGroup G]` and the commutative adapter for `GreenFunction`'s `S¹` splitting hook
+  remain open; the arbitrary-group `HasLocallyConstantSplitting` route is untouched.
+
+
 ## 1. The proposal and mathematical sanity checks
 
 ### 1.1 Why pure Čech/collar-extension shortcuts fail
