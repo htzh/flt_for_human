@@ -6,7 +6,9 @@
 > analytic regular-level foundation in the new module
 > `Reserve/RiemannSurface/RegularLevelSet.lean`, and the exact overlap-translation,
 > finite-arc-cover, and periodic-circle packaging in
-> `Reserve/RiemannSurface/LevelSetTopology.lean`: local Green primitives, identity
+> `Reserve/RiemannSurface/LevelSetTopology.lean`, including the half-box stepping flow,
+> clopen periodicity/minimal-period argument, and an embedded level circle from every
+> half-box state: local Green primitives, identity
 > theorem, isolated critical zero finiteness, regular-level existence below a compact
 > subset, connectedness of superlevel sets, unboundedness of sublevel components,
 > local regular-level coordinates and finite local-coordinate covers, and compactness
@@ -566,6 +568,103 @@ is shown to have trivial cocycle transport from the level-set structure, and
 no Jordan curve theorem, planar separation, invariance of domain, or triangulation
 package; the remaining work is exactly the finite-cover stepping/circle-gluing and
 collar plus the planar/surface separation and final cocycle collar argument.
+
+
+## 0.5 Half-box stepping, clopen periodicity, and embedded level circles (this round)
+
+**Strengthened in `Reserve/RiemannSurface/RegularLevelSet.lean`:**
+
+* `IsRegularPointOfGreenIn` records a regular point of a locally harmonic function on a
+  fixed open set `U`, with the canonical chart disk contained in `U`;
+  `IsRegularPointOfGreenIn.toRegularPoint` and `IsRegularPointOfGreen.toIn_univ` relate
+  it to `IsRegularPointOfGreen`.
+* `IsRegularLevelLocalCoordinateIn` adds `φ.source ⊆ U` to the local-coordinate data.
+* `regularPoint_local_level_coordinate` now takes `IsRegularPointOfGreenIn U` and returns
+  `φ.source ⊆ U`; `regularPoint_local_level_coordinate_in'` packages the strengthened
+  coordinate, while `regularPoint_local_level_coordinate'` keeps its previous interface.
+* `exists_finite_bad_values_of_compact`, `exists_regular_level_of_locally_harmonic`, and
+  `ChartDiskExhaustionData.exists_regular_level_greenFunction` now return
+  `IsRegularPointOfGreenIn` on their stated domain.
+
+**Landed in `Reserve/RiemannSurface/LevelSetTopology.lean`:**
+
+* Half-box local arcs and local collar:
+  * `regularLevelInterval_half_subset`, `add_half_mem_full`,
+    `add_mem_full_of_nonneg_le_half`, `isOpen_regularLevelInterval`, and
+    `regularLevelArc_continuousOn`.
+  * `IsFiniteRegularLevelHalfArcCover`: a finite half-arc cover of `{p ∈ U | G p = ε}`
+    whose centres have coordinates with source in `U`, whose half-box arcs cover the level
+    set, and whose full arcs all stay in the level set.
+  * `exists_finite_regular_level_halfArc_cover` (abstract compact level set) and
+    `ChartDiskExhaustionData.exists_finite_regular_level_halfArc_cover` (stage version).
+* Half-box stepping flow:
+  * `HalfArcState` with `HalfArcState.local`, `source_subset`, `param_mem_full`, `point`,
+    `point_mem`, `point_coord`, `stepTime`, `stepTime_pos`, `exit_param_mem_full`,
+    `exitPoint`, `exitPoint_mem`, `exists_nextState`, `nextState`, `nextState_point`.
+  * `HalfArcState.exists_local_translation`: near the exit point, the successor arc is the
+    forward continuation of the current arc (the exact translation law on the connected
+    overlap component).
+  * `stepState`, `stepTimeAt`, `stepT`, `stepT_succ`, `stepT_strictMono`, `minStep`,
+    `minStep_pos`, `stepT_ge_mul`, `stepT_unbounded`; `stepIndex`, `stepN`,
+    `stepT_stepN_lt`, `stepT_stepN_le`, `stepN_of_mem_Ico`.
+  * `halfArcStepArc`, `halfArcFlow`, `halfArcStepArc_boundary`,
+    `halfArcStepArc_param_mem_full`, `halfArcFlow_mem`,
+    `halfArcFlow_eq_stepArc_of_mem_Icc`, `flowSeg`, `flowSeg_continuousAt`,
+    `halfArcFlow_eq_flowSeg_of_mem_Icc/Ico`, `flowSeg_eq_of_boundary`,
+    `halfArcFlow_eq_flowSeg_of_boundary`, `halfArcStepArc_continuousOn_Icc`,
+    `halfArcFlow_continuousAt`, `halfArcFlow_continuousWithinAt_zero`, and
+    `halfArcFlow_continuousOn_Ici`.
+  * `regularLevelArc_eq_near_of_eq`: two covered level arcs meeting at a point agree in a
+    neighborhood of the point.
+* Clopen periodicity and minimal periods:
+  * `stepCenter`, `stepParam`, `stepRelParam`, `stepRelParam_mem_half`, `maxDelta`,
+    `maxDelta_pos`, `delta_le_maxDelta`, and `exists_repeated_center_large_gap`.
+  * `halfArcFlow_eventuallyEq_arc`, `halfArcFlow_eventuallyEq_arc_at_step`,
+    `levelArcParamSet`, `clopenPeriodSet`, `isOpen_clopenPeriodSet`,
+    `isClosed_clopenPeriodSet`, `stepRelParam_add_center`, `stepRelParam_mem_paramSet`,
+    `mem_clopenPeriodSet_of_eventuallyEq`, `mem_clopenPeriodSet_of_step`, and
+    `clopenPeriodSet_eq_univ`.
+  * `exists_local_period_of_repeated_step` (exact repetition of a box yields a local
+    positive period), `halfArcFlow_periodic_eventually` (periodicity persists on an open
+    neighborhood), and `halfArcFlow_periodic_of_local_period` (clopen continuation from
+    `T0` to all `T ≥ T0`).
+  * `halfArcFlow_local_injective`, `periodSet`, `periodSet_lower_bound`,
+    `isClosed_periodSet`, `exists_minimal_period`, `halfArcFlow_add_nmul_period`, and
+    `halfArcFlow_injOn_Ico` (injectivity on a fundamental half-open period interval).
+* Embedded level circle:
+  * `exists_embedded_level_circle_of_halfArcCover`: from every `HalfArcState` there are
+    `T0 > 0`, `Pmin > 0`, and a continuous injective map `Γ : AddCircle Pmin → X` with
+    `G (Γ z) = ε` for all `z`.
+  * `exists_embedded_level_circle_via_periodicParametrization`: the same statement
+    repackaged by feeding the periodic parametrization into
+    `isEmbedding_circle_of_periodic_levelArc`.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.RegularLevelSet Reserve.RiemannSurface.LevelSetTopology
+Reserve.RiemannSurface.LevelSetParity Reserve.RiemannSurface.GridFactorization` passes
+cleanly.  The new module has no warnings; the changed files contain no `sorry`, `admit`,
+new axioms, `opaque`, `unsafe`, `native_decide`, or linter suppression options.
+`#print axioms` on `exists_embedded_level_circle_of_halfArcCover`,
+`exists_finite_regular_level_halfArc_cover`,
+`ChartDiskExhaustionData.exists_finite_regular_level_halfArc_cover`,
+`halfArcFlow_periodic_of_local_period`, `halfArcFlow_injOn_Ico`,
+`exists_minimal_period`, `HalfArcState.exists_local_translation`, and
+`halfArcFlow_continuousOn_Ici` reports only `propext`, `Classical.choice`, `Quot.sound`.
+
+**Remaining isolated statement after this round.**  The half-box stepping gives an
+embedded circle from any half-box state, but the following two pieces of Blocker #1 are
+still not proved:
+* range/covering: the constructed circle is not yet shown to contain the starting point
+  or the entire connected component of the level set; equivalently, for every half-box
+  centre `q` one still needs a circle whose range contains the full arc around `q`, and
+  then the finite family over `C.centers` must be assembled to cover
+  `{p ∈ U | G p = ε}`.
+* global normal collar: there is no global map
+  `AddCircle Pmin × (-η, η) → Ω_n` yet.  Only the pointwise local collar
+  `regularLevelLocalCollar` and the local translation law on overlaps are available.
+Blockers #2/#3 remain open as before; the final assembly with
+`cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` and
+`hasLocallyConstantSplitting_holeFilledDomain` is not concluded.
 
 ## 1. The proposal and mathematical sanity checks
 

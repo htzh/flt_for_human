@@ -140,6 +140,35 @@ def IsRegularPointOfGreen {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
       (F w).re = G ((extChartAt 𝓘(ℂ) q).symm w)) ∧
     deriv F (extChartAt 𝓘(ℂ) q p) ≠ 0
 
+/-- A regular point of a locally harmonic function on a fixed open set `U`, with a chart
+disk contained in `U`.  This retains the domain information needed for level arcs to stay
+inside `U`. -/
+def IsRegularPointOfGreenIn {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (U : Set X) (G : X → ℝ) (p : X) : Prop :=
+  ∃ (q : X) (R : ℝ) (F : ℂ → ℂ),
+    0 < R ∧
+    Metric.closedBall (extChartAt 𝓘(ℂ) q q) R ⊆ (extChartAt 𝓘(ℂ) q).target ∧
+    p ∈ perronChartDisk q R ∧
+    perronChartDisk q R ⊆ U ∧
+    AnalyticOnNhd ℂ F (Metric.ball (extChartAt 𝓘(ℂ) q q) R) ∧
+    (∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) q q) R,
+      (F w).re = G ((extChartAt 𝓘(ℂ) q).symm w)) ∧
+    deriv F (extChartAt 𝓘(ℂ) q p) ≠ 0
+
+lemma IsRegularPointOfGreenIn.toRegularPoint
+    {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    {U : Set X} {G : X → ℝ} {p : X} (h : IsRegularPointOfGreenIn U G p) :
+    IsRegularPointOfGreen G p := by
+  rcases h with ⟨q, R, F, hR, hclosed, hpmem, _hsub, hFanal, hFre, hderiv⟩
+  exact ⟨q, R, F, hR, hclosed, hpmem, hFanal, hFre, hderiv⟩
+
+lemma IsRegularPointOfGreen.toIn_univ
+    {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    {G : X → ℝ} {p : X} (h : IsRegularPointOfGreen G p) :
+    IsRegularPointOfGreenIn Set.univ G p := by
+  rcases h with ⟨q, R, F, hR, hclosed, hpmem, hFanal, hFre, hderiv⟩
+  exact ⟨q, R, F, hR, hclosed, hpmem, subset_univ _, hFanal, hFre, hderiv⟩
+
 /-- Local coordinate data at a regular point of the level `G = ε`: the function is the
 real part of a local holomorphic coordinate, and the positive level set is locally the
 vertical line `Re z = ε`. -/
@@ -153,13 +182,20 @@ def IsRegularLevelLocalCoordinate {X : Type*} [TopologicalSpace X] [ChartedSpace
     φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε) ∧
   MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (φ : X → ℂ) φ.source
 
+/-- Local coordinate data together with containment of its source in a fixed open set
+`U`. -/
+def IsRegularLevelLocalCoordinateIn {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (U : Set X) (G : X → ℝ) (ε : ℝ) (q : X)
+    (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ) : Prop :=
+  IsRegularLevelLocalCoordinate G ε q φ δ ∧ φ.source ⊆ U
+
 /-- At a regular point of a locally harmonic function, there is a local holomorphic
 coordinate in which the function is the real coordinate.  In particular the positive
 level set is locally a vertical line and `G - ε` is the normal coordinate. -/
 lemma regularPoint_local_level_coordinate
     {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
-    [IsManifold 𝓘(ℂ) ω X] {G : X → ℝ} {p : X} {ε : ℝ}
-    (hreg : IsRegularPointOfGreen G p) (hGp : G p = ε) :
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {p : X} {ε : ℝ}
+    (hreg : IsRegularPointOfGreenIn U G p) (hGp : G p = ε) :
     ∃ (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ),
       0 < δ ∧ p ∈ φ.source ∧ (φ p).re = ε ∧
       Metric.ball (φ p) δ ⊆ φ.target ∧
@@ -167,9 +203,9 @@ lemma regularPoint_local_level_coordinate
       (∀ x ∈ φ.source, G x = ε ↔ (φ x).re = ε) ∧
       (∀ w ∈ Metric.ball (φ p) δ, w.re = ε →
         φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε) ∧
-      MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (φ : X → ℂ) φ.source := by
+      MDifferentiableOn 𝓘(ℂ) 𝓘(ℂ) (φ : X → ℂ) φ.source ∧ φ.source ⊆ U := by
   classical
-  rcases hreg with ⟨q, R, F, hR, hclosed, hpmem, hFanal, hFre, hderiv⟩
+  rcases hreg with ⟨q, R, F, hR, hclosed, hpmem, hsubU, hFanal, hFre, hderiv⟩
   let e := chartAt ℂ q
   have hpmem_e : p ∈ perronChartDisk q R := hpmem
   have hp_src : p ∈ e.source := by
@@ -257,8 +293,12 @@ lemma regularPoint_local_level_coordinate
     rw [hGp] at h
     exact h.symm
   have hc_target : φ p ∈ φ.target := φ.map_source hpφ
+  have hφsubU : φ.source ⊆ U := by
+    intro x hx
+    rw [hφsource] at hx
+    exact hsubU hx.2
   obtain ⟨δ, hδpos, hδsub⟩ := Metric.isOpen_iff.mp φ.open_target (φ p) hc_target
-  refine ⟨φ, δ, hδpos, hpφ, hφp_re, hδsub, hφG, ?_, ?_, hmdiff⟩
+  refine ⟨φ, δ, hδpos, hpφ, hφp_re, hδsub, hφG, ?_, ?_, hmdiff, hφsubU⟩
   · intro x hx
     have h := hφG x hx
     constructor
@@ -282,9 +322,21 @@ lemma regularPoint_local_level_coordinate' {X : Type*} [TopologicalSpace X]
     (hreg : IsRegularPointOfGreen G p) (hGp : G p = ε) :
     ∃ (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ),
       IsRegularLevelLocalCoordinate G ε p φ δ := by
-  obtain ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm, hmd⟩ :=
-    regularPoint_local_level_coordinate hreg hGp
+  obtain ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm, hmd, _hsub⟩ :=
+    regularPoint_local_level_coordinate hreg.toIn_univ hGp
   exact ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm, hmd⟩
+
+/-- Local holomorphic coordinate data extracted at a regular point, retaining containment
+of the source in the fixed open set `U`. -/
+lemma regularPoint_local_level_coordinate_in' {X : Type*} [TopologicalSpace X]
+    [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
+    {U : Set X} {G : X → ℝ} {p : X} {ε : ℝ}
+    (hreg : IsRegularPointOfGreenIn U G p) (hGp : G p = ε) :
+    ∃ (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ),
+      IsRegularLevelLocalCoordinateIn U G ε p φ δ := by
+  obtain ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm, hmd, hsub⟩ :=
+    regularPoint_local_level_coordinate hreg hGp
+  exact ⟨φ, δ, ⟨hδ, hp, hre, hball, hG, hiff, hsymm, hmd⟩, hsub⟩
 
 /-- A compact regular level set admits a finite cover by local holomorphic coordinates in
 which the level set is the vertical line `Re z = ε`. -/
@@ -776,7 +828,7 @@ lemma exists_finite_bad_values_of_compact
     (hnotloc : ∀ p ∈ U, ¬ ∃ c : ℝ, ∀ᶠ y in 𝓝 p, G y = c)
     {Kbox : Set X} (hK : IsCompact Kbox) (hKsub : Kbox ⊆ U) :
     ∃ Bad : Set ℝ, Bad.Finite ∧
-      ∀ p ∈ Kbox, G p ∉ Bad → IsRegularPointOfGreen G p := by
+      ∀ p ∈ Kbox, G p ∉ Bad → IsRegularPointOfGreenIn U G p := by
   classical
   have hdata : ∀ x : ↥Kbox, ∃ R > 0, ∃ F : ℂ → ℂ,
       Metric.closedBall (extChartAt 𝓘(ℂ) x.1 x.1) R ⊆
@@ -841,7 +893,7 @@ lemma exists_finite_bad_values_of_compact
     have hmemTot : G p ∈ ⋃ x ∈ t, Bad x :=
       Set.mem_iUnion₂.mpr ⟨x, hxt, hmemBad⟩
     exact hpNotBad hmemTot
-  exact ⟨x.1, R x, F x, hR x, hclosed x, hpxR, hFanal x, hFre x, hderiv_p⟩
+  exact ⟨x.1, R x, F x, hR x, hclosed x, hpxR, hsub x, hFanal x, hFre x, hderiv_p⟩
 
 /-- **Regular level existence.**  For a locally harmonic function on a relatively compact
 open set which is positive off the pole, tends to zero at the frontier, tends to infinity
@@ -862,7 +914,7 @@ theorem exists_regular_level_of_locally_harmonic
     {K : Set X} (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hp₀K : p₀ ∉ K)
     (hKne : K.Nonempty) :
     ∃ ε > 0, (∀ p ∈ K, ε < G p) ∧
-      ∀ p ∈ Ω \ {p₀}, G p = ε → IsRegularPointOfGreen G p := by
+      ∀ p ∈ Ω \ {p₀}, G p = ε → IsRegularPointOfGreenIn (Ω \ {p₀}) G p := by
   classical
   have hKU : K ⊆ Ω \ {p₀} := by
     intro p hpK
@@ -1244,7 +1296,8 @@ theorem ChartDiskExhaustionData.exists_regular_level_greenFunction
     ∃ r₀ > 0, ∃ ε > 0,
       (∀ p ∈ K, ε < greenFunction (E.Ω n) p₀ r₀ p) ∧
       (∀ p ∈ E.Ω n \ {p₀}, greenFunction (E.Ω n) p₀ r₀ p = ε →
-        IsRegularPointOfGreen (fun x => greenFunction (E.Ω n) p₀ r₀ x) p) := by
+        IsRegularPointOfGreenIn (E.Ω n \ {p₀})
+          (fun x => greenFunction (E.Ω n) p₀ r₀ x) p) := by
   obtain ⟨r₀, hr₀, hclosed, _hB0, hne, hconn, _hfront, hpos, hcont, hbound,
     hpole, hnotloc⟩ := E.stage_greenFunction_properties n
   have hu : IsLocallyHarmonicOn (E.Ω n \ {p₀})
@@ -1834,7 +1887,7 @@ theorem ChartDiskExhaustionData.exists_finite_regular_level_cover
   have hLval : ∀ p ∈ L, G p = ε := fun p hp => hp.2
   have hLreg : ∀ p ∈ L, IsRegularPointOfGreen G p := by
     intro p hp
-    exact hreg p hp.1 hp.2
+    exact (hreg p hp.1 hp.2).toRegularPoint
   obtain ⟨s, φ, δ, hspec, hcover⟩ :=
     exists_finite_local_regular_level_cover hLcompact hLval hLreg
   exact ⟨r₀, hr₀, ε, hεpos, hKlt, s, φ, δ, hspec, hcover⟩
