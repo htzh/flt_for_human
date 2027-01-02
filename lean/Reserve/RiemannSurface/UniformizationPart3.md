@@ -6,7 +6,9 @@
 > analytic regular-level foundation in the new module
 > `Reserve/RiemannSurface/RegularLevelSet.lean`: local Green primitives, identity
 > theorem, isolated critical zero finiteness, regular-level existence below a compact
-> subset, and compactness of positive level sets and superlevel closures.  The
+> subset, connectedness of superlevel sets, unboundedness of sublevel components,
+> local regular-level coordinates and finite local-coordinate covers, and compactness
+> of positive level sets and superlevel closures.  The
 > remaining Step 3 work is the planar/surface separation and collar-transport argument
 > (no Jordan/Schoenflies/invariance-of-domain theorem is assumed or available in
 > Mathlib).**  Gaps 1–3 are closed in the workspace (commit `4fe0f98`).  The
@@ -390,29 +392,73 @@ changes elsewhere, no commit):
   `ChartDiskExhaustionData.isCompact_closure_superlevel_greenFunction`, and
   `ChartDiskExhaustionData.isCompact_levelSet_greenFunction`.
 
+**Further Step 3 infrastructure (this round).**  Also in `RegularLevelSet.lean`:
+
+* Component and compactness helpers: `isOpen_sdiff_connectedComponentIn`,
+  `isCompact_closure_superlevel_of_boundary_decay`, and
+  `isCompact_levelSet_of_boundary_decay`.
+* Connectedness of superlevels:
+  `isPreconnected_superlevel_of_locally_harmonic` proves that
+  `{p ∈ Ω | p = p₀ ∨ ε < G p}` is preconnected for a positive level, using harmonic
+  maximum/minimum principle on components of the superlevel set; the stage version is
+  `ChartDiskExhaustionData.isConnected_superlevel_greenFunction` (with `p₀` included so
+  the default value of `greenFunction` at the pole is harmless).
+* Unboundedness of sublevel/exterior components:
+  `ChartDiskExhaustionData.isUnbounded_componentOf_sublevel_greenFunction`: every
+  connected component of
+  `T_ε = {p | p ≠ p₀ ∧ (p ∉ Ω ∨ G p < ε)}` has non-compact closure.  The proof uses
+  `compl_holeFilledDomain_eq_iUnion_closure_of_chartDiskFamily` to show a bounded
+  component cannot meet any unbounded complementary component, then applies the
+  minimum principle on its frontier where `G = ε`.
+* Local regular-level coordinates:
+  `IsRegularLevelLocalCoordinate`, `regularPoint_local_level_coordinate`, and
+  `regularPoint_local_level_coordinate'`: at a regular point `p` of `G = ε`, there are
+  a local holomorphic coordinate `φ : OpenPartialHomeomorph X ℂ` and `δ > 0` with
+  `G x = (φ x).re` on `φ.source`, `(φ p).re = ε`,
+  `Metric.ball (φ p) δ ⊆ φ.target`, and the positive level set locally equal to
+  `φ.symm '' {w | w.re = ε}`.  Thus `G - ε` is a normal coordinate and the level set
+  is locally a vertical line.
+* Finite local-coordinate covers:
+  `exists_finite_local_regular_level_cover` gives a finite cover of a compact regular
+  level set by such local coordinates;
+  `ChartDiskExhaustionData.exists_finite_regular_level_cover` combines regular-level
+  existence, compactness, and the finite local-coordinate cover on an exhaustion stage.
+
 **Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
 Reserve.RiemannSurface.GridFactorization Reserve.RiemannSurface.RegularLevelSet`
 passes cleanly.  Both files have no warnings of their own, no `sorry`, `admit`, new
 axioms, `opaque`, `unsafe`, `native_decide`, or linter suppression options.
 `#print axioms` on
 `ChartDiskExhaustionData.exists_regular_level_greenFunction`,
-`ChartDiskExhaustionData.isCompact_levelSet_greenFunction`, and
+`ChartDiskExhaustionData.isCompact_levelSet_greenFunction`,
+`ChartDiskExhaustionData.isConnected_superlevel_greenFunction`,
+`ChartDiskExhaustionData.isUnbounded_componentOf_sublevel_greenFunction`,
+`ChartDiskExhaustionData.exists_finite_regular_level_cover`,
+`regularPoint_local_level_coordinate`,
+`exists_finite_local_regular_level_cover`, and
 `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` reports only `propext`,
 `Classical.choice`, `Quot.sound`.
 
 **Remaining gaps (exact blocker).**  Step 3's global topological separation is still
-open.  The new module supplies the regular value `ε`, compactness of the level set
-`{G = ε}`, compact containment of `{G > ε}`, and local regularity of the level set,
-but it does **not** prove: (a) `{G > ε}` is connected; (b) every component of
-`{G < ε} ∪ (Y \ Ω)` meets `Y \ Ω`; (c) a regular level set is a finite disjoint union
-of embedded circles / a 1-manifold; or (d) the disk/omitted-point boundary-separation
-and collar/cocycle-triviality theorem.  Mathlib has no Jordan curve theorem,
-Schoenflies theorem, invariance of domain, or planar separation theorem, and the
-existing chart-disk tangency-free geometry does not supply a formal PL/smooth
-transversality or curve-decomposition theorem.  The remaining Step 3 work is therefore
-the planar/surface topological separation package and the final assembly with the
-Step 2 vertex-simple cycle adapter; the analytic regular-level part and finite
-critical-value part are landed.
+open.  The module now supplies the regular value `ε`, compactness of the level set
+`{G = ε}`, connectedness of `{p ∈ Ω | p = p₀ ∨ ε < G p}`, non-compactness of every
+component of `T_ε`, local holomorphic regular-level coordinates, and a finite
+local-coordinate cover of the compact level set.  What is **not** yet proved:
+* (c) global gluing of the local regular-level arcs into a finite disjoint union of
+  embedded circles / a 1-manifold (the local coordinate theorem is pointwise and the
+  finite cover is not yet glued into global circles);
+* (d) Jordan separation of each regular level circle, the fact that every bounded
+  complementary component of the regular superlevel/sublevel decomposition contains a
+  bad point / omitted point in the required sense, and the cocycle collar/triviality
+  argument around each regular level circle;
+* the final assembly of the vertex-simple cycle adapter (`GridFactorization.lean`) with
+  the Green-function separation theorem to conclude
+  `hasLocallyConstantSplitting_holeFilledDomain`.
+Mathlib has no Jordan curve theorem, Schoenflies theorem, invariance of domain, or
+planar separation theorem, and the existing chart-disk tangency-free geometry does not
+supply a formal PL/smooth transversality or global curve-decomposition theorem.  The
+remaining work is the planar/surface circle-gluing and separation package plus the final
+cocycle collar argument.
 
 ## 1. The proposal and mathematical sanity checks
 

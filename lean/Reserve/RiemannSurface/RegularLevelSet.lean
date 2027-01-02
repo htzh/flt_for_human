@@ -50,6 +50,31 @@ lemma greenFunction_isLocallyHarmonicOn
     greenFunction_harmonicOn hΩ hr₀ hclosed₀ hne hp
   exact ⟨R, hR, hclosed, hsub, hharm⟩
 
+/-- The complement of a connected component inside an open set is open in a locally
+connected space. -/
+lemma isOpen_sdiff_connectedComponentIn {X : Type*} [TopologicalSpace X]
+    [LocallyConnectedSpace X] {F : Set X} (hF : IsOpen F) (x : X) :
+    IsOpen (F \ connectedComponentIn F x) := by
+  classical
+  rw [isOpen_iff_forall_mem_open]
+  intro y hy
+  rcases hy with ⟨hyF, hyNot⟩
+  let V : Set X := connectedComponentIn F y
+  have hyV : y ∈ V := mem_connectedComponentIn hyF
+  have hVopen : IsOpen V := hF.connectedComponentIn
+  refine ⟨V, ?_, hVopen, hyV⟩
+  intro z hzV
+  refine ⟨connectedComponentIn_subset F y hzV, ?_⟩
+  intro hzW
+  have h1 : connectedComponentIn F y = connectedComponentIn F z :=
+    connectedComponentIn_eq hzV
+  have h2 : connectedComponentIn F x = connectedComponentIn F z :=
+    connectedComponentIn_eq hzW
+  have hyIn : y ∈ connectedComponentIn F x := by
+    rw [h2, ← h1]
+    exact mem_connectedComponentIn hyF
+  exact hyNot hyIn
+
 /-- Extract a holomorphic local primitive on a canonical chart ball from local
 harmonicity. -/
 lemma IsLocallyHarmonicOn.exists_local_primitive
@@ -80,6 +105,195 @@ def IsRegularPointOfGreen {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
     (∀ w ∈ Metric.ball (extChartAt 𝓘(ℂ) q q) R,
       (F w).re = G ((extChartAt 𝓘(ℂ) q).symm w)) ∧
     deriv F (extChartAt 𝓘(ℂ) q p) ≠ 0
+
+/-- Local coordinate data at a regular point of the level `G = ε`: the function is the
+real part of a local holomorphic coordinate, and the positive level set is locally the
+vertical line `Re z = ε`. -/
+def IsRegularLevelLocalCoordinate {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (G : X → ℝ) (ε : ℝ) (q : X) (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ) : Prop :=
+  0 < δ ∧ q ∈ φ.source ∧ (φ q).re = ε ∧
+  Metric.ball (φ q) δ ⊆ φ.target ∧
+  (∀ x ∈ φ.source, G x = (φ x).re) ∧
+  (∀ x ∈ φ.source, G x = ε ↔ (φ x).re = ε) ∧
+  (∀ w ∈ Metric.ball (φ q) δ, w.re = ε →
+    φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε)
+
+/-- At a regular point of a locally harmonic function, there is a local holomorphic
+coordinate in which the function is the real coordinate.  In particular the positive
+level set is locally a vertical line and `G - ε` is the normal coordinate. -/
+lemma regularPoint_local_level_coordinate
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {G : X → ℝ} {p : X} {ε : ℝ}
+    (hreg : IsRegularPointOfGreen G p) (hGp : G p = ε) :
+    ∃ (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ),
+      0 < δ ∧ p ∈ φ.source ∧ (φ p).re = ε ∧
+      Metric.ball (φ p) δ ⊆ φ.target ∧
+      (∀ x ∈ φ.source, G x = (φ x).re) ∧
+      (∀ x ∈ φ.source, G x = ε ↔ (φ x).re = ε) ∧
+      (∀ w ∈ Metric.ball (φ p) δ, w.re = ε →
+        φ.symm w ∈ φ.source ∧ G (φ.symm w) = ε) := by
+  classical
+  rcases hreg with ⟨q, R, F, hR, hclosed, hpmem, hFanal, hFre, hderiv⟩
+  let e := chartAt ℂ q
+  have hpmem_e : p ∈ perronChartDisk q R := hpmem
+  have hp_src : p ∈ e.source := by
+    have h := perronChartDisk_subset_source q R hpmem_e
+    simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hFanal_e : AnalyticOnNhd ℂ F (Metric.ball (e q) R) := by
+    simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hFanal
+  have hFre_e : ∀ w ∈ Metric.ball (e q) R, (F w).re = G (e.symm w) := by
+    intro w hw
+    have hw' : w ∈ Metric.ball (extChartAt 𝓘(ℂ) q q) R := by
+      simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hw
+    have h := hFre w hw'
+    simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hderiv_e : deriv F (e p) ≠ 0 := by
+    simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using hderiv
+  have hcball : e p ∈ Metric.ball (e q) R := by
+    have h := hpmem_e.2
+    simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using h
+  have hana : AnalyticAt ℂ F (e p) := hFanal_e (e p) hcball
+  have hstrict : HasStrictDerivAt F (deriv F (e p)) (e p) := hana.hasStrictDerivAt
+  let hloc : OpenPartialHomeomorph ℂ ℂ :=
+    (hstrict.hasStrictFDerivAt_equiv hderiv_e).toOpenPartialHomeomorph F
+  have hc_source : e p ∈ hloc.source :=
+    (hstrict.hasStrictFDerivAt_equiv hderiv_e).mem_toOpenPartialHomeomorph_source
+  have hcoe : (hloc : ℂ → ℂ) = F :=
+    (hstrict.hasStrictFDerivAt_equiv hderiv_e).toOpenPartialHomeomorph_coe
+  let φ0 : OpenPartialHomeomorph X ℂ := e.trans hloc
+  have hp_φ0 : p ∈ φ0.source := by
+    rw [OpenPartialHomeomorph.trans_source]
+    exact ⟨hp_src, hc_source⟩
+  let φ : OpenPartialHomeomorph X ℂ := φ0.restr (perronChartDisk q R)
+  have hφsource : φ.source = φ0.source ∩ perronChartDisk q R :=
+    OpenPartialHomeomorph.restr_source' φ0 (perronChartDisk q R)
+      (isOpen_perronChartDisk q R)
+  have hpφ : p ∈ φ.source := by
+    rw [hφsource]
+    exact ⟨hp_φ0, hpmem_e⟩
+  have hφcoe : (φ : X → ℂ) = (φ0 : X → ℂ) := rfl
+  have hφG : ∀ x ∈ φ.source, G x = (φ x).re := by
+    intro x hx
+    rw [hφsource] at hx
+    rcases hx with ⟨hxφ0, hxD⟩
+    rcases hxφ0 with ⟨hx_e, hx_hloc⟩
+    have hxD' : x ∈ perronChartDisk q R := hxD
+    have hxball : e x ∈ Metric.ball (e q) R := by
+      have h := hxD'.2
+      simpa [e, extChartAt_eq_chartAt_toPartialEquiv] using h
+    have hφx : φ x = F (e x) := by
+      change hloc (e x) = F (e x)
+      rw [show hloc (e x) = (hloc : ℂ → ℂ) (e x) from rfl, hcoe]
+    have hGx : G x = (F (e x)).re := by
+      have h := hFre_e (e x) hxball
+      have hleft : e.symm (e x) = x := e.left_inv hx_e
+      simpa [hleft] using h.symm
+    rw [hφx, hGx]
+  have hφp : φ p = F (e p) := by
+    change hloc (e p) = F (e p)
+    rw [show hloc (e p) = (hloc : ℂ → ℂ) (e p) from rfl, hcoe]
+  have hφp_re : (φ p).re = ε := by
+    have h := hφG p hpφ
+    rw [hGp] at h
+    exact h.symm
+  have hc_target : φ p ∈ φ.target := φ.map_source hpφ
+  obtain ⟨δ, hδpos, hδsub⟩ := Metric.isOpen_iff.mp φ.open_target (φ p) hc_target
+  refine ⟨φ, δ, hδpos, hpφ, hφp_re, hδsub, hφG, ?_, ?_⟩
+  · intro x hx
+    have h := hφG x hx
+    constructor
+    · intro h'
+      rw [← h]
+      exact h'
+    · intro h'
+      rw [h, h']
+  · intro w hw hwre
+    have hwtarget : w ∈ φ.target := hδsub hw
+    have hxsrc : φ.symm w ∈ φ.source := φ.map_target hwtarget
+    refine ⟨hxsrc, ?_⟩
+    have hGx := hφG (φ.symm w) hxsrc
+    have hleft : φ (φ.symm w) = w := φ.right_inv hwtarget
+    rw [hGx, hleft, hwre]
+
+/-- Local coordinate data extracted at a regular point. -/
+lemma regularPoint_local_level_coordinate' {X : Type*} [TopologicalSpace X]
+    [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
+    {G : X → ℝ} {p : X} {ε : ℝ}
+    (hreg : IsRegularPointOfGreen G p) (hGp : G p = ε) :
+    ∃ (φ : OpenPartialHomeomorph X ℂ) (δ : ℝ),
+      IsRegularLevelLocalCoordinate G ε p φ δ := by
+  obtain ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm⟩ :=
+    regularPoint_local_level_coordinate hreg hGp
+  exact ⟨φ, δ, hδ, hp, hre, hball, hG, hiff, hsymm⟩
+
+/-- A compact regular level set admits a finite cover by local holomorphic coordinates in
+which the level set is the vertical line `Re z = ε`. -/
+lemma exists_finite_local_regular_level_cover
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {G : X → ℝ} {ε : ℝ} {L : Set X}
+    (hLcompact : IsCompact L)
+    (hLval : ∀ p ∈ L, G p = ε)
+    (hLreg : ∀ p ∈ L, IsRegularPointOfGreen G p) :
+    ∃ (s : Finset X) (φ : X → OpenPartialHomeomorph X ℂ) (δ : X → ℝ),
+      (∀ q ∈ s, IsRegularLevelLocalCoordinate G ε q (φ q) (δ q)) ∧
+      L ⊆ ⋃ q ∈ s, (φ q).source := by
+  classical
+  have hchoose : ∀ p : ↥L, ∃ φ δ,
+      IsRegularLevelLocalCoordinate G ε p.1 φ δ := fun p =>
+    regularPoint_local_level_coordinate' (hLreg p.1 p.2) (hLval p.1 p.2)
+  let φp : ↥L → OpenPartialHomeomorph X ℂ := fun p =>
+    Classical.choose (hchoose p)
+  let δp : ↥L → ℝ := fun p =>
+    Classical.choose (Classical.choose_spec (hchoose p))
+  have hspecp : ∀ p : ↥L,
+      IsRegularLevelLocalCoordinate G ε p.1 (φp p) (δp p) := fun p =>
+    Classical.choose_spec (Classical.choose_spec (hchoose p))
+  let U : ↥L → Set X := fun p => (φp p).source
+  have hUopen : ∀ p, IsOpen (U p) := fun p => (φp p).open_source
+  have hUcover : L ⊆ ⋃ p : ↥L, U p := by
+    intro x hx
+    exact Set.mem_iUnion.mpr ⟨⟨x, hx⟩, (hspecp ⟨x, hx⟩).2.1⟩
+  obtain ⟨t, ht⟩ := hLcompact.elim_finite_subcover U hUopen hUcover
+  let s : Finset X := t.image (fun p : ↥L => p.1)
+  let φ : X → OpenPartialHomeomorph X ℂ := fun x =>
+    if hx : x ∈ s then
+      φp (Classical.choose (Finset.mem_image.mp hx))
+    else chartAt ℂ x
+  let δ : X → ℝ := fun x =>
+    if hx : x ∈ s then
+      δp (Classical.choose (Finset.mem_image.mp hx))
+    else 0
+  have hchoice_spec : ∀ x (hx : x ∈ s),
+      Classical.choose (Finset.mem_image.mp hx) ∈ t ∧
+        (Classical.choose (Finset.mem_image.mp hx)).1 = x := fun x hx =>
+    Classical.choose_spec (Finset.mem_image.mp hx)
+  have hφδ_of : ∀ x (hx : x ∈ s),
+      φ x = φp (Classical.choose (Finset.mem_image.mp hx)) ∧
+        δ x = δp (Classical.choose (Finset.mem_image.mp hx)) := by
+    intro x hx
+    constructor <;> simp [φ, δ, hx]
+  have hspec : ∀ q ∈ s, IsRegularLevelLocalCoordinate G ε q (φ q) (δ q) := by
+    intro q hq
+    rcases hchoice_spec q hq with ⟨_hpt, hpq⟩
+    have hφδ := hφδ_of q hq
+    rw [hφδ.1, hφδ.2]
+    simpa [hpq] using
+      hspecp (Classical.choose (Finset.mem_image.mp hq))
+  have hcover : L ⊆ ⋃ q ∈ s, (φ q).source := by
+    intro x hxL
+    have hxcover := ht hxL
+    rcases Set.mem_iUnion₂.mp hxcover with ⟨p, hpt, hpxU⟩
+    have hqmem : p.1 ∈ s := Finset.mem_image.mpr ⟨p, hpt, rfl⟩
+    have hφeq : φ p.1 = φp p := by
+      have hφδ := hφδ_of p.1 hqmem
+      have hpick : Classical.choose (Finset.mem_image.mp hqmem) = p := by
+        apply Subtype.ext
+        exact (hchoice_spec p.1 hqmem).2
+      rw [hφδ.1, hpick]
+    refine Set.mem_iUnion₂.mpr ⟨p.1, hqmem, ?_⟩
+    rw [hφeq]
+    exact hpxU
+  exact ⟨s, φ, δ, hspec, hcover⟩
 
 /-- Identity theorem for locally harmonic functions: a locally harmonic function that is
 eventually constant near one point of a preconnected open set is constant on the whole
@@ -809,6 +1023,89 @@ lemma frontier_not_mem_closure_of_tendsto_zero
   obtain ⟨z, hzW, hzS⟩ := mem_closure_iff.mp hqcl W hWopen hqW
   exact hWdisj z hzW hzS
 
+/-- A positive superlevel set has compact closure contained in the domain whenever the
+domain has compact closure and the function tends to zero at the frontier. -/
+lemma isCompact_closure_superlevel_of_boundary_decay
+    {X : Type*} [TopologicalSpace X] [T2Space X] {Ω : Set X} {G : X → ℝ}
+    (hΩcomp : IsCompact (closure Ω)) {ε : ℝ} (hε : 0 < ε)
+    (hbound : ∀ q ∈ frontier Ω, Tendsto G (𝓝[Ω] q) (𝓝 0)) :
+    closure {p : X | p ∈ Ω ∧ ε < G p} ⊆ Ω ∧
+      IsCompact (closure {p : X | p ∈ Ω ∧ ε < G p}) := by
+  let S : Set X := {p : X | p ∈ Ω ∧ ε < G p}
+  have hsub : closure S ⊆ closure Ω := closure_mono (fun p hp => hp.1)
+  have hfront : ∀ q ∈ frontier Ω, q ∉ closure S :=
+    frontier_not_mem_closure_of_tendsto_zero hε hbound
+  have hclsub : closure S ⊆ Ω := by
+    intro x hx
+    have hxΩcl := hsub hx
+    have hxunion : x ∈ Ω ∪ frontier Ω := by
+      rw [← closure_eq_self_union_frontier]
+      exact hxΩcl
+    rcases hxunion with hxΩ | hxf
+    · exact hxΩ
+    · exact absurd hx (hfront x hxf)
+  exact ⟨hclsub, hΩcomp.of_isClosed_subset isClosed_closure hsub⟩
+
+/-- Positive level sets are compact when the function has compactly contained domain,
+tends to zero at the frontier, and tends to infinity at the pole. -/
+lemma isCompact_levelSet_of_boundary_decay
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    {Ω : Set X} {p₀ : X} {G : X → ℝ} {ε : ℝ}
+    (hΩopen : IsOpen Ω) (hΩcomp : IsCompact (closure Ω))
+    (hGcont : ContinuousOn G (Ω \ {p₀}))
+    (hGbound : ∀ q ∈ frontier Ω, Tendsto G (𝓝[Ω] q) (𝓝 0))
+    (hGpole : ∀ b : ℝ, ∃ U : Set X, IsOpen U ∧ p₀ ∈ U ∧ U ⊆ Ω ∧
+      ∀ p ∈ U, p ≠ p₀ → b < G p)
+    (hε : 0 < ε) :
+    IsCompact {p : X | p ∈ Ω \ {p₀} ∧ G p = ε} := by
+  classical
+  let L : Set X := {p : X | p ∈ Ω \ {p₀} ∧ G p = ε}
+  have hLsubClosure : L ⊆ closure Ω := fun p hp => subset_closure hp.1.1
+  have hLclosed : IsClosed L := by
+    rw [← isOpen_compl_iff]
+    rw [isOpen_iff_forall_mem_open]
+    intro x hxnotL
+    by_cases hxcl : x ∈ closure Ω
+    · have hxunion : x ∈ Ω ∪ frontier Ω := by
+        have h := hxcl
+        rwa [closure_eq_self_union_frontier] at h
+      rcases hxunion with hxΩ | hxf
+      · by_cases hxp : x = p₀
+        · obtain ⟨U, hUopen, hxpU, _hUsub, hUGt⟩ := hGpole ε
+          refine ⟨U, ?_, hUopen, hxp ▸ hxpU⟩
+          intro p hpU hpL
+          have hpne : p ≠ p₀ := by
+            intro hpeq
+            exact hpL.1.2 (by simpa using hpeq)
+          have hgt := hUGt p hpU hpne
+          linarith [hpL.2]
+        · have hxU : x ∈ Ω \ {p₀} := ⟨hxΩ, by simpa using hxp⟩
+          have hGne : G x ≠ ε := by
+            intro hGx
+            exact hxnotL ⟨hxU, hGx⟩
+          have hopenU : IsOpen (Ω \ {p₀}) := hΩopen.sdiff isClosed_singleton
+          have hcontAt : ContinuousAt G x := hGcont.continuousAt (hopenU.mem_nhds hxU)
+          have hmem : G ⁻¹' ({ε}ᶜ : Set ℝ) ∈ 𝓝 x :=
+            hcontAt.preimage_mem_nhds
+              (isOpen_compl_singleton.mem_nhds
+                (show G x ∈ ({ε}ᶜ : Set ℝ) from hGne))
+          obtain ⟨W, hWsub, hWopen, hxW⟩ := _root_.mem_nhds_iff.mp hmem
+          refine ⟨W, ?_, hWopen, hxW⟩
+          intro p hpW hpL
+          exact hWsub hpW hpL.2
+      · have hev : ∀ᶠ p in 𝓝[Ω] x, G p < ε :=
+          (hGbound x hxf).eventually (isOpen_Iio.mem_nhds hε)
+        rw [eventually_nhdsWithin_iff] at hev
+        obtain ⟨W, hWsub, hWopen, hxW⟩ := _root_.mem_nhds_iff.mp hev
+        refine ⟨W, ?_, hWopen, hxW⟩
+        intro p hpW hpL
+        have hlt := hWsub hpW hpL.1.1
+        linarith [hpL.2]
+    · refine ⟨(closure Ω)ᶜ, ?_, isClosed_closure.isOpen_compl, hxcl⟩
+      intro p hpcl hpL
+      exact hpcl (hLsubClosure hpL)
+  exact hΩcomp.of_isClosed_subset hLclosed hLsubClosure
+
 /-- Analytic data for the Green function of a stage of the chart-disk exhaustion. -/
 theorem ChartDiskExhaustionData.stage_greenFunction_properties
     {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
@@ -997,6 +1294,490 @@ theorem ChartDiskExhaustionData.isCompact_levelSet_greenFunction
       intro p hpcl hpL
       exact hpcl (hLsubClosure hpL)
   exact (E.Ω_compact n).of_isClosed_subset hLclosed hLsubClosure
+
+
+/-- **Connectedness of positive superlevel sets.**  For a locally harmonic (hence
+subharmonic) function on a relatively compact open set, positive superlevel sets with the
+pole included are connected. -/
+theorem isPreconnected_superlevel_of_locally_harmonic
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [PreconnectedSpace X] [LocallyConnectedSpace X]
+    [NoncompactSpace X] {Ω : Set X} {p₀ : X} {G : X → ℝ} {ε : ℝ}
+    (hΩopen : IsOpen Ω) (hΩcomp : IsCompact (closure Ω)) (hp₀Ω : p₀ ∈ Ω)
+    (hGcont : ContinuousOn G (Ω \ {p₀}))
+    (hSub : SubharmonicOn (Ω \ {p₀}) G)
+    (hGbound : ∀ q ∈ frontier Ω, Tendsto G (𝓝[Ω] q) (𝓝 0))
+    (hGpole : ∀ b : ℝ, ∃ U : Set X, IsOpen U ∧ p₀ ∈ U ∧ U ⊆ Ω ∧
+      ∀ p ∈ U, p ≠ p₀ → b < G p)
+    (hε : 0 < ε) :
+    IsPreconnected {p : X | p ∈ Ω ∧ (p = p₀ ∨ ε < G p)} := by
+  classical
+  let S : Set X := {p : X | p ∈ Ω ∧ (p = p₀ ∨ ε < G p)}
+  let T : Set X := {p : X | p ∈ Ω ∧ ε < G p}
+  have hSopen : IsOpen S := by
+    rw [isOpen_iff_forall_mem_open]
+    intro x hx
+    by_cases hxp : x = p₀
+    · subst x
+      obtain ⟨U, hUopen, hp₀U, hUsubΩ, hUGt⟩ := hGpole ε
+      refine ⟨U, ?_, hUopen, hp₀U⟩
+      intro p hpU
+      have hpΩ : p ∈ Ω := hUsubΩ hpU
+      by_cases hpp : p = p₀
+      · exact ⟨hpΩ, Or.inl hpp⟩
+      · exact ⟨hpΩ, Or.inr (hUGt p hpU hpp)⟩
+    · have hxgt : ε < G x := by
+        rcases hx.2 with h | h
+        · exact absurd h hxp
+        · exact h
+      have hopenU : IsOpen (Ω \ {p₀}) := hΩopen.sdiff isClosed_singleton
+      have hxU : x ∈ Ω \ {p₀} := ⟨hx.1, by simpa using hxp⟩
+      have hcontAt : ContinuousAt G x := hGcont.continuousAt (hopenU.mem_nhds hxU)
+      have hmem : G ⁻¹' (Set.Ioi ε) ∈ 𝓝 x :=
+        hcontAt.preimage_mem_nhds (isOpen_Ioi.mem_nhds hxgt)
+      obtain ⟨V, hVsub, hVopen, hxV⟩ := _root_.mem_nhds_iff.mp hmem
+      refine ⟨V ∩ Ω, ?_, hVopen.inter hΩopen, ⟨hxV, hx.1⟩⟩
+      intro p hp
+      rcases hp with ⟨hpV, hpΩ⟩
+      have hpgt : ε < G p := hVsub hpV
+      by_cases hpp : p = p₀
+      · exact ⟨hpΩ, Or.inl hpp⟩
+      · exact ⟨hpΩ, Or.inr hpgt⟩
+  have hTstruct := isCompact_closure_superlevel_of_boundary_decay hΩcomp hε hGbound
+  have hTsubΩ : closure T ⊆ Ω := hTstruct.1
+  have hTcompact : IsCompact (closure T) := hTstruct.2
+  have hcompContains : ∀ x ∈ S, p₀ ∈ connectedComponentIn S x := by
+    intro x hxS
+    by_contra hp₀notW
+    let W : Set X := connectedComponentIn S x
+    have hxW : x ∈ W := mem_connectedComponentIn hxS
+    have hWopen : IsOpen W := hSopen.connectedComponentIn
+    have hWsubS : W ⊆ S := connectedComponentIn_subset S x
+    have hWcomplOpen : IsOpen (S \ W) := by
+      rw [isOpen_iff_forall_mem_open]
+      intro y hy
+      rcases hy with ⟨hyS, hyNotW⟩
+      let V : Set X := connectedComponentIn S y
+      have hyV : y ∈ V := mem_connectedComponentIn hyS
+      have hVopen : IsOpen V := hSopen.connectedComponentIn
+      refine ⟨V, ?_, hVopen, hyV⟩
+      intro z hzV
+      refine ⟨connectedComponentIn_subset S y hzV, ?_⟩
+      intro hzW
+      have h1 : connectedComponentIn S y = connectedComponentIn S z :=
+        connectedComponentIn_eq hzV
+      have h2 : connectedComponentIn S x = connectedComponentIn S z :=
+        connectedComponentIn_eq hzW
+      have hyW : y ∈ W := by
+        change y ∈ connectedComponentIn S x
+        rw [h2, ← h1]
+        exact mem_connectedComponentIn hyS
+      exact hyNotW hyW
+    have hWclosedInS : closure W ∩ S ⊆ W := by
+      intro y hy
+      rcases hy with ⟨hycl, hyS⟩
+      by_contra hyNotW
+      obtain ⟨O, hOsub, hOopen, hyO⟩ :=
+        _root_.mem_nhds_iff.mp (hWcomplOpen.mem_nhds ⟨hyS, hyNotW⟩)
+      obtain ⟨z, hzO, hzW⟩ := mem_closure_iff.mp hycl O hOopen hyO
+      exact (hOsub hzO).2 hzW
+    have hfrontSub : frontier W ⊆ Sᶜ := by
+      intro y hy
+      have hycl : y ∈ closure W := frontier_subset_closure hy
+      have hyNotW : y ∉ W := by
+        have h := hy
+        rw [hWopen.frontier_eq] at h
+        exact h.2
+      intro hyS
+      exact hyNotW (hWclosedInS ⟨hycl, hyS⟩)
+    have hWsubT : W ⊆ T := by
+      intro w hw
+      have hwS := hWsubS hw
+      have hwNotP0 : w ≠ p₀ := by
+        intro h
+        exact hp₀notW (h ▸ hw)
+      have hwG : ε < G w := by
+        rcases hwS.2 with h | h
+        · exact absurd h hwNotP0
+        · exact h
+      exact ⟨hwS.1, hwG⟩
+    have hWclsubT : closure W ⊆ closure T := closure_mono hWsubT
+    have hWcomp : IsCompact (closure W) :=
+      hTcompact.of_isClosed_subset isClosed_closure hWclsubT
+    have hWclsubΩ : closure W ⊆ Ω := hWclsubT.trans hTsubΩ
+    have hp₀S : p₀ ∈ S := ⟨hp₀Ω, Or.inl rfl⟩
+    have hp₀notClW : p₀ ∉ closure W := by
+      intro h
+      exact hp₀notW (hWclosedInS ⟨h, hp₀S⟩)
+    have hWclsubU : closure W ⊆ Ω \ {p₀} := by
+      intro y hy
+      refine ⟨hWclsubΩ hy, ?_⟩
+      intro hyeq
+      exact hp₀notClW (hyeq ▸ hy)
+    have hfrontG : ∀ y ∈ frontier W, G y = ε := by
+      intro y hy
+      have hySnot : y ∉ S := hfrontSub hy
+      have hycl : y ∈ closure W := frontier_subset_closure hy
+      have hyΩ : y ∈ Ω := hWclsubΩ hycl
+      have hyne : y ≠ p₀ := by
+        intro h
+        exact hySnot ⟨hyΩ, Or.inl h⟩
+      have hyU : y ∈ Ω \ {p₀} := ⟨hyΩ, by simpa using hyne⟩
+      have hle : G y ≤ ε := by
+        by_contra hnot
+        exact hySnot ⟨hyΩ, Or.inr (lt_of_not_ge hnot)⟩
+      have hge : ε ≤ G y := by
+        by_contra hnot
+        have hlt : G y < ε := lt_of_not_ge hnot
+        have hopenU : IsOpen (Ω \ {p₀}) := hΩopen.sdiff isClosed_singleton
+        have hcontAt : ContinuousAt G y := hGcont.continuousAt (hopenU.mem_nhds hyU)
+        have hev : ∀ᶠ z in 𝓝 y, G z < ε :=
+          hcontAt.eventually (isOpen_Iio.mem_nhds hlt)
+        obtain ⟨O, hOsub, hOopen, hyO⟩ := _root_.mem_nhds_iff.mp hev
+        obtain ⟨z, hzO, hzW⟩ := mem_closure_iff.mp hycl O hOopen hyO
+        have hzlt : G z < ε := hOsub hzO
+        have hzgt : ε < G z := (hWsubT hzW).2
+        linarith
+      exact le_antisymm hle hge
+    have hfrontNonempty : (frontier W).Nonempty :=
+      frontier_nonempty_of_isCompact_closure ⟨x, hxW⟩ hWcomp
+    obtain ⟨y, hyf⟩ := hfrontNonempty
+    have hyNotW : y ∉ W := by
+      have h := hyf
+      rw [hWopen.frontier_eq] at h
+      exact h.2
+    have hWsubU : W ⊆ Ω \ {p₀} := fun w hw => hWclsubU (subset_closure hw)
+    have hSubW : SubharmonicOn W G := hSub.mono hWsubU hWopen
+    have hUsc : UpperSemicontinuousOn G (closure W) :=
+      (hGcont.mono hWclsubU).upperSemicontinuousOn
+    have hDconn : ∃ C₀ : Set X, IsPreconnected C₀ ∧ W ⊆ C₀ ∧ ∃ z ∈ C₀, z ∉ W :=
+      ⟨closure W, isPreconnected_connectedComponentIn.closure, subset_closure,
+        y, frontier_subset_closure hyf, hyNotW⟩
+    have hbd : ∀ z ∈ frontier W, G z ≤ ε := fun z hz => le_of_eq (hfrontG z hz)
+    have hleW : ∀ z ∈ W, G z ≤ ε :=
+      SubharmonicOn.le_of_frontier hWopen hWcomp hDconn hSubW hUsc hbd
+    have hxgt : ε < G x := (hWsubT hxW).2
+    linarith [hleW x hxW]
+  have hSsubComp : S ⊆ connectedComponentIn S p₀ := by
+    intro x hx
+    have hp₀comp : p₀ ∈ connectedComponentIn S x := hcompContains x hx
+    have heq : connectedComponentIn S x = connectedComponentIn S p₀ :=
+      connectedComponentIn_eq hp₀comp
+    change x ∈ connectedComponentIn S p₀
+    rw [← heq]
+    exact mem_connectedComponentIn hx
+  have hSeq : S = connectedComponentIn S p₀ :=
+    subset_antisymm hSsubComp (connectedComponentIn_subset S p₀)
+  change IsPreconnected S
+  rw [hSeq]
+  exact isPreconnected_connectedComponentIn
+
+
+/-- Connectedness of superlevel sets of the Green function on a stage, with the pole
+included. -/
+theorem ChartDiskExhaustionData.isConnected_superlevel_greenFunction
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [PreconnectedSpace X] [LocallyConnectedSpace X]
+    [NoncompactSpace X] {p₀ : X} (E : ChartDiskExhaustionData X p₀) (n : ℕ) :
+    ∃ r₀ > 0, ∀ ε > 0,
+      IsConnected {p : X | p ∈ E.Ω n ∧
+        (p = p₀ ∨ ε < greenFunction (E.Ω n) p₀ r₀ p)} := by
+  obtain ⟨r₀, hr₀, hclosed, _hB0, hne, _hconn, _hfront, _hpos, hcont, hbound,
+    hpole, _hnotloc⟩ := E.stage_greenFunction_properties n
+  have hp₀Ω : p₀ ∈ E.Ω n := E.U_subset_Ω n (E.mem_U n)
+  have hSub : SubharmonicOn (E.Ω n \ {p₀})
+      (fun p => greenFunction (E.Ω n) p₀ r₀ p) :=
+    subharmonicOn_greenFunction (E.Ω_open n) hr₀ hclosed hne
+  refine ⟨r₀, hr₀, ?_⟩
+  intro ε hε
+  have hpre : IsPreconnected {p : X | p ∈ E.Ω n ∧
+      (p = p₀ ∨ ε < greenFunction (E.Ω n) p₀ r₀ p)} :=
+    isPreconnected_superlevel_of_locally_harmonic (E.Ω_open n) (E.Ω_compact n)
+      hp₀Ω hcont hSub hbound hpole hε
+  exact ⟨⟨p₀, hp₀Ω, Or.inl rfl⟩, hpre⟩
+
+
+/-- Every connected component of the sublevel/exterior set
+`T_ε = {p | p ≠ p₀ ∧ (p ∉ Ω ∨ G p < ε)}` has non-compact closure. -/
+theorem ChartDiskExhaustionData.isUnbounded_componentOf_sublevel_greenFunction
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [PreconnectedSpace X] [LocallyConnectedSpace X]
+    [NoncompactSpace X] {p₀ : X} (E : ChartDiskExhaustionData X p₀) (n : ℕ) :
+    ∃ r₀ > 0, ∀ ε > 0, ∀ x : X,
+      x ∈ {p : X | p ≠ p₀ ∧
+        (p ∉ E.Ω n ∨ greenFunction (E.Ω n) p₀ r₀ p < ε)} →
+      ¬ IsCompact (closure (connectedComponentIn
+        {p : X | p ≠ p₀ ∧
+          (p ∉ E.Ω n ∨ greenFunction (E.Ω n) p₀ r₀ p < ε)} x)) := by
+  classical
+  obtain ⟨r₀, hr₀, hclosed, _hB0, hne, _hconn, _hfront, _hpos, hcont, hbound,
+    hpole, _hnotloc⟩ := E.stage_greenFunction_properties n
+  refine ⟨r₀, hr₀, ?_⟩
+  intro ε hε
+  let G : X → ℝ := fun p => greenFunction (E.Ω n) p₀ r₀ p
+  let T : Set X := {p : X | p ≠ p₀ ∧ (p ∉ E.Ω n ∨ G p < ε)}
+  have hp₀Ω : p₀ ∈ E.Ω n := E.U_subset_Ω n (E.mem_U n)
+  have hΩcSubT : (E.Ω n)ᶜ ⊆ T := by
+    intro p hpΩc
+    have hpne : p ≠ p₀ := by
+      intro h
+      apply hpΩc
+      rw [h]
+      exact hp₀Ω
+    exact ⟨hpne, Or.inl hpΩc⟩
+  have hTopen : IsOpen T := by
+    rw [isOpen_iff_forall_mem_open]
+    intro p hpT
+    rcases hpT with ⟨hpne, hdisj⟩
+    by_cases hpΩ : p ∈ E.Ω n
+    · have hplt' : G p < ε := by
+        rcases hdisj with hpout | hplt
+        · exact absurd hpΩ hpout
+        · exact hplt
+      have hpU : p ∈ E.Ω n \ {p₀} := ⟨hpΩ, by simpa using hpne⟩
+      have hopenU : IsOpen (E.Ω n \ {p₀}) := (E.Ω_open n).sdiff isClosed_singleton
+      have hcontAt : ContinuousAt G p := hcont.continuousAt (hopenU.mem_nhds hpU)
+      have hmem : G ⁻¹' (Set.Iio ε) ∈ 𝓝 p :=
+        hcontAt.preimage_mem_nhds (isOpen_Iio.mem_nhds hplt')
+      obtain ⟨W, hWsub, hWopen, hpW⟩ := _root_.mem_nhds_iff.mp hmem
+      refine ⟨W ∩ {p₀}ᶜ, ?_, hWopen.inter isOpen_compl_singleton,
+        ⟨hpW, by simpa using hpne⟩⟩
+      intro y hy
+      rcases hy with ⟨hyW, hyp0⟩
+      have hyp0ne : y ≠ p₀ := by simpa using hyp0
+      exact ⟨hyp0ne, Or.inr (hWsub hyW)⟩
+    · by_cases hpcl : p ∈ closure (E.Ω n)
+      · have hpf : p ∈ frontier (E.Ω n) := by
+          rw [(E.Ω_open n).frontier_eq]
+          exact ⟨hpcl, hpΩ⟩
+        have hev : ∀ᶠ y in 𝓝[E.Ω n] p, G y < ε :=
+          (hbound p hpf).eventually (isOpen_Iio.mem_nhds hε)
+        rw [eventually_nhdsWithin_iff] at hev
+        obtain ⟨W0, hW0sub, hW0open, hpW0⟩ := _root_.mem_nhds_iff.mp hev
+        refine ⟨W0 ∩ {p₀}ᶜ, ?_, hW0open.inter isOpen_compl_singleton,
+          ⟨hpW0, by simpa using hpne⟩⟩
+        intro y hy
+        rcases hy with ⟨hyW0, hyp0⟩
+        have hyp0ne : y ≠ p₀ := by simpa using hyp0
+        refine ⟨hyp0ne, ?_⟩
+        by_cases hyΩ : y ∈ E.Ω n
+        · exact Or.inr (hW0sub hyW0 hyΩ)
+        · exact Or.inl hyΩ
+      · refine ⟨(closure (E.Ω n))ᶜ, ?_, isClosed_closure.isOpen_compl, hpcl⟩
+        intro y hy
+        have hyne : y ≠ p₀ := by
+          intro h
+          apply hy
+          rw [h]
+          exact subset_closure hp₀Ω
+        refine ⟨hyne, Or.inl ?_⟩
+        intro hyΩ
+        exact hy (subset_closure hyΩ)
+  have hfin : (unboundedComplementaryComponents (E.U n)).Finite := E.finite_unbounded n
+  have hcompl : (E.Ω n)ᶜ =
+      ⋃ C ∈ unboundedComplementaryComponents (E.U n), closure C := by
+    have h := compl_holeFilledDomain_eq_iUnion_closure_of_chartDiskFamily
+      (E.valid n) (E.noTangent n) (E.preconnected n) (E.mem_U n) hfin
+    simpa [ChartDiskExhaustionData.Ω, ChartDiskExhaustionData.U] using h
+  intro x hxT hcomp
+  let E0 : Set X := connectedComponentIn T x
+  have hxE : x ∈ E0 := mem_connectedComponentIn hxT
+  have hEopen : IsOpen E0 := hTopen.connectedComponentIn
+  have hEsubT : E0 ⊆ T := connectedComponentIn_subset T x
+  have hTcomplOpen : IsOpen (T \ E0) := isOpen_sdiff_connectedComponentIn hTopen x
+  have hp0notClE : p₀ ∉ closure E0 := by
+    obtain ⟨Up, hUpopen, hp0Up, hUpSubΩ, hUpGt⟩ := hpole ε
+    have hEsubUpc : E0 ⊆ Upᶜ := by
+      intro p hpE hpUp
+      rcases hEsubT hpE with ⟨hpne, hpout | hplt⟩
+      · exact hpout (hUpSubΩ hpUp)
+      · have hgt := hUpGt p hpUp hpne
+        linarith
+    have hclsub : closure E0 ⊆ Upᶜ :=
+      closure_minimal hEsubUpc hUpopen.isClosed_compl
+    intro hcl
+    exact (hclsub hcl) hp0Up
+  have hEavoidC : ∀ C ∈ unboundedComplementaryComponents (E.U n), Disjoint E0 C := by
+    intro C hC
+    rcases hC with ⟨⟨y, hyUc, rfl⟩, hCnon⟩
+    have hCpre : IsPreconnected (connectedComponentIn (closure (E.U n))ᶜ y) :=
+      isPreconnected_connectedComponentIn
+    have hCsubΩc : connectedComponentIn (closure (E.U n))ᶜ y ⊆ (E.Ω n)ᶜ := by
+      intro w hw
+      have hwUnion : w ∈ ⋃ C' ∈ unboundedComplementaryComponents (E.U n), closure C' :=
+        Set.mem_iUnion₂.mpr ⟨connectedComponentIn (closure (E.U n))ᶜ y,
+          ⟨⟨y, hyUc, rfl⟩, hCnon⟩, subset_closure hw⟩
+      rwa [← hcompl] at hwUnion
+    have hCsubT : connectedComponentIn (closure (E.U n))ᶜ y ⊆ T := fun w hw =>
+      hΩcSubT (hCsubΩc hw)
+    rw [Set.disjoint_left]
+    intro z hzE hzC
+    have hCsubE : connectedComponentIn (closure (E.U n))ᶜ y ⊆ E0 := by
+      intro w hwC
+      have hwcompz : w ∈ connectedComponentIn T z :=
+        hCpre.subset_connectedComponentIn hzC hCsubT hwC
+      have heq : connectedComponentIn T x = connectedComponentIn T z :=
+        connectedComponentIn_eq hzE
+      change w ∈ connectedComponentIn T x
+      rw [heq]
+      exact hwcompz
+    have hclCcompact : IsCompact (closure (connectedComponentIn (closure (E.U n))ᶜ y)) :=
+      hcomp.of_isClosed_subset isClosed_closure (closure_mono hCsubE)
+    exact hCnon hclCcompact
+  have hEsubΩ : E0 ⊆ E.Ω n := by
+    intro z hzE
+    by_contra hzΩc
+    have hzUnion : z ∈ ⋃ C ∈ unboundedComplementaryComponents (E.U n), closure C := by
+      rw [← hcompl]
+      exact hzΩc
+    rcases Set.mem_iUnion₂.mp hzUnion with ⟨C, hC, hzClC⟩
+    obtain ⟨w, hwE, hwC⟩ := mem_closure_iff.mp hzClC E0 hEopen hzE
+    exact (Set.disjoint_left.mp (hEavoidC C hC) hwE) hwC
+  have hEsubU : E0 ⊆ E.Ω n \ {p₀} := by
+    intro z hzE
+    have hzΩ := hEsubΩ hzE
+    have hzT := hEsubT hzE
+    exact ⟨hzΩ, by simpa using hzT.1⟩
+  have hEsubLow : ∀ z ∈ E0, G z < ε := by
+    intro z hzE
+    have hzT := hEsubT hzE
+    rcases hzT.2 with hzout | hzlt
+    · exact absurd (hEsubΩ hzE) hzout
+    · exact hzlt
+  have hfrontNotT : frontier E0 ⊆ Tᶜ := by
+    intro y hy
+    have hycl : y ∈ closure E0 := frontier_subset_closure hy
+    have hyNotE : y ∉ E0 := by
+      have h := hy
+      rw [hEopen.frontier_eq] at h
+      exact h.2
+    intro hyT
+    obtain ⟨O, hOsub, hOopen, hyO⟩ :=
+      _root_.mem_nhds_iff.mp (hTcomplOpen.mem_nhds ⟨hyT, hyNotE⟩)
+    obtain ⟨z, hzO, hzE⟩ := mem_closure_iff.mp hycl O hOopen hyO
+    exact (hOsub hzO).2 hzE
+  have hfrontSubΩ : frontier E0 ⊆ E.Ω n := by
+    intro y hy
+    have hyNotT := hfrontNotT hy
+    by_contra hyΩc
+    exact hyNotT (hΩcSubT hyΩc)
+  have hfrontG : ∀ y ∈ frontier E0, G y = ε := by
+    intro y hy
+    have hyΩ := hfrontSubΩ hy
+    have hycl : y ∈ closure E0 := frontier_subset_closure hy
+    have hyne : y ≠ p₀ := by
+      intro h
+      exact hp0notClE (h ▸ hycl)
+    have hyNotT := hfrontNotT hy
+    have hge : ε ≤ G y := by
+      by_contra hnot
+      have hlt : G y < ε := lt_of_not_ge hnot
+      exact hyNotT ⟨hyne, Or.inr hlt⟩
+    have hyU : y ∈ E.Ω n \ {p₀} := ⟨hyΩ, by simpa using hyne⟩
+    have hle : G y ≤ ε := by
+      by_contra hnot
+      have hlt : ε < G y := lt_of_not_ge hnot
+      have hopenU : IsOpen (E.Ω n \ {p₀}) := (E.Ω_open n).sdiff isClosed_singleton
+      have hcontAt : ContinuousAt G y := hcont.continuousAt (hopenU.mem_nhds hyU)
+      have hev : ∀ᶠ z in 𝓝 y, ε < G z :=
+        hcontAt.eventually (isOpen_Ioi.mem_nhds hlt)
+      obtain ⟨O, hOsub, hOopen, hyO⟩ := _root_.mem_nhds_iff.mp hev
+      obtain ⟨z, hzO, hzE⟩ := mem_closure_iff.mp hycl O hOopen hyO
+      have hzgt : ε < G z := hOsub hzO
+      have hzlt : G z < ε := hEsubLow z hzE
+      linarith
+    exact le_antisymm hle hge
+  have hfrontNonempty : (frontier E0).Nonempty :=
+    frontier_nonempty_of_isCompact_closure ⟨x, hxE⟩ hcomp
+  obtain ⟨y, hyf⟩ := hfrontNonempty
+  have hyNotE : y ∉ E0 := by
+    have h := hyf
+    rw [hEopen.frontier_eq] at h
+    exact h.2
+  have hclEsubΩ : closure E0 ⊆ E.Ω n := by
+    intro y hy
+    have hyunion : y ∈ E0 ∪ frontier E0 := by
+      have h := hy
+      rwa [closure_eq_self_union_frontier] at h
+    rcases hyunion with hyE | hyfront
+    · exact hEsubΩ hyE
+    · exact hfrontSubΩ hyfront
+  have hclEsubU : closure E0 ⊆ E.Ω n \ {p₀} := by
+    intro y hy
+    have hyΩ := hclEsubΩ hy
+    have hyne : y ≠ p₀ := by
+      intro h
+      exact hp0notClE (h ▸ hy)
+    exact ⟨hyΩ, by simpa using hyne⟩
+  have hSubNeg : SubharmonicOn (E.Ω n \ {p₀}) (fun p => -G p) :=
+    subharmonicOn_neg_greenFunction (E.Ω_open n) hr₀ hclosed hne
+  have hSubNegE : SubharmonicOn E0 (fun p => -G p) :=
+    hSubNeg.mono hEsubU hEopen
+  have hDconn : ∃ C₀ : Set X, IsPreconnected C₀ ∧ E0 ⊆ C₀ ∧ ∃ z ∈ C₀, z ∉ E0 :=
+    ⟨closure E0, isPreconnected_connectedComponentIn.closure, subset_closure,
+      y, frontier_subset_closure hyf, hyNotE⟩
+  have hlim : ∀ z ∈ frontier E0, ∀ δ > 0,
+      ∀ᶠ w in 𝓝[E0] z, (-G) w ≤ -ε + δ := by
+    intro z hz δ hδ
+    have hzΩ := hfrontSubΩ hz
+    have hzcl := frontier_subset_closure hz
+    have hzne : z ≠ p₀ := by
+      intro h
+      exact hp0notClE (h ▸ hzcl)
+    have hzU : z ∈ E.Ω n \ {p₀} := ⟨hzΩ, by simpa using hzne⟩
+    have hopenU : IsOpen (E.Ω n \ {p₀}) := (E.Ω_open n).sdiff isClosed_singleton
+    have hcontAt : ContinuousAt G z := hcont.continuousAt (hopenU.mem_nhds hzU)
+    have hcontNegAt : ContinuousAt (fun w => -G w) z :=
+      continuousAt_neg.comp hcontAt
+    have hzval : -G z = -ε := by rw [hfrontG z hz]
+    have hlt : -G z < -ε + δ := by linarith
+    have hev : ∀ᶠ w in 𝓝 z, -G w < -ε + δ :=
+      hcontNegAt.tendsto.eventually (isOpen_Iio.mem_nhds hlt)
+    exact (eventually_nhdsWithin_of_eventually_nhds hev).mono (fun w hw => le_of_lt hw)
+  have hle : ∀ z ∈ E0, (-G) z ≤ -ε :=
+    SubharmonicOn.le_of_frontier_of_limsup hEopen hcomp hDconn hSubNegE hlim
+  have hxlt : G x < ε := hEsubLow x hxE
+  have hxle : -G x ≤ -ε := by simpa using hle x hxE
+  linarith
+
+
+/-- Combining regular-level existence with compactness and the local coordinate theorem:
+every compact subset of a stage avoiding the pole has a regular positive level above it
+whose level set is covered by finitely many local holomorphic coordinates in which the
+level is a vertical line. -/
+theorem ChartDiskExhaustionData.exists_finite_regular_level_cover
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] [PreconnectedSpace X] [LocallyConnectedSpace X]
+    [NoncompactSpace X] {p₀ : X} (E : ChartDiskExhaustionData X p₀) (n : ℕ)
+    {K : Set X} (hK : IsCompact K) (hKΩ : K ⊆ E.Ω n) (hp₀K : p₀ ∉ K)
+    (hKne : K.Nonempty) :
+    ∃ r₀ > 0, ∃ ε > 0,
+      (∀ p ∈ K, ε < greenFunction (E.Ω n) p₀ r₀ p) ∧
+      ∃ (s : Finset X) (φ : X → OpenPartialHomeomorph X ℂ) (δ : X → ℝ),
+        (∀ q ∈ s, IsRegularLevelLocalCoordinate
+          (fun x => greenFunction (E.Ω n) p₀ r₀ x) ε q (φ q) (δ q)) ∧
+        {p : X | p ∈ E.Ω n \ {p₀} ∧
+          greenFunction (E.Ω n) p₀ r₀ p = ε} ⊆ ⋃ q ∈ s, (φ q).source := by
+  obtain ⟨r₀, hr₀, hclosed, _hB0, hne, _hconn, _hfront, hpos, hcont, hbound,
+    hpole, hnotloc⟩ := E.stage_greenFunction_properties n
+  have hp₀Ω : p₀ ∈ E.Ω n := E.U_subset_Ω n (E.mem_U n)
+  let G : X → ℝ := fun x => greenFunction (E.Ω n) p₀ r₀ x
+  have hu : IsLocallyHarmonicOn (E.Ω n \ {p₀}) G :=
+    greenFunction_isLocallyHarmonicOn (E.Ω_open n) hr₀ hclosed hne
+  obtain ⟨ε, hεpos, hKlt, hreg⟩ :=
+    exists_regular_level_of_locally_harmonic (Ω := E.Ω n) (p₀ := p₀)
+      (E.Ω_compact n) hu hcont hpos hbound hpole hnotloc hK hKΩ hp₀K hKne
+  let L : Set X := {p : X | p ∈ E.Ω n \ {p₀} ∧ G p = ε}
+  have hLcompact : IsCompact L :=
+    isCompact_levelSet_of_boundary_decay (E.Ω_open n) (E.Ω_compact n)
+      hcont hbound hpole hεpos
+  have hLval : ∀ p ∈ L, G p = ε := fun p hp => hp.2
+  have hLreg : ∀ p ∈ L, IsRegularPointOfGreen G p := by
+    intro p hp
+    exact hreg p hp.1 hp.2
+  obtain ⟨s, φ, δ, hspec, hcover⟩ :=
+    exists_finite_local_regular_level_cover hLcompact hLval hLreg
+  exact ⟨r₀, hr₀, ε, hεpos, hKlt, s, φ, δ, hspec, hcover⟩
 
 
 end RiemannSurface
