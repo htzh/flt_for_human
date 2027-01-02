@@ -8,6 +8,7 @@ surface topology is used here.
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.LinearCombination
@@ -359,5 +360,131 @@ lemma segmentCollarMap_isOpenEmbedding (z₀ z₁ w : ℂ)
     (hdet : det2 (z₁ - z₀) w ≠ 0) :
     Topology.IsOpenEmbedding (segmentCollarMap z₀ z₁ w) :=
   (segmentCollarHomeomorph z₀ z₁ w hdet).isOpenEmbedding
+
+
+section CollarStripSeparation
+
+/-- The compact core of a straight segment from `a` to `b`. -/
+def segmentCore (a b : ℂ) : Set ℂ :=
+  (fun t : ℝ => a + (t : ℂ) * (b - a)) '' Set.Icc (0 : ℝ) 1
+
+lemma isCompact_segmentCore (a b : ℂ) : IsCompact (segmentCore a b) := by
+  have hcont : Continuous (fun t : ℝ => a + (t : ℂ) * (b - a)) := by
+    fun_prop
+  exact isCompact_Icc.image hcont
+
+/-- The closed strip of a straight segment collar with normal parameter in `[-δ, δ]`. -/
+def segmentCollarStrip (a b w : ℂ) (δ : ℝ) : Set ℂ :=
+  segmentCollarMap a b w '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (-δ) δ)
+
+/-- Disjoint compact segment cores have disjoint straight collar strips for all sufficiently
+small uniform widths. -/
+theorem exists_pos_segmentCollarStrip_disjoint {a b c d w₁ w₂ : ℂ}
+    (hdisj : Disjoint (segmentCore a b) (segmentCore c d)) :
+    ∃ δ : ℝ, 0 < δ ∧
+      Disjoint (segmentCollarStrip a b w₁ δ) (segmentCollarStrip c d w₂ δ) := by
+  obtain ⟨r, hrpos, hr⟩ := Metric.exists_pos_forall_lt_edist
+    (isCompact_segmentCore a b) (isCompact_segmentCore c d).isClosed hdisj
+  let R : ℝ := (r : ℝ)
+  have hRpos : 0 < R := NNReal.coe_pos.mpr hrpos
+  let M : ℝ := max ‖w₁‖ ‖w₂‖ + 1
+  have hMpos : 0 < M := by
+    have h1 : 0 ≤ max ‖w₁‖ ‖w₂‖ :=
+      le_trans (norm_nonneg w₁) (le_max_left _ _)
+    dsimp [M]
+    linarith
+  have hw₁M : ‖w₁‖ ≤ M := by
+    have h1 : ‖w₁‖ ≤ max ‖w₁‖ ‖w₂‖ := le_max_left _ _
+    dsimp [M]
+    linarith
+  have hw₂M : ‖w₂‖ ≤ M := by
+    have h1 : ‖w₂‖ ≤ max ‖w₁‖ ‖w₂‖ := le_max_right _ _
+    dsimp [M]
+    linarith
+  let δ : ℝ := R / (4 * M)
+  have hδpos : 0 < δ := by
+    dsimp [δ]
+    positivity
+  have h2δM : 2 * δ * M = R / 2 := by
+    dsimp [δ]
+    field_simp [ne_of_gt hMpos]
+    ring
+  refine ⟨δ, hδpos, ?_⟩
+  rw [Set.disjoint_left]
+  rintro z ⟨p, hp, rfl⟩ ⟨q, hq, hqp⟩
+  let x : ℂ := a + (p.1 : ℂ) * (b - a)
+  let y : ℂ := c + (q.1 : ℂ) * (d - c)
+  have hxK : x ∈ segmentCore a b := ⟨p.1, hp.1, rfl⟩
+  have hyL : y ∈ segmentCore c d := ⟨q.1, hq.1, rfl⟩
+  have hdist_xy : R < dist x y := by
+    have h' := hr x hxK y hyL
+    rw [edist_dist] at h'
+    have h'' : ENNReal.ofReal R < ENNReal.ofReal (dist x y) := by
+      simpa [R] using h'
+    exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hRpos.le).mp h''
+  have hmap1 : segmentCollarMap a b w₁ p = x + (p.2 : ℂ) * w₁ := by
+    simp [segmentCollarMap, x]
+  have hmap2 : segmentCollarMap c d w₂ q = y + (q.2 : ℂ) * w₂ := by
+    simp [segmentCollarMap, y]
+  have hp2abs : |p.2| ≤ δ := by
+    rcases hp.2 with ⟨hp2a, hp2b⟩
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hq2abs : |q.2| ≤ δ := by
+    rcases hq.2 with ⟨hq2a, hq2b⟩
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hdist1 : dist (segmentCollarMap a b w₁ p) x ≤ δ * M := by
+    rw [dist_eq_norm, hmap1]
+    have hdiff : x + (p.2 : ℂ) * w₁ - x = (p.2 : ℂ) * w₁ := by ring
+    rw [hdiff, norm_mul, Complex.norm_real]
+    have h1 : |p.2| * ‖w₁‖ ≤ δ * M := by
+      nlinarith [abs_nonneg p.2, norm_nonneg w₁, hp2abs, hw₁M]
+    exact h1
+  have hdist2 : dist (segmentCollarMap c d w₂ q) y ≤ δ * M := by
+    rw [dist_eq_norm, hmap2]
+    have hdiff : y + (q.2 : ℂ) * w₂ - y = (q.2 : ℂ) * w₂ := by ring
+    rw [hdiff, norm_mul, Complex.norm_real]
+    have h1 : |q.2| * ‖w₂‖ ≤ δ * M := by
+      nlinarith [abs_nonneg q.2, norm_nonneg w₂, hq2abs, hw₂M]
+    exact h1
+  have hdist_eq : dist (segmentCollarMap a b w₁ p)
+      (segmentCollarMap c d w₂ q) = 0 := by
+    rw [hqp, dist_self]
+  have hsep : dist x y ≤ 2 * δ * M := by
+    have htri1 : dist x y ≤ dist x (segmentCollarMap a b w₁ p) +
+        dist (segmentCollarMap a b w₁ p) y := dist_triangle _ _ _
+    have htri2 : dist (segmentCollarMap a b w₁ p) y ≤
+        dist (segmentCollarMap a b w₁ p) (segmentCollarMap c d w₂ q) +
+          dist (segmentCollarMap c d w₂ q) y := dist_triangle _ _ _
+    have hdistx1 : dist x (segmentCollarMap a b w₁ p) ≤ δ * M := by
+      simpa [dist_comm] using hdist1
+    nlinarith [hdistx1, hdist2, htri1, htri2, hdist_eq]
+  nlinarith [hdist_xy, hsep, h2δM, hRpos]
+
+
+/-- Two consecutive straight collar strips with the same normal direction meet only along
+the corner line: if a point of the first strip equals a point of the second, then the
+first parameter is `1`, the second is `0`, and the normal parameters agree. -/
+theorem twoSegmentCollarMap_eq_of_mem_Icc {A B C w : ℂ}
+    (h1 : 0 < det2 (B - A) w) (h2 : 0 < det2 (C - B) w)
+    {t₁ t₂ s₁ s₂ : ℝ}
+    (ht₁1 : t₁ ≤ 1) (ht₂0 : 0 ≤ t₂)
+    (h : segmentCollarMap A B w (t₁, s₁) = segmentCollarMap B C w (t₂, s₂)) :
+    t₁ = 1 ∧ t₂ = 0 ∧ s₁ = s₂ := by
+  have hA' : A + (t₁ : ℂ) * (B - A) =
+      B - ((1 - t₁ : ℝ) : ℂ) * (B - A) := by
+    push_cast
+    ring
+  have h' : B - ((1 - t₁ : ℝ) : ℂ) * (B - A) + (s₁ : ℂ) * w =
+      B + (t₂ : ℂ) * (C - B) + (s₂ : ℂ) * w := by
+    have hh := h
+    simp only [segmentCollarMap] at hh
+    rw [hA'] at hh
+    exact hh
+  rcases cornerCollar_halves_disjoint h1 h2
+      (a := 1 - t₁) (b := t₂) (s := s₁) (s' := s₂)
+      (by linarith) ht₂0 h' with ⟨ha0, hb0, hs⟩
+  exact ⟨by linarith, hb0, hs⟩
+
+end CollarStripSeparation
 
 end RiemannSurface

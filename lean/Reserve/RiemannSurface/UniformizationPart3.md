@@ -1064,6 +1064,104 @@ files produce no warnings.
   `hasLocallyConstantSplitting_holeFilledDomain` / its commutative predicate.  The
   arbitrary-group route remains separate from the commutative predicate.
 
+## 0.11 Path-homotopy square map, side-sum obstruction, and collar-strip separation (this round)
+
+**Landed in `Reserve/RiemannSurface/LevelSetParity.lean`** (no existing declaration changed;
+no commit):
+
+* Direct `Path.Homotopy` square-map layer:
+  `pathHomotopySquareMap` (the homotopy coordinates are swapped so the bottom edge is the
+  source path and the top edge is the target path), `continuous_pathHomotopySquareMap`,
+  and the boundary evaluations `pathHomotopySquareMap_bottom/top/left/right`.
+* Grid-edge coordinate formulas and homotopy boundary values:
+  `gridEdgePath_east_apply`, `gridEdgePath_west_apply`, `gridEdgePath_north_apply`,
+  `gridEdgePath_south_apply`, `gridCoord_zero`, `gridCoord_last`,
+  `pathHomotopySquareMap_edgePath_left/right/top/bottom`, and
+  `mem_outerRemainderEdgesList_imp`.
+* Additive side decomposition of the outer boundary:
+  `sum_outerEdges_eq_sides`, `sum_filter_outerEdges_eq_sides`,
+  `sum_map_edgeSignChange_eq_boolChangeZMod`,
+  `sum_outerBoundary_goodCellSet_eq_zero` (the total good-boundary outer sign change is
+  even, now without requiring all outer cells to be good), and
+  `outerBoundary_goodCell_one_crossing_obstruction` (bottom side contributes `1`, top/right/
+  left good-boundary parts contribute `0`).
+* Vertical collar path and endpoints:
+  `collarNegHalf`, `collarPosHalf`, `collarVerticalCoord`,
+  `abs_collarVerticalCoord_lt`, `collarVerticalCoord_mem_Ioo`,
+  `collarVerticalCoord_zero/one`, `halfArcCollarNegPoint`, `halfArcCollarPosPoint`,
+  their membership and signed-coordinate lemmas `halfArcCollarNegPoint_mem/S` and
+  `halfArcCollarPosPoint_mem/S`, `halfArcCollarVerticalPoint`,
+  `continuous_halfArcCollarVerticalPoint`, and `halfArcCollarVerticalPath`.
+* Global vertex-sign conveniences:
+  `halfArcCollarVertexSignGlobal_eq_false_of_S_neg`,
+  `halfArcCollarVertexSignGlobal_eq_true_of_S_nonneg`, and
+  `edgeSignChange_halfArcCollarVertexSignGlobal_eq_zero_of_value`.
+* Path-homotopy side computations:
+  `edgeSignChange_pathHomotopySquareMap_left` (left side constant at the negative endpoint),
+  `edgeSignChange_pathHomotopySquareMap_right` (right side constant at the positive
+  endpoint), `edgeSignChange_pathHomotopySquareMap_top` (top side under a local avoidance
+  hypothesis), `edgeSignChange_pathHomotopySquareMap_top_of_mem_badBoundary`,
+  `pathHomotopySquareMap_bottom_corner_signs` (the bottom corner signs differ), and
+  `sum_eastRowEdges_pathHomotopySquareMap_bottom_eq_one` (the bottom side sign-change sum is
+  `1`).  Supporting additive-row lemmas:
+  `sum_map_qPathEdges_eastRowPath`,
+  `sum_outerBottomEdgesList_eq_sum_eastRowEdges`, and
+  `sum_eastRowEdges_edgeSignChange_eq_boolChangeZMod`.
+* Packaged homotopy obstruction:
+  `pathHomotopySquareMap_goodCell_obstruction`.  It takes a homotopy from
+  `halfArcCollarVerticalPath` to `p_rem`, the good-cell refinement `hgrid`, the
+  bottom-cell-good inclusion `hbot`, and the top-edge geometric avoidance hypothesis
+  `hgeoTop`; the left/right sides, bottom corner signs, and bottom sum `1` are supplied
+  automatically.
+
+**Landed in `Reserve/RiemannSurface/PlanarArcs.lean`:**
+
+* `segmentCore`, `isCompact_segmentCore`, `segmentCollarStrip`, and
+  `exists_pos_segmentCollarStrip_disjoint`: disjoint compact straight segment cores have
+  disjoint closed straight collar strips for all sufficiently small uniform widths.  This
+  is the compact-separation step needed for shrinking the collar radius around
+  non-adjacent pieces of a PL chain.
+* `twoSegmentCollarMap_eq_of_mem_Icc`: two consecutive straight collar strips with the same
+  normal direction can meet only on the corner line (`t₁ = 1`, `t₂ = 0`, `s₁ = s₂`).
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.LevelSetParity Reserve.RiemannSurface.PlanarArcs` passes cleanly.
+`#print axioms` on `pathHomotopySquareMap_goodCell_obstruction`,
+`pathHomotopySquareMap_bottom_corner_signs`,
+`edgeSignChange_pathHomotopySquareMap_left/right`,
+`sum_eastRowEdges_pathHomotopySquareMap_bottom_eq_one`,
+`exists_pos_segmentCollarStrip_disjoint`, and
+`twoSegmentCollarMap_eq_of_mem_Icc` reports only `propext`, `Classical.choice`,
+`Quot.sound`.  No `sorry`, `admit`, new axioms, `opaque`, `unsafe`, `native_decide`, or
+linter suppression options were added; the changed files produce no warnings.
+
+**Remaining gaps after this round.**
+
+* *Geometric hypotheses of the homotopy obstruction.*
+  `pathHomotopySquareMap_goodCell_obstruction` still takes `hbot` (all bottom outer edges
+  are good-cell boundary edges) and `hgeoTop` (top edges that are in the good-cell
+  boundary avoid the middle collar band).  These are not yet derived automatically from a
+  grid refinement of `exists_grid_fine_collar`; the needed additional refinement statement
+  is that cells touching the bottom side map into the collar range, together with the
+  top-edge avoidance coming from `|s_m| ≥ δ₀ > 0` on the target path.  Once those are
+  supplied for one grid, the packed obstruction gives `False`, hence the separation
+  `Y \ Γ_m = A_m ⊔ B_m` with `S_ε ⊆ A_m` and `B_m` unbounded still needs the outer
+  separation construction from this contradiction.
+* *Global PL arc collar.*  The straight-segment homeomorphism, corner half-strip
+  disjointness, pairwise collar-strip separation, and two-segment corner collision
+  classification are now formal.  Still open is the finite-chain assembly of
+  `exists_simple_arc_with_collar`: construct a globally injective PL arc by the clopen
+  truncation step, insert a one-point side detour at opposite-direction joins, shrink `δ`
+  over the finite family of non-adjacent pieces, and compose the chart-segment collars with
+  chart coordinates on a general surface.
+* *`k=1`, `g₁=1`, and final assembly.*  Still open.  In particular there is no formal
+  winding/lift layer for the annulus `U₁⁺ ≅ AddCircle P₁ × (0, η)`: the bridge
+  `∑ edgeSignedCrossing = winding number` is not formalized, the `τ₁` arc and `g₁ = 1`
+  monodromy computation are not proved, and the final assembly to
+  `hasLocallyConstantSplitting_holeFilledDomain` / `HasLocallyConstantCommSplitting`
+  remains open.  The arbitrary-group route remains separate from the commutative
+  predicate.
+
 ## 1. The proposal and mathematical sanity checks
 
 ### 1.1 Why pure Čech/collar-extension shortcuts fail
