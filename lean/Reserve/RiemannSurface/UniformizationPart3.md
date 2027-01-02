@@ -967,6 +967,103 @@ connected to the collar signed-coordinate edge sign.  Still to be packaged/lande
   `hasLocallyConstantSplitting_holeFilledDomain` remain open.  The integer crossing
   cell-boundary identities needed for the monodromy step are landed.
 
+## 0.10 Outer-boundary decomposition, good-cell parity, and planar corner/collar geometry (this round)
+
+**Landed in `Reserve/RiemannSurface/LevelSetParity.lean`** (no existing declaration changed;
+no commit):
+
+* Explicit outer-boundary decomposition into the bottom crossing side and the other three
+  sides:
+  `outerBottomPath`, `outerRemainderPath`, `outerBottomEdgesList`,
+  `outerRemainderEdgesList`, `qPathEdges_outerPath_eq_append`, `edgeWalkFrom_qPathEdges`,
+  `edgeWalkFrom_outerBottomEdgesList`, `isClosedEdgeWalk_qPathEdges_outerPath`, and
+  `one_boundary_crossing_outerPath_obstruction`.  The last theorem instantiates
+  `one_boundary_crossing_obstruction` directly with the bottom list as `l₁` and the
+  right/top/left list as `l₂`.
+* Boundary-sum packaging:
+  `sum_outerEdges_edgeSignChange_eq_zero_of_goodCells` (uses
+  `even_outer_boundary_edgeSignChange`) and
+  `outerEdges_subset_badBoundaryEdges_of_outer_cells_mem`.
+* Global collar vertex sign (no all-vertices-inside-collar hypothesis):
+  `halfArcCollarVertexSignGlobal`, `halfArcCollarVertexSignGlobal_eq_of_mem`,
+  `halfArcCollarVertexSignGlobal_eq_halfArcCollarVertexSign`,
+  `edgeSignChange_halfArcCollarVertexSignGlobal_eq_zero`, and
+  `collar_outerPath_one_crossing_obstruction`.  The last theorem is the packaged
+  collar/grid one-crossing obstruction: every edge on the three non-bottom sides maps into
+  the collar range and avoids `{|s| ≤ η/4}`, and the two bottom corners have different
+  global vertex signs, giving `False`.
+* Good-cell boundary geometry:
+  `goodCellSet`, `mem_goodCellSet`, `gridEdgePath_mem_cellSet_of_mem`,
+  `gridEdgePath_reverse_symm`, `gridEdgePath_mem_cellSet_of_reverse_mem`,
+  `lt_abs_halfArcCollarS_of_not_mem_mid`,
+  `goodCell_innerBoundary_edgeSignChange_eq_zero`,
+  `outerEdges_subset_badBoundaryEdges_goodCellSet`, and
+  `sum_outerEdges_edgeSignChange_goodCellSet_eq_zero`.  Thus, for any grid satisfying the
+  good-cell refinement conclusion of `exists_grid_fine_collar` (cells meeting the middle
+  band are good), every non-outer unshared boundary edge of the good cell set has zero
+  edge sign change, and the total outer-boundary sign change is even.
+
+**Landed in the new module `Reserve/RiemannSurface/PlanarArcs.lean`** (imports only
+Mathlib; import-cycle-safe; no commit):
+
+* Elementary planar vector geometry: `det2`, `dot2`, `sqNorm2`, `IsUnitVec`, their
+  additivity/scaling lemmas, `det2_self_mul_I`, `det2_mul_I_right`,
+  `cornerBisectorNormal`, `det2_cornerBisectorNormal_left`,
+  `det2_cornerBisectorNormal_right`,
+  `det2_cornerBisectorNormal_left_pos`, `det2_cornerBisectorNormal_right_pos`, and
+  `cornerBisectorNormal_strict`: for unit directions `u₁, u₂` with `u₂ ≠ -u₁`, the normal
+  `w = i u₁ + i u₂` satisfies `det2 u₁ w > 0` and `det2 u₂ w > 0`.
+* Straight chart-segment tubular collars:
+  `segmentCollarMap`, `continuous_segmentCollarMap`, `segmentCollarMap_injective`,
+  `det2_cramer_identity`, `segmentCollarInv`, `segmentCollarMap_inv_of_det_ne_zero`,
+  `segmentCollarInv_map_of_det_ne_zero`, `continuous_segmentCollarInv`,
+  `segmentCollarHomeomorph`, and `segmentCollarMap_isOpenEmbedding`.  A straight segment
+  `z₀ + t (z₁ - z₀) + s w` with `det2 (z₁ - z₀) w ≠ 0` is therefore a homeomorphism from
+  `ℝ × ℝ` onto `ℂ` (hence an open embedding), with explicit Cramer inverse.
+* PL-corner disjointness:
+  `cornerCollar_halves_disjoint`: if a common normal `w` lies strictly on the same side
+  of two consecutive segment directions, then the two half-strips
+  `B - a (B - A) + s w` and `B + b (C - B) + s' w` with `a, b ≥ 0` meet only on the
+  corner line `a = b = 0` with `s = s'`.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.LevelSetParity Reserve.RiemannSurface.PlanarArcs` passes cleanly.
+`#print axioms` on `one_boundary_crossing_outerPath_obstruction`,
+`sum_outerEdges_edgeSignChange_goodCellSet_eq_zero`,
+`collar_outerPath_one_crossing_obstruction`, `cornerBisectorNormal_strict`,
+`segmentCollarMap_isOpenEmbedding`, and `cornerCollar_halves_disjoint` reports only
+`propext`, `Classical.choice`, `Quot.sound`.  No `sorry`, `admit`, new axioms, `opaque`,
+`unsafe`, `native_decide`, or linter suppression options were added; the changed and new
+files produce no warnings.
+
+**Remaining gaps after this round.**
+
+* *Abstract-to-geometric one-crossing bridge.*  `collar_outerPath_one_crossing_obstruction`
+  is now stated solely in terms of explicit grid/collar hypotheses (`hrem`, `hbottom`), and
+  the good-cell parity theorem consumes the refinement conclusion of
+  `exists_grid_fine_collar`.  Still missing is the actual construction of the square map
+  `Hτ : [0,1]² → Y` from a loop built from a path in `Y \ Γ_m` plus the collar segment
+  `s ↦ collar_m(0,s)`, and the proof that its boundary edges satisfy `hrem` and `hbottom`.
+  The separation statement `Y \ Γ_m = A_m ⊔ B_m` with `S_ε ⊆ A_m` and `B_m` unbounded is
+  still open; it now has a directly applicable outer-parity obstruction layer but no
+  construction of the decomposition from `one_boundary_crossing_outerPath_obstruction`.
+* *PL chain to arbitrary surface.*  The straight-segment collar, its explicit inverse/open
+  embedding, the corner bisector inequalities, and the two half-strip disjointness lemma
+  are formal.  The isolated remaining statement is the global
+  `exists_simple_arc_with_collar` for a finite PL chain in a surface: assemble finitely many
+  straight chart segments and a piecewise-linear normal field (using the corner bisector
+  near each non-opposite corner), choose a uniform `δ > 0` so the strip is globally
+  injective (the segment and corner local pieces are proved), and transport the chart
+  segments to a general complex manifold `Y`.
+* *`k=1`, `g₁=1`, and final assembly.*  None of these are closed.  Still missing: the
+  collared arc joining the two balls through `S_ε` and crossing `Γ₁` once, the `k=1`
+  application of `one_boundary_crossing_obstruction`, the `τ₁` arc and integer crossing
+  monodromy computation forcing `g₁ = 1` via
+  `sum_badBoundaryEdges_edgeSignedCrossingEdge_eq_zero`, and the final assembly with
+  `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` to
+  `hasLocallyConstantSplitting_holeFilledDomain` / its commutative predicate.  The
+  arbitrary-group route remains separate from the commutative predicate.
+
 ## 1. The proposal and mathematical sanity checks
 
 ### 1.1 Why pure Čech/collar-extension shortcuts fail

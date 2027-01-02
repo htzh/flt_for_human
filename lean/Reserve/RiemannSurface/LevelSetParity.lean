@@ -523,6 +523,99 @@ lemma list_sum_map_eq_zero {α : Type*} {f : α → ZMod 2} {l : List α}
       rw [h a (by simp), ih (fun x hx => h x (by simp [hx]))]
       simp
 
+/-- The bottom side of the outer boundary path, running east from `(0,0)` to
+`(n+1,0)`. -/
+def outerBottomPath (n : ℕ) :
+    Quiver.Path ((0 : Fin (n + 2)), (0 : Fin (n + 2)))
+      (Fin.last (n + 1), (0 : Fin (n + 2))) :=
+  eastRowPath n 0 (n + 1) le_rfl
+
+/-- The remaining three sides of the outer boundary path: right, top, and left,
+running from `(n+1,0)` back to `(0,0)`. -/
+def outerRemainderPath (n : ℕ) :
+    Quiver.Path (Fin.last (n + 1), (0 : Fin (n + 2)))
+      ((0 : Fin (n + 2)), (0 : Fin (n + 2))) :=
+  let last : Fin (n + 2) := Fin.last (n + 1)
+  ((northColumnPath n last (n + 1) le_rfl).comp
+    (gridPathReverse (eastRowPath n last (n + 1) le_rfl))).comp
+    (gridPathReverse (northColumnPath n 0 (n + 1) le_rfl))
+
+/-- The oriented edge list of the bottom side of the square. -/
+def outerBottomEdgesList (n : ℕ) : List (GridEdge n) :=
+  qPathEdges (outerBottomPath n)
+
+/-- The oriented edge list of the right, top, and left sides of the square. -/
+def outerRemainderEdgesList (n : ℕ) : List (GridEdge n) :=
+  qPathEdges (outerRemainderPath n)
+
+lemma qPathEdges_outerPath_eq_append (n : ℕ) :
+    qPathEdges (outerPath n) =
+      outerBottomEdgesList n ++ outerRemainderEdgesList n := by
+  simp only [outerPath, outerBottomEdgesList, outerRemainderEdgesList,
+    outerBottomPath, outerRemainderPath, qPathEdges_comp, List.append_assoc]
+
+/-- The edge list of a quiver path is an edge walk between its endpoints. -/
+lemma edgeWalkFrom_qPathEdges {n : ℕ} {v w : GridVertex n}
+    (p : Quiver.Path v w) : EdgeWalkFrom v (qPathEdges p) w := by
+  induction p with
+  | nil => simp
+  | cons p e ih =>
+      rw [qPathEdges_cons]
+      refine edgeWalkFrom_append ih ?_
+      cases e <;> simp [GridEdge.ofArrow, GridEdge.start, GridEdge.end]
+
+lemma edgeWalkFrom_outerBottomEdgesList (n : ℕ) :
+    EdgeWalkFrom ((0 : Fin (n + 2)), (0 : Fin (n + 2)))
+      (outerBottomEdgesList n) (Fin.last (n + 1), (0 : Fin (n + 2))) :=
+  edgeWalkFrom_qPathEdges (outerBottomPath n)
+
+lemma isClosedEdgeWalk_qPathEdges_outerPath (n : ℕ) :
+    IsClosedEdgeWalk (qPathEdges (outerPath n)) :=
+  isClosedEdgeWalk_of_edgeWalkFrom (edgeWalkFrom_qPathEdges (outerPath n))
+
+/-- Summing the sign change over the whole outer boundary gives zero when the inner
+boundary edges have zero sign change and every outer edge belongs to the cell set's
+unshared boundary. -/
+lemma sum_outerEdges_edgeSignChange_eq_zero_of_goodCells {n : ℕ}
+    (σ : GridVertex n → ZMod 2) (S : Finset (GridCell n))
+    (houter : outerEdges n ⊆ badBoundaryEdges n S)
+    (hinner : ∀ e ∈ badBoundaryEdges n S, e ∉ outerEdges n →
+      edgeSignChange σ e = 0) :
+    ∑ e ∈ outerEdges n, edgeSignChange σ e = 0 := by
+  have h := even_outer_boundary_edgeSignChange σ S hinner
+  have hfilter : (badBoundaryEdges n S).filter (fun e => e ∈ outerEdges n) =
+      outerEdges n := by
+    ext e
+    constructor
+    · intro he
+      exact (Finset.mem_filter.mp he).2
+    · intro he
+      exact Finset.mem_filter.mpr ⟨houter he, he⟩
+  rwa [hfilter] at h
+
+/-- If every outer edge is an edge of a cell in `S`, then all outer edges lie in the
+unshared boundary of `S`. -/
+lemma outerEdges_subset_badBoundaryEdges_of_outer_cells_mem {n : ℕ}
+    {S : Finset (GridCell n)}
+    (h : ∀ e ∈ outerEdges n, ∃ c ∈ S, e ∈ cellEdges n c) :
+    outerEdges n ⊆ badBoundaryEdges n S := by
+  intro e he
+  obtain ⟨c, hcS, hce⟩ := h e he
+  have hbad : e ∈ badEdges n S :=
+    Finset.mem_biUnion.mpr ⟨c, hcS, hce⟩
+  have hrevNotAll : e.reverse ∉ allCellEdges n := by
+    rw [mem_allCellEdges_iff_not_outer_reverse]
+    simpa using he
+  have hrevNotBad : e.reverse ∉ badEdges n S := by
+    intro hmem
+    unfold badEdges at hmem
+    rw [Finset.mem_biUnion] at hmem
+    rcases hmem with ⟨c', hc', hce'⟩
+    apply hrevNotAll
+    unfold allCellEdges
+    exact Finset.mem_biUnion.mpr ⟨c', Finset.mem_univ c', hce'⟩
+  exact Finset.mem_filter.mpr ⟨hbad, hrevNotBad⟩
+
 /-- Closed-grid-walk parity telescoping with a Boolean vertex sign: if a closed walk is
 the concatenation of a path whose endpoints have different signs and a remainder with
 zero edge sign change, this is impossible. -/
@@ -548,6 +641,23 @@ theorem one_boundary_crossing_obstruction {n : ℕ} (b : GridVertex n → Bool)
   rw [hsum1, hsum2, add_zero] at htot
   exact (show (1 : ZMod 2) ≠ 0 by decide) htot
 
+/-- The one-crossing obstruction on the outer boundary of the square, with the crossing
+list on the bottom side and the zero-sign-change remainder on the other three sides. -/
+theorem one_boundary_crossing_outerPath_obstruction {n : ℕ}
+    (b : GridVertex n → Bool)
+    (hzero : ∀ e ∈ outerRemainderEdgesList n,
+      edgeSignChange (vertexBoolSign b) e = 0)
+    (hdiff : b ((0 : Fin (n + 2)), (0 : Fin (n + 2))) ≠
+      b (Fin.last (n + 1), (0 : Fin (n + 2)))) : False := by
+  have hclosed : IsClosedEdgeWalk
+      (outerBottomEdgesList n ++ outerRemainderEdgesList n) := by
+    rw [← qPathEdges_outerPath_eq_append]
+    exact isClosedEdgeWalk_qPathEdges_outerPath n
+  have hwalk : EdgeWalkFrom ((0 : Fin (n + 2)), (0 : Fin (n + 2)))
+      (outerBottomEdgesList n) (Fin.last (n + 1), (0 : Fin (n + 2))) :=
+    edgeWalkFrom_outerBottomEdgesList n
+  exact one_boundary_crossing_obstruction b hclosed hwalk hzero hdiff
+
 /-- The Boolean vertex sign of a map into the collar range, determined by the sign of
 the collar coordinate at the grid vertex: `decide (0 ≤ s_m (H v))`. -/
 noncomputable def halfArcCollarVertexSign
@@ -566,6 +676,65 @@ noncomputable def halfArcCollarVertexSign
     (v : GridVertex n) : Bool :=
   decide (0 ≤ halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
     ⟨H (gridPoint n v), hHmem v⟩)
+
+/-- The collar vertex sign extended arbitrarily to vertices whose image lies outside the
+collar range: outside the range the sign defaults to `false`.  Only vertices on the
+relevant boundary edges use the collar value. -/
+noncomputable def halfArcCollarVertexSignGlobal
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} (H : UnitSquare → X) (v : GridVertex n) : Bool := by
+  classical
+  exact if h : H (gridPoint n v) ∈ halfArcCollarRange C s0 Pmin Γ hΓmem then
+    decide (0 ≤ halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      ⟨H (gridPoint n v), h⟩)
+  else false
+
+lemma halfArcCollarVertexSignGlobal_eq_of_mem
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X} {v : GridVertex n}
+    (h : H (gridPoint n v) ∈ halfArcCollarRange C s0 Pmin Γ hΓmem) :
+    halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H v =
+      decide (0 ≤ halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+        ⟨H (gridPoint n v), h⟩) := by
+  classical
+  simp only [halfArcCollarVertexSignGlobal]
+  rw [dite_eq_left h]
+
+lemma halfArcCollarVertexSignGlobal_eq_halfArcCollarVertexSign
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X}
+    (hHmem : ∀ v : GridVertex n, H (gridPoint n v) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (v : GridVertex n) :
+    halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H v =
+      halfArcCollarVertexSign C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H hHmem v := by
+  rw [halfArcCollarVertexSignGlobal_eq_of_mem C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+    (hHmem v)]
+  rfl
 
 /-- Integer signed crossing of an oriented grid edge for a Boolean vertex sign: `+1` on
 `false → true`, `-1` on `true → false`, and `0` otherwise. -/
@@ -775,5 +944,361 @@ lemma edgeSignChange_halfArcCollarVertexSign_eq_zero
         hHmem e hUedge (fun t => lt_trans (hneg t) (by linarith))
   rw [edgeSignChange_vertexBoolSign]
   simp [boolChangeZMod, hbeq]
+
+/-- On a grid edge mapped into the collar range and avoiding `{|s| ≤ η/4}`, the global
+Boolean vertex sign has zero edge sign change; no hypothesis on vertices outside the
+collar range is needed. -/
+lemma edgeSignChange_halfArcCollarVertexSignGlobal_eq_zero
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X} (hH : Continuous H)
+    (e : GridEdge n)
+    (hUedge : ∀ t : unitInterval, H (gridEdgePath e t) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem)
+    (havoid : ∀ t : unitInterval,
+      halfArcCollarEta C s0 / 4 <
+        |halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridEdgePath e t), hUedge t⟩|) :
+    edgeSignChange (vertexBoolSign
+      (halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H)) e = 0 := by
+  have hηpos : 0 < halfArcCollarEta C s0 := halfArcCollarEta_pos C s0
+  have hconst := halfArcCollarS_sign_constant_on_edge C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+    e hH hUedge havoid
+  have hpt0 : gridEdgePath e 0 = gridPoint n e.start := (gridEdgePath e).source
+  have hpt1 : gridEdgePath e 1 = gridPoint n e.end := (gridEdgePath e).target
+  have hmem0 : H (gridPoint n e.start) ∈ halfArcCollarRange C s0 Pmin Γ hΓmem := by
+    have h := hUedge 0
+    rwa [hpt0] at h
+  have hmem1 : H (gridPoint n e.end) ∈ halfArcCollarRange C s0 Pmin Γ hΓmem := by
+    have h := hUedge 1
+    rwa [hpt1] at h
+  have hbeq : halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H
+        e.start =
+      halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H e.end := by
+    rcases hconst with hpos | hneg
+    · have hp0' : halfArcCollarEta C s0 / 4 <
+          halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+            ⟨H (gridPoint n e.start), hmem0⟩ := by
+        simpa [hpt0] using hpos 0
+      have hp0 : 0 < halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridPoint n e.start), hmem0⟩ := lt_trans (by linarith) hp0'
+      have hp1' : halfArcCollarEta C s0 / 4 <
+          halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+            ⟨H (gridPoint n e.end), hmem1⟩ := by
+        simpa [hpt1] using hpos 1
+      have hp1 : 0 < halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridPoint n e.end), hmem1⟩ := lt_trans (by linarith) hp1'
+      have hs0 : halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          H e.start = true := by
+        rw [halfArcCollarVertexSignGlobal_eq_of_mem C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          hmem0]
+        simp only [decide_eq_true_iff]
+        exact le_of_lt hp0
+      have hs1 : halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          H e.end = true := by
+        rw [halfArcCollarVertexSignGlobal_eq_of_mem C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          hmem1]
+        simp only [decide_eq_true_iff]
+        exact le_of_lt hp1
+      rw [hs0, hs1]
+    · have hn0' : halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridPoint n e.start), hmem0⟩ < -(halfArcCollarEta C s0 / 4) := by
+        simpa [hpt0] using hneg 0
+      have hn1' : halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridPoint n e.end), hmem1⟩ < -(halfArcCollarEta C s0 / 4) := by
+        simpa [hpt1] using hneg 1
+      have hn0 : halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridPoint n e.start), hmem0⟩ < 0 := lt_trans hn0' (by linarith)
+      have hn1 : halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          ⟨H (gridPoint n e.end), hmem1⟩ < 0 := lt_trans hn1' (by linarith)
+      have hs0 : halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          H e.start = false := by
+        rw [halfArcCollarVertexSignGlobal_eq_of_mem C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          hmem0]
+        simp only [decide_eq_false_iff_not, not_le]
+        exact hn0
+      have hs1 : halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          H e.end = false := by
+        rw [halfArcCollarVertexSignGlobal_eq_of_mem C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+          hmem1]
+        simp only [decide_eq_false_iff_not, not_le]
+        exact hn1
+      rw [hs0, hs1]
+  rw [edgeSignChange_vertexBoolSign, hbeq]
+  simp [boolChangeZMod]
+
+/-- The finite set of grid cells whose closed square lies wholly in the region `X`. -/
+noncomputable def goodCellSet {Y : Type*} [TopologicalSpace Y] (H : UnitSquare → Y)
+    (X : Set Y) (n : ℕ) : Finset (GridCell n) := by
+  classical
+  exact Finset.univ.filter (fun c => IsGoodCell H X n c)
+
+lemma mem_goodCellSet {Y : Type*} [TopologicalSpace Y] (H : UnitSquare → Y) (X : Set Y)
+    (n : ℕ) (c : GridCell n) :
+    c ∈ goodCellSet H X n ↔ IsGoodCell H X n c := by
+  classical
+  simp [goodCellSet]
+
+/-- Points along an oriented grid edge lie in every cell whose boundary contains that
+edge. -/
+lemma gridEdgePath_mem_cellSet_of_mem {n : ℕ} {c : GridCell n} {e : GridEdge n}
+    (he : e ∈ cellEdges n c) :
+    ∀ t : unitInterval, gridEdgePath e t ∈ cellSet n c := by
+  have h := gridArrowPath_mem_cellSet e.toArrow (by simpa using he)
+  simpa [gridEdgePath] using h
+
+/-- Reversing an oriented grid edge reverses its parameter. -/
+lemma gridEdgePath_reverse_symm {n : ℕ} (e : GridEdge n) (t : unitInterval) :
+    gridEdgePath e t = gridEdgePath e.reverse (unitInterval.symm t) := by
+  cases e with
+  | east i j =>
+      have h : gridArrowPath (GridArrow.west i j) =
+          (gridArrowPath (GridArrow.east i j)).symm :=
+        gridArrowPath_reverse (e := GridArrow.east i j)
+      change gridArrowPath (GridArrow.east i j) t =
+        gridArrowPath (GridArrow.west i j) (unitInterval.symm t)
+      rw [h]
+      simp [unitInterval.symm_symm]
+  | north i j =>
+      have h : gridArrowPath (GridArrow.south i j) =
+          (gridArrowPath (GridArrow.north i j)).symm :=
+        gridArrowPath_reverse (e := GridArrow.north i j)
+      change gridArrowPath (GridArrow.north i j) t =
+        gridArrowPath (GridArrow.south i j) (unitInterval.symm t)
+      rw [h]
+      simp [unitInterval.symm_symm]
+  | west i j =>
+      have h : gridArrowPath (GridArrow.east i j) =
+          (gridArrowPath (GridArrow.west i j)).symm :=
+        gridArrowPath_reverse (e := GridArrow.west i j)
+      change gridArrowPath (GridArrow.west i j) t =
+        gridArrowPath (GridArrow.east i j) (unitInterval.symm t)
+      rw [h]
+      simp [unitInterval.symm_symm]
+  | south i j =>
+      have h : gridArrowPath (GridArrow.north i j) =
+          (gridArrowPath (GridArrow.south i j)).symm :=
+        gridArrowPath_reverse (e := GridArrow.south i j)
+      change gridArrowPath (GridArrow.south i j) t =
+        gridArrowPath (GridArrow.north i j) (unitInterval.symm t)
+      rw [h]
+      simp [unitInterval.symm_symm]
+
+/-- If the reverse of an oriented edge is a boundary edge of a cell, the original edge's
+parametrization also lies in that cell. -/
+lemma gridEdgePath_mem_cellSet_of_reverse_mem {n : ℕ} {c : GridCell n} {e : GridEdge n}
+    (he : e.reverse ∈ cellEdges n c) :
+    ∀ t : unitInterval, gridEdgePath e t ∈ cellSet n c := by
+  intro t
+  have hmem : gridEdgePath e.reverse (unitInterval.symm t) ∈ cellSet n c :=
+    gridEdgePath_mem_cellSet_of_mem he (unitInterval.symm t)
+  rw [gridEdgePath_reverse_symm e t]
+  exact hmem
+
+/-- A point in the collar range that is not in the closed middle band has signed collar
+coordinate strictly outside `[-η/4, η/4]`. -/
+lemma lt_abs_halfArcCollarS_of_not_mem_mid
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {x : X} (hx : x ∈ Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem))
+    (hnot : x ∉ halfArcCollarMid C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen) :
+    halfArcCollarEta C s0 / 4 <
+      |halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen ⟨x, hx⟩| := by
+  classical
+  by_contra hle
+  have hle0 : |halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen ⟨x, hx⟩| ≤
+      halfArcCollarEta C s0 / 4 := le_of_not_gt hle
+  let x' : ↥(Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem)) := ⟨x, hx⟩
+  let c := halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x'
+  have hmap : halfArcCollarMap C s0 Pmin Γ hΓmem c = x := by
+    have h := halfArcCollarMap_coord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x'
+    simpa [x', c] using h
+  have hx'eq : x' = ⟨halfArcCollarMap C s0 Pmin Γ hΓmem c, ⟨c, rfl⟩⟩ := by
+    apply Subtype.ext
+    exact hmap.symm
+  have hS : halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x' = c.2.1 := by
+    rw [hx'eq]
+    exact halfArcCollarS_map C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen c
+  have hSle : |c.2.1| ≤ halfArcCollarEta C s0 / 4 := by
+    have hle' : |halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x'| ≤
+        halfArcCollarEta C s0 / 4 := hle0
+    rw [hS] at hle'
+    exact hle'
+  let p : AddCircle Pmin ×
+      Set.Icc (-(halfArcCollarEta C s0 / 4)) (halfArcCollarEta C s0 / 4) :=
+    (c.1, ⟨c.2.1, abs_le.mp hSle⟩)
+  refine hnot ⟨p, ?_⟩
+  simpa [halfArcCollarMid, p] using hmap
+
+/-- Good/bad refinement implies that every non-outer edge of the unshared boundary of
+the good cell set has zero edge sign change for the global collar vertex sign. -/
+theorem goodCell_innerBoundary_edgeSignChange_eq_zero
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X} (hH : Continuous H)
+    (hgrid : ∀ c : GridCell n,
+      (∃ p ∈ cellSet n c, H p ∈
+        halfArcCollarMid C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen) →
+      IsGoodCell H (halfArcCollarRange C s0 Pmin Γ hΓmem) n c)
+    {e : GridEdge n}
+    (hBe : e ∈ badBoundaryEdges n (goodCellSet H
+      (halfArcCollarRange C s0 Pmin Γ hΓmem) n))
+    (hnotOuter : e ∉ outerEdges n) :
+    edgeSignChange (vertexBoolSign
+      (halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H)) e = 0 := by
+  classical
+  have hBe' : e ∈ badEdges n (goodCellSet H
+        (halfArcCollarRange C s0 Pmin Γ hΓmem) n) ∧
+      e.reverse ∉ badEdges n (goodCellSet H
+        (halfArcCollarRange C s0 Pmin Γ hΓmem) n) :=
+    Finset.mem_filter.mp hBe
+  obtain ⟨c, hcS, hce⟩ : ∃ c, c ∈ goodCellSet H
+      (halfArcCollarRange C s0 Pmin Γ hΓmem) n ∧ e ∈ cellEdges n c := by
+    have h := hBe'.1
+    unfold badEdges at h
+    rw [Finset.mem_biUnion] at h
+    exact h
+  have hrevAll : e.reverse ∈ allCellEdges n := by
+    apply (mem_allCellEdges_iff_not_outer_reverse e.reverse).mpr
+    simpa using hnotOuter
+  have hc'Exists : ∃ c' : GridCell n, e.reverse ∈ cellEdges n c' := by
+    unfold allCellEdges at hrevAll
+    rw [Finset.mem_biUnion] at hrevAll
+    rcases hrevAll with ⟨c', _, hc'e⟩
+    exact ⟨c', hc'e⟩
+  obtain ⟨c', hc'e⟩ := hc'Exists
+  have hc'notS : c' ∉ goodCellSet H (halfArcCollarRange C s0 Pmin Γ hΓmem) n := by
+    intro hc'S
+    apply hBe'.2
+    unfold badEdges
+    exact Finset.mem_biUnion.mpr ⟨c', hc'S, hc'e⟩
+  have hc'notGood : ¬ IsGoodCell H (halfArcCollarRange C s0 Pmin Γ hΓmem) n c' := by
+    intro hgood
+    exact hc'notS ((mem_goodCellSet H _ n c').mpr hgood)
+  have hnoMid : ∀ p ∈ cellSet n c', H p ∉
+      halfArcCollarMid C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen := by
+    intro p hp hpmid
+    exact hc'notGood (hgrid c' ⟨p, hp, hpmid⟩)
+  have hUedge : ∀ t : unitInterval, H (gridEdgePath e t) ∈
+      halfArcCollarRange C s0 Pmin Γ hΓmem := by
+    intro t
+    have hgood : IsGoodCell H (halfArcCollarRange C s0 Pmin Γ hΓmem) n c :=
+      (mem_goodCellSet H _ n c).mp hcS
+    exact hgood _ (gridEdgePath_mem_cellSet_of_mem hce t)
+  have havoid : ∀ t : unitInterval, halfArcCollarEta C s0 / 4 <
+      |halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+        ⟨H (gridEdgePath e t), hUedge t⟩| := by
+    intro t
+    have hptC' : gridEdgePath e t ∈ cellSet n c' :=
+      gridEdgePath_mem_cellSet_of_reverse_mem hc'e t
+    have hnotMid := hnoMid _ hptC'
+    have hxrange : H (gridEdgePath e t) ∈
+        Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem) := by
+      simpa [halfArcCollarRange] using hUedge t
+    exact lt_abs_halfArcCollarS_of_not_mem_mid C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      hxrange hnotMid
+  exact edgeSignChange_halfArcCollarVertexSignGlobal_eq_zero C s0 Pmin Γ hΓmem
+    hΓcont hΓinj hΓopen hH e hUedge havoid
+
+/-- If every outer edge belongs to a good cell, then all outer edges are unshared
+boundary edges of the good cell set. -/
+lemma outerEdges_subset_badBoundaryEdges_goodCellSet
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    {n : ℕ} {H : UnitSquare → X}
+    (houter : ∀ e ∈ outerEdges n, ∃ c : GridCell n,
+      IsGoodCell H (halfArcCollarRange C s0 Pmin Γ hΓmem) n c ∧ e ∈ cellEdges n c) :
+    outerEdges n ⊆ badBoundaryEdges n (goodCellSet H
+      (halfArcCollarRange C s0 Pmin Γ hΓmem) n) := by
+  apply outerEdges_subset_badBoundaryEdges_of_outer_cells_mem
+  intro e he
+  obtain ⟨c, hgood, hce⟩ := houter e he
+  exact ⟨c, (mem_goodCellSet H _ n c).mpr hgood, hce⟩
+
+/-- The parity of the global collar vertex sign on the outer boundary is even for a grid
+whose cells meeting the middle band are good and whose outer edges belong to good cells. -/
+theorem sum_outerEdges_edgeSignChange_goodCellSet_eq_zero
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X} (hH : Continuous H)
+    (hgrid : ∀ c : GridCell n,
+      (∃ p ∈ cellSet n c, H p ∈
+        halfArcCollarMid C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen) →
+      IsGoodCell H (halfArcCollarRange C s0 Pmin Γ hΓmem) n c)
+    (houter : ∀ e ∈ outerEdges n, ∃ c : GridCell n,
+      IsGoodCell H (halfArcCollarRange C s0 Pmin Γ hΓmem) n c ∧ e ∈ cellEdges n c) :
+    ∑ e ∈ outerEdges n, edgeSignChange (vertexBoolSign
+      (halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H)) e = 0 := by
+  refine sum_outerEdges_edgeSignChange_eq_zero_of_goodCells
+    (vertexBoolSign
+      (halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H))
+    (goodCellSet H (halfArcCollarRange C s0 Pmin Γ hΓmem) n) ?_ ?_
+  · exact outerEdges_subset_badBoundaryEdges_goodCellSet C s0 Pmin Γ hΓmem houter
+  · intro e he hnotOuter
+    exact goodCell_innerBoundary_edgeSignChange_eq_zero C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      hH hgrid he hnotOuter
+
+/-- One-crossing obstruction for a continuous square map into the global collar range:
+the bottom side contains the crossing, while every edge on the other three sides avoids
+the middle collar band.  The Boolean vertex sign is the global collar sign, so no
+hypothesis on interior vertices outside the collar range is required. -/
+theorem collar_outerPath_one_crossing_obstruction
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    {n : ℕ} {H : UnitSquare → X} (hH : Continuous H)
+    (hrem : ∀ e ∈ outerRemainderEdgesList n,
+      ∃ (hU : ∀ t : unitInterval, H (gridEdgePath e t) ∈
+        halfArcCollarRange C s0 Pmin Γ hΓmem),
+        ∀ t : unitInterval, halfArcCollarEta C s0 / 4 <
+          |halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+            ⟨H (gridEdgePath e t), hU t⟩|)
+    (hbottom : halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H
+        ((0 : Fin (n + 2)), (0 : Fin (n + 2))) ≠
+      halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H
+        (Fin.last (n + 1), (0 : Fin (n + 2)))) : False := by
+  refine one_boundary_crossing_outerPath_obstruction
+    (halfArcCollarVertexSignGlobal C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen H) ?_ hbottom
+  intro e he
+  rcases hrem e he with ⟨hUedge, havoid⟩
+  exact edgeSignChange_halfArcCollarVertexSignGlobal_eq_zero C s0 Pmin Γ hΓmem
+    hΓcont hΓinj hΓopen hH e hUedge havoid
 
 end RiemannSurface
