@@ -1,19 +1,22 @@
 # Part 3: exhaustion splitting (L3) — Plan A/Plan B feasibility
 
-> **Status: Step 1 landed; the finite-grid/algebraic layer of Step 2 landed,
-> including the unconditional local successor geometry and bad-boundary cycle
-> factorization; Step 3 and the vertex-simple/interior-parity pieces of Step 2 remain
-> open.**  Gaps 1–3 are closed in the workspace (commit `4fe0f98`); the remaining
-> Part 2 items are the exhaustion splitting theorem L3 and the independent diagonal
-> normal-family module `Reserve/RiemannSurface/NormalFamilies.lean` (present in the
-> workspace).  The arbitrary-group
-> path/cocycle transport API and the loop-monodromy characterization have landed in
-> `Reserve/RiemannSurface/CocycleTransport.lean`, together with the parallel
-> `HasLocallyConstantCommSplitting` predicate and the omitted-point compactness lemma.
-> The finite square-grid/polyomino layer and the abelian grid factorization have now
-> landed in `Reserve/RiemannSurface/GridFactorization.lean` (see §0.2).  Existing
-> arbitrary-group interfaces were not replaced or changed.  This note records the local
-> assets, the state of the Plan A (loop-transport + grid factorization +
+> **Status: Step 1 landed; Step 2 is complete and now packaged into the final
+> vertex-simple-cycle adapter in `GridFactorization.lean`; the exhaustion-family
+> normal-subsequence wrapper has landed in `NormalFamilies.lean`.  Step 3 now has its
+> analytic regular-level foundation in the new module
+> `Reserve/RiemannSurface/RegularLevelSet.lean`: local Green primitives, identity
+> theorem, isolated critical zero finiteness, regular-level existence below a compact
+> subset, and compactness of positive level sets and superlevel closures.  The
+> remaining Step 3 work is the planar/surface separation and collar-transport argument
+> (no Jordan/Schoenflies/invariance-of-domain theorem is assumed or available in
+> Mathlib).**  Gaps 1–3 are closed in the workspace (commit `4fe0f98`).  The
+> arbitrary-group path/cocycle transport API and the loop-monodromy characterization
+> have landed in `Reserve/RiemannSurface/CocycleTransport.lean`, together with the
+> parallel `HasLocallyConstantCommSplitting` predicate and the omitted-point compactness
+> lemma.  The finite square-grid/polyomino layer and the abelian grid factorization have
+> landed in `Reserve/RiemannSurface/GridFactorization.lean` (see §0.2 and §0.3).
+> Existing arbitrary-group interfaces were not replaced or changed.  This note records
+> the local assets, the state of the Plan A (loop-transport + grid factorization +
 > boundary-separation) and Plan B (abelian interface + finite 2-chain/triangulation)
 > proposals, and a staged work plan.
 
@@ -235,55 +238,181 @@ or `hfix`.  Supporting edge-membership characterizations added in the same secti
 `north_mem_badEdges_iff`, `south_mem_badEdges_iff`, plus the abstract list helper
 `firstInSet_skip_option`.
 
-**Vertex-simple cycles and ray-crossing parity: scaffolding landed.**  A closed
-oriented edge walk is now represented by `EdgeWalkFrom`, `IsClosedEdgeWalk`, and
-`IsVertexSimpleClosedEdgeWalk` (nonempty closed walk with pairwise distinct edge
-starts), with `edgeWalkFrom_nil`, `edgeWalkFrom_cons`, `edgeWalkFrom_append`, and
-`isClosedEdgeWalk_of_edgeWalkFrom`.  Ray-crossing parity is defined by
-`rayCrossingCount`, `rayCrossingParity`, and `rayCrossingInterior`, with the empty
-list computations `rayCrossingCount_nil`, `rayCrossingParity_nil`,
-`rayCrossingInterior_nil`.  These definitions are unconditional and contain no
-placeholders; the splitting theorem and boundary-parity theorem below are not yet
-proved.
+**Vertex-simple cycle decomposition: landed.**  The closed-walk layer now has the
+finite list-splitting theorem and its product form:
 
-**Remaining Step 2 gaps (exact isolated statements).**
+* `exists_vertexSimpleClosedEdgeWalk_decomposition`:
+  a closed edge walk `l` with `l.Nodup` decomposes into a list `L` of
+  vertex-simple closed walks (`IsVertexSimpleClosedEdgeWalk`) with `l.Perm L.flatten`;
+  proved by strong induction on `l.length` after splitting at a repeated edge start
+  (`exists_repeated_start_of_not_nodup`) into the two shorter closed walks
+  `l₁ = (l.drop i).take (j - i)` and `l₂ = l.take i ++ l.drop j`.  Supporting list
+  lemmas: `edgeWalkFrom_take_drop`, `edgeWalkFrom_take_getElem_start`,
+  `edgeWalkFrom_drop_getElem_start`, `perm_take_drop_split`,
+  `edgeWalkFrom_consecutive`, `edgeWalkFrom_vertices`,
+  `closedWalk_end_perm_start`, `nodup_end_of_closedWalk`,
+  `eq_of_mem_of_start_eq`, `eq_of_mem_of_end_eq`.
+* `exists_vertexSimpleClosedEdgeWalk_decomposition_prod`: for any commutative monoid
+  weight `w`, `(l.map w).prod` factors as the product over the vertex-simple cycles
+  `α` of `(α.map w).prod`; supporting `prod_map_flatten`.  This is the finite
+  transport-factorization interface over vertex-simple rectilinear cycles.
 
-1. *Vertex-simple rectilinear cycle decomposition.*  The cycle supports and
-   `cycleFactorList` are edge-simple closed grid loops induced by the successor
-   permutation, but the decomposition of a closed edge-simple edge list at its first
-   repeated vertex into strictly vertex-simple cycles is still not packaged.  The
-   exact isolated list-splitting statement is:
-   ```lean
-   theorem exists_vertexSimpleClosedEdgeWalk_decomposition
-       {n : ℕ} {l : List (GridEdge n)}
-       (hclosed : IsClosedEdgeWalk l) (hnodup : l.Nodup) :
-       ∃ L : List (List (GridEdge n)),
-         (∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α) ∧ l.Perm L.flatten
-   ```
-   Equivalently, connecting it to lists of cycle factors should give a product
-   factorization of `∏ e ∈ badBoundaryEdges n B, w e` (and of the transport product in
-   `cocycleTransport_outer_eq_prod_cycles_goodCells`) over lists
-   `α : List (GridEdge n)` satisfying `IsVertexSimpleClosedEdgeWalk α`.  No Jordan or
-   Schoenflies theorem is used; this is a finite list induction on the first repeated
-   vertex.
-2. *Interior parity and good-interior cancellation.*  For a vertex-simple closed walk
-   `α`, the ray-crossing set `rayCrossingInterior α` is intended to satisfy
-   `boundary (rayCrossingInterior α) = α` (as oriented grid edges), by the elementary
-   horizontal-toggle/vertical-preserve parity argument.  Then a cycle whose
-   `rayCrossingInterior` consists only of good cells has trivial cocycle transport via
-   good-cell telescoping.  Neither the boundary-incidence theorem nor the
-   good-interior cancellation theorem is proved yet; the definitions above are ready
-   for them.  The exact target is: for every vertex-simple closed walk `α` with
-   `∀ c ∈ rayCrossingInterior α, c ∉ B`, the cycle transport along `α` is `1` in the
-   abelian good-cell-only interface.
-3. *Step 3 (boundary separation / omitted points).*  `hasLocallyConstantSplitting_holeFilledDomain`
+**Ray-crossing interior: boundary identity and good-interior cancellation landed.**
+The ray-crossing parity is now computed in `ZMod 2` via `rayCrossingZMod`,
+`rayCrossingParity`, and `rayCrossingInterior` (with empty-list computations
+`rayCrossingParity_nil`, `rayCrossingInterior_nil`).  The horizontal/vertical toggle
+lemmas are `rayCrossingZMod_add_horizontal`, `rayCrossingZMod_add_vertical`, the four
+outer-boundary cases `rayCrossingZMod_bottom`, `rayCrossingZMod_top`,
+`rayCrossingZMod_left`, `rayCrossingZMod_right`, and the endpoint-coboundary lemmas
+`edgeWalkFrom_sum_endpoints`, `closedWalk_sum_endpoints_zero`.  The oriented edge
+boundary/parity bridge is `mem_badBoundaryEdges_rayCrossingInterior_iff`; the exact
+oriented boundary identity for a vertex-simple, reverse-free closed walk is
+`badBoundaryEdges_rayCrossingInterior_eq_or_reverse`:
+`badBoundaryEdges n (rayCrossingInterior l) = l.toFinset` or its reverse-oriented
+version `(l.map GridEdge.reverse).toFinset`.  Its orientation-consistency proof uses
+`mem_or_reverse_mem_of_mem_badBoundary`, `mem_badBoundary_or_reverse_of_mem`,
+`boundary_choice_eq_of_adjacent`, and `boundary_mem_iff_first_getElem`.
+The good-interior cancellation is `prod_cycle_eq_one_of_interior_good`: if every cell
+of `rayCrossingInterior l` lies outside `B` and its cell loop is contained in a single
+cover member, then the product of `fullEdgeWeight` over `l` is `1` (the two orientation
+cases are handled by `List.prod_toFinset` and `List.prod_inv`).  No Jordan or
+Schoenflies theorem is used.
+
+**Normal-family exhaustion wrapper: landed in `NormalFamilies.lean`.**  The module now
+imports `NoncompactExhaustion` and exposes:
+* `exists_normal_subsequence_of_nested_exhaustion` for a family `f` holomorphic on
+  nested open stages `Ω n` (`MDifferentiableOn ... (f n) (Ω n)`), eventually locally
+  uniformly bounded on each stage, yielding a strictly monotone subsequence, a global
+  holomorphic limit, local uniform convergence on all of `X`, and derivative
+  convergence on every open `V` in a chart target whose closure is relatively compact
+  in some stage;
+* `exists_normal_subsequence_of_exhaustion` specialized to
+  `ChartDiskExhaustionData X p₀` (using `E.Ω n`).
+Supporting lemmas: `analyticOn_chartReading_of_mdifferentiableOn` (local chart
+analyticity from `MDifferentiableOn`), `stage_mono_le`,
+`exists_stage_subset_of_isCompact`, and `exists_eventual_bound_of_isCompact`.
+The existing global `exists_normal_subsequence` is unchanged.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.CocycleTransport Reserve.RiemannSurface.GridFactorization
+Reserve.RiemannSurface.NormalFamilies` passes.  `GridFactorization.lean` and
+`NormalFamilies.lean` have no warnings of their own.  No `sorry`, `admit`, new axioms,
+`opaque`, `unsafe`, `native_decide`, or linter suppression options were added.
+
+**Remaining gaps.**
+
+1. *Step 3 (boundary separation / omitted points).*  `hasLocallyConstantSplitting_holeFilledDomain`
    and the final boundary-transport-triviality theorem remain open.  The omitted-point
-   lemma `exists_mem_unbounded_not_mem_image` is ready; the remaining work is the
-   planar separation/no-holes argument and applying the good-cell-only factorization
-   above.
-4. *Related independent gaps outside this Step 2 scope:* the hole-filled core equality
-   (`holeFilledCore U = holeFilledDomain U p₀` for stages) and the exhaustion-family
-   shift wrapper in `NormalFamilies.lean` remain open as before.
+   lemma `exists_mem_unbounded_not_mem_image`, the Step 2 vertex-simple-cycle adapter,
+   and the analytic regular-level foundation in `RegularLevelSet.lean` are ready; the
+   remaining work is the planar/surface separation/no-holes argument (including the
+   connectedness of `{G > ε}` and the component/collar description) and the final
+   assembly.
+2. *Finite-cycle bridge.*  Closed by
+   `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` in
+   `GridFactorization.lean`: the outer transport is now packaged directly as a product
+   over vertex-simple closed grid walks with a bad ray-crossing interior cell.
+3. *Downstream assembly.*  `NoncompactUniformization.lean` and the final
+   `noncompact_uniformization` theorem remain to be built on the now-available Step 2
+   and normal-family interfaces.  The hole-filled core equality is in
+   `HoleFilledCore.lean` (`holeFilledCore_eq_holeFilledDomain_of_chartDiskFamily`).
+
+## 0.3 Step 2 packaging adapter and Step 3 regular-level foundation (this round)
+
+**Landed in `Reserve/RiemannSurface/GridFactorization.lean`** (same file, no interface
+changes elsewhere, no commit):
+
+* `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells`: under the same
+  good-cell-only hypotheses as `cocycleTransport_outer_eq_prod_cycles_goodCells`, the
+  outer-boundary transport factors as a finite product over a list `L` of
+  vertex-simple closed grid walks `α` (`IsVertexSimpleClosedEdgeWalk α`), each with
+  all edges in `badBoundaryEdges n B` and with `rayCrossingInterior α` genuinely
+  containing a bad cell:
+  `∀ α ∈ L, ∃ c, c ∈ rayCrossingInterior α ∧ c ∈ B`.
+  The product is `(L.map (fun α => (α.map (fullEdgeWeight hUopen hUcover ω D)).prod)).prod`.
+  This packages `badBoundaryEdges_prod_cycleFactorLists`,
+  `exists_vertexSimpleClosedEdgeWalk_decomposition_prod`, and
+  `prod_cycle_eq_one_of_interior_good`; the cycles whose interior is wholly good are
+  removed by the good-interior cancellation.
+* Supporting declarations for the adapter:
+  `mem_support_of_mem_toList_of_isCycle`, `head_map_of_map_ne_nil`,
+  `getLast_map_of_map_ne_nil`, `edgeWalkFrom_cons_of_consecutive`,
+  `isClosedEdgeWalk_of_consecutive`, `cycleFactorListOfPerm_eq_toList`,
+  `cycleFactorListOfPerm_nodup`, `cycleFactorList_map_val_nodup`,
+  `cycleFactorList_isClosedEdgeWalk`,
+  `exists_vertexSimpleClosedEdgeWalk_decomposition_cycleFactorList`,
+  `list_prod_map_eq_filter`, `prod_map_flatten_generic`.
+  They show that each concrete `cycleFactorListOfPerm` of a bad-boundary permutation
+  cycle is a closed edge walk, decompose its edge list into vertex-simple closed
+  walks, and filter out the all-good interiors.  No placeholders; no new assumptions.
+
+**Landed in `Reserve/RiemannSurface/RegularLevelSet.lean`** (new file; imports
+`NoncompactExhaustion`, `HoleFilledCore`, and
+`Mathlib.Analysis.Analytic.IsolatedZeros`, `Mathlib.Order.Interval.Set.Infinite`):
+
+* Local harmonic analysis and identity theorem:
+  `IsLocallyHarmonicOn`, `greenFunction_isLocallyHarmonicOn`,
+  `IsLocallyHarmonicOn.exists_local_primitive`,
+  `IsLocallyHarmonicOn.eqOn_of_eventuallyEq_const` (a locally harmonic function
+  eventually constant near one point of a preconnected open set is constant on the
+  set), and `isPreconnected_sdiff_singleton_of_isConnected` (removing a point from a
+  connected open subset of a complex manifold leaves a preconnected set).
+* Green-function positivity/pole and critical-point infrastructure:
+  `perronChartDisk_subset_of_GreenFamily_nonempty`,
+  `greenFunction_pole_lower_nhd`,
+  `exists_deriv_ne_zero_of_not_eventually_const`,
+  `greenFunction_not_eventually_const`,
+  `greenFunction_deriv_ne_zero_exists`.
+  The last three show that local holomorphic primitives of the Green function do not
+  have identically zero derivative on their chart balls, using the harmonic identity
+  theorem and boundary decay/positivity.
+* Finite critical values in a compact region:
+  `IsRegularPointOfGreen` (a point where some canonical chart disk carries a
+  holomorphic primitive of `G` with nonzero derivative at the point),
+  `finite_analytic_zeros_closedBall` (finitely many zeros on a closed ball for a
+  non-identically-zero analytic function), and
+  `exists_finite_bad_values_of_compact`: on a compact subset of the domain of a
+  locally harmonic function, all values where local regularity can fail form a finite
+  set.
+* Regular-level existence:
+  `exists_regular_level_of_locally_harmonic`: for a locally harmonic `G` on a
+  relatively compact open set, positive off the pole, tending to `0` at the frontier,
+  tending to infinity at the pole, and not eventually constant near any
+  `Ω \ {p₀}`, every compact `K ⊆ Ω` with `p₀ ∉ K` admits `ε > 0` with
+  `K ⊆ {G > ε}` and every point of `{G = ε}` in `Ω \ {p₀}` a regular point
+  (`IsRegularPointOfGreen G`).
+  `ChartDiskExhaustionData.stage_greenFunction_properties` collects the needed
+  properties for every stage `E.Ω n`, and
+  `ChartDiskExhaustionData.exists_regular_level_greenFunction` is the stage
+  specialization.
+* Compactness of positive level sets and superlevel closures:
+  `frontier_not_mem_closure_of_tendsto_zero`,
+  `ChartDiskExhaustionData.isCompact_closure_superlevel_greenFunction`, and
+  `ChartDiskExhaustionData.isCompact_levelSet_greenFunction`.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.GridFactorization Reserve.RiemannSurface.RegularLevelSet`
+passes cleanly.  Both files have no warnings of their own, no `sorry`, `admit`, new
+axioms, `opaque`, `unsafe`, `native_decide`, or linter suppression options.
+`#print axioms` on
+`ChartDiskExhaustionData.exists_regular_level_greenFunction`,
+`ChartDiskExhaustionData.isCompact_levelSet_greenFunction`, and
+`cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` reports only `propext`,
+`Classical.choice`, `Quot.sound`.
+
+**Remaining gaps (exact blocker).**  Step 3's global topological separation is still
+open.  The new module supplies the regular value `ε`, compactness of the level set
+`{G = ε}`, compact containment of `{G > ε}`, and local regularity of the level set,
+but it does **not** prove: (a) `{G > ε}` is connected; (b) every component of
+`{G < ε} ∪ (Y \ Ω)` meets `Y \ Ω`; (c) a regular level set is a finite disjoint union
+of embedded circles / a 1-manifold; or (d) the disk/omitted-point boundary-separation
+and collar/cocycle-triviality theorem.  Mathlib has no Jordan curve theorem,
+Schoenflies theorem, invariance of domain, or planar separation theorem, and the
+existing chart-disk tangency-free geometry does not supply a formal PL/smooth
+transversality or curve-decomposition theorem.  The remaining Step 3 work is therefore
+the planar/surface topological separation package and the final assembly with the
+Step 2 vertex-simple cycle adapter; the analytic regular-level part and finite
+critical-value part are landed.
 
 ## 1. The proposal and mathematical sanity checks
 

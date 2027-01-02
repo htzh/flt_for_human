@@ -23,6 +23,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.SuccPred
 public import Mathlib.Tactic.Group
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Topology.Connected.PathConnected
 public import Mathlib.GroupTheory.Perm.Cycle.Factors
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
@@ -4536,35 +4537,2082 @@ end VertexSimpleCycles
 
 section RayCrossingParity
 
-/-- The number of vertical edges of `l` on row `j` strictly to the right of the
-midline of cell column `i`. -/
-def rayCrossingCount {n : ℕ} (l : List (GridEdge n))
-    (j i : Fin (n + 1)) : ℕ :=
-  (l.filter (fun e => match e with
-    | GridEdge.north k r => decide (r = j) && decide (i.val < k.val)
-    | GridEdge.south k r => decide (r = j) && decide (i.val < k.val)
-    | _ => false)).length
+lemma edgeWalkFrom_take_drop {n : ℕ} {a b : GridVertex n} {es : List (GridEdge n)}
+    (h : EdgeWalkFrom a es b) (k : ℕ) :
+    ∃ u : GridVertex n, EdgeWalkFrom a (es.take k) u ∧ EdgeWalkFrom u (es.drop k) b := by
+  induction es generalizing a k with
+  | nil =>
+      refine ⟨a, ?_, ?_⟩
+      · simp
+      · simpa using h
+  | cons e es ih =>
+      rcases h with ⟨hv, htail⟩
+      cases k with
+      | zero =>
+          refine ⟨a, ?_, ?_⟩
+          · simp
+          · simpa using ⟨hv, htail⟩
+      | succ k =>
+          obtain ⟨u, h1, h2⟩ := ih htail k
+          refine ⟨u, ?_, h2⟩
+          simp only [List.take_succ_cons]
+          exact ⟨hv, h1⟩
+
+lemma edgeWalkFrom_take_getElem_start {n : ℕ} {a b : GridVertex n}
+    {l : List (GridEdge n)} (h : EdgeWalkFrom a l b) {i : ℕ} (hi : i < l.length) :
+    EdgeWalkFrom a (l.take i) (l[i]).start := by
+  obtain ⟨u, htake, hdrop⟩ := edgeWalkFrom_take_drop h i
+  rw [List.drop_eq_getElem_cons hi] at hdrop
+  rcases hdrop with ⟨hstart, _⟩
+  rw [hstart]
+  exact htake
+
+lemma edgeWalkFrom_drop_getElem_start {n : ℕ} {a b : GridVertex n}
+    {l : List (GridEdge n)} (h : EdgeWalkFrom a l b) {i : ℕ} (hi : i < l.length) :
+    EdgeWalkFrom (l[i]).start (l.drop i) b := by
+  obtain ⟨u, htake, hdrop⟩ := edgeWalkFrom_take_drop h i
+  rw [List.drop_eq_getElem_cons hi] at hdrop
+  rcases hdrop with ⟨_, hrest⟩
+  rw [List.drop_eq_getElem_cons hi]
+  exact ⟨rfl, hrest⟩
+
+lemma perm_take_drop_split {α : Type*} {l : List α} {i j : ℕ}
+    (hij : i < j) (_hj : j < l.length) :
+    l.Perm ((l.drop i).take (j - i) ++ (l.take i ++ l.drop j)) := by
+  let A := (l.drop i).take (j - i)
+  let P := l.take i
+  let Q := l.drop j
+  have hdrop : List.drop (j - i) (l.drop i) = l.drop j := by
+    rw [List.drop_drop]
+    congr 1
+    omega
+  have hdi : l.drop i = A ++ Q := by
+    have htad := List.take_append_drop (j - i) (l.drop i)
+    rw [hdrop] at htad
+    exact htad.symm
+  have hsplit : l = P ++ (A ++ Q) := by
+    calc
+      l = l.take i ++ l.drop i := (List.take_append_drop i l).symm
+      _ = P ++ (A ++ Q) := congrArg (fun t => l.take i ++ t) hdi
+  have hperm : l.Perm (P ++ (A ++ Q)) := List.Perm.of_eq hsplit
+  have hpa : (P ++ A).Perm (A ++ P) := List.perm_append_comm
+  have hrot : (P ++ (A ++ Q)).Perm (A ++ (P ++ Q)) := by
+    simpa [List.append_assoc] using hpa.append_right Q
+  exact hperm.trans hrot
+
+lemma exists_repeated_start_of_not_nodup {n : ℕ} {l : List (GridEdge n)}
+    (h : ¬ (l.map GridEdge.start).Nodup) :
+    ∃ i j : ℕ, i < j ∧ j < l.length ∧
+      (l[i]?).map GridEdge.start = (l[j]?).map GridEdge.start := by
+  classical
+  have hnot : ¬ (∀ i j : ℕ, i < j → j < (l.map GridEdge.start).length →
+      (l.map GridEdge.start)[i]? ≠ (l.map GridEdge.start)[j]?) := by
+    intro hh
+    exact h ((List.nodup_iff_getElem?_ne_getElem?).mpr hh)
+  push Not at hnot
+  obtain ⟨i, j, hij, hjlt, heq⟩ := hnot
+  have hjlen : j < l.length := by
+    simpa using hjlt
+  have hilen : i < l.length := lt_trans hij hjlen
+  have hi : (l.map GridEdge.start)[i]? = (l[i]?).map GridEdge.start := by
+    rw [List.getElem?_map]
+  have hj : (l.map GridEdge.start)[j]? = (l[j]?).map GridEdge.start := by
+    rw [List.getElem?_map]
+  rw [hi, hj] at heq
+  exact ⟨i, j, hij, hjlen, heq⟩
+
+theorem exists_vertexSimpleClosedEdgeWalk_decomposition
+    {n : ℕ} {l : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk l) (hnodup : l.Nodup) :
+    ∃ L : List (List (GridEdge n)),
+      (∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α) ∧ l.Perm L.flatten := by
+  classical
+  let P : ℕ → Prop := fun m =>
+    ∀ (l : List (GridEdge n)), l.length = m → IsClosedEdgeWalk l → l.Nodup →
+      ∃ L : List (List (GridEdge n)),
+        (∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α) ∧ l.Perm L.flatten
+  have hmain : ∀ m, P m := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | h m ih =>
+      intro l hlen hclosed hnodup
+      by_cases hl0 : l = []
+      · subst l
+        exact ⟨[], by simp, by simp⟩
+      · by_cases hsimple : (l.map GridEdge.start).Nodup
+        · refine ⟨[l], ?_, ?_⟩
+          · intro α hα
+            simp only [List.mem_singleton] at hα
+            subst α
+            exact ⟨hl0, hclosed, hsimple⟩
+          · simp
+        · obtain ⟨i, j, hij, hjlen, hseq⟩ := exists_repeated_start_of_not_nodup hsimple
+          let l1 : List (GridEdge n) := (l.drop i).take (j - i)
+          let l2 : List (GridEdge n) := l.take i ++ l.drop j
+          have hi_len : i < l.length := lt_trans hij hjlen
+          have hstarteq : (l[i]'(lt_trans hij hjlen)).start = (l[j]'hjlen).start := by
+            have hi : l[i]? = some (l[i]'(lt_trans hij hjlen)) :=
+              List.getElem?_eq_getElem (lt_trans hij hjlen)
+            have hj : l[j]? = some (l[j]'hjlen) := List.getElem?_eq_getElem hjlen
+            rw [hi, hj] at hseq
+            exact Option.some.inj hseq
+          have hl1len : l1.length = j - i := by
+            have hle : j - i ≤ l.length - i := by omega
+            simp [l1, List.length_take, List.length_drop, Nat.min_eq_left hle]
+          have hl2len : l2.length = i + (l.length - j) := by
+            have hilt : i ≤ l.length := le_of_lt hi_len
+            simp [l2, List.length_take, List.length_drop, Nat.min_eq_left hilt]
+          have hl1_lt : l1.length < l.length := by rw [hl1len]; omega
+          have hl2_lt : l2.length < l.length := by rw [hl2len]; omega
+          have hcl1 : IsClosedEdgeWalk l1 := by
+            obtain ⟨v, hv⟩ := hclosed
+            have hdrop := edgeWalkFrom_drop_getElem_start hv hi_len
+            have hjdrop : j - i < (l.drop i).length := by
+              rw [List.length_drop]
+              omega
+            have htake := edgeWalkFrom_take_getElem_start hdrop hjdrop
+            have hentry : (l.drop i)[j - i] = l[j] := by
+              rw [List.getElem_drop]
+              congr 1
+              omega
+            have hstart : ((l.drop i)[j - i]).start = (l[i]).start := by
+              rw [hentry, hstarteq]
+            refine ⟨(l[i]).start, ?_⟩
+            have htake' := htake
+            rw [hstart] at htake'
+            simpa [l1] using htake'
+          have hcl2 : IsClosedEdgeWalk l2 := by
+            obtain ⟨v, hv⟩ := hclosed
+            have htake := edgeWalkFrom_take_getElem_start hv hi_len
+            have hdrop := edgeWalkFrom_drop_getElem_start hv hjlen
+            have hdrop' : EdgeWalkFrom (l[j]).start (l.drop j) v := by
+              simpa [hstarteq] using hdrop
+            have htake' : EdgeWalkFrom v (l.take i) (l[j]).start := by
+              simpa [hstarteq] using htake
+            have happ := edgeWalkFrom_append htake' hdrop'
+            exact ⟨v, by simpa [l2] using happ⟩
+          have hperm12 : l.Perm (l1 ++ l2) := perm_take_drop_split hij hjlen
+          have hnodup12 : (l1 ++ l2).Nodup := hperm12.nodup hnodup
+          have hnodup1 : l1.Nodup :=
+            List.Nodup.sublist (List.sublist_append_left l1 l2) hnodup12
+          have hnodup2 : l2.Nodup :=
+            List.Nodup.sublist (List.sublist_append_right l1 l2) hnodup12
+          obtain ⟨L1, hprop1, hperm1⟩ :=
+            ih l1.length (by omega) l1 rfl hcl1 hnodup1
+          obtain ⟨L2, hprop2, hperm2⟩ :=
+            ih l2.length (by omega) l2 rfl hcl2 hnodup2
+          refine ⟨L1 ++ L2, ?_, ?_⟩
+          · intro α hα
+            rcases List.mem_append.mp hα with h | h
+            · exact hprop1 α h
+            · exact hprop2 α h
+          · have hperm_flat : (l1 ++ l2).Perm (L1.flatten ++ L2.flatten) :=
+              hperm1.append hperm2
+            have hperm_all : l.Perm (L1.flatten ++ L2.flatten) :=
+              hperm12.trans hperm_flat
+            simpa [List.flatten_append] using hperm_all
+  exact hmain l.length l rfl hclosed hnodup
+
+lemma prod_map_flatten {n : ℕ} {G : Type*} [CommMonoid G]
+    (w : GridEdge n → G) (L : List (List (GridEdge n))) :
+    ((L.flatten).map w).prod = (L.map (fun α => (α.map w).prod)).prod := by
+  induction L with
+  | nil => simp
+  | cons α L ih =>
+      simp [List.flatten_cons, List.map_append, List.prod_append, Function.comp_def]
+
+theorem exists_vertexSimpleClosedEdgeWalk_decomposition_prod
+    {n : ℕ} {G : Type*} [CommMonoid G] {l : List (GridEdge n)}
+    (w : GridEdge n → G) (hclosed : IsClosedEdgeWalk l) (hnodup : l.Nodup) :
+    ∃ L : List (List (GridEdge n)),
+      (∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α) ∧
+      l.Perm L.flatten ∧
+      (l.map w).prod = (L.map (fun α => (α.map w).prod)).prod := by
+  obtain ⟨L, hprop, hperm⟩ :=
+    exists_vertexSimpleClosedEdgeWalk_decomposition (n := n) hclosed hnodup
+  refine ⟨L, hprop, hperm, ?_⟩
+  calc
+    (l.map w).prod = (L.flatten.map w).prod :=
+      (List.Perm.prod_eq (hperm.map w))
+    _ = (L.map (fun α => (α.map w).prod)).prod := prod_map_flatten w L
+
+lemma zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
+  have hlt := ZMod.val_lt a
+  have hval : ZMod.val a = 0 ∨ ZMod.val a = 1 := by omega
+  rcases hval with h0 | h1
+  · left
+    exact (ZMod.val_eq_zero a).mp h0
+  · right
+    exact (ZMod.val_eq_one (by omega) a).mp h1
+
+lemma zmod2_add_self (a : ZMod 2) : a + a = 0 := by
+  rcases zmod2_eq_zero_or_one a with h | h <;> rw [h] <;> decide
+
+lemma zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
+  calc
+    a = a + 0 := (add_zero a).symm
+    _ = a + (b + b) := by rw [zmod2_add_self b]
+    _ = (a + b) + b := by rw [← add_assoc]
+    _ = 0 + b := by rw [h]
+    _ = b := zero_add b
+
+/-- Indicator contribution to ray-crossing parity of cell `c`. -/
+
+def edgeRayCrossing {n : ℕ} (c : GridCell n) : GridEdge n → ZMod 2
+  | GridEdge.north k r => if r = c.2 ∧ c.1.val < k.val then 1 else 0
+  | GridEdge.south k r => if r = c.2 ∧ c.1.val < k.val then 1 else 0
+  | _ => 0
+
+/-- ZMod-2 ray-crossing weight of a cell with respect to an edge list. -/
+
+def rayCrossingZMod {n : ℕ} (l : List (GridEdge n)) (c : GridCell n) : ZMod 2 :=
+  (l.map (edgeRayCrossing c)).sum
+
+/-- Indicator for an undirected vertical segment on row `r` at column `k`. -/
+
+def verticalSegmentIndicator {n : ℕ} (k : Fin (n + 2)) (r : Fin (n + 1)) :
+    GridEdge n → ZMod 2
+  | GridEdge.north k' r' => if k' = k ∧ r' = r then 1 else 0
+  | GridEdge.south k' r' => if k' = k ∧ r' = r then 1 else 0
+  | _ => 0
+
+/-- Indicator for an undirected horizontal segment on row `r` at column `i`. -/
+
+def horizontalSegmentIndicator {n : ℕ} (i : Fin (n + 1)) (r : Fin (n + 2)) :
+    GridEdge n → ZMod 2
+  | GridEdge.east i' r' => if i' = i ∧ r' = r then 1 else 0
+  | GridEdge.west i' r' => if i' = i ∧ r' = r then 1 else 0
+  | _ => 0
+
+lemma edgeRayCrossing_add_horizontal {n : ℕ} {i i' j : Fin (n + 1)}
+    (hi' : i'.val = i.val + 1) (e : GridEdge n) :
+    edgeRayCrossing (i, j) e + edgeRayCrossing (i', j) e =
+      verticalSegmentIndicator i'.castSucc j e := by
+  cases e with
+  | east k r => simp [edgeRayCrossing, verticalSegmentIndicator]
+  | north k r =>
+      simp only [edgeRayCrossing, verticalSegmentIndicator]
+      by_cases hr : r = j
+      · subst hr
+        simp only [true_and]
+        by_cases hk : k = i'.castSucc
+        · subst hk
+          simp only [Fin.val_castSucc]
+          have h1 : i.val < i'.val := by omega
+          have h2 : ¬ i'.val < i'.val := by omega
+          simp [h1]
+        · have hkval : k.val ≠ i'.val := by
+            intro h
+            apply hk
+            apply Fin.ext
+            simpa [Fin.val_castSucc] using h
+          have hsame : (i.val < k.val) = (i'.val < k.val) := by
+            apply propext
+            constructor <;> intro h <;> omega
+          by_cases hlt : i'.val < k.val
+          · have hlti : i.val < k.val := by omega
+            simp [hlt, hlti, hk, zmod2_add_self]
+          · have hlti : ¬ i.val < k.val := by omega
+            simp [hlt, hlti, hk]
+      · have hr' : ¬ r = j := hr
+        simp [hr]
+  | west k r => simp [edgeRayCrossing, verticalSegmentIndicator]
+  | south k r =>
+      simp only [edgeRayCrossing, verticalSegmentIndicator]
+      by_cases hr : r = j
+      · subst hr
+        simp only [true_and]
+        by_cases hk : k = i'.castSucc
+        · subst hk
+          simp only [Fin.val_castSucc]
+          have h1 : i.val < i'.val := by omega
+          have h2 : ¬ i'.val < i'.val := by omega
+          simp [h1]
+        · have hkval : k.val ≠ i'.val := by
+            intro h
+            apply hk
+            apply Fin.ext
+            simpa [Fin.val_castSucc] using h
+          have hsame : (i.val < k.val) = (i'.val < k.val) := by
+            apply propext
+            constructor <;> intro h <;> omega
+          by_cases hlt : i'.val < k.val
+          · have hlti : i.val < k.val := by omega
+            simp [hlt, hlti, hk, zmod2_add_self]
+          · have hlti : ¬ i.val < k.val := by omega
+            simp [hlt, hlti, hk]
+      · simp [hr]
+
+lemma sum_map_add {α : Type*} (l : List α) (f g : α → ZMod 2) :
+    (l.map f).sum + (l.map g).sum = (l.map (fun a => f a + g a)).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+      simp only [List.map_cons, List.sum_cons]
+      calc
+        (f a + (l.map f).sum) + (g a + (l.map g).sum)
+            = (f a + g a) + ((l.map f).sum + (l.map g).sum) := by
+              abel
+        _ = (f a + g a) + (l.map (fun a => f a + g a)).sum := by rw [ih]
+        _ = ((f a + g a) + (l.map (fun a => f a + g a)).sum) := rfl
+
+lemma rayCrossingZMod_add_horizontal {n : ℕ} {i i' j : Fin (n + 1)}
+    (hi' : i'.val = i.val + 1) (l : List (GridEdge n)) :
+    rayCrossingZMod l (i, j) + rayCrossingZMod l (i', j) =
+      (l.map (verticalSegmentIndicator (i'.castSucc) j)).sum := by
+  unfold rayCrossingZMod
+  rw [sum_map_add]
+  congr 1
+  apply List.map_congr_left
+  intro e _
+  exact edgeRayCrossing_add_horizontal hi' e
+
+def vertexLinePotential {n : ℕ} (i j' : Fin (n + 1)) (v : GridVertex n) : ZMod 2 :=
+  if i.val < v.1.val ∧ v.2.val = j'.val then 1 else 0
+
+lemma edgeRayCrossing_add_vertical {n : ℕ} {i j j' : Fin (n + 1)}
+    (hj' : j'.val = j.val + 1) (e : GridEdge n) :
+    edgeRayCrossing (i, j) e + edgeRayCrossing (i, j') e +
+        horizontalSegmentIndicator i (j'.castSucc) e =
+      vertexLinePotential i j' e.start + vertexLinePotential i j' e.end := by
+  cases e with
+  | east k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, vertexLinePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hr : r.val = j'.val
+      · have hr' : r = j'.castSucc := by apply Fin.ext; simpa using hr
+        subst hr'
+        by_cases hk : k.val = i.val
+        · have hki : k = i := by apply Fin.ext; omega
+          subst hki
+          simp []
+        · have hki : k ≠ i := by intro h; apply hk; exact congrArg Fin.val h
+          by_cases hlt : i.val < k.val
+          · have hlt2 : i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2, zmod2_add_self]
+          · have hlt2 : ¬ i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2]
+      · have hr' : r ≠ j'.castSucc := by
+          intro h; apply hr; simpa using congrArg Fin.val h
+        simp [hr, hr']
+  | west k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, vertexLinePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hr : r.val = j'.val
+      · have hr' : r = j'.castSucc := by apply Fin.ext; simpa using hr
+        subst hr'
+        by_cases hk : k.val = i.val
+        · have hki : k = i := by apply Fin.ext; omega
+          subst hki
+          simp []
+        · have hki : k ≠ i := by intro h; apply hk; exact congrArg Fin.val h
+          by_cases hlt : i.val < k.val
+          · have hlt2 : i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2, zmod2_add_self]
+          · have hlt2 : ¬ i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2]
+      · have hr' : r ≠ j'.castSucc := by
+          intro h; apply hr; simpa using congrArg Fin.val h
+        simp [hr, hr']
+  | north k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, vertexLinePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hk : i.val < k.val
+      · by_cases hr0 : r.val = j.val
+        · have hne : j.val ≠ j'.val := by omega
+          have hne' : j'.val ≠ j.val := by omega
+          have h1 : j.val + 1 = j'.val := by omega
+          have hrj' : r.val + 1 = j'.val := by omega
+          simp [hk, hr0, hne, h1, Fin.ext_iff]
+        · by_cases hr1 : r.val = j'.val
+          · have hne : ¬ j'.val = j.val := by omega
+            have hne2 : ¬ j.val = j'.val := by omega
+            simp [hk, hr1, hne, Fin.ext_iff]
+          · have hnot : r.val + 1 ≠ j'.val := by omega
+            have hne : ¬ j.val = j'.val := by omega
+            have hne2 : ¬ j'.val = j.val := by omega
+            simp [hk, hr0, hr1, hnot, Fin.ext_iff]
+      · simp [hk]
+  | south k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, vertexLinePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hk : i.val < k.val
+      · by_cases hr0 : r.val = j.val
+        · have hne : j.val ≠ j'.val := by omega
+          have hne' : j'.val ≠ j.val := by omega
+          have h1 : j.val + 1 = j'.val := by omega
+          have hrj' : r.val + 1 = j'.val := by omega
+          simp [hk, hr0, hne, h1, Fin.ext_iff]
+        · by_cases hr1 : r.val = j'.val
+          · have hne : ¬ j'.val = j.val := by omega
+            have hne2 : ¬ j.val = j'.val := by omega
+            simp [hk, hr1, hne, Fin.ext_iff]
+          · have hnot : r.val + 1 ≠ j'.val := by omega
+            have hne : ¬ j.val = j'.val := by omega
+            have hne2 : ¬ j'.val = j.val := by omega
+            simp [hk, hr0, hr1, hnot, Fin.ext_iff]
+      · simp [hk]
+
+lemma edgeWalkFrom_sum_endpoints {n : ℕ} {P : GridVertex n → ZMod 2}
+    {v w : GridVertex n} {l : List (GridEdge n)} (h : EdgeWalkFrom v l w) :
+    (l.map (fun e => P e.start + P e.end)).sum = P v + P w := by
+  induction l generalizing v with
+  | nil =>
+      simp only [edgeWalkFrom_nil] at h
+      subst h
+      simp [zmod2_add_self]
+  | cons e es ih =>
+      rcases h with ⟨hv, htail⟩
+      simp only [List.map_cons, List.sum_cons]
+      have htail' := ih htail
+      rw [htail', hv]
+      calc
+        (P v + P e.end) + (P e.end + P w)
+            = P v + (P e.end + P e.end) + P w := by abel
+        _ = P v + 0 + P w := by rw [zmod2_add_self]
+        _ = P v + P w := by rw [add_zero]
+
+lemma closedWalk_sum_endpoints_zero {n : ℕ} {P : GridVertex n → ZMod 2}
+    {l : List (GridEdge n)} (h : IsClosedEdgeWalk l) :
+    (l.map (fun e => P e.start + P e.end)).sum = 0 := by
+  obtain ⟨v, hv⟩ := h
+  rw [edgeWalkFrom_sum_endpoints hv]
+  exact zmod2_add_self (P v)
+
+lemma rayCrossingZMod_add_vertical {n : ℕ} {i j j' : Fin (n + 1)}
+    (hj' : j'.val = j.val + 1) (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) :
+    rayCrossingZMod l (i, j) + rayCrossingZMod l (i, j') =
+      (l.map (horizontalSegmentIndicator i (j'.castSucc))).sum := by
+  let P : GridVertex n → ZMod 2 := vertexLinePotential i j'
+  have hsum_identity :
+      rayCrossingZMod l (i, j) + rayCrossingZMod l (i, j') +
+          (l.map (horizontalSegmentIndicator i j'.castSucc)).sum = 0 := by
+    unfold rayCrossingZMod
+    have h12 : (l.map (edgeRayCrossing (i, j))).sum +
+          (l.map (edgeRayCrossing (i, j'))).sum
+        = (l.map (fun e => edgeRayCrossing (i, j) e +
+            edgeRayCrossing (i, j') e)).sum := by
+      rw [sum_map_add]
+    have h12h : (l.map (fun e => edgeRayCrossing (i, j) e +
+            edgeRayCrossing (i, j') e)).sum +
+          (l.map (horizontalSegmentIndicator i j'.castSucc)).sum
+        = (l.map (fun e => edgeRayCrossing (i, j) e + edgeRayCrossing (i, j') e +
+              horizontalSegmentIndicator i j'.castSucc e)).sum := by
+      rw [sum_map_add]
+    have hP := closedWalk_sum_endpoints_zero (P := P) hclosed
+    have hmap : l.map (fun e => edgeRayCrossing (i, j) e +
+            edgeRayCrossing (i, j') e +
+          horizontalSegmentIndicator i j'.castSucc e)
+        = l.map (fun e => P e.start + P e.end) := by
+      apply List.map_congr_left
+      intro e _
+      simpa [P] using edgeRayCrossing_add_vertical (i := i) (j := j) (j' := j') hj' e
+    calc
+      (l.map (edgeRayCrossing (i, j))).sum + (l.map (edgeRayCrossing (i, j'))).sum +
+          (l.map (horizontalSegmentIndicator i j'.castSucc)).sum
+          = (l.map (fun e => edgeRayCrossing (i, j) e +
+              edgeRayCrossing (i, j') e)).sum +
+              (l.map (horizontalSegmentIndicator i j'.castSucc)).sum := by rw [h12]
+      _ = (l.map (fun e => edgeRayCrossing (i, j) e + edgeRayCrossing (i, j') e +
+              horizontalSegmentIndicator i j'.castSucc e)).sum := by rw [h12h]
+      _ = (l.map (fun e => P e.start + P e.end)).sum := by rw [hmap]
+      _ = 0 := hP
+  exact zmod2_eq_of_add_eq_zero hsum_identity
+
+def verticalRowIndicator {n : ℕ} (j : Fin (n + 1)) : GridEdge n → ZMod 2
+  | GridEdge.north _ r => if r = j then 1 else 0
+  | GridEdge.south _ r => if r = j then 1 else 0
+  | _ => 0
+
+/-- Vertex potential detecting the row line of a vertical edge. -/
+
+def rowLinePotential {n : ℕ} (j : Fin (n + 1)) (v : GridVertex n) : ZMod 2 :=
+  if j.val < v.2.val then 1 else 0
+
+lemma verticalRowIndicator_eq_potential {n : ℕ} {j : Fin (n + 1)}
+    (e : GridEdge n) :
+    verticalRowIndicator j e =
+      rowLinePotential j e.start + rowLinePotential j e.end := by
+  cases e with
+  | east k r =>
+      simp only [verticalRowIndicator, rowLinePotential]
+      by_cases hr : j.val < r.val
+      · simp [hr, zmod2_add_self]
+      · have hr' : ¬ j.val < r.val := hr
+        simp [hr']
+  | west k r =>
+      simp only [verticalRowIndicator, rowLinePotential]
+      by_cases hr : j.val < r.val
+      · simp [hr, zmod2_add_self]
+      · have hr' : ¬ j.val < r.val := hr
+        simp [hr']
+  | north k r =>
+      simp only [verticalRowIndicator, rowLinePotential, 
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hr : r = j
+      · subst r
+        have h1 : j.val < j.val + 1 := by omega
+        have h2 : ¬ j.val < j.val := by omega
+        simp [h1]
+      · have hne : r.val ≠ j.val := fun h => hr (Fin.ext h)
+        by_cases hlt : j.val < r.val
+        · have hlt2 : j.val < r.val + 1 := by omega
+          simp [hr, hlt, hlt2, zmod2_add_self]
+        · have hlt2 : ¬ j.val < r.val + 1 := by omega
+          simp [hr, hlt, hlt2]
+  | south k r =>
+      simp only [verticalRowIndicator, rowLinePotential, 
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hr : r = j
+      · subst r
+        have h1 : j.val < j.val + 1 := by omega
+        have h2 : ¬ j.val < j.val := by omega
+        simp [h1]
+      · have hne : r.val ≠ j.val := fun h => hr (Fin.ext h)
+        by_cases hlt : j.val < r.val
+        · have hlt2 : j.val < r.val + 1 := by omega
+          simp [hr, hlt, hlt2, zmod2_add_self]
+        · have hlt2 : ¬ j.val < r.val + 1 := by omega
+          simp [hr, hlt, hlt2]
+
+lemma totalVerticalRowWeight_zero {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) (j : Fin (n + 1)) :
+    (l.map (verticalRowIndicator j)).sum = 0 := by
+  have hP := closedWalk_sum_endpoints_zero (P := rowLinePotential j) hclosed
+  have hmap : l.map (verticalRowIndicator j) =
+      l.map (fun e => rowLinePotential j e.start + rowLinePotential j e.end) := by
+    apply List.map_congr_left
+    intro e _
+    exact verticalRowIndicator_eq_potential e
+  rw [hmap, hP]
+
+def linePotential {n : ℕ} (i : Fin (n + 1)) (r : Fin (n + 2)) (v : GridVertex n) : ZMod 2 :=
+  if i.val < v.1.val ∧ v.2.val = r.val then 1 else 0
+
+lemma edgeRayCrossing_add_bottom {n : ℕ} (i : Fin (n + 1)) (e : GridEdge n) :
+    edgeRayCrossing (i, (0 : Fin (n + 1))) e +
+        horizontalSegmentIndicator i (0 : Fin (n + 2)) e =
+      linePotential i 0 e.start + linePotential i 0 e.end := by
+  cases e with
+  | east k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hr : r.val = 0
+      · have hr0 : r = 0 := Fin.ext hr
+        subst r
+        by_cases hk : k.val = i.val
+        · have hki : k = i := Fin.ext hk
+          subst k
+          have hlt : i.val < i.val + 1 := by omega
+          have hnlt : ¬ i.val < i.val := by omega
+          simp [hlt]
+        · have hki : k ≠ i := fun h => hk (congrArg Fin.val h)
+          by_cases hlt : i.val < k.val
+          · have hlt2 : i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2, zmod2_add_self]
+          · have hlt2 : ¬ i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2]
+      · have hr0 : r ≠ 0 := fun h => hr (congrArg Fin.val h)
+        simp [hr, hr0]
+  | west k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hr : r.val = 0
+      · have hr0 : r = 0 := Fin.ext hr
+        subst r
+        by_cases hk : k.val = i.val
+        · have hki : k = i := Fin.ext hk
+          subst k
+          have hlt : i.val < i.val + 1 := by omega
+          have hnlt : ¬ i.val < i.val := by omega
+          simp [hlt]
+        · have hki : k ≠ i := fun h => hk (congrArg Fin.val h)
+          by_cases hlt : i.val < k.val
+          · have hlt2 : i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2, zmod2_add_self]
+          · have hlt2 : ¬ i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2]
+      · have hr0 : r ≠ 0 := fun h => hr (congrArg Fin.val h)
+        simp [hr, hr0]
+  | north k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hk : i.val < k.val
+      · by_cases hr : r.val = 0
+        · have hr0 : r = 0 := Fin.ext hr
+          subst r
+          simp [hk]
+        · have hr0 : r ≠ 0 := fun h => hr (congrArg Fin.val h)
+          have h1 : r.val + 1 ≠ 0 := by omega
+          simp [hk, hr, hr0]
+      · simp [hk]
+  | south k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ]
+      by_cases hk : i.val < k.val
+      · by_cases hr : r.val = 0
+        · have hr0 : r = 0 := Fin.ext hr
+          subst r
+          simp [hk]
+        · have hr0 : r ≠ 0 := fun h => hr (congrArg Fin.val h)
+          have h1 : r.val + 1 ≠ 0 := by omega
+          simp [hk, hr, hr0]
+      · simp [hk]
+
+lemma edgeRayCrossing_add_top {n : ℕ} (i : Fin (n + 1)) (e : GridEdge n) :
+    edgeRayCrossing (i, Fin.last n) e +
+        horizontalSegmentIndicator i (Fin.last (n + 1)) e =
+      linePotential i (Fin.last (n + 1)) e.start +
+        linePotential i (Fin.last (n + 1)) e.end := by
+  cases e with
+  | east k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ,
+        Fin.val_last]
+      by_cases hr : r = Fin.last (n + 1)
+      · subst r
+        by_cases hk : k.val = i.val
+        · have hki : k = i := Fin.ext hk
+          subst k
+          have hlt : i.val < i.val + 1 := by omega
+          have hnlt : ¬ i.val < i.val := by omega
+          simp [hlt]
+        · have hki : k ≠ i := fun h => hk (congrArg Fin.val h)
+          by_cases hlt : i.val < k.val
+          · have hlt2 : i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2, zmod2_add_self]
+          · have hlt2 : ¬ i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2]
+      · have hrne : ¬ r.val = n + 1 := fun h => hr (Fin.ext h)
+        simp [hr, hrne]
+  | west k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ,
+        Fin.val_last]
+      by_cases hr : r = Fin.last (n + 1)
+      · subst r
+        by_cases hk : k.val = i.val
+        · have hki : k = i := Fin.ext hk
+          subst k
+          have hlt : i.val < i.val + 1 := by omega
+          have hnlt : ¬ i.val < i.val := by omega
+          simp [hlt]
+        · have hki : k ≠ i := fun h => hk (congrArg Fin.val h)
+          by_cases hlt : i.val < k.val
+          · have hlt2 : i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2, zmod2_add_self]
+          · have hlt2 : ¬ i.val < k.val + 1 := by omega
+            simp [hki, hlt, hlt2]
+      · have hrne : ¬ r.val = n + 1 := fun h => hr (Fin.ext h)
+        simp [hr, hrne]
+  | north k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ,
+        Fin.val_last]
+      by_cases hk : i.val < k.val
+      · by_cases hr : r = Fin.last n
+        · subst r
+          have h1 : n + 1 = n + 1 := rfl
+          simp [hk]
+        · have hrne : ¬ r.val = n := fun h => hr (Fin.ext h)
+          have h2 : r.val + 1 ≠ n + 1 := by omega
+          have h3 : r.val ≠ n + 1 := by have := r.isLt; omega
+          simp [hk, hr, hrne, h3]
+      · simp [hk]
+  | south k r =>
+      simp only [edgeRayCrossing, horizontalSegmentIndicator, linePotential,
+        Fin.val_castSucc, Fin.val_succ,
+        Fin.val_last]
+      by_cases hk : i.val < k.val
+      · by_cases hr : r = Fin.last n
+        · subst r
+          simp [hk]
+        · have hrne : ¬ r.val = n := fun h => hr (Fin.ext h)
+          have h2 : r.val + 1 ≠ n + 1 := by omega
+          have h3 : r.val ≠ n + 1 := by have := r.isLt; omega
+          simp [hk, hr, hrne, h3]
+      · simp [hk]
+
+lemma rayCrossingZMod_add_segment_eq_zero {n : ℕ} {l : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk l) (c : GridCell n)
+    (fseg : GridEdge n → ZMod 2) (P : GridVertex n → ZMod 2)
+    (hpt : ∀ e : GridEdge n, edgeRayCrossing c e + fseg e = P e.start + P e.end) :
+    rayCrossingZMod l c + (l.map fseg).sum = 0 := by
+  unfold rayCrossingZMod
+  have hsum : (l.map (edgeRayCrossing c)).sum + (l.map fseg).sum =
+      (l.map (fun e => P e.start + P e.end)).sum := by
+    calc
+      (l.map (edgeRayCrossing c)).sum + (l.map fseg).sum
+          = (l.map (fun e => edgeRayCrossing c e + fseg e)).sum := by
+            rw [sum_map_add]
+      _ = (l.map (fun e => P e.start + P e.end)).sum := by
+            congr 1
+            apply List.map_congr_left
+            intro e _
+            exact hpt e
+  rw [hsum, closedWalk_sum_endpoints_zero (P := P) hclosed]
+
+lemma rayCrossingZMod_bottom {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) (i : Fin (n + 1)) :
+    rayCrossingZMod l (i, 0) =
+      (l.map (horizontalSegmentIndicator i (0 : Fin (n + 2)))).sum := by
+  have h := rayCrossingZMod_add_segment_eq_zero hclosed (i, 0)
+    (horizontalSegmentIndicator i (0 : Fin (n + 2))) (linePotential i 0)
+    (fun e => edgeRayCrossing_add_bottom i e)
+  exact zmod2_eq_of_add_eq_zero h
+
+lemma rayCrossingZMod_top {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) (i : Fin (n + 1)) :
+    rayCrossingZMod l (i, Fin.last n) =
+      (l.map (horizontalSegmentIndicator i (Fin.last (n + 1)))).sum := by
+  have h := rayCrossingZMod_add_segment_eq_zero hclosed (i, Fin.last n)
+    (horizontalSegmentIndicator i (Fin.last (n + 1))) (linePotential i (Fin.last (n + 1)))
+    (fun e => edgeRayCrossing_add_top i e)
+  exact zmod2_eq_of_add_eq_zero h
+
+lemma edgeRayCrossing_add_left {n : ℕ} {j : Fin (n + 1)} (e : GridEdge n) :
+    edgeRayCrossing (0, j) e + verticalSegmentIndicator (0 : Fin (n + 2)) j e =
+      verticalRowIndicator j e := by
+  cases e with
+  | east k r => simp [edgeRayCrossing, verticalSegmentIndicator, verticalRowIndicator]
+  | west k r => simp [edgeRayCrossing, verticalSegmentIndicator, verticalRowIndicator]
+  | north k r =>
+      simp only [edgeRayCrossing, verticalSegmentIndicator, verticalRowIndicator,
+        Fin.val_zero]
+      by_cases hr : r = j
+      · subst r
+        by_cases hk : k = 0
+        · subst hk
+          simp []
+        · have hkval : 0 < k.val := by
+            have := k.isLt
+            by_contra hc
+            apply hk
+            apply Fin.ext
+            simp only [Fin.val_zero]
+            omega
+          simp [hk, hkval]
+      · simp [hr]
+  | south k r =>
+      simp only [edgeRayCrossing, verticalSegmentIndicator, verticalRowIndicator,
+        Fin.val_zero]
+      by_cases hr : r = j
+      · subst r
+        by_cases hk : k = 0
+        · subst hk
+          simp []
+        · have hkval : 0 < k.val := by
+            have := k.isLt
+            by_contra hc
+            apply hk
+            apply Fin.ext
+            simp only [Fin.val_zero]
+            omega
+          simp [hk, hkval]
+      · simp [hr]
+
+lemma rayCrossingZMod_left {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) (j : Fin (n + 1)) :
+    rayCrossingZMod l (0, j) =
+      (l.map (verticalSegmentIndicator (0 : Fin (n + 2)) j)).sum := by
+  unfold rayCrossingZMod
+  have hsum : (l.map (edgeRayCrossing (0, j))).sum +
+        (l.map (verticalSegmentIndicator (0 : Fin (n + 2)) j)).sum =
+      (l.map (verticalRowIndicator j)).sum := by
+    calc
+      (l.map (edgeRayCrossing (0, j))).sum +
+          (l.map (verticalSegmentIndicator (0 : Fin (n + 2)) j)).sum
+          = (l.map (fun e => edgeRayCrossing (0, j) e +
+              verticalSegmentIndicator (0 : Fin (n + 2)) j e)).sum := by
+            rw [sum_map_add]
+      _ = (l.map (verticalRowIndicator j)).sum := by
+            congr 1
+            apply List.map_congr_left
+            intro e _
+            exact edgeRayCrossing_add_left e
+  have hzero := totalVerticalRowWeight_zero l hclosed j
+  rw [hzero] at hsum
+  exact zmod2_eq_of_add_eq_zero hsum
+
+lemma edgeRayCrossing_right {n : ℕ} {j : Fin (n + 1)} (e : GridEdge n) :
+    edgeRayCrossing (Fin.last n, j) e =
+      verticalSegmentIndicator (Fin.last (n + 1)) j e := by
+  cases e with
+  | east k r => simp [edgeRayCrossing, verticalSegmentIndicator]
+  | west k r => simp [edgeRayCrossing, verticalSegmentIndicator]
+  | north k r =>
+      simp only [edgeRayCrossing, verticalSegmentIndicator, Fin.val_last]
+      by_cases hr : r = j
+      · subst r
+        by_cases hk : k = Fin.last (n + 1)
+        · subst hk
+          simp [Fin.val_last]
+        · have hklt : ¬ n < k.val := by
+            intro hgt
+            apply hk
+            apply Fin.ext
+            have := k.isLt
+            simp only [Fin.val_last]
+            omega
+          simp [hk, hklt]
+      · simp [hr]
+  | south k r =>
+      simp only [edgeRayCrossing, verticalSegmentIndicator, Fin.val_last]
+      by_cases hr : r = j
+      · subst r
+        by_cases hk : k = Fin.last (n + 1)
+        · subst hk
+          simp [Fin.val_last]
+        · have hklt : ¬ n < k.val := by
+            intro hgt
+            apply hk
+            apply Fin.ext
+            have := k.isLt
+            simp only [Fin.val_last]
+            omega
+          simp [hk, hklt]
+      · simp [hr]
+
+lemma rayCrossingZMod_right {n : ℕ} (l : List (GridEdge n))
+    (j : Fin (n + 1)) :
+    rayCrossingZMod l (Fin.last n, j) =
+      (l.map (verticalSegmentIndicator (Fin.last (n + 1)) j)).sum := by
+  unfold rayCrossingZMod
+  congr 1
+  apply List.map_congr_left
+  intro e _
+  exact edgeRayCrossing_right e
+
+def leftCell {n : ℕ} : GridEdge n → Option (GridCell n)
+  | GridEdge.east i j =>
+      if h : j.val < n + 1 then some (i, ⟨j.val, h⟩) else none
+  | GridEdge.north i j =>
+      if h : 0 < i.val then some (⟨i.val - 1, by omega⟩, j) else none
+  | GridEdge.west i j =>
+      if h : 0 < j.val then some (i, ⟨j.val - 1, by omega⟩) else none
+  | GridEdge.south i j =>
+      if h : i.val < n + 1 then some (⟨i.val, h⟩, j) else none
+
+/-- The cell on the right of an oriented grid edge. -/
+
+def rightCell {n : ℕ} (e : GridEdge n) : Option (GridCell n) :=
+  leftCell e.reverse
+
+lemma mem_badEdges_iff_leftCell_mem {n : ℕ} {B : Finset (GridCell n)}
+    (e : GridEdge n) :
+    e ∈ badEdges n B ↔ ∃ c, leftCell e = some c ∧ c ∈ B := by
+  cases e with
+  | east i j =>
+      rw [east_mem_badEdges_iff, exists_castPred_iff (P := fun r => (i, r) ∈ B)]
+      by_cases h : j.val < n + 1
+      · rw [dite_eq_left h]
+        have hcell : leftCell (GridEdge.east i j) = some (i, ⟨j.val, h⟩) := by
+          simp [leftCell, h]
+        simp [hcell]
+      · rw [dite_eq_right h]
+        have hcell : leftCell (GridEdge.east i j) = none := by simp [leftCell, h]
+        simp [hcell]
+  | north i j =>
+      rw [north_mem_badEdges_iff, exists_pred_iff (P := fun r => (r, j) ∈ B)]
+      by_cases h : 0 < i.val
+      · rw [dite_eq_left h]
+        have hcell : leftCell (GridEdge.north i j) =
+            some (⟨i.val - 1, by omega⟩, j) := by simp [leftCell, h]
+        simp [hcell]
+      · rw [dite_eq_right h]
+        have hcell : leftCell (GridEdge.north i j) = none := by simp [leftCell, h]
+        simp [hcell]
+  | west i j =>
+      rw [west_mem_badEdges_iff, exists_pred_iff (P := fun r => (i, r) ∈ B)]
+      by_cases h : 0 < j.val
+      · rw [dite_eq_left h]
+        have hcell : leftCell (GridEdge.west i j) =
+            some (i, ⟨j.val - 1, by omega⟩) := by simp [leftCell, h]
+        simp [hcell]
+      · rw [dite_eq_right h]
+        have hcell : leftCell (GridEdge.west i j) = none := by simp [leftCell, h]
+        simp [hcell]
+  | south i j =>
+      rw [south_mem_badEdges_iff, exists_castPred_iff (P := fun r => (r, j) ∈ B)]
+      by_cases h : i.val < n + 1
+      · rw [dite_eq_left h]
+        have hcell : leftCell (GridEdge.south i j) = some (⟨i.val, h⟩, j) := by
+          simp [leftCell, h]
+        simp [hcell]
+      · rw [dite_eq_right h]
+        have hcell : leftCell (GridEdge.south i j) = none := by simp [leftCell, h]
+        simp [hcell]
+
+/-- The ray-crossing parity of the optional left/right cell of an edge. -/
+
+def optParity {n : ℕ} (l : List (GridEdge n)) : Option (GridCell n) → ZMod 2
+  | none => 0
+  | some c => rayCrossingZMod l c
 
 /-- The ray-crossing parity of a cell with respect to a list of oriented edges. -/
 def rayCrossingParity {n : ℕ} (l : List (GridEdge n)) (c : GridCell n) : Bool :=
-  decide (rayCrossingCount l c.2 c.1 % 2 = 1)
+  decide (rayCrossingZMod l c = 1)
 
-/-- The finite set of grid cells interior to a rectilinear edge list, defined by
-ray-crossing parity. -/
 def rayCrossingInterior {n : ℕ} (l : List (GridEdge n)) : Finset (GridCell n) :=
-  Finset.univ.filter (fun c : GridCell n => rayCrossingParity l c = true)
+  Finset.univ.filter (fun c : GridCell n => rayCrossingZMod l c = 1)
 
-@[simp] lemma rayCrossingCount_nil {n : ℕ} (j i : Fin (n + 1)) :
-    rayCrossingCount ([] : List (GridEdge n)) j i = 0 := rfl
+lemma exists_mem_rayCrossingInterior_iff {n : ℕ} (l : List (GridEdge n))
+    (o : Option (GridCell n)) :
+    (∃ c, o = some c ∧ c ∈ rayCrossingInterior l) ↔ optParity l o = 1 := by
+  cases o with
+  | none => simp [optParity]
+  | some c => simp [optParity, rayCrossingInterior]
+
+lemma not_exists_mem_rayCrossingInterior_iff {n : ℕ} (l : List (GridEdge n))
+    (o : Option (GridCell n)) :
+    (¬ ∃ c, o = some c ∧ c ∈ rayCrossingInterior l) ↔ optParity l o = 0 := by
+  have hiff := exists_mem_rayCrossingInterior_iff l o
+  by_cases h : ∃ c, o = some c ∧ c ∈ rayCrossingInterior l
+  · have h1 : optParity l o = 1 := hiff.mp h
+    constructor
+    · intro hn; exact absurd h hn
+    · intro h0; rw [h1] at h0; exact absurd h0 (by decide)
+  · have hzero : optParity l o = 0 := by
+      rcases zmod2_eq_zero_or_one (optParity l o) with h0 | h1
+      · exact h0
+      · exact absurd (hiff.mpr h1) h
+    constructor
+    · intro _; exact hzero
+    · intro _; exact h
+
+lemma mem_badBoundaryEdges_rayCrossingInterior_iff {n : ℕ} (l : List (GridEdge n))
+    (e : GridEdge n) :
+    e ∈ badBoundaryEdges n (rayCrossingInterior l) ↔
+      optParity l (leftCell e) = 1 ∧ optParity l (rightCell e) = 0 := by
+  rw [badBoundaryEdges, Finset.mem_filter]
+  have hL := mem_badEdges_iff_leftCell_mem (B := rayCrossingInterior l) e
+  have hR : e.reverse ∈ badEdges n (rayCrossingInterior l) ↔
+      ∃ c, rightCell e = some c ∧ c ∈ rayCrossingInterior l :=
+    mem_badEdges_iff_leftCell_mem (B := rayCrossingInterior l) e.reverse
+  rw [hL, hR]
+  exact and_congr (exists_mem_rayCrossingInterior_iff l (leftCell e))
+    (not_exists_mem_rayCrossingInterior_iff l (rightCell e))
+
+def segmentWeight {n : ℕ} (l : List (GridEdge n)) : GridEdge n → ZMod 2
+  | GridEdge.east i j => (l.map (horizontalSegmentIndicator i j)).sum
+  | GridEdge.north k r => (l.map (verticalSegmentIndicator k r)).sum
+  | GridEdge.west i j => (l.map (horizontalSegmentIndicator i j)).sum
+  | GridEdge.south k r => (l.map (verticalSegmentIndicator k r)).sum
+
+lemma optParity_east_sum {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) {i : Fin (n + 1)} {j : Fin (n + 2)} :
+    optParity l (leftCell (GridEdge.east i j)) +
+        optParity l (rightCell (GridEdge.east i j)) =
+      (l.map (horizontalSegmentIndicator i j)).sum := by
+  by_cases hj0 : j.val = 0
+  · have hj : j = 0 := Fin.ext hj0
+    subst j
+    have hcellL : leftCell (GridEdge.east i 0) =
+        some (i, (0 : Fin (n + 1))) := by
+      apply congrArg (fun r => some (i, r))
+      apply Fin.ext
+      rfl
+    have hcellR : rightCell (GridEdge.east i 0) = none := by
+      simp [rightCell, leftCell]
+    rw [hcellL, hcellR]
+    simpa [optParity] using rayCrossingZMod_bottom l hclosed i
+  · by_cases htop : j = Fin.last (n + 1)
+    · subst j
+      have hcellL : leftCell (GridEdge.east i (Fin.last (n + 1))) = none := by
+        simp [leftCell]
+      have hcellR : rightCell (GridEdge.east i (Fin.last (n + 1))) =
+          some (i, Fin.last n) := by
+        simp [rightCell, leftCell, Fin.val_last, Fin.ext_iff]
+      rw [hcellL, hcellR]
+      simpa [optParity] using rayCrossingZMod_top l hclosed i
+    · have hjnlast : j.val < n + 1 := by
+        have hjlt := j.isLt
+        by_contra hc
+        apply htop
+        apply Fin.ext
+        simp only [Fin.val_last]
+        omega
+      have hjpos : 0 < j.val := by
+        omega
+      let lower : Fin (n + 1) := ⟨j.val - 1, by omega⟩
+      let upper : Fin (n + 1) := ⟨j.val, hjnlast⟩
+      have hcellL : leftCell (GridEdge.east i j) = some (i, upper) := by
+        simp [leftCell, upper, hjnlast]
+      have hcellR : rightCell (GridEdge.east i j) = some (i, lower) := by
+        simp [rightCell, leftCell, lower, hjpos]
+      rw [hcellL, hcellR]
+      simp only [optParity]
+      have hup : upper.val = lower.val + 1 := by
+        dsimp [upper, lower]
+        omega
+      have htoggle := rayCrossingZMod_add_vertical (i := i) (j := lower) (j' := upper) hup l hclosed
+      have hcomm : rayCrossingZMod l (i, upper) + rayCrossingZMod l (i, lower) =
+          rayCrossingZMod l (i, lower) + rayCrossingZMod l (i, upper) := add_comm _ _
+      rw [hcomm, htoggle]
+      have hcast : upper.castSucc = j := by
+        apply Fin.ext
+        simp [upper]
+      rw [hcast]
+
+lemma optParity_west_sum {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) {i : Fin (n + 1)} {j : Fin (n + 2)} :
+    optParity l (leftCell (GridEdge.west i j)) +
+        optParity l (rightCell (GridEdge.west i j)) =
+      (l.map (horizontalSegmentIndicator i j)).sum := by
+  by_cases hj0 : j.val = 0
+  · have hj : j = 0 := Fin.ext hj0
+    subst j
+    have hcellL : leftCell (GridEdge.west i 0) = none := by
+      simp [leftCell]
+    have hcellR : rightCell (GridEdge.west i 0) = some (i, (0 : Fin (n + 1))) := by
+      apply congrArg (fun r => some (i, r))
+      apply Fin.ext
+      rfl
+    rw [hcellL, hcellR]
+    simpa [optParity] using rayCrossingZMod_bottom l hclosed i
+  · by_cases htop : j = Fin.last (n + 1)
+    · subst j
+      have hcellL : leftCell (GridEdge.west i (Fin.last (n + 1))) =
+          some (i, Fin.last n) := by
+        simp [leftCell, Fin.val_last, Fin.ext_iff]
+      have hcellR : rightCell (GridEdge.west i (Fin.last (n + 1))) = none := by
+        simp [rightCell, leftCell]
+      rw [hcellL, hcellR]
+      simpa [optParity] using rayCrossingZMod_top l hclosed i
+    · have hjnlast : j.val < n + 1 := by
+        have hjlt := j.isLt
+        by_contra hc
+        apply htop
+        apply Fin.ext
+        simp only [Fin.val_last]
+        omega
+      have hjpos : 0 < j.val := by omega
+      let lower : Fin (n + 1) := ⟨j.val - 1, by omega⟩
+      let upper : Fin (n + 1) := ⟨j.val, hjnlast⟩
+      have hcellL : leftCell (GridEdge.west i j) = some (i, lower) := by
+        simp [leftCell, lower, hjpos]
+      have hcellR : rightCell (GridEdge.west i j) = some (i, upper) := by
+        simp [rightCell, leftCell, upper, hjnlast]
+      rw [hcellL, hcellR]
+      simp only [optParity]
+      have hup : upper.val = lower.val + 1 := by
+        dsimp [upper, lower]
+        omega
+      have htoggle := rayCrossingZMod_add_vertical (i := i) (j := lower) (j' := upper) hup l hclosed
+      rw [htoggle]
+      have hcast : upper.castSucc = j := by
+        apply Fin.ext
+        simp [upper]
+
+      rw [hcast]
+
+lemma optParity_north_sum {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) {k : Fin (n + 2)} {r : Fin (n + 1)} :
+    optParity l (leftCell (GridEdge.north k r)) +
+        optParity l (rightCell (GridEdge.north k r)) =
+      (l.map (verticalSegmentIndicator k r)).sum := by
+  by_cases hk0 : k.val = 0
+  · have hk : k = 0 := Fin.ext hk0
+    subst k
+    have hcellL : leftCell (GridEdge.north 0 r) = none := by
+      simp [leftCell]
+    have hcellR : rightCell (GridEdge.north 0 r) = some ((0 : Fin (n + 1)), r) := by
+      apply congrArg (fun c => some (c, r))
+      apply Fin.ext
+      rfl
+    rw [hcellL, hcellR]
+    simpa [optParity] using rayCrossingZMod_left l hclosed r
+  · by_cases htop : k = Fin.last (n + 1)
+    · subst k
+      have hcellL : leftCell (GridEdge.north (Fin.last (n + 1)) r) =
+          some (Fin.last n, r) := by
+        simp [leftCell, Fin.val_last, Fin.ext_iff]
+      have hcellR : rightCell (GridEdge.north (Fin.last (n + 1)) r) = none := by
+        simp [rightCell, leftCell]
+      rw [hcellL, hcellR]
+      simpa [optParity] using rayCrossingZMod_right l r
+    · have hknlast : k.val < n + 1 := by
+        have hklt := k.isLt
+        by_contra hc
+        apply htop
+        apply Fin.ext
+        simp only [Fin.val_last]
+        omega
+      have hkpos : 0 < k.val := by omega
+      let lower : Fin (n + 1) := ⟨k.val - 1, by omega⟩
+      let upper : Fin (n + 1) := ⟨k.val, hknlast⟩
+      have hcellL : leftCell (GridEdge.north k r) = some (lower, r) := by
+        simp [leftCell, lower, hkpos]
+      have hcellR : rightCell (GridEdge.north k r) = some (upper, r) := by
+        simp [rightCell, leftCell, upper, hknlast]
+      rw [hcellL, hcellR]
+      simp only [optParity]
+      have hup : upper.val = lower.val + 1 := by
+        dsimp [upper, lower]
+        omega
+      have htoggle := rayCrossingZMod_add_horizontal (i := lower) (i' := upper)
+        (j := r) hup l
+      rw [htoggle]
+      have hcast : upper.castSucc = k := by
+        apply Fin.ext
+        simp [upper]
+
+      rw [hcast]
+
+lemma optParity_south_sum {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) {k : Fin (n + 2)} {r : Fin (n + 1)} :
+    optParity l (leftCell (GridEdge.south k r)) +
+        optParity l (rightCell (GridEdge.south k r)) =
+      (l.map (verticalSegmentIndicator k r)).sum := by
+  by_cases hk0 : k.val = 0
+  · have hk : k = 0 := Fin.ext hk0
+    subst k
+    have hcellL : leftCell (GridEdge.south 0 r) = some ((0 : Fin (n + 1)), r) := by
+      apply congrArg (fun c => some (c, r))
+      apply Fin.ext
+      rfl
+    have hcellR : rightCell (GridEdge.south 0 r) = none := by
+      simp [rightCell, leftCell]
+    rw [hcellL, hcellR]
+    simpa [optParity] using rayCrossingZMod_left l hclosed r
+  · by_cases htop : k = Fin.last (n + 1)
+    · subst k
+      have hcellL : leftCell (GridEdge.south (Fin.last (n + 1)) r) = none := by
+        simp [leftCell]
+      have hcellR : rightCell (GridEdge.south (Fin.last (n + 1)) r) =
+          some (Fin.last n, r) := by
+        simp [rightCell, leftCell, Fin.val_last, Fin.ext_iff]
+      rw [hcellL, hcellR]
+      simpa [optParity] using rayCrossingZMod_right l r
+    · have hknlast : k.val < n + 1 := by
+        have hklt := k.isLt
+        by_contra hc
+        apply htop
+        apply Fin.ext
+        simp only [Fin.val_last]
+        omega
+      have hkpos : 0 < k.val := by omega
+      let lower : Fin (n + 1) := ⟨k.val - 1, by omega⟩
+      let upper : Fin (n + 1) := ⟨k.val, hknlast⟩
+      have hcellL : leftCell (GridEdge.south k r) = some (upper, r) := by
+        simp [leftCell, upper, hknlast]
+      have hcellR : rightCell (GridEdge.south k r) = some (lower, r) := by
+        simp [rightCell, leftCell, lower, hkpos]
+      rw [hcellL, hcellR]
+      simp only [optParity]
+      have hup : upper.val = lower.val + 1 := by
+        dsimp [upper, lower]
+        omega
+      have htoggle := rayCrossingZMod_add_horizontal (i := lower) (i' := upper)
+        (j := r) hup l
+      have hcomm : rayCrossingZMod l (upper, r) + rayCrossingZMod l (lower, r) =
+          rayCrossingZMod l (lower, r) + rayCrossingZMod l (upper, r) := add_comm _ _
+      rw [hcomm, htoggle]
+      have hcast : upper.castSucc = k := by
+        apply Fin.ext
+        simp [upper]
+
+      rw [hcast]
+
+lemma sum_pair_indicator {n : ℕ} {l : List (GridEdge n)}
+    {f : GridEdge n → ZMod 2} {a b : GridEdge n}
+    (hf : ∀ x : GridEdge n, f x = if x = a ∨ x = b then (1 : ZMod 2) else 0)
+    (hab : b = a.reverse)
+    (hnodup : l.Nodup) (hrev : ∀ x ∈ l, x.reverse ∉ l) :
+    (l.map f).sum =
+      (if a ∈ l then (1 : ZMod 2) else 0) +
+        (if b ∈ l then (1 : ZMod 2) else 0) := by
+  have hne_ab : a ≠ b := by
+    intro h
+    have h' : a = a.reverse := h.trans hab
+    exact (GridEdge.reverse_ne_self a) h'.symm
+  have hne_ba : b ≠ a := hne_ab.symm
+  induction l with
+  | nil => simp
+  | cons e es ih =>
+      rcases List.nodup_cons.mp hnodup with ⟨he_not_es, hes_nodup⟩
+      have hrev_es : ∀ x ∈ es, x.reverse ∉ es := by
+        intro x hx hxr
+        exact hrev x (by simp [hx]) (by simp [hxr])
+      have ih' := ih hes_nodup hrev_es
+      have hrev_e : e.reverse ∉ e :: es := hrev e (by simp)
+      by_cases hea : e = a
+      · subst e
+        have hbes : b ∉ es := by
+          intro hb
+          have hmem : a.reverse ∈ a :: es := by
+            rw [← hab]
+            exact by simp [hb]
+          exact hrev_e hmem
+        have hnotmem : b ∉ a :: es := by
+          intro hb
+          rcases List.mem_cons.mp hb with h | h
+          · exact hne_ba h
+          · exact hbes h
+        have hfa : f a = 1 := by simp [hf]
+        have hrest : (es.map f).sum = 0 := by
+          rw [ih']
+          simp [he_not_es, hbes]
+        simp only [List.map_cons, List.sum_cons, hfa, hrest]
+        simp [hnotmem]
+      · by_cases heb : e = b
+        · subst e
+          have hbarev : b.reverse = a := by
+            rw [hab]
+            simp
+          have haes : a ∉ es := by
+            intro ha
+            have hmem : b.reverse ∈ b :: es := by
+              rw [hbarev]
+              exact by simp [ha]
+            exact hrev_e hmem
+          have hnotmem : a ∉ b :: es := by
+            intro ha
+            rcases List.mem_cons.mp ha with h | h
+            · exact hne_ab h
+            · exact haes h
+          have hfb : f b = 1 := by simp [hf]
+          have hrest : (es.map f).sum = 0 := by
+            rw [ih']
+            simp [haes, he_not_es]
+          simp only [List.map_cons, List.sum_cons, hfb, hrest]
+          simp [hnotmem]
+        · have hfe : f e = 0 := by simp [hf, hea, heb]
+          have hea' : a ≠ e := fun h => hea h.symm
+          have heb' : b ≠ e := fun h => heb h.symm
+          have ha_mem : a ∈ e :: es ↔ a ∈ es := by simp [hea']
+          have hb_mem : b ∈ e :: es ↔ b ∈ es := by simp [heb']
+          simp only [List.map_cons, List.sum_cons, hfe, zero_add, ih']
+          simp [ha_mem, hb_mem]
+
+lemma segmentWeight_eq_pair_sum {n : ℕ} {l : List (GridEdge n)}
+    (hnodup : l.Nodup) (hrev : ∀ x ∈ l, x.reverse ∉ l) (e : GridEdge n) :
+    segmentWeight l e =
+      (if e ∈ l then (1 : ZMod 2) else 0) +
+        (if e.reverse ∈ l then (1 : ZMod 2) else 0) := by
+  cases e with
+  | east i j =>
+      have hf : ∀ x : GridEdge n, horizontalSegmentIndicator i j x =
+          if x = GridEdge.east i j ∨ x = GridEdge.west i j then (1 : ZMod 2) else 0 := by
+        intro x
+        cases x <;> simp [horizontalSegmentIndicator]
+      have h := sum_pair_indicator (l := l) (f := horizontalSegmentIndicator i j)
+        (a := GridEdge.east i j) (b := GridEdge.west i j) hf rfl hnodup hrev
+      simpa [segmentWeight] using h
+  | north k r =>
+      have hf : ∀ x : GridEdge n, verticalSegmentIndicator k r x =
+          if x = GridEdge.north k r ∨ x = GridEdge.south k r then (1 : ZMod 2) else 0 := by
+        intro x
+        cases x <;> simp [verticalSegmentIndicator]
+      have h := sum_pair_indicator (l := l) (f := verticalSegmentIndicator k r)
+        (a := GridEdge.north k r) (b := GridEdge.south k r) hf rfl hnodup hrev
+      simpa [segmentWeight] using h
+  | west i j =>
+      have hf : ∀ x : GridEdge n, horizontalSegmentIndicator i j x =
+          if x = GridEdge.west i j ∨ x = GridEdge.east i j then (1 : ZMod 2) else 0 := by
+        intro x
+        cases x <;> simp [horizontalSegmentIndicator]
+      have h := sum_pair_indicator (l := l) (f := horizontalSegmentIndicator i j)
+        (a := GridEdge.west i j) (b := GridEdge.east i j) hf rfl hnodup hrev
+      simpa [segmentWeight] using h
+  | south k r =>
+      have hf : ∀ x : GridEdge n, verticalSegmentIndicator k r x =
+          if x = GridEdge.south k r ∨ x = GridEdge.north k r then (1 : ZMod 2) else 0 := by
+        intro x
+        cases x <;> simp [verticalSegmentIndicator]
+      have h := sum_pair_indicator (l := l) (f := verticalSegmentIndicator k r)
+        (a := GridEdge.south k r) (b := GridEdge.north k r) hf rfl hnodup hrev
+      simpa [segmentWeight] using h
+
+lemma segmentWeight_of_mem {n : ℕ} {l : List (GridEdge n)}
+    (hnodup : l.Nodup) (hrev : ∀ x ∈ l, x.reverse ∉ l)
+    {e : GridEdge n} (he : e ∈ l) : segmentWeight l e = 1 := by
+  rw [segmentWeight_eq_pair_sum hnodup hrev e, ite_eq_left he]
+  have hnot : e.reverse ∉ l := hrev e he
+  rw [ite_eq_right hnot, add_zero]
+
+lemma segmentWeight_eq_zero_of_not_mem {n : ℕ} {l : List (GridEdge n)}
+    (hnodup : l.Nodup) (hrev : ∀ x ∈ l, x.reverse ∉ l)
+    {e : GridEdge n} (he : e ∉ l) (her : e.reverse ∉ l) :
+    segmentWeight l e = 0 := by
+  rw [segmentWeight_eq_pair_sum hnodup hrev e, ite_eq_right he, ite_eq_right her, add_zero]
+
+lemma segmentWeight_reverse {n : ℕ} (l : List (GridEdge n)) (e : GridEdge n) :
+    segmentWeight l e.reverse = segmentWeight l e := by
+  cases e <;> rfl
+
+lemma edgeWalkFrom_vertices {n : ℕ} {a b : GridVertex n} {l : List (GridEdge n)}
+    (h : EdgeWalkFrom a l b) :
+    a :: l.map GridEdge.end = l.map GridEdge.start ++ [b] := by
+  induction l generalizing a with
+  | nil =>
+      simp only [edgeWalkFrom_nil] at h
+      subst h
+      simp
+  | cons e es ih =>
+      rcases h with ⟨hstart, htail⟩
+      have htail' := ih htail
+      have hstart' : e.start = a := hstart
+      calc
+        a :: (e :: es).map GridEdge.end
+            = e.start :: (e.end :: es.map GridEdge.end) := by simp [hstart']
+        _ = e.start :: (es.map GridEdge.start ++ [b]) := by rw [htail']
+        _ = (e :: es).map GridEdge.start ++ [b] := by simp []
+
+lemma closedWalk_end_perm_start {n : ℕ} {l : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk l) :
+    (l.map GridEdge.end).Perm (l.map GridEdge.start) := by
+  rcases hclosed with ⟨v, hv⟩
+  cases l with
+  | nil => simp
+  | cons e rest =>
+      have hstart : e.start = v := hv.1
+      have htail : EdgeWalkFrom e.end rest v := hv.2
+      have hverts := edgeWalkFrom_vertices (a := v) (b := v) hv
+      have hlist2 : v :: (e.end :: rest.map GridEdge.end) =
+          v :: (rest.map GridEdge.start ++ [v]) := by
+        simpa [hstart, List.append_assoc] using hverts
+      have htail_eq : e.end :: rest.map GridEdge.end =
+          rest.map GridEdge.start ++ [v] := by
+        simpa using congrArg List.tail hlist2
+      have hrot : (rest.map GridEdge.start ++ [v]).Perm
+          (v :: rest.map GridEdge.start) :=
+        List.perm_append_comm
+      have hperm2 : (rest.map GridEdge.start ++ [v]).Perm
+          (e.start :: rest.map GridEdge.start) := by
+        rw [hstart]
+        exact hrot
+      rw [show (e :: rest).map GridEdge.end =
+        e.end :: rest.map GridEdge.end from rfl]
+      exact (List.Perm.of_eq htail_eq).trans hperm2
+
+lemma nodup_end_of_closedWalk {n : ℕ} {l : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk l) (hstart : (l.map GridEdge.start).Nodup) :
+    (l.map GridEdge.end).Nodup :=
+  (closedWalk_end_perm_start hclosed).symm.nodup hstart
+
+lemma eq_of_mem_of_start_eq {n : ℕ} {l : List (GridEdge n)}
+    (hstart : (l.map GridEdge.start).Nodup) {f g : GridEdge n}
+    (hf : f ∈ l) (hg : g ∈ l) (h : f.start = g.start) : f = g := by
+  have hnodup_l : l.Nodup := List.Nodup.of_map GridEdge.start hstart
+  exact (List.nodup_map_iff_inj_on hnodup_l).mp hstart f hf g hg h
+
+lemma eq_of_mem_of_end_eq {n : ℕ} {l : List (GridEdge n)}
+    (hend : (l.map GridEdge.end).Nodup) {f g : GridEdge n}
+    (hf : f ∈ l) (hg : g ∈ l) (h : f.end = g.end) : f = g := by
+  have hnodup_l : l.Nodup := List.Nodup.of_map GridEdge.end hend
+  exact (List.nodup_map_iff_inj_on hnodup_l).mp hend f hf g hg h
+
+lemma zmod2_sum_eq_one_cases {a b : ZMod 2} (h : a + b = 1) :
+    (a = 1 ∧ b = 0) ∨ (a = 0 ∧ b = 1) := by
+  rcases zmod2_eq_zero_or_one a with ha | ha <;>
+    rcases zmod2_eq_zero_or_one b with hb | hb <;> simp_all
+
+lemma optParity_left_add_right {n : ℕ} (l : List (GridEdge n))
+    (hclosed : IsClosedEdgeWalk l) (e : GridEdge n) :
+    optParity l (leftCell e) + optParity l (rightCell e) = segmentWeight l e := by
+  cases e with
+  | east i j => exact optParity_east_sum l hclosed
+  | north k r => exact optParity_north_sum l hclosed
+  | west i j => exact optParity_west_sum l hclosed
+  | south k r => exact optParity_south_sum l hclosed
+
+lemma segmentWeight_eq_one_of_mem_badBoundary {n : ℕ} {l : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk l) {e : GridEdge n}
+    (he : e ∈ badBoundaryEdges n (rayCrossingInterior l)) : segmentWeight l e = 1 := by
+  have h := optParity_left_add_right l hclosed e
+  have hb := (mem_badBoundaryEdges_rayCrossingInterior_iff l e).mp he
+  rw [hb.1, hb.2, add_zero] at h
+  exact h.symm
+
+lemma mem_or_reverse_mem_of_mem_badBoundary {n : ℕ} {l : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk l) (hnodup : l.Nodup)
+    (hrev : ∀ x ∈ l, x.reverse ∉ l) {e : GridEdge n}
+    (he : e ∈ badBoundaryEdges n (rayCrossingInterior l)) :
+    e ∈ l ∨ e.reverse ∈ l := by
+  have hw := segmentWeight_eq_one_of_mem_badBoundary hclosed he
+  rw [segmentWeight_eq_pair_sum hnodup hrev e] at hw
+  by_cases h1 : e ∈ l
+  · exact Or.inl h1
+  · by_cases h2 : e.reverse ∈ l
+    · exact Or.inr h2
+    · rw [ite_eq_right h1, ite_eq_right h2, add_zero] at hw
+      exact absurd hw (by decide)
+
+lemma mem_badBoundary_or_reverse_of_mem {n : ℕ} {l : List (GridEdge n)}
+    (hclosed : IsClosedEdgeWalk l) (hnodup : l.Nodup)
+    (hrev : ∀ x ∈ l, x.reverse ∉ l) {e : GridEdge n} (he : e ∈ l) :
+    (e ∈ badBoundaryEdges n (rayCrossingInterior l) ∧
+        e.reverse ∉ badBoundaryEdges n (rayCrossingInterior l)) ∨
+      (e.reverse ∈ badBoundaryEdges n (rayCrossingInterior l) ∧
+        e ∉ badBoundaryEdges n (rayCrossingInterior l)) := by
+  have hsw := optParity_left_add_right l hclosed e
+  have hw := segmentWeight_of_mem hnodup hrev he
+  have hsum : optParity l (leftCell e) + optParity l (rightCell e) = 1 := by
+    rw [hsw, hw]
+  rcases zmod2_sum_eq_one_cases hsum with ⟨hL, hR⟩ | ⟨hL, hR⟩
+  · left
+    constructor
+    · exact (mem_badBoundaryEdges_rayCrossingInterior_iff l e).mpr ⟨hL, hR⟩
+    · intro hrevb
+      have hb := (mem_badBoundaryEdges_rayCrossingInterior_iff l e.reverse).mp hrevb
+      have h1 : optParity l (rightCell e) = 1 := by
+        simpa [rightCell] using hb.1
+      rw [hR] at h1
+      exact absurd h1 (by decide)
+  · right
+    constructor
+    · refine (mem_badBoundaryEdges_rayCrossingInterior_iff l e.reverse).mpr ?_
+      constructor
+      · simpa [rightCell] using hR
+      · simpa [rightCell] using hL
+    · intro heB
+      have hb := (mem_badBoundaryEdges_rayCrossingInterior_iff l e).mp heB
+      rw [hL] at hb
+      exact absurd hb.1 (by decide)
+
+lemma not_mem_badBoundary_of_reverse_mem {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (h : e.reverse ∈ badBoundaryEdges n B) :
+    e ∉ badBoundaryEdges n B := by
+  intro he
+  rw [badBoundaryEdges, Finset.mem_filter] at he h
+  exact h.2 (by simpa using he.1)
+
+lemma reverse_not_mem_of_mem_badBoundary {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (h : e ∈ badBoundaryEdges n B) :
+    e.reverse ∉ badBoundaryEdges n B := by
+  intro hr
+  exact not_mem_badBoundary_of_reverse_mem hr h
+
+lemma exists_nextBadArrow_eq_of_mem_badBoundary {n : ℕ} {B : Finset (GridCell n)}
+    {f : GridEdge n} (hf : f ∈ badBoundaryEdges n B) :
+    ∃ d ∈ badBoundaryEdges n B, nextBadArrow n B d = f := by
+  classical
+  let σ := badBoundaryPermutation n B
+  let eSub : {e : GridEdge n // e ∈ badBoundaryEdges n B} :=
+    σ.symm ⟨f, hf⟩
+  refine ⟨eSub.1, eSub.2, ?_⟩
+  have hσ : σ eSub = ⟨f, hf⟩ := σ.apply_symm_apply ⟨f, hf⟩
+  have hval : nextBadArrow n B eSub.1 = (σ eSub).1 := rfl
+  rw [hval, hσ]
+
+lemma nextBadArrow_mem_badBoundary_and_start {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (he : e ∈ badBoundaryEdges n B) :
+    nextBadArrow n B e ∈ badBoundaryEdges n B ∧
+      (nextBadArrow n B e).start = e.end := by
+  constructor
+  · exact nextBadArrow_mem_badBoundary he
+  · have hcand := nextBadArrow_mem_candidates he
+    exact mem_nextBadCandidates_start hcand
+
+lemma edgeWalkFrom_consecutive {n : ℕ} {a b : GridVertex n}
+    {l : List (GridEdge n)} (h : EdgeWalkFrom a l b) {i : ℕ}
+    (hi : i + 1 < l.length) : (l[i]).end = (l[i + 1]).start := by
+  have hdrop := edgeWalkFrom_drop_getElem_start h (lt_trans (Nat.lt_succ_self i) hi)
+  rw [List.drop_eq_getElem_cons (lt_trans (Nat.lt_succ_self i) hi)] at hdrop
+  rcases hdrop with ⟨_, htail⟩
+  rw [List.drop_eq_getElem_cons hi] at htail
+  exact htail.1.symm
+
+lemma boundary_choice_eq_of_adjacent {n : ℕ} {l : List (GridEdge n)}
+    (hsimple : IsVertexSimpleClosedEdgeWalk l)
+    (hrev : ∀ x ∈ l, x.reverse ∉ l)
+    {e f : GridEdge n} (he : e ∈ l) (hf : f ∈ l) (hadj : e.end = f.start) :
+    (e ∈ badBoundaryEdges n (rayCrossingInterior l)) ↔
+      (f ∈ badBoundaryEdges n (rayCrossingInterior l)) := by
+  have hclosed : IsClosedEdgeWalk l := hsimple.2.1
+  have hstartN : (l.map GridEdge.start).Nodup := hsimple.2.2
+  have hendN : (l.map GridEdge.end).Nodup :=
+    nodup_end_of_closedWalk hclosed hstartN
+  have hnodup : l.Nodup := List.Nodup.of_map GridEdge.start hstartN
+  rcases mem_badBoundary_or_reverse_of_mem hclosed hnodup hrev he with
+    ⟨heB, heRnot⟩ | ⟨heR, heBnot⟩
+  · rcases mem_badBoundary_or_reverse_of_mem hclosed hnodup hrev hf with
+      ⟨hfB, hfRnot⟩ | ⟨hfR, hfBnot⟩
+    · simp [heB, hfB]
+    · exfalso
+      let g := nextBadArrow n (rayCrossingInterior l) e
+      have hgB : g ∈ badBoundaryEdges n (rayCrossingInterior l) :=
+        (nextBadArrow_mem_badBoundary_and_start heB).1
+      have hgstart : g.start = e.end :=
+        (nextBadArrow_mem_badBoundary_and_start heB).2
+      have hgstart' : g.start = f.start := by rw [hgstart, hadj]
+      rcases mem_or_reverse_mem_of_mem_badBoundary hclosed hnodup hrev hgB with
+        hgmem | hgrevmem
+      · have hgf : g = f := eq_of_mem_of_start_eq hstartN hgmem hf hgstart'
+        rw [hgf] at hgB
+        exact hfBnot hgB
+      · have hgrev_end : g.reverse.end = e.end := by
+          rw [GridEdge.end_reverse, hgstart, hadj]
+        have hgreveq : g.reverse = e :=
+          eq_of_mem_of_end_eq hendN hgrevmem he hgrev_end
+        have hge : g = e.reverse := by
+          rw [← hgreveq]
+          simp
+        rw [hge] at hgB
+        exact heRnot hgB
+  · rcases mem_badBoundary_or_reverse_of_mem hclosed hnodup hrev hf with
+      ⟨hfB, hfRnot⟩ | ⟨hfR, hfBnot⟩
+    · exfalso
+      obtain ⟨d, hdB, hdnext⟩ := exists_nextBadArrow_eq_of_mem_badBoundary hfB
+      have hdstart := (nextBadArrow_mem_badBoundary_and_start hdB).2
+      have hdend : d.end = f.start := by
+        rw [← hdstart, hdnext]
+      rcases mem_or_reverse_mem_of_mem_badBoundary hclosed hnodup hrev hdB with
+        hdmem | hdrevmem
+      · have hde : d = e := eq_of_mem_of_end_eq hendN hdmem he (by rw [hdend, hadj])
+        rw [hde] at hdB
+        exact heBnot hdB
+      · have hdrev_start : d.reverse.start = f.start := by
+          rw [GridEdge.start_reverse]
+          exact hdend
+        have hdrev_eq_f : d.reverse = f :=
+          eq_of_mem_of_start_eq hstartN hdrevmem hf hdrev_start
+        have hd_eq : d = f.reverse := by
+          rw [← hdrev_eq_f]
+          simp
+        rw [hd_eq] at hdB
+        exact hfRnot hdB
+    · simp [heBnot, hfBnot]
+
+lemma boundary_mem_iff_first_getElem {n : ℕ} {l : List (GridEdge n)}
+    (hsimple : IsVertexSimpleClosedEdgeWalk l)
+    (hrev : ∀ x ∈ l, x.reverse ∉ l)
+    {i : ℕ} (hi : i < l.length) (h0 : 0 < l.length) :
+    ((l[i]'hi) ∈ badBoundaryEdges n (rayCrossingInterior l)) ↔
+      ((l[0]'h0) ∈ badBoundaryEdges n (rayCrossingInterior l)) := by
+  have hclosed : IsClosedEdgeWalk l := hsimple.2.1
+  obtain ⟨v, hv⟩ := hclosed
+  induction i with
+  | zero =>
+      rfl
+  | succ i ih =>
+      have hi' : i + 1 < l.length := by omega
+      have hiprev : i < l.length := by omega
+      have hadj : (l[i]'hiprev).end = (l[i + 1]'hi').start :=
+        edgeWalkFrom_consecutive hv hi'
+      have hstep := boundary_choice_eq_of_adjacent hsimple hrev
+        (List.getElem_mem hiprev) (List.getElem_mem hi') hadj
+      exact hstep.symm.trans (ih hiprev)
+
+theorem badBoundaryEdges_rayCrossingInterior_eq_or_reverse {n : ℕ} {l : List (GridEdge n)}
+    (hsimple : IsVertexSimpleClosedEdgeWalk l)
+    (hrev : ∀ x ∈ l, x.reverse ∉ l) :
+    badBoundaryEdges n (rayCrossingInterior l) = l.toFinset ∨
+      badBoundaryEdges n (rayCrossingInterior l) =
+        (l.map GridEdge.reverse).toFinset := by
+  have hne : l ≠ [] := hsimple.1
+  have hclosed : IsClosedEdgeWalk l := hsimple.2.1
+  have hstartN : (l.map GridEdge.start).Nodup := hsimple.2.2
+  have hnodup : l.Nodup := List.Nodup.of_map GridEdge.start hstartN
+  have h0 : 0 < l.length := by
+    cases l with
+    | nil => exact absurd rfl hne
+    | cons a as => simp
+  let e0 := l[0]'h0
+  have he0mem : e0 ∈ l := List.getElem_mem h0
+  by_cases h0B : e0 ∈ badBoundaryEdges n (rayCrossingInterior l)
+  · left
+    have hall : ∀ e ∈ l, e ∈ badBoundaryEdges n (rayCrossingInterior l) := by
+      intro e he
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
+      exact (boundary_mem_iff_first_getElem hsimple hrev hi h0).mpr h0B
+    ext f
+    constructor
+    · intro hfB
+      rcases mem_or_reverse_mem_of_mem_badBoundary hclosed hnodup hrev hfB with
+        hfl | hfrl
+      · exact List.mem_toFinset.mpr hfl
+      · exfalso
+        exact (reverse_not_mem_of_mem_badBoundary hfB) (hall f.reverse hfrl)
+    · intro hfl
+      exact hall f (List.mem_toFinset.mp hfl)
+  · right
+    have hrevall : ∀ e ∈ l, e.reverse ∈ badBoundaryEdges n (rayCrossingInterior l) := by
+      intro e he
+      have hnot : e ∉ badBoundaryEdges n (rayCrossingInterior l) := by
+        obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
+        intro hmem
+        exact h0B ((boundary_mem_iff_first_getElem hsimple hrev hi h0).mp hmem)
+      rcases mem_badBoundary_or_reverse_of_mem hclosed hnodup hrev he with
+        ⟨heB, _⟩ | ⟨heR, _⟩
+      · exact absurd heB hnot
+      · exact heR
+    ext f
+    constructor
+    · intro hfB
+      rcases mem_or_reverse_mem_of_mem_badBoundary hclosed hnodup hrev hfB with
+        hfl | hfrl
+      · exfalso
+        exact (reverse_not_mem_of_mem_badBoundary hfB) (hrevall f hfl)
+      · apply List.mem_toFinset.mpr
+        exact List.mem_map.mpr ⟨f.reverse, hfrl, by simp⟩
+    · intro hfl
+      rcases List.mem_toFinset.mp hfl with hmem
+      rcases List.mem_map.mp hmem with ⟨e, he, rfl⟩
+      exact hrevall e he
+
+lemma GridEdge.reverse_injective {n : ℕ} :
+    Function.Injective (GridEdge.reverse : GridEdge n → GridEdge n) := by
+  intro a b h
+  have h' := congrArg GridEdge.reverse h
+  simpa using h'
+
+theorem prod_cycle_eq_one_of_interior_good
+    {Z : Type uZ} [TopologicalSpace Z] {ι : Type uI} {U : ι → Set Z}
+    {G : Type uG} [CommGroup G]
+    (hUopen : ∀ i, IsOpen (U i)) (hUcover : (⋃ i, U i) = Set.univ)
+    (ω : LocallyConstantCocycle U G) {n : ℕ} {B : Finset (GridCell n)}
+    (D : GoodGridTransportData n Z B)
+    (hrevE : ∀ e : GridEdge n, (he : e ∈ goodEdges n B) →
+      (he' : e.reverse ∈ goodEdges n B) →
+      LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e.reverse he') =
+        (LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e he))⁻¹)
+    {l : List (GridEdge n)}
+    (hsimple : IsVertexSimpleClosedEdgeWalk l)
+    (hrev : ∀ e ∈ l, e.reverse ∉ l)
+    (hSnotB : ∀ c, c ∈ rayCrossingInterior l → c ∉ B)
+    (hSloop : ∀ c (hc : c ∈ rayCrossingInterior l), ∃ i, ∀ t,
+      D.pathInZ (cellPath n c)
+        (pathWithin_cellPath (fun hcB => hSnotB c hc hcB)) t ∈ U i) :
+    (l.map (fullEdgeWeight hUopen hUcover ω D)).prod = 1 := by
+  classical
+  let w : GridEdge n → G := fullEdgeWeight hUopen hUcover ω D
+  let S : Finset (GridCell n) := rayCrossingInterior l
+  have hnodup : l.Nodup := List.Nodup.of_map GridEdge.start hsimple.2.2
+  have hwrev : ∀ e : GridEdge n, w e.reverse = (w e)⁻¹ := fun e =>
+    fullEdgeWeight_reverse hUopen hUcover ω D hrevE e
+  have hprodS : ∏ e ∈ badBoundaryEdges n S, w e = 1 := by
+    rw [← prod_badEdges_eq_badBoundary w hwrev S]
+    rw [← prod_cells_eq_badEdges w S]
+    refine Finset.prod_eq_one ?_
+    intro c hcS
+    have hnotB : c ∉ B := hSnotB c hcS
+    exact goodCell_product_eq_one hUopen hUcover ω D hnotB
+      (hSloop c hcS)
+  have hboundary := badBoundaryEdges_rayCrossingInterior_eq_or_reverse hsimple hrev
+  rcases hboundary with heq | heq
+  · have hfinset : l.toFinset.prod w = 1 := by
+      rw [← heq]
+      exact hprodS
+    have hlist := List.prod_toFinset w hnodup
+    rw [hfinset] at hlist
+    exact hlist.symm
+  · have hnodup_rev : (l.map GridEdge.reverse).Nodup :=
+      hnodup.map GridEdge.reverse_injective
+    have hfinset : (l.map GridEdge.reverse).toFinset.prod w = 1 := by
+      rw [← heq]
+      exact hprodS
+    have hlist := List.prod_toFinset w hnodup_rev
+    rw [hfinset] at hlist
+    have hrevprod : ((l.map GridEdge.reverse).map w).prod = 1 := hlist.symm
+    have hmap : (l.map GridEdge.reverse).map w =
+        l.map (fun e => w e.reverse) := by
+      rw [List.map_map]
+      rfl
+    rw [hmap] at hrevprod
+    have hinv : (l.map (fun e => w e.reverse)).prod =
+        (l.map w).prod⁻¹ := by
+      have hfun : (fun e : GridEdge n => w e.reverse) = fun e => (w e)⁻¹ := by
+        funext e
+        exact hwrev e
+      rw [hfun]
+      calc
+        (l.map (fun e => (w e)⁻¹)).prod
+            = (l.map ((fun x : G => x⁻¹) ∘ w)).prod := rfl
+        _ = ((l.map w).map (fun x : G => x⁻¹)).prod := by rw [List.map_map]
+        _ = (l.map w).prod⁻¹ := (List.prod_inv (l.map w)).symm
+    rw [hinv] at hrevprod
+    have := congrArg Inv.inv hrevprod
+    simpa using this
 
 @[simp] lemma rayCrossingParity_nil {n : ℕ} (c : GridCell n) :
     rayCrossingParity ([] : List (GridEdge n)) c = false := by
-  simp [rayCrossingParity, rayCrossingCount]
+  simp [rayCrossingParity, rayCrossingZMod]
 
 @[simp] lemma rayCrossingInterior_nil {n : ℕ} :
     rayCrossingInterior ([] : List (GridEdge n)) = ∅ := by
   ext c
-  simp [rayCrossingInterior, rayCrossingParity]
+  simp [rayCrossingInterior, rayCrossingZMod]
+
+
+
+section VertexSimpleCyclePackaging
+
+lemma mem_support_of_mem_toList_of_isCycle {α : Type*} [Fintype α] [DecidableEq α]
+    {c : Equiv.Perm α} {x y : α}
+    (hx : x ∈ c.support) (hy : y ∈ c.toList x) : y ∈ c.support := by
+  have hsc : c.SameCycle x y := (Equiv.Perm.mem_toList_iff.mp hy).1
+  by_contra hys
+  have hfix : c y = y := by
+    by_contra hne
+    exact hys (Equiv.Perm.mem_support.mpr hne)
+  have hcx : c x = x := (hsc.apply_eq_self_iff).mpr hfix
+  exact (Equiv.Perm.mem_support.mp hx) hcx
+
+lemma head_map_of_map_ne_nil {α β : Type*} (f : α → β) (L : List α)
+    (h : L.map f ≠ []) :
+    (L.map f).head h = f (L.head (by
+      intro hL; apply h; simp [hL])) := by
+  cases L with
+  | nil => simp at h
+  | cons a as => rfl
+
+lemma getLast_map_of_map_ne_nil {α β : Type*} (f : α → β) (L : List α)
+    (h : L.map f ≠ []) :
+    (L.map f).getLast h = f (L.getLast (by
+      intro hL; apply h; simp [hL])) := by
+  cases L with
+  | nil => simp at h
+  | cons a as =>
+      induction as generalizing a with
+      | nil => simp
+      | cons b bs ih =>
+          simp only [List.map_cons]
+          exact ih b (List.cons_ne_nil _ _)
+
+lemma edgeWalkFrom_cons_of_consecutive {n : ℕ} (e : GridEdge n)
+    (es : List (GridEdge n)) :
+    ∀ (v w : GridVertex n),
+      e.start = v →
+      (∀ (i : ℕ) (hi : i + 1 < (e :: es).length),
+        ((e :: es)[i]'(Nat.lt_of_succ_lt hi)).end =
+          ((e :: es)[i + 1]'hi).start) →
+      (∀ last : GridEdge n, (e :: es).getLast? = some last → last.end = w) →
+      EdgeWalkFrom v (e :: es) w := by
+  induction es generalizing e with
+  | nil =>
+      intro v w hv _ hlast
+      have hlast' : e.end = w := hlast e (by simp)
+      exact ⟨hv, by simpa using hlast'⟩
+  | cons f fs ih =>
+      intro v w hv hcons hlast
+      have hcons0 : e.end = f.start := by
+        have h0 := hcons 0 (by simp)
+        simpa using h0
+      have hv' : f.start = e.end := hcons0.symm
+      have hcons_tail : ∀ (i : ℕ) (hi : i + 1 < (f :: fs).length),
+          ((f :: fs)[i]'(Nat.lt_of_succ_lt hi)).end =
+            ((f :: fs)[i + 1]'hi).start := by
+        intro i hi
+        have hi' : (i + 1) + 1 < (e :: f :: fs).length := by
+          simpa using Nat.succ_lt_succ hi
+        have h := hcons (i + 1) hi'
+        simpa using h
+      have hlast_tail : ∀ last : GridEdge n,
+          (f :: fs).getLast? = some last → last.end = w := by
+        intro last hl
+        exact hlast last (by simpa using hl)
+      exact ⟨hv, ih f e.end w hv' hcons_tail hlast_tail⟩
+
+lemma isClosedEdgeWalk_of_consecutive {n : ℕ} {l : List (GridEdge n)}
+    (hne : l ≠ [])
+    (hcons : ∀ (i : ℕ) (hi : i + 1 < l.length),
+      (l[i]'(Nat.lt_of_succ_lt hi)).end = (l[i + 1]'hi).start)
+    (hlast : (l.getLast hne).end = (l.head hne).start) :
+    IsClosedEdgeWalk l := by
+  cases l with
+  | nil => exact absurd rfl hne
+  | cons e es =>
+      have hne' : (e :: es) ≠ [] := by simp
+      have hlast_all : ∀ last : GridEdge n,
+          (e :: es).getLast? = some last → last.end = e.start := by
+        intro last hl
+        have hget := List.getLast?_eq_getLast_of_ne_nil (l := e :: es) hne'
+        rw [hget] at hl
+        have hEq : (e :: es).getLast hne' = last := Option.some.inj hl
+        rw [← hEq]
+        simpa using hlast
+      exact ⟨e.start, edgeWalkFrom_cons_of_consecutive e es e.start e.start rfl
+        (by
+          intro i hi
+          exact hcons i hi)
+        hlast_all⟩
+
+lemma cycleFactorListOfPerm_eq_toList {α : Type*} [Fintype α] [DecidableEq α]
+    {c : Equiv.Perm α} (hc : c.IsCycle) :
+    cycleFactorListOfPerm c =
+      c.toList (Classical.choose hc.nonempty_support) := by
+  unfold cycleFactorListOfPerm
+  rw [dite_eq_left hc]
+  rfl
+
+lemma cycleFactorListOfPerm_nodup {α : Type*} [Fintype α] [DecidableEq α]
+    (c : Equiv.Perm α) : (cycleFactorListOfPerm c).Nodup := by
+  unfold cycleFactorListOfPerm
+  split_ifs with hc
+  · exact Equiv.Perm.nodup_toList c (Classical.choose hc.nonempty_support)
+  · simp
+
+lemma cycleFactorList_map_val_nodup {n : ℕ} {B : Finset (GridCell n)}
+    (c : Equiv.Perm {e : GridEdge n // e ∈ badBoundaryEdges n B}) :
+    ((cycleFactorListOfPerm c).map Subtype.val).Nodup :=
+  (cycleFactorListOfPerm_nodup c).map Subtype.val_injective
+
+lemma cycleFactorList_isClosedEdgeWalk {n : ℕ} {B : Finset (GridCell n)}
+    {c : Equiv.Perm {e : GridEdge n // e ∈ badBoundaryEdges n B}}
+    (hc : c ∈ (badBoundaryPermutation n B).cycleFactorsFinset) :
+    IsClosedEdgeWalk ((cycleFactorListOfPerm c).map Subtype.val) := by
+  classical
+  have hcyc : c.IsCycle := mem_cycleFactorsFinset_isCycle hc
+  have hcapply : ∀ a ∈ c.support, c a = badBoundaryPermutation n B a :=
+    (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).2
+  let x : {e : GridEdge n // e ∈ badBoundaryEdges n B} :=
+    Classical.choose hcyc.nonempty_support
+  have hx : x ∈ c.support := Classical.choose_spec hcyc.nonempty_support
+  let L : List {e : GridEdge n // e ∈ badBoundaryEdges n B} := c.toList x
+  have hLmap : cycleFactorListOfPerm c = L := by
+    unfold cycleFactorListOfPerm
+    rw [dite_eq_left hcyc]
+    rfl
+  rw [hLmap]
+  let l : List (GridEdge n) := L.map Subtype.val
+  change IsClosedEdgeWalk l
+  have hLnodup : L.Nodup := Equiv.Perm.nodup_toList c x
+  have hLpos : 0 < L.length := Equiv.Perm.length_toList_pos_of_mem_support c x hx
+  have hLne : L ≠ [] := by
+    intro h
+    rw [h] at hLpos
+    simp at hLpos
+  have hlne : l ≠ [] := by
+    intro h
+    have hlen : l.length = L.length := List.length_map ..
+    rw [h] at hlen
+    simp at hlen
+    omega
+  have hcons : ∀ (i : ℕ) (hi : i + 1 < l.length),
+      (l[i]'(Nat.lt_of_succ_lt hi)).end = (l[i + 1]'hi).start := by
+    intro i hi
+    have hlen : l.length = L.length := List.length_map ..
+    have hLi : i < L.length := by omega
+    have hLi1 : i + 1 < L.length := by omega
+    have hstep : L[i + 1]'hLi1 = c (L[i]'hLi) := by
+      rw [Equiv.Perm.getElem_toList c x (i + 1) hLi1,
+        Equiv.Perm.getElem_toList c x i hLi]
+      rw [pow_succ', Equiv.Perm.mul_apply]
+    have hmemL : L[i]'hLi ∈ c.toList x := List.getElem_mem hLi
+    have hsupp : L[i]'hLi ∈ c.support :=
+      mem_support_of_mem_toList_of_isCycle hx hmemL
+    have hstepval : (L[i + 1]'hLi1).1 =
+        nextBadArrow n B (L[i]'hLi).1 := by
+      rw [hstep, hcapply _ hsupp]
+      rfl
+    calc
+      (l[i]'(Nat.lt_of_succ_lt hi)).end = (L[i]'hLi).1.end := by simp [l]
+      _ = (nextBadArrow n B (L[i]'hLi).1).start :=
+          (nextBadArrow_mem_badBoundary_and_start (L[i]'hLi).2).2.symm
+      _ = (L[i + 1]'hLi1).1.start := by rw [hstepval]
+      _ = (l[i + 1]'hi).start := by simp [l]
+  have hlast : (l.getLast hlne).end = (l.head hlne).start := by
+    let y := L.getLast hLne
+    have hy_mem : y ∈ L := List.getLast_mem hLne
+    have hy_supp : y ∈ c.support :=
+      mem_support_of_mem_toList_of_isCycle hx hy_mem
+    have hnextlast : List.next L y (List.getLast_mem hLne) = L.head hLne :=
+      List.next_getLast_eq_head L hLne hLnodup
+    have happly : List.next L y (List.getLast_mem hLne) = c y :=
+      Equiv.Perm.next_toList_eq_apply c x y hy_mem
+    have hcy : c y = badBoundaryPermutation n B y := hcapply y hy_supp
+    have hhead_val : (L.head hLne).1 = nextBadArrow n B y.1 := by
+      rw [← hnextlast, happly, hcy]
+      rfl
+    have hlastL : y.1.end = (L.head hLne).1.start := by
+      rw [hhead_val]
+      exact (nextBadArrow_mem_badBoundary_and_start y.2).2.symm
+    have hl_last : l.getLast hlne = y.1 := by
+      change (L.map Subtype.val).getLast hlne = y.1
+      rw [getLast_map_of_map_ne_nil Subtype.val L hlne]
+    have hl_head : l.head hlne = (L.head hLne).1 := by
+      change (L.map Subtype.val).head hlne = (L.head hLne).1
+      rw [head_map_of_map_ne_nil Subtype.val L hlne]
+    rw [hl_last, hl_head]
+    exact hlastL
+  exact isClosedEdgeWalk_of_consecutive hlne hcons hlast
+
+lemma exists_vertexSimpleClosedEdgeWalk_decomposition_cycleFactorList
+    {n : ℕ} {B : Finset (GridCell n)} {G : Type*} [CommMonoid G]
+    (w : GridEdge n → G)
+    {c : Equiv.Perm {e : GridEdge n // e ∈ badBoundaryEdges n B}}
+    (hc : c ∈ (badBoundaryPermutation n B).cycleFactorsFinset) :
+    ∃ L : List (List (GridEdge n)),
+      (∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α) ∧
+      (∀ α ∈ L, ∀ e ∈ α, e ∈ badBoundaryEdges n B) ∧
+      ((cycleFactorListOfPerm c).map (fun x => w x.1)).prod =
+        (L.map (fun α => (α.map w).prod)).prod := by
+  classical
+  let l : List (GridEdge n) := (cycleFactorListOfPerm c).map Subtype.val
+  have hclosed : IsClosedEdgeWalk l := cycleFactorList_isClosedEdgeWalk hc
+  have hnodup : l.Nodup := cycleFactorList_map_val_nodup c
+  obtain ⟨L, hsimple, hperm, hprod⟩ :=
+    exists_vertexSimpleClosedEdgeWalk_decomposition_prod w hclosed hnodup
+  refine ⟨L, hsimple, ?_, ?_⟩
+  · intro α hα e he
+    have he_l : e ∈ l :=
+      hperm.mem_iff.mpr (List.mem_flatten.mpr ⟨α, hα, he⟩)
+    rcases List.mem_map.mp he_l with ⟨x, _hx, rfl⟩
+    exact x.2
+  · have hprod' : (l.map w).prod =
+        (L.map (fun α => (α.map w).prod)).prod := hprod
+    have hlhs : ((cycleFactorListOfPerm c).map (fun x => w x.1)).prod =
+        (l.map w).prod := by
+      simp [l]
+    rw [hlhs, hprod']
+
+lemma list_prod_map_eq_filter {α β : Type*} [CommMonoid β]
+    {p : α → Prop} [DecidablePred p] (f : α → β) (l : List α)
+    (h : ∀ a ∈ l, ¬ p a → f a = 1) :
+    (l.map f).prod = ((l.filter p).map f).prod := by
+  induction l with
+  | nil => simp
+  | cons a as ih =>
+      have ih' : (as.map f).prod = ((as.filter p).map f).prod :=
+        ih (fun b hb => h b (List.mem_cons_of_mem a hb))
+      by_cases hp : p a
+      · simp [hp, ih']
+      · have hfa : f a = 1 := h a List.mem_cons_self hp
+        simp [hp, hfa, ih']
+
+lemma prod_map_flatten_generic {α G : Type*} [CommMonoid G] (w : α → G)
+    (L : List (List α)) :
+    ((L.flatten).map w).prod = (L.map (fun α => (α.map w).prod)).prod := by
+  induction L with
+  | nil => simp
+  | cons α L ih =>
+      rw [List.flatten_cons, List.map_append, List.prod_append,
+        List.map_cons, List.prod_cons, ih]
+
+/-- Packaging of the Step 2 grid factorization: the outer-boundary transport factors
+as a finite product of weights of vertex-simple closed grid walks, each of whose
+ray-crossing interior contains at least one bad cell. -/
+theorem cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells
+    {Z : Type uZ} [TopologicalSpace Z] {ι : Type uI} {U : ι → Set Z}
+    {G : Type uG} [CommGroup G]
+    (hUopen : ∀ i, IsOpen (U i)) (hUcover : (⋃ i, U i) = Set.univ)
+    (ω : LocallyConstantCocycle U G) {n : ℕ} {B : Finset (GridCell n)}
+    (D : GoodGridTransportData n Z B)
+    (hrevE : ∀ e : GridEdge n, (he : e ∈ goodEdges n B) →
+      (he' : e.reverse ∈ goodEdges n B) →
+      LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e.reverse he') =
+        (LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e he))⁻¹)
+    (houter : outerEdges n ⊆ goodEdges n B)
+    (hgood : ∀ (c : GridCell n) (hc : c ∉ B), ∃ i, ∀ t,
+      D.pathInZ (cellPath n c) (pathWithin_cellPath hc) t ∈ U i) :
+    ∃ L : List (List (GridEdge n)),
+      (∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α) ∧
+      (∀ α ∈ L, ∀ e ∈ α, e ∈ badBoundaryEdges n B) ∧
+      (∀ α ∈ L, ∃ c, c ∈ rayCrossingInterior α ∧ c ∈ B) ∧
+      LocallyConstantCocycle.cocycleTransport hUopen hUcover ω
+          (D.pathInZ (outerPath n) (pathWithin_outerPath houter)) =
+        (L.map (fun α => (α.map (fullEdgeWeight hUopen hUcover ω D)).prod)).prod := by
+  classical
+  let w : GridEdge n → G := fullEdgeWeight hUopen hUcover ω D
+  let σ := badBoundaryPermutation n B
+  let Lc : Equiv.Perm {e : GridEdge n // e ∈ badBoundaryEdges n B} →
+      List (List (GridEdge n)) := fun c =>
+    if hc : c ∈ σ.cycleFactorsFinset then
+      Classical.choose
+        (exists_vertexSimpleClosedEdgeWalk_decomposition_cycleFactorList (G := G) w hc)
+    else []
+  let L0 : List (List (GridEdge n)) :=
+    (σ.cycleFactorsFinset.toList.map Lc).flatten
+  have hLc_spec : ∀ c (hc : c ∈ σ.cycleFactorsFinset),
+      (∀ α ∈ Lc c, IsVertexSimpleClosedEdgeWalk α) ∧
+      (∀ α ∈ Lc c, ∀ e ∈ α, e ∈ badBoundaryEdges n B) ∧
+      ((cycleFactorListOfPerm c).map (fun x => w x.1)).prod =
+        ((Lc c).map (fun α => (α.map w).prod)).prod := by
+    intro c hc
+    have hchoose := Classical.choose_spec
+      (exists_vertexSimpleClosedEdgeWalk_decomposition_cycleFactorList (G := G) w hc)
+    simpa [Lc, hc] using hchoose
+  have hL0_simple : ∀ α ∈ L0, IsVertexSimpleClosedEdgeWalk α := by
+    intro α hα
+    dsimp only [L0] at hα
+    rcases List.mem_flatten.mp hα with ⟨Lcval, hmem, hαmem⟩
+    rcases List.mem_map.mp hmem with ⟨c, hc_toList, rfl⟩
+    have hc_mem : c ∈ σ.cycleFactorsFinset := Finset.mem_toList.mp hc_toList
+    exact (hLc_spec c hc_mem).1 α hαmem
+  have hL0_edges : ∀ α ∈ L0, ∀ e ∈ α, e ∈ badBoundaryEdges n B := by
+    intro α hα
+    dsimp only [L0] at hα
+    rcases List.mem_flatten.mp hα with ⟨Lcval, hmem, hαmem⟩
+    rcases List.mem_map.mp hmem with ⟨c, hc_toList, rfl⟩
+    have hc_mem : c ∈ σ.cycleFactorsFinset := Finset.mem_toList.mp hc_toList
+    exact (hLc_spec c hc_mem).2.1 α hαmem
+  have hprod0 :
+      (∏ c ∈ σ.cycleFactorsFinset,
+        ((cycleFactorListOfPerm c).map (fun x => w x.1)).prod) =
+      (L0.map (fun α => (α.map w).prod)).prod := by
+    rw [← Finset.prod_map_toList]
+    have hstep :
+        (σ.cycleFactorsFinset.toList.map (fun c =>
+            ((cycleFactorListOfPerm c).map (fun x => w x.1)).prod)).prod =
+        (σ.cycleFactorsFinset.toList.map (fun c =>
+            ((Lc c).map (fun α => (α.map w).prod)).prod)).prod := by
+      congr 1
+      exact List.map_congr_left (fun c hc =>
+        (hLc_spec c (Finset.mem_toList.mp hc)).2.2)
+    rw [hstep]
+    have hflatten := prod_map_flatten_generic
+      (fun α : List (GridEdge n) => (α.map w).prod)
+      (σ.cycleFactorsFinset.toList.map Lc)
+    rw [hflatten]
+    simp [List.map_map]
+  have houter_eq : LocallyConstantCocycle.cocycleTransport hUopen hUcover ω
+      (D.pathInZ (outerPath n) (pathWithin_outerPath houter)) =
+      (L0.map (fun α => (α.map w).prod)).prod := by
+    calc
+      LocallyConstantCocycle.cocycleTransport hUopen hUcover ω
+          (D.pathInZ (outerPath n) (pathWithin_outerPath houter))
+          = ∏ e ∈ badBoundaryEdges n B, w e := by
+              simpa [w] using
+                (cocycleTransport_outer_eq_prod_badBoundary_goodCells hUopen hUcover ω D
+                  hrevE houter hgood)
+      _ = ∏ c ∈ σ.cycleFactorsFinset,
+            ((cycleFactorListOfPerm c).map (fun x => w x.1)).prod := by
+              simpa [σ] using badBoundaryEdges_prod_cycleFactorLists (n := n) (B := B) w
+      _ = (L0.map (fun α => (α.map w).prod)).prod := hprod0
+  let P : List (GridEdge n) → Prop := fun α =>
+    ∃ c, c ∈ rayCrossingInterior α ∧ c ∈ B
+  let L : List (List (GridEdge n)) := L0.filter P
+  have hL_simple : ∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α := by
+    intro α hα
+    exact hL0_simple α (List.mem_of_mem_filter hα)
+  have hL_edges : ∀ α ∈ L, ∀ e ∈ α, e ∈ badBoundaryEdges n B := by
+    intro α hα
+    exact hL0_edges α (List.mem_of_mem_filter hα)
+  have hL_bad : ∀ α ∈ L, ∃ c, c ∈ rayCrossingInterior α ∧ c ∈ B := by
+    intro α hα
+    have hP : P α := by
+      simpa using (List.mem_filter.mp hα).2
+    rcases hP with ⟨c, hc⟩
+    exact ⟨c, hc⟩
+  have hfiltered_one : ∀ α ∈ L0, ¬ P α → (α.map w).prod = 1 := by
+    intro α hα hnot
+    have hsimple := hL0_simple α hα
+    have hedges := hL0_edges α hα
+    have hrevα : ∀ e ∈ α, e.reverse ∉ α := by
+      intro e he her
+      exact reverse_not_mem_of_mem_badBoundary (hedges e he) (hedges e.reverse her)
+    have hSnotB : ∀ c, c ∈ rayCrossingInterior α → c ∉ B := by
+      intro c hc hcB
+      exact hnot ⟨c, hc, hcB⟩
+    have hSloop : ∀ c (hc : c ∈ rayCrossingInterior α), ∃ i, ∀ t,
+        D.pathInZ (cellPath n c)
+          (pathWithin_cellPath (fun hcB => hSnotB c hc hcB)) t ∈ U i := by
+      intro c hc
+      simpa using hgood c (hSnotB c hc)
+    have h := prod_cycle_eq_one_of_interior_good hUopen hUcover ω
+      (B := B) D hrevE hsimple hrevα hSnotB hSloop
+    simpa [w] using h
+  have hLprod : (L0.map (fun α => (α.map w).prod)).prod =
+      (L.map (fun α => (α.map w).prod)).prod := by
+    simpa [L] using
+      (list_prod_map_eq_filter (p := P) (fun α => (α.map w).prod) L0 hfiltered_one)
+  refine ⟨L, hL_simple, hL_edges, hL_bad, ?_⟩
+  rw [houter_eq, hLprod]
+
+end VertexSimpleCyclePackaging
 
 end RayCrossingParity
 
