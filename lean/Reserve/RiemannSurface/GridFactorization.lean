@@ -1366,6 +1366,42 @@ theorem exists_grid_fine_cover {Z : Type uZ} [TopologicalSpace Z] {ι : Type uI}
     cellSet_subset_ball_of_mesh_lt cell hmesh hp
   exact hi hpball
 
+
+/-- Grid refinement with a compactly supported bad set: if the range of `H` is covered by
+open sets `U i` together with an open set `Uout` disjoint from `K`, then any grid cell
+meeting `H⁻¹ K` maps into a single `U i`. -/
+theorem exists_grid_fine_of_open_cover {Z : Type uZ} [TopologicalSpace Z] {ι : Type uI}
+    {U : ι → Set Z} (hUopen : ∀ i, IsOpen (U i))
+    {Uout : Set Z} (hUoutopen : IsOpen Uout)
+    {H : UnitSquare → Z} (hH : Continuous H)
+    (hcover : Set.range H ⊆ (⋃ i, U i) ∪ Uout)
+    {K : Set Z} (hdisj : Disjoint K Uout) :
+    ∃ n : ℕ, ∀ c : GridCell n,
+      (∃ p ∈ cellSet n c, H p ∈ K) → ∃ i, ∀ p ∈ cellSet n c, H p ∈ U i := by
+  classical
+  let V : Option ι → Set Z := fun o => o.elim Uout U
+  have hVopen : ∀ o : Option ι, IsOpen (V o) := by
+    intro o
+    cases o with
+    | none => exact hUoutopen
+    | some i => exact hUopen i
+  have hVcover : Set.range H ⊆ ⋃ o : Option ι, V o := by
+    intro x hx
+    rcases hcover hx with hxU | hxout
+    · rcases Set.mem_iUnion.mp hxU with ⟨i, hi⟩
+      exact Set.mem_iUnion.mpr ⟨some i, hi⟩
+    · exact Set.mem_iUnion.mpr ⟨none, hxout⟩
+  obtain ⟨n, hn⟩ := exists_grid_fine_cover (U := V) hVopen hH hVcover
+  refine ⟨n, ?_⟩
+  intro c hc
+  obtain ⟨o, ho⟩ := hn c
+  cases o with
+  | none =>
+      exfalso
+      rcases hc with ⟨p, hp, hpK⟩
+      exact Set.disjoint_left.mp hdisj hpK (ho p hp)
+  | some i => exact ⟨i, ho⟩
+
 end GridRefinement
 
 

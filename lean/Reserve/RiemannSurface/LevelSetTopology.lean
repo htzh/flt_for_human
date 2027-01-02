@@ -2141,6 +2141,127 @@ lemma halfArcFlow_periodic_of_local_period (s0 : HalfArcState C) {T0 P : ℝ}
 
 
 
+/-- A period that holds eventually for a half-arc flow holds for every nonnegative time:
+the set of positive times where it holds is clopen in `(0, ∞)` and contains all large
+times, and continuity extends the identity to `0`. -/
+lemma halfArcFlow_periodic_global (s0 : HalfArcState C) {T0 P : ℝ}
+    (hT0 : 0 < T0) (hP : 0 < P)
+    (hper : ∀ T : ℝ, T0 ≤ T → halfArcFlow s0 (T + P) = halfArcFlow s0 T) :
+    ∀ T : ℝ, 0 ≤ T → halfArcFlow s0 (T + P) = halfArcFlow s0 T := by
+  classical
+  let f : ℝ → X := halfArcFlow s0
+  have hcont : ContinuousOn f (Set.Ici (0 : ℝ)) := halfArcFlow_continuousOn_Ici s0
+  have hpos : ∀ T : ℝ, 0 < T → f (T + P) = f T := by
+    let A : Set ↥(Set.Ioi (0 : ℝ)) := {T | f ((T : ℝ) + P) = f (T : ℝ)}
+    have hAopen : IsOpen A := by
+      rw [isOpen_iff_forall_mem_open]
+      intro T hT
+      have hTpos : 0 < (T : ℝ) := T.2
+      obtain ⟨q1, hq1, u1, hu1, hev1⟩ := halfArcFlow_eventuallyEq_arc s0 hTpos
+      have hTPpos : 0 < (T : ℝ) + P := by linarith
+      obtain ⟨q2, hq2, u2, hu2, hev2⟩ := halfArcFlow_eventuallyEq_arc s0 hTPpos
+      have hat1 : f (T : ℝ) = regularLevelArc (C.φ q1) ε u1 := by
+        simpa using hev1.self_of_nhds
+      have hat2 : f ((T : ℝ) + P) = regularLevelArc (C.φ q2) ε u2 := by
+        simpa using hev2.self_of_nhds
+      have harceq : regularLevelArc (C.φ q2) ε u2 =
+          regularLevelArc (C.φ q1) ε u1 := by
+        rw [← hat2, ← hat1]
+        exact hT
+      obtain ⟨η3, hη3pos, hη3⟩ :=
+        regularLevelArc_eq_near_of_eq C hq2 hq1 hu2 hu1 harceq
+      obtain ⟨η1, hη1pos, hη1⟩ := Metric.eventually_nhds_iff.mp hev1
+      obtain ⟨η2, hη2pos, hη2⟩ := Metric.eventually_nhds_iff.mp hev2
+      let r : ℝ := min (T : ℝ) (min η1 (min η2 η3))
+      have hrpos : 0 < r :=
+        lt_min hTpos (lt_min hη1pos (lt_min hη2pos hη3pos))
+      refine ⟨Subtype.val ⁻¹' Metric.ball (T : ℝ) r, ?_, ?_, ?_⟩
+      · intro S hS
+        have hS' : (S : ℝ) ∈ Metric.ball (T : ℝ) r := hS
+        have hdist : |(S : ℝ) - (T : ℝ)| < r := by
+          simpa [Metric.mem_ball, Real.dist_eq] using hS'
+        have hle1 : r ≤ η1 := le_trans (min_le_right _ _) (min_le_left _ _)
+        have hle2 : r ≤ η2 :=
+          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_left _ _))
+        have hle3 : r ≤ η3 :=
+          le_trans (min_le_right _ _) (le_trans (min_le_right _ _) (min_le_right _ _))
+        have hlt1 : |(S : ℝ) - (T : ℝ)| < η1 := lt_of_lt_of_le hdist hle1
+        have hlt2 : |(S : ℝ) - (T : ℝ)| < η2 := lt_of_lt_of_le hdist hle2
+        have hlt3 : |(S : ℝ) - (T : ℝ)| < η3 := lt_of_lt_of_le hdist hle3
+        have h1 : f ((T : ℝ) + ((S : ℝ) - (T : ℝ))) =
+            regularLevelArc (C.φ q1) ε (u1 + ((S : ℝ) - (T : ℝ))) :=
+          hη1 (by simpa [Real.dist_eq] using hlt1)
+        have h2 : f (((T : ℝ) + P) + ((S : ℝ) - (T : ℝ))) =
+            regularLevelArc (C.φ q2) ε (u2 + ((S : ℝ) - (T : ℝ))) :=
+          hη2 (by simpa [Real.dist_eq] using hlt2)
+        have h3 : regularLevelArc (C.φ q2) ε (u2 + ((S : ℝ) - (T : ℝ))) =
+            regularLevelArc (C.φ q1) ε (u1 + ((S : ℝ) - (T : ℝ))) :=
+          hη3 ((S : ℝ) - (T : ℝ)) (by simpa [Real.dist_eq] using hlt3)
+        have hS1 : (T : ℝ) + ((S : ℝ) - (T : ℝ)) = (S : ℝ) := by ring
+        have hS2 : ((T : ℝ) + P) + ((S : ℝ) - (T : ℝ)) = (S : ℝ) + P := by ring
+        rw [hS1] at h1
+        rw [hS2] at h2
+        show f ((S : ℝ) + P) = f (S : ℝ)
+        rw [h2, h3, ← h1]
+      · exact Metric.isOpen_ball.preimage continuous_subtype_val
+      · exact Metric.mem_ball_self hrpos
+    have hAclosed : IsClosed A := by
+      let g : ↥(Set.Ioi (0 : ℝ)) → X × X :=
+        fun T => (f ((T : ℝ) + P), f (T : ℝ))
+      have hgcont : Continuous g := by
+        apply Continuous.prodMk
+        · have hargbase : Continuous (fun T : ↥(Set.Ioi (0 : ℝ)) => (T : ℝ) + P) :=
+            continuous_subtype_val.add continuous_const
+          have harg : Continuous (fun T : ↥(Set.Ioi (0 : ℝ)) =>
+              (⟨(T : ℝ) + P, by
+                have hTpos : (0 : ℝ) < (T : ℝ) := T.2
+                show (0 : ℝ) ≤ (T : ℝ) + P
+                linarith⟩ : ↥(Set.Ici (0 : ℝ)))) := hargbase.subtype_mk _
+          exact hcont.domRestrict.comp harg
+        · have hargbase : Continuous (fun T : ↥(Set.Ioi (0 : ℝ)) => (T : ℝ)) :=
+            continuous_subtype_val
+          have harg : Continuous (fun T : ↥(Set.Ioi (0 : ℝ)) =>
+              (⟨(T : ℝ), le_of_lt T.2⟩ : ↥(Set.Ici (0 : ℝ)))) := hargbase.subtype_mk _
+          exact hcont.domRestrict.comp harg
+      have hpre : A = g ⁻¹' Set.diagonal X := by
+        ext T
+        simp [A, g, Set.mem_diagonal_iff]
+      rw [hpre]
+      exact isClosed_diagonal.preimage hgcont
+    have : PreconnectedSpace ↥(Set.Ioi (0 : ℝ)) :=
+      isPreconnected_iff_preconnectedSpace.mp isPreconnected_Ioi
+    have hAne : (Set.univ ∩ A).Nonempty :=
+      ⟨⟨T0, hT0⟩, by simp, hper T0 le_rfl⟩
+    have hsub : (Set.univ : Set ↥(Set.Ioi (0 : ℝ))) ⊆ A :=
+      isPreconnected_univ.subset_isClopen ⟨hAclosed, hAopen⟩ hAne
+    intro T hT
+    have hmem : (⟨T, hT⟩ : ↥(Set.Ioi (0 : ℝ))) ∈ A := hsub (Set.mem_univ _)
+    simpa [A] using hmem
+  have hzero : f P = f 0 := by
+    have hL : Tendsto (fun T : ℝ => f (T + P)) (𝓝[>] (0 : ℝ)) (𝓝 (f P)) := by
+      have harg : Tendsto (fun T : ℝ => T + P) (𝓝[>] (0 : ℝ)) (𝓝 P) := by
+        have hid : Tendsto (fun T : ℝ => T) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) :=
+          tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
+        have hshift : Tendsto (fun T : ℝ => T + P) (𝓝[>] (0 : ℝ)) (𝓝 (0 + P)) :=
+          (continuous_id.add continuous_const).continuousAt.tendsto.comp hid
+        simpa using hshift
+      exact (halfArcFlow_continuousAt s0 hP).tendsto.comp harg
+    have hR : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 (f 0)) := by
+      have hci := halfArcFlow_continuousWithinAt_zero s0
+      exact hci.tendsto.mono_left (nhdsWithin_mono 0 (by
+        intro x hx; exact le_of_lt hx))
+    have hsame : (fun T : ℝ => f (T + P)) =ᶠ[𝓝[>] (0 : ℝ)] f := by
+      filter_upwards [self_mem_nhdsWithin] with T hT
+      exact hpos T hT
+    exact tendsto_nhds_unique hL (hR.congr' hsame.symm)
+  intro T hT
+  rcases lt_or_eq_of_le hT with hposT | hzeroT
+  · exact hpos T hposT
+  · subst hzeroT
+    simpa using hzero
+
+
+
 /-- The flow is locally injective at every positive time. -/
 lemma halfArcFlow_local_injective (s0 : HalfArcState C) {T : ℝ} (hT : 0 < T) :
     ∃ r > 0, ∀ h : ℝ, |h| < r →
@@ -2341,13 +2462,283 @@ lemma halfArcFlow_injOn_Ico (s0 : HalfArcState C) {T0 Pmin : ℝ}
 
 
 
+/-- Every value of a half-arc flow at a nonnegative time is attained by its periodic
+circle parametrization on the fundamental interval `[T0, T0 + Pmin)`. -/
+lemma halfArcFlow_mem_range_liftIco (s0 : HalfArcState C) {T0 Pmin : ℝ}
+    [Fact (0 < Pmin)] (hT0 : 0 < T0) (hPmin : 0 < Pmin)
+    (hper : ∀ T : ℝ, 0 ≤ T → halfArcFlow s0 (T + Pmin) = halfArcFlow s0 T) :
+    ∀ T : ℝ, 0 ≤ T →
+      halfArcFlow s0 T ∈ Set.range (AddCircle.liftIco Pmin T0 (halfArcFlow s0)) := by
+  classical
+  have hiter : ∀ (X : ℝ), 0 ≤ X → ∀ n : ℕ,
+      halfArcFlow s0 (X + (n : ℝ) * Pmin) = halfArcFlow s0 X := by
+    intro X hX n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        have hstep : X + ((n + 1 : ℕ) : ℝ) * Pmin =
+            (X + (n : ℝ) * Pmin) + Pmin := by
+          push_cast
+          ring
+        rw [hstep, hper (X + (n : ℝ) * Pmin) ?_, ih]
+        have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+        nlinarith
+  intro T hT
+  by_cases hTT0 : T0 ≤ T
+  · obtain ⟨n, hn⟩ : ∃ n : ℕ, T < T0 + (n : ℝ) * Pmin := by
+      obtain ⟨n, hn⟩ := exists_nat_gt ((T - T0) / Pmin)
+      refine ⟨n, ?_⟩
+      have h := mul_lt_mul_of_pos_right hn hPmin
+      have h' : (T - T0) / Pmin * Pmin = T - T0 := by
+        field_simp [ne_of_gt hPmin]
+      rw [h'] at h
+      linarith
+    let P : ℕ → Prop := fun k => T < T0 + (k : ℝ) * Pmin
+    have hPex : ∃ k, P k := ⟨n, hn⟩
+    let n0 : ℕ := Nat.find hPex
+    have hbig : T < T0 + (n0 : ℝ) * Pmin := Nat.find_spec hPex
+    have hmin : ∀ k < n0, ¬ T < T0 + (k : ℝ) * Pmin := fun k hk =>
+      Nat.find_min hPex hk
+    have hn_ne : n0 ≠ 0 := by
+      intro h0
+      rw [h0] at hbig
+      simp at hbig
+      linarith
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hn_ne
+    rw [hm] at hbig hmin
+    have hle : T0 + (m : ℝ) * Pmin ≤ T := by
+      by_contra hnot
+      have hlt : T < T0 + (m : ℝ) * Pmin := lt_of_not_ge hnot
+      exact hmin m (Nat.lt_succ_self m) hlt
+    let X : ℝ := T - (m : ℝ) * Pmin
+    have hXge : T0 ≤ X := by
+      dsimp [X]
+      linarith
+    have hXlt : X < T0 + Pmin := by
+      have hcast : ((Nat.succ m : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
+      have hbig' : T < T0 + ((m : ℝ) + 1) * Pmin := by simpa [hcast] using hbig
+      dsimp [X]
+      linarith
+    have hXmem : X ∈ Set.Ico T0 (T0 + Pmin) := ⟨hXge, hXlt⟩
+    have hTX : T = X + (m : ℝ) * Pmin := by
+      dsimp [X]
+      ring
+    refine ⟨(X : AddCircle Pmin), ?_⟩
+    rw [AddCircle.liftIco_coe_apply hXmem]
+    rw [hTX, hiter X (le_trans hT0.le hXge) m]
+  · have hTT0' : T < T0 := lt_of_not_ge hTT0
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, T0 ≤ T + (n : ℝ) * Pmin := by
+      obtain ⟨n, hn⟩ := exists_nat_gt ((T0 - T) / Pmin)
+      refine ⟨n, ?_⟩
+      have h := mul_lt_mul_of_pos_right hn hPmin
+      have h' : (T0 - T) / Pmin * Pmin = T0 - T := by
+        field_simp [ne_of_gt hPmin]
+      rw [h'] at h
+      linarith
+    let P : ℕ → Prop := fun k => T0 ≤ T + (k : ℝ) * Pmin
+    have hPex : ∃ k, P k := ⟨n, hn⟩
+    let n0 : ℕ := Nat.find hPex
+    have hbig : T0 ≤ T + (n0 : ℝ) * Pmin := Nat.find_spec hPex
+    have hmin : ∀ k < n0, ¬ T0 ≤ T + (k : ℝ) * Pmin := fun k hk =>
+      Nat.find_min hPex hk
+    have hn_ne : n0 ≠ 0 := by
+      intro h0
+      rw [h0] at hbig
+      simp at hbig
+      linarith
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hn_ne
+    rw [hm] at hbig hmin
+    have hlt : T + (m : ℝ) * Pmin < T0 := by
+      by_contra hnot
+      exact hmin m (Nat.lt_succ_self m) (le_of_not_gt hnot)
+    let X : ℝ := T + ((m : ℝ) + 1) * Pmin
+    have hcast : ((Nat.succ m : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
+    have hXge : T0 ≤ X := by
+      dsimp [X]
+      simpa [hcast] using hbig
+    have hXlt : X < T0 + Pmin := by
+      dsimp [X]
+      linarith
+    have hXmem : X ∈ Set.Ico T0 (T0 + Pmin) := ⟨hXge, hXlt⟩
+    have hXT : X = T + ((m + 1 : ℕ) : ℝ) * Pmin := by
+      have hcast' : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
+      dsimp [X]
+      rw [hcast']
+    refine ⟨(X : AddCircle Pmin), ?_⟩
+    rw [AddCircle.liftIco_coe_apply hXmem]
+    rw [hXT, hiter T hT (m + 1)]
+
+
+/-- The range of a half-arc circle is open in the regular level set: at every point the
+flow is locally the regular-level arc of one of the finitely many boxes. -/
+lemma range_circle_open_in_level (s0 : HalfArcState C) {T0 Pmin : ℝ}
+    [Fact (0 < Pmin)] {Γ : AddCircle Pmin → X}
+    (hT0 : 0 < T0)
+    (hΓval : ∀ z : AddCircle Pmin,
+      Γ z = halfArcFlow s0 (AddCircle.equivIco Pmin T0 z).1)
+    (hΓrange : ∀ T : ℝ, 0 ≤ T → halfArcFlow s0 T ∈ Set.range Γ) :
+    ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ := by
+  classical
+  intro y hy
+  rcases hy with ⟨z, rfl⟩
+  let T : ℝ := (AddCircle.equivIco Pmin T0 z).1
+  have hTmem : T ∈ Set.Ico T0 (T0 + Pmin) := (AddCircle.equivIco Pmin T0 z).2
+  have hTpos : 0 < T := lt_of_lt_of_le hT0 hTmem.1
+  have hval : Γ z = halfArcFlow s0 T := hΓval z
+  obtain ⟨q, hq, u, hu, hev⟩ := halfArcFlow_eventuallyEq_arc s0 hTpos
+  have hat0 : halfArcFlow s0 T = regularLevelArc (C.φ q) ε u := by
+    simpa using hev.self_of_nhds
+  obtain ⟨η1, hη1pos, hη1⟩ := Metric.eventually_nhds_iff.mp hev
+  obtain ⟨η2, hη2pos, hη2⟩ :=
+    Metric.isOpen_iff.mp (isOpen_regularLevelInterval (C.φ q q) (C.δ q)) u hu
+  let r : ℝ := min (min η1 T) η2
+  have hrpos : 0 < r := lt_min (lt_min hη1pos hTpos) hη2pos
+  let O : Set X := {x | x ∈ (C.φ q).source ∧ |(C.φ q x).im - u| < r}
+  have hOopen : IsOpen O := by
+    have hcont : ContinuousOn (C.φ q) (C.φ q).source := (C.φ q).continuousOn_toFun
+    have hpre : IsOpen {w : ℂ | |w.im - u| < r} := by
+      have hc : Continuous (fun w : ℂ => |w.im - u|) := by fun_prop
+      exact isOpen_lt hc continuous_const
+    exact hcont.isOpen_inter_preimage (C.φ q).open_source hpre
+  have hyO : Γ z ∈ O := by
+    rw [hval, hat0]
+    refine ⟨regularLevelArc_mem_source (C.isCoord q hq).1 hu, ?_⟩
+    rw [regularLevelArc_coord (C.isCoord q hq).1 hu]
+    simp [hrpos]
+  refine ⟨O, hOopen, hyO, ?_⟩
+  intro x hx
+  rcases hx with ⟨hxO, hxL⟩
+  rcases hxO with ⟨hxsrc, hxim⟩
+  let t : ℝ := (C.φ q x).im
+  have hloc := (C.isCoord q hq).1
+  have hre : (C.φ q x).re = ε := by
+    rw [← hloc.2.2.2.2.1 x hxsrc, hxL.2]
+  have htclose : |t - u| < r := by simpa [t] using hxim
+  have htI : t ∈ regularLevelInterval (C.φ q q) (C.δ q) := by
+    have hleη2 : r ≤ η2 := min_le_right _ _
+    have hdist : dist t u < η2 := by
+      simpa [Real.dist_eq] using lt_of_lt_of_le htclose hleη2
+    exact hη2 hdist
+  have hxarc : regularLevelArc (C.φ q) ε t = x :=
+    regularLevelArc_eq_of_mem_source hloc hxsrc hxL.2
+  have ht_η1 : |t - u| < η1 :=
+    lt_of_lt_of_le htclose (le_trans (min_le_left _ _) (min_le_left _ _))
+  have ht_shift_nonneg : 0 ≤ T + (t - u) := by
+    have habs := abs_lt.mp htclose
+    have hleT : r ≤ T := le_trans (min_le_left _ _) (min_le_right _ _)
+    linarith [habs.1, hleT]
+  have hflow : halfArcFlow s0 (T + (t - u)) =
+      regularLevelArc (C.φ q) ε (u + (t - u)) :=
+    hη1 (by simpa [Real.dist_eq] using ht_η1)
+  have harg : u + (t - u) = t := by ring
+  have hmemrange : halfArcFlow s0 (T + (t - u)) ∈ Set.range Γ :=
+    hΓrange (T + (t - u)) ht_shift_nonneg
+  have harcrange : regularLevelArc (C.φ q) ε t ∈ Set.range Γ := by
+    simpa [hflow, harg] using hmemrange
+  simpa [← hxarc] using harcrange
+
+
+/-- A full local level arc lying in a clopen subset of the regular level set is entirely
+contained in that subset.  The proof is the usual connectedness argument on the parameter
+interval of the box. -/
+lemma regularLevelArc_mem_of_clopen_level_range
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) {q : X} (hq : q ∈ C.centers)
+    {R : Set X}
+    (hRclosed : IsClosed R)
+    (hRopen : ∀ y ∈ R, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ R)
+    {t0 : ℝ} (ht0 : t0 ∈ regularLevelInterval (C.φ q q) (C.δ q))
+    (ht0R : regularLevelArc (C.φ q) ε t0 ∈ R) :
+    ∀ t ∈ regularLevelInterval (C.φ q q) (C.δ q),
+      regularLevelArc (C.φ q) ε t ∈ R := by
+  classical
+  let c : ℂ := C.φ q q
+  let δ : ℝ := C.δ q
+  let I : Set ℝ := regularLevelInterval c δ
+  have hIeq : I = Set.Ioo (c.im - δ) (c.im + δ) := by
+    ext t
+    simp only [I, regularLevelInterval, Set.mem_ofPred_eq, Set.mem_Ioo]
+    constructor
+    · intro ht
+      have h := abs_lt.mp ht
+      constructor <;> linarith
+    · rintro ⟨h1, h2⟩
+      exact abs_lt.mpr ⟨by linarith, by linarith⟩
+  have hIpre : IsPreconnected I := by
+    rw [hIeq]
+    exact isPreconnected_Ioo
+  let S : Set ℝ := {t | t ∈ I ∧ regularLevelArc (C.φ q) ε t ∈ R}
+  let V : Set ℝ := {t | t ∈ I ∧ regularLevelArc (C.φ q) ε t ∉ R}
+  have hloc : ContinuousOn (regularLevelArc (C.φ q) ε)
+      (regularLevelInterval (C.φ q q) (C.δ q)) :=
+    regularLevelArc_continuousOn (C.isCoord q hq).1
+  have hSopen : IsOpen S := by
+    rw [isOpen_iff_forall_mem_open]
+    intro t ht
+    rcases ht with ⟨htI, htR⟩
+    obtain ⟨O, hOopen, hOt, hOsub⟩ := hRopen _ htR
+    have hcontAt : ContinuousAt (regularLevelArc (C.φ q) ε) t :=
+      hloc.continuousAt ((isOpen_regularLevelInterval _ _).mem_nhds htI)
+    have hevO : ∀ᶠ s in 𝓝 t, regularLevelArc (C.φ q) ε s ∈ O :=
+      hcontAt.eventually (hOopen.mem_nhds hOt)
+    obtain ⟨W, hWsub, hWopen, htW⟩ := _root_.mem_nhds_iff.mp hevO
+    refine ⟨W ∩ I, ?_, hWopen.inter (isOpen_regularLevelInterval _ _),
+      ⟨htW, htI⟩⟩
+    intro s hs
+    rcases hs with ⟨hsW, hsI⟩
+    refine ⟨hsI, ?_⟩
+    have hsO : regularLevelArc (C.φ q) ε s ∈ O := hWsub hsW
+    have hsL : regularLevelArc (C.φ q) ε s ∈ {x : X | x ∈ U ∧ G x = ε} :=
+      C.arc_mem q hq s (by simpa [I, c, δ] using hsI)
+    exact hOsub ⟨hsO, hsL⟩
+  have hVopen : IsOpen V := by
+    rw [isOpen_iff_forall_mem_open]
+    intro t ht
+    rcases ht with ⟨htI, htNotR⟩
+    have hcontAt : ContinuousAt (regularLevelArc (C.φ q) ε) t :=
+      hloc.continuousAt ((isOpen_regularLevelInterval _ _).mem_nhds htI)
+    have hcomp : IsOpen (Rᶜ) := hRclosed.isOpen_compl
+    have hev : ∀ᶠ s in 𝓝 t, regularLevelArc (C.φ q) ε s ∈ Rᶜ :=
+      hcontAt.eventually (hcomp.mem_nhds htNotR)
+    obtain ⟨W, hWsub, hWopen, htW⟩ := _root_.mem_nhds_iff.mp hev
+    refine ⟨W ∩ I, ?_, hWopen.inter (isOpen_regularLevelInterval _ _),
+      ⟨htW, htI⟩⟩
+    intro s hs
+    rcases hs with ⟨hsW, hsI⟩
+    exact ⟨hsI, hWsub hsW⟩
+  have hdisj : Disjoint S V := by
+    rw [Set.disjoint_left]
+    intro t htS htV
+    exact htV.2 htS.2
+  have hsub : I ⊆ S ∪ V := by
+    intro t htI
+    by_cases h : regularLevelArc (C.φ q) ε t ∈ R
+    · exact Or.inl ⟨htI, h⟩
+    · exact Or.inr ⟨htI, h⟩
+  have hne : (I ∩ S).Nonempty := ⟨t0, ht0, ht0, ht0R⟩
+  have hIsubS : I ⊆ S :=
+    hIpre.subset_left_of_subset_union hSopen hVopen hdisj hsub hne
+  intro t ht
+  exact (hIsubS ht).2
+
+
 /-- From any half-box state, the half-arc cover produces an embedded circle in the regular
 level set: the flow is periodic for all sufficiently late times, has a minimal positive
 period, and is injective on a fundamental half-open interval. -/
 theorem exists_embedded_level_circle_of_halfArcCover (s0 : HalfArcState C) :
     ∃ (T0 Pmin : ℝ) (Γ : AddCircle Pmin → X),
       0 < T0 ∧ 0 < Pmin ∧ Function.Injective Γ ∧ Continuous Γ ∧
-      (∀ z : AddCircle Pmin, G (Γ z) = ε) := by
+      (∀ z : AddCircle Pmin, G (Γ z) = ε) ∧
+      (∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε}) ∧
+      (∀ T : ℝ, 0 ≤ T → halfArcFlow s0 T ∈ Set.range Γ) ∧
+      (∀ a : ℕ, ∀ t ∈ regularLevelInterval
+          (C.φ (stepCenter s0 a) (stepCenter s0 a))
+          (C.δ (stepCenter s0 a)),
+        regularLevelArc (C.φ (stepCenter s0 a)) ε t ∈ Set.range Γ) ∧
+      s0.point ∈ Set.range Γ ∧
+      (∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+        O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ) := by
   classical
   obtain ⟨q, hq, a, b, _hab, hcentA, hcentB, hTa, hTb⟩ :=
     exists_repeated_center_large_gap s0
@@ -2417,7 +2808,55 @@ theorem exists_embedded_level_circle_of_halfArcCover (s0 : HalfArcState C) :
     have hxmem : (AddCircle.equivIco Pmin T0 z).1 ∈ Set.Ico T0 (T0 + Pmin) :=
       (AddCircle.equivIco Pmin T0 z).2
     exact (halfArcFlow_mem s0 (le_trans hT0.le hxmem.1)).2
-  exact ⟨T0, Pmin, Γ, hT0, hPminpos, hΓinj, hΓcont, hΓlevel⟩
+  have hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε} := by
+    intro z
+    rw [hΓ_val]
+    have hxmem : (AddCircle.equivIco Pmin T0 z).1 ∈ Set.Ico T0 (T0 + Pmin) :=
+      (AddCircle.equivIco Pmin T0 z).2
+    exact halfArcFlow_mem s0 (le_trans hT0.le hxmem.1)
+  have hPminper_global : ∀ T : ℝ, 0 ≤ T →
+      halfArcFlow s0 (T + Pmin) = halfArcFlow s0 T :=
+    halfArcFlow_periodic_global s0 hT0 hPminpos hPminper
+  have hΓrange : ∀ T : ℝ, 0 ≤ T → halfArcFlow s0 T ∈ Set.range Γ := by
+    intro T hT
+    simpa [Γ, f] using
+      (halfArcFlow_mem_range_liftIco s0 hT0 hPminpos hPminper_global T hT)
+  have hRclosed : IsClosed (Set.range Γ) := (isCompact_range hΓcont).isClosed
+  have hRopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ :=
+    range_circle_open_in_level s0 hT0 hΓ_val hΓrange
+  have hFullArc : ∀ a : ℕ, ∀ t ∈ regularLevelInterval
+      (C.φ (stepCenter s0 a) (stepCenter s0 a))
+      (C.δ (stepCenter s0 a)),
+      regularLevelArc (C.φ (stepCenter s0 a)) ε t ∈ Set.range Γ := by
+    intro a t ht
+    let q : X := stepCenter s0 a
+    have hq : q ∈ C.centers := (stepState s0 a).center_mem
+    have ht0I : stepParam s0 a ∈ regularLevelInterval (C.φ q q) (C.δ q) := by
+      simpa [q, stepCenter, stepParam] using (stepState s0 a).param_mem_full
+    have hnonneg : 0 ≤ stepT s0 a := by
+      have h := stepT_mono s0 (Nat.zero_le a)
+      simpa using h
+    have hflow_at : halfArcFlow s0 (stepT s0 a) =
+        regularLevelArc (C.φ q) ε (stepParam s0 a) := by
+      have h := halfArcFlow_eq_stepArc_of_mem_Icc s0 (n := a) (T := stepT s0 a) le_rfl
+        (stepT_strictMono s0 (Nat.lt_succ_self a)).le
+      simpa [halfArcStepArc, q, stepCenter, stepParam] using h
+    have ht0R : regularLevelArc (C.φ q) ε (stepParam s0 a) ∈ Set.range Γ := by
+      rw [← hflow_at]
+      exact hΓrange (stepT s0 a) hnonneg
+    exact regularLevelArc_mem_of_clopen_level_range C hq hRclosed hRopen ht0I ht0R t ht
+  have hStart : s0.point ∈ Set.range Γ := by
+    have h0 := hΓrange 0 le_rfl
+    have hzero : halfArcFlow s0 0 = s0.point := by
+      rw [halfArcFlow_zero s0]
+      simp [flowSeg, stepState, stepT_zero, HalfArcState.point]
+    simpa [hzero] using h0
+  have hOpenRange : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ :=
+    range_circle_open_in_level s0 hT0 hΓ_val hΓrange
+  exact ⟨T0, Pmin, Γ, hT0, hPminpos, hΓinj, hΓcont, hΓlevel,
+    hΓmem, hΓrange, hFullArc, hStart, hOpenRange⟩
 
 
 
@@ -2427,7 +2866,7 @@ theorem exists_embedded_level_circle_via_periodicParametrization (s0 : HalfArcSt
     ∃ (T0 Pmin : ℝ) (Γ : AddCircle Pmin → X),
       0 < T0 ∧ 0 < Pmin ∧ Function.Injective Γ ∧ Continuous Γ ∧
       (∀ z : AddCircle Pmin, G (Γ z) = ε) := by
-  obtain ⟨T0, Pmin, Γ0, hT0, hPminpos, hinj0, hcont0, hlevel0⟩ :=
+  obtain ⟨T0, Pmin, Γ0, hT0, hPminpos, hinj0, hcont0, hlevel0, _, _, _, _, _⟩ :=
     exists_embedded_level_circle_of_halfArcCover s0
   let γ : ℝ → X := fun T => Γ0 (T : AddCircle Pmin)
   have hcontγ : Continuous γ := by
@@ -2451,6 +2890,95 @@ theorem exists_embedded_level_circle_via_periodicParametrization (s0 : HalfArcSt
     isEmbedding_circle_of_periodic_levelArc hPminpos γ hcontγ hlevelγ hperγ hinjγ
   exact ⟨T0, Pmin, Γ, hT0, hPminpos, hΓinj, hΓcont, hΓlevel⟩
 
+
+/-- The half-box state at a box centre, with its half-interval parameter chosen to be the
+centre coordinate. -/
+noncomputable def centerHalfArcState
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (q : X) (hq : q ∈ C.centers) :
+    HalfArcState C where
+  center := q
+  center_mem := hq
+  param := (C.φ q q).im
+  param_mem := by
+    have hδ : 0 < C.δ q / 2 := half_pos (C.isCoord q hq).1.1
+    simpa [regularLevelInterval] using hδ
+
+/-- Finitely many embedded level circles cover the compact regular level set: one circle
+for each box centre, whose range contains the full local arc around that centre. -/
+theorem exists_finite_embedded_level_circles_cover
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) :
+    ∃ (Pmin : ↥C.centers → ℝ) (Γ : ∀ q : ↥C.centers, AddCircle (Pmin q) → X),
+      (∀ q, 0 < Pmin q) ∧
+      (∀ q, Function.Injective (Γ q)) ∧
+      (∀ q, Continuous (Γ q)) ∧
+      (∀ q z, Γ q z ∈ {y : X | y ∈ U ∧ G y = ε}) ∧
+      (∀ q : ↥C.centers, q.1 ∈ Set.range (Γ q)) ∧
+      (∀ q : ↥C.centers, ∀ t ∈ levelArcParamSet C q.1,
+        regularLevelArc (C.φ q.1) ε ((C.φ q.1 q.1).im + t) ∈ Set.range (Γ q)) ∧
+      (∀ x ∈ {y : X | y ∈ U ∧ G y = ε}, ∃ q : ↥C.centers, x ∈ Set.range (Γ q)) := by
+  classical
+  have hcircle : ∀ q : ↥C.centers, ∃ (Pmin : ℝ) (Γ : AddCircle Pmin → X),
+      0 < Pmin ∧ Function.Injective Γ ∧ Continuous Γ ∧
+      (∀ z, Γ z ∈ {y : X | y ∈ U ∧ G y = ε}) ∧
+      q.1 ∈ Set.range Γ ∧
+      (∀ t ∈ levelArcParamSet C q.1,
+        regularLevelArc (C.φ q.1) ε ((C.φ q.1 q.1).im + t) ∈ Set.range Γ) := by
+    intro q
+    let s : HalfArcState C := centerHalfArcState C q.1 q.2
+    obtain ⟨T0, Pmin, Γ, hT0, hPmin, hInj, hCont, hLevel, hMem, hRange,
+      hFullArc, hStart, _hOpenRange⟩ := exists_embedded_level_circle_of_halfArcCover s
+    refine ⟨Pmin, Γ, hPmin, hInj, hCont, hMem, ?_, ?_⟩
+    · have hloc := (C.isCoord q.1 q.2).1
+      have hGq : G q.1 = ε := by
+        rw [hloc.2.2.2.2.1 q.1 hloc.2.1, hloc.2.2.1]
+      have hsp : s.point = q.1 := by
+        simpa [s, HalfArcState.point, centerHalfArcState] using
+          (regularLevelArc_eq_of_mem_source hloc hloc.2.1 hGq)
+      simpa [hsp] using hStart
+    · intro t ht
+      have hcenter0 : stepCenter s 0 = q.1 := by
+        simp [stepCenter, s, centerHalfArcState]
+      have htI : (C.φ q.1 q.1).im + t ∈ regularLevelInterval
+          (C.φ (stepCenter s 0) (stepCenter s 0)) (C.δ (stepCenter s 0)) := by
+        rw [hcenter0]
+        have htabs : |t| < C.δ q.1 := abs_lt.mpr ht
+        change |((C.φ q.1 q.1).im + t) - (C.φ q.1 q.1).im| < C.δ q.1
+        simpa using htabs
+      have hmem := hFullArc 0 ((C.φ q.1 q.1).im + t) htI
+      simpa [stepCenter, s, centerHalfArcState] using hmem
+  let Pmin : ↥C.centers → ℝ := fun q => Classical.choose (hcircle q)
+  let Γ : ∀ q : ↥C.centers, AddCircle (Pmin q) → X := fun q =>
+    Classical.choose (Classical.choose_spec (hcircle q))
+  have hspec : ∀ q : ↥C.centers,
+      0 < Pmin q ∧ Function.Injective (Γ q) ∧ Continuous (Γ q) ∧
+      (∀ z, Γ q z ∈ {y : X | y ∈ U ∧ G y = ε}) ∧
+      q.1 ∈ Set.range (Γ q) ∧
+      (∀ t ∈ levelArcParamSet C q.1,
+        regularLevelArc (C.φ q.1) ε ((C.φ q.1 q.1).im + t) ∈ Set.range (Γ q)) := by
+    intro q
+    dsimp only [Pmin, Γ]
+    exact Classical.choose_spec (Classical.choose_spec (hcircle q))
+  refine ⟨Pmin, Γ, fun q => (hspec q).1, fun q => (hspec q).2.1,
+    fun q => (hspec q).2.2.1, fun q => (hspec q).2.2.2.1,
+    fun q => (hspec q).2.2.2.2.1, fun q => (hspec q).2.2.2.2.2, ?_⟩
+  intro x hx
+  rcases C.cover x hx with ⟨q, hq, t, ht, hxt⟩
+  let qmem : ↥C.centers := ⟨q, hq⟩
+  refine ⟨qmem, ?_⟩
+  have htabs0 : |t - (C.φ q q).im| < C.δ q / 2 := by
+    simpa [regularLevelInterval] using ht
+  have hδ : 0 < C.δ q := (C.isCoord q hq).1.1
+  have htrel : t - (C.φ q q).im ∈ levelArcParamSet C q := by
+    have hlt : |t - (C.φ q q).im| < C.δ q :=
+      lt_trans htabs0 (half_lt_self hδ)
+    exact abs_lt.mp hlt
+  have hmem := (hspec qmem).2.2.2.2.2 (t - (C.φ q q).im) htrel
+  have harg : (C.φ q q).im + (t - (C.φ q q).im) = t := by ring
+  have hxeq : x = regularLevelArc (C.φ q) ε
+      ((C.φ q q).im + (t - (C.φ q q).im)) := by
+    rw [harg, ← hxt]
+  rw [hxeq]
+  exact hmem
 
 end HalfArcStepping
 
@@ -2583,5 +3111,1473 @@ lemma regularLevelLocalCollar_zero
     regularLevelLocalCollar φ ε s 0 = regularLevelArc φ ε s := by
   simp [regularLevelLocalCollar, regularLevelArc]
 
+/-- The local normal collars of a half-box state and its successor agree near the shared
+exit point, with the same normal coordinate `u = G - ε` and the same parameter shift as
+the level arcs. -/
+lemma HalfArcState.exists_local_normal_translation
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    {C : IsFiniteRegularLevelHalfArcCover U G ε} (s : HalfArcState C) :
+    ∃ η > 0, ∀ h u : ℝ, |h| < η → |u| < η →
+      regularLevelLocalCollar (C.φ s.nextState.center) ε (s.nextState.param + h) u =
+      regularLevelLocalCollar (C.φ s.center) ε (s.param + s.stepTime + h) u := by
+  classical
+  let q : X := s.center
+  let q' : X := s.nextState.center
+  let φ := C.φ q
+  let φ' := C.φ q'
+  let δ := C.δ q
+  let δ' := C.δ q'
+  let t : ℝ := s.param
+  let st : ℝ := s.stepTime
+  let t' : ℝ := s.nextState.param
+  let p : X := s.exitPoint
+  have hloc : IsRegularLevelLocalCoordinate G ε q φ δ := s.local
+  have hloc' : IsRegularLevelLocalCoordinate G ε q' φ' δ' := s.nextState.local
+  have hsrc_φ : p ∈ φ.source := by
+    show regularLevelArc φ ε (t + st) ∈ φ.source
+    exact regularLevelArc_mem_source hloc s.exit_param_mem_full
+  have hparam'_full : t' ∈ regularLevelInterval (φ' q') δ' :=
+    s.nextState.param_mem_full
+  have hsrc_φ' : p ∈ φ'.source := by
+    have hp : p = s.nextState.point := s.nextState_point.symm
+    rw [hp]
+    exact regularLevelArc_mem_source hloc' hparam'_full
+  have hp_overlap : p ∈ φ.source ∩ φ'.source := ⟨hsrc_φ, hsrc_φ'⟩
+  obtain ⟨c, hc⟩ := regularLevel_localCoordinate_translation hloc hloc' hp_overlap
+  have hpcoord_φ : φ p = (ε : ℂ) + ((t + st : ℝ) : ℂ) * Complex.I := by
+    show φ (regularLevelArc φ ε (t + st)) = _
+    exact regularLevelArc_coord hloc s.exit_param_mem_full
+  have hpcoord_φ' : φ' p = (ε : ℂ) + ((t' : ℝ) : ℂ) * Complex.I := by
+    have hp : p = s.nextState.point := s.nextState_point.symm
+    rw [hp]
+    exact s.nextState.point_coord
+  have hc_p := hc p (mem_connectedComponentIn hp_overlap)
+  have hc_eq : c = t' - (t + st) := by
+    have key : (ε : ℂ) + ((t' : ℝ) : ℂ) * Complex.I =
+        ((ε : ℂ) + ((t + st : ℝ) : ℂ) * Complex.I) + (c : ℂ) * Complex.I := by
+      rw [← hpcoord_φ, ← hpcoord_φ']
+      exact hc_p
+    have him := congrArg Complex.im key
+    simp [Complex.add_im, Complex.mul_im] at him
+    linarith
+  let L : ℂ → ℂ := fun w =>
+    ((ε + w.im : ℝ) : ℂ) + ((t + st + w.re : ℝ) : ℂ) * Complex.I
+  have hL0 : L 0 = φ p := by
+    simp only [L, Complex.zero_re, Complex.zero_im, add_zero]
+    exact hpcoord_φ.symm
+  have hLcont : Continuous L := by
+    dsimp [L]
+    fun_prop
+  obtain ⟨η0, hη0pos, hη0⟩ := Metric.eventually_nhds_iff.mp
+    (hLcont.continuousAt.eventually
+      (φ.open_target.mem_nhds (by rw [hL0]; exact φ.map_source hsrc_φ)))
+  let Φ : ℂ → X := fun w => φ.symm (L w)
+  have hΦ0 : Φ 0 = p := by
+    dsimp [Φ]
+    rw [hL0]
+    exact φ.left_inv hsrc_φ
+  have hΦcontAt : ContinuousAt Φ 0 := by
+    have hLca : ContinuousAt L 0 := hLcont.continuousAt
+    have hsymm : ContinuousAt φ.symm (L 0) :=
+      φ.continuousAt_symm (by rw [hL0]; exact φ.map_source hsrc_φ)
+    exact hsymm.comp hLca
+  have hInterOpen : IsOpen (φ.source ∩ φ'.source) :=
+    φ.open_source.inter φ'.open_source
+  have hΦ0mem : Φ 0 ∈ φ.source ∩ φ'.source := by
+    rw [hΦ0]
+    exact hp_overlap
+  obtain ⟨η1, hη1pos, hη1⟩ := Metric.eventually_nhds_iff.mp
+    (hΦcontAt.eventually (hInterOpen.mem_nhds hΦ0mem))
+  let R : ℝ := min η0 η1
+  have hRpos : 0 < R := lt_min hη0pos hη1pos
+  let η : ℝ := R / 2
+  have hηpos : 0 < η := half_pos hRpos
+  have hΦcontOn : ContinuousOn Φ (Metric.ball (0 : ℂ) R) := by
+    intro w hw
+    have hwR : ‖w‖ < R := by simpa [Metric.mem_ball, dist_zero_right] using hw
+    have hw0 : ‖w‖ < η0 := lt_of_lt_of_le hwR (min_le_left _ _)
+    have hwtar : L w ∈ φ.target := hη0 (by simpa [dist_zero_right] using hw0)
+    exact (φ.continuousAt_symm hwtar).comp hLcont.continuousAt |>.continuousWithinAt
+  have hImgPre : IsPreconnected (Φ '' Metric.ball (0 : ℂ) R) :=
+    isPreconnected_ball.image Φ hΦcontOn
+  have hImgSub : Φ '' Metric.ball (0 : ℂ) R ⊆ φ.source ∩ φ'.source := by
+    rintro _ ⟨w, hw, rfl⟩
+    have hwR : ‖w‖ < R := by simpa [Metric.mem_ball, dist_zero_right] using hw
+    have hw1 : ‖w‖ < η1 := lt_of_lt_of_le hwR (min_le_right _ _)
+    exact hη1 (by simpa [dist_zero_right] using hw1)
+  have h0memBall : (0 : ℂ) ∈ Metric.ball (0 : ℂ) R := Metric.mem_ball_self hRpos
+  have h0Img : p ∈ Φ '' Metric.ball (0 : ℂ) R := ⟨0, h0memBall, hΦ0⟩
+  have hImgComp : Φ '' Metric.ball (0 : ℂ) R ⊆
+      connectedComponentIn (φ.source ∩ φ'.source) p :=
+    hImgPre.subset_connectedComponentIn h0Img hImgSub
+  refine ⟨η, hηpos, ?_⟩
+  intro h u hh hu
+  let w : ℂ := (h : ℂ) + (u : ℂ) * Complex.I
+  have hwre : w.re = h := by simp [w]
+  have hwim : w.im = u := by simp [w]
+  have hwnorm : ‖w‖ < R := by
+    have htri : ‖w‖ ≤ ‖(h : ℂ)‖ + ‖(u : ℂ) * Complex.I‖ := norm_add_le _ _
+    have h1 : ‖(h : ℂ)‖ = |h| := by simp
+    have h2 : ‖(u : ℂ) * Complex.I‖ = |u| := by simp
+    have hsum : |h| + |u| < R := by
+      have hR : R = 2 * η := by dsimp [η]; ring
+      linarith
+    linarith
+  have hwball : w ∈ Metric.ball (0 : ℂ) R := by
+    simpa [Metric.mem_ball, dist_zero_right] using hwnorm
+  have hwInt : Φ w ∈ φ.source ∩ φ'.source := hImgSub ⟨w, hwball, rfl⟩
+  have hwComp : Φ w ∈ connectedComponentIn (φ.source ∩ φ'.source) p :=
+    hImgComp ⟨w, hwball, rfl⟩
+  have hLwTar : L w ∈ φ.target := by
+    have hw0 : ‖w‖ < η0 := lt_of_lt_of_le hwnorm (min_le_left _ _)
+    exact hη0 (by simpa [dist_zero_right] using hw0)
+  have hφΦ : φ (Φ w) = L w := by
+    dsimp [Φ]
+    exact φ.right_inv hLwTar
+  have htrans := hc (Φ w) hwComp
+  have hφ'Φ : φ' (Φ w) =
+      ((ε + w.im : ℝ) : ℂ) + ((t' + w.re : ℝ) : ℂ) * Complex.I := by
+    rw [htrans, hφΦ]
+    dsimp [L]
+    have hcast : ((t' + w.re : ℝ) : ℂ) =
+        ((t + st + w.re : ℝ) : ℂ) + (c : ℂ) := by
+      rw [hc_eq]
+      push_cast
+      ring
+    rw [hcast]
+    ring
+  have hleft : φ'.symm (φ' (Φ w)) = Φ w := φ'.left_inv hwInt.2
+  have hcoord : ((ε + u : ℝ) : ℂ) + ((t' + h : ℝ) : ℂ) * Complex.I =
+      φ' (Φ w) := by
+    rw [hφ'Φ, hwre, hwim]
+  calc
+    regularLevelLocalCollar φ' ε (t' + h) u
+        = φ'.symm (((ε + u : ℝ) : ℂ) + ((t' + h : ℝ) : ℂ) * Complex.I) := rfl
+    _ = φ'.symm (φ' (Φ w)) := by rw [hcoord]
+    _ = Φ w := hleft
+    _ = regularLevelLocalCollar φ ε (t + st + h) u := by
+      dsimp [Φ, L, regularLevelLocalCollar]
+      rw [hwre, hwim]
+
+/-- Local normal collars of two regular-level boxes meeting at the same level point agree
+near that point, with the same normal coordinate `u = G - ε` and the exact translation of
+the level parameter. -/
+lemma regularLevelLocalCollar_eq_near_of_eq
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {G : X → ℝ} {ε : ℝ}
+    {q₁ q₂ : X} {φ₁ φ₂ : OpenPartialHomeomorph X ℂ} {δ₁ δ₂ : ℝ}
+    (h₁ : IsRegularLevelLocalCoordinate G ε q₁ φ₁ δ₁)
+    (h₂ : IsRegularLevelLocalCoordinate G ε q₂ φ₂ δ₂)
+    {t₁ t₂ : ℝ}
+    (ht₁ : t₁ ∈ regularLevelInterval (φ₁ q₁) δ₁)
+    (ht₂ : t₂ ∈ regularLevelInterval (φ₂ q₂) δ₂)
+    (heq : regularLevelArc φ₁ ε t₁ = regularLevelArc φ₂ ε t₂) :
+    ∃ η > 0, ∀ h u : ℝ, |h| < η → |u| < η →
+      regularLevelLocalCollar φ₂ ε (t₂ + h) u =
+        regularLevelLocalCollar φ₁ ε (t₁ + h) u := by
+  classical
+  let φ := φ₁
+  let φ' := φ₂
+  let p := regularLevelArc φ₁ ε t₁
+  have hp_eq : p = regularLevelArc φ₂ ε t₂ := by simpa [p] using heq
+  have hsrc_φ : p ∈ φ.source := regularLevelArc_mem_source h₁ ht₁
+  have hsrc_φ' : p ∈ φ'.source := by
+    rw [hp_eq]
+    exact regularLevelArc_mem_source h₂ ht₂
+  have hp_overlap : p ∈ φ.source ∩ φ'.source := ⟨hsrc_φ, hsrc_φ'⟩
+  obtain ⟨c, hc⟩ := regularLevel_localCoordinate_translation h₁ h₂ hp_overlap
+  have hpcoord_φ : φ p = (ε : ℂ) + ((t₁ : ℝ) : ℂ) * Complex.I :=
+    regularLevelArc_coord h₁ ht₁
+  have hpcoord_φ' : φ' p = (ε : ℂ) + ((t₂ : ℝ) : ℂ) * Complex.I := by
+    rw [hp_eq]
+    exact regularLevelArc_coord h₂ ht₂
+  have hc_p := hc p (mem_connectedComponentIn hp_overlap)
+  have hc_eq : c = t₂ - t₁ := by
+    have key : (ε : ℂ) + ((t₂ : ℝ) : ℂ) * Complex.I =
+        ((ε : ℂ) + ((t₁ : ℝ) : ℂ) * Complex.I) + (c : ℂ) * Complex.I := by
+      rw [← hpcoord_φ, ← hpcoord_φ']
+      exact hc_p
+    have him := congrArg Complex.im key
+    simp [Complex.add_im, Complex.mul_im] at him
+    linarith
+  let L : ℂ → ℂ := fun w =>
+    ((ε + w.im : ℝ) : ℂ) + ((t₁ + w.re : ℝ) : ℂ) * Complex.I
+  have hL0 : L 0 = φ p := by
+    simp only [L, Complex.zero_re, Complex.zero_im, add_zero]
+    exact hpcoord_φ.symm
+  have hLcont : Continuous L := by
+    dsimp [L]
+    fun_prop
+  obtain ⟨η0, hη0pos, hη0⟩ := Metric.eventually_nhds_iff.mp
+    (hLcont.continuousAt.eventually
+      (φ.open_target.mem_nhds (by rw [hL0]; exact φ.map_source hsrc_φ)))
+  let Φ : ℂ → X := fun w => φ.symm (L w)
+  have hΦ0 : Φ 0 = p := by
+    dsimp [Φ]
+    rw [hL0]
+    exact φ.left_inv hsrc_φ
+  have hΦcontAt : ContinuousAt Φ 0 := by
+    have hLca : ContinuousAt L 0 := hLcont.continuousAt
+    have hsymm : ContinuousAt φ.symm (L 0) :=
+      φ.continuousAt_symm (by rw [hL0]; exact φ.map_source hsrc_φ)
+    exact hsymm.comp hLca
+  have hInterOpen : IsOpen (φ.source ∩ φ'.source) :=
+    φ.open_source.inter φ'.open_source
+  have hΦ0mem : Φ 0 ∈ φ.source ∩ φ'.source := by
+    rw [hΦ0]
+    exact hp_overlap
+  obtain ⟨η1, hη1pos, hη1⟩ := Metric.eventually_nhds_iff.mp
+    (hΦcontAt.eventually (hInterOpen.mem_nhds hΦ0mem))
+  let R : ℝ := min η0 η1
+  have hRpos : 0 < R := lt_min hη0pos hη1pos
+  let η : ℝ := R / 2
+  have hηpos : 0 < η := half_pos hRpos
+  have hΦcontOn : ContinuousOn Φ (Metric.ball (0 : ℂ) R) := by
+    intro w hw
+    have hwR : ‖w‖ < R := by simpa [Metric.mem_ball, dist_zero_right] using hw
+    have hw0 : ‖w‖ < η0 := lt_of_lt_of_le hwR (min_le_left _ _)
+    have hwtar : L w ∈ φ.target := hη0 (by simpa [dist_zero_right] using hw0)
+    exact (φ.continuousAt_symm hwtar).comp hLcont.continuousAt |>.continuousWithinAt
+  have hImgPre : IsPreconnected (Φ '' Metric.ball (0 : ℂ) R) :=
+    isPreconnected_ball.image Φ hΦcontOn
+  have hImgSub : Φ '' Metric.ball (0 : ℂ) R ⊆ φ.source ∩ φ'.source := by
+    rintro _ ⟨w, hw, rfl⟩
+    have hwR : ‖w‖ < R := by simpa [Metric.mem_ball, dist_zero_right] using hw
+    have hw1 : ‖w‖ < η1 := lt_of_lt_of_le hwR (min_le_right _ _)
+    exact hη1 (by simpa [dist_zero_right] using hw1)
+  have h0memBall : (0 : ℂ) ∈ Metric.ball (0 : ℂ) R := Metric.mem_ball_self hRpos
+  have h0Img : p ∈ Φ '' Metric.ball (0 : ℂ) R := ⟨0, h0memBall, hΦ0⟩
+  have hImgComp : Φ '' Metric.ball (0 : ℂ) R ⊆
+      connectedComponentIn (φ.source ∩ φ'.source) p :=
+    hImgPre.subset_connectedComponentIn h0Img hImgSub
+  refine ⟨η, hηpos, ?_⟩
+  intro h u hh hu
+  let w : ℂ := (h : ℂ) + (u : ℂ) * Complex.I
+  have hwre : w.re = h := by simp [w]
+  have hwim : w.im = u := by simp [w]
+  have hwnorm : ‖w‖ < R := by
+    have htri : ‖w‖ ≤ ‖(h : ℂ)‖ + ‖(u : ℂ) * Complex.I‖ := norm_add_le _ _
+    have h1 : ‖(h : ℂ)‖ = |h| := by simp
+    have h2 : ‖(u : ℂ) * Complex.I‖ = |u| := by simp
+    have hsum : |h| + |u| < R := by
+      have hR : R = 2 * η := by dsimp [η]; ring
+      linarith
+    linarith
+  have hwball : w ∈ Metric.ball (0 : ℂ) R := by
+    simpa [Metric.mem_ball, dist_zero_right] using hwnorm
+  have hwInt : Φ w ∈ φ.source ∩ φ'.source := hImgSub ⟨w, hwball, rfl⟩
+  have hwComp : Φ w ∈ connectedComponentIn (φ.source ∩ φ'.source) p :=
+    hImgComp ⟨w, hwball, rfl⟩
+  have hLwTar : L w ∈ φ.target := by
+    have hw0 : ‖w‖ < η0 := lt_of_lt_of_le hwnorm (min_le_left _ _)
+    exact hη0 (by simpa [dist_zero_right] using hw0)
+  have hφΦ : φ (Φ w) = L w := by
+    dsimp [Φ]
+    exact φ.right_inv hLwTar
+  have htrans := hc (Φ w) hwComp
+  have hφ'Φ : φ' (Φ w) =
+      ((ε + w.im : ℝ) : ℂ) + ((t₂ + w.re : ℝ) : ℂ) * Complex.I := by
+    rw [htrans, hφΦ]
+    dsimp [L]
+    have hcast : ((t₂ + w.re : ℝ) : ℂ) =
+        ((t₁ + w.re : ℝ) : ℂ) + (c : ℂ) := by
+      rw [hc_eq]
+      push_cast
+      ring
+    rw [hcast]
+    ring
+  have hleft : φ'.symm (φ' (Φ w)) = Φ w := φ'.left_inv hwInt.2
+  have hcoord : ((ε + u : ℝ) : ℂ) + ((t₂ + h : ℝ) : ℂ) * Complex.I =
+      φ' (Φ w) := by
+    rw [hφ'Φ, hwre, hwim]
+  calc
+    regularLevelLocalCollar φ₂ ε (t₂ + h) u
+        = φ'.symm (((ε + u : ℝ) : ℂ) + ((t₂ + h : ℝ) : ℂ) * Complex.I) := rfl
+    _ = φ'.symm (φ' (Φ w)) := by rw [hcoord]
+    _ = Φ w := hleft
+    _ = regularLevelLocalCollar φ₁ ε (t₁ + h) u := by
+      dsimp [Φ, L, regularLevelLocalCollar]
+      rw [hwre, hwim]
+
+
+/-- A regular-level local collar is continuous in its level and normal parameters wherever
+the coordinate point lies in the target of the local coordinate. -/
+lemma continuousAt_regularLevelLocalCollar
+    {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
+    (φ : OpenPartialHomeomorph X ℂ) (ε s₀ u₀ : ℝ)
+    (h : ((ε + u₀ : ℝ) : ℂ) + (s₀ : ℂ) * Complex.I ∈ φ.target) :
+    ContinuousAt (fun p : ℝ × ℝ => regularLevelLocalCollar φ ε p.1 p.2) (s₀, u₀) := by
+  have hcoord : ContinuousAt
+      (fun p : ℝ × ℝ => ((ε + p.2 : ℝ) : ℂ) + (p.1 : ℂ) * Complex.I) (s₀, u₀) := by
+    fun_prop
+  have hsymm : ContinuousAt φ.symm
+      (((ε + u₀ : ℝ) : ℂ) + (s₀ : ℂ) * Complex.I) :=
+    φ.continuousAt_symm h
+  have hcomp : ContinuousAt
+      (φ.symm ∘ fun p : ℝ × ℝ => ((ε + p.2 : ℝ) : ℂ) + (p.1 : ℂ) * Complex.I)
+      (s₀, u₀) :=
+    ContinuousAt.comp (g := φ.symm)
+      (f := fun p : ℝ × ℝ => ((ε + p.2 : ℝ) : ℂ) + (p.1 : ℂ) * Complex.I) hsymm hcoord
+  simpa [regularLevelLocalCollar, Function.comp_def] using hcomp
+
+/-- A regular-level local collar is injective on a coordinate ball: the normal parameter is
+recovered from `G - ε` and the level parameter from the imaginary coordinate. -/
+lemma regularLevelLocalCollar_injective
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    {G : X → ℝ} {ε : ℝ} {q : X} {φ : OpenPartialHomeomorph X ℂ} {δ : ℝ}
+    (h : IsRegularLevelLocalCoordinate G ε q φ δ)
+    {s₁ u₁ s₂ u₂ : ℝ}
+    (h₁ : ((ε + u₁ : ℝ) : ℂ) + (s₁ : ℂ) * Complex.I ∈ Metric.ball (φ q) δ)
+    (h₂ : ((ε + u₂ : ℝ) : ℂ) + (s₂ : ℂ) * Complex.I ∈ Metric.ball (φ q) δ)
+    (heq : regularLevelLocalCollar φ ε s₁ u₁ = regularLevelLocalCollar φ ε s₂ u₂) :
+    s₁ = s₂ ∧ u₁ = u₂ := by
+  have c1 := regularLevelLocalCollar_coord h h₁
+  have c2 := regularLevelLocalCollar_coord h h₂
+  have hu : ε + u₁ = ε + u₂ := by
+    rw [← c1.2.1, ← c2.2.1, heq]
+  have hcoord : ((ε + u₁ : ℝ) : ℂ) + (s₁ : ℂ) * Complex.I =
+      ((ε + u₂ : ℝ) : ℂ) + (s₂ : ℂ) * Complex.I := by
+    rw [← c1.2.2, ← c2.2.2, heq]
+  have him := congrArg Complex.im hcoord
+  simp [Complex.add_im, Complex.mul_im] at him
+  exact ⟨by linarith, by linarith⟩
+
+/-- If two local normal collars (with fixed level parameters) agree at one normal value
+`s₀`, then they agree at every normal value `s` in the same interval on which both local
+collars are defined.  The set of agreement values is clopen in `(-η, η)`: closed by
+continuity and Hausdorffness, open by the purely imaginary overlap translation law and
+local injectivity of the local collar. -/
+lemma regularLevelLocalCollar_slice_eq
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X]
+    {G : X → ℝ} {ε : ℝ}
+    {q₁ q₂ : X} {φ₁ φ₂ : OpenPartialHomeomorph X ℂ} {δ₁ δ₂ : ℝ}
+    (h₁ : IsRegularLevelLocalCoordinate G ε q₁ φ₁ δ₁)
+    (h₂ : IsRegularLevelLocalCoordinate G ε q₂ φ₂ δ₂)
+    {t₁ t₂ η s₀ : ℝ}
+    (hball₁ : ∀ s : ℝ, |s| < η →
+      ((ε + s : ℝ) : ℂ) + (t₁ : ℂ) * Complex.I ∈ Metric.ball (φ₁ q₁) δ₁)
+    (hball₂ : ∀ s : ℝ, |s| < η →
+      ((ε + s : ℝ) : ℂ) + (t₂ : ℂ) * Complex.I ∈ Metric.ball (φ₂ q₂) δ₂)
+    (hs₀ : |s₀| < η)
+    (heq₀ : regularLevelLocalCollar φ₁ ε t₁ s₀ =
+      regularLevelLocalCollar φ₂ ε t₂ s₀) :
+    ∀ s : ℝ, |s| < η →
+      regularLevelLocalCollar φ₁ ε t₁ s = regularLevelLocalCollar φ₂ ε t₂ s := by
+  classical
+  let F₁ : ℝ → X := fun s => regularLevelLocalCollar φ₁ ε t₁ s
+  let F₂ : ℝ → X := fun s => regularLevelLocalCollar φ₂ ε t₂ s
+  let I : Set ℝ := Set.Ioo (-η) η
+  have hIabs : ∀ s : ℝ, s ∈ I ↔ |s| < η := by
+    intro s
+    simp [I, abs_lt]
+  have hIpre : IsPreconnected I := isPreconnected_Ioo
+  have hF₁ca_of : ∀ s : ℝ, |s| < η → ContinuousAt F₁ s := by
+    intro s hs
+    have htar : ((ε + s : ℝ) : ℂ) + (t₁ : ℂ) * Complex.I ∈ φ₁.target :=
+      h₁.2.2.2.1 (hball₁ s hs)
+    have hca := continuousAt_regularLevelLocalCollar φ₁ ε t₁ s htar
+    have hproj : ContinuousAt (fun u : ℝ => (t₁, u)) s := by fun_prop
+    simpa [F₁, Function.comp_def] using hca.comp hproj
+  have hF₂ca_of : ∀ s : ℝ, |s| < η → ContinuousAt F₂ s := by
+    intro s hs
+    have htar : ((ε + s : ℝ) : ℂ) + (t₂ : ℂ) * Complex.I ∈ φ₂.target :=
+      h₂.2.2.2.1 (hball₂ s hs)
+    have hca := continuousAt_regularLevelLocalCollar φ₂ ε t₂ s htar
+    have hproj : ContinuousAt (fun u : ℝ => (t₂, u)) s := by fun_prop
+    simpa [F₂, Function.comp_def] using hca.comp hproj
+  have hF₁cont : ContinuousOn F₁ I := by
+    intro s hs
+    exact (hF₁ca_of s ((hIabs s).mp hs)).continuousWithinAt
+  have hF₂cont : ContinuousOn F₂ I := by
+    intro s hs
+    exact (hF₂ca_of s ((hIabs s).mp hs)).continuousWithinAt
+  let S : Set ℝ := {s | s ∈ I ∧ F₁ s = F₂ s}
+  have hSopen : IsOpen S := by
+    rw [isOpen_iff_forall_mem_open]
+    intro s hs
+    rcases hs with ⟨hsI, hsEq⟩
+    have hsabs : |s| < η := (hIabs s).mp hsI
+    let x : X := F₁ s
+    have hx₂ : F₂ s = x := by simpa [x] using hsEq.symm
+    have cx₁ := regularLevelLocalCollar_coord h₁ (hball₁ s hsabs)
+    have cx₂ := regularLevelLocalCollar_coord h₂ (hball₂ s hsabs)
+    have hx₁src : x ∈ φ₁.source := by simpa [x, F₁] using cx₁.1
+    have hx₂src : x ∈ φ₂.source := by
+      rw [← hx₂]
+      simpa [F₂] using cx₂.1
+    have hxover : x ∈ φ₁.source ∩ φ₂.source := ⟨hx₁src, hx₂src⟩
+    obtain ⟨c, hc⟩ := regularLevel_localCoordinate_translation h₁ h₂ hxover
+    have hc_eq : c = t₂ - t₁ := by
+      have hφ2eq : φ₂ (F₂ s) = φ₂ (F₁ s) := by rw [← hsEq]
+      have key : ((ε + s : ℝ) : ℂ) + (t₂ : ℂ) * Complex.I =
+          (((ε + s : ℝ) : ℂ) + (t₁ : ℂ) * Complex.I) + (c : ℂ) * Complex.I := by
+        calc
+          ((ε + s : ℝ) : ℂ) + (t₂ : ℂ) * Complex.I = φ₂ (F₂ s) := cx₂.2.2.symm
+          _ = φ₂ (F₁ s) := hφ2eq
+          _ = φ₁ (F₁ s) + (c : ℂ) * Complex.I :=
+                hc (F₁ s) (mem_connectedComponentIn hxover)
+          _ = (((ε + s : ℝ) : ℂ) + (t₁ : ℂ) * Complex.I) + (c : ℂ) * Complex.I := by
+                rw [cx₁.2.2]
+      have him := congrArg Complex.im key
+      simp [Complex.add_im, Complex.mul_im] at him
+      linarith
+    have hF₁ca : ContinuousAt F₁ s := hF₁ca_of s hsabs
+    have hInterOpen : IsOpen (φ₁.source ∩ φ₂.source) :=
+      φ₁.open_source.inter φ₂.open_source
+    have hevInter : ∀ᶠ s' in 𝓝 s, F₁ s' ∈ φ₁.source ∩ φ₂.source :=
+      hF₁ca.eventually (hInterOpen.mem_nhds (by simpa [x] using hxover))
+    have hevI : ∀ᶠ s' in 𝓝 s, s' ∈ I := isOpen_Ioo.mem_nhds hsI
+    obtain ⟨W, hWsub, hWopen, hsW⟩ := _root_.mem_nhds_iff.mp (hevInter.and hevI)
+    obtain ⟨δ, hδpos, hδsub⟩ := Metric.isOpen_iff.mp hWopen s hsW
+    refine ⟨Metric.ball s δ, ?_, Metric.isOpen_ball, Metric.mem_ball_self hδpos⟩
+    intro s' hs'ball
+    have hs'W : s' ∈ W := hδsub hs'ball
+    have hs'I : s' ∈ I := (hWsub hs'W).2
+    have hs'abs : |s'| < η := (hIabs s').mp hs'I
+    have hs'Int : F₁ s' ∈ φ₁.source ∩ φ₂.source := (hWsub hs'W).1
+    have hsWIn : ∀ t ∈ Set.Icc (min s s') (max s s'), t ∈ W := by
+      intro t ht
+      have hballW : t ∈ Metric.ball s δ := by
+        have hs'ball' := hs'ball
+        rw [Metric.mem_ball, Real.dist_eq] at hs'ball' ⊢
+        have hts : |t - s| ≤ |s' - s| := by
+          rcases le_total s s' with hle | hle
+          · have hmin : min s s' = s := min_eq_left hle
+            have hmax : max s s' = s' := max_eq_right hle
+            have ht' : s ≤ t ∧ t ≤ s' := by
+              constructor
+              · have := ht.1; rwa [hmin] at this
+              · have := ht.2; rwa [hmax] at this
+            rw [abs_of_nonneg (by linarith : 0 ≤ t - s),
+              abs_of_nonneg (by linarith : 0 ≤ s' - s)]
+            linarith [ht'.2]
+          · have hmin : min s s' = s' := min_eq_right hle
+            have hmax : max s s' = s := max_eq_left hle
+            have ht' : s' ≤ t ∧ t ≤ s := by
+              constructor
+              · have := ht.1; rwa [hmin] at this
+              · have := ht.2; rwa [hmax] at this
+            rw [abs_of_nonpos (by linarith : t - s ≤ 0),
+              abs_of_nonpos (by linarith : s' - s ≤ 0)]
+            linarith [ht'.1]
+        linarith
+      exact hδsub hballW
+    have hsegI : Set.Icc (min s s') (max s s') ⊆ I := by
+      intro t ht
+      exact (hWsub (hsWIn t ht)).2
+    have hsegInter : ∀ t ∈ Set.Icc (min s s') (max s s'),
+        F₁ t ∈ φ₁.source ∩ φ₂.source := by
+      intro t ht
+      exact (hWsub (hsWIn t ht)).1
+    have hcontOnIcc : ContinuousOn F₁ (Set.Icc (min s s') (max s s')) :=
+      hF₁cont.mono hsegI
+    have hImgPre : IsPreconnected (F₁ '' Set.Icc (min s s') (max s s')) :=
+      isPreconnected_Icc.image F₁ hcontOnIcc
+    have hImgSub : F₁ '' Set.Icc (min s s') (max s s') ⊆
+        φ₁.source ∩ φ₂.source := by
+      rintro _ ⟨t, ht, rfl⟩
+      exact hsegInter t ht
+    have hsInIcc : s ∈ Set.Icc (min s s') (max s s') := by
+      constructor <;> [exact min_le_left _ _; exact le_max_left _ _]
+    have hs'InIcc : s' ∈ Set.Icc (min s s') (max s s') := by
+      constructor <;> [exact min_le_right _ _; exact le_max_right _ _]
+    have hxImg : x ∈ F₁ '' Set.Icc (min s s') (max s s') := ⟨s, hsInIcc, rfl⟩
+    have hImgComp : F₁ '' Set.Icc (min s s') (max s s') ⊆
+        connectedComponentIn (φ₁.source ∩ φ₂.source) x :=
+      hImgPre.subset_connectedComponentIn hxImg hImgSub
+    have hs'Comp : F₁ s' ∈ connectedComponentIn (φ₁.source ∩ φ₂.source) x :=
+      hImgComp ⟨s', hs'InIcc, rfl⟩
+    have htrans := hc (F₁ s') hs'Comp
+    have hs'coord₁ := regularLevelLocalCollar_coord h₁ (hball₁ s' hs'abs)
+    have hφ₂val : φ₂ (F₁ s') = ((ε + s' : ℝ) : ℂ) + (t₂ : ℂ) * Complex.I := by
+      have hcast : (t₁ : ℂ) + (c : ℂ) = (t₂ : ℂ) := by
+        rw [hc_eq]
+        push_cast
+        ring
+      calc
+        φ₂ (F₁ s') = φ₁ (F₁ s') + (c : ℂ) * Complex.I := htrans
+        _ = (((ε + s' : ℝ) : ℂ) + (t₁ : ℂ) * Complex.I) + (c : ℂ) * Complex.I := by
+              rw [hs'coord₁.2.2]
+        _ = ((ε + s' : ℝ) : ℂ) + (((t₁ : ℂ) + (c : ℂ)) * Complex.I) := by ring
+        _ = ((ε + s' : ℝ) : ℂ) + (t₂ : ℂ) * Complex.I := by rw [hcast]
+    have hleft : φ₂.symm (φ₂ (F₁ s')) = F₁ s' := φ₂.left_inv hs'Int.2
+    have hEq : F₁ s' = F₂ s' := by
+      rw [← hleft, hφ₂val]
+      rfl
+    exact ⟨hs'I, hEq⟩
+  have hSclosedRel : IsOpen (I \ S) := by
+    rw [isOpen_iff_forall_mem_open]
+    intro s hs
+    rcases hs with ⟨hsI, hsNotS⟩
+    have hsabs : |s| < η := (hIabs s).mp hsI
+    have hne : F₁ s ≠ F₂ s := by
+      intro heq
+      exact hsNotS ⟨hsI, heq⟩
+    obtain ⟨U, V, hUopen, hVopen, hFU, hFV, hdisj⟩ := t2_separation hne
+    have hF₁ca : ContinuousAt F₁ s := hF₁ca_of s hsabs
+    have hF₂ca : ContinuousAt F₂ s := hF₂ca_of s hsabs
+    have hevU : ∀ᶠ s' in 𝓝 s, F₁ s' ∈ U := hF₁ca.eventually (hUopen.mem_nhds hFU)
+    have hevV : ∀ᶠ s' in 𝓝 s, F₂ s' ∈ V := hF₂ca.eventually (hVopen.mem_nhds hFV)
+    have hevI : ∀ᶠ s' in 𝓝 s, s' ∈ I := isOpen_Ioo.mem_nhds hsI
+    obtain ⟨W, hWsub, hWopen, hsW⟩ := _root_.mem_nhds_iff.mp (hevU.and (hevV.and hevI))
+    refine ⟨W, ?_, hWopen, hsW⟩
+    intro s' hs'W
+    rcases hWsub hs'W with ⟨hs'U, hs'V, hs'I⟩
+    refine ⟨hs'I, ?_⟩
+    intro hs'S
+    have hs'eq : F₁ s' = F₂ s' := hs'S.2
+    exact (Set.disjoint_left.mp hdisj) hs'U (hs'eq ▸ hs'V)
+  have hdisj : Disjoint S (I \ S) := by
+    rw [Set.disjoint_left]
+    intro s hsS hsV
+    exact hsV.2 hsS
+  have hsub : I ⊆ S ∪ (I \ S) := by
+    intro s hsI
+    by_cases h : F₁ s = F₂ s
+    · exact Or.inl ⟨hsI, h⟩
+    · refine Or.inr ⟨hsI, ?_⟩
+      intro hsS
+      exact h hsS.2
+  have hne : (I ∩ S).Nonempty := by
+    refine ⟨s₀, ?_⟩
+    refine ⟨(hIabs s₀).mpr hs₀, ?_⟩
+    exact ⟨(hIabs s₀).mpr hs₀, by simpa [F₁, F₂] using heq₀⟩
+  have hIsubS : I ⊆ S :=
+    hIpre.subset_left_of_subset_union hSopen hSclosedRel hdisj hsub hne
+  intro s hs
+  exact (hIsubS ((hIabs s).mpr hs)).2
+
+/-- A uniform normal radius for a half-box cover and a chosen state: one quarter of the
+smallest box radius. -/
+noncomputable def halfArcCollarEta
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C) : ℝ :=
+  (C.centers.image (fun q => C.δ q / 4)).min'
+    ⟨C.δ s0.center / 4,
+      Finset.mem_image.mpr ⟨s0.center, s0.center_mem, rfl⟩⟩
+
+lemma halfArcCollarEta_pos
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C) :
+    0 < halfArcCollarEta C s0 := by
+  let H : (C.centers.image (fun q => C.δ q / 4)).Nonempty :=
+    ⟨C.δ s0.center / 4,
+      Finset.mem_image.mpr ⟨s0.center, s0.center_mem, rfl⟩⟩
+  have hmem := Finset.min'_mem (C.centers.image (fun q => C.δ q / 4)) H
+  rcases Finset.mem_image.mp hmem with ⟨q, hq, hqeq⟩
+  have hδ : 0 < C.δ q / 4 := by
+    have := (C.isCoord q hq).1.1
+    linarith
+  rw [halfArcCollarEta]
+  linarith [hqeq.symm]
+
+lemma halfArcCollarEta_le
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    {q : X} (hq : q ∈ C.centers) :
+    halfArcCollarEta C s0 ≤ C.δ q / 4 := by
+  rw [halfArcCollarEta]
+  exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨q, hq, rfl⟩)
+
+/-- A point in the half interval of a box with normal parameter below the uniform collar
+radius lies in the coordinate ball of that box. -/
+lemma collar_coord_mem_ball
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    {q : X} (hq : q ∈ C.centers) {t s : ℝ}
+    (ht : |t - (C.φ q q).im| < C.δ q / 2)
+    (hs : |s| < halfArcCollarEta C s0) :
+    ((ε + s : ℝ) : ℂ) + (t : ℂ) * Complex.I ∈ Metric.ball (C.φ q q) (C.δ q) := by
+  have hloc := (C.isCoord q hq).1
+  have hδ : 0 < C.δ q := hloc.1
+  have hc : C.φ q q = (ε : ℂ) + ((C.φ q q).im : ℂ) * Complex.I := by
+    apply Complex.ext <;> simp [hloc.2.2.1]
+  have hdiff : (((ε + s : ℝ) : ℂ) + (t : ℂ) * Complex.I) - C.φ q q =
+      (s : ℂ) + ((t - (C.φ q q).im : ℝ) : ℂ) * Complex.I := by
+    apply Complex.ext
+    · simp [hloc.2.2.1]
+    · simp
+  have hnorm : ‖(((ε + s : ℝ) : ℂ) + (t : ℂ) * Complex.I) - C.φ q q‖ ≤
+      |s| + |t - (C.φ q q).im| := by
+    rw [hdiff]
+    calc ‖(s : ℂ) + ((t - (C.φ q q).im : ℝ) : ℂ) * Complex.I‖
+        ≤ ‖(s : ℂ)‖ + ‖((t - (C.φ q q).im : ℝ) : ℂ) * Complex.I‖ := norm_add_le _ _
+      _ = |s| + |t - (C.φ q q).im| := by
+            have h1 : ‖(s : ℂ)‖ = |s| := Complex.norm_real s
+            have h2 : ‖((t - (C.φ q q).im : ℝ) : ℂ) * Complex.I‖ =
+                |t - (C.φ q q).im| := by
+              calc
+                ‖((t - (C.φ q q).im : ℝ) : ℂ) * Complex.I‖
+                    = ‖((t - (C.φ q q).im : ℝ) : ℂ)‖ * ‖Complex.I‖ := norm_mul _ _
+                _ = |t - (C.φ q q).im| := by
+                      rw [Complex.norm_I, mul_one]
+                      first | exact Real.norm_eq_abs _ | exact Complex.norm_real _
+            rw [h1, h2]
+  have hle : halfArcCollarEta C s0 ≤ C.δ q / 4 := halfArcCollarEta_le C s0 hq
+  have hs' : |s| < C.δ q / 4 := lt_of_lt_of_le hs hle
+  have hsum : |s| + |t - (C.φ q q).im| < C.δ q := by linarith
+  rw [Metric.mem_ball, Complex.dist_eq]
+  exact lt_of_le_of_lt hnorm hsum
+
+/-- A half-box representation of a point of the regular level set: one of the finitely many
+half-arc boxes together with a parameter in its half interval. -/
+structure HalfArcRep
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (x : X) where
+  center : X
+  center_mem : center ∈ C.centers
+  param : ℝ
+  param_mem : param ∈ regularLevelInterval (C.φ center center) (C.δ center / 2)
+  point_eq : regularLevelArc (C.φ center) ε param = x
+
+/-- A chosen half-box representation of every point of the regular level set. -/
+noncomputable def halfArcRep
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (x : X)
+    (hx : x ∈ {y : X | y ∈ U ∧ G y = ε}) : HalfArcRep C x :=
+  Classical.choice (by
+    rcases C.cover x hx with ⟨q, hq, t, ht, hxt⟩
+    exact ⟨{ center := q, center_mem := hq, param := t, param_mem := ht, point_eq := hxt.symm }⟩)
+
+/-- The global normal collar function around a level circle: at a circle point choose a
+half-arc box representation and use its local normal collar. -/
+noncomputable def halfArcCollarFun
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (z : AddCircle Pmin) (s : ℝ) : X :=
+  let r := halfArcRep C (Γ z) (hΓmem z)
+  regularLevelLocalCollar (C.φ r.center) ε r.param s
+
+/-- Independence of the chosen half-box representation of a circle point. -/
+lemma halfArcCollarFun_eq_of_rep
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (z : AddCircle Pmin) {q : X} (hq : q ∈ C.centers) {t : ℝ}
+    (ht : |t - (C.φ q q).im| < C.δ q / 2)
+    (harc : regularLevelArc (C.φ q) ε t = Γ z)
+    {s : ℝ} (hs : |s| < halfArcCollarEta C s0) :
+    halfArcCollarFun C Pmin Γ hΓmem z s =
+      regularLevelLocalCollar (C.φ q) ε t s := by
+  classical
+  let r : HalfArcRep C (Γ z) := halfArcRep C (Γ z) (hΓmem z)
+  have hrparam : |r.param - (C.φ r.center r.center).im| < C.δ r.center / 2 := by
+    simpa [regularLevelInterval] using r.param_mem
+  have hrepball : ∀ s' : ℝ, |s'| < halfArcCollarEta C s0 →
+      ((ε + s' : ℝ) : ℂ) + (r.param : ℂ) * Complex.I ∈
+        Metric.ball (C.φ r.center r.center) (C.δ r.center) :=
+    fun s' hs' => collar_coord_mem_ball C s0 r.center_mem hrparam hs'
+  have hqball : ∀ s' : ℝ, |s'| < halfArcCollarEta C s0 →
+      ((ε + s' : ℝ) : ℂ) + (t : ℂ) * Complex.I ∈ Metric.ball (C.φ q q) (C.δ q) :=
+    fun s' hs' => collar_coord_mem_ball C s0 hq ht hs'
+  have hzero : |(0 : ℝ)| < halfArcCollarEta C s0 := by
+    simpa using halfArcCollarEta_pos C s0
+  have heq0 : regularLevelLocalCollar (C.φ r.center) ε r.param 0 =
+      regularLevelLocalCollar (C.φ q) ε t 0 := by
+    rw [regularLevelLocalCollar_zero, regularLevelLocalCollar_zero, r.point_eq, harc]
+  have hslice := regularLevelLocalCollar_slice_eq
+    (C.isCoord r.center r.center_mem).1 (C.isCoord q hq).1
+    hrepball hqball (s₀ := 0) hzero heq0
+  have hres := hslice s hs
+  simpa [halfArcCollarFun, r] using hres
+
+lemma halfArcCollarFun_zero
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (z : AddCircle Pmin) :
+    halfArcCollarFun C Pmin Γ hΓmem z 0 = Γ z := by
+  classical
+  let r : HalfArcRep C (Γ z) := halfArcRep C (Γ z) (hΓmem z)
+  change regularLevelLocalCollar (C.φ r.center) ε r.param 0 = Γ z
+  rw [regularLevelLocalCollar_zero]
+  exact r.point_eq
+
+lemma halfArcCollarFun_G
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (z : AddCircle Pmin) {s : ℝ} (hs : |s| < halfArcCollarEta C s0) :
+    G (halfArcCollarFun C Pmin Γ hΓmem z s) = ε + s := by
+  classical
+  let r : HalfArcRep C (Γ z) := halfArcRep C (Γ z) (hΓmem z)
+  have hrparam : |r.param - (C.φ r.center r.center).im| < C.δ r.center / 2 := by
+    simpa [regularLevelInterval] using r.param_mem
+  have hball := collar_coord_mem_ball C s0 r.center_mem hrparam hs
+  have hcoord := regularLevelLocalCollar_coord (C.isCoord r.center r.center_mem).1 hball
+  simpa [halfArcCollarFun, r] using hcoord.2.1
+
+/-- The global normal collar map on the circle times the uniform normal interval. -/
+noncomputable def halfArcCollarMap
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε}) :
+    AddCircle Pmin × Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0) → X :=
+  fun p => halfArcCollarFun C Pmin Γ hΓmem p.1 p.2.1
+
+/-- The global normal collar map is continuous. -/
+theorem continuous_halfArcCollarMap
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (hΓcont : Continuous Γ) :
+    Continuous (halfArcCollarMap C s0 Pmin Γ hΓmem) := by
+  classical
+  let η : ℝ := halfArcCollarEta C s0
+  have hηpos : 0 < η := halfArcCollarEta_pos C s0
+  rw [continuous_iff_continuousAt]
+  rintro ⟨z, s⟩
+  let r : HalfArcRep C (Γ z) := halfArcRep C (Γ z) (hΓmem z)
+  let q : X := r.center
+  let t : ℝ := r.param
+  have hq : q ∈ C.centers := r.center_mem
+  have hloc : IsRegularLevelLocalCoordinate G ε q (C.φ q) (C.δ q) :=
+    (C.isCoord q hq).1
+  have ht : |t - (C.φ q q).im| < C.δ q / 2 := by
+    simpa [regularLevelInterval, t, q] using r.param_mem
+  have hδ : 0 < C.δ q := hloc.1
+  have htfull : |t - (C.φ q q).im| < C.δ q :=
+    lt_trans ht (half_lt_self hδ)
+  have harc : regularLevelArc (C.φ q) ε t = Γ z := by
+    simpa [t, q, r] using r.point_eq
+  have hxsrc : Γ z ∈ (C.φ q).source := by
+    rw [← harc]
+    exact regularLevelArc_mem_source hloc (by simpa [regularLevelInterval] using htfull)
+  let N : Set (AddCircle Pmin) := Γ ⁻¹'
+    {x : X | x ∈ (C.φ q).source ∧
+      |(C.φ q x).im - (C.φ q q).im| < C.δ q / 2}
+  have hNopen : IsOpen N := by
+    have hsetOpen : IsOpen {x : X | x ∈ (C.φ q).source ∧
+        |(C.φ q x).im - (C.φ q q).im| < C.δ q / 2} := by
+      have himopen : IsOpen {w : ℂ | |w.im - (C.φ q q).im| < C.δ q / 2} := by
+        have hc : Continuous (fun w : ℂ => |w.im - (C.φ q q).im|) := by fun_prop
+        exact isOpen_lt hc continuous_const
+      exact (C.φ q).continuousOn_toFun.isOpen_inter_preimage
+        (C.φ q).open_source himopen
+    exact hsetOpen.preimage hΓcont
+  have hzN : z ∈ N := by
+    refine ⟨hxsrc, ?_⟩
+    rw [← harc]
+    have hcoord := regularLevelArc_coord hloc (by simpa [regularLevelInterval] using htfull)
+    rw [hcoord]
+    simpa using ht
+  let ψ : AddCircle Pmin → ℝ := fun z' => (C.φ q (Γ z')).im
+  have hψz : ψ z = t := by
+    dsimp [ψ]
+    rw [← harc]
+    have hcoord := regularLevelArc_coord hloc (by simpa [regularLevelInterval] using htfull)
+    rw [hcoord]
+    simp [t]
+  have hΓca : ContinuousAt (fun z' : AddCircle Pmin => Γ z') z := hΓcont.continuousAt
+  have hφca : ContinuousAt (fun x : X => (C.φ q x).im) (Γ z) := by
+    have h1 : ContinuousAt (fun x : X => C.φ q x) (Γ z) :=
+      (C.φ q).continuousOn_toFun.continuousAt ((C.φ q).open_source.mem_nhds hxsrc)
+    exact Complex.continuous_im.continuousAt.comp h1
+  have hψca : ContinuousAt ψ z := hφca.comp hΓca
+  let proj1 : AddCircle Pmin × Set.Ioo (-η) η → AddCircle Pmin := fun p' => p'.1
+  let proj2 : AddCircle Pmin × Set.Ioo (-η) η → ℝ := fun p' => p'.2.1
+  have hproj1 : ContinuousAt proj1 (z, s) := continuous_fst.continuousAt
+  have hproj2 : ContinuousAt proj2 (z, s) := by
+    have hval : Continuous (fun t : Set.Ioo (-η) η => (t : ℝ)) := continuous_subtype_val
+    exact (Continuous.continuousAt (hval.comp continuous_snd))
+  have hmapca : ContinuousAt
+      (fun p' : AddCircle Pmin × Set.Ioo (-η) η => (ψ p'.1, p'.2.1)) (z, s) := by
+    apply ContinuousAt.prodMk
+    · exact ContinuousAt.comp (g := ψ) (f := proj1) hψca hproj1
+    · exact hproj2
+  have hsabs : |s.1| < η := abs_lt.mpr s.2
+  have htarget : ((ε + s.1 : ℝ) : ℂ) + (ψ z : ℂ) * Complex.I ∈ (C.φ q).target := by
+    rw [hψz]
+    exact hloc.2.2.2.1 (collar_coord_mem_ball C s0 hq ht hsabs)
+  have hloc_ca : ContinuousAt
+      (fun u : ℝ × ℝ => regularLevelLocalCollar (C.φ q) ε u.1 u.2) (ψ z, s.1) :=
+    continuousAt_regularLevelLocalCollar (C.φ q) ε (ψ z) s.1 htarget
+  have hLca : ContinuousAt
+      (fun p' : AddCircle Pmin × Set.Ioo (-η) η =>
+        regularLevelLocalCollar (C.φ q) ε (ψ p'.1) p'.2.1) (z, s) := by
+    have hcomp := ContinuousAt.comp
+      (g := fun u : ℝ × ℝ => regularLevelLocalCollar (C.φ q) ε u.1 u.2)
+      (f := fun p' : AddCircle Pmin × Set.Ioo (-η) η => (ψ p'.1, p'.2.1))
+      hloc_ca hmapca
+    simpa [Function.comp_def] using hcomp
+  have hEq : (fun p' : AddCircle Pmin × Set.Ioo (-η) η =>
+      regularLevelLocalCollar (C.φ q) ε (ψ p'.1) p'.2.1)
+      =ᶠ[𝓝 (z, s)] halfArcCollarMap C s0 Pmin Γ hΓmem := by
+    have hpreOpen : IsOpen {p' : AddCircle Pmin × Set.Ioo (-η) η | p'.1 ∈ N} :=
+      hNopen.preimage continuous_fst
+    have hpreMem : (z, s) ∈ {p' : AddCircle Pmin × Set.Ioo (-η) η | p'.1 ∈ N} := hzN
+    filter_upwards [hpreOpen.mem_nhds hpreMem] with p' hp'N
+    have hsrc' : Γ p'.1 ∈ (C.φ q).source := hp'N.1
+    have ht'half : |(C.φ q (Γ p'.1)).im - (C.φ q q).im| < C.δ q / 2 := hp'N.2
+    have harc' : regularLevelArc (C.φ q) ε ((C.φ q (Γ p'.1)).im) = Γ p'.1 :=
+      regularLevelArc_eq_of_mem_source hloc hsrc' (hΓmem p'.1).2
+    have hs' : |p'.2.1| < η := abs_lt.mpr p'.2.2
+    have hrep := halfArcCollarFun_eq_of_rep C s0 Pmin Γ hΓmem p'.1 hq
+      ht'half harc' hs'
+    simpa [ψ, halfArcCollarMap] using hrep.symm
+  exact hLca.congr hEq
+
+/-- The global normal collar map is injective.  The normal parameter is recovered from
+`G - ε`; the slice lemma then recovers equality of the circle points, and the circle
+parametrization is injective. -/
+theorem halfArcCollarMap_injective
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (hΓinj : Function.Injective Γ) :
+    Function.Injective (halfArcCollarMap C s0 Pmin Γ hΓmem) := by
+  classical
+  let η : ℝ := halfArcCollarEta C s0
+  have hηpos : 0 < η := halfArcCollarEta_pos C s0
+  intro x y hxy
+  have hxabs : |x.2.1| < η := abs_lt.mpr x.2.2
+  have hyabs : |y.2.1| < η := abs_lt.mpr y.2.2
+  have hGx : G (halfArcCollarMap C s0 Pmin Γ hΓmem x) = ε + x.2.1 := by
+    simpa [halfArcCollarMap] using
+      halfArcCollarFun_G C s0 Pmin Γ hΓmem x.1 hxabs
+  have hGy : G (halfArcCollarMap C s0 Pmin Γ hΓmem y) = ε + y.2.1 := by
+    simpa [halfArcCollarMap] using
+      halfArcCollarFun_G C s0 Pmin Γ hΓmem y.1 hyabs
+  have hG := congrArg G hxy
+  have hs_eq : x.2.1 = y.2.1 := by linarith
+  let r1 : HalfArcRep C (Γ x.1) := halfArcRep C (Γ x.1) (hΓmem x.1)
+  let r2 : HalfArcRep C (Γ y.1) := halfArcRep C (Γ y.1) (hΓmem y.1)
+  have hr1 : |r1.param - (C.φ r1.center r1.center).im| < C.δ r1.center / 2 := by
+    simpa [regularLevelInterval] using r1.param_mem
+  have hr2 : |r2.param - (C.φ r2.center r2.center).im| < C.δ r2.center / 2 := by
+    simpa [regularLevelInterval] using r2.param_mem
+  have hball1 : ∀ s : ℝ, |s| < η →
+      ((ε + s : ℝ) : ℂ) + (r1.param : ℂ) * Complex.I ∈
+        Metric.ball (C.φ r1.center r1.center) (C.δ r1.center) :=
+    fun s hs => collar_coord_mem_ball C s0 r1.center_mem hr1 hs
+  have hball2 : ∀ s : ℝ, |s| < η →
+      ((ε + s : ℝ) : ℂ) + (r2.param : ℂ) * Complex.I ∈
+        Metric.ball (C.φ r2.center r2.center) (C.δ r2.center) :=
+    fun s hs => collar_coord_mem_ball C s0 r2.center_mem hr2 hs
+  let s : ℝ := x.2.1
+  have hsabs : |s| < η := hxabs
+  have heq_s : regularLevelLocalCollar (C.φ r1.center) ε r1.param s =
+      regularLevelLocalCollar (C.φ r2.center) ε r2.param s := by
+    have hxy' := hxy
+    change halfArcCollarFun C Pmin Γ hΓmem x.1 x.2.1 =
+      halfArcCollarFun C Pmin Γ hΓmem y.1 y.2.1 at hxy'
+    have hx' : halfArcCollarFun C Pmin Γ hΓmem x.1 x.2.1 =
+        regularLevelLocalCollar (C.φ r1.center) ε r1.param s := by
+      simp [halfArcCollarFun, r1, s]
+    have hy' : halfArcCollarFun C Pmin Γ hΓmem y.1 y.2.1 =
+        regularLevelLocalCollar (C.φ r2.center) ε r2.param s := by
+      simp [halfArcCollarFun, r2, s, hs_eq]
+    rw [← hx', ← hy']
+    exact hxy'
+  have hslice := regularLevelLocalCollar_slice_eq
+    (C.isCoord r1.center r1.center_mem).1 (C.isCoord r2.center r2.center_mem).1
+    hball1 hball2 (s₀ := s) hsabs heq_s
+  have hzero_lt : |(0 : ℝ)| < η := by simpa using hηpos
+  have hzero_eq := hslice 0 hzero_lt
+  have harc_eq : regularLevelArc (C.φ r1.center) ε r1.param =
+      regularLevelArc (C.φ r2.center) ε r2.param := by
+    simpa only [regularLevelLocalCollar_zero] using hzero_eq
+  have hΓeq : Γ x.1 = Γ y.1 := by
+    calc
+      Γ x.1 = regularLevelArc (C.φ r1.center) ε r1.param := r1.point_eq.symm
+      _ = regularLevelArc (C.φ r2.center) ε r2.param := harc_eq
+      _ = Γ y.1 := r2.point_eq
+  have hz : x.1 = y.1 := hΓinj hΓeq
+  have hsub : x.2 = y.2 := Subtype.ext hs_eq
+  exact Prod.ext hz hsub
+
+/-- The zero slice of the global collar map is the circle parametrization. -/
+lemma halfArcCollarMap_zero
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (hηpos : 0 < halfArcCollarEta C s0) (z : AddCircle Pmin) :
+    halfArcCollarMap C s0 Pmin Γ hΓmem
+        (z, ⟨0, abs_lt.mp (by simpa using hηpos)⟩) = Γ z := by
+  simpa [halfArcCollarMap] using halfArcCollarFun_zero C Pmin Γ hΓmem z
+
+/-- The global collar as a function of a real circle parameter. -/
+noncomputable def halfArcCollarReal
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (t s : ℝ) : X :=
+  halfArcCollarFun C Pmin Γ hΓmem (t : AddCircle Pmin) s
+
+/-- The real-parameter collar is periodic with the circle period. -/
+lemma halfArcCollarReal_add_period
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)] (t s : ℝ) :
+    halfArcCollarReal C Pmin Γ hΓmem (t + Pmin) s =
+      halfArcCollarReal C Pmin Γ hΓmem t s := by
+  simp [halfArcCollarReal]
+
+/-- The real-parameter collar is the descent of the collar map on the circle. -/
+lemma halfArcCollarReal_eq_map
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (t : ℝ) {s : ℝ} (hs : |s| < halfArcCollarEta C s0) :
+    halfArcCollarReal C Pmin Γ hΓmem t s =
+      halfArcCollarMap C s0 Pmin Γ hΓmem
+        ((t : AddCircle Pmin), ⟨s, abs_lt.mp hs⟩) := rfl
+
+lemma halfArcCollarReal_zero
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (t : ℝ) :
+    halfArcCollarReal C Pmin Γ hΓmem t 0 = Γ (t : AddCircle Pmin) := by
+  simp [halfArcCollarReal, halfArcCollarFun_zero]
+
+/-- Existence of the global normal collar around an embedded level circle, with the
+uniform normal radius `halfArcCollarEta C s0`. -/
+theorem exists_global_normal_collar
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ) :
+    ∃ (η : ℝ) (Φ : AddCircle Pmin × Set.Ioo (-η) η → X),
+      0 < η ∧ Continuous Φ ∧ Function.Injective Φ ∧
+      (∀ (z : AddCircle Pmin) (h0 : |(0 : ℝ)| < η),
+        Φ (z, ⟨0, abs_lt.mp h0⟩) = Γ z) ∧
+      (∀ p : AddCircle Pmin × Set.Ioo (-η) η, G (Φ p) = ε + p.2.1) := by
+  refine ⟨halfArcCollarEta C s0, halfArcCollarMap C s0 Pmin Γ hΓmem, ?_⟩
+  refine ⟨halfArcCollarEta_pos C s0,
+    continuous_halfArcCollarMap C s0 Pmin Γ hΓmem hΓcont,
+    halfArcCollarMap_injective C s0 Pmin Γ hΓmem hΓinj, ?_, ?_⟩
+  · intro z h0
+    exact halfArcCollarMap_zero C s0 Pmin Γ hΓmem (halfArcCollarEta_pos C s0) z
+  · intro p
+    have hpabs : |p.2.1| < halfArcCollarEta C s0 := abs_lt.mpr p.2.2
+    simpa [halfArcCollarMap] using
+      halfArcCollarFun_G C s0 Pmin Γ hΓmem p.1 hpabs
+
+/-- On an open parameter rectangle whose collar coordinates stay in the target, the local
+normal collar has open image, explicitly described by the coordinate and `G` inequalities. -/
+lemma regularLevelLocalCollar_image_eq
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    {G : X → ℝ} {ε : ℝ} {q : X} {φ : OpenPartialHomeomorph X ℂ} {δ : ℝ}
+    (h : IsRegularLevelLocalCoordinate G ε q φ δ)
+    {It Is : Set ℝ}
+    (htarget : ∀ t ∈ It, ∀ s ∈ Is,
+      ((ε + s : ℝ) : ℂ) + (t : ℂ) * Complex.I ∈ φ.target) :
+    (fun p : ℝ × ℝ => regularLevelLocalCollar φ ε p.1 p.2) '' (It ×ˢ Is) =
+      {x : X | x ∈ φ.source ∧ (φ x).im ∈ It ∧ G x - ε ∈ Is} := by
+  ext x
+  constructor
+  · rintro ⟨⟨t, s⟩, ⟨ht, hs⟩, rfl⟩
+    have hcoord := htarget t ht s hs
+    have hxsrc : regularLevelLocalCollar φ ε t s ∈ φ.source :=
+      φ.map_target (by simpa [regularLevelLocalCollar] using hcoord)
+    have hφx : φ (regularLevelLocalCollar φ ε t s) =
+        ((ε + s : ℝ) : ℂ) + (t : ℂ) * Complex.I := by
+      simpa [regularLevelLocalCollar] using φ.right_inv (by simpa [regularLevelLocalCollar] using hcoord)
+    refine ⟨hxsrc, ?_, ?_⟩
+    · rw [hφx]
+      simpa using ht
+    · rw [h.2.2.2.2.1 _ hxsrc, hφx]
+      simpa using hs
+  · rintro ⟨hxsrc, htim, hs⟩
+    refine ⟨((φ x).im, G x - ε), ⟨htim, hs⟩, ?_⟩
+    have hre : (φ x).re = G x := (h.2.2.2.2.1 x hxsrc).symm
+    have hcoord : ((ε + (G x - ε) : ℝ) : ℂ) + ((φ x).im : ℂ) * Complex.I = φ x := by
+      apply Complex.ext
+      · simp [hre]
+      · simp
+    show regularLevelLocalCollar φ ε ((φ x).im) (G x - ε) = x
+    rw [regularLevelLocalCollar, hcoord]
+    exact φ.left_inv hxsrc
+
+/-- On an open rectangle contained in the coordinate target, the local normal collar image
+is open. -/
+lemma regularLevelLocalCollar_image_open
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    {G : X → ℝ} {ε : ℝ} {q : X} {φ : OpenPartialHomeomorph X ℂ} {δ : ℝ}
+    (h : IsRegularLevelLocalCoordinate G ε q φ δ)
+    {It Is : Set ℝ} (hIt : IsOpen It) (hIs : IsOpen Is)
+    (htarget : ∀ t ∈ It, ∀ s ∈ Is,
+      ((ε + s : ℝ) : ℂ) + (t : ℂ) * Complex.I ∈ φ.target) :
+    IsOpen ((fun p : ℝ × ℝ => regularLevelLocalCollar φ ε p.1 p.2) '' (It ×ˢ Is)) := by
+  rw [regularLevelLocalCollar_image_eq h htarget]
+  have hcont : ContinuousOn (fun x : X => φ x) φ.source := φ.continuousOn_toFun
+  have hset1 : IsOpen {x : X | x ∈ φ.source ∧ (φ x).im ∈ It} := by
+    have hpre : IsOpen {w : ℂ | w.im ∈ It} :=
+      Complex.continuous_im.isOpen_preimage It hIt
+    exact hcont.isOpen_inter_preimage φ.open_source hpre
+  have hset2 : IsOpen {x : X | x ∈ φ.source ∧ G x - ε ∈ Is} := by
+    have hpre : IsOpen {w : ℂ | w.re - ε ∈ Is} := by
+      have hc : Continuous (fun w : ℂ => w.re - ε) := by fun_prop
+      exact hc.isOpen_preimage Is hIs
+    have heq : {x : X | x ∈ φ.source ∧ G x - ε ∈ Is} =
+        {x : X | x ∈ φ.source ∧ (φ x).re - ε ∈ Is} := by
+      ext x
+      constructor
+      · rintro ⟨hx, hG⟩
+        exact ⟨hx, by rw [← h.2.2.2.2.1 x hx]; exact hG⟩
+      · rintro ⟨hx, hφ⟩
+        exact ⟨hx, by rw [h.2.2.2.2.1 x hx]; exact hφ⟩
+    rw [heq]
+    exact hcont.isOpen_inter_preimage φ.open_source hpre
+  have hSopen : IsOpen
+      {x : X | x ∈ φ.source ∧ (φ x).im ∈ It ∧ G x - ε ∈ Is} := by
+    have hEq : {x : X | x ∈ φ.source ∧ (φ x).im ∈ It ∧ G x - ε ∈ Is} =
+        {x : X | x ∈ φ.source ∧ (φ x).im ∈ It} ∩
+          {x : X | x ∈ φ.source ∧ G x - ε ∈ Is} := by
+      ext x
+      simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
+      tauto
+    rw [hEq]
+    exact hset1.inter hset2
+  exact hSopen
+
+/-- The global normal collar map is an open map, hence an open embedding since it is
+continuous and injective.  The proof uses the local collar image description and the fact
+that the circle parametrization is an embedding of a compact circle into a Hausdorff
+space. -/
+theorem halfArcCollarMap_isOpenMap
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ) :
+    IsOpenMap (halfArcCollarMap C s0 Pmin Γ hΓmem) := by
+  classical
+  let η : ℝ := halfArcCollarEta C s0
+  have hηpos : 0 < η := halfArcCollarEta_pos C s0
+  have hΓclosed : Topology.IsClosedEmbedding Γ := hΓcont.isClosedEmbedding hΓinj
+  have hΓind : Topology.IsInducing Γ := hΓclosed.isEmbedding.isInducing
+  intro O hO
+  rw [isOpen_iff_forall_mem_open]
+  rintro _ ⟨p, hpO, rfl⟩
+  rcases p with ⟨z, s⟩
+  let r : HalfArcRep C (Γ z) := halfArcRep C (Γ z) (hΓmem z)
+  let q : X := r.center
+  let t : ℝ := r.param
+  have hq : q ∈ C.centers := r.center_mem
+  have hloc := (C.isCoord q hq).1
+  have hδ : 0 < C.δ q := hloc.1
+  have ht : |t - (C.φ q q).im| < C.δ q / 2 := by
+    simpa [regularLevelInterval, t, q] using r.param_mem
+  have htfull : |t - (C.φ q q).im| < C.δ q := lt_trans ht (half_lt_self hδ)
+  have harc : regularLevelArc (C.φ q) ε t = Γ z := by
+    simpa [t, q, r] using r.point_eq
+  have hsabs : |s.1| < η := abs_lt.mpr s.2
+  obtain ⟨Uz, Vs, hUzopen, hVsopen, hzU, hsV, hUVO⟩ :=
+    isOpen_prod_iff.mp hO z s hpO
+  obtain ⟨ρs, hρspos, hρsball⟩ := Metric.isOpen_iff.mp hVsopen s hsV
+  have hmargin : 0 < C.δ q / 2 - |t - (C.φ q q).im| := by linarith
+  have harc_cont : ContinuousAt (regularLevelArc (C.φ q) ε) t :=
+    (regularLevelArc_continuousOn hloc).continuousAt
+      ((isOpen_regularLevelInterval _ _).mem_nhds
+        (by simpa [regularLevelInterval] using htfull))
+  obtain ⟨Oy, hOyopen, hyOy, hOySub⟩ := hΓopen (Γ z) ⟨z, rfl⟩
+  have hyOy' : regularLevelArc (C.φ q) ε t ∈ Oy := by
+    rw [harc]
+    exact hyOy
+  obtain ⟨εOy, hεOypos, hεOyball⟩ := Metric.eventually_nhds_iff.mp
+    (harc_cont.eventually (hOyopen.mem_nhds hyOy'))
+  obtain ⟨W, hWopen, hWimg⟩ := hΓind.image_eq_isOpen_inter_range hUzopen
+  have hyW : regularLevelArc (C.φ q) ε t ∈ W := by
+    have hmem : Γ z ∈ Γ '' Uz := ⟨z, hzU, rfl⟩
+    rw [hWimg] at hmem
+    rw [harc]
+    exact hmem.1
+  obtain ⟨εW, hεWpos, hεWball⟩ := Metric.eventually_nhds_iff.mp
+    (harc_cont.eventually (hWopen.mem_nhds hyW))
+  let ρt : ℝ := min ((C.δ q / 2 - |t - (C.φ q q).im|) / 2)
+    (min εOy εW) / 2
+  have hρtpos : 0 < ρt := by
+    dsimp [ρt]
+    exact half_pos (lt_min (half_pos hmargin) (lt_min hεOypos hεWpos))
+  have hρt_margin : ρt ≤ (C.δ q / 2 - |t - (C.φ q q).im|) / 2 := by
+    have h1 : ρt ≤ min ((C.δ q / 2 - |t - (C.φ q q).im|) / 2) (min εOy εW) := by
+      dsimp [ρt]
+      exact le_of_lt (half_lt_self (lt_min (half_pos hmargin) (lt_min hεOypos hεWpos)))
+    exact le_trans h1 (min_le_left _ _)
+  have hρt_Oy : ρt ≤ εOy := by
+    have h1 : ρt ≤ min ((C.δ q / 2 - |t - (C.φ q q).im|) / 2) (min εOy εW) := by
+      dsimp [ρt]
+      exact le_of_lt (half_lt_self (lt_min (half_pos hmargin) (lt_min hεOypos hεWpos)))
+    exact le_trans (le_trans h1 (min_le_right _ _)) (min_le_left _ _)
+  have hρt_W : ρt ≤ εW := by
+    have h1 : ρt ≤ min ((C.δ q / 2 - |t - (C.φ q q).im|) / 2) (min εOy εW) := by
+      dsimp [ρt]
+      exact le_of_lt (half_lt_self (lt_min (half_pos hmargin) (lt_min hεOypos hεWpos)))
+    exact le_trans (le_trans h1 (min_le_right _ _)) (min_le_right _ _)
+  let It : Set ℝ := Set.Ioo (t - ρt) (t + ρt)
+  let Js : Set ℝ := Set.Ioo (s.1 - ρs) (s.1 + ρs) ∩ Set.Ioo (-η) η
+  have hItopen : IsOpen It := isOpen_Ioo
+  have hJsopen : IsOpen Js := isOpen_Ioo.inter isOpen_Ioo
+  have hIt_half : ∀ t' ∈ It, |t' - (C.φ q q).im| < C.δ q / 2 := by
+    intro t' ht'
+    have hclose : |t' - t| < ρt := by
+      rw [abs_lt]
+      constructor <;> linarith [ht'.1, ht'.2]
+    have htri : |t' - (C.φ q q).im| ≤ |t' - t| + |t - (C.φ q q).im| := by
+      have h1 : t' - (C.φ q q).im = (t' - t) + (t - (C.φ q q).im) := by ring
+      rw [h1]
+      exact abs_add_le _ _
+    have hm := hρt_margin
+    have hm' : ρt < C.δ q / 2 - |t - (C.φ q q).im| := by linarith
+    linarith
+  have hIt_Oy : ∀ t' ∈ It, regularLevelArc (C.φ q) ε t' ∈ Oy := by
+    intro t' ht'
+    have hclose : |t' - t| < ρt := by
+      rw [abs_lt]
+      constructor <;> linarith [ht'.1, ht'.2]
+    have hdist : dist t' t < εOy := by
+      rw [Real.dist_eq]
+      exact lt_of_lt_of_le hclose hρt_Oy
+    exact hεOyball hdist
+  have hIt_W : ∀ t' ∈ It, regularLevelArc (C.φ q) ε t' ∈ W := by
+    intro t' ht'
+    have hclose : |t' - t| < ρt := by
+      rw [abs_lt]
+      constructor <;> linarith [ht'.1, ht'.2]
+    have hdist : dist t' t < εW := by
+      rw [Real.dist_eq]
+      exact lt_of_lt_of_le hclose hρt_W
+    exact hεWball hdist
+  have hIt_range : ∀ t' ∈ It, regularLevelArc (C.φ q) ε t' ∈ Set.range Γ := by
+    intro t' ht'
+    have ht'half := hIt_half t' ht'
+    have ht'full : |t' - (C.φ q q).im| < C.δ q := lt_trans ht'half (half_lt_self hδ)
+    have hL : regularLevelArc (C.φ q) ε t' ∈ {x : X | x ∈ U ∧ G x = ε} := by
+      simpa [regularLevelInterval] using
+        (C.arc_mem q hq t' (by simpa [regularLevelInterval] using ht'full))
+    exact hOySub ⟨hIt_Oy t' ht', hL⟩
+  let V : Set X := (fun p : ℝ × ℝ => regularLevelLocalCollar (C.φ q) ε p.1 p.2) ''
+    (It ×ˢ Js)
+  have htarget : ∀ t' ∈ It, ∀ s' ∈ Js,
+      ((ε + s' : ℝ) : ℂ) + (t' : ℂ) * Complex.I ∈ (C.φ q).target := by
+    intro t' ht' s' hs'
+    exact hloc.2.2.2.1
+      (collar_coord_mem_ball C s0 hq (hIt_half t' ht') (abs_lt.mpr hs'.2))
+  have hVopen : IsOpen V :=
+    regularLevelLocalCollar_image_open hloc hItopen hJsopen htarget
+  have hΦx_eq : halfArcCollarMap C s0 Pmin Γ hΓmem (z, s) =
+      regularLevelLocalCollar (C.φ q) ε t s.1 := by
+    simp [halfArcCollarMap, halfArcCollarFun, r, q, t]
+  have htIt : t ∈ It := by
+    refine ⟨?_, ?_⟩ <;> linarith [hρtpos]
+  have hsJs : s.1 ∈ Js := by
+    constructor
+    · show s.1 ∈ Set.Ioo (s.1 - ρs) (s.1 + ρs)
+      constructor <;> linarith [hρspos]
+    · exact s.2
+  have hVx : halfArcCollarMap C s0 Pmin Γ hΓmem (z, s) ∈ V := by
+    refine ⟨(t, s.1), ⟨htIt, hsJs⟩, ?_⟩
+    exact hΦx_eq.symm
+  have hVsub : V ⊆ halfArcCollarMap C s0 Pmin Γ hΓmem '' O := by
+    rintro _ ⟨⟨t', s'⟩, ⟨ht'It, hs'Js⟩, rfl⟩
+    have ht'half := hIt_half t' ht'It
+    have hs'abs : |s'| < η := abs_lt.mpr hs'Js.2
+    obtain ⟨z', hz'Γ⟩ := hIt_range t' ht'It
+    have hz'U : z' ∈ Uz := by
+      have hmemImg : regularLevelArc (C.φ q) ε t' ∈ Γ '' Uz := by
+        rw [hWimg]
+        exact ⟨hIt_W t' ht'It, ⟨z', hz'Γ⟩⟩
+      rcases hmemImg with ⟨z'', hz''U, hz''Γ⟩
+      have hzz : z'' = z' := hΓinj (hz''Γ.trans hz'Γ.symm)
+      simpa [hzz] using hz''U
+    have hs'Vs : (⟨s', hs'Js.2⟩ : Set.Ioo (-η) η) ∈ Vs := by
+      have hs'dist : |s' - s.1| < ρs := by
+        exact abs_lt.mpr ⟨by linarith [hs'Js.1.1], by linarith [hs'Js.1.2]⟩
+      have hs'ball : (⟨s', hs'Js.2⟩ : Set.Ioo (-η) η) ∈ Metric.ball s ρs := by
+        simp only [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq]
+        exact hs'dist
+      exact hρsball hs'ball
+    have hmemO : (z', (⟨s', hs'Js.2⟩ : Set.Ioo (-η) η)) ∈ O :=
+      hUVO ⟨hz'U, hs'Vs⟩
+    refine ⟨(z', (⟨s', hs'Js.2⟩ : Set.Ioo (-η) η)), hmemO, ?_⟩
+    have hrep := halfArcCollarFun_eq_of_rep C s0 Pmin Γ hΓmem z' hq
+      ht'half (by rw [← hz'Γ]) hs'abs
+    simpa [halfArcCollarMap] using hrep
+  exact ⟨V, hVsub, hVopen, hVx⟩
+
+/-- The global normal collar map is an open embedding. -/
+theorem halfArcCollarMap_isOpenEmbedding
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ) :
+    Topology.IsOpenEmbedding (halfArcCollarMap C s0 Pmin Γ hΓmem) :=
+  Topology.isOpenEmbedding_iff_continuous_injective_isOpenMap.mpr
+    ⟨continuous_halfArcCollarMap C s0 Pmin Γ hΓmem hΓcont,
+      halfArcCollarMap_injective C s0 Pmin Γ hΓmem hΓinj,
+      halfArcCollarMap_isOpenMap C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen⟩
+
+/-- The global collar as a homeomorphism onto its open range. -/
+noncomputable def halfArcCollarHomeomorph
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ) :
+    (AddCircle Pmin × Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0)) ≃ₜ
+      Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem) :=
+  (halfArcCollarMap_isOpenEmbedding C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen).isEmbedding.toHomeomorph
+
+/-- The collar coordinate of a point in the collar range. -/
+noncomputable def halfArcCollarCoord
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem)) :
+    AddCircle Pmin × Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0) :=
+  (halfArcCollarHomeomorph C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen).symm x
+
+/-- The local signed function on the collar range: the normal coordinate `s`. -/
+noncomputable def halfArcCollarS
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem)) : ℝ :=
+  (halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x).2.1
+
+lemma halfArcCollarCoord_map
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (p : AddCircle Pmin × Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0)) :
+    halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      ⟨halfArcCollarMap C s0 Pmin Γ hΓmem p, ⟨p, rfl⟩⟩ = p := by
+  simp [halfArcCollarCoord, halfArcCollarHomeomorph]
+
+lemma halfArcCollarS_map
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (p : AddCircle Pmin × Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0)) :
+    halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+      ⟨halfArcCollarMap C s0 Pmin Γ hΓmem p, ⟨p, rfl⟩⟩ = p.2.1 := by
+  simp [halfArcCollarS, halfArcCollarCoord_map]
+
+lemma continuous_halfArcCollarS
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ) :
+    Continuous (halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen) := by
+  have hcoord : Continuous (halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen) := by
+    exact (halfArcCollarHomeomorph C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen).symm.continuous
+  have hcomp : Continuous
+      (fun x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem) =>
+        (halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x).2.1) := by
+    have hval : Continuous (fun p : AddCircle Pmin ×
+        Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0) => p.2.1) :=
+      continuous_subtype_val.comp continuous_snd
+    exact hval.comp hcoord
+  change Continuous (fun x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem) =>
+    (halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x).2.1)
+  exact hcomp
+
+lemma halfArcCollarMap_coord
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem)) :
+    halfArcCollarMap C s0 Pmin Γ hΓmem
+      (halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x) = x.1 := by
+  let e := halfArcCollarHomeomorph C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen
+  have h := e.apply_symm_apply x
+  exact congrArg Subtype.val h
+
+lemma halfArcCollarS_G
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem)) :
+    G x.1 = ε + halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x := by
+  let p := halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x
+  have hx : halfArcCollarMap C s0 Pmin Γ hΓmem p = x.1 :=
+    halfArcCollarMap_coord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x
+  have hGp : G (halfArcCollarMap C s0 Pmin Γ hΓmem p) = ε + p.2.1 := by
+    have hpabs : |p.2.1| < halfArcCollarEta C s0 := abs_lt.mpr p.2.2
+    simpa [halfArcCollarMap] using
+      (halfArcCollarFun_G C s0 Pmin Γ hΓmem p.1 hpabs)
+  rw [← hx, hGp]
+  rfl
+
+lemma halfArcCollarS_eq_zero_iff
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem)) :
+    halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x = 0 ↔
+      x.1 ∈ Set.range Γ := by
+  constructor
+  · intro hx0
+    let p := halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x
+    have hxmap : halfArcCollarMap C s0 Pmin Γ hΓmem p = x.1 :=
+      halfArcCollarMap_coord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x
+    have hs : p.2.1 = 0 := by
+      have hxeq : x = ⟨halfArcCollarMap C s0 Pmin Γ hΓmem p, ⟨p, rfl⟩⟩ := by
+        apply Subtype.ext
+        exact hxmap.symm
+      rw [hxeq, halfArcCollarS_map C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen p] at hx0
+      exact hx0
+    have hηpos : 0 < halfArcCollarEta C s0 := halfArcCollarEta_pos C s0
+    let p0 : Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0) :=
+      ⟨0, abs_lt.mp (by simpa using hηpos)⟩
+    have hp : p = (p.1, p0) := by
+      apply Prod.ext
+      · rfl
+      · apply Subtype.ext
+        exact hs
+    refine ⟨p.1, ?_⟩
+    rw [← hxmap, hp]
+    exact (halfArcCollarMap_zero C s0 Pmin Γ hΓmem hηpos p.1).symm
+  · rintro ⟨z, hz⟩
+    have hηpos : 0 < halfArcCollarEta C s0 := halfArcCollarEta_pos C s0
+    let z0 : AddCircle Pmin × Set.Ioo (-(halfArcCollarEta C s0)) (halfArcCollarEta C s0) :=
+      (z, ⟨0, abs_lt.mp (by simpa using hηpos)⟩)
+    have hxeq : x = ⟨halfArcCollarMap C s0 Pmin Γ hΓmem z0, ⟨z0, rfl⟩⟩ := by
+      apply Subtype.ext
+      rw [← hz]
+      exact (halfArcCollarMap_zero C s0 Pmin Γ hΓmem hηpos z).symm
+    rw [hxeq, halfArcCollarS_map]
+
+/-- Level sets of the signed collar function inside the collar range are the collar
+slices over the circle. -/
+lemma halfArcCollarS_eq_iff
+    {X : Type*} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
+    [IsManifold 𝓘(ℂ) ω X] {U : Set X} {G : X → ℝ} {ε : ℝ}
+    (C : IsFiniteRegularLevelHalfArcCover U G ε) (s0 : HalfArcState C)
+    (Pmin : ℝ) (Γ : AddCircle Pmin → X)
+    (hΓmem : ∀ z : AddCircle Pmin, Γ z ∈ {y : X | y ∈ U ∧ G y = ε})
+    [Fact (0 < Pmin)]
+    (hΓcont : Continuous Γ) (hΓinj : Function.Injective Γ)
+    (hΓopen : ∀ y ∈ Set.range Γ, ∃ O : Set X, IsOpen O ∧ y ∈ O ∧
+      O ∩ {x : X | x ∈ U ∧ G x = ε} ⊆ Set.range Γ)
+    (x : Set.range (halfArcCollarMap C s0 Pmin Γ hΓmem))
+    {c : ℝ} (hc : |c| < halfArcCollarEta C s0) :
+    halfArcCollarS C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x = c ↔
+      ∃ z : AddCircle Pmin, x.1 = halfArcCollarMap C s0 Pmin Γ hΓmem
+        (z, ⟨c, abs_lt.mp hc⟩) := by
+  constructor
+  · intro hx
+    let p := halfArcCollarCoord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x
+    have hxmap : halfArcCollarMap C s0 Pmin Γ hΓmem p = x.1 :=
+      halfArcCollarMap_coord C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen x
+    have hsp : p.2.1 = c := by
+      have hS := halfArcCollarS_map C s0 Pmin Γ hΓmem hΓcont hΓinj hΓopen p
+      have hxeq : x = ⟨halfArcCollarMap C s0 Pmin Γ hΓmem p, ⟨p, rfl⟩⟩ := by
+        apply Subtype.ext
+        exact hxmap.symm
+      rw [hxeq, hS] at hx
+      exact hx
+    refine ⟨p.1, ?_⟩
+    have hp : p = (p.1, ⟨c, abs_lt.mp hc⟩) := by
+      apply Prod.ext
+      · rfl
+      · apply Subtype.ext
+        exact hsp
+    rw [← hxmap, hp]
+  · rintro ⟨z, hz⟩
+    have hxeq : x = ⟨halfArcCollarMap C s0 Pmin Γ hΓmem (z, ⟨c, abs_lt.mp hc⟩),
+        ⟨(z, ⟨c, abs_lt.mp hc⟩), rfl⟩⟩ := by
+      apply Subtype.ext
+      exact hz
+    rw [hxeq, halfArcCollarS_map]
 
 end RiemannSurface

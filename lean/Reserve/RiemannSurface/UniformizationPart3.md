@@ -666,6 +666,247 @@ Blockers #2/#3 remain open as before; the final assembly with
 `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` and
 `hasLocallyConstantSplitting_holeFilledDomain` is not concluded.
 
+## 0.6 Circle range/cover and local normal collar (this round)
+
+**Strengthened in `Reserve/RiemannSurface/LevelSetTopology.lean`:**
+
+* `halfArcFlow_periodic_global`: a period valid for all large times is valid for every
+  nonnegative time.  The proof uses the clopenness of the set of positive periodic times
+  and continuity at `0`.
+* `halfArcFlow_mem_range_liftIco`: every value of the flow at a nonnegative time is
+  attained by the periodic circle parametrization on the fundamental interval
+  `[T0, T0 + Pmin)`.
+* `range_circle_open_in_level`: the range of the circle is open in the regular level set:
+  at every point the flow is locally a regular-level arc of one of the finitely many
+  boxes.
+* `regularLevelArc_mem_of_clopen_level_range`: a full local level arc which meets a clopen
+  subset of the regular level set is contained in that subset (connectedness of the
+  parameter interval).
+* `exists_embedded_level_circle_of_halfArcCover` is strengthened.  Besides `T0`, `Pmin`,
+  the injective continuous circle map `Γ`, and `G (Γ z) = ε`, it now returns:
+  * `∀ z, Γ z ∈ {y | y ∈ U ∧ G y = ε}`;
+  * `∀ T ≥ 0, halfArcFlow s0 T ∈ Set.range Γ`;
+  * `∀ a t ∈ regularLevelInterval (C.φ (stepCenter s0 a) (stepCenter s0 a)) (C.δ (stepCenter s0 a)), regularLevelArc (C.φ (stepCenter s0 a)) ε t ∈ Set.range Γ`;
+  * `s0.point ∈ Set.range Γ`.
+  Thus the constructed circle contains the starting point and the full local arc around
+  every box centre visited by the half-box stepping flow.
+* `centerHalfArcState`: the half-box state at a box centre with parameter equal to the
+  centre coordinate.
+* `exists_finite_embedded_level_circles_cover`: for a finite half-arc cover `C` there are
+  periods `Pmin : ↥C.centers → ℝ` and circles `Γ q : AddCircle (Pmin q) → X` such that
+  every `Pmin q` is positive, every `Γ q` is continuous injective and lies in
+  `{y | y ∈ U ∧ G y = ε}`, `q ∈ Set.range (Γ q)`, the full arc around `q` is contained in
+  `Set.range (Γ q)`, and the finite family `{Set.range (Γ q)}` covers
+  `{y | y ∈ U ∧ G y = ε}`.
+
+**Landed in `Reserve/RiemannSurface/LevelSetTopology.lean` for the global collar layer:**
+
+* `HalfArcState.exists_local_normal_translation`: the local normal collars of a state and
+  its successor agree near the exit point with the same normal parameter `u = G - ε` and
+  the same parameter shift.
+* `regularLevelLocalCollar_eq_near_of_eq`: the same gluing statement for arbitrary
+  regular-level boxes meeting at a common level point.
+* `continuousAt_regularLevelLocalCollar`: a local normal collar is continuous in
+  `(s,u)` wherever its coordinate point lies in the coordinate target.
+* `regularLevelLocalCollar_injective`: within one coordinate ball, the local collar is
+  injective in `(s,u)`.
+
+**Landed in `Reserve/RiemannSurface/LevelSetParity.lean`:**
+
+* `rayCrossingZMod_append_comm`, `optParity_append_comm`,
+  `rayCrossingParity_append_comm`: swapping the two summands of a concatenation leaves
+  the rectilinear ray-crossing parity unchanged.
+* `mem_rayCrossingInterior_iff`, `rayCrossingParity_eq_true_iff`: membership in the
+  ray-crossing interior and Boolean parity are equivalent to parity one.
+* `rayCrossingZMod_append_reverse_self`,
+  `rayCrossingInterior_append_reverse_self`: a path followed by its reversal has zero
+  ray-crossing parity and empty ray-crossing interior.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.RegularLevelSet Reserve.RiemannSurface.LevelSetTopology
+Reserve.RiemannSurface.LevelSetParity Reserve.RiemannSurface.GridFactorization` passes
+cleanly.  The changed files contain no `sorry`, `admit`, new axioms, `opaque`, `unsafe`,
+`native_decide`, or linter suppression options; the new declarations produce no warnings.
+
+**Remaining gaps after this round.**  The range/covering part of Blocker #1 is closed:
+every half-box centre has an embedded circle containing its full local arc, and finitely
+many such circles cover the compact regular level set.  The global normal collar is not
+yet glued.  The exact remaining isolated collar statement is:
+
+> For every half-box state `s0`, with `T0`, `Pmin`, `Γ` as in
+> `exists_embedded_level_circle_of_halfArcCover`, there are `η > 0` and a continuous map
+> `Φ : AddCircle Pmin × Set.Ioo (-η) η → X` such that
+> `Φ(z,0) = Γ z`, `G (Φ(z,u)) = ε + u`, locally near every lift `T` of `z` the map `Φ`
+> is given by the local collar `regularLevelLocalCollar` of the active step box, and `Φ`
+> is injective on `AddCircle Pmin × Set.Ioo (-η) η` (or at least on a fundamental
+> interval times `(-η,η)`, using `G` to separate the `u`-slices and injectivity of `Γ`
+> for the circle coordinate).
+
+All local ingredients for this statement are now formal (`exists_local_normal_translation`,
+`regularLevelLocalCollar_eq_near_of_eq`, `continuousAt_regularLevelLocalCollar`, and
+`regularLevelLocalCollar_injective`); what remains is the finite gluing along a compact
+fundamental interval, descent of the periodic piecewise formula to `AddCircle`, and the
+seam identification at the endpoints.
+
+Blockers #2/#3 remain open as before.  No Jordan separation theorem (or its PL
+zero-locus parity core), no trivial cocycle transport around a regular level circle, and
+no proof of `hasLocallyConstantSplitting_holeFilledDomain` have been added.  The parity
+lemmas added here are only elementary identities for the existing rectilinear
+ray-crossing setup; the signed-level-function separation on the global collar and the
+subsequent assembly with
+`cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` are still missing.
+
+## 0.7 Global normal collar and signed collar function (this round)
+
+**Landed in `Reserve/RiemannSurface/LevelSetTopology.lean`:**
+
+* Circle range openness exposed by
+  `exists_embedded_level_circle_of_halfArcCover`: the theorem now also returns
+  `∀ y ∈ Set.range Γ, ∃ O, IsOpen O ∧ y ∈ O ∧ O ∩ {x | x ∈ U ∧ G x = ε} ⊆ Set.range Γ`.
+* Slice constancy and collar data:
+  * `regularLevelLocalCollar_slice_eq`: if two local normal collars agree at one normal
+    value `s₀`, they agree on the whole connected interval `(-η,η)` on which both are
+    defined.  The agreement set is clopen: closed by continuity and Hausdorffness, open
+    by the purely imaginary overlap translation law and local collar injectivity.
+  * `halfArcCollarEta`, `halfArcCollarEta_pos`, `halfArcCollarEta_le`: the uniform
+    normal radius `min_i δ_i / 4` for the finite half-arc cover.
+  * `collar_coord_mem_ball`: half-interval parameters together with normal parameter
+    below `halfArcCollarEta` stay in the coordinate ball of the box.
+  * `HalfArcRep`, `halfArcRep`: a chosen half-box representation of a regular-level
+    point.
+* Global collar function:
+  * `halfArcCollarFun`: the global collar function on the circle, defined by a chosen
+    half-box representation.
+  * `halfArcCollarFun_eq_of_rep`: independence of the chosen half-box representation
+    (from the slice lemma).
+  * `halfArcCollarFun_zero`: zero normal slice equals the circle point;
+    `halfArcCollarFun_G`: `G (collarFun z s) = ε + s`.
+  * `halfArcCollarMap`: the global collar map
+    `AddCircle Pmin × Set.Ioo (-η) η → X`.
+  * `continuous_halfArcCollarMap` and `halfArcCollarMap_injective`: continuity and
+    injectivity of the global collar map.
+  * `halfArcCollarMap_zero`: the zero slice is the circle parametrization.
+  * `halfArcCollarReal`, `halfArcCollarReal_add_period`,
+    `halfArcCollarReal_eq_map`, `halfArcCollarReal_zero`: real-parameter form,
+    periodicity, descent and zero slice.
+  * `exists_global_normal_collar`: packaged existence of the collar map with uniform
+    `η = halfArcCollarEta C s0`, continuity, injectivity, zero slice `Γ`, and
+    `G (Φ p) = ε + p.2.1`.
+* Open embedding:
+  * `regularLevelLocalCollar_image_eq` and `regularLevelLocalCollar_image_open`: on an
+    open parameter rectangle mapping into the coordinate target, the local collar image
+    is explicitly described by the coordinate and `G` inequalities and is open.
+  * `halfArcCollarMap_isOpenMap` and `halfArcCollarMap_isOpenEmbedding`: the global
+    collar map is an open embedding.
+* Signed collar function for Blocker #2:
+  * `halfArcCollarHomeomorph`: homeomorphism from `AddCircle Pmin × (-η,η)` onto the
+    open collar range.
+  * `halfArcCollarCoord`, `halfArcCollarCoord_map`, `halfArcCollarMap_coord`: collar
+    coordinates of points in the collar range.
+  * `halfArcCollarS`, `halfArcCollarS_map`, `continuous_halfArcCollarS`,
+    `halfArcCollarS_G`, `halfArcCollarS_eq_zero_iff`,
+    `halfArcCollarS_eq_iff`: the locally defined continuous signed function `s` on the
+    collar range, with `G x = ε + s x`, zero set exactly `Set.range Γ`, and every level
+    set `s = c` equal to the corresponding collar slice over the circle.
+
+**Landed in `Reserve/RiemannSurface/LevelSetParity.lean`:**
+
+* `edgeSignChange`, `sum_map_edgeSignChange_closedWalk_zero`,
+  `edgeSignChange_reverse`: the mod-2 sign-change indicator of grid edges; the number of
+  sign changes along every closed grid walk is even, and the indicator is
+  orientation-independent.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.RegularLevelSet Reserve.RiemannSurface.LevelSetTopology
+Reserve.RiemannSurface.LevelSetParity Reserve.RiemannSurface.GridFactorization` passes
+cleanly.  The changed files contain no `sorry`, `admit`, new axioms, `opaque`, `unsafe`,
+`native_decide`, or linter suppression options; the new declarations produce no warnings.
+
+**Remaining gaps after this round.**  Blocker #1 is closed: the regular level set has a
+finite cover by embedded circles and every such circle has a global normal collar
+`AddCircle Pmin × (-η,η) → X` which is a continuous open embedding, periodic, injective,
+with zero slice the circle and with `G = ε + s` along the normal coordinate.
+
+Blockers #2/#3 remain open.  The signed function `halfArcCollarS` is defined only on the
+collar range (not on all of `Y`).  Still missing:
+* the square/grid choice for a nullhomotopy `Hτ : [0,1]² → Y`: uniform-continuity
+  subdivision so that every cell meeting `Hτ⁻¹ (collar_m(·,[-η/2,η/2]))` lies in
+  `W_m = Hτ⁻¹ (U_m)` and has `|s_m(Hτ x) - s_m(Hτ y)| < η/4`, and the resulting statement
+  that the PL zero locus of `s_m ∘ Hτ` stays strictly inside `W_m`;
+* the elementary PL zero-locus parity theorem for the grid square beyond the algebraic
+  parity identities listed above;
+* the separation decomposition `Y \ Γ_m = A_m ⊔ B_m` with `S_ε ⊆ A_m` and `B_m`
+  unbounded, trivial cocycle transport around every regular level circle, and the final
+  assembly with `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` to
+  `hasLocallyConstantSplitting_holeFilledDomain`.
+
+## 0.8 Grid refinement and cell-boundary ZMod 2 parity (this round)
+
+**Landed in `Reserve/RiemannSurface/GridFactorization.lean`:**
+
+* `exists_grid_fine_of_open_cover`: if `H : [0,1]² → Z` is continuous, `U : ι → Set Z`
+  are open, `Uout` is open and disjoint from `K`, and `range H ⊆ (⋃ i, U i) ∪ Uout`,
+  then some square grid has the property that every cell meeting `H⁻¹ K` maps into a
+  single `U i`.  This is the compact-supported version of `exists_grid_fine_cover`.
+
+**Landed in `Reserve/RiemannSurface/LevelSetParity.lean`:**
+
+* Additive cell-boundary parity layer (no global signed function on `Y` is used):
+  * `sum_cellEdges_edgeSignChange`: the sum of the sign-change indicator around the four
+    edges of a cell is zero in `ZMod 2`.
+  * `sum_cells_eq_badEdges`, `sum_badEdges_eq_badBoundary`: summing an edge-valued
+    `ZMod 2` weight over cell boundaries of a finite cell set collapses to the unshared
+    boundary edges (`badBoundaryEdges`).
+  * `sum_badBoundaryEdges_edgeSignChange_eq_zero`: the total sign-change sum over the
+    boundary of any finite cell set is zero.
+  * `even_outer_boundary_edgeSignChange`: if every non-outer boundary edge of a cell set
+    has zero sign change, then the sign-change sum on the outer-boundary part is even.
+* Collar grid setup:
+  * `halfArcCollarRange`: the open collar range `Set.range (halfArcCollarMap ...)`.
+  * `halfArcCollarMid`: the compact middle band `{|s| ≤ η/4}` represented as the range
+    of the closed-band parametrization.
+  * `halfArcCollarMidMap`, `continuous_halfArcCollarMidMap`,
+    `halfArcCollarMidMap_range_eq`, `isClosed_halfArcCollarMid`: the middle band is
+    compact/closed and its parametrization is continuous.
+  * `exists_grid_fine_collar`: for a continuous `H : [0,1]² → X`, there is a square grid
+    such that every cell meeting `H⁻¹ (halfArcCollarMid ...)` maps entirely into the
+    collar range and has signed-coordinate oscillation `< η/8`.  The proof refines the
+    open cover of `range H` by local collar-variation neighborhoods together with the
+    open complement of the compact middle band; it does not extend `halfArcCollarS`
+    outside the collar range and does not classify components of `W_m`.
+* `isPreconnected_sign_constant_of_abs_gt`: a continuous real function on a preconnected
+  set which stays strictly outside `[-c,c]` has constant sign.
+* `halfArcCollarS_sign_constant_on_edge`: along a grid edge mapped into the collar range
+  and avoiding the middle band `{|s| ≤ η/4}`, the signed collar coordinate
+  `halfArcCollarS` has constant sign.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.RegularLevelSet Reserve.RiemannSurface.LevelSetTopology
+Reserve.RiemannSurface.LevelSetParity Reserve.RiemannSurface.GridFactorization` passes
+cleanly.  The changed files contain no `sorry`, `admit`, new axioms, `opaque`, `unsafe`,
+`native_decide`, or linter suppression options; the new declarations produce no warnings.
+
+**Remaining gaps after this round.**  The grid refinement now supplies the good-cell and
+oscillation package for cells meeting the middle collar band.  Still isolated/open:
+
+* Oscillation `< η/8` is proved for cells meeting `halfArcCollarMid`, not yet for every
+  good cell `c` with `cellSet c ⊆ W_m` that misses the middle band.  The continuous-edge
+  sign lemma `halfArcCollarS_sign_constant_on_edge` is now formalized; combining it with
+  the grid refinement to identify internal boundary edges with zero edge sign change is
+  still to be done.
+* No vertex sign assignment `σ : GridVertex n → ZMod 2` is constructed from `s_m ∘ Hτ`
+  (including the `η/100` nudging of vertices where the value is zero), and the discrete
+  vertex-sign parity has not yet been connected to the continuous edge sign of
+  `s_m ∘ Hτ`.
+* The diagonal triangulation / triangle parity theorem for cells of `G_m`, the resulting
+  even-boundary-crossings theorem on `∂[0,1]² ∩ G_m`, and the contradiction from a
+  nullhomotopy with one transverse boundary crossing are still missing.
+* Consequently the Jordan decomposition `Y \ Γ_m = A_m ⊔ B_m` with `S_ε ⊆ A_m` and
+  `B_m` unbounded, the `k=1` argument, trivial monodromy `g_1=1`, the `τ_m` arc parity
+  check, and the final assembly with
+  `cocycleTransport_outer_eq_prod_vertexSimpleCycles_goodCells` to
+  `hasLocallyConstantSplitting_holeFilledDomain` remain open.
+
 ## 1. The proposal and mathematical sanity checks
 
 ### 1.1 Why pure Čech/collar-extension shortcuts fail
