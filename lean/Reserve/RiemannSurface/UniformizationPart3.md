@@ -1,16 +1,19 @@
 # Part 3: exhaustion splitting (L3) — Plan A/Plan B feasibility
 
-> **Status: Step 1 landed; Step 2 and Step 3 open.**  Gaps 1–3 are closed in the
+> **Status: Step 1 landed; the finite-grid/algebraic layer of Step 2 landed;
+> Step 3 and the remaining Step 2 pieces are open.**  Gaps 1–3 are closed in the
 > workspace (commit `4fe0f98`); the remaining Part 2 items are the exhaustion splitting
 > theorem L3 and the independent diagonal normal-family module
 > `Reserve/RiemannSurface/NormalFamilies.lean` (still absent).  The arbitrary-group
-> path/cocycle transport API and the loop-monodromy characterization have now landed in
-> the new module `Reserve/RiemannSurface/CocycleTransport.lean`, together with the
-> parallel `HasLocallyConstantCommSplitting` predicate and the omitted-point
-> compactness lemma.  Existing arbitrary-group interfaces were not replaced or
-> changed.  This note records the local assets, the state of the Plan A
-> (loop-transport + grid factorization + boundary-separation) and Plan B (abelian
-> interface + finite 2-chain/triangulation) proposals, and a staged work plan.
+> path/cocycle transport API and the loop-monodromy characterization have landed in
+> `Reserve/RiemannSurface/CocycleTransport.lean`, together with the parallel
+> `HasLocallyConstantCommSplitting` predicate and the omitted-point compactness lemma.
+> The finite square-grid/polyomino layer and the abelian grid factorization have now
+> landed in `Reserve/RiemannSurface/GridFactorization.lean` (see §0.2).  Existing
+> arbitrary-group interfaces were not replaced or changed.  This note records the local
+> assets, the state of the Plan A (loop-transport + grid factorization +
+> boundary-separation) and Plan B (abelian interface + finite 2-chain/triangulation)
+> proposals, and a staged work plan.
 
 ## 0. Scope and current L3 target
 
@@ -99,8 +102,133 @@ only `propext`, `Classical.choice`, `Quot.sound`.
 **Remaining gaps.**  Step 2 (abstract grid factorization and rectilinear
 grid/Jordan layer), Step 3 (boundary separation / `hasLocallyConstantSplitting_holeFilledDomain`),
 the complement equality `holeFilledCore U = holeFilledDomain U p₀` for the stage unions
-(Risk §6.1), moving the concrete `GreenFunction` / root-gluing / `ExhaustionSplittingData`
+(the hole-filled core equality), moving the concrete `GreenFunction` / root-gluing / `ExhaustionSplittingData`
 consumers to the new commutative predicate if desired, and `NormalFamilies.lean`.
+
+
+
+## 0.2 Step 2 implementation update (this round)
+
+**Landed in `Reserve/RiemannSurface/GridFactorization.lean`** (new file; no existing
+Lean interface changed; no commit; no `GreenFunction`/`LocalToGlobal` change):
+
+* Finite square-grid geometry in `[0,1]²`:
+  `UnitSquare`, `GridVertex`, `GridCell`, `gridCoord`, `gridPoint`, `cellSet`,
+  `IsGoodCell`, `IsBadCell`, `isGoodCell_iff_not_isBadCell`.
+  Cells are indexed by `Fin (n+1) × Fin (n+1)`, vertices by `Fin (n+2) × Fin (n+2)`;
+  bad means that the closed cell meets `H⁻¹' (Y \\ X)`.
+* Oriented cell/grid combinatorics:
+  `GridArrow` (quiver on `GridVertex`), `gridQuiver`, `GridArrow.reverse`,
+  `cellBottom`, `cellRight`, `cellTop`, `cellLeft`, `cellPath`, `GridEdge`,
+  `GridEdge.start`, `GridEdge.end`, `GridEdge.reverse`, `cellEdges`,
+  `cellEdges_mem_unique`, `cellEdges_disjoint`, `eastRowPath`, `northColumnPath`,
+  `gridPathReverse`, `outerPath`, `outerEdges`, `allCellEdges`, `badEdges`,
+  `badBoundaryEdges`, `goodEdges`.
+* Geometric paths in the square:
+  `unitIntervalPath`, `gridArrowPath`, `gridQuiverPathToPath`, `gridEdgePath`,
+  `cellBoundaryLoop`, `outerBoundaryLoop`, `cellBoundaryLoop_mem_cellSet`.
+* Global transport on grid paths:
+  `cocycleTransport_eq_one_of_mem_single` (a loop inside one cover member has trivial
+  transport), `GridTransportData`, `edgeWeight`, `cocycleTransport_pathInZ`,
+  `cocycleTransport_pathInZ_closed`, `edgeWeight_reverse`.
+* Good-cell-only transport (Blocker #1):
+  `PathWithin` (quiver paths whose flat edges lie in a finite edge set),
+  `pathWithin_iff_qPathEdges_subset`, `pathWithin_comp`,
+  `pathWithin_gridPathReverse`, `pathWithin_cellPath`, `pathWithin_outerPath`;
+  `GoodGridTransportData` stores paths only for edges in `goodEdges n B`;
+  `GoodGridTransportData.pathInZ`, `edgeWeightOn`, `fullEdgeWeight`,
+  `fullEdgeWeight_of_mem`, `fullEdgeWeight_of_not_mem_of_reverse`,
+  `fullEdgeWeight_of_not_mem_of_reverse_not_mem`, `fullEdgeWeight_reverse`,
+  `goodCell_product_eq_one`, `outerEdges_subset_goodEdges_of_outer_cell_good`,
+  `cocycleTransport_outer_eq_prod_badBoundary_goodCells`,
+  `cocycleTransport_outer_eq_one_of_badBoundary_trivial_goodCells`.
+  The good-cell-only factorization has RHS
+  `∏ e ∈ badBoundaryEdges n B, fullEdgeWeight ... D e`; a bad-boundary direction is
+  represented by the inverse weight of its reverse good edge, so no path or weight is
+  required on bad-bad edges or bad cells.
+  Concrete instantiation from a map: `goodGridTransportDataOfMap` builds
+  `GoodGridTransportData n ↥X B` from `H : [0,1]² → Y` and good cells
+  `IsGoodCell H X n c` (using `classical` choice and a basepoint in `↥X`), with
+  `GridEdge.ofArrow_toArrow` and `cellBoundaryLoop_mem_cellSet` supplying the native
+  paths of good edges.
+* Path-product bookkeeping:
+  `qPathEdges`, `qPathWeight`, `qPathWeight_cellPath`, `qPathWeight_comp`,
+  `qPathWeight_gridPathReverse`, `qPathWeight_eastRowPath`,
+  `qPathWeight_northColumnPath`, `qPathWeight_outerPath`,
+  `prod_cells_eq_outerEdges`, `prod_badEdges_eq_badBoundary`, plus the side-product
+  and disjointness lemmas.
+* **Factorization theorem (global form)**:
+  `cocycleTransport_outer_eq_prod_badBoundary` and its good-square corollaries remain
+  available for compatibility.
+* **Lebesgue subdivision**:
+  `gridCoord_succ_sub`, `gridCoord_castSucc_le_succ`,
+  `cellSet_subset_ball_of_mesh_lt`, `exists_grid_fine_cover` (every continuous map into
+  a space with an open cover of its range admits a finite square grid whose closed
+  cells each map into one cover member),
+  `exists_fine_grid_outer_cocycleTransport_eq_one`.
+* **Successor and cycle decomposition layer (Blocker #2)**:
+  `GridDir`, `GridDir.left`, `GridDir.right`, `GridEdge.dir`,
+  `edgeFromVertexDir`, `nextBadCandidates`, `firstInSet`, `nextBadArrow` (turn order
+  left/straight/right, with the current edge as fallback outside the bad boundary);
+  `firstInSet_eq_some_mem`, `firstInSet_eq_some_mem_list`,
+  `firstInSet_eq_some_of_exists`, `firstInSet_eq_none_iff_forall_not_mem`,
+  `nextBadArrow_mem_of_exists_candidate`.
+  Generic finite-orbit product factorization:
+  `prod_support_eq_prod_cycleFactors`, `permOfInjOn`,
+  `prod_eq_cycleFactors_of_injOn`, `mem_cycleFactorsFinset_isCycle`;
+  cycle list API: `isCycle_toList_toFinset`, `prod_toList_eq_prod_support`,
+  `cycleFactorList`, `cycleFactorListOfPerm`, `prod_cycleFactorList`.
+  Bad-boundary specializations:
+  `badBoundaryPermutation`, `badBoundaryEdges_cycleFactorization`,
+  `badBoundaryEdges_prod_cycleFactorLists`,
+  `cocycleTransport_outer_eq_prod_cycles_goodCells`.
+  The last theorem factors the outer transport as the product over cycle factors of
+  the bad-boundary permutation of the cycle support products.
+
+**Design notes.**  The finite boundary of a union of cells is handled by oriented flat
+edges and the product identity
+`∏_{cells} ∏_{e ∈ cellEdges c} w(e) = ∏_{e ∈ outerEdges} w(e)`, with internal edges
+cancelling in pairs using `w(e.reverse) = w(e)⁻¹`; this avoids a degree-4 vertex
+deselection procedure and any planar Jordan theorem.  The good-cell-only theorem does
+not require any transport datum on bad edges: every edge of a good cell maps into the
+base region, and bad-boundary weights are the inverses of reverse good-edge weights.
+The successor cycle factorization is reduced to finite permutation cycle factors via
+`Equiv.Perm.cycleFactorsFinset`; the product factorization is by disjoint supports of
+cycle factors, and each factor also has a concrete list form via `cycleFactorList`.
+
+**Build status.**  `LEAN_NUM_THREADS=5 timeout 115 lake build
+Reserve.RiemannSurface.CocycleTransport Reserve.RiemannSurface.GridFactorization`
+passes cleanly (no warnings in `GridFactorization.lean`).  No `sorry`, `admit`, new
+axioms, `opaque`, `unsafe`, `native_decide`, or linter suppression options were added.
+
+**Remaining Step 2 gaps (exact isolated statements).**
+1. *Local successor geometry.*  The cycle factorization theorem
+   `badBoundaryEdges_cycleFactorization` (and
+   `cocycleTransport_outer_eq_prod_cycles_goodCells`) is proved conditional on three
+   local geometric facts for `nextBadArrow n B` on `badBoundaryEdges n B`:
+   `hmem : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ∈ badBoundaryEdges n B`,
+   `hinj : Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B)`, and
+   `hfix : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ≠ e`.
+   Equivalently, the isolated local existence statement is
+   `∀ e ∈ badBoundaryEdges n B, ∃ x ∈ nextBadCandidates n e, x ∈ badBoundaryEdges n B`
+   (which yields `hmem` through `nextBadArrow_mem_of_exists_candidate`); injectivity
+   and absence of fixed points remain to be checked from the left/straight/right local
+   cell configuration.  The outer-boundary-good hypothesis is represented in the
+   theorem by `houter : outerEdges n ⊆ goodEdges n B` (or via
+   `outerEdges_subset_goodEdges_of_outer_cell_good`).
+2. *Vertex-simple rectilinear cycles.*  The cycle supports and `cycleFactorList` are
+   edge-simple closed grid loops induced by the successor permutation, but the
+   decomposition of a closed edge-simple arrow list at its first repeated vertex into
+   strictly vertex-simple cycles `α_k` is not yet packaged.  This is the remaining
+   isolated list-splitting lemma; no general Jordan theorem is used anywhere.
+3. *Step 3 (boundary separation / omitted points).*  `hasLocallyConstantSplitting_holeFilledDomain`
+   and the final boundary-transport-triviality theorem remain open.  The omitted-point
+   lemma `exists_mem_unbounded_not_mem_image` is ready; the remaining work is the
+   planar separation/no-holes argument and applying the good-cell-only factorization
+   above.
+4. *Related independent gaps outside this Step 2 scope:* the hole-filled core equality
+   (`holeFilledCore U = holeFilledDomain U p₀` for stages) and
+   `NormalFamilies.lean` remain open as before.
 
 ## 1. The proposal and mathematical sanity checks
 
