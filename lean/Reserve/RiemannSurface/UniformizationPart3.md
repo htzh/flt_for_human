@@ -1,10 +1,12 @@
 # Part 3: exhaustion splitting (L3) — Plan A/Plan B feasibility
 
-> **Status: Step 1 landed; the finite-grid/algebraic layer of Step 2 landed;
-> Step 3 and the remaining Step 2 pieces are open.**  Gaps 1–3 are closed in the
-> workspace (commit `4fe0f98`); the remaining Part 2 items are the exhaustion splitting
-> theorem L3 and the independent diagonal normal-family module
-> `Reserve/RiemannSurface/NormalFamilies.lean` (still absent).  The arbitrary-group
+> **Status: Step 1 landed; the finite-grid/algebraic layer of Step 2 landed,
+> including the unconditional local successor geometry and bad-boundary cycle
+> factorization; Step 3 and the vertex-simple/interior-parity pieces of Step 2 remain
+> open.**  Gaps 1–3 are closed in the workspace (commit `4fe0f98`); the remaining
+> Part 2 items are the exhaustion splitting theorem L3 and the independent diagonal
+> normal-family module `Reserve/RiemannSurface/NormalFamilies.lean` (present in the
+> workspace).  The arbitrary-group
 > path/cocycle transport API and the loop-monodromy characterization have landed in
 > `Reserve/RiemannSurface/CocycleTransport.lean`, together with the parallel
 > `HasLocallyConstantCommSplitting` predicate and the omitted-point compactness lemma.
@@ -201,34 +203,87 @@ Reserve.RiemannSurface.CocycleTransport Reserve.RiemannSurface.GridFactorization
 passes cleanly (no warnings in `GridFactorization.lean`).  No `sorry`, `admit`, new
 axioms, `opaque`, `unsafe`, `native_decide`, or linter suppression options were added.
 
+**Step 2 local geometry: landed unconditionally (this round).**  All three local
+successor facts for `nextBadArrow n B` on `badBoundaryEdges n B` are now theorems,
+with no hypotheses on `B`:
+
+* `nextBadArrow_mem_badBoundary : e ∈ badBoundaryEdges n B → nextBadArrow n B e ∈ badBoundaryEdges n B`,
+  obtained from the four explicit candidate-existence lemmas
+  `east_exists_candidate`, `north_exists_candidate`, `west_exists_candidate`,
+  `south_exists_candidate` (supported by the candidate-membership lemmas
+  `east_cand_*`, `north_cand_*`, `west_cand_*`, `south_cand_*` and the boundary
+  constructors `east_boundary_of_cell`, `north_boundary_of_cell`,
+  `west_boundary_of_cell`, `south_boundary_of_cell`);
+* `nextBadArrow_injOn : Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B)`,
+  proved via the finite local quadrant model `neCell`, `nwCell`, `swCell`, `seCell`,
+  `outDirB`, `inDirB`, `succDir`, the pure Boolean successor `succPure`, the
+  injectivity lemma `succPure_inj`/`succDir_injOn`, and the bridge lemmas
+  `east_boundary_iff_outDirB`, `north_boundary_iff_outDirB`,
+  `west_boundary_iff_outDirB`, `south_boundary_iff_outDirB` and the incoming
+  versions `*_boundary_iff_inDirB`; the bridge from the grid successor to this
+  local model is `nextBadArrow_eq_edgeFromVertexDir_of_mem`;
+* `nextBadArrow_ne_self : e ∈ badBoundaryEdges n B → nextBadArrow n B e ≠ e`,
+  via `nextBadArrow_mem_candidates`, `mem_nextBadCandidates_start`, and
+  `GridEdge.start_ne_end`.
+
+The conditional wrappers are gone.  `badBoundaryPermutation n B` now takes only
+`n` and `B`; `badBoundaryEdges_cycleFactorization`, its list form
+`badBoundaryEdges_prod_cycleFactorLists`, and the transport factorization
+`cocycleTransport_outer_eq_prod_cycles_goodCells` no longer carry `hmem`, `hinj`,
+or `hfix`.  Supporting edge-membership characterizations added in the same section:
+`mem_badEdges_iff_exists_cell`, `east_mem_badEdges_iff`, `west_mem_badEdges_iff`,
+`north_mem_badEdges_iff`, `south_mem_badEdges_iff`, plus the abstract list helper
+`firstInSet_skip_option`.
+
+**Vertex-simple cycles and ray-crossing parity: scaffolding landed.**  A closed
+oriented edge walk is now represented by `EdgeWalkFrom`, `IsClosedEdgeWalk`, and
+`IsVertexSimpleClosedEdgeWalk` (nonempty closed walk with pairwise distinct edge
+starts), with `edgeWalkFrom_nil`, `edgeWalkFrom_cons`, `edgeWalkFrom_append`, and
+`isClosedEdgeWalk_of_edgeWalkFrom`.  Ray-crossing parity is defined by
+`rayCrossingCount`, `rayCrossingParity`, and `rayCrossingInterior`, with the empty
+list computations `rayCrossingCount_nil`, `rayCrossingParity_nil`,
+`rayCrossingInterior_nil`.  These definitions are unconditional and contain no
+placeholders; the splitting theorem and boundary-parity theorem below are not yet
+proved.
+
 **Remaining Step 2 gaps (exact isolated statements).**
-1. *Local successor geometry.*  The cycle factorization theorem
-   `badBoundaryEdges_cycleFactorization` (and
-   `cocycleTransport_outer_eq_prod_cycles_goodCells`) is proved conditional on three
-   local geometric facts for `nextBadArrow n B` on `badBoundaryEdges n B`:
-   `hmem : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ∈ badBoundaryEdges n B`,
-   `hinj : Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B)`, and
-   `hfix : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ≠ e`.
-   Equivalently, the isolated local existence statement is
-   `∀ e ∈ badBoundaryEdges n B, ∃ x ∈ nextBadCandidates n e, x ∈ badBoundaryEdges n B`
-   (which yields `hmem` through `nextBadArrow_mem_of_exists_candidate`); injectivity
-   and absence of fixed points remain to be checked from the left/straight/right local
-   cell configuration.  The outer-boundary-good hypothesis is represented in the
-   theorem by `houter : outerEdges n ⊆ goodEdges n B` (or via
-   `outerEdges_subset_goodEdges_of_outer_cell_good`).
-2. *Vertex-simple rectilinear cycles.*  The cycle supports and `cycleFactorList` are
-   edge-simple closed grid loops induced by the successor permutation, but the
-   decomposition of a closed edge-simple arrow list at its first repeated vertex into
-   strictly vertex-simple cycles `α_k` is not yet packaged.  This is the remaining
-   isolated list-splitting lemma; no general Jordan theorem is used anywhere.
+
+1. *Vertex-simple rectilinear cycle decomposition.*  The cycle supports and
+   `cycleFactorList` are edge-simple closed grid loops induced by the successor
+   permutation, but the decomposition of a closed edge-simple edge list at its first
+   repeated vertex into strictly vertex-simple cycles is still not packaged.  The
+   exact isolated list-splitting statement is:
+   ```lean
+   theorem exists_vertexSimpleClosedEdgeWalk_decomposition
+       {n : ℕ} {l : List (GridEdge n)}
+       (hclosed : IsClosedEdgeWalk l) (hnodup : l.Nodup) :
+       ∃ L : List (List (GridEdge n)),
+         (∀ α ∈ L, IsVertexSimpleClosedEdgeWalk α) ∧ l.Perm L.flatten
+   ```
+   Equivalently, connecting it to lists of cycle factors should give a product
+   factorization of `∏ e ∈ badBoundaryEdges n B, w e` (and of the transport product in
+   `cocycleTransport_outer_eq_prod_cycles_goodCells`) over lists
+   `α : List (GridEdge n)` satisfying `IsVertexSimpleClosedEdgeWalk α`.  No Jordan or
+   Schoenflies theorem is used; this is a finite list induction on the first repeated
+   vertex.
+2. *Interior parity and good-interior cancellation.*  For a vertex-simple closed walk
+   `α`, the ray-crossing set `rayCrossingInterior α` is intended to satisfy
+   `boundary (rayCrossingInterior α) = α` (as oriented grid edges), by the elementary
+   horizontal-toggle/vertical-preserve parity argument.  Then a cycle whose
+   `rayCrossingInterior` consists only of good cells has trivial cocycle transport via
+   good-cell telescoping.  Neither the boundary-incidence theorem nor the
+   good-interior cancellation theorem is proved yet; the definitions above are ready
+   for them.  The exact target is: for every vertex-simple closed walk `α` with
+   `∀ c ∈ rayCrossingInterior α, c ∉ B`, the cycle transport along `α` is `1` in the
+   abelian good-cell-only interface.
 3. *Step 3 (boundary separation / omitted points).*  `hasLocallyConstantSplitting_holeFilledDomain`
    and the final boundary-transport-triviality theorem remain open.  The omitted-point
    lemma `exists_mem_unbounded_not_mem_image` is ready; the remaining work is the
    planar separation/no-holes argument and applying the good-cell-only factorization
    above.
 4. *Related independent gaps outside this Step 2 scope:* the hole-filled core equality
-   (`holeFilledCore U = holeFilledDomain U p₀` for stages) and
-   `NormalFamilies.lean` remain open as before.
+   (`holeFilledCore U = holeFilledDomain U p₀` for stages) and the exhaustion-family
+   shift wrapper in `NormalFamilies.lean` remain open as before.
 
 ## 1. The proposal and mathematical sanity checks
 

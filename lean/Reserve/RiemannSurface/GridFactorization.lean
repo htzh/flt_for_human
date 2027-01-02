@@ -2338,60 +2338,6 @@ lemma prod_eq_cycleFactors_of_injOn {α : Type*} [Fintype α] [DecidableEq α]
 end PermutationCycleProduct
 
 
-section BadBoundaryCycles
-
-/-- The permutation of the bad-boundary edges induced by the local successor map. -/
-noncomputable def badBoundaryPermutation (n : ℕ) (B : Finset (GridCell n))
-    (hmem : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ∈ badBoundaryEdges n B)
-    (hinj : Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B)) :
-    Equiv.Perm {e : GridEdge n // e ∈ badBoundaryEdges n B} :=
-  permOfInjOn (badBoundaryEdges n B) (nextBadArrow n B) hmem hinj
-
-/-- Conditional cycle factorization of the bad-boundary edge product.  The hypotheses
-`hmem`, `hinj`, `hfix` are the isolated local geometric facts about `nextBadArrow`;
-once they are supplied, the finite orbit decomposition and product factorization are
-complete. -/
-theorem badBoundaryEdges_cycleFactorization {n : ℕ} {B : Finset (GridCell n)}
-    {G : Type*} [CommMonoid G]
-    (hmem : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ∈ badBoundaryEdges n B)
-    (hinj : Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B))
-    (hfix : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ≠ e)
-    (w : GridEdge n → G) :
-    ∏ e ∈ badBoundaryEdges n B, w e =
-      ∏ c ∈ (badBoundaryPermutation n B hmem hinj).cycleFactorsFinset,
-        ∏ e ∈ c.support, w e.1 :=
-  prod_eq_cycleFactors_of_injOn hmem hinj hfix w
-
-/-- Transport factorization over the cycles of the bad boundary, in the good-cell-only
-setting. -/
-theorem cocycleTransport_outer_eq_prod_cycles_goodCells
-    {Z : Type uZ} [TopologicalSpace Z] {ι : Type uI} {U : ι → Set Z}
-    {G : Type uG} [CommGroup G]
-    (hUopen : ∀ i, IsOpen (U i)) (hUcover : (⋃ i, U i) = Set.univ)
-    (ω : LocallyConstantCocycle U G) {n : ℕ} {B : Finset (GridCell n)}
-    (D : GoodGridTransportData n Z B)
-    (hrevE : ∀ e : GridEdge n, (he : e ∈ goodEdges n B) →
-      (he' : e.reverse ∈ goodEdges n B) →
-      LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e.reverse he') =
-        (LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e he))⁻¹)
-    (houter : outerEdges n ⊆ goodEdges n B)
-    (hgood : ∀ (c : GridCell n) (hc : c ∉ B), ∃ i, ∀ t,
-      D.pathInZ (cellPath n c) (pathWithin_cellPath hc) t ∈ U i)
-    (hmem : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ∈ badBoundaryEdges n B)
-    (hinj : Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B))
-    (hfix : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ≠ e) :
-    LocallyConstantCocycle.cocycleTransport hUopen hUcover ω
-        (D.pathInZ (outerPath n) (pathWithin_outerPath houter)) =
-      ∏ c ∈ (badBoundaryPermutation n B hmem hinj).cycleFactorsFinset,
-        ∏ e ∈ c.support, fullEdgeWeight hUopen hUcover ω D e.1 := by
-  rw [cocycleTransport_outer_eq_prod_badBoundary_goodCells hUopen hUcover ω D
-    hrevE houter hgood]
-  exact badBoundaryEdges_cycleFactorization hmem hinj hfix
-    (fun e : GridEdge n => fullEdgeWeight hUopen hUcover ω D e)
-
-end BadBoundaryCycles
-
-
 section FirstInSetLemmas
 
 lemma firstInSet_eq_some_mem {n : ℕ} {S : Finset (GridEdge n)} {l : List (GridEdge n)}
@@ -2454,6 +2400,2026 @@ lemma nextBadArrow_mem_of_exists_candidate {n : ℕ} {B : Finset (GridCell n)}
 
 end FirstInSetLemmas
 
+section BadBoundaryLocalGeometry
+
+variable {n : ℕ}
+
+lemma mem_badEdges_iff_exists_cell {n : ℕ} {B : Finset (GridCell n)} {e : GridEdge n} :
+    e ∈ badEdges n B ↔ ∃ c ∈ B, e ∈ cellEdges n c := by
+  simp [badEdges]
+
+lemma east_mem_badEdges_iff {n : ℕ} {B : Finset (GridCell n)}
+    (i : Fin (n + 1)) (j : Fin (n + 2)) :
+    GridEdge.east i j ∈ badEdges n B ↔
+      ∃ hj : j ≠ Fin.last (n + 1), (i, j.castPred hj) ∈ B := by
+  rw [mem_badEdges_iff_exists_cell]
+  constructor
+  · rintro ⟨c, hcB, he⟩
+    rw [east_mem_cellEdges] at he
+    rcases he with ⟨h1, h2⟩
+    have hne : j ≠ Fin.last (n + 1) := by
+      rw [h2]; exact Fin.castSucc_ne_last c.2
+    refine ⟨hne, ?_⟩
+    have hc : (i, j.castPred hne) = c := by
+      apply Prod.ext
+      · exact h1
+      · apply Fin.ext
+        rw [Fin.coe_castPred]
+        exact congrArg Fin.val h2
+    rw [hc]; exact hcB
+  · rintro ⟨hj, hmem⟩
+    refine ⟨(i, j.castPred hj), hmem, ?_⟩
+    rw [east_mem_cellEdges]
+    exact ⟨rfl, (Fin.castSucc_castPred j hj).symm⟩
+
+lemma west_mem_badEdges_iff {n : ℕ} {B : Finset (GridCell n)}
+    (i : Fin (n + 1)) (j : Fin (n + 2)) :
+    GridEdge.west i j ∈ badEdges n B ↔
+      ∃ hj : j ≠ 0, (i, j.pred hj) ∈ B := by
+  rw [mem_badEdges_iff_exists_cell]
+  constructor
+  · rintro ⟨c, hcB, he⟩
+    rw [west_mem_cellEdges] at he
+    rcases he with ⟨h1, h2⟩
+    have hne : j ≠ 0 := by rw [h2]; exact Fin.succ_ne_zero c.2
+    refine ⟨hne, ?_⟩
+    have hc : (i, j.pred hne) = c := by
+      apply Prod.ext
+      · exact h1
+      · apply Fin.ext
+        rw [Fin.val_pred]
+        have := congrArg Fin.val h2
+        simp only [Fin.val_succ] at this
+        omega
+    rw [hc]; exact hcB
+  · rintro ⟨hj, hmem⟩
+    refine ⟨(i, j.pred hj), hmem, ?_⟩
+    rw [west_mem_cellEdges]
+    exact ⟨rfl, (Fin.succ_pred j hj).symm⟩
+
+lemma north_mem_badEdges_iff {n : ℕ} {B : Finset (GridCell n)}
+    (i : Fin (n + 2)) (j : Fin (n + 1)) :
+    GridEdge.north i j ∈ badEdges n B ↔
+      ∃ hi : i ≠ 0, (i.pred hi, j) ∈ B := by
+  rw [mem_badEdges_iff_exists_cell]
+  constructor
+  · rintro ⟨c, hcB, he⟩
+    rw [north_mem_cellEdges] at he
+    rcases he with ⟨h1, h2⟩
+    have hne : i ≠ 0 := by rw [h1]; exact Fin.succ_ne_zero c.1
+    refine ⟨hne, ?_⟩
+    have hc : (i.pred hne, j) = c := by
+      apply Prod.ext
+      · apply Fin.ext
+        rw [Fin.val_pred]
+        have := congrArg Fin.val h1
+        simp only [Fin.val_succ] at this
+        omega
+      · exact h2
+    rw [hc]; exact hcB
+  · rintro ⟨hi, hmem⟩
+    refine ⟨(i.pred hi, j), hmem, ?_⟩
+    rw [north_mem_cellEdges]
+    exact ⟨(Fin.succ_pred i hi).symm, rfl⟩
+
+lemma south_mem_badEdges_iff {n : ℕ} {B : Finset (GridCell n)}
+    (i : Fin (n + 2)) (j : Fin (n + 1)) :
+    GridEdge.south i j ∈ badEdges n B ↔
+      ∃ hi : i ≠ Fin.last (n + 1), (i.castPred hi, j) ∈ B := by
+  rw [mem_badEdges_iff_exists_cell]
+  constructor
+  · rintro ⟨c, hcB, he⟩
+    rw [south_mem_cellEdges] at he
+    rcases he with ⟨h1, h2⟩
+    have hne : i ≠ Fin.last (n + 1) := by
+      rw [h1]; exact Fin.castSucc_ne_last c.1
+    refine ⟨hne, ?_⟩
+    have hc : (i.castPred hne, j) = c := by
+      apply Prod.ext
+      · apply Fin.ext
+        rw [Fin.coe_castPred]
+        exact congrArg Fin.val h1
+      · exact h2
+    rw [hc]; exact hcB
+  · rintro ⟨hi, hmem⟩
+    refine ⟨(i.castPred hi, j), hmem, ?_⟩
+    rw [south_mem_cellEdges]
+    exact ⟨(Fin.castSucc_castPred i hi).symm, rfl⟩
+
+lemma east_cand_north {n : ℕ} (i : Fin (n + 1)) (j : Fin (n + 2))
+    (h : j ≠ Fin.last (n + 1)) :
+    GridEdge.north i.succ (j.castPred h) ∈ nextBadCandidates n (GridEdge.east i j) := by
+  have hval : j.val < n + 1 := by
+    have hjlt := j.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_last]
+    omega
+  have hcast : j.castPred h = ⟨j.val, hval⟩ := by
+    apply Fin.ext
+    rw [Fin.coe_castPred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left,
+    hval, hcast]
+
+lemma east_cand_straight {n : ℕ} (i : Fin (n + 1)) (j : Fin (n + 2))
+    (h : i.val < n) :
+    GridEdge.east (i.succ.castPred (by
+      intro hh
+      have := congrArg Fin.val hh
+      simp only [Fin.val_succ, Fin.val_last] at this
+      omega)) j ∈ nextBadCandidates n (GridEdge.east i j) := by
+  have hne : i.succ ≠ Fin.last (n + 1) := by
+    intro hh
+    have := congrArg Fin.val hh
+    simp only [Fin.val_succ, Fin.val_last] at this
+    omega
+  have hval : i.succ.val < n + 1 := by simp; omega
+  have hcast : i.succ.castPred hne = ⟨i.succ.val, hval⟩ := by
+    apply Fin.ext
+    rw [Fin.coe_castPred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hcast, h]
+
+lemma east_cand_south {n : ℕ} (i : Fin (n + 1)) (j : Fin (n + 2))
+    (h : j ≠ 0) :
+    GridEdge.south i.succ (j.pred h) ∈ nextBadCandidates n (GridEdge.east i j) := by
+  have hval : 0 < j.val := by
+    have := j.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_zero]
+    omega
+  have hpred : j.pred h = ⟨j.val - 1, by omega⟩ := by
+    apply Fin.ext
+    rw [Fin.val_pred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.right,
+    hval, hpred]
+
+lemma north_boundary_of_cell {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 2)} {j : Fin (n + 1)} {cL : GridCell n}
+    (hpos : i ≠ 0) (heqL : ∀ (hi : i ≠ 0), (i.pred hi, j) = cL) (hL : cL ∈ B)
+    (hR : ∀ (hi : i ≠ Fin.last (n + 1)), (i.castPred hi, j) ∉ B) :
+    GridEdge.north i j ∈ badBoundaryEdges n B := by
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    north_mem_badEdges_iff, south_mem_badEdges_iff]
+  constructor
+  · refine ⟨hpos, ?_⟩
+    rw [heqL hpos]; exact hL
+  · rintro ⟨hlast, hmem⟩
+    exact hR hlast hmem
+
+lemma south_boundary_of_cell {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 2)} {j : Fin (n + 1)} {cL : GridCell n}
+    (hlast : i ≠ Fin.last (n + 1))
+    (heqL : ∀ (hi : i ≠ Fin.last (n + 1)), (i.castPred hi, j) = cL) (hL : cL ∈ B)
+    (hR : ∀ (hi : i ≠ 0), (i.pred hi, j) ∉ B) :
+    GridEdge.south i j ∈ badBoundaryEdges n B := by
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    south_mem_badEdges_iff, north_mem_badEdges_iff]
+  constructor
+  · refine ⟨hlast, ?_⟩
+    rw [heqL hlast]; exact hL
+  · rintro ⟨h0, hmem⟩
+    exact hR h0 hmem
+
+lemma east_boundary_of_cell {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 1)} {j : Fin (n + 2)} {cL : GridCell n}
+    (hlast : j ≠ Fin.last (n + 1))
+    (heqL : ∀ (hj : j ≠ Fin.last (n + 1)), (i, j.castPred hj) = cL) (hL : cL ∈ B)
+    (hR : ∀ (hj : j ≠ 0), (i, j.pred hj) ∉ B) :
+    GridEdge.east i j ∈ badBoundaryEdges n B := by
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    east_mem_badEdges_iff, west_mem_badEdges_iff]
+  constructor
+  · refine ⟨hlast, ?_⟩
+    rw [heqL hlast]; exact hL
+  · rintro ⟨hj, hmem⟩
+    exact hR hj hmem
+
+lemma west_boundary_of_cell {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 1)} {j : Fin (n + 2)} {cL : GridCell n}
+    (h0 : j ≠ 0)
+    (heqL : ∀ (hj : j ≠ 0), (i, j.pred hj) = cL) (hL : cL ∈ B)
+    (hR : ∀ (hj : j ≠ Fin.last (n + 1)), (i, j.castPred hj) ∉ B) :
+    GridEdge.west i j ∈ badBoundaryEdges n B := by
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    west_mem_badEdges_iff, east_mem_badEdges_iff]
+  constructor
+  · refine ⟨h0, ?_⟩
+    rw [heqL h0]; exact hL
+  · rintro ⟨hj, hmem⟩
+    exact hR hj hmem
+
+lemma east_exists_candidate {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 1)} {j : Fin (n + 2)}
+    (h : GridEdge.east i j ∈ badBoundaryEdges n B) :
+    ∃ x ∈ nextBadCandidates n (GridEdge.east i j), x ∈ badBoundaryEdges n B := by
+  simp only [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    east_mem_badEdges_iff, west_mem_badEdges_iff] at h
+  rcases h with ⟨⟨hlast, habove⟩, hbelow⟩
+  let jr : Fin (n + 1) := j.castPred hlast
+  have hjreq : ∀ (hk : j ≠ Fin.last (n + 1)), j.castPred hk = jr := by
+    intro hk
+    apply Fin.ext
+    dsimp [jr]
+  have hpred_eq : ∀ (hk hk' : j ≠ 0), j.pred hk = j.pred hk' := by
+    intro hk hk'
+    apply Fin.ext
+    simp [Fin.val_pred]
+  by_cases hi : i.val < n
+  · have hne : i.succ ≠ Fin.last (n + 1) := by
+      intro hh
+      have hv := congrArg Fin.val hh
+      simp only [Fin.val_succ, Fin.val_last] at hv
+      omega
+    let i' : Fin (n + 1) := i.succ.castPred hne
+    have hi'eq : ∀ (hk : i.succ ≠ Fin.last (n + 1)), i.succ.castPred hk = i' := by
+      intro hk
+      apply Fin.ext
+      dsimp [i']
+    by_cases hNE : (i', jr) ∈ B
+    · by_cases h0 : j ≠ 0
+      · have hbelow0 : (i, j.pred h0) ∉ B := by
+          intro hm
+          exact hbelow ⟨h0, hm⟩
+        by_cases hSE : (i', j.pred h0) ∈ B
+        · refine ⟨GridEdge.south i.succ (j.pred h0), ?_, ?_⟩
+          · exact east_cand_south i j h0
+          · apply south_boundary_of_cell (cL := (i', j.pred h0)) hne
+            · intro hk
+              apply Prod.ext
+              · exact hi'eq hk
+              · rfl
+            · exact hSE
+            · intro hk
+              have hpred : (i.succ).pred hk = i := Fin.pred_succ i
+              rw [hpred]
+              exact hbelow0
+        · refine ⟨GridEdge.east i' j, ?_, ?_⟩
+          · have hc := east_cand_straight i j hi
+            have hk : i.succ.castPred (by
+                intro hh
+                have hv := congrArg Fin.val hh
+                simp only [Fin.val_succ, Fin.val_last] at hv
+                omega) = i' := hi'eq _
+            simpa [hk] using hc
+          · apply east_boundary_of_cell (cL := (i', jr)) hlast
+            · intro hk
+              apply Prod.ext
+              · rfl
+              · exact hjreq hk
+            · exact hNE
+            · intro hk
+              have : j.pred hk = j.pred h0 := hpred_eq hk h0
+              rw [this]
+              exact hSE
+      · have hjzero : j = 0 := not_not.mp h0
+        refine ⟨GridEdge.east i' j, ?_, ?_⟩
+        · have hc := east_cand_straight i j hi
+          have hk : i.succ.castPred (by
+              intro hh
+              have hv := congrArg Fin.val hh
+              simp only [Fin.val_succ, Fin.val_last] at hv
+              omega) = i' := hi'eq _
+          simpa [hk] using hc
+        · apply east_boundary_of_cell (cL := (i', jr)) hlast
+          · intro hk
+            apply Prod.ext
+            · rfl
+            · exact hjreq hk
+          · exact hNE
+          · intro hk
+            exact absurd hk h0
+    · refine ⟨GridEdge.north i.succ jr, ?_, ?_⟩
+      · exact east_cand_north i j hlast
+      · apply north_boundary_of_cell (cL := (i, jr))
+          (i := i.succ) (j := jr) (Fin.succ_ne_zero i)
+        · intro hk
+          apply Prod.ext
+          · exact Fin.pred_succ i (h := hk)
+          · rfl
+        · exact habove
+        · intro hk
+          have hck : (i.succ.castPred hk, jr) = (i', jr) := by
+            apply Prod.ext
+            · exact hi'eq hk
+            · rfl
+          rw [hck]
+          exact hNE
+  · have hisucc_last : i.succ = Fin.last (n + 1) := by
+      apply Fin.ext
+      simp only [Fin.val_succ, Fin.val_last]
+      have hi_lt := i.isLt
+      omega
+    refine ⟨GridEdge.north i.succ jr, ?_, ?_⟩
+    · exact east_cand_north i j hlast
+    · apply north_boundary_of_cell (cL := (i, jr))
+        (i := i.succ) (j := jr) (Fin.succ_ne_zero i)
+      · intro hk
+        apply Prod.ext
+        · exact Fin.pred_succ i (h := hk)
+        · rfl
+      · exact habove
+      · intro hk
+        exact absurd hisucc_last hk
+
+lemma north_cand_west {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : i ≠ 0) :
+    GridEdge.west (i.pred h) j.succ ∈ nextBadCandidates n (GridEdge.north i j) := by
+  have hval : 0 < i.val := by
+    have hi := i.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_zero]
+    omega
+  have hpred : i.pred h = ⟨i.val - 1, by omega⟩ := by
+    apply Fin.ext
+    rw [Fin.val_pred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left,
+    GridDir.right, hval, hpred]
+
+lemma north_cand_straight {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
+    (h : j.val < n) :
+    GridEdge.north i (j.succ.castPred (by
+      intro hh
+      have hv := congrArg Fin.val hh
+      simp only [Fin.val_succ, Fin.val_last] at hv
+      omega)) ∈ nextBadCandidates n (GridEdge.north i j) := by
+  have hne : j.succ ≠ Fin.last (n + 1) := by
+    intro hh
+    have hv := congrArg Fin.val hh
+    simp only [Fin.val_succ, Fin.val_last] at hv
+    omega
+  have hval : j.succ.val < n + 1 := by simp; omega
+  have hcast : j.succ.castPred hne = ⟨j.succ.val, hval⟩ := by
+    apply Fin.ext
+    rw [Fin.coe_castPred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hcast, h]
+
+lemma north_cand_east {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
+    (h : i.val < n + 1) :
+    GridEdge.east (i.castPred (by
+      intro hh
+      have hv := congrArg Fin.val hh
+      simp only [Fin.val_last] at hv
+      omega)) j.succ ∈ nextBadCandidates n (GridEdge.north i j) := by
+  have hne : i ≠ Fin.last (n + 1) := by
+    intro hh
+    have hv := congrArg Fin.val hh
+    simp only [Fin.val_last] at hv
+    omega
+  have hle : i.val ≤ n := by omega
+  have hcast : i.castPred hne = ⟨i.val, by omega⟩ := by
+    apply Fin.ext
+    rw [Fin.coe_castPred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hle, hcast]
+
+lemma north_exists_candidate {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 2)} {j : Fin (n + 1)}
+    (h : GridEdge.north i j ∈ badBoundaryEdges n B) :
+    ∃ x ∈ nextBadCandidates n (GridEdge.north i j), x ∈ badBoundaryEdges n B := by
+  simp only [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    north_mem_badEdges_iff, south_mem_badEdges_iff] at h
+  rcases h with ⟨⟨hi0, hleft⟩, hright⟩
+  let iL : Fin (n + 1) := i.pred hi0
+  have hipred_eq : ∀ (hk : i ≠ 0), i.pred hk = iL := by
+    intro hk
+    apply Fin.ext
+    dsimp [iL]
+  have hleft' : (iL, j) ∈ B := hleft
+  have hright' : ∀ (hk : i ≠ Fin.last (n + 1)), (i.castPred hk, j) ∉ B := by
+    intro hk hmem
+    exact hright ⟨hk, hmem⟩
+  have hsucc_pred : ∀ (hk : j.succ ≠ 0), j.succ.pred hk = j := by
+    intro hk
+    apply Fin.ext
+    rw [Fin.val_pred]
+    simp
+  by_cases hjtop : j.val < n
+  · have hup : j.succ ≠ Fin.last (n + 1) := by
+      intro hh
+      have hv := congrArg Fin.val hh
+      simp only [Fin.val_succ, Fin.val_last] at hv
+      omega
+    let jup : Fin (n + 1) := j.succ.castPred hup
+    have hjup_eq : ∀ (hk : j.succ ≠ Fin.last (n + 1)),
+        j.succ.castPred hk = jup := by
+      intro hk
+      apply Fin.ext
+      dsimp [jup]
+    by_cases hNW : (iL, jup) ∈ B
+    · by_cases hi : i ≠ Fin.last (n + 1)
+      · let iR : Fin (n + 1) := i.castPred hi
+        have hireq : ∀ (hk : i ≠ Fin.last (n + 1)), i.castPred hk = iR := by
+          intro hk
+          apply Fin.ext
+          dsimp [iR]
+        by_cases hNE : (iR, jup) ∈ B
+        · refine ⟨GridEdge.east iR j.succ, ?_, ?_⟩
+          · have hi_lt : i.val < n + 1 := by
+              have := i.isLt
+              by_contra hc
+              apply hi
+              apply Fin.ext
+              simp only [Fin.val_last]
+              omega
+            have hcand := north_cand_east i j hi_lt
+            have hk : i.castPred (by
+                intro hh
+                have hv := congrArg Fin.val hh
+                simp only [Fin.val_last] at hv
+                omega) = iR := hireq _
+            simpa [hk] using hcand
+          · apply east_boundary_of_cell (cL := (iR, jup)) hup
+            · intro hk
+              apply Prod.ext
+              · rfl
+              · exact hjup_eq hk
+            · exact hNE
+            · intro hk
+              have hcell : (iR, j.succ.pred hk) = (iR, j) := by
+                apply Prod.ext
+                · rfl
+                · exact hsucc_pred hk
+              rw [hcell]
+              exact hright' hi
+        · refine ⟨GridEdge.north i jup, ?_, ?_⟩
+          · have hcand := north_cand_straight i j hjtop
+            have hk : j.succ.castPred (by
+                intro hh
+                have hv := congrArg Fin.val hh
+                simp only [Fin.val_succ, Fin.val_last] at hv
+                omega) = jup := hjup_eq _
+            simpa [hk] using hcand
+          · apply north_boundary_of_cell (cL := (iL, jup))
+              (i := i) (j := jup) hi0
+            · intro hk
+              apply Prod.ext
+              · exact hipred_eq hk
+              · rfl
+            · exact hNW
+            · intro hk
+              have hcell : (i.castPred hk, jup) = (iR, jup) := by
+                apply Prod.ext
+                · exact hireq hk
+                · rfl
+              rw [hcell]
+              exact hNE
+      · refine ⟨GridEdge.north i jup, ?_, ?_⟩
+        · have hcand := north_cand_straight i j hjtop
+          have hk : j.succ.castPred (by
+              intro hh
+              have hv := congrArg Fin.val hh
+              simp only [Fin.val_succ, Fin.val_last] at hv
+              omega) = jup := hjup_eq _
+          simpa [hk] using hcand
+        · apply north_boundary_of_cell (cL := (iL, jup))
+            (i := i) (j := jup) hi0
+          · intro hk
+            apply Prod.ext
+            · exact hipred_eq hk
+            · rfl
+          · exact hNW
+          · intro hk
+            exact absurd hk hi
+    · refine ⟨GridEdge.west iL j.succ, ?_, ?_⟩
+      · have hcand := north_cand_west i j hi0
+        simpa [iL] using hcand
+      · apply west_boundary_of_cell (cL := (iL, j)) (Fin.succ_ne_zero j)
+        · intro hk
+          apply Prod.ext
+          · rfl
+          · exact hsucc_pred hk
+        · exact hleft'
+        · intro hk
+          have hcell : (iL, j.succ.castPred hk) = (iL, jup) := by
+            apply Prod.ext
+            · rfl
+            · exact hjup_eq hk
+          rw [hcell]
+          exact hNW
+  · have hsucc_last : j.succ = Fin.last (n + 1) := by
+      apply Fin.ext
+      simp only [Fin.val_succ, Fin.val_last]
+      have hjlt := j.isLt
+      omega
+    refine ⟨GridEdge.west iL j.succ, ?_, ?_⟩
+    · have hcand := north_cand_west i j hi0
+      simpa [iL] using hcand
+    · apply west_boundary_of_cell (cL := (iL, j)) (Fin.succ_ne_zero j)
+      · intro hk
+        apply Prod.ext
+        · rfl
+        · exact hsucc_pred hk
+      · exact hleft'
+      · intro hk
+        exact absurd hsucc_last hk
+
+lemma west_cand_south {n : ℕ} (i : Fin (n + 1)) (j : Fin (n + 2)) (h : j ≠ 0) :
+    GridEdge.south i.castSucc (j.pred h) ∈ nextBadCandidates n (GridEdge.west i j) := by
+  have hval : 0 < j.val := by
+    have hjlt := j.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_zero]
+    omega
+  have hpred : j.pred h = ⟨j.val - 1, by omega⟩ := by
+    apply Fin.ext
+    rw [Fin.val_pred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hval, hpred]
+
+lemma west_cand_straight {n : ℕ} (i : Fin (n + 1)) (j : Fin (n + 2)) (h : i ≠ 0) :
+    GridEdge.west (i.pred h).castSucc j ∈ nextBadCandidates n (GridEdge.west i j) := by
+  have hval : 0 < i.val := by
+    have hi := i.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_zero]
+    omega
+  have hpred : (i.pred h).castSucc = ⟨i.val - 1, by omega⟩ := by
+    apply Fin.ext
+    rw [Fin.val_castSucc, Fin.val_pred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hval, hpred]
+
+lemma west_cand_north {n : ℕ} (i : Fin (n + 1)) (j : Fin (n + 2))
+    (h : j ≠ Fin.last (n + 1)) :
+    GridEdge.north i.castSucc (j.castPred h) ∈ nextBadCandidates n (GridEdge.west i j) := by
+  have hval : j.val < n + 1 := by
+    have hjlt := j.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_last]
+    omega
+  have hcast : j.castPred h = ⟨j.val, hval⟩ := by
+    apply Fin.ext
+    rw [Fin.coe_castPred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hval, hcast]
+
+lemma west_exists_candidate {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 1)} {j : Fin (n + 2)}
+    (h : GridEdge.west i j ∈ badBoundaryEdges n B) :
+    ∃ x ∈ nextBadCandidates n (GridEdge.west i j), x ∈ badBoundaryEdges n B := by
+  simp only [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    west_mem_badEdges_iff, east_mem_badEdges_iff] at h
+  rcases h with ⟨⟨hj0, hleft⟩, hright⟩
+  let jd : Fin (n + 1) := j.pred hj0
+  have hjpred_eq : ∀ (hk : j ≠ 0), j.pred hk = jd := by
+    intro hk
+    apply Fin.ext
+    dsimp [jd]
+  have hleft' : (i, jd) ∈ B := hleft
+  have hright' : ∀ (hk : j ≠ Fin.last (n + 1)), (i, j.castPred hk) ∉ B := by
+    intro hk hmem
+    exact hright ⟨hk, hmem⟩
+  have hcastpred_succ_cast : ∀ (hk : i.castSucc ≠ Fin.last (n + 1)),
+      i.castSucc.castPred hk = i := by
+    intro hk
+    apply Fin.ext
+    rw [Fin.coe_castPred, Fin.val_castSucc]
+  by_cases hi : i ≠ 0
+  · let i' : Fin (n + 1) := (i.pred hi).castSucc
+    have hpred_eq : ∀ (hk : i.castSucc ≠ 0), i.castSucc.pred hk = i' := by
+      intro hk
+      apply Fin.ext
+      rw [Fin.val_pred, Fin.val_castSucc]
+      dsimp [i']
+    by_cases hSW : (i', jd) ∈ B
+    · by_cases hlast : j ≠ Fin.last (n + 1)
+      · let jup : Fin (n + 1) := j.castPred hlast
+        have hjup_eq : ∀ (hk : j ≠ Fin.last (n + 1)), j.castPred hk = jup := by
+          intro hk
+          apply Fin.ext
+          dsimp [jup]
+        by_cases hNW : (i', jup) ∈ B
+        · refine ⟨GridEdge.north i.castSucc jup, ?_, ?_⟩
+          · have hcand := west_cand_north i j hlast
+            simpa [jup] using hcand
+          · have hipos : i.castSucc ≠ 0 := by
+              intro hh
+              apply hi
+              apply Fin.ext
+              have hv := congrArg Fin.val hh
+              simp only [Fin.val_castSucc, Fin.val_zero] at hv
+              exact hv
+            apply north_boundary_of_cell (cL := (i', jup))
+              (i := i.castSucc) (j := jup) hipos
+            · intro hk
+              apply Prod.ext
+              · exact hpred_eq hk
+              · rfl
+            · exact hNW
+            · intro hk
+              have hcell : (i.castSucc.castPred hk, jup) = (i, jup) := by
+                apply Prod.ext
+                · exact hcastpred_succ_cast hk
+                · rfl
+              rw [hcell]
+              exact hright' hlast
+        · refine ⟨GridEdge.west i' j, ?_, ?_⟩
+          · have hcand := west_cand_straight i j hi
+            simpa [i'] using hcand
+          · apply west_boundary_of_cell (cL := (i', jd)) hj0
+            · intro hk
+              apply Prod.ext
+              · rfl
+              · exact hjpred_eq hk
+            · exact hSW
+            · intro hk
+              have hcell : (i', j.castPred hk) = (i', jup) := by
+                apply Prod.ext
+                · rfl
+                · exact hjup_eq hk
+              rw [hcell]
+              exact hNW
+      · refine ⟨GridEdge.west i' j, ?_, ?_⟩
+        · have hcand := west_cand_straight i j hi
+          simpa [i'] using hcand
+        · apply west_boundary_of_cell (cL := (i', jd)) hj0
+          · intro hk
+            apply Prod.ext
+            · rfl
+            · exact hjpred_eq hk
+          · exact hSW
+          · intro hk
+            exact absurd hk hlast
+    · refine ⟨GridEdge.south i.castSucc jd, ?_, ?_⟩
+      · have hcand := west_cand_south i j hj0
+        simpa [jd] using hcand
+      · apply south_boundary_of_cell (cL := (i, jd))
+          (i := i.castSucc) (j := jd) (Fin.castSucc_ne_last i)
+        · intro hk
+          apply Prod.ext
+          · exact hcastpred_succ_cast hk
+          · rfl
+        · exact hleft'
+        · intro hk
+          have hcell : (i.castSucc.pred hk, jd) = (i', jd) := by
+            apply Prod.ext
+            · exact hpred_eq hk
+            · rfl
+          rw [hcell]
+          exact hSW
+  · have hi_eq : i = 0 := not_not.mp hi
+    have hicast_zero : i.castSucc = 0 := by rw [hi_eq]; rfl
+    refine ⟨GridEdge.south i.castSucc jd, ?_, ?_⟩
+    · have hcand := west_cand_south i j hj0
+      simpa [jd] using hcand
+    · apply south_boundary_of_cell (cL := (i, jd))
+        (i := i.castSucc) (j := jd) (Fin.castSucc_ne_last i)
+      · intro hk
+        apply Prod.ext
+        · exact hcastpred_succ_cast hk
+        · rfl
+      · exact hleft'
+      · intro hk
+        exact absurd hicast_zero hk
+
+lemma south_cand_east {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
+    (h : i ≠ Fin.last (n + 1)) :
+    GridEdge.east (i.castPred h) j.castSucc ∈ nextBadCandidates n (GridEdge.south i j) := by
+  have hval : i.val < n + 1 := by
+    have hi := i.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_last]
+    omega
+  have hcast : i.castPred h = ⟨i.val, hval⟩ := by
+    apply Fin.ext
+    rw [Fin.coe_castPred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hval, hcast]
+
+lemma south_cand_straight {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
+    (h : j ≠ 0) :
+    GridEdge.south i (j.pred h).castSucc ∈ nextBadCandidates n (GridEdge.south i j) := by
+  have hval : 0 < j.val := by
+    have hj := j.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_zero]
+    omega
+  have hpred : (j.pred h).castSucc = ⟨j.val - 1, by omega⟩ := by
+    apply Fin.ext
+    rw [Fin.val_castSucc, Fin.val_pred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hval, hpred]
+
+lemma south_cand_west {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
+    (h : i ≠ 0) :
+    GridEdge.west (i.pred h) j.castSucc ∈ nextBadCandidates n (GridEdge.south i j) := by
+  have hval : 0 < i.val := by
+    have hi := i.isLt
+    by_contra hc
+    apply h
+    apply Fin.ext
+    simp only [Fin.val_zero]
+    omega
+  have hpred : i.pred h = ⟨i.val - 1, by omega⟩ := by
+    apply Fin.ext
+    rw [Fin.val_pred]
+  simp [nextBadCandidates, edgeFromVertexDir, GridEdge.dir, GridDir.left, GridDir.right,
+    hval, hpred]
+
+lemma south_exists_candidate {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 2)} {j : Fin (n + 1)}
+    (h : GridEdge.south i j ∈ badBoundaryEdges n B) :
+    ∃ x ∈ nextBadCandidates n (GridEdge.south i j), x ∈ badBoundaryEdges n B := by
+  simp only [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    south_mem_badEdges_iff, north_mem_badEdges_iff] at h
+  rcases h with ⟨⟨hlast, hleft⟩, hright⟩
+  let ic : Fin (n + 1) := i.castPred hlast
+  have hic_eq : ∀ (hk : i ≠ Fin.last (n + 1)), i.castPred hk = ic := by
+    intro hk
+    apply Fin.ext
+    dsimp [ic]
+  have hleft' : (ic, j) ∈ B := hleft
+  have hright' : ∀ (hk : i ≠ 0), (i.pred hk, j) ∉ B := by
+    intro hk hmem
+    exact hright ⟨hk, hmem⟩
+  have hcastpred_succ : ∀ (hk : j.castSucc ≠ Fin.last (n + 1)),
+      j.castSucc.castPred hk = j := by
+    intro hk
+    apply Fin.ext
+    rw [Fin.coe_castPred, Fin.val_castSucc]
+  by_cases hj0 : j ≠ 0
+  · let jdown : Fin (n + 1) := (j.pred hj0).castSucc
+    have hjdown_eq : ∀ (hk : j.castSucc ≠ 0), j.castSucc.pred hk = jdown := by
+      intro hk
+      apply Fin.ext
+      rw [Fin.val_pred, Fin.val_castSucc]
+      dsimp [jdown]
+    by_cases hSE : (ic, jdown) ∈ B
+    · by_cases hi0 : i ≠ 0
+      · let iup : Fin (n + 1) := i.pred hi0
+        have hiup_eq : ∀ (hk : i ≠ 0), i.pred hk = iup := by
+          intro hk
+          apply Fin.ext
+          dsimp [iup]
+        by_cases hSW : (iup, jdown) ∈ B
+        · refine ⟨GridEdge.west iup j.castSucc, ?_, ?_⟩
+          · have hcand := south_cand_west i j hi0
+            simpa [iup] using hcand
+          · have h0cast : j.castSucc ≠ 0 := by
+              intro hh
+              apply hj0
+              apply Fin.ext
+              have hv := congrArg Fin.val hh
+              simp only [Fin.val_castSucc, Fin.val_zero] at hv
+              exact hv
+            apply west_boundary_of_cell (cL := (iup, jdown)) h0cast
+            · intro hk
+              apply Prod.ext
+              · rfl
+              · exact hjdown_eq hk
+            · exact hSW
+            · intro hk
+              have hcell : (iup, j.castSucc.castPred hk) = (iup, j) := by
+                apply Prod.ext
+                · rfl
+                · exact hcastpred_succ hk
+              rw [hcell]
+              exact hright' hi0
+        · refine ⟨GridEdge.south i jdown, ?_, ?_⟩
+          · have hcand := south_cand_straight i j hj0
+            simpa [jdown] using hcand
+          · apply south_boundary_of_cell (cL := (ic, jdown))
+              (i := i) (j := jdown) hlast
+            · intro hk
+              apply Prod.ext
+              · exact hic_eq hk
+              · rfl
+            · exact hSE
+            · intro hk
+              have hcell : (i.pred hk, jdown) = (iup, jdown) := by
+                apply Prod.ext
+                · exact hiup_eq hk
+                · rfl
+              rw [hcell]
+              exact hSW
+      · refine ⟨GridEdge.south i jdown, ?_, ?_⟩
+        · have hcand := south_cand_straight i j hj0
+          simpa [jdown] using hcand
+        · apply south_boundary_of_cell (cL := (ic, jdown))
+            (i := i) (j := jdown) hlast
+          · intro hk
+            apply Prod.ext
+            · exact hic_eq hk
+            · rfl
+          · exact hSE
+          · intro hk
+            exact absurd hk hi0
+    · refine ⟨GridEdge.east ic j.castSucc, ?_, ?_⟩
+      · have hcand := south_cand_east i j hlast
+        simpa [ic] using hcand
+      · apply east_boundary_of_cell (cL := (ic, j))
+          (i := ic) (j := j.castSucc) (Fin.castSucc_ne_last j)
+        · intro hk
+          apply Prod.ext
+          · rfl
+          · exact hcastpred_succ hk
+        · exact hleft'
+        · intro hk
+          have hcell : (ic, j.castSucc.pred hk) = (ic, jdown) := by
+            apply Prod.ext
+            · rfl
+            · exact hjdown_eq hk
+          rw [hcell]
+          exact hSE
+  · have hjzero : j = 0 := not_not.mp hj0
+    have hjcast_zero : j.castSucc = 0 := by rw [hjzero]; rfl
+    refine ⟨GridEdge.east ic j.castSucc, ?_, ?_⟩
+    · have hcand := south_cand_east i j hlast
+      simpa [ic] using hcand
+    · apply east_boundary_of_cell (cL := (ic, j))
+        (i := ic) (j := j.castSucc) (Fin.castSucc_ne_last j)
+      · intro hk
+        apply Prod.ext
+        · rfl
+        · exact hcastpred_succ hk
+      · exact hleft'
+      · intro hk
+        exact absurd hjcast_zero hk
+
+lemma GridEdge.start_ne_end {n : ℕ} (e : GridEdge n) : e.start ≠ e.end := by
+  cases e with
+  | east i j =>
+      intro h
+      have hv := congrArg (fun v : GridVertex n => v.1.val) h
+      simp only [Fin.val_castSucc, Fin.val_succ] at hv
+      omega
+  | north i j =>
+      intro h
+      have hv := congrArg (fun v : GridVertex n => v.2.val) h
+      simp only [Fin.val_castSucc, Fin.val_succ] at hv
+      omega
+  | west i j =>
+      intro h
+      have hv := congrArg (fun v : GridVertex n => v.1.val) h
+      simp only [Fin.val_castSucc, Fin.val_succ] at hv
+      omega
+  | south i j =>
+      intro h
+      have hv := congrArg (fun v : GridVertex n => v.2.val) h
+      simp only [Fin.val_castSucc, Fin.val_succ] at hv
+      omega
+
+lemma edgeFromVertexDir_start {n : ℕ} {v : GridVertex n} {d : GridDir} {e : GridEdge n}
+    (h : edgeFromVertexDir n v d = some e) : e.start = v := by
+  cases d <;> simp only [edgeFromVertexDir] at h
+  all_goals split at h
+  all_goals try simp at h
+  all_goals subst e
+  all_goals simp only [GridEdge.start]
+  all_goals
+    apply Prod.ext
+    all_goals
+      apply Fin.ext
+      simp
+      try omega
+
+lemma mem_nextBadCandidates_start {n : ℕ} {e x : GridEdge n}
+    (hx : x ∈ nextBadCandidates n e) : x.start = e.end := by
+  simp only [nextBadCandidates, List.mem_append, Option.mem_toList] at hx
+  rcases hx with (h | h) | h
+  · exact edgeFromVertexDir_start h
+  · exact edgeFromVertexDir_start h
+  · exact edgeFromVertexDir_start h
+
+lemma exists_candidate_of_mem_badBoundary {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (he : e ∈ badBoundaryEdges n B) :
+    ∃ x ∈ nextBadCandidates n e, x ∈ badBoundaryEdges n B := by
+  cases e with
+  | east i j => exact east_exists_candidate he
+  | north i j => exact north_exists_candidate he
+  | west i j => exact west_exists_candidate he
+  | south i j => exact south_exists_candidate he
+
+lemma nextBadArrow_mem_badBoundary {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (he : e ∈ badBoundaryEdges n B) :
+    nextBadArrow n B e ∈ badBoundaryEdges n B := by
+  exact nextBadArrow_mem_of_exists_candidate (exists_candidate_of_mem_badBoundary he)
+
+lemma nextBadArrow_mem_candidates {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (he : e ∈ badBoundaryEdges n B) :
+    nextBadArrow n B e ∈ nextBadCandidates n e := by
+  obtain ⟨x, hxmem, hxS⟩ := exists_candidate_of_mem_badBoundary he
+  obtain ⟨y, hy⟩ := firstInSet_eq_some_of_exists ⟨x, hxmem, hxS⟩
+  unfold nextBadArrow
+  rw [hy]
+  exact firstInSet_eq_some_mem_list hy
+
+lemma nextBadArrow_ne_self {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (he : e ∈ badBoundaryEdges n B) :
+    nextBadArrow n B e ≠ e := by
+  intro hfix
+  have hcand := nextBadArrow_mem_candidates he
+  rw [hfix] at hcand
+  exact GridEdge.start_ne_end e (mem_nextBadCandidates_start hcand)
+
+def neCell (v : GridVertex n) : Option (GridCell n) :=
+  if h : v.1.val < n + 1 ∧ v.2.val < n + 1 then
+    some (⟨v.1.val, h.1⟩, ⟨v.2.val, h.2⟩)
+  else none
+
+def nwCell (v : GridVertex n) : Option (GridCell n) :=
+  if h : 0 < v.1.val ∧ v.2.val < n + 1 then
+    some (⟨v.1.val - 1, by omega⟩, ⟨v.2.val, h.2⟩)
+  else none
+
+def swCell (v : GridVertex n) : Option (GridCell n) :=
+  if h : 0 < v.1.val ∧ 0 < v.2.val then
+    some (⟨v.1.val - 1, by omega⟩, ⟨v.2.val - 1, by omega⟩)
+  else none
+
+def seCell (v : GridVertex n) : Option (GridCell n) :=
+  if h : v.1.val < n + 1 ∧ 0 < v.2.val then
+    some (⟨v.1.val, h.1⟩, ⟨v.2.val - 1, by omega⟩)
+  else none
+
+def badOpt (B : Finset (GridCell n)) : Option (GridCell n) → Bool
+  | none => false
+  | some c => decide (c ∈ B)
+
+def outDirB (B : Finset (GridCell n)) (v : GridVertex n) : GridDir → Bool
+  | .east => badOpt B (neCell v) && !badOpt B (seCell v)
+  | .north => badOpt B (nwCell v) && !badOpt B (neCell v)
+  | .west => badOpt B (swCell v) && !badOpt B (nwCell v)
+  | .south => badOpt B (seCell v) && !badOpt B (swCell v)
+
+def inDirB (B : Finset (GridCell n)) (v : GridVertex n) : GridDir → Bool
+  | .east => badOpt B (nwCell v) && !badOpt B (swCell v)
+  | .north => badOpt B (swCell v) && !badOpt B (seCell v)
+  | .west => badOpt B (seCell v) && !badOpt B (neCell v)
+  | .south => badOpt B (neCell v) && !badOpt B (nwCell v)
+
+def succDir (B : Finset (GridCell n)) (v : GridVertex n) (d : GridDir) :
+    Option GridDir :=
+  if outDirB B v d.left then some d.left
+  else if outDirB B v d then some d
+  else if outDirB B v d.right then some d.right
+  else none
+
+def outPure (ne nw sw se : Bool) : GridDir → Bool
+  | .east => ne && !se
+  | .north => nw && !ne
+  | .west => sw && !nw
+  | .south => se && !sw
+
+def inPure (ne nw sw se : Bool) : GridDir → Bool
+  | .east => nw && !sw
+  | .north => sw && !se
+  | .west => se && !ne
+  | .south => ne && !nw
+
+def succPure (ne nw sw se : Bool) (d : GridDir) : Option GridDir :=
+  if outPure ne nw sw se d.left then some d.left
+  else if outPure ne nw sw se d then some d
+  else if outPure ne nw sw se d.right then some d.right
+  else none
+
+lemma outDirB_eq (B : Finset (GridCell n)) (v : GridVertex n) (d : GridDir) :
+    outDirB B v d = outPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+      (badOpt B (swCell v)) (badOpt B (seCell v)) d := by
+  cases d <;> rfl
+
+lemma inDirB_eq (B : Finset (GridCell n)) (v : GridVertex n) (d : GridDir) :
+    inDirB B v d = inPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+      (badOpt B (swCell v)) (badOpt B (seCell v)) d := by
+  cases d <;> rfl
+
+lemma succDir_eq (B : Finset (GridCell n)) (v : GridVertex n) (d : GridDir) :
+    succDir B v d = succPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+      (badOpt B (swCell v)) (badOpt B (seCell v)) d := by
+  simp only [succDir, succPure, outDirB_eq]
+
+lemma succPure_inj (ne nw sw se : Bool) {d1 d2 : GridDir}
+    (h1 : inPure ne nw sw se d1 = true)
+    (h2 : inPure ne nw sw se d2 = true)
+    (heq : succPure ne nw sw se d1 = succPure ne nw sw se d2) : d1 = d2 := by
+  cases ne <;> cases nw <;> cases sw <;> cases se <;>
+    cases d1 <;> cases d2 <;>
+    simp_all [inPure, outPure, succPure, GridDir.left, GridDir.right]
+
+lemma succPure_exists (ne nw sw se : Bool) {d : GridDir}
+    (h : inPure ne nw sw se d = true) :
+    ∃ d', succPure ne nw sw se d = some d' := by
+  cases ne <;> cases nw <;> cases sw <;> cases se <;> cases d <;>
+    simp_all [inPure, outPure, succPure, GridDir.left, GridDir.right]
+
+lemma badOpt_eq_true_iff {n : ℕ} (B : Finset (GridCell n))
+    (o : Option (GridCell n)) :
+    badOpt B o = true ↔ ∃ c, o = some c ∧ c ∈ B := by
+  cases o <;> simp [badOpt]
+
+lemma exists_castPred_iff {n : ℕ} {j : Fin (n + 2)}
+    {P : Fin (n + 1) → Prop} [DecidablePred P] :
+    (∃ hj : j ≠ Fin.last (n + 1), P (j.castPred hj)) ↔
+      (if h : j.val < n + 1 then P ⟨j.val, h⟩ else False) := by
+  by_cases h : j.val < n + 1
+  · rw [dite_eq_left h]
+    constructor
+    · rintro ⟨hj, hP⟩
+      have heq : j.castPred hj = ⟨j.val, h⟩ := by
+        apply Fin.ext
+        rw [Fin.coe_castPred]
+      rwa [heq] at hP
+    · intro hP
+      have hj : j ≠ Fin.last (n + 1) := by
+        intro hh
+        have hv := congrArg Fin.val hh
+        simp only [Fin.val_last] at hv
+        omega
+      refine ⟨hj, ?_⟩
+      have heq : j.castPred hj = ⟨j.val, h⟩ := by
+        apply Fin.ext
+        rw [Fin.coe_castPred]
+      rwa [heq]
+  · rw [dite_eq_right h]
+    constructor
+    · rintro ⟨hj, hP⟩
+      apply h
+      have hv := Fin.coe_castPred j hj
+      have hlt := (j.castPred hj).isLt
+      omega
+    · intro hP
+      exact absurd hP id
+
+lemma exists_pred_iff {n : ℕ} {j : Fin (n + 2)}
+    {P : Fin (n + 1) → Prop} [DecidablePred P] :
+    (∃ h0 : j ≠ 0, P (j.pred h0)) ↔
+      (if h : 0 < j.val then P ⟨j.val - 1, by omega⟩ else False) := by
+  by_cases h : 0 < j.val
+  · rw [dite_eq_left h]
+    constructor
+    · rintro ⟨hj, hP⟩
+      have heq : j.pred hj = ⟨j.val - 1, by omega⟩ := by
+        apply Fin.ext
+        rw [Fin.val_pred]
+      rwa [heq] at hP
+    · intro hP
+      have hj : j ≠ 0 := by
+        intro hh
+        have hv := congrArg Fin.val hh
+        simp only [Fin.val_zero] at hv
+        omega
+      refine ⟨hj, ?_⟩
+      have heq : j.pred hj = ⟨j.val - 1, by omega⟩ := by
+        apply Fin.ext
+        rw [Fin.val_pred]
+      rwa [heq]
+  · rw [dite_eq_right h]
+    constructor
+    · rintro ⟨hj, hP⟩
+      have hv0 : j.val = 0 := by omega
+      exact hj (by apply Fin.ext; simpa using hv0)
+    · intro hP
+      exact absurd hP id
+
+lemma east_boundary_iff_outDirB {n : ℕ} {B : Finset (GridCell n)}
+    {v : GridVertex n} (hx : v.1.val < n + 1) :
+    GridEdge.east ⟨v.1.val, hx⟩ v.2 ∈ badBoundaryEdges n B ↔
+      outDirB B v .east = true := by
+  have hcol : ∀ h : v.1.val < n + 1, (⟨v.1.val, hx⟩ : Fin (n + 1)) = ⟨v.1.val, h⟩ := by
+    intro h; rfl
+  have hNE : badOpt B (neCell v) = true ↔
+      ∃ hj : v.2 ≠ Fin.last (n + 1),
+        (⟨v.1.val, hx⟩, v.2.castPred hj) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (⟨v.1.val, hx⟩, r) ∈ B)]
+    by_cases hv : v.2.val < n + 1
+    · have hcell : neCell v = some (⟨v.1.val, hx⟩, ⟨v.2.val, hv⟩) := by
+        simp [neCell, hx, hv]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : neCell v = none := by simp [neCell, hx, hv]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hSE : badOpt B (seCell v) = true ↔
+      ∃ h0 : v.2 ≠ 0,
+        (⟨v.1.val, hx⟩, v.2.pred h0) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (⟨v.1.val, hx⟩, r) ∈ B)]
+    by_cases hv : 0 < v.2.val
+    · have hcell : seCell v = some (⟨v.1.val, hx⟩, ⟨v.2.val - 1, by omega⟩) := by
+        simp [seCell, hx, hv]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : seCell v = none := by simp [seCell, hx, hv]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    east_mem_badEdges_iff, west_mem_badEdges_iff]
+  rw [outDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨hj, hmem⟩, hright⟩
+    constructor
+    · exact hNE.mpr ⟨hj, hmem⟩
+    · cases hb : badOpt B (seCell v)
+      · rfl
+      · exfalso
+        obtain ⟨h0, hmem0⟩ := hSE.mp hb
+        exact hright ⟨h0, hmem0⟩
+  · rintro ⟨hNEbad, hSEnot⟩
+    obtain ⟨hj, hmem⟩ := hNE.mp hNEbad
+    constructor
+    · exact ⟨hj, hmem⟩
+    · intro hbad
+      obtain ⟨h0, hmem0⟩ := hbad
+      have htrue : badOpt B (seCell v) = true := hSE.mpr ⟨h0, hmem0⟩
+      rw [hSEnot] at htrue
+      cases htrue
+
+lemma north_boundary_iff_outDirB {n : ℕ} {B : Finset (GridCell n)}
+    {v : GridVertex n} (hy : v.2.val < n + 1) :
+    GridEdge.north v.1 ⟨v.2.val, hy⟩ ∈ badBoundaryEdges n B ↔
+      outDirB B v .north = true := by
+  have hNW : badOpt B (nwCell v) = true ↔
+      ∃ h0 : v.1 ≠ 0,
+        (v.1.pred h0, ⟨v.2.val, hy⟩) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (r, ⟨v.2.val, hy⟩) ∈ B)]
+    by_cases hv : 0 < v.1.val
+    · have hcell : nwCell v =
+          some (⟨v.1.val - 1, by omega⟩, ⟨v.2.val, hy⟩) := by
+        simp [nwCell, hv, hy]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : nwCell v = none := by simp [nwCell, hv, hy]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hNE : badOpt B (neCell v) = true ↔
+      ∃ hlast : v.1 ≠ Fin.last (n + 1),
+        (v.1.castPred hlast, ⟨v.2.val, hy⟩) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (r, ⟨v.2.val, hy⟩) ∈ B)]
+    by_cases hv : v.1.val < n + 1
+    · have hcell : neCell v =
+          some (⟨v.1.val, hv⟩, ⟨v.2.val, hy⟩) := by
+        simp [neCell, hv, hy]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : neCell v = none := by simp [neCell, hv, hy]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    north_mem_badEdges_iff, south_mem_badEdges_iff]
+  rw [outDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨h0, hmem⟩, hright⟩
+    constructor
+    · exact hNW.mpr ⟨h0, hmem⟩
+    · cases hb : badOpt B (neCell v)
+      · rfl
+      · exfalso
+        obtain ⟨hlast, hmem0⟩ := hNE.mp hb
+        exact hright ⟨hlast, hmem0⟩
+  · rintro ⟨hNWbad, hNEnot⟩
+    obtain ⟨h0, hmem⟩ := hNW.mp hNWbad
+    constructor
+    · exact ⟨h0, hmem⟩
+    · intro hbad
+      obtain ⟨hlast, hmem0⟩ := hbad
+      have htrue : badOpt B (neCell v) = true := hNE.mpr ⟨hlast, hmem0⟩
+      rw [hNEnot] at htrue
+      cases htrue
+
+lemma west_boundary_iff_outDirB {n : ℕ} {B : Finset (GridCell n)}
+    {v : GridVertex n} (hx : 0 < v.1.val) :
+    GridEdge.west ⟨v.1.val - 1, by omega⟩ v.2 ∈ badBoundaryEdges n B ↔
+      outDirB B v .west = true := by
+  let i : Fin (n + 1) := ⟨v.1.val - 1, by omega⟩
+  have hSW : badOpt B (swCell v) = true ↔
+      ∃ h0 : v.2 ≠ 0, (i, v.2.pred h0) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (i, r) ∈ B)]
+    by_cases hv : 0 < v.2.val
+    · have hcell : swCell v = some (i, ⟨v.2.val - 1, by omega⟩) := by
+        simp [swCell, hx, hv, i]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : swCell v = none := by simp [swCell, hx, hv]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hNW : badOpt B (nwCell v) = true ↔
+      ∃ hlast : v.2 ≠ Fin.last (n + 1), (i, v.2.castPred hlast) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (i, r) ∈ B)]
+    by_cases hv : v.2.val < n + 1
+    · have hcell : nwCell v = some (i, ⟨v.2.val, hv⟩) := by
+        simp [nwCell, hx, hv, i]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : nwCell v = none := by simp [nwCell, hx, hv]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    west_mem_badEdges_iff, east_mem_badEdges_iff]
+  rw [outDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨h0, hmem⟩, hright⟩
+    constructor
+    · exact hSW.mpr ⟨h0, hmem⟩
+    · cases hb : badOpt B (nwCell v)
+      · rfl
+      · exfalso
+        obtain ⟨hlast, hmem0⟩ := hNW.mp hb
+        exact hright ⟨hlast, hmem0⟩
+  · rintro ⟨hSWbad, hNWnot⟩
+    obtain ⟨h0, hmem⟩ := hSW.mp hSWbad
+    constructor
+    · exact ⟨h0, hmem⟩
+    · intro hbad
+      obtain ⟨hlast, hmem0⟩ := hbad
+      have htrue : badOpt B (nwCell v) = true := hNW.mpr ⟨hlast, hmem0⟩
+      rw [hNWnot] at htrue
+      cases htrue
+
+lemma south_boundary_iff_outDirB {n : ℕ} {B : Finset (GridCell n)}
+    {v : GridVertex n} (hy : 0 < v.2.val) :
+    GridEdge.south v.1 ⟨v.2.val - 1, by omega⟩ ∈ badBoundaryEdges n B ↔
+      outDirB B v .south = true := by
+  let j : Fin (n + 1) := ⟨v.2.val - 1, by omega⟩
+  have hSE : badOpt B (seCell v) = true ↔
+      ∃ hlast : v.1 ≠ Fin.last (n + 1), (v.1.castPred hlast, j) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (r, j) ∈ B)]
+    by_cases hv : v.1.val < n + 1
+    · have hcell : seCell v = some (⟨v.1.val, hv⟩, j) := by
+        simp [seCell, hv, hy, j]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : seCell v = none := by simp [seCell, hv, hy]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hSW : badOpt B (swCell v) = true ↔
+      ∃ h0 : v.1 ≠ 0, (v.1.pred h0, j) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (r, j) ∈ B)]
+    by_cases hv : 0 < v.1.val
+    · have hcell : swCell v = some (⟨v.1.val - 1, by omega⟩, j) := by
+        simp [swCell, hv, hy, j]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : swCell v = none := by simp [swCell, hv, hy]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    south_mem_badEdges_iff, north_mem_badEdges_iff]
+  rw [outDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨hlast, hmem⟩, hright⟩
+    constructor
+    · exact hSE.mpr ⟨hlast, hmem⟩
+    · cases hb : badOpt B (swCell v)
+      · rfl
+      · exfalso
+        obtain ⟨h0, hmem0⟩ := hSW.mp hb
+        exact hright ⟨h0, hmem0⟩
+  · rintro ⟨hSEbad, hSWnot⟩
+    obtain ⟨hlast, hmem⟩ := hSE.mp hSEbad
+    constructor
+    · exact ⟨hlast, hmem⟩
+    · intro hbad
+      obtain ⟨h0, hmem0⟩ := hbad
+      have htrue : badOpt B (swCell v) = true := hSW.mpr ⟨h0, hmem0⟩
+      rw [hSWnot] at htrue
+      cases htrue
+
+lemma east_boundary_iff_inDirB {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 1)} {j : Fin (n + 2)} :
+    GridEdge.east i j ∈ badBoundaryEdges n B ↔
+      inDirB B (GridEdge.east i j).end .east = true := by
+  have hNW : badOpt B (nwCell (i.succ, j)) = true ↔
+      ∃ hj : j ≠ Fin.last (n + 1), (i, j.castPred hj) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (i, r) ∈ B)]
+    by_cases hv : j.val < n + 1
+    · have hcell : nwCell (i.succ, j) = some (i, ⟨j.val, hv⟩) := by
+        simp [nwCell, hv, Fin.val_succ]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : nwCell (i.succ, j) = none := by
+        simp [nwCell, hv, Fin.val_succ]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hSW : badOpt B (swCell (i.succ, j)) = true ↔
+      ∃ h0 : j ≠ 0, (i, j.pred h0) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (i, r) ∈ B)]
+    by_cases hv : 0 < j.val
+    · have hcell : swCell (i.succ, j) = some (i, ⟨j.val - 1, by omega⟩) := by
+        simp [swCell, hv, Fin.val_succ]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : swCell (i.succ, j) = none := by
+        simp [swCell, hv, Fin.val_succ]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    east_mem_badEdges_iff, west_mem_badEdges_iff]
+  rw [GridEdge.end, inDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨hj, hmem⟩, hright⟩
+    constructor
+    · exact hNW.mpr ⟨hj, hmem⟩
+    · cases hb : badOpt B (swCell (i.succ, j))
+      · rfl
+      · exfalso
+        obtain ⟨h0, hmem0⟩ := hSW.mp hb
+        exact hright ⟨h0, hmem0⟩
+  · rintro ⟨hNWbad, hSWnot⟩
+    obtain ⟨hj, hmem⟩ := hNW.mp hNWbad
+    constructor
+    · exact ⟨hj, hmem⟩
+    · intro hbad
+      obtain ⟨h0, hmem0⟩ := hbad
+      have htrue : badOpt B (swCell (i.succ, j)) = true := hSW.mpr ⟨h0, hmem0⟩
+      rw [hSWnot] at htrue
+      cases htrue
+
+lemma north_boundary_iff_inDirB {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 2)} {j : Fin (n + 1)} :
+    GridEdge.north i j ∈ badBoundaryEdges n B ↔
+      inDirB B (GridEdge.north i j).end .north = true := by
+  have hSW : badOpt B (swCell (i, j.succ)) = true ↔
+      ∃ h0 : i ≠ 0, (i.pred h0, j) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (r, j) ∈ B)]
+    by_cases hv : 0 < i.val
+    · have hcell : swCell (i, j.succ) = some (⟨i.val - 1, by omega⟩, j) := by
+        simp [swCell, hv, Fin.val_succ]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : swCell (i, j.succ) = none := by
+        simp [swCell, hv, Fin.val_succ]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hSE : badOpt B (seCell (i, j.succ)) = true ↔
+      ∃ hlast : i ≠ Fin.last (n + 1), (i.castPred hlast, j) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (r, j) ∈ B)]
+    by_cases hv : i.val < n + 1
+    · have hcell : seCell (i, j.succ) = some (⟨i.val, hv⟩, j) := by
+        simp [seCell, hv, Fin.val_succ]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : seCell (i, j.succ) = none := by
+        simp [seCell, hv, Fin.val_succ]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    north_mem_badEdges_iff, south_mem_badEdges_iff]
+  rw [GridEdge.end, inDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨h0, hmem⟩, hright⟩
+    constructor
+    · exact hSW.mpr ⟨h0, hmem⟩
+    · cases hb : badOpt B (seCell (i, j.succ))
+      · rfl
+      · exfalso
+        obtain ⟨hlast, hmem0⟩ := hSE.mp hb
+        exact hright ⟨hlast, hmem0⟩
+  · rintro ⟨hSWbad, hSEnot⟩
+    obtain ⟨h0, hmem⟩ := hSW.mp hSWbad
+    constructor
+    · exact ⟨h0, hmem⟩
+    · intro hbad
+      obtain ⟨hlast, hmem0⟩ := hbad
+      have htrue : badOpt B (seCell (i, j.succ)) = true := hSE.mpr ⟨hlast, hmem0⟩
+      rw [hSEnot] at htrue
+      cases htrue
+
+lemma west_boundary_iff_inDirB {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 1)} {j : Fin (n + 2)} :
+    GridEdge.west i j ∈ badBoundaryEdges n B ↔
+      inDirB B (GridEdge.west i j).end .west = true := by
+  have hSE : badOpt B (seCell (i.castSucc, j)) = true ↔
+      ∃ h0 : j ≠ 0, (i, j.pred h0) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (i, r) ∈ B)]
+    have hile : i.val ≤ n := by have := i.isLt; omega
+    by_cases hv : 0 < j.val
+    · have hcell : seCell (i.castSucc, j) = some (i, ⟨j.val - 1, by omega⟩) := by
+        simp [seCell, hv, Fin.val_castSucc, hile]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : seCell (i.castSucc, j) = none := by
+        simp [seCell, hv, Fin.val_castSucc]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hNE : badOpt B (neCell (i.castSucc, j)) = true ↔
+      ∃ hlast : j ≠ Fin.last (n + 1), (i, j.castPred hlast) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (i, r) ∈ B)]
+    have hile : i.val ≤ n := by have := i.isLt; omega
+    by_cases hv : j.val < n + 1
+    · have hcell : neCell (i.castSucc, j) = some (i, ⟨j.val, hv⟩) := by
+        simp [neCell, hv, Fin.val_castSucc, hile]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : neCell (i.castSucc, j) = none := by
+        simp [neCell, hv, Fin.val_castSucc]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    west_mem_badEdges_iff, east_mem_badEdges_iff]
+  rw [GridEdge.end, inDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨h0, hmem⟩, hright⟩
+    constructor
+    · exact hSE.mpr ⟨h0, hmem⟩
+    · cases hb : badOpt B (neCell (i.castSucc, j))
+      · rfl
+      · exfalso
+        obtain ⟨hlast, hmem0⟩ := hNE.mp hb
+        exact hright ⟨hlast, hmem0⟩
+  · rintro ⟨hSEbad, hNEnot⟩
+    obtain ⟨h0, hmem⟩ := hSE.mp hSEbad
+    constructor
+    · exact ⟨h0, hmem⟩
+    · intro hbad
+      obtain ⟨hlast, hmem0⟩ := hbad
+      have htrue : badOpt B (neCell (i.castSucc, j)) = true := hNE.mpr ⟨hlast, hmem0⟩
+      rw [hNEnot] at htrue
+      cases htrue
+
+lemma south_boundary_iff_inDirB {n : ℕ} {B : Finset (GridCell n)}
+    {i : Fin (n + 2)} {j : Fin (n + 1)} :
+    GridEdge.south i j ∈ badBoundaryEdges n B ↔
+      inDirB B (GridEdge.south i j).end .south = true := by
+  have hNE : badOpt B (neCell (i, j.castSucc)) = true ↔
+      ∃ hlast : i ≠ Fin.last (n + 1), (i.castPred hlast, j) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_castPred_iff (P := fun r => (r, j) ∈ B)]
+    have hjle : j.val < n + 1 := j.isLt
+    by_cases hv : i.val < n + 1
+    · have hcell : neCell (i, j.castSucc) = some (⟨i.val, hv⟩, j) := by
+        simp [neCell, hv, Fin.val_castSucc, hjle]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : neCell (i, j.castSucc) = none := by
+        simp [neCell, hv, Fin.val_castSucc, hjle]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  have hNW : badOpt B (nwCell (i, j.castSucc)) = true ↔
+      ∃ h0 : i ≠ 0, (i.pred h0, j) ∈ B := by
+    rw [badOpt_eq_true_iff,
+      exists_pred_iff (P := fun r => (r, j) ∈ B)]
+    have hjle : j.val < n + 1 := j.isLt
+    by_cases hv : 0 < i.val
+    · have hcell : nwCell (i, j.castSucc) = some (⟨i.val - 1, by omega⟩, j) := by
+        simp [nwCell, hv, Fin.val_castSucc, hjle]
+      rw [dite_eq_left hv]
+      constructor
+      · rintro ⟨c, hc, hmem⟩
+        rw [hcell] at hc
+        cases hc
+        exact hmem
+      · intro hmem
+        exact ⟨_, hcell, hmem⟩
+    · have hcell : nwCell (i, j.castSucc) = none := by
+        simp [nwCell, hv, Fin.val_castSucc, hjle]
+      rw [dite_eq_right hv]
+      constructor
+      · rintro ⟨c, hc, _⟩
+        rw [hcell] at hc
+        cases hc
+      · intro hf
+        cases hf
+  rw [badBoundaryEdges, Finset.mem_filter, GridEdge.reverse,
+    south_mem_badEdges_iff, north_mem_badEdges_iff]
+  rw [GridEdge.end, inDirB, Bool.and_eq_true, Bool.not_eq_true']
+  constructor
+  · rintro ⟨⟨hlast, hmem⟩, hright⟩
+    constructor
+    · exact hNE.mpr ⟨hlast, hmem⟩
+    · cases hb : badOpt B (nwCell (i, j.castSucc))
+      · rfl
+      · exfalso
+        obtain ⟨h0, hmem0⟩ := hNW.mp hb
+        exact hright ⟨h0, hmem0⟩
+  · rintro ⟨hNEbad, hNWnot⟩
+    obtain ⟨hlast, hmem⟩ := hNE.mp hNEbad
+    constructor
+    · exact ⟨hlast, hmem⟩
+    · intro hbad
+      obtain ⟨h0, hmem0⟩ := hbad
+      have htrue : badOpt B (nwCell (i, j.castSucc)) = true := hNW.mpr ⟨h0, hmem0⟩
+      rw [hNWnot] at htrue
+      cases htrue
+
+lemma edgeFromVertexDir_boundary_iff {n : ℕ} {B : Finset (GridCell n)}
+    {v : GridVertex n} {d : GridDir} {f : GridEdge n}
+    (hf : edgeFromVertexDir n v d = some f) :
+    f ∈ badBoundaryEdges n B ↔ outDirB B v d = true := by
+  cases d with
+  | east =>
+      simp only [edgeFromVertexDir] at hf
+      split at hf
+      · rename_i h
+        simp only [Option.some.injEq] at hf
+        subst hf
+        exact east_boundary_iff_outDirB h
+      · simp at hf
+  | north =>
+      simp only [edgeFromVertexDir] at hf
+      split at hf
+      · rename_i h
+        simp only [Option.some.injEq] at hf
+        subst hf
+        exact north_boundary_iff_outDirB h
+      · simp at hf
+  | west =>
+      simp only [edgeFromVertexDir] at hf
+      split at hf
+      · rename_i h
+        simp only [Option.some.injEq] at hf
+        subst hf
+        exact west_boundary_iff_outDirB h
+      · simp at hf
+  | south =>
+      simp only [edgeFromVertexDir] at hf
+      split at hf
+      · rename_i h
+        simp only [Option.some.injEq] at hf
+        subst hf
+        exact south_boundary_iff_outDirB h
+      · simp at hf
+
+lemma edgeFromVertexDir_none_outDirB_false {n : ℕ} {B : Finset (GridCell n)}
+    {v : GridVertex n} {d : GridDir}
+    (h : edgeFromVertexDir n v d = none) : outDirB B v d = false := by
+  cases d with
+  | east =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp at h
+      · rename_i hv
+        simp [outDirB, badOpt, neCell, seCell, hv]
+  | north =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp at h
+      · rename_i hv
+        simp [outDirB, badOpt, neCell, nwCell, hv]
+  | west =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp at h
+      · rename_i hv
+        simp [outDirB, badOpt, nwCell, swCell, hv]
+  | south =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp at h
+      · rename_i hv
+        simp [outDirB, badOpt, swCell, seCell, hv]
+
+lemma edgeFromVertexDir_outDirB_exists {n : ℕ} {B : Finset (GridCell n)}
+    {v : GridVertex n} {d : GridDir}
+    (h : outDirB B v d = true) :
+    ∃ f, edgeFromVertexDir n v d = some f ∧ f ∈ badBoundaryEdges n B := by
+  cases hopt : edgeFromVertexDir n v d with
+  | none => exact absurd h (by rw [edgeFromVertexDir_none_outDirB_false hopt]; simp)
+  | some f =>
+      refine ⟨f, rfl, ?_⟩
+      rw [edgeFromVertexDir_boundary_iff hopt]
+      exact h
+
+lemma boundary_inDirB {n : ℕ} {B : Finset (GridCell n)} {e : GridEdge n}
+    (he : e ∈ badBoundaryEdges n B) :
+    inDirB B e.end e.dir = true := by
+  cases e with
+  | east i j =>
+      simpa [GridEdge.dir] using (east_boundary_iff_inDirB (B := B) (i := i) (j := j)).mp he
+  | north i j =>
+      simpa [GridEdge.dir] using (north_boundary_iff_inDirB (B := B) (i := i) (j := j)).mp he
+  | west i j =>
+      simpa [GridEdge.dir] using (west_boundary_iff_inDirB (B := B) (i := i) (j := j)).mp he
+  | south i j =>
+      simpa [GridEdge.dir] using (south_boundary_iff_inDirB (B := B) (i := i) (j := j)).mp he
+
+lemma succDir_some_of_inDirB {n : ℕ} {B : Finset (GridCell n)} {v : GridVertex n}
+    {d : GridDir} (h : inDirB B v d = true) :
+    ∃ d', succDir B v d = some d' := by
+  have hP : inPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+      (badOpt B (swCell v)) (badOpt B (seCell v)) d = true := by
+    rw [← inDirB_eq]
+    exact h
+  obtain ⟨d', hd'⟩ := succPure_exists _ _ _ _ hP
+  refine ⟨d', ?_⟩
+  rw [succDir_eq]
+  exact hd'
+
+lemma firstInSet_skip_option {n : ℕ} {S : Finset (GridEdge n)}
+    {o : Option (GridEdge n)} {rest : List (GridEdge n)}
+    (h : ∀ x, o = some x → x ∉ S) :
+    firstInSet S (o.toList ++ rest) = firstInSet S rest := by
+  cases o with
+  | none => simp
+  | some y =>
+      have hy := h y rfl
+      simp [firstInSet, hy]
+
+lemma nextBadArrow_eq_edgeFromVertexDir_of_mem {n : ℕ} {B : Finset (GridCell n)}
+    {e : GridEdge n} (he : e ∈ badBoundaryEdges n B) :
+    ∃ d, succDir B e.end e.dir = some d ∧
+      edgeFromVertexDir n e.end d = some (nextBadArrow n B e) := by
+  let v : GridVertex n := e.end
+  let d0 : GridDir := e.dir
+  have hin : inDirB B v d0 = true := by
+    simpa [v, d0] using boundary_inDirB he
+  obtain ⟨d, hd⟩ := succDir_some_of_inDirB hin
+  refine ⟨d, hd, ?_⟩
+  let oL : Option (GridEdge n) := edgeFromVertexDir n v d0.left
+  let oM : Option (GridEdge n) := edgeFromVertexDir n v d0
+  let oR : Option (GridEdge n) := edgeFromVertexDir n v d0.right
+  have hlist : nextBadCandidates n e = oL.toList ++ (oM.toList ++ oR.toList) := by
+    simp [nextBadCandidates, oL, oM, oR, v, d0, List.append_assoc]
+  by_cases hL : outDirB B v d0.left = true
+  · have hd_eq : d = d0.left := by
+      simpa [succDir, hL] using hd.symm
+    subst d
+    obtain ⟨x, hxopt, hxS⟩ := edgeFromVertexDir_outDirB_exists (B := B) hL
+    have hnext : nextBadArrow n B e = x := by
+      unfold nextBadArrow
+      rw [hlist]
+      simp [oL, hxopt, firstInSet, hxS]
+    rw [hnext]
+    exact hxopt
+  · have hLb : outDirB B v d0.left = false := by
+      cases hb : outDirB B v d0.left <;> simp_all
+    have hleft_not : ∀ y, oL = some y → y ∉ badBoundaryEdges n B := by
+      intro y hy hyS
+      have hb : outDirB B v d0.left = true :=
+        (edgeFromVertexDir_boundary_iff (B := B) hy).mp hyS
+      rw [hLb] at hb
+      cases hb
+    by_cases hM : outDirB B v d0 = true
+    · have hd_eq : d = d0 := by
+        simpa [succDir, hLb, hM] using hd.symm
+      subst d
+      obtain ⟨x, hxopt, hxS⟩ := edgeFromVertexDir_outDirB_exists (B := B) hM
+      have hnext : nextBadArrow n B e = x := by
+        unfold nextBadArrow
+        rw [hlist]
+        rw [firstInSet_skip_option (S := badBoundaryEdges n B) (o := oL)
+          (rest := oM.toList ++ oR.toList) hleft_not]
+        simp [oM, hxopt, firstInSet, hxS]
+      rw [hnext]
+      exact hxopt
+    · have hMb : outDirB B v d0 = false := by
+        cases hb : outDirB B v d0 <;> simp_all
+      have hR : outDirB B v d0.right = true := by
+        by_contra hnot
+        have hRb : outDirB B v d0.right = false := by
+          cases hb : outDirB B v d0.right <;> simp_all
+        simp [succDir, hLb, hMb, hRb] at hd
+      have hd_eq : d = d0.right := by
+        simpa [succDir, hLb, hMb, hR] using hd.symm
+      subst d
+      obtain ⟨x, hxopt, hxS⟩ := edgeFromVertexDir_outDirB_exists (B := B) hR
+      have hmid_not : ∀ y, oM = some y → y ∉ badBoundaryEdges n B := by
+        intro y hy hyS
+        have hb : outDirB B v d0 = true :=
+          (edgeFromVertexDir_boundary_iff (B := B) hy).mp hyS
+        rw [hMb] at hb
+        cases hb
+      have hnext : nextBadArrow n B e = x := by
+        unfold nextBadArrow
+        rw [hlist]
+        rw [firstInSet_skip_option (S := badBoundaryEdges n B) (o := oL)
+          (rest := oM.toList ++ oR.toList) hleft_not]
+        rw [firstInSet_skip_option (S := badBoundaryEdges n B) (o := oM)
+          (rest := oR.toList) hmid_not]
+        simp [oR, hxopt, firstInSet, hxS]
+      rw [hnext]
+      exact hxopt
+
+lemma succDir_injOn {n : ℕ} {B : Finset (GridCell n)} {v : GridVertex n}
+    {d1 d2 : GridDir}
+    (h1 : inDirB B v d1 = true) (h2 : inDirB B v d2 = true)
+    (heq : succDir B v d1 = succDir B v d2) : d1 = d2 := by
+  have hP1 : inPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+      (badOpt B (swCell v)) (badOpt B (seCell v)) d1 = true := by
+    rw [← inDirB_eq]
+    exact h1
+  have hP2 : inPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+      (badOpt B (swCell v)) (badOpt B (seCell v)) d2 = true := by
+    rw [← inDirB_eq]
+    exact h2
+  have heqP : succPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+      (badOpt B (swCell v)) (badOpt B (seCell v)) d1 =
+      succPure (badOpt B (neCell v)) (badOpt B (nwCell v))
+        (badOpt B (swCell v)) (badOpt B (seCell v)) d2 := by
+    rw [← succDir_eq, ← succDir_eq]
+    exact heq
+  exact succPure_inj _ _ _ _ hP1 hP2 heqP
+
+lemma edgeFromVertexDir_dir {n : ℕ} {v : GridVertex n} {d : GridDir}
+    {f : GridEdge n} (h : edgeFromVertexDir n v d = some f) :
+    f.dir = d := by
+  cases d with
+  | east =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp only [Option.some.injEq] at h
+        subst h
+        rfl
+      · simp at h
+  | north =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp only [Option.some.injEq] at h
+        subst h
+        rfl
+      · simp at h
+  | west =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp only [Option.some.injEq] at h
+        subst h
+        rfl
+      · simp at h
+  | south =>
+      simp only [edgeFromVertexDir] at h
+      split at h
+      · simp only [Option.some.injEq] at h
+        subst h
+        rfl
+      · simp at h
+
+lemma GridEdge.eq_of_end_eq_of_dir_eq {n : ℕ} {e1 e2 : GridEdge n}
+    (hend : e1.end = e2.end) (hdir : e1.dir = e2.dir) : e1 = e2 := by
+  cases e1 <;> cases e2 <;> simp [GridEdge.dir] at hdir
+  all_goals
+    simp only [GridEdge.end, Prod.mk.injEq] at hend
+    rcases hend with ⟨h1, h2⟩
+    all_goals
+      try rw [Fin.succ_inj.mp h1]
+      try rw [Fin.castSucc_inj.mp h1]
+      try rw [Fin.succ_inj.mp h2]
+      try rw [Fin.castSucc_inj.mp h2]
+      try rw [h1]
+      try rw [h2]
+
+lemma nextBadArrow_injOn {n : ℕ} {B : Finset (GridCell n)} :
+    Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B) := by
+  intro e1 he1 e2 he2 heq
+  obtain ⟨d1, hs1, hedge1⟩ := nextBadArrow_eq_edgeFromVertexDir_of_mem he1
+  obtain ⟨d2, hs2, hedge2⟩ := nextBadArrow_eq_edgeFromVertexDir_of_mem he2
+  have hnext : nextBadArrow n B e2 = nextBadArrow n B e1 := heq.symm
+  rw [hnext] at hedge2
+  have hstart1 := edgeFromVertexDir_start hedge1
+  have hstart2 := edgeFromVertexDir_start hedge2
+  have hend : e1.end = e2.end := by
+    rw [← hstart1, hstart2]
+  have hdir1 : d1 = (nextBadArrow n B e1).dir := by
+    have := edgeFromVertexDir_dir hedge1
+    exact this.symm
+  have hdir2 : d2 = (nextBadArrow n B e1).dir := by
+    have := edgeFromVertexDir_dir hedge2
+    exact this.symm
+  have hd12 : d1 = d2 := by rw [hdir1, hdir2]
+  have hin1 : inDirB B e1.end e1.dir = true := boundary_inDirB he1
+  have hin2 : inDirB B e2.end e2.dir = true := boundary_inDirB he2
+  have hsucc2' : succDir B e1.end e2.dir = some d2 := by
+    have hs2' := hs2
+    rwa [← hend] at hs2'
+  have hsucc_eq : succDir B e1.end e1.dir = succDir B e1.end e2.dir := by
+    rw [hs1, hsucc2', hd12]
+  have hin2' : inDirB B e1.end e2.dir = true := by
+    have hin2'' := hin2
+    rwa [← hend] at hin2''
+  have hdir_eq : e1.dir = e2.dir := succDir_injOn hin1 hin2' hsucc_eq
+  exact GridEdge.eq_of_end_eq_of_dir_eq hend hdir_eq
+
+
+end BadBoundaryLocalGeometry
+
+section BadBoundaryCycles
+
+/-- The permutation of the bad-boundary edges induced by the local successor map. -/
+noncomputable def badBoundaryPermutation (n : ℕ) (B : Finset (GridCell n)) :
+    Equiv.Perm {e : GridEdge n // e ∈ badBoundaryEdges n B} :=
+  permOfInjOn (badBoundaryEdges n B) (nextBadArrow n B)
+    (fun _ he => nextBadArrow_mem_badBoundary he) nextBadArrow_injOn
+
+/-- Cycle factorization of the bad-boundary edge product over the cycles of the
+bad-boundary permutation. -/
+theorem badBoundaryEdges_cycleFactorization {n : ℕ} {B : Finset (GridCell n)}
+    {G : Type*} [CommMonoid G] (w : GridEdge n → G) :
+    ∏ e ∈ badBoundaryEdges n B, w e =
+      ∏ c ∈ (badBoundaryPermutation n B).cycleFactorsFinset,
+        ∏ e ∈ c.support, w e.1 :=
+  prod_eq_cycleFactors_of_injOn (fun _ he => nextBadArrow_mem_badBoundary he)
+    nextBadArrow_injOn (fun _ he => nextBadArrow_ne_self he) w
+
+/-- Transport factorization over the cycles of the bad boundary, in the good-cell-only
+setting. -/
+theorem cocycleTransport_outer_eq_prod_cycles_goodCells
+    {Z : Type uZ} [TopologicalSpace Z] {ι : Type uI} {U : ι → Set Z}
+    {G : Type uG} [CommGroup G]
+    (hUopen : ∀ i, IsOpen (U i)) (hUcover : (⋃ i, U i) = Set.univ)
+    (ω : LocallyConstantCocycle U G) {n : ℕ} {B : Finset (GridCell n)}
+    (D : GoodGridTransportData n Z B)
+    (hrevE : ∀ e : GridEdge n, (he : e ∈ goodEdges n B) →
+      (he' : e.reverse ∈ goodEdges n B) →
+      LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e.reverse he') =
+        (LocallyConstantCocycle.cocycleTransport hUopen hUcover ω (D.edgePath e he))⁻¹)
+    (houter : outerEdges n ⊆ goodEdges n B)
+    (hgood : ∀ (c : GridCell n) (hc : c ∉ B), ∃ i, ∀ t,
+      D.pathInZ (cellPath n c) (pathWithin_cellPath hc) t ∈ U i) :
+    LocallyConstantCocycle.cocycleTransport hUopen hUcover ω
+        (D.pathInZ (outerPath n) (pathWithin_outerPath houter)) =
+      ∏ c ∈ (badBoundaryPermutation n B).cycleFactorsFinset,
+        ∏ e ∈ c.support, fullEdgeWeight hUopen hUcover ω D e.1 := by
+  rw [cocycleTransport_outer_eq_prod_badBoundary_goodCells hUopen hUcover ω D
+    hrevE houter hgood]
+  exact badBoundaryEdges_cycleFactorization
+    (fun e : GridEdge n => fullEdgeWeight hUopen hUcover ω D e)
+
+end BadBoundaryCycles
+
+
+
 section CycleFactorLists
 
 open Equiv Equiv.Perm
@@ -2508,16 +4474,12 @@ section BadBoundaryCycleLists
 /-- List-of-cycles form of the bad-boundary product factorization: each cycle is the
 concrete `cycleFactorList` of a cycle factor of the bad-boundary permutation. -/
 theorem badBoundaryEdges_prod_cycleFactorLists {n : ℕ} {B : Finset (GridCell n)}
-    {G : Type*} [CommMonoid G]
-    (hmem : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ∈ badBoundaryEdges n B)
-    (hinj : Set.InjOn (nextBadArrow n B) (badBoundaryEdges n B))
-    (hfix : ∀ e ∈ badBoundaryEdges n B, nextBadArrow n B e ≠ e)
-    (w : GridEdge n → G) :
+    {G : Type*} [CommMonoid G] (w : GridEdge n → G) :
     ∏ e ∈ badBoundaryEdges n B, w e =
-      ∏ c ∈ (badBoundaryPermutation n B hmem hinj).cycleFactorsFinset,
+      ∏ c ∈ (badBoundaryPermutation n B).cycleFactorsFinset,
         ((cycleFactorListOfPerm c).map
           (fun x : {e : GridEdge n // e ∈ badBoundaryEdges n B} => w x.1)).prod := by
-  rw [badBoundaryEdges_cycleFactorization hmem hinj hfix w]
+  rw [badBoundaryEdges_cycleFactorization w]
   apply Finset.prod_congr rfl
   intro c hc
   have hcyc : c.IsCycle := mem_cycleFactorsFinset_isCycle hc
@@ -2527,6 +4489,84 @@ theorem badBoundaryEdges_prod_cycleFactorLists {n : ℕ} {B : Finset (GridCell n
     (fun x : {e : GridEdge n // e ∈ badBoundaryEdges n B} => w x.1)
 
 end BadBoundaryCycleLists
+
+
+section VertexSimpleCycles
+
+/-- Oriented edge walk from a vertex `v` to a vertex `w` along a list of grid edges. -/
+def EdgeWalkFrom {n : ℕ} : GridVertex n → List (GridEdge n) → GridVertex n → Prop
+  | v, [], w => v = w
+  | v, e :: es, w => e.start = v ∧ EdgeWalkFrom e.end es w
+
+@[simp] lemma edgeWalkFrom_nil {n : ℕ} (v w : GridVertex n) :
+    EdgeWalkFrom v [] w ↔ v = w := Iff.rfl
+
+@[simp] lemma edgeWalkFrom_cons {n : ℕ} (v w : GridVertex n)
+    (e : GridEdge n) (es : List (GridEdge n)) :
+    EdgeWalkFrom v (e :: es) w ↔ e.start = v ∧ EdgeWalkFrom e.end es w := Iff.rfl
+
+lemma edgeWalkFrom_append {n : ℕ} {v mid w : GridVertex n}
+    {l₁ l₂ : List (GridEdge n)} (h₁ : EdgeWalkFrom v l₁ mid)
+    (h₂ : EdgeWalkFrom mid l₂ w) : EdgeWalkFrom v (l₁ ++ l₂) w := by
+  induction l₁ generalizing v with
+  | nil =>
+      simp only [edgeWalkFrom_nil] at h₁
+      subst h₁
+      simpa using h₂
+  | cons e es ih =>
+      simp only [edgeWalkFrom_cons] at h₁ ⊢
+      exact ⟨h₁.1, ih h₁.2⟩
+
+/-- A nonempty list of oriented grid edges forming a closed walk. -/
+def IsClosedEdgeWalk {n : ℕ} (l : List (GridEdge n)) : Prop :=
+  ∃ v : GridVertex n, EdgeWalkFrom v l v
+
+/-- A vertex-simple rectilinear cycle: a nonempty closed edge walk whose successive
+edge starts are pairwise distinct (hence all its vertices are distinct, including the
+closing vertex). -/
+def IsVertexSimpleClosedEdgeWalk {n : ℕ} (l : List (GridEdge n)) : Prop :=
+  l ≠ [] ∧ IsClosedEdgeWalk l ∧ (l.map GridEdge.start).Nodup
+
+lemma isClosedEdgeWalk_of_edgeWalkFrom {n : ℕ} {v : GridVertex n}
+    {l : List (GridEdge n)} (h : EdgeWalkFrom v l v) : IsClosedEdgeWalk l :=
+  ⟨v, h⟩
+
+end VertexSimpleCycles
+
+
+section RayCrossingParity
+
+/-- The number of vertical edges of `l` on row `j` strictly to the right of the
+midline of cell column `i`. -/
+def rayCrossingCount {n : ℕ} (l : List (GridEdge n))
+    (j i : Fin (n + 1)) : ℕ :=
+  (l.filter (fun e => match e with
+    | GridEdge.north k r => decide (r = j) && decide (i.val < k.val)
+    | GridEdge.south k r => decide (r = j) && decide (i.val < k.val)
+    | _ => false)).length
+
+/-- The ray-crossing parity of a cell with respect to a list of oriented edges. -/
+def rayCrossingParity {n : ℕ} (l : List (GridEdge n)) (c : GridCell n) : Bool :=
+  decide (rayCrossingCount l c.2 c.1 % 2 = 1)
+
+/-- The finite set of grid cells interior to a rectilinear edge list, defined by
+ray-crossing parity. -/
+def rayCrossingInterior {n : ℕ} (l : List (GridEdge n)) : Finset (GridCell n) :=
+  Finset.univ.filter (fun c : GridCell n => rayCrossingParity l c = true)
+
+@[simp] lemma rayCrossingCount_nil {n : ℕ} (j i : Fin (n + 1)) :
+    rayCrossingCount ([] : List (GridEdge n)) j i = 0 := rfl
+
+@[simp] lemma rayCrossingParity_nil {n : ℕ} (c : GridCell n) :
+    rayCrossingParity ([] : List (GridEdge n)) c = false := by
+  simp [rayCrossingParity, rayCrossingCount]
+
+@[simp] lemma rayCrossingInterior_nil {n : ℕ} :
+    rayCrossingInterior ([] : List (GridEdge n)) = ∅ := by
+  ext c
+  simp [rayCrossingInterior, rayCrossingParity]
+
+end RayCrossingParity
 
 
 section ConcreteGoodCellTransport
